@@ -14,6 +14,18 @@ def verify_page(page, journey_url):
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.goto(journey_url)
+    assert page.locator("#speed").is_hidden()
+    assert page.locator("#day").is_hidden()
+    page.locator("#soundSettings").click()
+    speed = page.locator("#settingsSpeed")
+    assert speed.is_visible()
+    speed.select_option("2")
+    assert speed.input_value() == "2"
+    page.locator("#closeDialog").click()
+    page.locator("#soundSettings").click()
+    assert page.locator("#settingsSpeed").input_value() == "2"
+    page.locator("#settingsSpeed").select_option("1")
+    page.locator("#closeDialog").click()
     toggle = page.locator("#chatToggle")
     panel = page.locator("#squadConversation")
     assert toggle.get_attribute("aria-expanded") == "false"
