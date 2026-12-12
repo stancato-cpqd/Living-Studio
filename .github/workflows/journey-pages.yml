@@ -7,7 +7,7 @@ on:
     branches: [main]
     paths:
       - 'journeys/**'
-      - 'kit/**'
+      - 'archive/kit-v2.5.5/**'
       - 'tools/build_journey_site.py'
       - 'tools/journey_player/**'
       - 'design-system/**'
@@ -43,7 +43,7 @@ jobs:
         run: |
           export CHROMIUM_PATH="$(python -c 'from playwright.sync_api import sync_playwright; p = sync_playwright().start(); print(p.chromium.executable_path); p.stop()')"
           mkdir "$RUNNER_TEMP/journey-smoke"
-          cp kit/library/samples/commercial.journey.json "$RUNNER_TEMP/journey-smoke/"
+          git show 5c8c8b14563a28debb5a5d414252a1e588889fe4:kit/library/samples/commercial.journey.json > "$RUNNER_TEMP/journey-smoke/commercial.journey.json"
           python tools/build_journey_site.py --source "$RUNNER_TEMP/journey-smoke" --output "$RUNNER_TEMP/journey-smoke-site"
           test -s "$RUNNER_TEMP/journey-smoke-site/journeys/commercial-demo.html"
           python tools/build_journey_site.py --output "$RUNNER_TEMP/journey-site"
