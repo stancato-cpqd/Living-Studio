@@ -1,0 +1,99 @@
+"""Verify delegated Jira actions and detached speech through the built player."""
+import os
+from pathlib import Path
+import sys
+
+from playwright.sync_api import sync_playwright
+
+JOURNEY_ID = "jatai-autosservico-cap01-piloto"
+
+
+def main(site):
+    url = (site / "journeys" / f"{JOURNEY_ID}.html").resolve().as_uri()
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"))
+        for width, height in ((1440, 900), (390, 844), (320, 740)):
+            page = browser.new_page(
+                viewport={"width": width, "height": height},
+                is_mobile=width < 500, has_touch=width < 500, reduced_motion="reduce",
+            )
+            errors = []
+            page.on("pageerror", lambda error: errors.append(str(error)))
+            page.goto(url + "?skipTour=1")
+            results = page.evaluate("""async () => {
+              const q = SGSceneQA;
+              const issueId = 'JAT-DEMO-001';
+              const scenario = DATA.scenario;
+              const end = SGEngine.replay(scenario);
+              const issue = end.issues[issueId];
+              const executions = issue.jiraHistory.map(({operation, requestedBy, executedBy}) =>
+                [operation, requestedBy, executedBy]);
+              const rejected = [];
+              for (const mutate of [
+                e => { e[1].payload.request = 'missing'; },
+                e => { e[1].payload.id = 'OTHER-ISSUE'; },
+                e => { e[1].payload.request = e.at(-2).id; },
+                e => { e[0].actor.kind = 'ai'; },
+                e => { e.at(-1).payload.request = e[0].id; },
+                e => { e.at(-1).payload.artifacts = ['missing']; },
+                e => { e.push({...e.at(-1), id: 'DUPLICATE-EXECUTION'}); },
+              ]) {
+                const events = structuredClone(scenario.events);
+                mutate(events);
+                try { SGEngine.replay({...scenario, events}); rejected.push(false); }
+                catch { rejected.push(true); }
+              }
+              const speechOK = [];
+              const images = document.querySelector('#sceneNow');
+              const bubble = document.querySelector('#bubble');
+              const tail = document.querySelector('#speechTail');
+              async function seek(id) {
+                const i = DATA.beatIds.indexOf(id);
+                const frame = q.frames.find(f => f.kind === 'dialogue' && f.i === i);
+                q.seek(frame.start + frame.ms * .8);
+                await images.decode();
+                await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+                return i;
+              }
+              for (const id of [...DATA.beatIds, 'B-001', 'B-015']) {
+                const i = await seek(id);
+                const cast = DATA.cast.find(c => c.id === DATA.beats[i][2]);
+                const avatar = document.querySelector('#speakerAvatar');
+                const stage = document.querySelector('#stage').getBoundingClientRect();
+                const bounds = bubble.getBoundingClientRect();
+                speechOK.push(!bubble.hidden && tail.hasAttribute('hidden') &&
+                  getComputedStyle(tail).display === 'none' &&
+                  document.querySelector('#speakerName').textContent === cast.role &&
+                  avatar.dataset.actor === cast.id && avatar.src === cast.avatar &&
+                  bounds.top >= images.getBoundingClientRect().bottom - 1 &&
+                  bounds.left >= stage.left - 1 && bounds.right <= stage.right + 1 &&
+                  bounds.bottom <= stage.bottom + 1);
+              }
+              return {
+                executions, rejected, speechOK, status: issue.status, level: issue.level,
+                responsible: issue.ownership.assignee.id, documents: issue.documentLinks,
+                aiActions: SGEngine.metrics(end).aiActions,
+                movedBeforeDocuments: scenario.events.findIndex(e => e.payload.to === 'discovery')
+                  < scenario.events.findIndex(e => e.type === 'artifact.create'),
+              };
+            }""")
+            assert results["executions"] == [
+                ["create", "produto", "assistant"], ["update", "produto", "assistant"],
+            ], results
+            assert all(results["rejected"]) and all(results["speechOK"]), results
+            assert results["status"] == "Em análise/discovery" and results["level"] == "FL3", results
+            assert results["responsible"] == "produto" and results["aiActions"] == 2, results
+            assert results["documents"] == ["DOC-01", "DOC-02"] and results["movedBeforeDocuments"], results
+            page.locator('#speechActions [data-action-event="EV-014"]').click()
+            history = page.locator("#dialogBody").inner_text()
+            for label in ("Descrição no Jira", "Criação solicitada por", "Atualização solicitada por",
+                          "executada por", "roteiro de entrevistas"):
+                assert label in history, history
+            assert not errors, errors
+            page.close()
+        browser.close()
+    print("Jataí contract and player passed on desktop and mobile")
+
+
+if __name__ == "__main__":
+    main(Path(sys.argv[1]))
