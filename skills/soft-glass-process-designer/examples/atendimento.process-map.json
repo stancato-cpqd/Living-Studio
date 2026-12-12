@@ -2,23 +2,137 @@
   "format": "soft-glass.process-map/1",
   "journeyId": "atendimento-exemplo",
   "case": {
-    "theme": {"value": "Pessoa pede atendimento e recebe uma solução", "source": "user", "state": "confirmed"},
-    "purpose": {"value": "Mostrar como uma solicitação pode ser resolvida", "source": "agent-proposal", "state": "proposed"},
-    "audience": {"value": "Equipe que acompanha o atendimento", "source": "agent-proposal", "state": "to-define"},
-    "domain": {"value": "Atendimento genérico", "source": "agent-proposal", "state": "proposed"},
-    "protagonist": {"value": "Pessoa solicitante", "source": "agent-proposal", "state": "proposed"},
-    "initialSituation": {"value": "Uma necessidade ainda não resolvida", "source": "agent-proposal", "state": "proposed"},
-    "desiredOutcome": {"value": "A pessoa recebe uma solução e entende o resultado", "source": "agent-proposal", "state": "proposed"}
+    "theme": {
+      "value": "Pessoa pede atendimento e recebe uma solução",
+      "source": "user",
+      "state": "confirmed"
+    },
+    "purpose": {
+      "value": "Mostrar como uma solicitação pode ser resolvida",
+      "source": "agent-proposal",
+      "state": "proposed"
+    },
+    "audience": {
+      "value": "Equipe que acompanha o atendimento",
+      "source": "agent-proposal",
+      "state": "to-define"
+    },
+    "domain": {
+      "value": "Atendimento genérico",
+      "source": "agent-proposal",
+      "state": "proposed"
+    },
+    "protagonist": {
+      "value": "Pessoa solicitante",
+      "source": "agent-proposal",
+      "state": "proposed"
+    },
+    "initialSituation": {
+      "value": "Uma necessidade ainda não resolvida",
+      "source": "agent-proposal",
+      "state": "proposed"
+    },
+    "desiredOutcome": {
+      "value": "A pessoa recebe uma solução e entende o resultado",
+      "source": "agent-proposal",
+      "state": "proposed"
+    }
   },
   "process": {
     "mode": "illustrative",
-    "rationale": {"value": "Etapas ilustrativas para contar a história; nenhum processo oficial foi informado", "source": "agent-proposal", "state": "proposed"},
+    "rationale": {
+      "value": "Etapas ilustrativas para contar a história; nenhum processo oficial foi informado",
+      "source": "agent-proposal",
+      "state": "proposed"
+    },
     "steps": [
-      {"id": "receber-pedido", "name": "Receber pedido", "purpose": "Entender a necessidade", "actors": ["Pessoa solicitante", "Pessoa atendente"], "inputs": ["Pedido inicial"], "activities": ["Ouvir e esclarecer o pedido"], "outputs": ["Necessidade descrita"], "choices": [], "source": "agent-proposal", "state": "proposed"},
-      {"id": "analisar-pedido", "name": "Analisar pedido", "purpose": "Encontrar um caminho de resolução", "actors": ["Pessoa atendente"], "inputs": ["Necessidade descrita"], "activities": ["Investigar alternativas"], "outputs": ["Alternativa de solução"], "choices": [{"question": "Há informação suficiente?", "outcomes": ["Sim: seguir", "Não: pedir esclarecimento"]}], "source": "agent-proposal", "state": "proposed"},
-      {"id": "explicar-solucao", "name": "Explicar solução", "purpose": "Comunicar o resultado", "actors": ["Pessoa atendente", "Pessoa solicitante"], "inputs": ["Alternativa de solução"], "activities": ["Apresentar a solução e confirmar entendimento"], "outputs": ["Resultado comunicado"], "choices": [], "source": "agent-proposal", "state": "proposed"}
+      {
+        "id": "receber-pedido",
+        "name": "Receber pedido",
+        "purpose": "Entender a necessidade",
+        "actors": [
+          "Pessoa solicitante",
+          "Pessoa atendente"
+        ],
+        "inputs": [
+          "Pedido inicial"
+        ],
+        "activities": [
+          "Ouvir e esclarecer o pedido"
+        ],
+        "outputs": [
+          "Necessidade descrita"
+        ],
+        "choices": [],
+        "source": "agent-proposal",
+        "state": "proposed"
+      },
+      {
+        "id": "analisar-pedido",
+        "name": "Analisar pedido",
+        "purpose": "Encontrar um caminho de resolução",
+        "actors": [
+          "Pessoa atendente"
+        ],
+        "inputs": [
+          "Necessidade descrita"
+        ],
+        "activities": [
+          "Investigar alternativas"
+        ],
+        "outputs": [
+          "Alternativa de solução"
+        ],
+        "choices": [
+          {
+            "question": "Há informação suficiente?",
+            "outcomes": [
+              "Sim: seguir",
+              "Não: pedir esclarecimento"
+            ]
+          }
+        ],
+        "source": "agent-proposal",
+        "state": "proposed"
+      },
+      {
+        "id": "explicar-solucao",
+        "name": "Explicar solução",
+        "purpose": "Comunicar o resultado",
+        "actors": [
+          "Pessoa atendente",
+          "Pessoa solicitante"
+        ],
+        "inputs": [
+          "Alternativa de solução"
+        ],
+        "activities": [
+          "Apresentar a solução e confirmar entendimento"
+        ],
+        "outputs": [
+          "Resultado comunicado"
+        ],
+        "choices": [],
+        "source": "agent-proposal",
+        "state": "proposed"
+      }
     ]
   },
-  "decisions": [{"value": "Usar etapas ilustrativas sem quadro visível por enquanto", "source": "agent-proposal", "state": "proposed"}],
-  "gaps": [{"need": "Confirmar público e finalidade", "owner": "user"}, {"need": "Confirmar se há processo oficial", "owner": "user"}]
+  "decisions": [
+    {
+      "value": "Avaliar quadro visível após definir o caso ilustrativo",
+      "source": "agent-proposal",
+      "state": "proposed"
+    }
+  ],
+  "gaps": [
+    {
+      "need": "Confirmar público e finalidade",
+      "owner": "user"
+    },
+    {
+      "need": "Confirmar se há processo oficial",
+      "owner": "user"
+    }
+  ]
 }
