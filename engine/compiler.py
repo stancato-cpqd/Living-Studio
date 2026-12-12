@@ -5,11 +5,14 @@ import shutil
 import subprocess
 import tarfile
 
+from engine.v1_1.schema import install as install_v1_1_schema
+
 ROOT = Path(__file__).resolve().parents[1]
+BASELINE_REVISION = "5c8c8b14563a28debb5a5d414252a1e588889fe4"
 COMPILER_REVISIONS = {
-    ("soft-glass.journey/1", 1, "1.0"): "5c8c8b14563a28debb5a5d414252a1e588889fe4",
+    ("soft-glass.journey/1", 1, "1.0"): (BASELINE_REVISION, None),
+    ("soft-glass.journey/1", 1, "1.1"): (BASELINE_REVISION, "v1_1"),
 }
-BASELINE_REVISION = COMPILER_REVISIONS[("soft-glass.journey/1", 1, "1.0")]
 
 
 def fingerprint(directory):
@@ -30,10 +33,11 @@ def install_verified(source, target):
         shutil.copy2(source, target)
 
 
-def prepare_compiler(revision, workspace):
-    if revision not in COMPILER_REVISIONS.values():
+def prepare_compiler(selection, workspace):
+    if selection not in COMPILER_REVISIONS.values():
         raise ValueError("Revisão de compilador não autorizada")
-    destination = workspace / revision
+    revision, overlay = selection
+    destination = workspace / (f"{revision}-{overlay}" if overlay else revision)
     if not destination.exists():
         archive = workspace / f"{revision}.tar"
         subprocess.run(
@@ -49,4 +53,10 @@ def prepare_compiler(revision, workspace):
             install_verified(ROOT / "assets/v1/assets", runtime / "assets")
             install_verified(ROOT / "assets/v1/asset-manifest.json", runtime / "asset-manifest.json")
             install_verified(ROOT / "contracts/v1", destination / "kit/contracts")
+        if overlay == "v1_1":
+            subprocess.run(
+                ["git", "apply", str(ROOT / "engine/v1_1/runtime.patch")],
+                cwd=destination, check=True,
+            )
+            install_v1_1_schema(destination / "kit/contracts/scenario.schema.json")
     return destination / "kit/authoring/author_package.py"

@@ -34,7 +34,7 @@ FEATURED_CARDS = {
 }
 
 
-EXPERIMENTAL_JOURNEYS = {"piloto-visual-arquitetura"}
+EXPERIMENTAL_JOURNEYS = {"piloto-visual-arquitetura", "jatai-autosservico-cap01-piloto"}
 
 
 def compiler_revision(path):
@@ -58,8 +58,8 @@ def compiler_revision(path):
 
 
 def compile_journey(path, workspace):
-    data, revision = compiler_revision(path)
-    compiler = prepare_compiler(revision, workspace)
+    data, selection = compiler_revision(path)
+    compiler = prepare_compiler(selection, workspace)
     with TemporaryDirectory(dir=workspace) as temp:
         work = Path(temp)
         report = work / "validation.json"
