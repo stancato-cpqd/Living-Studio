@@ -105,8 +105,8 @@ def apply_player_presentation(page):
     styles = (PLAYER_PRESENTATION / "conversation.css").read_bytes() + b"\n" + (DESIGN_SYSTEM / "themes.css").read_bytes() + b"\n" + (DESIGN_SYSTEM / "player.css").read_bytes()
     script = (PLAYER_PRESENTATION / "conversation.js").read_bytes()
     setup = script + (
-        b"\nmountFloatingConversation($('stage'), document.querySelector('.chat'), SGOnboarding.steps);\n"
-        "SGOnboarding.steps.push(['#catalogHome', 'Voltar ao catálogo', 'Clique no S do Studio para voltar à seleção de jornadas.']);\\n".encode("utf-8") +
+        b"\nmountFloatingConversation($('stage'), document.querySelector('.chat'), SGOnboarding.steps);\n" +
+        "SGOnboarding.steps.push(['#catalogHome', 'Voltar ao catálogo', 'Clique no S do Studio para voltar à seleção de jornadas.']);\n".encode("utf-8") +
         b"if (!inIntro) layoutSpeech(currentBeat);\n"
     )
     # Update the tour copy for the presentation-only playback simplification.
