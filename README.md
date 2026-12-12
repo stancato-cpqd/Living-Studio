@@ -7,7 +7,7 @@ Fonte de projeto do Living Studio. O kit v2.5.5 é uma referência congelada, n�
 | Pasta | Conteúdo |
 |---|---|
 | `kit/` | Conteúdo expandido de `living-studio-codex-kit-v2.5.5.zip` da pasta Drive `Living Studio`. O ZIP interno da distribuição está expandido em `kit/dist/skill-expanded/`; o arquivo ZIP não é publicado no Git. Os hashes originais permanecem registrados para conferência contra o download de origem. |
-| `skills/` | Fontes abertas das duas skills candidatas r2 e dos contratos compartilhados incluídos nelas. Futuras skills ficam aqui. |
+| [`skills/`](skills/README.md) | Visão geral, modo de uso e fontes das seis skills candidatas, com detalhes em cada `SKILL.md`. |
 | `archive/drive-uploaded-skill/` | Conteúdo expandido do `skill.zip` enviado separadamente ao Drive, preservado como referência histórica. Esta cópia tem uma diferença em `SKILL.md` em relação ao ZIP interno do kit. |
 | `docs/` | Backlog, checklist, contrato editorial, manifesto e adendos. |
 | `examples/` | Plano de expressões e imagem de auditoria enviados ao Drive. |

@@ -9,7 +9,7 @@ Atualizado em 2026-12-12. Escopo: pacotes candidatos de projeto, ainda não inst
 - [x] Embutir cópias idênticas do contrato, schema, manifesto, dois adendos e oito contratos selecionados do kit nos dois ZIPs existentes.
 - [x] Verificar hash dos arquivos compartilhados e de todos os oito contratos do kit em ambos os ZIPs.
 - [x] Rejeitar handoff com baseline errado, referência insegura e estado `validated` sem teste/evidência.
-- [ ] Adaptar as quatro skills novas ao mesmo protocolo e testar handoffs cruzados de verdade.
+- [x] Adaptar as quatro candidatas ao protocolo 0.2 e testar a passagem dos handoffs nos exemplos de atendimento e software; uso em conversa real ainda pendente.
 - [ ] Conferir todos os contratos com a instalação real do player antes de declarar compatibilidade operacional.
 
 ## Skills existentes
@@ -26,18 +26,18 @@ Atualizado em 2026-12-12. Escopo: pacotes candidatos de projeto, ainda não inst
 ## Skills novas e jornada do zero
 
 - [x] Criar candidata Process Designer: caso, processo opcional, etapas e premissas identificadas; contrato/handoff e dois exemplos validados estruturalmente. Uso conversacional e aceite seguem pendentes.
-- [ ] Criar Workflow Designer: níveis, colunas, transições e critérios quando houver quadro; validar no reducer.
-- [ ] Criar Story Director: capítulos, beats, eventos, artefatos e indicadores coerentes com o processo e workflow.
+- [x] Criar candidata Workflow Designer: opção sem quadro e perfil de atendimento validado no schema e reducer; replay de cenário e cadastro no destino pendentes.
+- [x] Criar candidata Story Director: outlines de atendimento e software com capítulos, beats, cursores e eventos do catálogo; conversão/compilação ainda pendentes.
 - [x] Criar candidata Scene Studio: planos de ambiente, enquadramento, composição, participantes, âncoras e assets propostos; dois casos passaram validação cruzada com beats. Piloto e QA visual pendentes.
 - [ ] Executar caso de atendimento iniciado apenas com uma ideia, incluindo opção sem quadro visível.
 - [ ] Repetir com caso de software e detectar pressupostos específicos de CPQD fora do contexto.
-- [ ] Conferir passagem de `brief → process → workflow opcional → story → characters/scenes → integration`, com lacunas e decisões preservadas.
+- [x] Conferir nos exemplos a passagem `process → workflow opcional → story → scene`, com IDs, lacunas, decisões e baseline preservados. O briefing em conversa, Character Studio e integração final ainda precisam de teste conjunto.
 - [ ] Instalar as seis skills somente depois dos testes conjuntos e da revisão do usuário.
 
 ## Repositório de projeto
 
 - [x] Preservar r1 e registrar o código fonte das duas skills r2 em snapshot Git local do projeto.
-- [x] Receber a URL `stancato-cpqd/Living-Studio`; o repositório foi tornado privado, mas ainda falta acesso do ChatGPT Codex Connector a ele.
+- [x] Receber a URL `stancato-cpqd/Living-Studio` e confirmar acesso ao repositório privado.
 - [x] Inventariar os cinco arquivos da pasta Drive `Living Studio` e comparar SHA-256 dos downloads com as cópias de trabalho; todos coincidiram. Preparar localmente o kit e a skill histórica expandidos, as skills r2 e documentos em árvore de 853 arquivos; `verify_frozen.py` passou para 237 arquivos.
 - [x] Confirmar acesso e publicar a árvore preparada como arquivos individuais; ZIP interno expandido, com hash original documentado.
 - [x] Mesclar a importação inicial; passar a versionar alterações futuras em branch/PR.
