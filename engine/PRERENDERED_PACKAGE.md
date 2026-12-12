@@ -10,3 +10,5 @@ Pendências: executar CI e validar com o ZIP de imagens reais, aceite estético,
 
 ## Ajuste de balões do piloto
 A seleção de posição nos beats com imagem pré-renderizada considera rostos, cabeçalho, rótulo da etapa e botão de conversa. A preferência por uma ponta indicadora é subordinada à segurança visual; se não houver espaço suficiente, manter a supressão segura do player. Fallback e jornadas avulsas mantêm geometria legada. Teste com coordenadas reais do piloto em raster sintético; repetir QA com imagens reais no Codex antes de considerar aceite.
+
+Em telas até 480 px, o palco dos beats opt-in tem altura mínima de 420 px e usa contain, preservando o raster completo e criando espaço adicional acima/abaixo para balões. A classe é removida ao entrar em abertura, aviso ou beat legado. Validar retorno por seek e regressões; não alterar o tamanho de texto ou esconder rótulos para fazer o teste passar.

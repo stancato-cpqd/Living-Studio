@@ -134,6 +134,7 @@ def apply_visual_package(page, folder, journey_id):
 def apply_bubble_placement(page):
     """Patch only opt-in dialogue geometry, using exact pinned integration points."""
     patches = (
+        (b"if(changed){if(inIntro){", b"$(\'stage\').classList.toggle(\'site-visual-dialogue\',!inIntro&&Boolean(DATA.siteVisualByBeat?.[DATA.beatIds[i]]));if(changed){if(inIntro){"),
         (b"function layoutSpeech(i){", (Path(__file__).resolve().parents[1] / "tools/journey_player/prerendered_bubbles.js").read_bytes() + b"\nfunction layoutSpeech(i){"),
         (b"for(const xx of xs)for(const yy of ys){", b"const sitePlacement=DATA.siteVisualByBeat?.[DATA.beatIds[i]];if(sitePlacement)siteExpandCandidates(xs,ys,bw,bh,stage,sr,point,P.anchors[visualFor(i)],ox,oy,iw,ih);for(const xx of xs)for(const yy of ys){"),
         (b"const score=titleOverlap*4+", b"const score=(sitePlacement?sitePlacementPenalty(x,y,bw,bh,point,stage,sr,P.anchors[visualFor(i)],ox,oy,iw,ih):0)+titleOverlap*4+"),
@@ -141,4 +142,6 @@ def apply_bubble_placement(page):
     for old, new in patches:
         require(page.count(old) == 1, "Unsupported speech placement integration point")
         page = page.replace(old, new, 1)
-    return page
+    style = (Path(__file__).resolve().parents[1] / "tools/journey_player/prerendered_bubbles.css").read_bytes()
+    require(page.count(b"</head>") == 1, "Unsupported speech style integration point")
+    return page.replace(b"</head>", b"<style>" + style + b"</style></head>", 1)

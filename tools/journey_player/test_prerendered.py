@@ -104,12 +104,13 @@ def main(site):
                         const label=document.getElementById('sceneLabel').getBoundingClientRect();
                         const labelOverlap=Math.max(0,Math.min(a.right,label.right)-Math.max(a.left,label.left))*Math.max(0,Math.min(a.bottom,label.bottom)-Math.max(a.top,label.top));
                         const tail=Number(document.getElementById('speechTail').dataset.length);
-                        results.push({id,labelOverlap,tail,match:image.src===DATA.scenes[key],speaker:b.dataset.speaker===DATA.beats[i][2],inside:a.left>=s.left-1&&a.right<=s.right+1&&a.top>=s.top-1&&a.bottom<=s.bottom+1});
+                        results.push({id,labelOverlap,tail,expanded:stage.classList.contains('site-visual-dialogue'),match:image.src===DATA.scenes[key],speaker:b.dataset.speaker===DATA.beats[i][2],inside:a.left>=s.left-1&&a.right<=s.right+1&&a.top>=s.top-1&&a.bottom<=s.bottom+1});
                     }
                     return results;
                 }""")
                 assert all(x["match"] and x["speaker"] and x["inside"] for x in report),report
                 assert all(x["labelOverlap"]<=1 and x["tail"]>=5 for x in report if x["id"]=="B-009"), report
+                assert all(x["expanded"] == (x["id"] in ("B-008","B-009")) for x in report), report
                 assert not errors,errors
                 print(width,report,flush=True)
                 page.close()
