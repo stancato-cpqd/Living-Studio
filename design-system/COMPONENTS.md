@@ -19,7 +19,7 @@ Cada componente: estados default, hover, focus, selected, disabled quando aplic�
 | Simulation | SpeechBubble | autor, fala, cauda, max 3–4 linhas antes de expandir; scale/translate/fade |
 | Simulation | AcrylicChat | autor, avatar, texto, hora simulada, scroll auto condicional, histórico; sem composer no modo passivo |
 | Simulation | JourneyTimeline | nós completos check, atual anel violeta, futuros neutros, gate/impedimento rotulado |
-| Simulation | Playback | anterior/próximo/play/pause/reiniciar/velocidade/seek; estado visível |
+| Simulation | Playback | anterior/próximo/play/pause/reiniciar/seek; estado visível; velocidade exclusivamente em Configurações |
 | Workflow | KanbanBoard / Column | seletor FL, coluna pastel, título, contagem, WIP opcional e scroll |
 | Workflow | IssueCard | ID mono, título, tipo, responsável/estado; branco elevado; impedimento rotulado |
 | Workflow | DragPreview / DropZone | sombra, inclinação, curva, alvo tracejado, reflow; animação não muda regras |
@@ -33,6 +33,8 @@ Cada componente: estados default, hover, focus, selected, disabled quando aplic�
 | Assessment | Result / Recommendation | score, cobertura, limitações, ações priorizadas |
 | Process | MacroActivity / ActivityRow | ícone, título, descrição, entradas/saídas e expansão |
 | Process | Artifact / Role / AI Capability | tipo, origem, responsável, descrição e estado de revisão |
+
+O palco não exibe badge de dia simulado; a informação temporal permanece disponível nos dados e indicadores pertinentes.
 
 ## Contratos de composição
 Um `eventId` identifica o evento narrativo; `actorId`, `sceneId`, `utterance`, `issueTransition`, `metricChanges` são opcionais e independentes. Um único estado de reprodução alimenta palco, chat, kanban e timeline. Cards usam IDs estáveis. Animações são projeções do estado, não fonte de verdade. As APIs completas serão definidas na etapa Simulation Engine.
