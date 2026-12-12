@@ -12,6 +12,8 @@ on:
       - 'assets/**'
       - 'contracts/**'
       - 'tools/build_journey_site.py'
+      - 'tools/visual_baseline_audit.py'
+      - 'tools/test_visual_composition.py'
       - 'tools/journey_player/**'
       - 'design-system/**'
       - '.github/workflows/journey-pages.yml'
@@ -52,6 +54,15 @@ jobs:
           python tools/build_journey_site.py --output "$RUNNER_TEMP/journey-site"
           python tools/journey_player/test_conversation.py "$RUNNER_TEMP/journey-site"
           python tools/journey_player/test_theme.py "$RUNNER_TEMP/journey-site"
+      - name: Testar contrato visual candidato e auditor
+        run: python tools/test_visual_composition.py
+      # Gate de comparação da baseline apenas para o PR inicial da composição.
+      # Não comparar futuras alterações visuais intencionais com a publicação anterior.
+      - name: Conferir baseline visual publicada (issue 28)
+        if: github.event_name == 'pull_request' && github.head_ref == 'feat/28-visual-composition-contract'
+        run: |
+          python tools/visual_baseline_audit.py "$RUNNER_TEMP/journey-site" --compare-live --output "$RUNNER_TEMP/visual-audit"
+          python -c 'import json, pathlib, os; r=json.loads((pathlib.Path(os.environ["RUNNER_TEMP"])/"visual-audit/report.json").read_text()); print(json.dumps({k: {"match":v["match"], "images":v["live"]["images"], "beatCount":len(v["live"]["beats"])} for k,v in r.items()}, indent=2))'
       - if: github.ref == 'refs/heads/main' && vars.JOURNEY_PAGES_ENABLED == 'true'
         uses: actions/upload-pages-artifact@v3
         with:
