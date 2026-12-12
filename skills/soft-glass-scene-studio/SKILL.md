@@ -1,10 +1,10 @@
 ---
 name: soft-glass-scene-studio
-description: Dirigir cenas para jornadas Living Studio com ambientes vazios reutilizáveis, enquadramentos, composição em camadas, slots, elenco, poses, expressões e âncoras, a partir de beats e personagens definidos. Gerar planos editoriais e, quando houver capacidade visual, assets candidatos com revisão de identidade e legibilidade. Usar após Story Director para planejar cena por beat; não afirmar que imagens novas estão cadastradas nem que raster equivale a rig 3D.
+description: Dirigir e gerar cenas completas pré-renderizadas com IA para jornadas Living Studio. Usar para planejar ou gerar ambiente, elenco, ações, emoções, postura, enquadramento e continuidade a partir de beats e referências visuais canônicas. Entregar imagens candidatas e âncoras por cena, sem composição em camadas nem publicação automática.
 ---
 # Soft Glass Scene Studio
 
-Revisão 1.1; contrato de colaboração `0.2`; kit de referência `v2.5.5`. O fluxo de composição em camadas usa o contrato candidato 0.1 separado do legado. A direção de cena é editorial e não entra em `soft-glass.journey/1`.
+Revisão 1.2 — cenas completas pré-renderizadas; contrato de colaboração 0.2. O candidato em camadas 0.1 é histórico, não utilizar para novas autorias.
 
 ## Entradas e entregas
 
@@ -12,15 +12,9 @@ Revisão 1.1; contrato de colaboração `0.2`; kit de referência `v2.5.5`. O fl
 - Ler `references/shared/SKILLS_CONTRACT.md`, manifesto, `HANDOFF_SCHEMA.json`, `SCENE_DIRECTION_CONTRACT.md` e `EXPRESSIONS_CONTRACT.md`; executar `python scripts/validate_shared.py --check`. Comparar kit/registro do destino com o snapshot antes de indicar disponibilidade.
 - Entregar `scene-plan.json` conforme `references/SCENE_PLAN_SCHEMA.json` e handoff separado. Executar `python scripts/validate_scene.py <plano> <handoff> <roteiro>` para conferir beats, cenas, participantes e pendências; o roteiro precisa ser o outline real da Story Director.
 
-## Composição em camadas (candidata)
-
-- Consultar `references/LAYERED_SCENES.md` antes de produzir ambientes novos. Verificar `python scripts/check_composition.py --references`; abrir a cena publicada correspondente em `assets/published/` como referência estética obrigatória. Se não puder inspecionar a imagem, limitar-se a direção editorial.
-- Receber as variantes candidatas da Character Studio, escolher planos e slots compatíveis, produzir fundo vazio e camadas de mobiliário separadas. Não tratar o raster legado com pessoas como fundo. Entregar `scene-composition.json` e imagens apenas quando existirem de fato; validar com `python scripts/check_composition.py <pasta>`. Manter cenário, personagens e aceite separados. Não inserir esse manifesto no Journey Package 1.0.
-
-## Procedimento
-
-1. Para cada beat, distinguir capítulo, etapa de processo, cena e estado de workflow. Definir intenção visual, ambiente, enquadramento, elenco, posição, olhar, gesto, luz, profundidade e âncora de balão. `medium-open` é preferência editorial para cenas novas, variando quando a ação pedir; não mudar o default do runtime.
-2. Declarar se o fundo já contém elenco integrado ou se a composição precisa de camadas. Uma imagem raster de pose não oferece face e corpo combináveis à vontade; desenhar variantes realmente necessárias. Preservar traços da referência canônica e reações de ouvintes, inclusive quando outro personagem fala.
-3. Registrar cada asset como `proposed`, `candidate` ou `registered-verified`. Só usar o último após comparar ID, versão, dimensões e âncora com o registro real de destino; evidenciar no campo `verification`. Sem evidência, manter `proposed`/`candidate` e lacuna de cadastro. A Character Studio produz/revisa personagens; esta skill coordena ambiente e composição. Se geração visual estiver disponível, produzir um piloto, comparar desktop/mobile e solicitar aceite visual. Sem geração, entregar direção e prompts como candidatos textuais.
-4. Considerar recorte, oclusão, mãos/pés, legibilidade do rosto e balões, continuidade de objetos e posição, seek/replay, áudio e reduced motion. Se a imagem existente não permitir novo enquadramento, pedir variante real; não simular afastamento ampliando fundo vazio.
-5. Validar referências e handoff. A Journey Author decide o que compila com registro confiável. Não introduzir pose, expressão ou enquadramento novos no pacote atual e não alterar schema, renderer ou goldens para aceitar o plano.
+## Fluxo ativo — imagens completas
+1. Ler references/PRERENDERED_SCENES.md. Verificar referências publicadas com python scripts/check_composition.py --references (somente hashes) e visualizar a cena de referência em assets/published/. Receber arquivos canônicos reais da Character Studio e anexá-los à geração.
+2. Agrupar beats por mudança visual relevante; escolher elenco, ambiente, postura, emoção, reações e enquadramento. Preservar mobiliário e iluminação. Não exigir imagem por fala.
+3. Gerar cada cena completa como imagem horizontal 16:9 individual, sem UI, texto narrativo ou pranchas. Anexar referências canônicas e, quando disponível, cena anterior aprovada. Se não houver ferramenta capaz de receber referência, entregar plano/prompts e declarar limitação.
+4. Comparar sequência e identidade, corrigir inconsistências, obter aceite humano. Medir âncoras de fala no raster final; verificar desktop/mobile. Entregar imagens imutáveis, hashes, dimensões, IDs/revisões, intenção, referências, mapa beat -> imagem, QA e handoff. Não inventar arquivos nem aprovações.
+5. Journey Author valida as associações editoriais; registro e compatibilidade no destino são separados. Não modificar Journey Package 1.0, runtime ou goldens; não chamar IA no build.

@@ -1,4 +1,6 @@
-# Composição visual — candidata 0.1 (issue #28)
+# Composição visual em camadas — histórico candidato 0.1 (issue #28)
+
+**SUPERADO em 12/12/2026:** a decisão ativa é [cenas completas pré-renderizadas](../../docs/PRERENDERED_SCENES.md). Não implementar este motor nem usar este contrato para novas autorias. Preservado apenas para rastreabilidade. A auditoria da baseline foi aprovada no run 49007497069.
 
 Estado: proposta de contrato para piloto, **não importável**, não suportada pelo player. Não é versão nova do Journey Package. A integração executável e sua versão serão definidas após piloto. O contrato 1.0, assets/v1, goldens e compilador fixado permanecem intactos.
 
