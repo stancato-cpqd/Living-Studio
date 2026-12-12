@@ -35,6 +35,7 @@ class SceneTests(unittest.TestCase):
             self.assertTrue(run(data)["valid"])
             for change in (
                 lambda x: x["scene"]["views"][0].update(maxParticipants=2),
+                lambda x: x["scene"]["views"][0]["foreground"].append(copy.deepcopy(x["scene"]["views"][0]["foreground"][0])),
                 lambda x: x["scene"]["views"][0]["foreground"][0].update(depth=1),
                 lambda x: x["scene"]["views"][0]["slots"][0]["rect"].update(x=0.9),
                 lambda x: x["scene"]["views"][0].update(backgroundAssetId="missing"),

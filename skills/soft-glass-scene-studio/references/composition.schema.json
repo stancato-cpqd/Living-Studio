@@ -401,7 +401,8 @@
               "prototype",
               "__proto__"
             ]
-          }
+          },
+          "description": "Empty-of-people environment including fixed furniture, decor and lighting."
         },
         "minParticipants": {
           "type": "integer",
@@ -423,7 +424,9 @@
           "items": {
             "$ref": "#/$defs/foreground"
           },
-          "minItems": 0
+          "minItems": 0,
+          "maxItems": 1,
+          "description": "Optional single fixed occlusion overlay bundled with this scene view, not selectable per beat."
         }
       },
       "required": [

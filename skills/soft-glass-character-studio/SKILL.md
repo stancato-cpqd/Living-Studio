@@ -28,3 +28,6 @@ Revisão 1.2, protocolo compartilhado 0.2. A referência principal é a imagem p
 - Receber da Journey Author o papel, cenas, intenções de atuação, enquadramentos e estados desejados. Retornar IDs propostos, combinações existentes e lacunas, sem inventar referências executáveis.
 - A Journey Author cuida da narrativa e da direção editorial. O Codex cadastra assets confiáveis e implementa composição, transições, anchors e suporte do compilador. O formato atual usa fundos com elenco integrado; avatar/pose em arquivos não implica troca no palco.
 - Preservar Experience Lock; mudanças perceptíveis exigem aprovação. Não acionar Jira, CRM, Drive ou sistemas externos por conta própria. Não incluir fontes de tipografia no pacote.
+
+## Cenário fixo — regra aprovada
+- Tratar mobiliário, decoração, telas e iluminação como parte fixa do cenário. A view pode ter no máximo uma camada fixa transparente de oclusão, agrupada, aplicada automaticamente. Não criar catálogo de objetos nem permitir seleção, posição ou animação de móveis por beat. A jornada seleciona apenas cenário, plano, personagens, slots e variantes. Preservar personagens isolados e regras de encaixe.
