@@ -27,7 +27,7 @@ Atualizado em 2026-12-12. Escopo: pacotes candidatos de projeto, ainda não inst
 
 - [ ] Criar Process Designer: caso, processo opcional, etapas e premissas identificadas.
 - [ ] Criar Workflow Designer: níveis, colunas, transições e critérios quando houver quadro; validar no reducer.
-- [x] Criar candidata Story Director: outline com capítulos, beats, cursores e eventos do catálogo; atendimento e software passaram validação editorial. Conversão/compilação ainda pendentes.
+- [ ] Criar Story Director: capítulos, beats, eventos, artefatos e indicadores coerentes com o processo e workflow.
 - [ ] Criar Scene Studio: ambientes, enquadramentos, composição, âncoras e assets candidatos.
 - [ ] Executar caso de atendimento iniciado apenas com uma ideia, incluindo opção sem quadro visível.
 - [ ] Repetir com caso de software e detectar pressupostos específicos de CPQD fora do contexto.
