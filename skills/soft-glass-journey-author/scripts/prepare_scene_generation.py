@@ -47,9 +47,11 @@ def prepare(package, plan, catalog_path):
         raise ValueError("IDs de imagem duplicados")
 
     output = []
+    previous_camera = None
     for shot in plan:
         frames = [by_id[beat] for beat in shot["beats"]]
-        cast = shot["cast"]
+        blocking = shot["blocking"]
+        cast = list(blocking)
         scene_actions = [event for frame in frames for event in frame["events"]]
         event_actors = {
             avatars.get(event["actor"]["id"], event["actor"]["id"])
@@ -59,8 +61,8 @@ def prepare(package, plan, catalog_path):
         missing = required_cast - set(cast)
         if missing:
             raise ValueError(f"{shot['id']}: faltam personagens em cena: {', '.join(sorted(missing))}")
-        if len(set(cast)) != len(cast) or not set(cast) <= characters.keys():
-            raise ValueError(f"{shot['id']}: elenco duplicado ou fora do catálogo")
+        if not set(cast) <= characters.keys():
+            raise ValueError(f"{shot['id']}: personagem fora do catálogo")
 
         environment = environments[shot["environment"]]
         attachments = [reference(root, environment["file"])]
@@ -69,11 +71,31 @@ def prepare(package, plan, catalog_path):
             character = characters[ident]
             roles.append(f"{character['role']} ({ident})")
             attachments.append(reference(root, character["body"]))
+        camera = shot["camera"]
+        framing, angle = camera["framing"], camera["angle"]
+        if not all(isinstance(field, str) and field.strip() for field in (framing, angle)):
+            raise ValueError(f"{shot['id']}: informe enquadramento e ângulo")
+        repeat = (framing, angle) == previous_camera
+        repeat_reason = camera.get("repeatReason")
+        if repeat and not (isinstance(repeat_reason, str) and repeat_reason.strip()):
+            raise ValueError(f"{shot['id']}: justifique a repetição da câmera")
+        previous_camera = (framing, angle)
         prompt = [
             f"Gere uma cena completa 16:9 em {shot['environment']}. A referência 1 mostra o ambiente.",
             f"Use somente estas identidades em cena, na ordem das referências seguintes: {', '.join(roles)}.",
+            f"Enquadramento e distância: {framing}. Ângulo: {angle}.",
+        ]
+        if repeat:
+            prompt.append(f"Repita a câmera da composição anterior. {repeat_reason}")
+        for ident, acting in blocking.items():
+            position, posture, action = (acting[name] for name in ("position", "posture", "action"))
+            if not all(isinstance(field, str) and field.strip() for field in (position, posture, action)):
+                raise ValueError(f"{shot['id']}/{ident}: informe posição, postura e ação")
+            prompt.append(f"{ident} · posição: {position} · postura: {posture} · ação: {action}.")
+        prompt += [
             shot["direction"],
-            "Conserve a arquitetura e a luz da referência. Não desenhe falas, legendas, balões ou interface.",
+            "Conserve a arquitetura e a luz da referência e siga o enquadramento e as posturas do plano. "
+            "Não desenhe falas, legendas, balões ou interface.",
             "Use as falas e eventos abaixo como contexto de atuação.",
         ]
         for frame in frames:
@@ -93,7 +115,7 @@ def prepare(package, plan, catalog_path):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("journey", type=Path)
-    parser.add_argument("plan", type=Path, help="JSON com id, environment, beats, cast e direction por imagem")
+    parser.add_argument("plan", type=Path, help="JSON com id, environment, beats, camera, blocking e direction por imagem")
     parser.add_argument("--catalog", type=Path, required=True, help="asset-manifest.json do destino")
     args = parser.parse_args()
     try:

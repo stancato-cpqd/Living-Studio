@@ -1,6 +1,6 @@
 """Verify delegated Jira actions and detached speech through the built player."""
-import os
 import json
+import os
 from pathlib import Path
 import sys
 
@@ -13,8 +13,12 @@ ROOT = Path(__file__).resolve().parents[2]
 def main(site):
     url = (site / "journeys" / f"{JOURNEY_ID}.html").resolve().as_uri()
     plan = json.loads((ROOT / "examples/jatai-cap01.scene-generation.json").read_text(encoding="utf-8"))
+    manifest = json.loads((ROOT / "journeys" / JOURNEY_ID / "visual-manifest.json").read_text(encoding="utf-8"))
+    scene_ids = {beat: shot["id"] for shot in plan for beat in shot["beats"]}
+    assert {beat: ref["imageId"] for beat, ref in manifest["beats"].items()} == scene_ids
     expected_scenes = {
-        beat: f"site-visual-{shot['id']}-r1" for shot in plan for beat in shot["beats"]
+        beat: f"site-visual-{ref['imageId']}-r{ref['revision']}"
+        for beat, ref in manifest["beats"].items()
     }
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"))

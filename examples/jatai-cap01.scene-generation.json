@@ -3,28 +3,59 @@
     "id": "discovery-escuta",
     "environment": "discovery",
     "beats": ["B-001", "B-002", "B-003"],
-    "cast": ["client", "product-lead"],
-    "direction": "Plano médio dos dois sentados à mesa. O cliente explica a dificuldade de configurar componentes e a líder escuta. A IA entra no próximo quadro."
+    "camera": {
+      "framing": "plano médio, dos torsos para cima, perto da conversa",
+      "angle": "frontal a três quartos, à altura dos olhos das pessoas sentadas"
+    },
+    "blocking": {
+      "client": {"position": "esquerda, à mesa", "posture": "sentado", "action": "explica a dificuldade com uma mão aberta"},
+      "product-lead": {"position": "direita, à mesa", "posture": "sentada", "action": "escuta o cliente"}
+    },
+    "direction": "A escuta acontece antes de a líder chamar a IA."
   },
   {
     "id": "discovery-chamada",
     "environment": "discovery",
     "beats": ["B-004", "B-005"],
-    "cast": ["client", "product-lead", "ai-agent"],
-    "direction": "Mantenha o enquadramento, os lugares e o ambiente da escuta. A líder chama a IA, que flutua em escala menor entre o cliente e a líder. Os dois humanos continuam visíveis."
+    "camera": {
+      "framing": "plano médio, dos torsos para cima, perto da conversa",
+      "angle": "frontal a três quartos, à altura dos olhos das pessoas sentadas",
+      "repeatReason": "A IA entra no mesmo momento da conversa. Manter os lugares e a câmera permite perceber a entrada sem mudar de plano."
+    },
+    "blocking": {
+      "client": {"position": "esquerda, à mesa", "posture": "sentado", "action": "acompanha a entrada da IA"},
+      "product-lead": {"position": "direita, à mesa", "posture": "sentada", "action": "pede à IA que organize o relato"},
+      "ai-agent": {"position": "ao centro, no espaço da janela", "posture": "flutuando", "action": "entra acima da mesa"}
+    },
+    "direction": "A IA aparece em escala menor, com os dois humanos ainda visíveis."
   },
   {
     "id": "discovery-registro",
     "environment": "discovery",
     "beats": ["B-006", "B-007", "B-008", "B-009", "B-010"],
-    "cast": ["product-lead", "ai-agent"],
-    "direction": "No mesmo ambiente, plano médio na líder à direita com notebook e a IA flutuando à esquerda. A líder delega o registro e confere o que foi feito. A IA permanece pequena, com rosto legível."
+    "camera": {
+      "framing": "plano de corpo inteiro próximo, concentrado na líder e na lousa",
+      "angle": "lateral oblíquo filmado perto da ponta da mesa, com a líder em três quartos"
+    },
+    "blocking": {
+      "product-lead": {"position": "à direita do quadro, em frente à lousa, com o lado do corpo livre da mesa", "posture": "em pé com as pernas estendidas, de frente para a IA", "action": "segura um tablet com uma mão e organiza a oportunidade no quadro com a outra"},
+      "ai-agent": {"position": "à esquerda, perto da lousa e da líder", "posture": "flutuando", "action": "acompanha o pedido de registro"}
+    },
+    "direction": "A líder saiu da cadeira para organizar a oportunidade. Mostre o gesto de pé e um trecho do tampo da mesa em primeiro plano, sem esconder as pernas."
   },
   {
     "id": "discovery-entrevistas",
     "environment": "discovery",
     "beats": ["B-011", "B-012", "B-013", "B-014", "B-015", "B-016"],
-    "cast": ["product-designer", "product-lead", "ai-agent"],
-    "direction": "No mesmo ambiente, a Product Designer fica à esquerda com um tablet, a líder à direita com notebook e a IA flutua entre as duas. As pessoas revisam o roteiro de entrevistas e a IA ajuda a atualizar a iniciativa."
+    "camera": {
+      "framing": "plano geral da área da lousa e da mesa, com a designer inteira da cabeça aos pés",
+      "angle": "diagonal da outra ponta da mesa, à altura dos olhos, com profundidade do primeiro plano até a lousa"
+    },
+    "blocking": {
+      "product-designer": {"position": "ao fundo à esquerda, ao lado da lousa de post-its", "posture": "em pé", "action": "apresenta a sequência de entrevistas com o tablet na mão"},
+      "product-lead": {"position": "em primeiro plano à direita, à mesa com o notebook", "posture": "sentada, de lado para a câmera", "action": "acompanha a explicação da designer"},
+      "ai-agent": {"position": "no meio do quadro, mais perto da designer", "posture": "flutuando", "action": "acompanha a discussão e os próximos passos"}
+    },
+    "direction": "Mostre a relação entre a designer em pé perto da lousa e a líder sentada em primeiro plano. Reserve espaço visual para a profundidade da sala."
   }
 ]

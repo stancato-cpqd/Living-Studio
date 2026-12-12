@@ -20,16 +20,16 @@
     },
     {
       "id": "discovery-registro",
-      "revision": 1,
-      "sha256": "7dabddf31f3f9942f14e7fd51fa7dc11447e0ef22bffcd5628396beb65e5be62",
+      "revision": 2,
+      "sha256": "265a1ddf713c1bfd0b2da13e595f75aef8a7e76e1fca999302d58c941ea86656",
       "width": 1672,
       "height": 941,
       "anchors": {}
     },
     {
       "id": "discovery-entrevistas",
-      "revision": 1,
-      "sha256": "05714b3770c7848700c012e4f20a596257ccfe92995bb8cb402f9e1759d0a274",
+      "revision": 2,
+      "sha256": "bbdbccaa544ac81ed8610381d178c59c55efa3b5a1d0f0ba686b8a912166126d",
       "width": 1672,
       "height": 941,
       "anchors": {}
@@ -58,47 +58,47 @@
     },
     "B-006": {
       "imageId": "discovery-registro",
-      "revision": 1
+      "revision": 2
     },
     "B-007": {
       "imageId": "discovery-registro",
-      "revision": 1
+      "revision": 2
     },
     "B-008": {
       "imageId": "discovery-registro",
-      "revision": 1
+      "revision": 2
     },
     "B-009": {
       "imageId": "discovery-registro",
-      "revision": 1
+      "revision": 2
     },
     "B-010": {
       "imageId": "discovery-registro",
-      "revision": 1
+      "revision": 2
     },
     "B-011": {
       "imageId": "discovery-entrevistas",
-      "revision": 1
+      "revision": 2
     },
     "B-012": {
       "imageId": "discovery-entrevistas",
-      "revision": 1
+      "revision": 2
     },
     "B-013": {
       "imageId": "discovery-entrevistas",
-      "revision": 1
+      "revision": 2
     },
     "B-014": {
       "imageId": "discovery-entrevistas",
-      "revision": 1
+      "revision": 2
     },
     "B-015": {
       "imageId": "discovery-entrevistas",
-      "revision": 1
+      "revision": 2
     },
     "B-016": {
       "imageId": "discovery-entrevistas",
-      "revision": 1
+      "revision": 2
     }
   }
 }
