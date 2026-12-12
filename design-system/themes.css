@@ -1,0 +1,2 @@
+html[data-sg-theme="light"] { color-scheme: light; --sg-canvas: #F3F2FA; --sg-surface: #FCFBFF; --sg-text: #302D48; --sg-secondary: #666780; --sg-border: #E2DFF0; --sg-primary: #7951CB; --sg-glass: rgba(252,251,255,.88); }
+html[data-sg-theme="dark"] { color-scheme: dark; --sg-canvas: #181526; --sg-surface: #272238; --sg-text: #F2EDF9; --sg-secondary: #C2B8D5; --sg-border: #514663; --sg-primary: #C5ABFF; --sg-glass: rgba(39,34,56,.90); }

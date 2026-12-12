@@ -1,0 +1,143 @@
+{
+  "version": "0.2.0",
+  "color": {
+    "canvas": "#F3F2FA",
+    "surface": "#FCFBFF",
+    "white": "#FFFFFF",
+    "mist": "#E9E5F8",
+    "primary": "#7951CB",
+    "accent": "#9271E8",
+    "indigo": "#8584F5",
+    "text": "#302D48",
+    "secondary": "#666780",
+    "border": "#E2DFF0",
+    "violet": "#9B78ED",
+    "violet-soft": "#EAE0FC",
+    "blue": "#6FA8EF",
+    "blue-soft": "#DFECFC",
+    "mint": "#55C69D",
+    "mint-soft": "#DDF5EB",
+    "peach": "#F3AA68",
+    "peach-soft": "#FCE5D2",
+    "pink": "#D88DC2",
+    "pink-soft": "#F8E3F1",
+    "success": "#26765B",
+    "warning": "#9A4F14",
+    "danger": "#B83250",
+    "info": "#315EAA",
+    "focus": "#7951CB",
+    "neutral-soft": "#EAE9F4",
+    "error-soft": "#FBE5EB"
+  },
+  "font": {
+    "sans": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+    "mono": "\"JetBrains Mono\", ui-monospace, monospace"
+  },
+  "type": {
+    "display": [
+      32,
+      40,
+      700
+    ],
+    "h1": [
+      24,
+      32,
+      700
+    ],
+    "h2": [
+      18,
+      26,
+      600
+    ],
+    "body": [
+      14,
+      22,
+      400
+    ],
+    "label": [
+      13,
+      18,
+      600
+    ],
+    "caption": [
+      12,
+      18,
+      500
+    ],
+    "metric": [
+      36,
+      44,
+      700
+    ]
+  },
+  "space": {
+    "1": "4px",
+    "2": "8px",
+    "3": "12px",
+    "4": "16px",
+    "5": "20px",
+    "6": "24px",
+    "8": "32px",
+    "10": "40px",
+    "12": "48px",
+    "16": "64px"
+  },
+  "radius": {
+    "sm": "8px",
+    "control": "12px",
+    "icon": "14px",
+    "card": "20px",
+    "panel": "24px",
+    "bubble": "28px",
+    "shell": "32px",
+    "pill": "999px"
+  },
+  "shadow": {
+    "sm": "0 3px 10px rgba(81,63,136,.07)",
+    "card": "0 8px 24px rgba(81,63,136,.08)",
+    "floating": "0 16px 36px rgba(81,63,136,.17)"
+  },
+  "glass": {
+    "background": "rgba(255,255,255,.65)",
+    "border": "rgba(255,255,255,.85)",
+    "blur": "28px"
+  },
+  "layout": {
+    "sidebar": "76px",
+    "gap": "16px",
+    "margin": "20px",
+    "chat": "minmax(260px, 26%)",
+    "drawer": "480px",
+    "max-width": "1680px",
+    "stage-ratio": "2.05 / 1"
+  },
+  "breakpoints": {
+    "tablet": 1100,
+    "mobile": 760
+  },
+  "playbackSeek": {
+    "trackHeightPx": 8,
+    "thumbDiameterPx": 18,
+    "hitHeightPx": 34
+  },
+  "themes": {
+    "light": {
+      "canvas": "#F3F2FA",
+      "surface": "#FCFBFF",
+      "text": "#302D48",
+      "secondary": "#666780",
+      "border": "#E2DFF0",
+      "primary": "#7951CB",
+      "glass": "rgba(252,251,255,.88)"
+    },
+    "dark": {
+      "canvas": "#181526",
+      "surface": "#272238",
+      "text": "#F2EDF9",
+      "secondary": "#C2B8D5",
+      "border": "#514663",
+      "primary": "#C5ABFF",
+      "glass": "rgba(39,34,56,.90)"
+    }
+  }
+}

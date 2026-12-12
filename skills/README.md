@@ -30,3 +30,7 @@ Cada skill registra as decisões, sua procedência e as lacunas em um **handoff*
 Um perfil de workflow, personagem, variante ou cena novos dependem de cadastro confiável antes de serem usados por uma jornada importável. Expressões, poses e enquadramentos descritos editorialmente ainda não são ações dinâmicas do player.
 
 Para o protocolo compartilhado, consulte [contrato de colaboração](../docs/SKILLS_CONTRACT.md), [schema de handoff](../docs/HANDOFF_SCHEMA.json) e [manifesto da base](../docs/CONTRACTS_MANIFEST.json). Para status e testes pendentes, consulte [checklist](../docs/SKILLS_CHECKLIST.md) e [backlog](../docs/BACKLOG.md). Os detalhes de entradas, arquivos e validação de cada etapa ficam nos `SKILL.md` da tabela.
+
+## Interface e apresentação
+
+Para decisões visuais novas, consulte o [design system ativo](../design-system/). As cópias do kit são referências históricas e não devem substituir as orientações atuais de UI/UX.
