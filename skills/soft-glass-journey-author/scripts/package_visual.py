@@ -15,7 +15,7 @@ def package(folder, preview, output):
     require(not journey.is_symlink(), "Journey symlink forbidden")
     data = json.loads(read_limited(journey, 2*1024*1024))
     scenario = data["scenario"]
-    require(data["format"] == "soft-glass.journey/1" and scenario["contractVersion"] == "1.0"
+    require(data["format"] == "soft-glass.journey/1" and scenario["contractVersion"] in {"1.0", "1.1"}
             and scenario["schemaVersion"] == 1, "Unsupported journey contract")
     page = preview.read_bytes()
     compiled, _ = json.JSONDecoder().raw_decode(page.split(MARKER, 1)[1].decode("utf-8"))
@@ -25,6 +25,7 @@ def package(folder, preview, output):
     require([b[2] for b in compiled["beats"]] == [b["speaker"] for b in scenario["beats"]], "Preview speakers mismatch")
     require([b[3] for b in compiled["beats"]] == [b["text"] for b in scenario["beats"]], "Preview dialogue mismatch")
     require(compiled["scenario"]["events"] == scenario["events"], "Preview events mismatch")
+    require(compiled["scenario"].get("speechBubble") == scenario.get("speechBubble"), "Preview speech mode mismatch")
     apply_visual_package(page, folder, ident)
     manifest = json.loads((folder / "visual-manifest.json").read_text(encoding="utf-8"))
     paths = [journey, folder / "visual-manifest.json"]

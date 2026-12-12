@@ -1,0 +1,104 @@
+{
+  "format": "soft-glass.visual-package/1",
+  "journeyId": "jatai-autosservico-cap01-piloto",
+  "images": [
+    {
+      "id": "discovery-escuta",
+      "revision": 1,
+      "sha256": "7f6a6e0d035ba53bb0d8fadff135344817198b4ceaed46b8db846077b9314178",
+      "width": 1672,
+      "height": 941,
+      "anchors": {}
+    },
+    {
+      "id": "discovery-chamada",
+      "revision": 1,
+      "sha256": "d013c0193ef618d7f463e1d8eac89e29ac9f25023944e6e2b20788fda0e20205",
+      "width": 1672,
+      "height": 941,
+      "anchors": {}
+    },
+    {
+      "id": "discovery-registro",
+      "revision": 1,
+      "sha256": "7dabddf31f3f9942f14e7fd51fa7dc11447e0ef22bffcd5628396beb65e5be62",
+      "width": 1672,
+      "height": 941,
+      "anchors": {}
+    },
+    {
+      "id": "discovery-entrevistas",
+      "revision": 1,
+      "sha256": "05714b3770c7848700c012e4f20a596257ccfe92995bb8cb402f9e1759d0a274",
+      "width": 1672,
+      "height": 941,
+      "anchors": {}
+    }
+  ],
+  "beats": {
+    "B-001": {
+      "imageId": "discovery-escuta",
+      "revision": 1
+    },
+    "B-002": {
+      "imageId": "discovery-escuta",
+      "revision": 1
+    },
+    "B-003": {
+      "imageId": "discovery-escuta",
+      "revision": 1
+    },
+    "B-004": {
+      "imageId": "discovery-chamada",
+      "revision": 1
+    },
+    "B-005": {
+      "imageId": "discovery-chamada",
+      "revision": 1
+    },
+    "B-006": {
+      "imageId": "discovery-registro",
+      "revision": 1
+    },
+    "B-007": {
+      "imageId": "discovery-registro",
+      "revision": 1
+    },
+    "B-008": {
+      "imageId": "discovery-registro",
+      "revision": 1
+    },
+    "B-009": {
+      "imageId": "discovery-registro",
+      "revision": 1
+    },
+    "B-010": {
+      "imageId": "discovery-registro",
+      "revision": 1
+    },
+    "B-011": {
+      "imageId": "discovery-entrevistas",
+      "revision": 1
+    },
+    "B-012": {
+      "imageId": "discovery-entrevistas",
+      "revision": 1
+    },
+    "B-013": {
+      "imageId": "discovery-entrevistas",
+      "revision": 1
+    },
+    "B-014": {
+      "imageId": "discovery-entrevistas",
+      "revision": 1
+    },
+    "B-015": {
+      "imageId": "discovery-entrevistas",
+      "revision": 1
+    },
+    "B-016": {
+      "imageId": "discovery-entrevistas",
+      "revision": 1
+    }
+  }
+}

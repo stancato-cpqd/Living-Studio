@@ -1,0 +1,30 @@
+[
+  {
+    "id": "discovery-escuta",
+    "environment": "discovery",
+    "beats": ["B-001", "B-002", "B-003"],
+    "cast": ["client", "product-lead"],
+    "direction": "Plano médio dos dois sentados à mesa. O cliente explica a dificuldade de configurar componentes e a líder escuta. A IA entra no próximo quadro."
+  },
+  {
+    "id": "discovery-chamada",
+    "environment": "discovery",
+    "beats": ["B-004", "B-005"],
+    "cast": ["client", "product-lead", "ai-agent"],
+    "direction": "Mantenha o enquadramento, os lugares e o ambiente da escuta. A líder chama a IA, que flutua em escala menor entre o cliente e a líder. Os dois humanos continuam visíveis."
+  },
+  {
+    "id": "discovery-registro",
+    "environment": "discovery",
+    "beats": ["B-006", "B-007", "B-008", "B-009", "B-010"],
+    "cast": ["product-lead", "ai-agent"],
+    "direction": "No mesmo ambiente, plano médio na líder à direita com notebook e a IA flutuando à esquerda. A líder delega o registro e confere o que foi feito. A IA permanece pequena, com rosto legível."
+  },
+  {
+    "id": "discovery-entrevistas",
+    "environment": "discovery",
+    "beats": ["B-011", "B-012", "B-013", "B-014", "B-015", "B-016"],
+    "cast": ["product-designer", "product-lead", "ai-agent"],
+    "direction": "No mesmo ambiente, a Product Designer fica à esquerda com um tablet, a líder à direita com notebook e a IA flutua entre as duas. As pessoas revisam o roteiro de entrevistas e a IA ajuda a atualizar a iniciativa."
+  }
+]

@@ -71,6 +71,7 @@ def apply_visual_package(page, folder, journey_id):
     prefix, _, raw = page.partition(MARKER)
     data, end = json.JSONDecoder().raw_decode(raw.decode("utf-8"))
     require("siteVisualByBeat" not in data, "Visual package already applied")
+    detached = data["scenario"].get("speechBubble") == "detached"
     valid_actors = {b[2] for b in data["beats"]}
     speakers = dict(zip(data["beatIds"], (b[2] for b in data["beats"]), strict=True))
     images, assignments = manifest["images"], manifest["beats"]
@@ -103,7 +104,7 @@ def apply_visual_package(page, folder, journey_id):
             im.load()
             require(im.convert("RGBA").getchannel("A").getextrema() == (255,255), "Scene must be opaque")
         anchors = item["anchors"]
-        require(isinstance(anchors, dict) and anchors and set(anchors) <= valid_actors,
+        require(isinstance(anchors, dict) and (detached or anchors) and set(anchors) <= valid_actors,
                 "Unknown actor in visual anchors")
         for anchor in anchors.values():
             check_anchor(anchor)
@@ -120,7 +121,7 @@ def apply_visual_package(page, folder, journey_id):
         key = f"{ident}-r{ref['revision']}"
         require(key in indexed, "Unknown visual image revision")
         asset, anchors = indexed[key]
-        require(speakers[beat] in anchors, "Missing speaker anchor")
+        require(detached or speakers[beat] in anchors, "Missing speaker anchor")
         mapping[beat] = asset
         used.add(key)
     require(used == set(indexed), "Unused visual image")
@@ -129,7 +130,7 @@ def apply_visual_package(page, folder, journey_id):
     tail = raw.decode("utf-8")[end:].encode("utf-8")
     result = prefix + MARKER + encoded + tail
     result = result.replace(HOOK, NEW_HOOK, 1)
-    return apply_bubble_placement(result)
+    return result if detached else apply_bubble_placement(result)
 
 def apply_bubble_placement(page):
     """Patch only opt-in dialogue geometry, using exact pinned integration points."""
