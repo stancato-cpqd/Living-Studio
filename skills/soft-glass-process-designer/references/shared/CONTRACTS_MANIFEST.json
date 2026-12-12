@@ -1,0 +1,39 @@
+{
+  "format": "soft-glass.skills-contract-manifest/1",
+  "createdAt": "2026-12-12",
+  "status": "project-draft; not installed",
+  "baseline": {
+    "kit": "living-studio-codex-kit-v2.5.5.zip",
+    "libraryFileId": "libfile_20883e97d2408191b33a38d39143e502",
+    "sha256": "7653b48fa8a520cd70810c7c4f76193ae431243e14a6151483bff4cdd7945f8f",
+    "contractsSha256": {
+      "contracts/scenario.schema.json": "f2c237b0b8bd8c67fea32256285026df37e46a1c9844195a63eb8766478de9f9",
+      "contracts/workflow.schema.json": "5cc1b15d709101af54890424007579c6151f4ce2b20fc311e5946c8b7ad9008a",
+      "contracts/JOURNEY_PACKAGE.md": "e6bcfcad5aa9e1481dd16bc38c8ae69e233596fb284f3ccbb79191ad926a2777",
+      "contracts/EVENT_CATALOG.md": "b27082b66da2af0896a90b53574a90b3009f52c84a5d096f7f4354b126680285",
+      "contracts/NARRATIVE_PROCESS_DECOUPLING.md": "2e83e9174af3201549e184a8af0d2aae674bd5bbd6f9e92fa7cf53d9284b9600",
+      "contracts/presentation.schema.json": "ba4e25a4e9059dedf7e5502071a335e9420e853aad3b2f2a80758631482d9eba",
+      "contracts/metrics-profile.schema.json": "adefdee6b1e364b3445c5894bf57c4f1f6ad8b1639835950ca374d1bbdb4392e",
+      "configuration/registry.json": "5bf60da2378aaf93e2680aa589c4642b14ebec5ad4f42e6f533368a65b0cf00a"
+    }
+  },
+  "sharedEditorial": {
+    "file": "SKILLS_CONTRACT.md",
+    "sha256": "6ef336bb306f0e38e6dde1a1bd39e9b91073cea8668e52bbc44b206784904770",
+    "sceneDirectionSha256": "55ae740838f4331812bc757ef34d633679b4970a1c3f31ee6c40d296e33d58a4",
+    "expressionsSha256": "b71aadd6e8c2e6045dbb2cb329aae1152a36ead55b0fb071c1e1034c8932c295",
+    "handoffSchema": "HANDOFF_SCHEMA.json",
+    "handoffSchemaSha256": "a44bd6ab0afe92eb515b3cd34d9cb847ca9cba693040315945d11377821100d0"
+  },
+  "plannedSkills": [
+    "soft-glass-process-designer",
+    "soft-glass-workflow-designer",
+    "soft-glass-story-director",
+    "soft-glass-scene-studio"
+  ],
+  "contractVersion": "0.2",
+  "skillsUnderValidation": [
+    "soft-glass-journey-author",
+    "soft-glass-character-studio"
+  ]
+}

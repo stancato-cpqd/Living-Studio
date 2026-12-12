@@ -1,0 +1,12 @@
+{
+  "format": "soft-glass.authoring-handoff/1",
+  "journeyId": "software-exemplo",
+  "contractVersion": "0.2",
+  "baselineSha256": "7653b48fa8a520cd70810c7c4f76193ae431243e14a6151483bff4cdd7945f8f",
+  "producer": "soft-glass-process-designer",
+  "artifact": {"kind": "process", "id": "processo-software", "revision": 1, "ref": "software.process-map.json", "status": "editorial-draft"},
+  "inputs": [],
+  "decisions": [{"subject": "escopo", "value": "Contar a descoberta e a resolução sem mapa de processo formal", "source": "agent-proposal", "state": "proposed"}],
+  "gaps": [{"need": "Confirmar finalidade e público", "status": "open", "owner": "user"}, {"need": "Decidir se um processo de desenvolvimento deve aparecer", "status": "open", "owner": "user"}],
+  "validation": {"status": "passed", "evidence": ["process-map schema, shared contract and cross-file checks passed; business content remains proposed"]}
+}

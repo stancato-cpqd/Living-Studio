@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "soft-glass.process-map/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "journeyId", "case", "process", "decisions", "gaps"],
+  "properties": {
+    "format": {"const": "soft-glass.process-map/1"},
+    "journeyId": {"$ref": "#/$defs/id"},
+    "case": {
+      "type": "object", "additionalProperties": false,
+      "required": ["theme", "purpose", "audience", "domain", "protagonist", "initialSituation", "desiredOutcome"],
+      "properties": {
+        "theme": {"$ref": "#/$defs/claim"},
+        "purpose": {"$ref": "#/$defs/claim"},
+        "audience": {"$ref": "#/$defs/claim"},
+        "domain": {"$ref": "#/$defs/claim"},
+        "protagonist": {"$ref": "#/$defs/claim"},
+        "initialSituation": {"$ref": "#/$defs/claim"},
+        "desiredOutcome": {"$ref": "#/$defs/claim"}
+      }
+    },
+    "process": {
+      "type": "object", "additionalProperties": false,
+      "required": ["mode", "rationale", "steps"],
+      "properties": {
+        "mode": {"enum": ["formal", "illustrative", "none"]},
+        "rationale": {"$ref": "#/$defs/claim"},
+        "steps": {"type": "array", "items": {"$ref": "#/$defs/step"}}
+      }
+    },
+    "decisions": {"type": "array", "items": {"$ref": "#/$defs/claim"}},
+    "gaps": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["need", "owner"], "properties": {"need": {"type": "string", "minLength": 1}, "owner": {"type": "string", "minLength": 1}}}}
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"},
+    "claim": {"type": "object", "additionalProperties": false, "required": ["value", "source", "state"], "properties": {"value": {"type": "string", "minLength": 1}, "source": {"enum": ["user", "source-document", "agent-proposal"]}, "state": {"enum": ["confirmed", "proposed", "to-define", "not-applicable"]}, "reference": {"type": "string", "minLength": 1}}},
+    "step": {"type": "object", "additionalProperties": false, "required": ["id", "name", "purpose", "actors", "inputs", "activities", "outputs", "choices", "source", "state"], "properties": {
+      "id": {"$ref": "#/$defs/id"}, "name": {"type": "string", "minLength": 1}, "purpose": {"type": "string", "minLength": 1},
+      "actors": {"type": "array", "items": {"type": "string", "minLength": 1}},
+      "inputs": {"type": "array", "items": {"type": "string", "minLength": 1}},
+      "activities": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+      "outputs": {"type": "array", "items": {"type": "string", "minLength": 1}},
+      "choices": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["question", "outcomes"], "properties": {"question": {"type": "string", "minLength": 1}, "outcomes": {"type": "array", "minItems": 2, "items": {"type": "string", "minLength": 1}}}}},
+      "source": {"enum": ["user", "source-document", "agent-proposal"]}, "state": {"enum": ["confirmed", "proposed", "to-define", "not-applicable"]}
+    }}
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "format": "soft-glass.authoring-handoff/1",
+  "journeyId": "atendimento-exemplo",
+  "contractVersion": "0.2",
+  "baselineSha256": "7653b48fa8a520cd70810c7c4f76193ae431243e14a6151483bff4cdd7945f8f",
+  "producer": "soft-glass-process-designer",
+  "artifact": {"kind": "process", "id": "processo-atendimento", "revision": 1, "ref": "atendimento.process-map.json", "status": "editorial-draft"},
+  "inputs": [],
+  "decisions": [{"subject": "apresentacao", "value": "Usar etapas ilustrativas sem quadro visível por enquanto", "source": "agent-proposal", "state": "proposed"}],
+  "gaps": [{"need": "Confirmar público e finalidade", "status": "open", "owner": "user"}, {"need": "Confirmar se há processo oficial", "status": "open", "owner": "user"}],
+  "validation": {"status": "passed", "evidence": ["process-map schema, shared contract and cross-file checks passed; business content remains proposed"]}
+}
