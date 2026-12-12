@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "id": "atendimento-candidato",
+  "metricsLevel": "SERVICE",
+  "levels": {"SERVICE": {
+    "label": "Atendimento",
+    "kinds": ["request"],
+    "parentLevel": null,
+    "columns": [
+      {"id": "queue", "label": "Recebido", "aliases": [], "requires": []},
+      {"id": "handling", "label": "Em atendimento", "aliases": [], "requires": [], "commit": true, "wip": 2},
+      {"id": "done", "label": "Resolvido", "aliases": [], "requires": ["solutionExplained"]}
+    ],
+    "transitions": [["queue", "handling"], ["handling", "done"]]
+  }}
+}

@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "soft-glass.workflow-plan/1",
+  "type": "object", "additionalProperties": false,
+  "required": ["format", "journeyId", "mode", "reason", "source", "state", "profileRef", "registered", "responsibilities", "gaps"],
+  "properties": {
+    "format": {"const": "soft-glass.workflow-plan/1"},
+    "journeyId": {"type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"},
+    "mode": {"enum": ["none", "reuse", "candidate"]},
+    "reason": {"type": "string", "minLength": 1},
+    "source": {"enum": ["user", "source-document", "agent-proposal"]},
+    "sourceRef": {"type": "string", "minLength": 1},
+    "state": {"enum": ["confirmed", "proposed", "to-define", "not-applicable"]},
+    "profileRef": {"type": ["string", "null"]},
+    "registered": {"type": "boolean"},
+    "responsibilities": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["role", "action", "source", "state"], "properties": {"role": {"type": "string", "minLength": 1}, "action": {"type": "string", "minLength": 1}, "source": {"enum": ["user", "source-document", "agent-proposal"]}, "state": {"enum": ["confirmed", "proposed", "to-define", "not-applicable"]}}}},
+    "gaps": {"type": "array", "items": {"type": "string", "minLength": 1}}
+  }
+}
