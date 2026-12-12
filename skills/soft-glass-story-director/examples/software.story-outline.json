@@ -1,0 +1,10 @@
+{
+  "format": "soft-glass.story-outline/1", "journeyId": "software-exemplo",
+  "arc": "Uma pessoa encontra uma falha; a equipe compreende o impacto e apresenta uma correção candidata.",
+  "chapters": [{"id": "descoberta", "title": "O problema", "purpose": "Mostrar impacto", "processStepId": null}, {"id": "resultado", "title": "A resposta", "purpose": "Explicar a evolução", "processStepId": null}],
+  "events": [],
+  "beats": [{"id": "relato", "chapterId": "descoberta", "sceneId": null, "speakerId": "usuario", "text": "Esta ação não conclui no aplicativo.", "throughEvent": null, "purpose": "Mostrar a falha"}, {"id": "resposta", "chapterId": "resultado", "sceneId": null, "speakerId": "equipe", "text": "Entendemos o problema e vamos validar a correção com você.", "throughEvent": null, "purpose": "Mostrar resposta sem prometer entrega"}],
+  "artifacts": [], "indicators": [],
+  "decisions": [{"value": "Narrativa sem quadro e sem eventos de negócio até definir o caso", "source": "agent-proposal", "state": "proposed"}],
+  "gaps": ["Definir caso real ou fictício", "Validar falantes e cenas"]
+}

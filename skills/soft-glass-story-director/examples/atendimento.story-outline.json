@@ -1,0 +1,17 @@
+{
+  "format": "soft-glass.story-outline/1", "journeyId": "atendimento-exemplo",
+  "arc": "Uma pessoa apresenta uma necessidade; a atendente entende, investiga e comunica uma solução.",
+  "chapters": [
+    {"id": "abertura", "title": "O pedido", "purpose": "Dar contexto à necessidade", "processStepId": "receber-pedido"},
+    {"id": "resolucao", "title": "A solução", "purpose": "Mostrar o entendimento e o resultado", "processStepId": "explicar-solucao"}
+  ],
+  "events": [{"id": "pedido-criado", "type": "issue.create", "actorId": "atendente", "intent": "Registrar pedido fictício se perfil e tipo de registro forem cadastrados", "status": "proposed"}],
+  "beats": [
+    {"id": "pedido", "chapterId": "abertura", "sceneId": "cena-recepcao", "speakerId": "solicitante", "text": "Preciso de ajuda para resolver isso.", "throughEvent": null, "purpose": "Apresentar a necessidade"},
+    {"id": "registro", "chapterId": "abertura", "sceneId": "cena-recepcao", "speakerId": "atendente", "text": "Vou entender seu pedido e registrar o que precisamos investigar.", "throughEvent": "pedido-criado", "purpose": "Registrar o começo do atendimento"},
+    {"id": "resultado", "chapterId": "resolucao", "sceneId": "cena-resultado", "speakerId": "atendente", "text": "Encontrei um caminho. Vamos confirmar se resolve sua necessidade.", "throughEvent": "pedido-criado", "purpose": "Comunicar uma proposta sem afirmar resolução real"}
+  ],
+  "artifacts": ["Registro fictício do pedido"], "indicators": [],
+  "decisions": [{"value": "Mostrar o pedido antes da investigação", "source": "agent-proposal", "state": "proposed"}],
+  "gaps": ["Confirmar público e finalidade", "Validar personagens e cenas no registro", "Cadastrar perfil de atendimento antes de compilar eventos de pedido"]
+}

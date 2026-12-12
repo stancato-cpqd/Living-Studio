@@ -1,0 +1,9 @@
+{
+  "format": "soft-glass.authoring-handoff/1", "journeyId": "atendimento-exemplo", "contractVersion": "0.2",
+  "baselineSha256": "7653b48fa8a520cd70810c7c4f76193ae431243e14a6151483bff4cdd7945f8f",
+  "producer": "soft-glass-story-director", "artifact": {"kind": "story", "id": "story-atendimento", "revision": 1, "ref": "atendimento.story-outline.json", "status": "editorial-draft"},
+  "inputs": ["processo-atendimento", "workflow-atendimento"],
+  "decisions": [{"subject": "ordem", "value": "Mostrar o pedido antes da investigação", "source": "agent-proposal", "state": "proposed"}],
+  "gaps": [{"need": "Confirmar público e finalidade", "owner": "user", "status": "open"}, {"need": "Validar personagens e cenas no registro", "owner": "platform", "status": "open"}, {"need": "Cadastrar perfil de atendimento antes de compilar eventos de pedido", "owner": "platform", "status": "open"}],
+  "validation": {"status": "passed", "evidence": ["Outline e cursores coerentes; cenário não compilado"]}
+}
