@@ -1,4 +1,4 @@
 interface:
   display_name: "Soft Glass Scene Studio"
-  short_description: "Planeje cenários e enquadramentos por beat"
-  default_prompt: "Planeje as cenas da minha jornada, com enquadramentos, elenco, âncoras e lacunas visuais."
+  short_description: "Descubra ambientes e gere cenas com continuidade visual"
+  default_prompt: "Quero criar um ambiente ou cena para o Living Studio. Consulte as referências e conduza a descoberta antes de gerar."
