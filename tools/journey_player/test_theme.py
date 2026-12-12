@@ -21,6 +21,9 @@ try:
         for path in sorted((root / "journeys").glob("*.html")):
             page.goto(base + "/journeys/" + path.name)
             assert page.locator("html").get_attribute("data-sg-theme") == "dark"
+            # Check actual computed colors, not just the theme flag.
+            assert page.locator(".plan-scroll").count() == 1
+            assert page.locator(".plan-scroll").evaluate("(e) => getComputedStyle(e).backgroundColor") == "rgb(39, 34, 56)"
             page.evaluate("document.getElementById('soundSettings').click()")
             assert page.locator("#dialogBody [data-sg-appearance]").input_value() == "dark"
             page.locator("#dialogBody [data-sg-appearance]").select_option("light")
