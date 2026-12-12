@@ -188,7 +188,7 @@ def build(source, output):
     .cover {{ object-position: center top; }}
   }}
 </style>
-<main><header><p>Living Studio</p><h1>Jornadas</h1></header>{{body}}</main>
+<main><header><p>Living Studio</p><h1>Jornadas</h1></header>{body}</main>
 </html>
 """, encoding="utf-8")
     (output / ".nojekyll").touch()
