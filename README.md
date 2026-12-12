@@ -22,3 +22,7 @@ Os arquivos do Drive são uma fotografia inicial, sem sincronização automátic
 - `docs/EXPRESSIONS_CONTRACT.md` (Drive ID `1p_Rkck1cxPm5ei-QDhhno_4c9lyf9vZ_`), `examples/planejamento.expressions.draft.json` (Drive ID `1OgHhDD5Nog6VAeMT_UjZSCvXHJnqqGc_`) e `examples/architect-expression-audit.png` (Drive ID `10pE_5TnhD21292BAXVa-yggYSfmNf8oa`).
 
 Os cinco downloads foram comparados byte a byte (SHA-256) às cópias de trabalho antes da preparação deste repositório: kit `7653b48fa8a520cd70810c7c4f76193ae431243e14a6151483bff4cdd7945f8f`, skill histórica `12754ab73f62473838e748f5f3e21122715b11a34c62cda2f31fe171bd6eb1ed`, contrato `b71aadd6e8c2e6045dbb2cb329aae1152a36ead55b0fb071c1e1034c8932c295`, plano `cf56fc0c1d37aa3ad7389a5d63005958706c7a28d1be6c1234bd89fceed63ef4` e imagem `f6c9a06faff3ae098ac99263ec95080907fde7f5aa45cdbb7cdbb49bc6c99a42`.
+
+## Design system ativo
+
+Consulte [`design-system/`](design-system/) para qualquer mudança visual. `kit/design-system/` é somente a referência congelada. A apresentação publicada usa a versão ativa, independentemente do contrato da jornada.

@@ -1,0 +1,19 @@
+/* Presentation-only dark theme: preserve geometry and scene assets. */
+.sg-appearance { margin-bottom: 1rem; }
+.sg-appearance select { font: inherit; color: inherit; background: var(--sg-surface); border: 1px solid var(--sg-border); border-radius: 8px; padding: 6px; }
+html[data-sg-theme="dark"] { --color-canvas:var(--sg-canvas); --color-surface:var(--sg-surface); --color-text:var(--sg-text); --color-secondary:var(--sg-secondary); --color-border:var(--sg-border); --color-primary:var(--sg-primary); --color-mist:#332b46; --color-focus:var(--sg-primary); --shadow-card:0 8px 24px #0004; --shadow-sm:0 3px 10px #0003; }
+html[data-sg-theme="dark"] body { background:radial-gradient(ellipse at 45% 0%,#332846,transparent 55%),var(--sg-canvas); color:var(--sg-text); }
+html[data-sg-theme="dark"] :is(.rail,.panel,.kpi,.pill,.tag,.issue,.message,.chapter-card,dialog,.detail-tile,.artifact-row,.cast-card,.scene-thumb,.conversation-toggle,.scene-label,.bubble) { background:var(--sg-surface); color:var(--sg-text); border-color:var(--sg-border); }
+html[data-sg-theme="dark"] .floating-conversation .conversation-panel { background:var(--sg-glass); border-color:var(--sg-border); }
+html[data-sg-theme="dark"] :is(.station,.kpi-label,.kpi-val small,.step,.time-row,.live,.msg-day,.msg-content p,.chat-bottom,.board-footer,footer,.chapter-card p,.detail-tile small,.issue-title,.col-head,.col-head small,.rail-btn,.controls button) { color:var(--sg-secondary); }
+html[data-sg-theme="dark"] :is(.eyebrow,.speaker,.msg-name,.issue-id,.chapter-number,.chapter-card h3,.station.active,.rail-btn.active) { color:var(--sg-primary); }
+html[data-sg-theme="dark"] :is(.speed,.switch,.version,.tiny-tag,.rail-btn.active,.station .node,.dialog-head button,.chat-bottom button,.col-head small) { background:#39304e;color:var(--sg-text);border-color:var(--sg-border); }
+html[data-sg-theme="dark"] :is(.speed .selected,.switch .selected) { background:#514166;color:var(--sg-text); }
+html[data-sg-theme="dark"] .column { background:color-mix(in srgb,var(--col) 20%,var(--sg-surface)); }
+html[data-sg-theme="dark"] .message.ai { background:#20383d;border-color:#42656a; }
+html[data-sg-theme="dark"] :is(.message.ai .msg-name,.bubble.ai .speaker) { color:#9ce5df; }
+html[data-sg-theme="dark"] .issue.blocked { background:#442735;border-color:#a76b83; }
+html[data-sg-theme="dark"] :is(.dialog-head,.chat header,.chat-bottom) { border-color:var(--sg-border); }
+html[data-sg-theme="dark"] .bubble { background:var(--sg-glass); }
+html[data-sg-theme="dark"] .chapter-intro { background:#18152666; }
+html[data-sg-theme="dark"] :is(button,input,select,[tabindex]):focus-visible { outline-color:var(--sg-primary); }

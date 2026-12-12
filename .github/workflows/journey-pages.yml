@@ -10,6 +10,7 @@ on:
       - 'kit/**'
       - 'tools/build_journey_site.py'
       - 'tools/journey_player/**'
+      - 'design-system/**'
       - '.github/workflows/journey-pages.yml'
   workflow_dispatch:
 
@@ -47,6 +48,7 @@ jobs:
           test -s "$RUNNER_TEMP/journey-smoke-site/journeys/commercial-demo.html"
           python tools/build_journey_site.py --output "$RUNNER_TEMP/journey-site"
           python tools/journey_player/test_conversation.py "$RUNNER_TEMP/journey-site"
+          python tools/journey_player/test_theme.py "$RUNNER_TEMP/journey-site"
       - if: github.ref == 'refs/heads/main' && vars.JOURNEY_PAGES_ENABLED == 'true'
         uses: actions/upload-pages-artifact@v3
         with:

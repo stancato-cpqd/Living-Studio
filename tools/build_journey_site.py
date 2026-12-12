@@ -17,6 +17,7 @@ COMPILER_REVISIONS = {
     ("soft-glass.journey/1", 1, "1.0"): "5c8c8b14563a28debb5a5d414252a1e588889fe4",
 }
 PLAYER_PRESENTATION = ROOT / "tools" / "journey_player"
+DESIGN_SYSTEM = ROOT / "design-system"
 MAX_PACKAGE_BYTES = 2 * 1024 * 1024
 
 # Catalog copy and art direction are independent of the journey event contract.
@@ -97,13 +98,15 @@ def apply_player_presentation(page):
     head = b"</head>"
     if page.count(mount) != 1 or page.count(head) != 1:
         raise ValueError("O player do contrato não possui os pontos de integração esperados")
-    styles = (PLAYER_PRESENTATION / "conversation.css").read_bytes()
+    styles = (PLAYER_PRESENTATION / "conversation.css").read_bytes() + b"\n" + (DESIGN_SYSTEM / "themes.css").read_bytes() + b"\n" + (DESIGN_SYSTEM / "player.css").read_bytes()
     script = (PLAYER_PRESENTATION / "conversation.js").read_bytes()
     setup = script + (
         b"\nmountFloatingConversation($('stage'), document.querySelector('.chat'), SGOnboarding.steps);\n"
         b"if (!inIntro) layoutSpeech(currentBeat);\n"
     )
-    return page.replace(head, b"<style>" + styles + b"</style>" + head, 1).replace(mount, setup + mount, 1)
+    theme = (DESIGN_SYSTEM / "theme.js").read_bytes()
+    settings = b"""<script>const sgSettingsButton=document.getElementById("soundSettings");const sgOriginalSettings=sgSettingsButton.onclick;sgSettingsButton.onclick=function(event){sgOriginalSettings.call(this,event);SGTheme.mount(document.getElementById("dialogBody"));};</script>"""
+    return page.replace(head, b"<style>" + styles + b"</style><script>" + theme + b"</script>" + head, 1).replace(mount, setup + mount, 1).replace(b"</body>", settings + b"</body>", 1)
 
 
 def extract_cover(page, scene=None):
@@ -168,16 +171,24 @@ def build(source, output):
             '<span class="action">Abrir jornada <span aria-hidden="true">→</span></span></div></a></li>'
         )
     body = "<ul>" + "\n".join(items) + "</ul>" if items else "<p>Nenhuma jornada publicada.</p>"
+    theme_css = (DESIGN_SYSTEM / "themes.css").read_text(encoding="utf-8")
+    theme_js = (DESIGN_SYSTEM / "theme.js").read_text(encoding="utf-8")
     (output / "index.html").write_text(f"""<!doctype html>
 <html lang="pt-BR">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Living Studio · Jornadas</title>
+<style>{theme_css}</style><script>{theme_js}</script>
 <style>
   * {{ box-sizing: border-box; }}
   body {{ margin: 0; color: #211831; background: #f8f5fb; font: 1rem/1.5 system-ui, sans-serif; }}
   main {{ width: min(75rem, 100% - 2rem); margin: clamp(2rem, 7vw, 5rem) auto; }}
   header p {{ margin: 0; color: #5e467c; font-weight: 700; }}
+  html[data-sg-theme="dark"] body {{ background:var(--sg-canvas); color:var(--sg-text); }}
+  html[data-sg-theme="dark"] header p {{ color:var(--sg-primary); }}
+  .catalog-settings {{ float:right; border:1px solid var(--sg-border); border-radius:12px; background:var(--sg-surface); color:var(--sg-text); padding:.6rem; font:inherit; }}
+  dialog {{ background:var(--sg-surface); color:var(--sg-text); border:1px solid var(--sg-border); border-radius:16px; padding:1.5rem; }}
+  select {{ font:inherit; color:inherit; background:var(--sg-surface); }}
   h1, h2 {{ font-family: Georgia, serif; }}
   h1 {{ margin: .25em 0 .6em; font-size: clamp(2.75rem, 7vw, 4.75rem); line-height: 1; }}
   ul {{ list-style: none; padding: 0; display: grid; gap: 1.25rem;
@@ -205,7 +216,9 @@ def build(source, output):
     .cover {{ object-position: center top; }}
   }}
 </style>
-<main><header><p>Living Studio</p><h1>Jornadas</h1></header>{body}</main>
+<main><header><button class="catalog-settings" id="catalogSettings" aria-label="Configurações">⚙ Configurações</button><p>Living Studio</p><h1>Jornadas</h1></header>{body}</main>
+<dialog id="appearanceDialog"><form method="dialog"><button>Fechar</button></form><div id="appearanceBody"></div></dialog>
+<script>document.getElementById("catalogSettings").onclick=()=>{{SGTheme.mount(document.getElementById("appearanceBody"));document.getElementById("appearanceDialog").showModal();}};</script>
 </html>
 """, encoding="utf-8")
     (output / ".nojekyll").touch()
