@@ -89,3 +89,7 @@ Featured: borda funcional, ícone e peso de texto maiores; normal: chip padrão;
 
 ## v1.9.12 — Agrupamento e animação por prioridade
 Criações de tickets na mesma fala, com mesmo executor e prioridade, formam um grupo clicável; cada ticket continua acessível individualmente. A entrada é derivada do relógio virtual: featured 420 ms (opacidade, deslocamento de 5 px e escala 0,96–1), normal 260 ms (opacidade e deslocamento de 2 px), subtle 180 ms (opacidade). Movimento reduzido usa o estado final. O palco reserva o espaço dos grupos antes do commit. A lista de detalhes permanece individual.
+
+### Retorno ao catálogo
+
+No player publicado, o logotipo S é um link nativo para o catálogo de jornadas, com nome acessível e tooltip “Voltar às jornadas”, foco visível, alvo de 44 px e orientação no tour. O compilador de contrato congelado permanece intacto.

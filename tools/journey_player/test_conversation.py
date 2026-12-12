@@ -95,6 +95,18 @@ def verify_page(page, journey_url):
     assert panel.is_hidden()
     assert toggle.evaluate("(button) => button === document.activeElement")
     assert stage.bounding_box()["width"] == initial_width
+    page.locator("#help").click()
+    while page.locator("#tourTitle").inner_text() != "Voltar ao catálogo":
+        page.locator("#tourNext").click(timeout=2000)
+    assert page.locator(".tour-spot").is_visible()
+    page.locator("#tourClose").click()
+    brand = page.get_by_role("link", name="Voltar às jornadas")
+    assert brand.is_visible()
+    assert brand.get_attribute("title") == "Voltar às jornadas"
+    brand.focus()
+    brand.press("Enter")
+    page.wait_for_url("**/index.html")
+    assert page.get_by_role("heading", name="Jornadas", exact=True).is_visible()
     assert not errors, errors
     return result
 
