@@ -7,6 +7,18 @@
   "state": "proposed",
   "profileRef": "atendimento.workflow.json",
   "registered": false,
-  "responsibilities": [{"role": "Pessoa atendente", "action": "Avaliar e resolver a solicitação", "source": "agent-proposal", "state": "proposed"}],
-  "gaps": ["Confirmar se a jornada deve mostrar um quadro", "Cadastrar perfil no destino depois do aceite"]
+  "responsibilities": [
+    {
+      "role": "Pessoa atendente",
+      "action": "Avaliar e resolver a solicitação",
+      "source": "agent-proposal",
+      "state": "proposed"
+    }
+  ],
+  "gaps": [
+    "Confirmar se há processo oficial",
+    "Confirmar público e finalidade",
+    "Confirmar se a jornada deve mostrar um quadro",
+    "Cadastrar perfil no destino depois do aceite"
+  ]
 }

@@ -1,6 +1,16 @@
 {
-  "format": "soft-glass.workflow-plan/1", "journeyId": "software-exemplo", "mode": "none",
+  "format": "soft-glass.workflow-plan/1",
+  "journeyId": "software-exemplo",
+  "mode": "none",
   "reason": "Contar a descoberta e a resolução sem quadro de trabalho",
-  "source": "agent-proposal", "state": "proposed", "profileRef": null, "registered": false,
-  "responsibilities": [], "gaps": ["Confirmar se o público precisa ver estados de trabalho"]
+  "source": "agent-proposal",
+  "state": "proposed",
+  "profileRef": null,
+  "registered": false,
+  "responsibilities": [],
+  "gaps": [
+    "Decidir se um processo de desenvolvimento deve aparecer",
+    "Confirmar finalidade e público",
+    "Confirmar se o público precisa ver estados de trabalho"
+  ]
 }
