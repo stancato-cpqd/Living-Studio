@@ -4,12 +4,15 @@ description: Descobrir, criar e evoluir ambientes canônicos vazios e gerar cena
 ---
 # Soft Glass Scene Studio
 
-Revisão 1.3 — cenas completas pré-renderizadas; contrato de colaboração 0.2. O candidato em camadas 0.1 é histórico, não utilizar para novas autorias.
+Revisão 1.4 — cenas completas pré-renderizadas; contrato de colaboração 0.2. O candidato em camadas 0.1 é histórico, não utilizar para novas autorias.
 
 ## Modos de operação
 - Environment Discovery: ler `references/ENVIRONMENT_DISCOVERY.md`, consultar biblioteca e conduzir entrevista antes de gerar um ambiente vazio. Não exigir roteiro.
 - Environment Evolution: recuperar ambiente aprovado, esclarecer mudanças e invariantes, seguir a mesma referência e criar nova revisão sem sobrescrever.
 - Scene Generation: seguir fluxo de cenas completas abaixo. Escolher ambiente principal por capítulo, variar poses e câmera sem trocar a arquitetura; registrar deslocamentos narrativos como exceções.
+
+## Padrão de câmera
+- Aplicar os defaults obrigatórios de ENVIRONMENT_DISCOVERY.md sem repetir perguntas: 16:9, médio-aberto, altura dos olhos, perspectiva natural e espaço suficiente para atuação. Na cena completa, variar posição, ângulo e escala da câmera durante a geração, preservando a geometria, mobiliário e luz do ambiente do capítulo. Não simular zoom pelo player.
 
 ## Entradas e entregas (Scene Generation)
 
