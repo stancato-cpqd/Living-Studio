@@ -12,6 +12,7 @@ from tempfile import TemporaryDirectory
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from engine.compiler import COMPILER_REVISIONS, prepare_compiler
+from engine.prerendered import apply_visual_package
 PLAYER_PRESENTATION = ROOT / "tools" / "journey_player"
 DESIGN_SYSTEM = ROOT / "design-system"
 MAX_PACKAGE_BYTES = 2 * 1024 * 1024
@@ -60,8 +61,14 @@ def compile_journey(path, workspace):
         work = Path(temp)
         report = work / "validation.json"
         preview = work / "preview.html"
+        # The pinned author CLI detects packages by the .journey.json suffix.
+        # Adapt the folder format at this boundary, not inside the compiler.
+        compiler_input = path.resolve()
+        if path.name == "journey.json":
+            compiler_input = work / "input.journey.json"
+            compiler_input.write_bytes(path.read_bytes())
         result = subprocess.run(
-            [sys.executable, str(compiler), str(path.resolve()), "--package",
+            [sys.executable, str(compiler), str(compiler_input), "--package",
              str(work / "validated.journey.json"), "--report", str(report),
              "--preview", str(preview)],
             capture_output=True, text=True,
@@ -123,7 +130,7 @@ def build(source, output):
     covers = {}
     with TemporaryDirectory(prefix="journey-compilers-") as temp:
         workspace = Path(temp)
-        for path in sorted(source.glob("*.journey.json")):
+        for path in sorted([*source.glob("*.journey.json"), *source.glob("*/journey.json")]):
             try:
                 scenario, report, page = compile_journey(path, workspace)
                 journey_id = report["id"]
@@ -131,6 +138,8 @@ def build(source, output):
                     raise ValueError(f"ID inválido para URL: {journey_id}")
                 if journey_id in pages:
                     raise ValueError(f"ID duplicado: {journey_id}")
+                if path.name == "journey.json":
+                    page = apply_visual_package(page, path.parent, journey_id)
                 pages[journey_id] = apply_player_presentation(page)
                 title, description, scene, theme = FEATURED_CARDS.get(
                     journey_id, (scenario["title"], scenario.get("description") or "", None, "violet")
