@@ -1,0 +1,4 @@
+interface:
+  display_name: "Soft Glass Journey Author"
+  short_description: "Crie jornadas guiadas de qualquer domínio para o Living Studio"
+  default_prompt: "Quero criar uma jornada. Guie-me com perguntas e propostas, independentemente do processo, e só compile quando eu solicitar."

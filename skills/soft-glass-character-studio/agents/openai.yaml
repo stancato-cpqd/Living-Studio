@@ -1,0 +1,4 @@
+interface:
+  display_name: "Soft Glass Character Studio"
+  short_description: "Crie personagens, expressões e poses consistentes para Living Studio"
+  default_prompt: "Quero criar ou ampliar um personagem para o Living Studio, preservando o estilo Soft Glass."

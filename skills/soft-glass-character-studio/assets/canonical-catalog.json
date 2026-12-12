@@ -1,0 +1,399 @@
+{
+  "source": "Journey Author kit runtime asset-manifest.json and character PNGs",
+  "characters": [
+    {
+      "id": "architect",
+      "role": "Arquiteto",
+      "color": "#6B8ED5",
+      "references": [
+        {
+          "state": "avatar",
+          "path": "assets/canonical/architect/avatar.png",
+          "size": [
+            236,
+            234
+          ],
+          "mode": "RGBA"
+        },
+        {
+          "state": "concerned",
+          "path": "assets/canonical/architect/concerned.png",
+          "size": [
+            155,
+            181
+          ],
+          "mode": "RGBA"
+        },
+        {
+          "state": "explaining",
+          "path": "assets/canonical/architect/explaining.png",
+          "size": [
+            184,
+            200
+          ],
+          "mode": "RGBA"
+        },
+        {
+          "state": "full-body",
+          "path": "assets/canonical/architect/full-body.png",
+          "size": [
+            149,
+            285
+          ],
+          "mode": "RGBA"
+        },
+        {
+          "state": "happy",
+          "path": "assets/canonical/architect/happy.png",
+          "size": [
+            158,
+            181
+          ],
+          "mode": "RGBA"
+        },
+        {
+          "state": "hero",
+          "path": "assets/canonical/architect/hero.png",
+          "size": [
+            436,
+            547
+          ],
+          "mode": "RGBA"
+        },
+        {
+          "state": "listening",
+          "path": "assets/canonical/architect/listening.png",
+          "size": [
+            152,
+            199
+          ],
+          "mode": "RGBA"
+        },
+        {
+          "state": "neutral",
+          "path": "assets/canonical/architect/neutral.png",
+          "size": [
+            160,
+            181
+          ],
+          "mode": "RGBA"
+        },
+        {
+          "state": "portrait",
+          "path": "assets/canonical/architect/portrait.png",
+          "size": [
+            237,
+            276
+          ],
+          "mode": "RGBA"
+        },
+        {
+          "state": "presenting",
+          "path": "assets/canonical/architect/presenting.png",
+          "size": [
+            249,
+            196
+          ],
+          "mode": "RGBA"
+        },
+        {
+          "state": "reviewing",
+          "path": "assets/canonical/architect/reviewing.png",
+          "size": [
+            155,
+            196
+          ],
+          "mode": "RGBA"
+        },
+        {
+          "state": "surprised",
+          "path": "assets/canonical/architect/surprised.png",
+          "size": [
+            171,
+            181
+          ],
+          "mode": "RGBA"
+        },
+        {
+          "state": "thinking",
+          "path": "assets/canonical/architect/thinking.png",
+          "size": [
+            155,
+            181
+          ],
+          "mode": "RGBA"
+        },
+        {
+          "state": "working",
+          "path": "assets/canonical/architect/working.png",
+          "size": [
+            186,
+            196
+          ],
+          "mode": "RGBA"
+        }
+      ],
+      "status": "reference-only; verify installed catalogue separately"
+    },
+    {
+      "id": "product-lead",
+      "role": "Líder de Produto",
+      "color": "#9271E8",
+      "references": [
+        {
+          "state": "avatar",
+          "path": "assets/canonical/product-lead/avatar.png",
+          "size": [
+            256,
+            256
+          ],
+          "mode": "RGBA"
+        },
+        {
+          "state": "full-body",
+          "path": "assets/canonical/product-lead/full-body.png",
+          "size": [
+            253,
+            435
+          ],
+          "mode": "RGBA"
+        }
+      ],
+      "status": "reference-only; verify installed catalogue separately"
+    },
+    {
+      "id": "business-analyst",
+      "role": "Analista de Negócio",
+      "color": "#55A87B",
+      "references": [
+        {
+          "state": "avatar",
+          "path": "assets/canonical/business-analyst/avatar.png",
+          "size": [
+            256,
+            256
+          ],
+          "mode": "RGBA"
+        },
+        {
+          "state": "full-body",
+          "path": "assets/canonical/business-analyst/full-body.png",
+          "size": [
+            249,
+            438
+          ],
+          "mode": "RGBA"
+        }
+      ],
+      "status": "reference-only; verify installed catalogue separately"
+    },
+    {
+      "id": "product-designer",
+      "role": "Product Designer",
+      "color": "#D88DC2",
+      "references": [
+        {
+          "state": "avatar",
+          "path": "assets/canonical/product-designer/avatar.png",
+          "size": [
+            256,
+            256
+          ],
+          "mode": "RGBA"
+        },
+        {
+          "state": "full-body",
+          "path": "assets/canonical/product-designer/full-body.png",
+          "size": [
+            220,
+            442
+          ],
+          "mode": "RGBA"
+        }
+      ],
+      "status": "reference-only; verify installed catalogue separately"
+    },
+    {
+      "id": "frontend",
+      "role": "Desenvolvedor Front-end",
+      "color": "#55B99B",
+      "references": [
+        {
+          "state": "avatar",
+          "path": "assets/canonical/frontend/avatar.png",
+          "size": [
+            256,
+            256
+          ],
+          "mode": "RGBA"
+        },
+        {
+          "state": "full-body",
+          "path": "assets/canonical/frontend/full-body.png",
+          "size": [
+            208,
+            441
+          ],
+          "mode": "RGBA"
+        }
+      ],
+      "status": "reference-only; verify installed catalogue separately"
+    },
+    {
+      "id": "backend",
+      "role": "Desenvolvedora Back-end",
+      "color": "#7775CD",
+      "references": [
+        {
+          "state": "avatar",
+          "path": "assets/canonical/backend/avatar.png",
+          "size": [
+            256,
+            256
+          ],
+          "mode": "RGBA"
+        },
+        {
+          "state": "full-body",
+          "path": "assets/canonical/backend/full-body.png",
+          "size": [
+            203,
+            441
+          ],
+          "mode": "RGBA"
+        }
+      ],
+      "status": "reference-only; verify installed catalogue separately"
+    },
+    {
+      "id": "qa",
+      "role": "QA",
+      "color": "#E8A36E",
+      "references": [
+        {
+          "state": "avatar",
+          "path": "assets/canonical/qa/avatar.png",
+          "size": [
+            256,
+            256
+          ],
+          "mode": "RGBA"
+        },
+        {
+          "state": "full-body",
+          "path": "assets/canonical/qa/full-body.png",
+          "size": [
+            273,
+            433
+          ],
+          "mode": "RGBA"
+        }
+      ],
+      "status": "reference-only; verify installed catalogue separately"
+    },
+    {
+      "id": "devops",
+      "role": "DevOps",
+      "color": "#4DA9AD",
+      "references": [
+        {
+          "state": "avatar",
+          "path": "assets/canonical/devops/avatar.png",
+          "size": [
+            256,
+            256
+          ],
+          "mode": "RGBA"
+        },
+        {
+          "state": "full-body",
+          "path": "assets/canonical/devops/full-body.png",
+          "size": [
+            278,
+            438
+          ],
+          "mode": "RGBA"
+        }
+      ],
+      "status": "reference-only; verify installed catalogue separately"
+    },
+    {
+      "id": "ai-agent",
+      "role": "Agente de IA",
+      "color": "#38B9D0",
+      "references": [
+        {
+          "state": "avatar",
+          "path": "assets/canonical/ai-agent/avatar.png",
+          "size": [
+            128,
+            128
+          ],
+          "mode": "RGBA"
+        },
+        {
+          "state": "full-body",
+          "path": "assets/canonical/ai-agent/full-body.png",
+          "size": [
+            192,
+            204
+          ],
+          "mode": "RGBA"
+        }
+      ],
+      "status": "reference-only; verify installed catalogue separately"
+    },
+    {
+      "id": "client",
+      "role": "Cliente",
+      "color": "#B99B7D",
+      "references": [
+        {
+          "state": "avatar",
+          "path": "assets/canonical/client/avatar.png",
+          "size": [
+            256,
+            256
+          ],
+          "mode": "RGBA"
+        },
+        {
+          "state": "full-body",
+          "path": "assets/canonical/client/full-body.png",
+          "size": [
+            192,
+            439
+          ],
+          "mode": "RGBA"
+        }
+      ],
+      "status": "reference-only; verify installed catalogue separately"
+    },
+    {
+      "id": "facilitator",
+      "role": "Facilitadora",
+      "color": "#9271E8",
+      "references": [
+        {
+          "state": "avatar",
+          "path": "assets/canonical/facilitator/avatar.png",
+          "size": [
+            256,
+            256
+          ],
+          "mode": "RGBA"
+        },
+        {
+          "state": "full-body",
+          "path": "assets/canonical/facilitator/full-body.png",
+          "size": [
+            297,
+            439
+          ],
+          "mode": "RGBA"
+        }
+      ],
+      "status": "reference-only; verify installed catalogue separately"
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+# Living Studio — checklist das skills
+
+Atualizado em 2026-12-12. Escopo: pacotes candidatos de projeto, ainda não instalados. `[x]` significa verificação executada nesta revisão; não equivale a aprovação do conjunto para uso final.
+
+## Contrato e coerência
+
+- [x] Definir contrato editorial compartilhado v0.2, separado de `soft-glass.journey/1`.
+- [x] Definir `HANDOFF_SCHEMA.json` com produtor, artefato, entradas, decisões com procedência, lacunas e evidência de validação.
+- [x] Embutir cópias idênticas do contrato, schema, manifesto, dois adendos e oito contratos selecionados do kit nos dois ZIPs existentes.
+- [x] Verificar hash dos arquivos compartilhados e de todos os oito contratos do kit em ambos os ZIPs.
+- [x] Rejeitar handoff com baseline errado, referência insegura e estado `validated` sem teste/evidência.
+- [ ] Adaptar as quatro skills novas ao mesmo protocolo e testar handoffs cruzados de verdade.
+- [ ] Conferir todos os contratos com a instalação real do player antes de declarar compatibilidade operacional.
+
+## Skills existentes
+
+- [x] Journey Author r2 lê contrato comum e valida handoffs recebidos antes de integrá-los.
+- [x] Character Studio r2 separa proposta só textual de pacote com imagens; a proposta editorial não recebe `character.json` nem alegação de validação de imagens.
+- [x] O validador da Character Studio rejeita `approved` no manifesto de rascunho. Aceite humano e registro na plataforma continuam estados externos com evidência própria.
+- [x] Declarar Pillow e jsonschema como dependências da Character Studio.
+- [x] Testar pacote de imagem candidato válido e rejeição de `approved`; testar handoff válido/inválido nos dois pacotes.
+- [x] Recriar ZIPs, conferir CRC e registrar fonte em snapshot Git do projeto.
+- [ ] Testar Character Studio em criação visual real, comparação de identidade e aceite humano.
+- [ ] Executar compilação e importação real pela Journey Author com dependências do kit no ambiente de destino; não confundir validação do handoff com G09 concluído.
+
+## Skills novas e jornada do zero
+
+- [ ] Criar Process Designer: caso, processo opcional, etapas e premissas identificadas.
+- [ ] Criar Workflow Designer: níveis, colunas, transições e critérios quando houver quadro; validar no reducer.
+- [ ] Criar Story Director: capítulos, beats, eventos, artefatos e indicadores coerentes com o processo e workflow.
+- [ ] Criar Scene Studio: ambientes, enquadramentos, composição, âncoras e assets candidatos.
+- [ ] Executar caso de atendimento iniciado apenas com uma ideia, incluindo opção sem quadro visível.
+- [ ] Repetir com caso de software e detectar pressupostos específicos de CPQD fora do contexto.
+- [ ] Conferir passagem de `brief → process → workflow opcional → story → characters/scenes → integration`, com lacunas e decisões preservadas.
+- [ ] Instalar as seis skills somente depois dos testes conjuntos e da revisão do usuário.
+
+## Repositório de projeto
+
+- [x] Preservar r1 e registrar o código fonte das duas skills r2 em snapshot Git local do projeto.
+- [x] Receber a URL `stancato-cpqd/Living-Studio`; o repositório foi tornado privado, mas ainda falta acesso do ChatGPT Codex Connector a ele.
+- [x] Inventariar os cinco arquivos da pasta Drive `Living Studio` e comparar SHA-256 dos downloads com as cópias de trabalho; todos coincidiram. Preparar localmente o kit e a skill histórica expandidos, as skills r2 e documentos em árvore de 853 arquivos; `verify_frozen.py` passou para 237 arquivos.
+- [ ] Confirmar acesso do conector ao repositório privado e publicar a árvore preparada, mantendo ZIP histórico apenas dentro da referência congelada do kit.
+- [ ] Publicar os arquivos do projeto e as skills em uma branch revisável; passar a versionar alterações futuras no repositório.
+
+## Evidência e limites
+
+Os testes locais confirmaram hashes, sintaxe Python, validação positiva/negativa dos handoffs e do pacote de imagens. Uma proposta textual não é submetida ao validador de imagens. O compilador completo não foi executado nesta etapa porque `markdown-it-py` não está instalado neste ambiente; não há comprovação de importação nem da experiência visual dinâmica. Expressões e poses no palco continuam dependentes de implementação no player. Os arquivos do Drive foram verificados e preparados, mas ainda não foram enviados ao GitHub.

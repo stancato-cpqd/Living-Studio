@@ -1,0 +1,21 @@
+{
+  "processTitle": "Processo comercial",
+  "chatTitle": "Conversa comercial",
+  "systemLabel": "CRM simulado",
+  "levelLabel": "Pipeline",
+  "planTitle": "Plano comercial",
+  "closedLabel": "Contratos fechados",
+  "itemPlural": "oportunidade(s)",
+  "epicPlural": "oportunidade(s)",
+  "types": {
+    "initiative": "Iniciativa",
+    "epic": "Épico",
+    "story": "História",
+    "solution": "Solução",
+    "experiment": "Experimento",
+    "defect": "Defeito",
+    "task": "Tarefa",
+    "request": "Solicitação",
+    "opportunity": "Oportunidade"
+  }
+}
