@@ -26,7 +26,7 @@ Atualizado em 2026-12-12. Escopo: pacotes candidatos de projeto, ainda não inst
 ## Skills novas e jornada do zero
 
 - [ ] Criar Process Designer: caso, processo opcional, etapas e premissas identificadas.
-- [ ] Criar Workflow Designer: níveis, colunas, transições e critérios quando houver quadro; validar no reducer.
+- [x] Criar candidata Workflow Designer: níveis, colunas, transições e critérios quando houver quadro; perfil de atendimento passou schema e reducer, opção narrativa sem quadro passou. Cadastro e replay de cenário pendentes.
 - [ ] Criar Story Director: capítulos, beats, eventos, artefatos e indicadores coerentes com o processo e workflow.
 - [ ] Criar Scene Studio: ambientes, enquadramentos, composição, âncoras e assets candidatos.
 - [ ] Executar caso de atendimento iniciado apenas com uma ideia, incluindo opção sem quadro visível.

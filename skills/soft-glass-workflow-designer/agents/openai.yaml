@@ -1,0 +1,4 @@
+interface:
+  display_name: "Soft Glass Workflow Designer"
+  short_description: "Modele quadros, estados e transições para jornadas"
+  default_prompt: "Avalie se minha jornada precisa de quadro visível e proponha um workflow compatível quando fizer sentido."

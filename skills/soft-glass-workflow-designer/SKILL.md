@@ -1,0 +1,22 @@
+---
+name: soft-glass-workflow-designer
+description: Modelar ou descartar conscientemente um quadro de trabalho para uma jornada Living Studio. A partir do caso e do processo editorial, definir registros, níveis, colunas, transições, critérios, responsabilidades, WIP e gates; validar perfil candidato no schema e reducer reais. Usar quando a jornada precisa mostrar workflow, ou quando é preciso registrar a opção narrativa sem quadro. Não inventar tickets nem cadastrar perfis no player.
+---
+# Soft Glass Workflow Designer
+
+Contrato de colaboração `0.2`; kit de referência `v2.5.5`. Entregar proposta editorial e, se necessário, perfil candidato separado do pacote importável.
+
+## Entradas e entregas
+
+- Receber briefing e mapa/handoff da Process Designer; quando não houver processo formal, avaliar se o quadro agrega algo à narrativa. Validar handoff recebido com `python scripts/validate_shared.py --handoff <arquivo>` e conferir a referência ao mapa, as decisões e as lacunas.
+- Ler `references/shared/SKILLS_CONTRACT.md`, manifesto, `HANDOFF_SCHEMA.json`, `kit-contracts/contracts/workflow.schema.json` e `kit-contracts/contracts/NARRATIVE_PROCESS_DECOUPLING.md`. Executar `python scripts/validate_shared.py --check`.
+- Entregar `workflow-plan.json` (modo `none`, `reuse` ou `candidate`) e `handoff.json` no mesmo diretório. Em `candidate`, entregar também `<id>.workflow.json` conforme o schema do kit. Executar `python scripts/validate_workflow_plan.py <plano> <handoff> --engine <kit/runtime/src/engine.js>`; a validação do reducer requer Node e o kit real do destino.
+
+## Procedimento
+
+1. Justificar se há registros em quadro. `none` mantém história puramente narrativa sem tickets; `reuse` aponta a um perfil já conhecido, mas só fica utilizável após conferir o registro do destino; `candidate` exige perfil novo, cadastro confiável e compatibilidade com o roteiro. Não converter etapas de processo, capítulos ou cenas em colunas automaticamente.
+2. Para `candidate`, definir cada nível, tipos de registro, eventual nível pai, colunas, transições explícitas, critérios (`requires`), ponto de compromisso único, WIP, gates e políticas de filhos quando justificadas. Associar responsáveis humanos/IA editorialmente no plano, sem confundir papel com executor ou criar pessoa fictícia no registro.
+3. Verificar schema e `SGEngine.validateWorkflow` do reducer real; para eventos do roteiro, executar também `SGEngine.validateScenario` ou replay com o perfil quando disponível. O schema sozinho não testa alcance das colunas, aliases, compromisso e outras invariantes do reducer. Registrar no handoff a evidência exata: sem cenário, dizer somente “perfil válido”, nunca “jornada compatível”.
+4. Preservar decisões e lacunas do processo no handoff, inclusive a escolha de não exibir quadro. Propostas não se tornam fatos confirmados. Se um perfil novo faltar ao registro confiável, marcar cadastro pendente; não alterar o registro só para passar no teste.
+
+Não modificar reducer, schema, player ou workflow existente. Um perfil candidato não é perfil disponível; a Journey Author só compila com referência registrada e testada. As etapas do processo continuam distintas dos estados do quadro.

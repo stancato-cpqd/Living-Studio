@@ -1,0 +1,10 @@
+{
+  "format": "soft-glass.authoring-handoff/1", "journeyId": "atendimento-exemplo", "contractVersion": "0.2",
+  "baselineSha256": "7653b48fa8a520cd70810c7c4f76193ae431243e14a6151483bff4cdd7945f8f",
+  "producer": "soft-glass-workflow-designer",
+  "artifact": {"kind": "workflow", "id": "workflow-atendimento", "revision": 1, "ref": "atendimento.workflow-plan.json", "status": "editorial-draft"},
+  "inputs": ["processo-atendimento"],
+  "decisions": [{"subject": "quadro-visivel", "value": "Mostrar a solicitação progredindo em um quadro simples de atendimento", "source": "agent-proposal", "state": "proposed"}],
+  "gaps": [{"need": "Confirmar se a jornada deve mostrar um quadro", "owner": "user", "status": "open"}, {"need": "Cadastrar perfil no destino depois do aceite", "owner": "platform", "status": "open"}],
+  "validation": {"status": "passed", "evidence": ["Schema e reducer validaram perfil; cenário e registro do destino não testados"]}
+}
