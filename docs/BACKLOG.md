@@ -1,72 +1,71 @@
-# Living Studio — backlog consolidado
+# Living Studio — roadmap e backlog
 
-Atualizado em 2026-12-12. Documento de continuidade para novas conversas. O objetivo imediato é permitir criar uma jornada a partir de uma ideia, com agentes de IA que compartilham os mesmos contratos, sem depender de Drive, Figma ou sites externos durante a autoria. O player e o compilador locais continuam sendo necessários para validar e reproduzir a jornada; imagens inéditas exigem capacidade de geração/edição visual disponível no ambiente.
+Atualizado em 2026-12-12. A fonte oficial do backlog operacional é o [GitHub Issues](https://github.com/stancato-cpqd/Living-Studio/issues). Este documento registra objetivos, frentes e referências, sem duplicar estados, prioridades ou critérios de aceite, que devem ser mantidos nas issues.
 
-## Como interpretar e manter este arquivo
+## Objetivo
+Permitir autoria integral de jornadas por agentes com contratos compartilhados, validação canônica e publicação pelo GitHub Pages. Preservar compatibilidade dos contratos, qualidade visual e experiência do usuário. O kit v2.5.5 permanece referência congelada; o design system ativo evolui separadamente.
 
-- **Estados:** `existente` = artefato ou referência disponível, sem presumir instalação/aceite; `proposto` = decisão de desenho, ainda não implementada; `pendente` = trabalho necessário; `em preparação` = fonte pronta localmente, publicação ainda pendente; `corrigido` = falha específica corrigida no candidato; `futuro` = fora do próximo ciclo; `validar` = há evidência parcial ou dependência de teste real.
-- **Prioridades:** P0 desbloqueia autoria do zero e a validação confiável; P1 completa a experiência visual; P2 evolução posterior. As prioridades são uma proposta de execução, não datas aprovadas.
-- Ao retomar o projeto, ler este arquivo, os contratos vigentes e o estado real do produto. Atualizar cada item após decisão, implementação ou teste, com data e evidência. Não marcar uma proposta como implementada porque aparece em uma skill ou em um contrato editorial.
-- Uma skill de autoria pode produzir um **rascunho editorial** sem que o player suporte a funcionalidade. `Journey Package` importável requer referências registradas e compilação canônica. Novos perfis/assets são candidatos até cadastro e validação. Mudanças de contrato exigem versão explícita e compatibilidade.
+## Frentes estratégicas
 
-## Base constatada
+### A — Autoria integral com agentes e skills
 
-- Distribuição v2.5.5: pacote congelado de referência e proteção de experiência; **não é release de produção nem implementação nova**. O envelope atual é `soft-glass.journey/1`; `scenario` e `documents` são obrigatórios, `options` é opcional. O importador recompila pelo compilador canônico e resolve referências por registro confiável.
-- `Soft Glass Journey Author`: ZIP de autoria recente com entrevista progressiva e direção editorial de cena, independente de domínio; compila apenas o que o motor/registro representam. O plano de expressões é um arquivo lateral, não importável.
-- `Soft Glass Character Studio`: ZIP recente de criação/revisão de personagens e variantes; entrega assets candidatos e manifesto, não os cadastra nem modifica o runtime.
-- O catálogo embarcado é um retrato do kit, não prova de que os mesmos perfis e assets estejam instalados no destino. Os cenários atuais usam fundos com personagens integrados; PNG de personagem não implica troca dinâmica no palco.
-- Histórico resumido: v2.0 player e autoria; v2.1 biblioteca; v2.2 importação declarativa e IndexedDB; v2.3 gerenciamento e retomada; v2.4.1 configuração; v2.4.2 perfis de apresentação; v2.4.3 métricas/resumo; v2.4.4 validação comercial; v2.5.1 estabilidade; v2.5.2 autoria/CLI; v2.5.3 candidato ao aceite sem execução pessoal do usuário; v2.5.4 handoff; v2.5.5 proteção de experiência. Resultados de referência não aprovam automaticamente uma implementação futura no Codex.
-
-## Frente A — autoria integral com agentes e skills
-
-| ID | Prioridade | Estado | Entrega e critério de conclusão |
-|---|---|---|---|
-| A01 | P0 | existente / validar | **Contrato compartilhado de autoria:** versão editorial 0.2, `docs/HANDOFF_SCHEMA.json` e manifesto sem hash circular de ZIP. As seis candidatas embutem cópias idênticas; os exemplos de atendimento e software passaram na passagem de handoffs. Faltam uso conversacional real, compilação e importação ponta a ponta. |
-| A02 | P0 | existente / validar | **Journey Author como coordenadora:** retomar briefing sem repetir perguntas, delegar partes, verificar dependências, integrar roteiro e gerar pacote com compilador canônico. Validar em conversa nova o caminho ideia → discussão → roteiro → compilação → importação → revisão (gate G09); confirmar instalação e versão real. |
-| A03 | P0 | existente / validar | **Process Designer (candidata no repositório):** de um tema mínimo, propõe caso, propósito/público, etapas, papéis, entradas, saídas, decisões e lacunas com procedência. Entrega mapa e handoff validados estruturalmente, inclusive modo sem processo. Exemplos de atendimento e software passaram localmente; faltam teste em conversa, handoffs cruzados e aceite do usuário. |
-| A04 | P0 | existente / validar | **Workflow Designer (candidata no repositório):** propõe quadro opcional, modela registros, níveis, colunas, transições, critérios, WIP, responsabilidades e gates. Perfil candidato de atendimento passou schema e reducer; alternativa narrativa sem quadro passou. Faltam replay do cenário e cadastro confiável para uso no player. |
-| A05 | P0 | existente / validar | **Story Director (candidata no repositório):** cria arco, capítulos, beats, eventos pretendidos, artefatos, decisões e indicadores em outline editorial. Dois exemplos passaram validação de cursores e catálogo; faltam conversão ao cenário, replay e compilação pela Journey Author. |
-| A06 | P1 | existente / validar | **Character Studio:** reaproveitar personagens canônicos quando fizer sentido; para novos, produzir ficha, referências, expressões/poses realmente necessárias e manifesto candidato. Validar consistência visual e técnica, aceite humano e cadastro no destino separadamente. Testar a skill em conversa real. |
-| A07 | P1 | existente / validar | **Scene Studio (candidata no repositório):** planeja ambientes, enquadramentos, composição, participantes, luz e âncoras por beat. Dois exemplos passaram validação editorial cruzada com outline; faltam geração/piloto visual, revisão de identidade, cadastro de assets e QA em dispositivos. |
-| A08 | P0 | pendente | **Integração e QA da jornada:** responsabilidade da Journey Author, sem criar uma sétima skill inicialmente. Reunir entregas A03–A07, detectar inconsistências, compilar com o kit local, revisar narrativa e registrar limitações. Reportar separadamente rascunho, pacote validado, teste de importação e aceite visual. |
-| A09 | P0 | corrigido / validar | **Ajustes nas skills existentes:** Character Studio r2 distingue proposta textual (sem manifesto de imagens) de pacote com imagens; o validador rejeita `approved` em rascunho, e Pillow/jsonschema constam em `requirements.txt`. Testes positivos/negativos locais passaram. Ainda requer uso visual real e aceite humano documentado. |
-| A10 | P0 | existente | **Repositório privado de projeto:** `stancato-cpqd/Living-Studio` recebeu o kit, skill histórica, skills r2, documentos e exemplos expandidos em 1.020 arquivos individuais; PR de importação mesclado em 2026-12-12. Os cinco downloads do Drive foram verificados por SHA-256 antes da importação. O ZIP interno do kit foi expandido separadamente e não publicado como ZIP; hashes históricos permanecem documentados. Alterações futuras seguem em branch/PR. |
-
-**Fluxo de trabalho proposto:** uma pessoa descreve a ideia à Journey Author; A03 propõe o caso e processo; A04 define o workflow somente se necessário; A05 cria história e eventos; A06 e A07 fornecem personagens e cenas; A08 integra e valida. A ordem pode iterar: uma descoberta visual ou restrição do motor volta ao briefing, sem substituir silenciosamente a intenção do usuário.
-
-## Frente B — capacidade visual e motor
-
-| ID | Prioridade | Estado | Entrega e critério de conclusão |
-|---|---|---|---|
-| B01 | P1 | proposto | **Expressões faciais:** pilotar cinco estados do Arquiteto no avatar do balão, por beat explícito, com seek/replay/pausa/reduced motion; validar ID, cena e asset. `characterExpressions` é proposta futura, ausente do pacote vigente. Sincronizar schema, compilador, importador, registro e player antes de habilitar na skill. |
-| B02 | P1 | proposto | **Expressões no palco e linguagem corporal:** provar cena com personagem isolado ou variantes de cena aprovadas. Produzir poses/reações de ouvintes necessárias, sem assumir que face e pose raster podem ser combinadas livremente. Confirmar identidade, continuidade, âncoras e responsividade. |
-| B03 | P1 | proposto | **Enquadramentos:** usar médio aberto como preferência editorial para cenas novas, variar close, meio corpo, corpo inteiro e geral conforme intenção. Primeira imagem aprovada é referência visual principal; não mudar default executável legado sem aceite. Fazer piloto visual antes de escolher composição em camadas versus cena pronta. |
-| B04 | P1 | pendente | **Biblioteca visual e administração:** cadastro/versionamento confiável de personagens, ambientes, variantes, âncoras e perfis, com checagem de disponibilidade no destino e compatibilidade entre pacote e player. Administração avançada de perfis/assets fica sem versão atribuída até desenho e priorização. |
-| B05 | P1 | pendente | **Variantes do elenco:** o Arquiteto tem cinco expressões e cinco poses de referência; os outros dez personagens têm avatar e corpo inteiro base. Criar somente variantes exigidas por cenas reais, a partir de referência canônica, com revisão visual e registro posterior. |
-
-## Frente C — produto, aceite e confiabilidade
-
-| ID | Prioridade | Estado | Entrega e critério de conclusão |
-|---|---|---|---|
-| C01 | P0 | pendente | **Implementação incremental no Codex:** integrar referência congelada no produto mantendo reducer, relógio, contratos, aparência e áudio; registrar divergências/ADR. Executar G00–G16 sobre o código candidato, não apenas sobre HTMLs de referência; não alterar goldens para passar. |
-| C02 | P0 | validar | **Persistência nativa (G05) e gestão (G04):** testar importação, revisão, exclusão, capas, reload e reabertura na mesma origem real; impedir perda/mistura de revisões. Testes controlados/API anteriores não encerram o gate nativo. |
-| C03 | P0 | validar | **Reprodução integral e documentos (G06/G07):** recompilar pacote legado com Mermaid; reproduzir jornadas longas integralmente, pausa/retomada, seek, avisos, áudio e estados finais. Resultados comerciais parciais não cobrem os casos longos. |
-| C04 | P0 | pendente | **Segurança e operação (G10):** isolamento, limites, backup/restauração, migração, rollback e revisão para produção. Serviço loopback de referência não é servidor público. |
-| C05 | P0 | pendente | **Dispositivos e acessibilidade (G11, G13–G16):** navegador/dispositivos físicos, teclado/foco, movimento reduzido, áudio real, fluidez e QA visual; repetir proteção de experiência contra o candidato. Amostras temporais não cobrem todos os frames nem medem FPS físico. |
-| C06 | P2 | futuro | **Métricas e biblioteca avançadas:** novas fórmulas de domínio, projeção de observações em cards, agrupamento visual de revisões e administração de perfis, cada uma com contrato e testes próprios; não antecipar sem caso concreto. |
-
-## Frente D — evolução posterior, fora do ciclo de autoria inicial
-
-| ID | Estado | Entrega |
+| ID | Entrega | Issue |
 |---|---|---|
-| D01 | futuro | **Voice System:** prova de conceito de síntese local gratuita quando disponível, vozes distinguíveis em cada cena, atribuição estável, sincronismo com relógio, fallback e avaliação real em dispositivo. Não incluir no contrato 2.x. |
-| D02 | futuro | **Learning & Practice 3.x:** hub, capacitação contextual, trilhas por papel, quizzes, glossário, aprofundamentos, prática guiada, decisões/consequências, progresso e avaliação/analytics; autoria por AI Learning & Practice Authoring e contratos próprios opcionais vinculados à jornada. Nem toda jornada é curso. |
+| A01 | Contrato compartilhado de autoria | [#15](https://github.com/stancato-cpqd/Living-Studio/issues/15) |
+| A02 | Journey Author como coordenadora | [#16](https://github.com/stancato-cpqd/Living-Studio/issues/16) |
+| A03 | Process Designer (candidata no repositório) | [#17](https://github.com/stancato-cpqd/Living-Studio/issues/17) |
+| A04 | Workflow Designer (candidata no repositório) | [#18](https://github.com/stancato-cpqd/Living-Studio/issues/18) |
+| A05 | Story Director (candidata no repositório) | [#19](https://github.com/stancato-cpqd/Living-Studio/issues/19) |
+| A06 | Character Studio | [#20](https://github.com/stancato-cpqd/Living-Studio/issues/20) |
+| A07 | Scene Studio (candidata no repositório) | [#21](https://github.com/stancato-cpqd/Living-Studio/issues/21) |
+| A08 | Integração e QA da jornada | [#22](https://github.com/stancato-cpqd/Living-Studio/issues/22) |
+| A09 | Ajustes nas skills existentes | [#23](https://github.com/stancato-cpqd/Living-Studio/issues/23) |
+| A10 | Repositório centralizado de projeto | [#24](https://github.com/stancato-cpqd/Living-Studio/issues/24) |
 
-## Referências vigentes e ponto de retomada
+### B — Capacidade visual e motor
 
-- [Pasta skills](https://chatgpt.com/library/d/6b1d339f8c9c8191bff47a3f84d19d0a): contém candidatos r1/r2, [contrato de colaboração](https://chatgpt.com/library?file_id=libfile_5f1d3c76b9c48191ab8d288e1e07bc43&account_id=a91301fd-9917-4214-bf5b-183282326328) e [manifesto de versões](https://chatgpt.com/library?file_id=libfile_e4e8c18fc60481918ab7a84c819b13e8&account_id=a91301fd-9917-4214-bf5b-183282326328). São fontes de projeto; instalação das skills permanece posterior à validação.
-- [Relatório de validação de 2026-12-12](https://chatgpt.com/library?file_id=libfile_226c5615a36c819191fe62de50e7df20&account_id=a91301fd-9917-4214-bf5b-183282326328): integridade e hashes passaram; protocolo comum ausente dos dois ZIPs; falhas de `check_package.py` reproduzidas; compilação e teste de seis skills ainda pendentes.
-- Correção posterior: [checklist atualizado](https://chatgpt.com/library?file_id=libfile_a1ae28b8a7648191a184a080be79dc1e&account_id=a91301fd-9917-4214-bf5b-183282326328), [schema de handoff](https://chatgpt.com/library?file_id=libfile_0e977e3ddd0c81918936f2a3610113ea&account_id=a91301fd-9917-4214-bf5b-183282326328), [Character Studio r2](https://chatgpt.com/library?file_id=libfile_e746859ba5148191973db597ba3d16c2&account_id=a91301fd-9917-4214-bf5b-183282326328) e [Journey Author r2](https://chatgpt.com/library?file_id=libfile_07f913687bb48191a1d1eafd0a01e9d6&account_id=a91301fd-9917-4214-bf5b-183282326328). Pacotes r1 preservados como histórico. Fonte versionada do projeto em [bundle Git r2](https://chatgpt.com/library?file_id=libfile_ebd038601e208191b320dd9f2e72856f&account_id=a91301fd-9917-4214-bf5b-183282326328).
-- [Pacote de implementação v2.5.5](https://chatgpt.com/library?file_id=libfile_20883e97d2408191b33a38d39143e502&account_id=a91301fd-9917-4214-bf5b-183282326328), [ROADMAP.md](https://chatgpt.com/library?file_id=libfile_6ba736c074e8819181b90a406dbc056b&account_id=a91301fd-9917-4214-bf5b-183282326328), [ACCEPTANCE_CRITERIA.md](https://chatgpt.com/library?file_id=libfile_86a8fc9780788191bf3a4e91ae60ca76&account_id=a91301fd-9917-4214-bf5b-183282326328) e [QA-v2.5.5.md](https://chatgpt.com/library?file_id=libfile_7c8c45817d908191b5a283916b5f0637&account_id=a91301fd-9917-4214-bf5b-183282326328).
-- [EXPRESSIONS_CONTRACT.md](https://chatgpt.com/library?file_id=libfile_948d63637e408191bfbef51a74d199b7&account_id=a91301fd-9917-4214-bf5b-183282326328) e [SCENE_DIRECTION_CONTRACT.md](https://chatgpt.com/library?file_id=libfile_9eac2844eee48191929f1845b8ad76a0&account_id=a91301fd-9917-4214-bf5b-183282326328) permanecem adendos editoriais, sem implementação dinâmica no player.
-- Próxima etapa: usar as seis candidatas em conversa real, compilar e importar uma jornada, validar identidade/cenas visualmente e registrar as lacunas do player, preservando C01–C05 como gates de produto independentes.
+| ID | Entrega | Issue |
+|---|---|---|
+| B01 | Expressões faciais | [#25](https://github.com/stancato-cpqd/Living-Studio/issues/25) |
+| B02 | Expressões no palco e linguagem corporal | [#26](https://github.com/stancato-cpqd/Living-Studio/issues/26) |
+| B03 | Enquadramentos | [#27](https://github.com/stancato-cpqd/Living-Studio/issues/27) |
+| B04 | Biblioteca visual e administração | [#28](https://github.com/stancato-cpqd/Living-Studio/issues/28) |
+| B05 | Variantes do elenco | [#29](https://github.com/stancato-cpqd/Living-Studio/issues/29) |
+
+### C — Produto, aceite e confiabilidade
+
+| ID | Entrega | Issue |
+|---|---|---|
+| C01 | Implementação incremental no Codex | [#30](https://github.com/stancato-cpqd/Living-Studio/issues/30) |
+| C02 | Persistência nativa (G05) e gestão (G04) | [#31](https://github.com/stancato-cpqd/Living-Studio/issues/31) |
+| C03 | Reprodução integral e documentos (G06/G07) | [#32](https://github.com/stancato-cpqd/Living-Studio/issues/32) |
+| C04 | Segurança e operação (G10) | [#33](https://github.com/stancato-cpqd/Living-Studio/issues/33) |
+| C05 | Dispositivos e acessibilidade (G11, G13–G16) | [#34](https://github.com/stancato-cpqd/Living-Studio/issues/34) |
+| C06 | Métricas e biblioteca avançadas | [#35](https://github.com/stancato-cpqd/Living-Studio/issues/35) |
+
+### D — Evoluções futuras
+
+| ID | Entrega | Issue |
+|---|---|---|
+| D01 | Voice System | [#36](https://github.com/stancato-cpqd/Living-Studio/issues/36) |
+| D02 | Learning & Practice 3.x | [#37](https://github.com/stancato-cpqd/Living-Studio/issues/37) |
+
+### E — Evoluções da experiência e publicação
+
+| ID | Entrega | Issue |
+|---|---|---|
+| E01 | Ciclo de vida e revisão de jornadas | [#38](https://github.com/stancato-cpqd/Living-Studio/issues/38) |
+| E02 | Legibilidade tipográfica da interface | [#39](https://github.com/stancato-cpqd/Living-Studio/issues/39) |
+
+## Política de manutenção
+
+- Consultar as issues antes de propor ou implementar mudanças; pesquisar por ID e assunto para evitar duplicidade.
+- Manter prioridade, escopo, critérios de aceite e evidências na issue. P0 desbloqueia autoria/validação confiável; P1 completa a experiência; P2 indica evolução posterior.
+- Vincular PRs às issues e usar `Closes #N` apenas quando todos os critérios de aceite forem atendidos. Entregas parciais usam referências sem encerramento.
+- Não criar issues retroativas para PRs já mergeados; o histórico de implementação fica nos PRs.
+- Atualizar este índice quando uma nova frente ou item estratégico for criado; consultar o estado atual diretamente no GitHub.
+- Distinguir rascunho editorial, pacote validado, importação/reprodução e aceite visual. Preservar contratos versionados e regressões das jornadas publicadas.
+
+## Referências de continuidade
+
+O backlog anterior à migração está preservado no histórico Git deste arquivo (blob 5209affb96426ba4f722beade2b8f723bec1039f). Os critérios originais foram transferidos para as issues #15–#37. Consultar também [checklist das skills](SKILLS_CHECKLIST.md), [contrato de handoff](HANDOFF_SCHEMA.json), [manifesto](CONTRACTS_MANIFEST.json), [contrato de expressões](EXPRESSIONS_CONTRACT.md), [direção de cenas](SCENE_DIRECTION_CONTRACT.md), [skills](../skills/README.md), [publicação de jornadas](../journeys/README.md) e [design system ativo](../design-system/).

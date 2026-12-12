@@ -1,0 +1,16 @@
+# Living Studio — orientações para agentes
+
+## Backlog e mudanças
+
+- GitHub Issues é a fonte oficial do backlog operacional. Leia [docs/BACKLOG.md](docs/BACKLOG.md) como índice estratégico e consulte as issues atuais antes de propor ou implementar mudanças.
+- Pesquise issues por ID e assunto para evitar duplicidade. Reutilize a issue existente; se não houver, registre o trabalho autorizado com contexto, prioridade, critérios de aceite e dependências. Não crie issues retroativas de PRs já mergeados.
+- Atualize o índice estratégico quando houver nova frente ou novo item de roadmap, sem replicar estados e prioridades das issues.
+- Trabalhe em branch e PR. Referencie a issue no PR; use `Closes #N` somente se todos os critérios de aceite forem atendidos. Para entregas parciais, mantenha a issue aberta e registre evidências e trabalho restante. Não trate merge, build ou existência de um artefato como aceite visual ou funcional.
+- Ao concluir, informe links, validações realizadas e limitações. Não declare testes que não foram executados.
+
+## Arquitetura e experiência
+
+- Leia o [README](README.md), [guia das skills](skills/README.md), [checklist](docs/SKILLS_CHECKLIST.md) e contratos aplicáveis. Use o [design system ativo](design-system/) para alterações visuais; o kit congelado é referência, não alvo de mudanças de apresentação.
+- Preserve compatibilidade por versão do contrato, seleção do compilador e jornadas publicadas. Não altere goldens para fazer testes passarem.
+- Distinga rascunho editorial, pacote validado, compilação, reprodução/importação e aceite visual. Execute validações pertinentes à mudança, inclusive regressão e acessibilidade quando aplicável.
+- Siga o [fluxo de publicação](journeys/README.md). Não publique conteúdo não autorizado ou confidencial; o repositório é público.
