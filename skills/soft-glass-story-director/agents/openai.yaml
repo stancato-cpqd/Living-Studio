@@ -1,0 +1,4 @@
+interface:
+  display_name: "Soft Glass Story Director"
+  short_description: "Crie capítulos, falas e eventos para jornadas"
+  default_prompt: "Roteirize minha jornada em capítulos e beats, separando falas visuais dos eventos do motor."

@@ -1,0 +1,23 @@
+---
+name: soft-glass-story-director
+description: Roteirizar uma jornada Living Studio a partir de briefing, mapa de processo e decisão de workflow. Criar arco, capítulos, beats, falas, intenções de eventos, artefatos, decisões, indicadores e necessidades visuais com cursores coerentes e procedência. Usar na fase de história antes de cenas e compilação; não tratar roteiro editorial como cenário importável nem inventar eventos do reducer.
+---
+# Soft Glass Story Director
+
+Contrato de colaboração `0.2`; kit de referência `v2.5.5`. Produzir roteiro editorial separado de `soft-glass.journey/1`.
+
+## Entradas e saída
+
+- Receber briefing, mapa da Process Designer e decisão da Workflow Designer, incluindo opção sem quadro. Validar cada handoff com `python scripts/validate_shared.py --handoff <arquivo>`; conferir também os artefatos referenciados, sua procedência e lacunas. Não copiar a etapa de processo para `chapter`, `scene` ou coluna.
+- Ler `references/shared/SKILLS_CONTRACT.md`, manifesto, `HANDOFF_SCHEMA.json`, `kit-contracts/contracts/scenario.schema.json`, `EVENT_CATALOG.md` e `NARRATIVE_PROCESS_DECOUPLING.md`; executar `python scripts/validate_shared.py --check`.
+- Entregar `story-outline.json` conforme `references/STORY_OUTLINE_SCHEMA.json` e handoff separado. Executar `python scripts/validate_story.py <story-outline.json> <handoff.json>`. Encaminhar papéis e necessidades de cena à Character Studio e Scene Studio. A Journey Author fará a conversão ao cenário e a compilação canônica.
+
+## Procedimento
+
+1. Formular objetivo dramático, mudança observável e arco por capítulos; dar a cada beat um falante, fala breve, propósito e uma referência opcional à etapa do processo. `chapterId`, `processStepId`, `sceneId`, `speakerId`, `actorId` e `eventId` representam coisas diferentes. Uma história sem processo ou quadro pode ter capítulos e beats.
+2. Listar somente eventos de negócio suportados no schema do cenário. Para intenção sem tipo suportado, usar `type: null`, registrar a lacuna e não inventar evento executável. Separar diálogo visual do evento `dialogue` do reducer. Decisões que exigem pessoa continuam atribuídas a pessoa; agente pode propor e registrar rascunho quando o contrato permitir.
+3. Ordenar eventos, atribuir IDs únicos e usar `throughEvent` inclusivo em beats: `null` antes do primeiro evento, ou ID do último evento aplicado até aquela fala. Repetição é permitida, recuo não; o último beat cobre todos os eventos. Eventos não usados ou não validados permanecem intenção editorial, nunca executáveis.
+4. Registrar artefatos e indicadores como proposta com procedência. Distinguir observações (`metric.observe`) de métricas calculadas pelo motor; não fabricar valores como resultados reais. Identificar falantes/cenas/âncoras que requerem cadastro, sem declarar disponibilidade com base apenas no catálogo embarcado.
+5. Validar estrutura e sequência, revisar coerência narrativa, repassar lacunas e decisões no handoff. Validação do outline não equivale a replay do reducer, compilação, importação ou aceite visual. Quando o roteiro for convertido para cenário, a Journey Author deve executar esses testes separadamente.
+
+Não alterar schemas, reducer ou registro confiável para acomodar um enredo. Não apresentar processo ilustrativo como regra de negócio confirmada.
