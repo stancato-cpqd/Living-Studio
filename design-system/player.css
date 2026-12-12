@@ -17,3 +17,22 @@ html[data-sg-theme="dark"] :is(.dialog-head,.chat header,.chat-bottom) { border-
 html[data-sg-theme="dark"] .bubble { background:var(--sg-glass); }
 html[data-sg-theme="dark"] .chapter-intro { background:#18152666; }
 html[data-sg-theme="dark"] :is(button,input,select,[tabindex]):focus-visible { outline-color:var(--sg-primary); }
+
+/* Advanced Roadmap / Jira Plan: sticky hierarchy, timeline and semantic states. */
+html[data-sg-theme="dark"] :is(.plan-scroll,.plan-left) { background:var(--sg-surface); border-color:var(--sg-border); }
+html[data-sg-theme="dark"] .plan-grid { border-color:var(--sg-border); }
+html[data-sg-theme="dark"] :is(.plan-head,.plan-head .plan-left) { background:#39304e; color:var(--sg-secondary); }
+html[data-sg-theme="dark"] .plan-row:nth-child(odd) .plan-left { background:#30293f; }
+html[data-sg-theme="dark"] :is(.plan-toolbar,.plan-id small,.plan-progress,.plan-no-date,.plan-legend,.plan-empty) { color:var(--sg-secondary); }
+html[data-sg-theme="dark"] .plan-title { color:var(--sg-text); }
+html[data-sg-theme="dark"] .plan-id { color:color-mix(in srgb,var(--plan-tone) 45%,#fff); }
+html[data-sg-theme="dark"] .plan-expand { background:#39304e; color:var(--sg-primary); }
+html[data-sg-theme="dark"] .plan-progress i { background:var(--sg-border); }
+html[data-sg-theme="dark"] .plan-time { background:repeating-linear-gradient(to right,transparent 0,transparent calc(var(--day-width) - 1px),var(--sg-border) calc(var(--day-width) - 1px),var(--sg-border) var(--day-width)); }
+html[data-sg-theme="dark"] .plan-planned { background:color-mix(in srgb,var(--plan-tone) 28%,var(--sg-surface)); border-color:color-mix(in srgb,var(--plan-tone) 65%,#fff); }
+html[data-sg-theme="dark"] .plan-actual,html[data-sg-theme="dark"] .plan-progress b { background:color-mix(in srgb,var(--plan-tone) 75%,#fff); }
+html[data-sg-theme="dark"] .plan-now { border-color:var(--sg-primary); }
+html[data-sg-theme="dark"] .plan-status { background:#243b59; color:#b8d7ff; }
+html[data-sg-theme="dark"] .plan-status.done { background:#203e35; color:#a3e8c9; }
+html[data-sg-theme="dark"] .plan-status.cancelled { background:#39304e; color:var(--sg-secondary); }
+html[data-sg-theme="dark"] .plan-status.danger { background:#482b40; color:#ffc1e0; }
