@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema", "$id": "soft-glass.scene-plan/1", "type": "object", "additionalProperties": false,
+  "required": ["format", "journeyId", "scenes", "gaps"],
+  "properties": {
+    "format": {"const": "soft-glass.scene-plan/1"},
+    "journeyId": {"type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"},
+    "scenes": {"type": "array", "minItems": 1, "items": {"type": "object", "additionalProperties": false,
+      "required": ["id", "beatIds", "setting", "framing", "composition", "lighting", "participants", "assets", "mobileCheck", "reducedMotionCheck"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"}, "beatIds": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+        "setting": {"type": "string", "minLength": 1}, "framing": {"enum": ["close", "half-body", "medium-open", "full-body", "wide"]},
+        "composition": {"enum": ["integrated", "layered", "undecided"]}, "lighting": {"type": "string", "minLength": 1},
+        "participants": {"type": "array", "minItems": 1, "items": {"type": "object", "additionalProperties": false,
+          "required": ["characterId", "position", "gaze", "pose", "expression", "listenerReaction", "speechAnchor"],
+          "properties": {"characterId": {"type": "string", "minLength": 1}, "position": {"type": "string", "minLength": 1}, "gaze": {"type": "string", "minLength": 1}, "pose": {"type": "string", "minLength": 1}, "expression": {"type": "string", "minLength": 1}, "listenerReaction": {"type": "string"}, "speechAnchor": {"type": ["string", "null"]}}}},
+        "assets": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["id", "kind", "status", "verification"],
+          "properties": {"id": {"type": "string", "minLength": 1}, "kind": {"enum": ["scene", "character", "variant", "anchor"]}, "status": {"enum": ["proposed", "candidate", "registered-verified"]}, "verification": {"type": ["string", "null"]}}}},
+        "mobileCheck": {"enum": ["not-tested", "passed", "failed"]}, "reducedMotionCheck": {"enum": ["not-tested", "passed", "failed"]}
+      }}},
+    "gaps": {"type": "array", "items": {"type": "string", "minLength": 1}}
+  },
+  "$defs": {"id": {"type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"}}
+}

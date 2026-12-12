@@ -1,0 +1,2181 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Soft Glass Scenario 1.0",
+  "type": "object",
+  "properties": {
+    "contractVersion": {
+      "const": "1.0"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "mode": {
+      "const": "AI-Assisted"
+    },
+    "config": {
+      "type": "object",
+      "properties": {
+        "wip": {
+          "type": "object",
+          "properties": {
+            "FL3": {
+              "type": "object",
+              "properties": {
+                "1": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "2": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "3": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "4": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            },
+            "FL2": {
+              "type": "object",
+              "properties": {
+                "1": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "2": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "3": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "4": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "5": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "6": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "7": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "8": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            },
+            "FL1": {
+              "type": "object",
+              "properties": {
+                "1": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "2": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "3": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "4": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+              },
+              "day": {
+                "type": "number",
+                "minimum": 0
+              },
+              "type": {
+                "const": "issue.create"
+              },
+              "actor": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+                  },
+                  "kind": {
+                    "enum": [
+                      "human"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "kind"
+                ],
+                "additionalProperties": false
+              },
+              "payload": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "\\S"
+                  },
+                  "parent": {
+                    "type": "string",
+                    "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+                  }
+                },
+                "required": [
+                  "id",
+                  "kind",
+                  "title"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "day",
+              "type",
+              "actor",
+              "payload"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+              },
+              "day": {
+                "type": "number",
+                "minimum": 0
+              },
+              "type": {
+                "const": "evidence.record"
+              },
+              "actor": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+                  },
+                  "kind": {
+                    "enum": [
+                      "human"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "kind"
+                ],
+                "additionalProperties": false
+              },
+              "payload": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+                  },
+                  "criterion": {
+                    "type": "string",
+                    "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+                  },
+                  "reference": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "\\S"
+                  }
+                },
+                "required": [
+                  "id",
+                  "criterion",
+                  "reference"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "day",
+              "type",
+              "actor",
+              "payload"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+              },
+              "day": {
+                "type": "number",
+                "minimum": 0
+              },
+              "type": {
+                "const": "issue.move"
+              },
+              "actor": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+                  },
+                  "kind": {
+                    "enum": [
+                      "human"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "kind"
+                ],
+                "additionalProperties": false
+              },
+              "payload": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+                  },
+                  "to": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  }
+                },
+                "required": [
+                  "id",
+                  "to"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "day",
+              "type",
+              "actor",
+              "payload"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+              },
+              "day": {
+                "type": "number",
+                "minimum": 0
+              },
+              "type": {
+                "const": "initiative.cancel"
+              },
+              "actor": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+                  },
+                  "kind": {
+                    "enum": [
+                      "human"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "kind"
+                ],
+                "additionalProperties": false
+              },
+              "payload": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "\\S"
+                  }
+                },
+                "required": [
+                  "id",
+                  "reason"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "day",
+              "type",
+              "actor",
+              "payload"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+              },
+              "day": {
+                "type": "number",
+                "minimum": 0
+              },
+              "type": {
+                "const": "block.set"
+              },
+              "actor": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+                  },
+                  "kind": {
+                    "enum": [
+                      "human"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "kind"
+                ],
+                "additionalProperties": false
+              },
+              "payload": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "\\S"
+                  },
+                  "reasonKind": {
+                    "type": "string",
+                    "not": {
+                      "const": "active_rework"
+                    }
+                  }
+                },
+                "required": [
+                  "id",
+                  "reason"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "day",
+              "type",
+              "actor",
+              "payload"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+              },
+              "day": {
+                "type": "number",
+                "minimum": 0
+              },
+              "type": {
+                "const": "block.clear"
+              },
+              "actor": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+                  },
+                  "kind": {
+                    "enum": [
+                      "human"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "kind"
+                ],
+                "additionalProperties": false
+              },
+              "payload": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+                  },
+                  "resolution": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "\\S"
+                  }
+                },
+                "required": [
+                  "id",
+                  "resolution"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "day",
+              "type",
+              "actor",
+              "payload"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+              },
+              "day": {
+                "type": "number",
+                "minimum": 0
+              },
+              "type": {
+                "const": "defect.find"
+              },
+              "actor": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+                  },
+                  "kind": {
+                    "enum": [
+                      "human"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "kind"
+                ],
+                "additionalProperties": false
+              },
+              "payload": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+                  },
+                  "parent": {
+                    "type": "string",
+                    "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "\\S"
+                  }
+                },
+                "required": [
+                  "id",
+                  "parent",
+                  "title"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "day",
+              "type",
+              "actor",
+              "payload"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+              },
+              "day": {
+                "type": "number",
+                "minimum": 0
+              },
+              "type": {
+                "const": "defect.resolve"
+              },
+              "actor": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+                  },
+                  "kind": {
+                    "enum": [
+                      "human"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "kind"
+                ],
+                "additionalProperties": false
+              },
+              "payload": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+                  },
+                  "evidence": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "\\S"
+                  }
+                },
+                "required": [
+                  "id",
+                  "evidence"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "day",
+              "type",
+              "actor",
+              "payload"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+              },
+              "day": {
+                "type": "number",
+                "minimum": 0
+              },
+              "type": {
+                "const": "solution.propose"
+              },
+              "actor": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+                  },
+                  "kind": {
+                    "enum": [
+                      "human",
+                      "ai",
+                      "system"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "kind"
+                ],
+                "additionalProperties": false
+              },
+              "payload": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+                  },
+                  "initiative": {
+                    "type": "string",
+                    "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+                  },
+                  "hypothesis": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "\\S"
+                  }
+                },
+                "required": [
+                  "id",
+                  "initiative",
+                  "hypothesis"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "day",
+              "type",
+              "actor",
+              "payload"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+              },
+              "day": {
+                "type": "number",
+                "minimum": 0
+              },
+              "type": {
+                "const": "experiment.record"
+              },
+              "actor": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+                  },
+                  "kind": {
+                    "enum": [
+                      "human",
+                      "ai",
+                      "system"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "kind"
+                ],
+                "additionalProperties": false
+              },
+              "payload": {
+                "type": "object",
+                "properties": {
+                  "solution": {
+                    "type": "string",
+                    "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+                  },
+                  "result": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "\\S"
+                  }
+                },
+                "required": [
+                  "solution",
+                  "result"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "day",
+              "type",
+              "actor",
+              "payload"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+              },
+              "day": {
+                "type": "number",
+                "minimum": 0
+              },
+              "type": {
+                "const": "solution.decide"
+              },
+              "actor": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+                  },
+                  "kind": {
+                    "enum": [
+                      "human"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "kind"
+                ],
+                "additionalProperties": false
+              },
+              "payload": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+                  },
+                  "decision": {
+                    "enum": [
+                      "validated",
+                      "rejected"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "decision"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "day",
+              "type",
+              "actor",
+              "payload"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+              },
+              "day": {
+                "type": "number",
+                "minimum": 0
+              },
+              "type": {
+                "const": "artifact.create"
+              },
+              "actor": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+                  },
+                  "kind": {
+                    "enum": [
+                      "human",
+                      "ai",
+                      "system"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "kind"
+                ],
+                "additionalProperties": false
+              },
+              "payload": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+                  },
+                  "issue": {
+                    "type": "string",
+                    "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "\\S"
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "\\S"
+                  }
+                },
+                "required": [
+                  "id",
+                  "issue",
+                  "kind",
+                  "title"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "day",
+              "type",
+              "actor",
+              "payload"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+              },
+              "day": {
+                "type": "number",
+                "minimum": 0
+              },
+              "type": {
+                "const": "artifact.review"
+              },
+              "actor": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+                  },
+                  "kind": {
+                    "enum": [
+                      "human"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "kind"
+                ],
+                "additionalProperties": false
+              },
+              "payload": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+                  },
+                  "decision": {
+                    "enum": [
+                      "approved",
+                      "changes_requested"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "decision"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "day",
+              "type",
+              "actor",
+              "payload"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+              },
+              "day": {
+                "type": "number",
+                "minimum": 0
+              },
+              "type": {
+                "const": "artifact.revise"
+              },
+              "actor": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+                  },
+                  "kind": {
+                    "enum": [
+                      "human",
+                      "ai",
+                      "system"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "kind"
+                ],
+                "additionalProperties": false
+              },
+              "payload": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "day",
+              "type",
+              "actor",
+              "payload"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+              },
+              "day": {
+                "type": "number",
+                "minimum": 0
+              },
+              "type": {
+                "const": "gate.open"
+              },
+              "actor": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+                  },
+                  "kind": {
+                    "enum": [
+                      "human"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "kind"
+                ],
+                "additionalProperties": false
+              },
+              "payload": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+                  },
+                  "issue": {
+                    "type": "string",
+                    "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+                  },
+                  "before": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "artifacts": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+                    }
+                  }
+                },
+                "required": [
+                  "id",
+                  "issue",
+                  "before",
+                  "artifacts"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "day",
+              "type",
+              "actor",
+              "payload"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+              },
+              "day": {
+                "type": "number",
+                "minimum": 0
+              },
+              "type": {
+                "const": "gate.decide"
+              },
+              "actor": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+                  },
+                  "kind": {
+                    "enum": [
+                      "human"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "kind"
+                ],
+                "additionalProperties": false
+              },
+              "payload": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+                  },
+                  "decision": {
+                    "enum": [
+                      "approved",
+                      "rejected"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "decision"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "day",
+              "type",
+              "actor",
+              "payload"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+              },
+              "day": {
+                "type": "number",
+                "minimum": 0
+              },
+              "type": {
+                "const": "dialogue"
+              },
+              "actor": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+                  },
+                  "kind": {
+                    "enum": [
+                      "human",
+                      "ai",
+                      "system"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "kind"
+                ],
+                "additionalProperties": false
+              },
+              "payload": {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "\\S"
+                  }
+                },
+                "required": [
+                  "text"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "day",
+              "type",
+              "actor",
+              "payload"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+              },
+              "day": {
+                "type": "number",
+                "minimum": 0
+              },
+              "type": {
+                "const": "metric.observe"
+              },
+              "actor": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+                  },
+                  "kind": {
+                    "enum": [
+                      "human",
+                      "ai",
+                      "system"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "kind"
+                ],
+                "additionalProperties": false
+              },
+              "payload": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+                  },
+                  "value": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "unit": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "\\S"
+                  }
+                },
+                "required": [
+                  "name",
+                  "value",
+                  "unit"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "day",
+              "type",
+              "actor",
+              "payload"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+              },
+              "day": {
+                "type": "number",
+                "minimum": 0
+              },
+              "type": {
+                "const": "issue.assign"
+              },
+              "actor": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+                  },
+                  "kind": {
+                    "enum": [
+                      "human"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "kind"
+                ],
+                "additionalProperties": false
+              },
+              "payload": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+                  },
+                  "person": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+                      },
+                      "kind": {
+                        "const": "human"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "kind"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "id",
+                  "person"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "day",
+              "type",
+              "actor",
+              "payload"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+              },
+              "day": {
+                "type": "number",
+                "minimum": 0
+              },
+              "type": {
+                "const": "issue.unassign"
+              },
+              "actor": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+                  },
+                  "kind": {
+                    "enum": [
+                      "human"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "kind"
+                ],
+                "additionalProperties": false
+              },
+              "payload": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "day",
+              "type",
+              "actor",
+              "payload"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+              },
+              "day": {
+                "type": "number",
+                "minimum": 0
+              },
+              "type": {
+                "const": "issue.participant.add"
+              },
+              "actor": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+                  },
+                  "kind": {
+                    "enum": [
+                      "human"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "kind"
+                ],
+                "additionalProperties": false
+              },
+              "payload": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+                  },
+                  "person": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+                      },
+                      "kind": {
+                        "enum": [
+                          "human",
+                          "ai"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "kind"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "id",
+                  "person"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "day",
+              "type",
+              "actor",
+              "payload"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+              },
+              "day": {
+                "type": "number",
+                "minimum": 0
+              },
+              "type": {
+                "const": "issue.participant.remove"
+              },
+              "actor": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+                  },
+                  "kind": {
+                    "enum": [
+                      "human"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "kind"
+                ],
+                "additionalProperties": false
+              },
+              "payload": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+                  },
+                  "personId": {
+                    "type": "string",
+                    "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+                  }
+                },
+                "required": [
+                  "id",
+                  "personId"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "day",
+              "type",
+              "actor",
+              "payload"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+              },
+              "day": {
+                "type": "number",
+                "minimum": 0
+              },
+              "type": {
+                "const": "issue.executor.set"
+              },
+              "actor": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+                  },
+                  "kind": {
+                    "enum": [
+                      "human"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "kind"
+                ],
+                "additionalProperties": false
+              },
+              "payload": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+                  },
+                  "person": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+                          },
+                          "kind": {
+                            "enum": [
+                              "human",
+                              "ai"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "kind"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "person"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "day",
+              "type",
+              "actor",
+              "payload"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "minItems": 1
+    },
+    "chapters": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "subtitle": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "flightLevel": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "subtitle",
+          "description"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1,
+      "maxItems": 100
+    },
+    "beats": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+          },
+          "chapter": {
+            "type": "string",
+            "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+          },
+          "speaker": {
+            "type": "string",
+            "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]{0,79}$"
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240,
+            "pattern": "\\S"
+          },
+          "throughEvent": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "narrative": {
+            "type": "object",
+            "properties": {
+              "trigger": {
+                "enum": [
+                  "onEnter",
+                  "onTypingStart",
+                  "onTypingComplete",
+                  "onExit",
+                  "parallel"
+                ]
+              },
+              "charactersPerSecond": {
+                "type": "number",
+                "minimum": 10,
+                "maximum": 80
+              },
+              "holdMs": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 15000
+              }
+            },
+            "additionalProperties": false
+          },
+          "scene": {
+            "type": "string",
+            "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]{0,79}$"
+          },
+          "processStage": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "flightLevel": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+          }
+        },
+        "required": [
+          "id",
+          "chapter",
+          "speaker",
+          "text",
+          "throughEvent"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "metricLabels": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "\\S"
+      }
+    },
+    "actorAvatars": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "Optional mapping from business actor IDs to approved cast IDs."
+    },
+    "notices": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "beforeBeat",
+          "variant",
+          "title",
+          "text"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+            "maxLength": 80
+          },
+          "beforeBeat": {
+            "type": "string",
+            "minLength": 1
+          },
+          "variant": {
+            "enum": [
+              "context",
+              "orientation",
+              "concept",
+              "attention",
+              "reflection"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 90,
+            "pattern": "\\S"
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 420,
+            "pattern": "\\S"
+          },
+          "detail": {
+            "type": "string",
+            "maxLength": 260
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "duration": {
+            "oneOf": [
+              {
+                "const": "auto"
+              },
+              {
+                "type": "integer",
+                "minimum": 1500,
+                "maximum": 60000
+              }
+            ]
+          },
+          "requireAcknowledgement": {
+            "type": "boolean"
+          },
+          "icon": {
+            "enum": [
+              "users",
+              "info",
+              "compass",
+              "lightbulb",
+              "alert",
+              "flag"
+            ]
+          },
+          "cta": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "scope": {
+            "enum": [
+              "global",
+              "scene"
+            ]
+          }
+        }
+      }
+    },
+    "artifactDocuments": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_/-]+\\.md$"
+      },
+      "maxProperties": 1000
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "durationMs": {
+          "type": "integer",
+          "minimum": 3000,
+          "maximum": 60000
+        }
+      },
+      "required": [
+        "title"
+      ]
+    },
+    "processStages": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "pattern": "\\S"
+          },
+          "flightLevel": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "flightLevel"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "planSchedules": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "object",
+          "required": [
+            "atEvent",
+            "start",
+            "end"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "atEvent": {
+              "type": "string"
+            },
+            "start": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 36500
+            },
+            "end": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 36500
+            }
+          }
+        }
+      }
+    },
+    "actionPresentation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "defaults": {
+          "type": "object",
+          "propertyNames": {
+            "enum": [
+              "issue.create",
+              "issue.move",
+              "issue.assign",
+              "issue.unassign",
+              "issue.executor.set",
+              "issue.participant.add",
+              "issue.participant.remove",
+              "initiative.cancel",
+              "evidence.record",
+              "block.set",
+              "block.clear",
+              "defect.find",
+              "defect.resolve",
+              "solution.propose",
+              "solution.decide",
+              "experiment.record",
+              "artifact.create",
+              "artifact.review",
+              "artifact.revise",
+              "gate.open",
+              "gate.decide",
+              "metric.observe"
+            ]
+          },
+          "additionalProperties": {
+            "enum": [
+              "featured",
+              "normal",
+              "subtle"
+            ]
+          }
+        },
+        "overrides": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+          },
+          "additionalProperties": {
+            "enum": [
+              "featured",
+              "normal",
+              "subtle"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "required": [
+    "contractVersion",
+    "schemaVersion",
+    "id",
+    "title",
+    "description",
+    "mode",
+    "config",
+    "events",
+    "chapters",
+    "beats"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "processStages"
+        ]
+      },
+      "then": {
+        "properties": {
+          "chapters": {
+            "items": {
+              "not": {
+                "required": [
+                  "flightLevel"
+                ]
+              }
+            }
+          },
+          "beats": {
+            "items": {
+              "required": [
+                "scene",
+                "processStage"
+              ],
+              "allOf": [
+                {
+                  "if": {
+                    "properties": {
+                      "processStage": {
+                        "type": "null"
+                      }
+                    },
+                    "required": [
+                      "processStage"
+                    ]
+                  },
+                  "then": {
+                    "required": [
+                      "flightLevel"
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "chapters": {
+            "maxItems": 6,
+            "items": {
+              "required": [
+                "flightLevel"
+              ],
+              "properties": {
+                "id": {
+                  "enum": [
+                    "discovery",
+                    "architecture",
+                    "implementation",
+                    "testing",
+                    "deployment",
+                    "results"
+                  ]
+                }
+              }
+            }
+          },
+          "beats": {
+            "items": {
+              "properties": {
+                "chapter": {
+                  "enum": [
+                    "discovery",
+                    "architecture",
+                    "implementation",
+                    "testing",
+                    "deployment",
+                    "results"
+                  ]
+                }
+              },
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "scene"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "processStage"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "flightLevel"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

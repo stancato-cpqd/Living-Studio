@@ -1,0 +1,23 @@
+{
+  "format": "soft-glass.scene-plan/1", "journeyId": "atendimento-exemplo",
+  "scenes": [
+    {
+      "id": "cena-recepcao", "beatIds": ["pedido", "registro"], "setting": "Ambiente de atendimento aberto e acolhedor",
+      "framing": "medium-open", "composition": "undecided", "lighting": "Luz suave que deixa rostos legíveis",
+      "participants": [
+        {"characterId": "solicitante", "position": "Esquerda, sentada", "gaze": "Para atendente", "pose": "Explicando a necessidade", "expression": "Preocupada", "listenerReaction": "Escuta a resposta com atenção", "speechAnchor": null},
+        {"characterId": "atendente", "position": "Direita, sentada", "gaze": "Para solicitante", "pose": "Ouvindo e anotando", "expression": "Atenta", "listenerReaction": "Olha para a solicitante enquanto ela fala", "speechAnchor": null}
+      ],
+      "assets": [{"id": "cena-recepcao", "kind": "scene", "status": "proposed", "verification": null}, {"id": "solicitante", "kind": "character", "status": "proposed", "verification": null}, {"id": "atendente", "kind": "character", "status": "proposed", "verification": null}],
+      "mobileCheck": "not-tested", "reducedMotionCheck": "not-tested"
+    },
+    {
+      "id": "cena-resultado", "beatIds": ["resultado"], "setting": "Mesmo atendimento, com solução em discussão",
+      "framing": "half-body", "composition": "undecided", "lighting": "Continuidade da luz da cena anterior",
+      "participants": [{"characterId": "atendente", "position": "Direita", "gaze": "Para solicitante", "pose": "Explicando proposta", "expression": "Calma", "listenerReaction": "", "speechAnchor": null}, {"characterId": "solicitante", "position": "Esquerda", "gaze": "Para atendente", "pose": "Ouvindo", "expression": "Curiosa", "listenerReaction": "Considera a proposta", "speechAnchor": null}],
+      "assets": [{"id": "cena-resultado", "kind": "scene", "status": "proposed", "verification": null}],
+      "mobileCheck": "not-tested", "reducedMotionCheck": "not-tested"
+    }
+  ],
+  "gaps": ["Criar ou selecionar personagens com identidade consistente", "Produzir e aprovar cenas e âncoras", "Testar legibilidade e movimento em dispositivos reais"]
+}
