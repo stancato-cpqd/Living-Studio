@@ -44,3 +44,8 @@ html[data-sg-theme="dark"] .plan-status.danger { background:#482b40; color:#ffc1
 .brand.catalog-home { text-decoration:none; cursor:pointer; flex-shrink:0; min-width:44px; min-height:44px; }
 .brand.catalog-home:hover { filter:brightness(1.08); }
 .brand.catalog-home:focus-visible { outline:3px solid var(--sg-primary); outline-offset:3px; }
+
+/* Journey metadata is the sole heading; the S icon remains the Studio brand. */
+.top > div:first-child { min-width:0; overflow-wrap:anywhere; }
+.top .journey-description { font-size:14px; line-height:1.45; max-width:80ch; }
+@media (max-width:760px) { .top .journey-description { font-size:13px; } }

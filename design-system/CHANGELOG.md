@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.3 — 2026-12-12
+- Cabeçalho de cada jornada usa título e descrição editorial do pacote; elimina marca repetida, versão e rótulos técnicos.
+- Mantém o S de retorno ao catálogo e verifica metadados em desktop e mobile.
+
 ## 0.2.2 — 2026-12-12
 - Simplifica a barra de reprodução: velocidade exclusivamente em Configurações.
 - Oculta o badge de dia no palco, preservando o relógio e os indicadores.

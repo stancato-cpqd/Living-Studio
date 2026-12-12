@@ -93,3 +93,7 @@ Criações de tickets na mesma fala, com mesmo executor e prioridade, formam um 
 ### Retorno ao catálogo
 
 No player publicado, o logotipo S é um link nativo para o catálogo de jornadas, com nome acessível e tooltip “Voltar às jornadas”, foco visível, alvo de 44 px e orientação no tour. O compilador de contrato congelado permanece intacto.
+
+### Cabeçalho da jornada
+
+O título principal usa exclusivamente `scenario.title`; a descrição editorial opcional usa `scenario.description` em tamanho secundário. Não exibir versão, modo de autoria, rótulos de importação ou título genérico de processo no cabeçalho. O S da navegação mantém a identidade e o retorno ao catálogo. O título da aba usa Living Studio e o título da jornada.
