@@ -1,0 +1,56 @@
+{
+  "format": "soft-glass.scene-plan/1",
+  "journeyId": "software-exemplo",
+  "scenes": [
+    {
+      "id": "cena-problema",
+      "beatIds": [
+        "relato",
+        "resposta"
+      ],
+      "setting": "Conversa sobre o aplicativo em um ambiente neutro",
+      "framing": "medium-open",
+      "composition": "undecided",
+      "lighting": "Luz de escritório uniforme",
+      "participants": [
+        {
+          "characterId": "usuario",
+          "position": "Esquerda",
+          "gaze": "Para equipe",
+          "pose": "Relatando dificuldade",
+          "expression": "Preocupado",
+          "listenerReaction": "Ouve a resposta",
+          "speechAnchor": null
+        },
+        {
+          "characterId": "equipe",
+          "position": "Direita",
+          "gaze": "Para usuário",
+          "pose": "Ouvindo e explicando",
+          "expression": "Atenta",
+          "listenerReaction": "Acompanha o relato",
+          "speechAnchor": null
+        }
+      ],
+      "assets": [
+        {
+          "id": "cena-problema",
+          "kind": "scene",
+          "status": "proposed",
+          "verification": null
+        }
+      ],
+      "mobileCheck": "not-tested",
+      "reducedMotionCheck": "not-tested"
+    }
+  ],
+  "gaps": [
+    "Validar falantes e cenas",
+    "Definir caso real ou fictício",
+    "Decidir se um processo de desenvolvimento deve aparecer",
+    "Confirmar finalidade e público",
+    "Confirmar se o público precisa ver estados de trabalho",
+    "Confirmar representação do usuário e da equipe",
+    "Verificar se a cena pode ser produzida sem quadro de workflow"
+  ]
+}

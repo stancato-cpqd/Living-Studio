@@ -1,0 +1,86 @@
+{
+  "format": "soft-glass.authoring-handoff/1",
+  "journeyId": "software-exemplo",
+  "contractVersion": "0.2",
+  "baselineSha256": "7653b48fa8a520cd70810c7c4f76193ae431243e14a6151483bff4cdd7945f8f",
+  "producer": "soft-glass-scene-studio",
+  "artifact": {
+    "kind": "scene",
+    "id": "scene-software",
+    "revision": 1,
+    "ref": "software.scene-plan.json",
+    "status": "editorial-draft"
+  },
+  "inputs": [
+    "story-software"
+  ],
+  "decisions": [
+    {
+      "subject": "escopo",
+      "value": "Narrativa sem quadro e sem eventos de negócio até definir o caso",
+      "source": "agent-proposal",
+      "state": "proposed"
+    },
+    {
+      "subject": "escopo",
+      "value": "Contar a descoberta e a resolução sem mapa de processo formal",
+      "source": "agent-proposal",
+      "state": "proposed"
+    },
+    {
+      "subject": "quadro-visivel",
+      "value": "Contar a descoberta e a resolução sem quadro de trabalho",
+      "source": "agent-proposal",
+      "state": "proposed"
+    },
+    {
+      "subject": "enquadramento",
+      "value": "Usar plano médio aberto para a conversa",
+      "source": "agent-proposal",
+      "state": "proposed"
+    }
+  ],
+  "gaps": [
+    {
+      "need": "Validar falantes e cenas",
+      "owner": "platform",
+      "status": "open"
+    },
+    {
+      "need": "Definir caso real ou fictício",
+      "owner": "user",
+      "status": "open"
+    },
+    {
+      "need": "Decidir se um processo de desenvolvimento deve aparecer",
+      "status": "open",
+      "owner": "user"
+    },
+    {
+      "need": "Confirmar finalidade e público",
+      "status": "open",
+      "owner": "user"
+    },
+    {
+      "need": "Confirmar se o público precisa ver estados de trabalho",
+      "owner": "user",
+      "status": "open"
+    },
+    {
+      "need": "Confirmar representação do usuário e da equipe",
+      "owner": "user",
+      "status": "open"
+    },
+    {
+      "need": "Verificar se a cena pode ser produzida sem quadro de workflow",
+      "owner": "platform",
+      "status": "open"
+    }
+  ],
+  "validation": {
+    "status": "passed",
+    "evidence": [
+      "Plano e beats coerentes; nenhum asset cadastrado ou QA visual executado"
+    ]
+  }
+}

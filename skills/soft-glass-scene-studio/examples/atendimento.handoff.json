@@ -1,0 +1,96 @@
+{
+  "format": "soft-glass.authoring-handoff/1",
+  "journeyId": "atendimento-exemplo",
+  "contractVersion": "0.2",
+  "baselineSha256": "7653b48fa8a520cd70810c7c4f76193ae431243e14a6151483bff4cdd7945f8f",
+  "producer": "soft-glass-scene-studio",
+  "artifact": {
+    "kind": "scene",
+    "id": "scene-atendimento",
+    "revision": 1,
+    "ref": "atendimento.scene-plan.json",
+    "status": "editorial-draft"
+  },
+  "inputs": [
+    "story-atendimento"
+  ],
+  "decisions": [
+    {
+      "subject": "ordem",
+      "value": "Mostrar o pedido antes da investigação",
+      "source": "agent-proposal",
+      "state": "proposed"
+    },
+    {
+      "subject": "apresentacao",
+      "value": "Avaliar quadro visível após definir o caso ilustrativo",
+      "source": "agent-proposal",
+      "state": "proposed"
+    },
+    {
+      "subject": "quadro-visivel",
+      "value": "Mostrar a solicitação progredindo em um quadro simples de atendimento",
+      "source": "agent-proposal",
+      "state": "proposed"
+    },
+    {
+      "subject": "enquadramento",
+      "value": "Usar plano médio aberto para o pedido",
+      "source": "agent-proposal",
+      "state": "proposed"
+    }
+  ],
+  "gaps": [
+    {
+      "need": "Cadastrar perfil de atendimento antes de compilar eventos de pedido",
+      "owner": "platform",
+      "status": "open"
+    },
+    {
+      "need": "Validar personagens e cenas no registro",
+      "owner": "platform",
+      "status": "open"
+    },
+    {
+      "need": "Confirmar público e finalidade",
+      "owner": "user",
+      "status": "open"
+    },
+    {
+      "need": "Confirmar se há processo oficial",
+      "status": "open",
+      "owner": "user"
+    },
+    {
+      "need": "Confirmar se a jornada deve mostrar um quadro",
+      "owner": "user",
+      "status": "open"
+    },
+    {
+      "need": "Cadastrar perfil no destino depois do aceite",
+      "owner": "platform",
+      "status": "open"
+    },
+    {
+      "need": "Criar ou selecionar personagens com identidade consistente",
+      "owner": "character-studio",
+      "status": "open"
+    },
+    {
+      "need": "Produzir e aprovar cenas e âncoras",
+      "owner": "scene-studio",
+      "status": "open"
+    },
+    {
+      "need": "Testar legibilidade e movimento em dispositivos reais",
+      "owner": "platform",
+      "status": "open"
+    }
+  ],
+  "validation": {
+    "status": "passed",
+    "evidence": [
+      "Referências aos beats e handoff validados; QA visual não executado"
+    ]
+  }
+}

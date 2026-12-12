@@ -1,0 +1,4 @@
+interface:
+  display_name: "Soft Glass Scene Studio"
+  short_description: "Planeje cenários e enquadramentos por beat"
+  default_prompt: "Planeje as cenas da minha jornada, com enquadramentos, elenco, âncoras e lacunas visuais."
