@@ -1,0 +1,535 @@
+{
+  "characters": [
+    {
+      "id": "architect",
+      "role": "Arquiteto"
+    },
+    {
+      "id": "product-lead",
+      "role": "Líder de Produto"
+    },
+    {
+      "id": "business-analyst",
+      "role": "Analista de Negócio"
+    },
+    {
+      "id": "product-designer",
+      "role": "Product Designer"
+    },
+    {
+      "id": "frontend",
+      "role": "Desenvolvedor Front-end"
+    },
+    {
+      "id": "backend",
+      "role": "Desenvolvedora Back-end"
+    },
+    {
+      "id": "qa",
+      "role": "QA"
+    },
+    {
+      "id": "devops",
+      "role": "DevOps"
+    },
+    {
+      "id": "ai-agent",
+      "role": "Agente de IA"
+    },
+    {
+      "id": "client",
+      "role": "Cliente"
+    },
+    {
+      "id": "facilitator",
+      "role": "Facilitadora"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "discovery",
+      "speakers": [
+        "product-lead",
+        "ai-agent"
+      ]
+    },
+    {
+      "id": "architecture",
+      "speakers": [
+        "architect",
+        "ai-agent"
+      ]
+    },
+    {
+      "id": "implementation",
+      "speakers": [
+        "frontend",
+        "backend"
+      ]
+    },
+    {
+      "id": "testing",
+      "speakers": [
+        "qa"
+      ]
+    },
+    {
+      "id": "deployment",
+      "speakers": [
+        "devops",
+        "qa"
+      ]
+    },
+    {
+      "id": "results",
+      "speakers": [
+        "product-lead"
+      ]
+    }
+  ],
+  "registry": {
+    "workflows": {
+      "cpqd@1": "workflows/cpqd.json",
+      "cpqd-alternativo@1": "workflows/cpqd-alternativo.json",
+      "single-level@1": "workflows/single-level.demo.json",
+      "commercial@1": "workflows/commercial.json"
+    },
+    "terminology": {
+      "software@1": "configuration/software.terminology.json",
+      "generic@1": "configuration/generic.terminology.json",
+      "commercial@1": "configuration/commercial.terminology.json"
+    },
+    "presentation": {
+      "soft-glass@1": "presentation/soft-glass.profile.json",
+      "narrative@1": "presentation/narrative.profile.json",
+      "operational@1": "presentation/operational.profile.json",
+      "commercial@1": "presentation/commercial.profile.json"
+    },
+    "metrics": {
+      "service@1": "configuration/service.metrics.json",
+      "commercial@1": "configuration/commercial.metrics.json"
+    }
+  },
+  "platform": {
+    "version": "1.0",
+    "name": "Living Studio",
+    "tagline": "SOFT GLASS EXPERIENCE",
+    "libraryTitle": "Biblioteca de jornadas",
+    "libraryDescription": "Explore histórias de diferentes processos. Acompanhe decisões, artefatos e colaboração entre pessoas e IA.",
+    "disclaimer": "Os cenários são fictícios, não executam operações reais em sistemas externos e não representam processos oficiais homologados. Jornadas importadas permanecem neste navegador.",
+    "importCategory": "Importada",
+    "categories": [
+      "Jornada completa",
+      "Recorte do processo",
+      "Importada",
+      "Processo comercial",
+      "Atendimento"
+    ],
+    "defaultCover": "discovery",
+    "defaultWorkflow": "cpqd@1",
+    "defaultTerminology": "software@1"
+  },
+  "presentationCatalogs": {
+    "soft-glass@1": {
+      "characters": [
+        {
+          "id": "architect",
+          "role": "Arquiteto"
+        },
+        {
+          "id": "product-lead",
+          "role": "Líder de Produto"
+        },
+        {
+          "id": "business-analyst",
+          "role": "Analista de Negócio"
+        },
+        {
+          "id": "product-designer",
+          "role": "Product Designer"
+        },
+        {
+          "id": "frontend",
+          "role": "Desenvolvedor Front-end"
+        },
+        {
+          "id": "backend",
+          "role": "Desenvolvedora Back-end"
+        },
+        {
+          "id": "qa",
+          "role": "QA"
+        },
+        {
+          "id": "devops",
+          "role": "DevOps"
+        },
+        {
+          "id": "ai-agent",
+          "role": "Agente de IA"
+        },
+        {
+          "id": "client",
+          "role": "Cliente"
+        },
+        {
+          "id": "facilitator",
+          "role": "Facilitadora"
+        }
+      ],
+      "scenes": [
+        {
+          "id": "discovery",
+          "speakers": [
+            "product-lead",
+            "ai-agent"
+          ]
+        },
+        {
+          "id": "architecture",
+          "speakers": [
+            "architect",
+            "ai-agent"
+          ]
+        },
+        {
+          "id": "implementation",
+          "speakers": [
+            "frontend",
+            "backend"
+          ]
+        },
+        {
+          "id": "testing",
+          "speakers": [
+            "qa"
+          ]
+        },
+        {
+          "id": "deployment",
+          "speakers": [
+            "devops",
+            "qa"
+          ]
+        },
+        {
+          "id": "results",
+          "speakers": [
+            "product-lead"
+          ]
+        }
+      ]
+    },
+    "narrative@1": {
+      "characters": [
+        {
+          "id": "architect",
+          "role": "Arquiteto"
+        },
+        {
+          "id": "product-lead",
+          "role": "Líder de Produto"
+        },
+        {
+          "id": "business-analyst",
+          "role": "Analista de Negócio"
+        },
+        {
+          "id": "product-designer",
+          "role": "Product Designer"
+        },
+        {
+          "id": "frontend",
+          "role": "Desenvolvedor Front-end"
+        },
+        {
+          "id": "backend",
+          "role": "Desenvolvedora Back-end"
+        },
+        {
+          "id": "qa",
+          "role": "QA"
+        },
+        {
+          "id": "devops",
+          "role": "DevOps"
+        },
+        {
+          "id": "ai-agent",
+          "role": "Agente de IA"
+        },
+        {
+          "id": "client",
+          "role": "Cliente"
+        },
+        {
+          "id": "facilitator",
+          "role": "Facilitadora"
+        },
+        {
+          "id": "service-lead",
+          "role": "Especialista de atendimento"
+        }
+      ],
+      "scenes": [
+        {
+          "id": "discovery",
+          "speakers": [
+            "product-lead",
+            "ai-agent"
+          ]
+        },
+        {
+          "id": "architecture",
+          "speakers": [
+            "architect",
+            "ai-agent"
+          ]
+        },
+        {
+          "id": "implementation",
+          "speakers": [
+            "frontend",
+            "backend"
+          ]
+        },
+        {
+          "id": "testing",
+          "speakers": [
+            "qa"
+          ]
+        },
+        {
+          "id": "deployment",
+          "speakers": [
+            "devops",
+            "qa"
+          ]
+        },
+        {
+          "id": "results",
+          "speakers": [
+            "product-lead"
+          ]
+        },
+        {
+          "id": "service-office",
+          "speakers": [
+            "service-lead",
+            "ai-agent"
+          ]
+        }
+      ]
+    },
+    "operational@1": {
+      "characters": [
+        {
+          "id": "architect",
+          "role": "Arquiteto"
+        },
+        {
+          "id": "product-lead",
+          "role": "Líder de Produto"
+        },
+        {
+          "id": "business-analyst",
+          "role": "Analista de Negócio"
+        },
+        {
+          "id": "product-designer",
+          "role": "Product Designer"
+        },
+        {
+          "id": "frontend",
+          "role": "Desenvolvedor Front-end"
+        },
+        {
+          "id": "backend",
+          "role": "Desenvolvedora Back-end"
+        },
+        {
+          "id": "qa",
+          "role": "QA"
+        },
+        {
+          "id": "devops",
+          "role": "DevOps"
+        },
+        {
+          "id": "ai-agent",
+          "role": "Agente de IA"
+        },
+        {
+          "id": "client",
+          "role": "Cliente"
+        },
+        {
+          "id": "facilitator",
+          "role": "Facilitadora"
+        }
+      ],
+      "scenes": [
+        {
+          "id": "discovery",
+          "speakers": [
+            "product-lead",
+            "ai-agent"
+          ]
+        },
+        {
+          "id": "architecture",
+          "speakers": [
+            "architect",
+            "ai-agent"
+          ]
+        },
+        {
+          "id": "implementation",
+          "speakers": [
+            "frontend",
+            "backend"
+          ]
+        },
+        {
+          "id": "testing",
+          "speakers": [
+            "qa"
+          ]
+        },
+        {
+          "id": "deployment",
+          "speakers": [
+            "devops",
+            "qa"
+          ]
+        },
+        {
+          "id": "results",
+          "speakers": [
+            "product-lead"
+          ]
+        }
+      ]
+    },
+    "commercial@1": {
+      "characters": [
+        {
+          "id": "architect",
+          "role": "Arquiteto"
+        },
+        {
+          "id": "product-lead",
+          "role": "Líder de Produto"
+        },
+        {
+          "id": "business-analyst",
+          "role": "Analista de Negócio"
+        },
+        {
+          "id": "product-designer",
+          "role": "Product Designer"
+        },
+        {
+          "id": "frontend",
+          "role": "Desenvolvedor Front-end"
+        },
+        {
+          "id": "backend",
+          "role": "Desenvolvedora Back-end"
+        },
+        {
+          "id": "qa",
+          "role": "QA"
+        },
+        {
+          "id": "devops",
+          "role": "DevOps"
+        },
+        {
+          "id": "ai-agent",
+          "role": "Agente de IA"
+        },
+        {
+          "id": "client",
+          "role": "Cliente"
+        },
+        {
+          "id": "facilitator",
+          "role": "Facilitadora"
+        },
+        {
+          "id": "seller",
+          "role": "Executivo comercial"
+        },
+        {
+          "id": "buyer",
+          "role": "Cliente"
+        },
+        {
+          "id": "manager",
+          "role": "Gerente comercial"
+        }
+      ],
+      "scenes": [
+        {
+          "id": "discovery",
+          "speakers": [
+            "product-lead",
+            "ai-agent"
+          ]
+        },
+        {
+          "id": "architecture",
+          "speakers": [
+            "architect",
+            "ai-agent"
+          ]
+        },
+        {
+          "id": "implementation",
+          "speakers": [
+            "frontend",
+            "backend"
+          ]
+        },
+        {
+          "id": "testing",
+          "speakers": [
+            "qa"
+          ]
+        },
+        {
+          "id": "deployment",
+          "speakers": [
+            "devops",
+            "qa"
+          ]
+        },
+        {
+          "id": "results",
+          "speakers": [
+            "product-lead"
+          ]
+        },
+        {
+          "id": "sales-office",
+          "speakers": [
+            "seller",
+            "buyer",
+            "manager",
+            "ai-agent"
+          ]
+        },
+        {
+          "id": "sales-meeting",
+          "speakers": [
+            "seller",
+            "buyer",
+            "manager",
+            "ai-agent"
+          ]
+        }
+      ]
+    }
+  }
+}

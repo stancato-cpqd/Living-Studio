@@ -1,0 +1,46 @@
+{
+  "cards": [
+    {
+      "label": "Oportunidades em curso",
+      "source": "wip",
+      "target": 5
+    },
+    {
+      "label": "Contratos fechados",
+      "source": "throughput",
+      "target": 5
+    },
+    {
+      "label": "Ciclo comercial",
+      "source": "cycleTime",
+      "unit": "dias",
+      "precision": 1,
+      "target": 15
+    },
+    {
+      "label": "Impedimentos",
+      "source": "blocked",
+      "target": 3
+    }
+  ],
+  "summary": [
+    {
+      "label": "Contratos fechados",
+      "source": "closed"
+    },
+    {
+      "label": "Oportunidades abertas",
+      "source": "open"
+    },
+    {
+      "label": "Ciclo comercial",
+      "source": "cycleTime",
+      "unit": "dias",
+      "precision": 1
+    },
+    {
+      "label": "Propostas aprovadas",
+      "source": "approved"
+    }
+  ]
+}

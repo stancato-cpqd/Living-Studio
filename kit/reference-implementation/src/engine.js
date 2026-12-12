@@ -1,0 +1,56 @@
+/* Soft Glass v0.4. Pure event reducer, no I/O. Browser and Node. */
+(function(root){'use strict';
+const workflows={FL3:['Backlog','Para análise/discovery','Em análise/discovery','Para execução','Em execução','Fechado'],FL2:['Backlog','A fazer','Em análise/design','Para desenvolvimento','Em desenvolvimento','Para homologação','Em homologação','Para produção','Em produção','Fechado'],FL1:['Backlog','A fazer','Em implementação','Para teste','Em teste','Fechado']};
+const levels={initiative:'FL3',epic:'FL2',story:'FL1',task:'FL1',failure:'FL1'};
+const requirements={FL3:{1:['problem'],2:['prioritized'],3:['viability','documentation'],4:['prerequisites']},FL2:{1:['description','acceptance'],2:['prioritized'],3:['requirements','estimate','designApproved'],4:['resources'],5:['implementation','unitTests'],7:['acceptanceTests','integrationTests','homologated'],8:['deployed'],9:['productionStable']},FL1:{1:['detailed','acceptance','understood'],3:['codeReview','unitTests','integrationTests','testScript'],5:['systemTests','testAutomation','testDocumentation']}};
+const clone=x=>JSON.parse(JSON.stringify(x));
+const assert=(v,msg)=>{if(!v)throw Error(msg)};
+const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+const key=k=>typeof k==='string'&&/^[a-zA-Z0-9][a-zA-Z0-9_.-]*$/.test(k)&&!['constructor','prototype','__proto__'].includes(k);
+const number=n=>typeof n==='number'&&Number.isFinite(n)&&n>=0;
+function initial(config={}){const limits=clone(config.wip||{FL1:{2:2,4:2}});for(const [l,cols] of Object.entries(limits)){assert(own(workflows,l),'FL de WIP inválido');for(const [i,v] of Object.entries(cols))assert(Number.isInteger(+i)&&+i>0&&+i<workflows[l].length-1&&Number.isInteger(v)&&v>0,'Limite WIP inválido')};return {day:0,index:0,issues:{},solutions:{},artifacts:{},gates:{},defects:{},actors:{},dialogues:[],observations:[],actions:[],limits,seen:{}};}
+const children=(s,id)=>Object.values(s.issues).filter(i=>i.parent===id);
+const done=i=>i.status==='Fechado'||i.status==='Cancelado';
+const openDefects=(s,id)=>Object.values(s.defects).filter(d=>d.parent===id&&d.resolved===null);
+function apply(old,e){
+ assert(e&&key(e.id)&&!own(old.seen,e.id),'Evento ausente, inválido ou duplicado');assert(number(e.day)&&e.day>=old.day,'Tempo não monotônico');assert(['human','ai','system'].includes(e.actor?.kind)&&key(e.actor?.id),'Ator inválido');
+ const s=clone(old),p=e.payload||{},human=e.actor.kind==='human';const item=id=>{assert(key(id)&&own(s.issues,id),'Issue inexistente: '+id);return s.issues[id]};const active=id=>{const i=item(id);assert(!done(i),'Issue encerrada');return i};const requireHuman=()=>assert(human,'Ação exige decisão humana (AI-Assisted)');const fresh=(map,id)=>assert(key(id)&&!own(map,id),'ID inválido ou duplicado: '+id);const text=x=>typeof x==='string'&&x.trim().length>0;
+ switch(e.type){
+ case 'issue.create':{requireHuman();fresh(s.issues,p.id);assert(own(levels,p.kind)&&text(p.title),'Tipo/título inválido');const level=levels[p.kind];if(level!=='FL3'){const par=active(p.parent);assert(par.level===(level==='FL2'?'FL3':'FL2'),'Hierarquia inválida');assert(par.stage<(level==='FL2'?4:5),'Pai fora da janela de decomposição do piloto');}else assert(!p.parent,'Iniciativa não tem pai');s.issues[p.id]={id:p.id,kind:p.kind,level,title:p.title,parent:p.parent||null,status:'Backlog',stage:0,created:e.day,committed:null,closed:null,evidence:{},blocked:null,blockedDays:0,history:[{day:e.day,status:'Backlog'}]};break;}
+ case 'evidence.record':{requireHuman();const i=active(p.id);assert(key(p.criterion)&&text(p.reference),'Evidência inválida');i.evidence[p.criterion]=p.reference;break;}
+ case 'issue.move':{requireHuman();const i=active(p.id),flow=workflows[i.level],to=flow.indexOf(p.to);assert(!i.blocked,'Issue impedida');assert(to>=0,'Coluna inválida');const discoveryReturn=i.level==='FL3'&&i.stage===2&&to===0;assert(discoveryReturn||to===i.stage+1,'Transição inválida: sem retrocesso ou salto');
+ if(!discoveryReturn){for(const r of requirements[i.level][to]||[])assert(own(i.evidence,r),'Critério pendente: '+r);const limit=s.limits[i.level]?.[to];if(limit!==undefined)assert(Object.values(s.issues).filter(x=>x.level===i.level&&x.stage===to&&!done(x)).length<limit,'Limite WIP atingido');
+ if(i.level==='FL3'&&to===3)assert(children(s,i.id).some(x=>x.level==='FL2'&&!done(x)),'Iniciativa precisa de épico ativo');
+ if(i.level==='FL2'&&to===5)assert(children(s,i.id).length>0&&children(s,i.id).every(x=>x.status==='Fechado'),'Itens FL1 ainda não concluídos');
+ if(i.level==='FL3'&&to===5)assert(children(s,i.id).length>0&&children(s,i.id).every(x=>x.status==='Fechado'),'Épicos ainda não concluídos');
+ if(i.level==='FL1'&&to===5)assert(openDefects(s,i.id).length===0,'Defeitos pendentes');
+ const gates=Object.values(s.gates).filter(g=>g.issue===i.id&&g.before===p.to);assert(gates.every(g=>g.status==='approved'),'Gate pendente');
+ if(i.level==='FL1'&&to===1)i.committed=e.day;if(i.level==='FL2'&&to===1)i.committed=e.day;if(i.level==='FL3'&&to===3)i.committed=e.day;
+ }
+ i.stage=to;i.status=p.to;i.history.push({day:e.day,status:p.to});if(i.status==='Fechado')i.closed=e.day;break;}
+ case 'initiative.cancel':{requireHuman();const i=active(p.id);assert(i.level==='FL3'&&i.stage===2&&!i.blocked&&children(s,i.id).length===0&&text(p.reason),'Cancelamento permitido somente em Discovery sem épicos');i.status='Cancelado';i.closed=e.day;i.history.push({day:e.day,status:i.status});break;}
+ case 'block.set':{requireHuman();const i=active(p.id);assert(!i.blocked&&text(p.reason)&&p.reasonKind!=='active_rework','Retrabalho ativo não é impedimento');i.blocked={reason:p.reason,since:e.day};break;}
+ case 'block.clear':{requireHuman();const i=active(p.id);assert(i.blocked&&text(p.resolution),'Impedimento/resolução inválida');i.blockedDays+=e.day-i.blocked.since;i.blocked=null;break;}
+ case 'defect.find':{requireHuman();fresh(s.defects,p.id);const i=active(p.parent);assert(i.level==='FL1'&&i.stage===4&&text(p.title),'Defeito sistêmico exige item FL1 em teste');s.defects[p.id]={id:p.id,parent:i.id,title:p.title,found:e.day,resolved:null};break;}
+ case 'defect.resolve':{requireHuman();assert(key(p.id)&&own(s.defects,p.id),'Defeito inexistente');const d=s.defects[p.id];active(d.parent);assert(d.resolved===null&&text(p.evidence),'Correção exige evidência');d.resolved=e.day;d.evidence=p.evidence;break;}
+ case 'solution.propose':{fresh(s.solutions,p.id);const i=active(p.initiative);assert(i.level==='FL3'&&i.stage===2&&text(p.hypothesis),'Hipótese exige Discovery ativo');s.solutions[p.id]={id:p.id,initiative:i.id,hypothesis:p.hypothesis,status:'draft',experiments:[]};break;}
+ case 'experiment.record':{assert(key(p.solution)&&own(s.solutions,p.solution)&&text(p.result),'Experimento inválido');const sol=s.solutions[p.solution];assert(active(sol.initiative).stage===2&&sol.status==='draft','Discovery inativo ou solução já decidida');sol.experiments.push({result:p.result,actor:e.actor.id,day:e.day});break;}
+ case 'solution.decide':{requireHuman();assert(key(p.id)&&own(s.solutions,p.id),'Solução inexistente');const sol=s.solutions[p.id];active(sol.initiative);assert(s.issues[sol.initiative].stage===2&&sol.status==='draft'&&sol.experiments.length>0&&['validated','rejected'].includes(p.decision),'Decisão inválida');sol.status=p.decision;break;}
+ case 'artifact.create':{fresh(s.artifacts,p.id);item(p.issue);assert(text(p.kind)&&text(p.title),'Artefato inválido');s.artifacts[p.id]={id:p.id,issue:p.issue,kind:p.kind,title:p.title,status:'draft',author:e.actor.id};break;}
+ case 'artifact.review':{requireHuman();assert(key(p.id)&&own(s.artifacts,p.id),'Artefato inexistente');const a=s.artifacts[p.id];assert(a.status==='draft'&&['approved','changes_requested'].includes(p.decision),'Revisão inválida');a.status=p.decision;a.reviewer=e.actor.id;break;}
+ case 'artifact.revise':{assert(key(p.id)&&own(s.artifacts,p.id),'Artefato inexistente');const a=s.artifacts[p.id];assert(a.status==='changes_requested','Sem solicitação de revisão');a.status='draft';a.author=e.actor.id;break;}
+ case 'gate.open':{requireHuman();fresh(s.gates,p.id);const i=active(p.issue);assert(workflows[i.level][i.stage+1]===p.before&&Array.isArray(p.artifacts)&&p.artifacts.every(a=>key(a)&&own(s.artifacts,a)&&s.artifacts[a].issue===i.id),'Gate inválido');s.gates[p.id]={id:p.id,issue:p.issue,before:p.before,artifacts:p.artifacts.slice(),status:'pending'};break;}
+ case 'gate.decide':{requireHuman();assert(key(p.id)&&own(s.gates,p.id),'Gate inexistente');const g=s.gates[p.id];active(g.issue);assert(g.status!=='approved'&&['approved','rejected'].includes(p.decision),'Decisão inválida');if(p.decision==='approved')assert(g.artifacts.every(a=>s.artifacts[a].status==='approved'),'Artefatos não aprovados');g.status=p.decision;break;}
+ case 'dialogue':assert(text(p.text),'Diálogo vazio');s.dialogues.push({day:e.day,actor:e.actor,text:p.text});break;
+ case 'metric.observe':assert(key(p.name)&&number(p.value)&&text(p.unit),'Observação inválida');s.observations.push({name:p.name,value:p.value,unit:p.unit,day:e.day});break;
+ default:throw Error('Tipo de evento desconhecido: '+e.type);
+ }
+ s.day=e.day;s.index++;s.seen[e.id]=true;s.actors[e.actor.id]=e.actor.kind;s.actions.push({kind:e.actor.kind,type:e.type,day:e.day});return s;
+}
+function validateScenario(sc){assert(sc&&key(sc.id)&&Array.isArray(sc.events),'Cenário inválido');let s=initial(sc.config);for(const e of sc.events)s=apply(s,e);return s;}
+function replay(sc,count=sc.events.length){assert(Number.isInteger(count)&&count>=0&&count<=sc.events.length,'Cursor inválido');let s=initial(sc.config);for(let i=0;i<count;i++)s=apply(s,sc.events[i]);return s;}
+function metrics(s,level='FL1',from=0,to=s.day){assert(own(workflows,level)&&number(from)&&number(to)&&from<=to&&to<=s.day,'Janela inválida');const issues=Object.values(s.issues).filter(i=>i.level===level);const closed=issues.filter(i=>i.status==='Fechado'&&i.closed>=from&&i.closed<=to),committed=closed.filter(i=>i.committed!==null);const wip=issues.filter(i=>i.committed!==null&&!done(i));const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;return {throughput:closed.length,cycleTime:avg(committed.map(i=>i.closed-i.committed)),leadTime:avg(closed.map(i=>i.closed-i.created)),wip:wip.length,aging:wip.map(i=>({id:i.id,days:s.day-i.committed})),blocked:issues.filter(i=>i.blocked).length,defects:Object.values(s.defects).length,openDefects:Object.values(s.defects).filter(d=>d.resolved===null).length,aiActions:s.actions.filter(a=>a.kind==='ai').length,humanActions:s.actions.filter(a=>a.kind==='human').length,observations:clone(s.observations)};}
+// Advisory ordering: right-to-left among unblocked, non-terminal cards; not a scheduler.
+function priorityCandidates(s,level){assert(own(workflows,level),'FL inválido');return Object.values(s.issues).filter(i=>i.level===level&&!i.blocked&&!done(i)).sort((a,b)=>b.stage-a.stage||a.created-b.created||a.id.localeCompare(b.id)).map(i=>i.id);}
+const api={workflows,levels,requirements,initial,apply,replay,validateScenario,metrics,children,priorityCandidates};if(typeof module==='object'&&module.exports)module.exports=api;else root.SGEngine=api;
+})(typeof globalThis!=='undefined'?globalThis:this);

@@ -1,0 +1,21 @@
+{
+  "status": "valid",
+  "validation": "canonical-library-compiler",
+  "format": "soft-glass.journey/1",
+  "id": "commercial-demo",
+  "chapters": 5,
+  "beats": 11,
+  "events": 18,
+  "documents": 1,
+  "profiles": {
+    "metrics": "commercial@1",
+    "presentation": "commercial@1",
+    "workflow": "commercial@1",
+    "terminology": "commercial@1",
+    "category": "Processo comercial",
+    "cover": "sales-office"
+  },
+  "platformVersion": "1.0",
+  "warnings": [],
+  "errors": []
+}

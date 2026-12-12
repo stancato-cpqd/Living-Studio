@@ -1,0 +1,24 @@
+{
+  "status": "valid",
+  "scenario": "scenarios/planejamento-pessoas.authoring.demo.json",
+  "warnings": [],
+  "errors": [],
+  "id": "planejamento-pessoas",
+  "events": 32,
+  "beats": 16,
+  "documents": 2,
+  "metrics": {
+    "throughput": 0,
+    "cycleTime": null,
+    "leadTime": null,
+    "wip": 0,
+    "aging": [],
+    "blocked": 0,
+    "defects": 0,
+    "openDefects": 0,
+    "aiActions": 4,
+    "humanActions": 28,
+    "observations": []
+  },
+  "html": "examples/planejamento-pessoas.authoring.html"
+}

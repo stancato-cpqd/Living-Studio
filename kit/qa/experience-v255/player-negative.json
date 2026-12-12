@@ -1,0 +1,164 @@
+[
+  {
+    "case": "comercial-1440",
+    "pass": false,
+    "trace_differences": [
+      "/trace/49/nodes/issue:OP-01/rect/1: 780.699 != 784.132 (tol 1)",
+      "/trace/49/nodes/issue:OP-01/rect/2: 248.225 != 246.272 (tol 1)",
+      "/trace/49/nodes/issue:OP-01/rect/3: 80.059 != 73.191 (tol 1)",
+      "/trace/49/nodes/issue:OP-01/transform: matrix(1.01725, -0.0284982, 0.0284982, 1.01725, 34.352, 52.4704) != matrix(1.01765, 0, 0, 1.01765, 34.352, 52.4704)",
+      "/trace/50/nodes/issue:OP-01/rect/0: 232.986 != 236.845 (tol 1)",
+      "/trace/50/nodes/issue:OP-01/rect/1: 744.722 != 755.658 (tol 1)",
+      "/trace/50/nodes/issue:OP-01/rect/2: 263.028 != 255.31 (tol 1)",
+      "/trace/50/nodes/issue:OP-01/rect/3: 121.57 != 99.697 (tol 1)",
+      "/trace/50/nodes/issue:OP-01/transform: matrix(1.05099, -0.0919493, 0.0919493, 1.05099, 138.5, 25.96) != matrix(1.055, 0, 0, 1.055, 138.5, 25.96)",
+      "/trace/60/nodes/issue:OP-02/rect/1: 794.374 != 797.809 (tol 1)",
+      "/trace/60/nodes/issue:OP-02/rect/2: 248.056 != 246.272 (tol 1)",
+      "/trace/60/nodes/issue:OP-02/rect/3: 74.035 != 67.165 (tol 1)",
+      "/trace/60/nodes/issue:OP-02/transform: matrix(1.01725, -0.0284982, 0.0284982, 1.01725, 34.352, 66.0944) != matrix(1.01765, 0, 0, 1.01765, 34.352, 66.0944)",
+      "/trace/61/nodes/issue:OP-02/rect/0: 234.296 != 236.845 (tol 1)",
+      "/trace/61/nodes/issue:OP-02/rect/1: 810.948 != 821.942 (tol 1)",
+      "/trace/61/nodes/issue:OP-02/rect/2: 260.407 != 255.31 (tol 1)",
+      "/trace/61/nodes/issue:OP-02/rect/3: 91.617 != 69.63 (tol 1)",
+      "/trace/61/nodes/issue:OP-02/transform: matrix(1.05099, -0.0919493, 0.0919493, 1.05099, 138.5, 91.46) != matrix(1.055, 0, 0, 1.055, 138.5, 91.46)",
+      "/trace/76/nodes/issue:OP-01/rect/0: 398.616 != 400.32 (tol 1)",
+      "/trace/76/nodes/issue:OP-01/rect/1: 780.232 != 783.656 (tol 1)",
+      "/trace/76/nodes/issue:OP-01/rect/2: 249.68 != 246.272 (tol 1)",
+      "/trace/76/nodes/issue:OP-01/rect/3: 132.019 != 125.171 (tol 1)",
+      "/trace/76/nodes/issue:OP-01/transform: matrix(1.01725, -0.0284982, 0.0284982, 1.01725, 297.456, 52.4447) != matrix(1.01765, 0, 0, 1.01765, 297.456, 52.4447)",
+      "/trace/77/nodes/issue:OP-01/rect/0: 495.176 != 500.345 (tol 1)",
+      "/trace/77/nodes/issue:OP-01/rect/1: 743.915 != 754.794 (tol 1)"
+    ],
+    "images": {
+      "initial": {
+        "pass": false,
+        "changed_ratio": 0.0006509672193634458,
+        "mae": 0.015462208563623658,
+        "worst_tile_ratio": 0.0269775390625
+      },
+      "typing": {
+        "pass": true,
+        "changed_ratio": 0.00011435105774728416,
+        "mae": 0.007005987548440379,
+        "worst_tile_ratio": 0.0045166015625
+      },
+      "commit": {
+        "pass": true,
+        "changed_ratio": 0.00010840108401084011,
+        "mae": 0.0066414483589280334,
+        "worst_tile_ratio": 0.0045166015625
+      },
+      "transition": {
+        "pass": false,
+        "changed_ratio": 0.0006312104787714543,
+        "mae": 0.013952499247214695,
+        "worst_tile_ratio": 0.0267333984375
+      },
+      "action": {
+        "pass": false,
+        "changed_ratio": 0.005479574506123179,
+        "mae": 0.3344359896904145,
+        "worst_tile_ratio": 0.19573974609375
+      },
+      "exit": {
+        "pass": false,
+        "changed_ratio": 0.001080883026472474,
+        "mae": 0.10554257885255412,
+        "worst_tile_ratio": 0.03839111328125
+      },
+      "final": {
+        "pass": false,
+        "changed_ratio": 0.001080883026472474,
+        "mae": 0.10299800006106684,
+        "worst_tile_ratio": 0.03839111328125
+      },
+      "roadmap": {
+        "pass": false,
+        "changed_ratio": 0.004539930555555556,
+        "mae": 0.43955883487654324,
+        "worst_tile_ratio": 0.125
+      }
+    }
+  },
+  {
+    "case": "comercial-390",
+    "pass": false,
+    "trace_differences": [
+      "/trace/49/nodes/issue:OP-01/rect/1: 1051.601 != 1053.553 (tol 1)",
+      "/trace/49/nodes/issue:OP-01/rect/2: 142.431 != 140.436 (tol 1)",
+      "/trace/49/nodes/issue:OP-01/rect/3: 77.095 != 73.191 (tol 1)",
+      "/trace/49/nodes/issue:OP-01/transform: matrix(1.01725, -0.0284982, 0.0284982, 1.01725, 23.536, 55.1406) != matrix(1.01765, 0, 0, 1.01765, 23.536, 55.1406)",
+      "/trace/50/nodes/issue:OP-01/rect/0: 99.637 != 103.705 (tol 1)",
+      "/trace/50/nodes/issue:OP-01/rect/1: 1024.573 != 1030.728 (tol 1)",
+      "/trace/50/nodes/issue:OP-01/rect/2: 153.725 != 145.59 (tol 1)",
+      "/trace/50/nodes/issue:OP-01/rect/3: 112.007 != 99.698 (tol 1)",
+      "/trace/50/nodes/issue:OP-01/transform: matrix(1.05099, -0.0919493, 0.0919493, 1.05099, 86.5, 34.28) != matrix(1.055, 0, 0, 1.055, 86.5, 34.28)",
+      "/trace/60/nodes/issue:OP-02/rect/1: 1065.276 != 1067.229 (tol 1)",
+      "/trace/60/nodes/issue:OP-02/rect/2: 142.262 != 140.436 (tol 1)",
+      "/trace/60/nodes/issue:OP-02/rect/3: 71.071 != 67.165 (tol 1)",
+      "/trace/60/nodes/issue:OP-02/transform: matrix(1.01725, -0.0284982, 0.0284982, 1.01725, 23.536, 68.7646) != matrix(1.01765, 0, 0, 1.01765, 23.536, 68.7646)",
+      "/trace/61/nodes/issue:OP-02/rect/0: 100.948 != 103.705 (tol 1)",
+      "/trace/61/nodes/issue:OP-02/rect/1: 1090.8 != 1097.012 (tol 1)",
+      "/trace/61/nodes/issue:OP-02/rect/2: 151.105 != 145.59 (tol 1)",
+      "/trace/61/nodes/issue:OP-02/rect/3: 82.054 != 69.63 (tol 1)",
+      "/trace/61/nodes/issue:OP-02/transform: matrix(1.05099, -0.0919493, 0.0919493, 1.05099, 86.5, 99.78) != matrix(1.055, 0, 0, 1.055, 86.5, 99.78)",
+      "/trace/76/nodes/issue:OP-01/rect/0: 200.593 != 202.318 (tol 1)",
+      "/trace/76/nodes/issue:OP-01/rect/1: 1051.16 != 1053.102 (tol 1)",
+      "/trace/76/nodes/issue:OP-01/rect/2: 143.886 != 140.436 (tol 1)",
+      "/trace/76/nodes/issue:OP-01/rect/3: 129.055 != 125.171 (tol 1)",
+      "/trace/76/nodes/issue:OP-01/transform: matrix(1.01725, -0.0284982, 0.0284982, 1.01725, 182.536, 55.1406) != matrix(1.01765, 0, 0, 1.01765, 182.536, 55.1406)",
+      "/trace/77/nodes/issue:OP-01/rect/0: 257.327 != 262.705 (tol 1)",
+      "/trace/77/nodes/issue:OP-01/rect/1: 1023.847 != 1029.944 (tol 1)"
+    ],
+    "images": {
+      "initial": {
+        "pass": true,
+        "changed_ratio": 0.001289442993478868,
+        "mae": 0.036552286776502026,
+        "worst_tile_ratio": 0.01959228515625
+      },
+      "typing": {
+        "pass": true,
+        "changed_ratio": 0.000315379687576997,
+        "mae": 0.019322481205889277,
+        "worst_tile_ratio": 0.006591796875
+      },
+      "commit": {
+        "pass": true,
+        "changed_ratio": 0.0003029585798816568,
+        "mae": 0.01856147271531887,
+        "worst_tile_ratio": 0.0045166015625
+      },
+      "transition": {
+        "pass": false,
+        "changed_ratio": 0.0013538461538461538,
+        "mae": 0.038927021696252465,
+        "worst_tile_ratio": 0.03521728515625
+      },
+      "action": {
+        "pass": false,
+        "changed_ratio": 0.009066716759024452,
+        "mae": 0.563104369514626,
+        "worst_tile_ratio": 0.1680908203125
+      },
+      "exit": {
+        "pass": true,
+        "changed_ratio": 0.0016153208317387423,
+        "mae": 0.14689161032444614,
+        "worst_tile_ratio": 0.01947021484375
+      },
+      "final": {
+        "pass": false,
+        "changed_ratio": 0.0018931087916264655,
+        "mae": 0.14121373368807805,
+        "worst_tile_ratio": 0.02825927734375
+      },
+      "roadmap": {
+        "pass": false,
+        "changed_ratio": 0.0027793374508702975,
+        "mae": 0.2237735770582486,
+        "worst_tile_ratio": 0.02825927734375
+      }
+    }
+  }
+]

@@ -1,0 +1,7 @@
+const test=require('node:test'),assert=require('node:assert/strict');
+const {cues,classify,choose,SoundSystem}=require('../runtime/src/sound.js');
+const scenario=require('../scenarios/antifraude.roadmap.demo.json');
+test('human approvals in real scenario, not AI approvals',()=>{const approvals=scenario.events.filter(e=>['gate.decide','artifact.review','solution.decide'].includes(e.type)&&['approved','validated'].includes(e.payload.decision));assert.equal(approvals.length,7);for(const e of approvals){assert.equal(classify(e),'approval');assert.equal(classify({...e,actor:{...e.actor,kind:'ai'}}),null)}});
+test('priority and frame cues',()=>{assert.equal(choose([{type:'issue.create'},{type:'issue.move'}]),'create');assert.equal(choose([{type:'defect.find'},{type:'issue.create'}]),'attention');assert.equal(choose([], 'intro'),'chapter');assert.equal(choose([], 'summary'),'summary');assert.equal(choose([]),null)});
+test('cue timing and positive note durations',()=>{for(const c of Object.values(cues))for(const [freq,offset,length] of c.notes){assert(freq>0&&offset>=0&&length>.018);assert(offset+length<=.6)}});
+test('muted default and audio context failure',async()=>{const s=new SoundSystem({contextFactory:()=>{throw Error('blocked')}});assert.equal(s.enabled,false);assert.equal(s.play('create'),false);assert.equal(await s.enable(),false);assert.equal(s.enabled,false);s.disable();assert.equal(s.play('approval'),false)});

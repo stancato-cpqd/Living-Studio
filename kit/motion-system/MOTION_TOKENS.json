@@ -1,0 +1,95 @@
+{
+  "version": "0.1.3",
+  "durationMs": {
+    "instant": 100,
+    "micro": 180,
+    "enter": 350,
+    "exit": 250,
+    "layout": 650,
+    "transport": 1000,
+    "scene": 800,
+    "metric": 800,
+    "idle": 5000
+  },
+  "easing": {
+    "enter": [
+      0.22,
+      1,
+      0.36,
+      1
+    ],
+    "exit": [
+      0.4,
+      0,
+      1,
+      1
+    ],
+    "transport": [
+      0.3,
+      0.1,
+      0.2,
+      1
+    ]
+  },
+  "spring": {
+    "gentle": {
+      "stiffness": 120,
+      "damping": 22,
+      "mass": 1
+    },
+    "playful": {
+      "stiffness": 180,
+      "damping": 15,
+      "mass": 0.8
+    },
+    "weighted": {
+      "stiffness": 90,
+      "damping": 24,
+      "mass": 1.4
+    }
+  },
+  "kanban": {
+    "liftPx": 24,
+    "rotationMaxDeg": 5,
+    "scale": 1.05,
+    "overshootPx": 4
+  },
+  "staggerMs": 55,
+  "reducedMotion": {
+    "transportMs": 0,
+    "enterMs": 0,
+    "metricMs": 0,
+    "idle": false
+  },
+  "viewEntrance": {
+    "durationMs": 250,
+    "tileStaggerMs": 65,
+    "heatmapDiagonalStaggerMs": 55,
+    "trendMs": 1000,
+    "gaugeMs": 850,
+    "barStaggerMs": 75,
+    "replayOnReentry": true
+  },
+  "playbackSeek": {
+    "stepMs": 550,
+    "minimumMs": 160,
+    "entryTrackMs": 350,
+    "entryThumbMs": 450,
+    "entryPositionMs": 650,
+    "directManipulationMs": 0,
+    "reducedMotionMs": 0
+  },
+  "liveMetric": {
+    "durationMs": 800,
+    "minDurationMs": 200,
+    "fromVisibleValue": true,
+    "preserveDOM": true,
+    "directManipulationMs": 0,
+    "reducedMotionMs": 0
+  },
+  "microInteraction": {
+    "durationMs": 180,
+    "pressScale": 0.96,
+    "hoverLiftPx": 2
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "id": "single-level",
+  "metricsLevel": "OPS",
+  "levels": {
+    "OPS": {
+      "label": "Operação",
+      "kinds": [
+        "request"
+      ],
+      "parentLevel": null,
+      "columns": [
+        {
+          "id": "queue",
+          "label": "Fila",
+          "aliases": [],
+          "requires": []
+        },
+        {
+          "id": "doing",
+          "label": "Atendimento",
+          "aliases": [],
+          "requires": [],
+          "commit": true
+        },
+        {
+          "id": "done",
+          "label": "Concluído",
+          "aliases": [],
+          "requires": []
+        }
+      ],
+      "transitions": [
+        [
+          "queue",
+          "doing"
+        ],
+        [
+          "doing",
+          "done"
+        ]
+      ]
+    }
+  }
+}

@@ -1,0 +1,378 @@
+{
+  "version": 1,
+  "id": "cpqd",
+  "levels": {
+    "FL3": {
+      "label": "Estratégico",
+      "columns": [
+        {
+          "id": "backlog",
+          "label": "Backlog",
+          "aliases": [
+            "Backlog"
+          ],
+          "requires": [],
+          "group": "Fila"
+        },
+        {
+          "id": "ready-discovery",
+          "label": "Para análise/discovery",
+          "aliases": [
+            "Para análise/discovery"
+          ],
+          "requires": [
+            "problem"
+          ],
+          "group": "Execução"
+        },
+        {
+          "id": "discovery",
+          "label": "Em análise/discovery",
+          "aliases": [
+            "Em análise/discovery"
+          ],
+          "requires": [
+            "prioritized"
+          ],
+          "group": "Execução",
+          "discovery": true,
+          "cancel": true
+        },
+        {
+          "id": "ready-execution",
+          "label": "Para execução",
+          "aliases": [
+            "Para execução"
+          ],
+          "requires": [
+            "viability",
+            "documentation"
+          ],
+          "group": "Execução",
+          "commit": true,
+          "childPolicy": "active"
+        },
+        {
+          "id": "execution",
+          "label": "Em execução",
+          "aliases": [
+            "Em execução"
+          ],
+          "requires": [
+            "prerequisites"
+          ],
+          "group": "Execução",
+          "decompositionClosed": true
+        },
+        {
+          "id": "done",
+          "label": "Fechado",
+          "aliases": [
+            "Fechado"
+          ],
+          "requires": [],
+          "group": "Conclusão",
+          "childPolicy": "allDone"
+        }
+      ],
+      "transitions": [
+        [
+          "backlog",
+          "ready-discovery"
+        ],
+        [
+          "ready-discovery",
+          "discovery"
+        ],
+        [
+          "discovery",
+          "ready-execution"
+        ],
+        [
+          "ready-execution",
+          "execution"
+        ],
+        [
+          "execution",
+          "done"
+        ],
+        [
+          "discovery",
+          "backlog"
+        ]
+      ],
+      "kinds": [
+        "initiative"
+      ],
+      "parentLevel": null
+    },
+    "FL2": {
+      "label": "Tático",
+      "columns": [
+        {
+          "id": "backlog",
+          "label": "Backlog",
+          "aliases": [
+            "Backlog"
+          ],
+          "requires": [],
+          "group": "Fila"
+        },
+        {
+          "id": "ready",
+          "label": "A fazer",
+          "aliases": [
+            "A fazer"
+          ],
+          "requires": [
+            "description",
+            "acceptance"
+          ],
+          "group": "Execução",
+          "commit": true
+        },
+        {
+          "id": "design",
+          "label": "Em análise/design",
+          "aliases": [
+            "Em análise/design"
+          ],
+          "requires": [
+            "prioritized"
+          ],
+          "group": "Execução"
+        },
+        {
+          "id": "ready-development",
+          "label": "Para desenvolvimento",
+          "aliases": [
+            "Para desenvolvimento"
+          ],
+          "requires": [
+            "requirements",
+            "estimate",
+            "designApproved"
+          ],
+          "group": "Execução"
+        },
+        {
+          "id": "development",
+          "label": "Em desenvolvimento",
+          "aliases": [
+            "Em desenvolvimento"
+          ],
+          "requires": [
+            "resources"
+          ],
+          "group": "Execução"
+        },
+        {
+          "id": "ready-homologation",
+          "label": "Para homologação",
+          "aliases": [
+            "Para homologação"
+          ],
+          "requires": [
+            "implementation",
+            "unitTests"
+          ],
+          "group": "Execução",
+          "childPolicy": "allDone",
+          "decompositionClosed": true
+        },
+        {
+          "id": "homologation",
+          "label": "Em homologação",
+          "aliases": [
+            "Em homologação"
+          ],
+          "requires": [],
+          "group": "Execução"
+        },
+        {
+          "id": "ready-production",
+          "label": "Para produção",
+          "aliases": [
+            "Para produção"
+          ],
+          "requires": [
+            "acceptanceTests",
+            "integrationTests",
+            "homologated"
+          ],
+          "group": "Execução"
+        },
+        {
+          "id": "production",
+          "label": "Em produção",
+          "aliases": [
+            "Em produção"
+          ],
+          "requires": [
+            "deployed"
+          ],
+          "group": "Execução"
+        },
+        {
+          "id": "done",
+          "label": "Fechado",
+          "aliases": [
+            "Fechado"
+          ],
+          "requires": [
+            "productionStable"
+          ],
+          "group": "Conclusão"
+        }
+      ],
+      "transitions": [
+        [
+          "backlog",
+          "ready"
+        ],
+        [
+          "ready",
+          "design"
+        ],
+        [
+          "design",
+          "ready-development"
+        ],
+        [
+          "ready-development",
+          "development"
+        ],
+        [
+          "development",
+          "ready-homologation"
+        ],
+        [
+          "ready-homologation",
+          "homologation"
+        ],
+        [
+          "homologation",
+          "ready-production"
+        ],
+        [
+          "ready-production",
+          "production"
+        ],
+        [
+          "production",
+          "done"
+        ]
+      ],
+      "kinds": [
+        "epic"
+      ],
+      "parentLevel": "FL3"
+    },
+    "FL1": {
+      "label": "Operacional",
+      "columns": [
+        {
+          "id": "backlog",
+          "label": "Backlog",
+          "aliases": [
+            "Backlog"
+          ],
+          "requires": [],
+          "group": "Fila"
+        },
+        {
+          "id": "ready",
+          "label": "A fazer",
+          "aliases": [
+            "A fazer"
+          ],
+          "requires": [
+            "detailed",
+            "acceptance",
+            "understood"
+          ],
+          "group": "Execução",
+          "commit": true
+        },
+        {
+          "id": "implementation",
+          "label": "Em implementação",
+          "aliases": [
+            "Em implementação"
+          ],
+          "requires": [],
+          "group": "Execução",
+          "wip": 2
+        },
+        {
+          "id": "ready-test",
+          "label": "Para teste",
+          "aliases": [
+            "Para teste"
+          ],
+          "requires": [
+            "codeReview",
+            "unitTests",
+            "integrationTests",
+            "testScript"
+          ],
+          "group": "Execução"
+        },
+        {
+          "id": "testing",
+          "label": "Em teste",
+          "aliases": [
+            "Em teste"
+          ],
+          "requires": [],
+          "group": "Execução",
+          "wip": 2,
+          "testing": true
+        },
+        {
+          "id": "done",
+          "label": "Fechado",
+          "aliases": [
+            "Fechado"
+          ],
+          "requires": [
+            "systemTests",
+            "testAutomation",
+            "testDocumentation"
+          ],
+          "group": "Conclusão",
+          "noOpenDefects": true
+        }
+      ],
+      "transitions": [
+        [
+          "backlog",
+          "ready"
+        ],
+        [
+          "ready",
+          "implementation"
+        ],
+        [
+          "implementation",
+          "ready-test"
+        ],
+        [
+          "ready-test",
+          "testing"
+        ],
+        [
+          "testing",
+          "done"
+        ]
+      ],
+      "kinds": [
+        "story",
+        "task",
+        "failure"
+      ],
+      "parentLevel": "FL2"
+    }
+  },
+  "metricsLevel": "FL1"
+}

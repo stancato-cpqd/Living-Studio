@@ -1,0 +1,8 @@
+390 journey-v1.9.12.html {'events': 118, 'frames': 43} PASS
+1440 journey-v1.9.12.html {'events': 118, 'frames': 43} PASS
+390 planejamento-pessoas.authoring.html {'events': 32, 'frames': 19} PASS
+1440 planejamento-pessoas.authoring.html {'events': 32, 'frames': 19} PASS
+390 commercial-v2.4.4.html {'events': 18, 'frames': 17} PASS
+1440 commercial-v2.4.4.html {'events': 18, 'frames': 17} PASS
+1440 REALTIME PASS {"visited": 17, "frames": 17, "events": 18, "final": true, "acks": 0}
+390 REALTIME PASS {"visited": 17, "frames": 17, "events": 18, "final": true, "acks": 0}

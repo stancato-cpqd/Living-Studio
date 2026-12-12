@@ -1,0 +1,305 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Soft Glass Presentation Profile 1.0",
+  "type": "object",
+  "properties": {
+    "contractVersion": {
+      "const": "1.0"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+    },
+    "introMs": {
+      "type": "integer",
+      "minimum": 1200,
+      "maximum": 30000
+    },
+    "dialogueMs": {
+      "type": "integer",
+      "minimum": 1200,
+      "maximum": 30000
+    },
+    "anchors": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]{0,79}$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "propertyNames": {
+          "type": "string",
+          "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]{0,79}$"
+        },
+        "additionalProperties": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          ],
+          "minItems": 6,
+          "maxItems": 6,
+          "items": false
+        }
+      }
+    },
+    "visualOverrides": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]{0,79}$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "propertyNames": {
+          "type": "string",
+          "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]{0,79}$"
+        },
+        "additionalProperties": {
+          "type": "string",
+          "pattern": "^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.-]{0,79}$"
+        }
+      }
+    },
+    "narrative": {
+      "type": "object",
+      "properties": {
+        "charactersPerSecond": {
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 80
+        },
+        "commaPauseMs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "sentencePauseMs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1500
+        },
+        "enterMs": {
+          "type": "integer",
+          "minimum": 350,
+          "maximum": 1500
+        },
+        "holdMs": {
+          "type": "integer",
+          "minimum": 1000,
+          "maximum": 15000
+        },
+        "exitMs": {
+          "type": "integer",
+          "minimum": 250,
+          "maximum": 1500
+        },
+        "actionMs": {
+          "type": "integer",
+          "minimum": 900,
+          "maximum": 3000
+        }
+      },
+      "additionalProperties": false
+    },
+    "assetCatalog": {
+      "type": "string",
+      "pattern": "^assets/catalogs/[a-zA-Z0-9_-]+\\.json$"
+    },
+    "layout": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "hidden": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "process",
+              "chat",
+              "board",
+              "metrics"
+            ]
+          }
+        },
+        "order": {
+          "type": "array",
+          "uniqueItems": true,
+          "minItems": 4,
+          "maxItems": 4,
+          "items": {
+            "enum": [
+              "process",
+              "narrative",
+              "board",
+              "metrics"
+            ]
+          }
+        },
+        "initialView": {
+          "enum": [
+            "plan",
+            "kanban"
+          ]
+        }
+      }
+    },
+    "onboarding": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "autoStart": {
+          "type": "boolean"
+        },
+        "steps": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 12,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "target",
+              "title",
+              "description"
+            ],
+            "properties": {
+              "target": {
+                "enum": [
+                  null,
+                  "#journey",
+                  "#stage",
+                  ".chat",
+                  ".transport",
+                  ".board-panel",
+                  ".metrics-panel",
+                  "#soundSettings",
+                  "#help"
+                ]
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+              }
+            }
+          }
+        }
+      }
+    },
+    "sound": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "events": {
+          "type": "object",
+          "propertyNames": {
+            "enum": [
+              "artifact.create",
+              "artifact.review",
+              "artifact.revise",
+              "block.clear",
+              "block.set",
+              "defect.find",
+              "defect.resolve",
+              "dialogue",
+              "evidence.record",
+              "experiment.record",
+              "gate.decide",
+              "gate.open",
+              "initiative.cancel",
+              "issue.assign",
+              "issue.create",
+              "issue.executor.set",
+              "issue.move",
+              "issue.participant.add",
+              "issue.participant.remove",
+              "issue.unassign",
+              "metric.observe",
+              "solution.decide",
+              "solution.propose"
+            ]
+          },
+          "additionalProperties": {
+            "enum": [
+              null,
+              "create",
+              "move",
+              "approval",
+              "artifact",
+              "attention",
+              "resolution",
+              "chapter",
+              "summary"
+            ]
+          }
+        },
+        "frames": {
+          "type": "object",
+          "propertyNames": {
+            "enum": [
+              "intro",
+              "summary"
+            ]
+          },
+          "additionalProperties": {
+            "enum": [
+              null,
+              "create",
+              "move",
+              "approval",
+              "artifact",
+              "attention",
+              "resolution",
+              "chapter",
+              "summary"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "required": [
+    "contractVersion",
+    "id",
+    "introMs",
+    "dialogueMs",
+    "anchors",
+    "visualOverrides"
+  ],
+  "additionalProperties": false
+}

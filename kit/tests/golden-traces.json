@@ -1,0 +1,1603 @@
+{
+  "journey-v1.9.12.html": {
+    "duration": 219762,
+    "frames": 43,
+    "rows": [
+      {
+        "time": 0,
+        "kind": "intro",
+        "stage": null,
+        "chapter": "opportunity",
+        "scene": "discovery",
+        "level": "FL3",
+        "index": 0,
+        "stateSHA256": "4179d3dec9f5a20bfaca17f803fb9e8cd6ce7cd984b4a21e3de1f6db5f83ccd4"
+      },
+      {
+        "time": 3999,
+        "kind": "intro",
+        "stage": null,
+        "chapter": "opportunity",
+        "scene": "discovery",
+        "level": "FL3",
+        "index": 0,
+        "stateSHA256": "4179d3dec9f5a20bfaca17f803fb9e8cd6ce7cd984b4a21e3de1f6db5f83ccd4"
+      },
+      {
+        "time": 4000,
+        "kind": "dialogue",
+        "stage": null,
+        "chapter": "opportunity",
+        "scene": "discovery",
+        "level": "FL3",
+        "index": 0,
+        "stateSHA256": "4179d3dec9f5a20bfaca17f803fb9e8cd6ce7cd984b4a21e3de1f6db5f83ccd4"
+      },
+      {
+        "time": 9696,
+        "kind": "dialogue",
+        "stage": null,
+        "chapter": "opportunity",
+        "scene": "discovery",
+        "level": "FL3",
+        "index": 1,
+        "stateSHA256": "0dcb5fe413a7ed5d0aff1d6736c32795a949fcf099d74377d4b859277175b5da"
+      },
+      {
+        "time": 9697,
+        "kind": "dialogue",
+        "stage": null,
+        "chapter": "opportunity",
+        "scene": "discovery",
+        "level": "FL3",
+        "index": 1,
+        "stateSHA256": "0dcb5fe413a7ed5d0aff1d6736c32795a949fcf099d74377d4b859277175b5da"
+      },
+      {
+        "time": 13860,
+        "kind": "dialogue",
+        "stage": null,
+        "chapter": "opportunity",
+        "scene": "discovery",
+        "level": "FL3",
+        "index": 9,
+        "stateSHA256": "2d0d9c4aef572480ea39f70bf3f2a9a10a6e7c9d755499a8bf5af43823474ba6"
+      },
+      {
+        "time": 13861,
+        "kind": "dialogue",
+        "stage": null,
+        "chapter": "opportunity",
+        "scene": "discovery",
+        "level": "FL3",
+        "index": 9,
+        "stateSHA256": "2d0d9c4aef572480ea39f70bf3f2a9a10a6e7c9d755499a8bf5af43823474ba6"
+      },
+      {
+        "time": 18691,
+        "kind": "dialogue",
+        "stage": null,
+        "chapter": "opportunity",
+        "scene": "discovery",
+        "level": "FL3",
+        "index": 12,
+        "stateSHA256": "b3457be8e5211a9a236fc609833e36d62b16d7651827a518175d372042410e04"
+      },
+      {
+        "time": 18692,
+        "kind": "dialogue",
+        "stage": null,
+        "chapter": "opportunity",
+        "scene": "discovery",
+        "level": "FL3",
+        "index": 12,
+        "stateSHA256": "b3457be8e5211a9a236fc609833e36d62b16d7651827a518175d372042410e04"
+      },
+      {
+        "time": 24152,
+        "kind": "dialogue",
+        "stage": null,
+        "chapter": "opportunity",
+        "scene": "discovery",
+        "level": "FL3",
+        "index": 14,
+        "stateSHA256": "25d118b8af19dbb872e606152dd986503791f6568fd0a23076bcde511a63a44e"
+      },
+      {
+        "time": 24153,
+        "kind": "intro",
+        "stage": null,
+        "chapter": "decision",
+        "scene": "discovery",
+        "level": "FL3",
+        "index": 14,
+        "stateSHA256": "25d118b8af19dbb872e606152dd986503791f6568fd0a23076bcde511a63a44e"
+      },
+      {
+        "time": 28152,
+        "kind": "intro",
+        "stage": null,
+        "chapter": "decision",
+        "scene": "discovery",
+        "level": "FL3",
+        "index": 14,
+        "stateSHA256": "25d118b8af19dbb872e606152dd986503791f6568fd0a23076bcde511a63a44e"
+      },
+      {
+        "time": 28153,
+        "kind": "dialogue",
+        "stage": null,
+        "chapter": "decision",
+        "scene": "discovery",
+        "level": "FL3",
+        "index": 14,
+        "stateSHA256": "25d118b8af19dbb872e606152dd986503791f6568fd0a23076bcde511a63a44e"
+      },
+      {
+        "time": 33446,
+        "kind": "dialogue",
+        "stage": null,
+        "chapter": "decision",
+        "scene": "discovery",
+        "level": "FL3",
+        "index": 17,
+        "stateSHA256": "26848a6624c3497719c8b68a98b7b50ca16c09946290d57e89be7678fefde892"
+      },
+      {
+        "time": 33447,
+        "kind": "dialogue",
+        "stage": null,
+        "chapter": "decision",
+        "scene": "discovery",
+        "level": "FL3",
+        "index": 17,
+        "stateSHA256": "26848a6624c3497719c8b68a98b7b50ca16c09946290d57e89be7678fefde892"
+      },
+      {
+        "time": 38273,
+        "kind": "dialogue",
+        "stage": null,
+        "chapter": "decision",
+        "scene": "discovery",
+        "level": "FL3",
+        "index": 20,
+        "stateSHA256": "cb1d9e833621b90384fcf6928aa6f5eea1822f0d61c333e761b4afa79c8802fa"
+      },
+      {
+        "time": 38274,
+        "kind": "dialogue",
+        "stage": null,
+        "chapter": "decision",
+        "scene": "discovery",
+        "level": "FL3",
+        "index": 20,
+        "stateSHA256": "cb1d9e833621b90384fcf6928aa6f5eea1822f0d61c333e761b4afa79c8802fa"
+      },
+      {
+        "time": 43300,
+        "kind": "dialogue",
+        "stage": null,
+        "chapter": "decision",
+        "scene": "discovery",
+        "level": "FL3",
+        "index": 29,
+        "stateSHA256": "00bf776b95ab89e6cc6ac4ffe1e0b61858d3d3ff878dbfe544e033e29ab37cac"
+      },
+      {
+        "time": 43301,
+        "kind": "intro",
+        "stage": "analysis",
+        "chapter": "design",
+        "scene": "architecture",
+        "level": "FL2",
+        "index": 29,
+        "stateSHA256": "00bf776b95ab89e6cc6ac4ffe1e0b61858d3d3ff878dbfe544e033e29ab37cac"
+      },
+      {
+        "time": 47300,
+        "kind": "intro",
+        "stage": "analysis",
+        "chapter": "design",
+        "scene": "architecture",
+        "level": "FL2",
+        "index": 29,
+        "stateSHA256": "00bf776b95ab89e6cc6ac4ffe1e0b61858d3d3ff878dbfe544e033e29ab37cac"
+      },
+      {
+        "time": 47301,
+        "kind": "dialogue",
+        "stage": "analysis",
+        "chapter": "design",
+        "scene": "architecture",
+        "level": "FL2",
+        "index": 29,
+        "stateSHA256": "00bf776b95ab89e6cc6ac4ffe1e0b61858d3d3ff878dbfe544e033e29ab37cac"
+      },
+      {
+        "time": 52031,
+        "kind": "dialogue",
+        "stage": "analysis",
+        "chapter": "design",
+        "scene": "architecture",
+        "level": "FL2",
+        "index": 34,
+        "stateSHA256": "23e4602da9d1c378cea017c265400b0a7cf7aa15d42b0462c34cc0906609ac88"
+      },
+      {
+        "time": 52032,
+        "kind": "dialogue",
+        "stage": "analysis",
+        "chapter": "design",
+        "scene": "architecture",
+        "level": "FL2",
+        "index": 34,
+        "stateSHA256": "23e4602da9d1c378cea017c265400b0a7cf7aa15d42b0462c34cc0906609ac88"
+      },
+      {
+        "time": 57692,
+        "kind": "dialogue",
+        "stage": "analysis",
+        "chapter": "design",
+        "scene": "architecture",
+        "level": "FL2",
+        "index": 37,
+        "stateSHA256": "aa2d460df091249a9c021541919b51ae00b05f99bdb433b087f19654422e9b57"
+      },
+      {
+        "time": 57693,
+        "kind": "intro",
+        "stage": "analysis",
+        "chapter": "ready",
+        "scene": "architecture",
+        "level": "FL2",
+        "index": 37,
+        "stateSHA256": "aa2d460df091249a9c021541919b51ae00b05f99bdb433b087f19654422e9b57"
+      },
+      {
+        "time": 61692,
+        "kind": "intro",
+        "stage": "analysis",
+        "chapter": "ready",
+        "scene": "architecture",
+        "level": "FL2",
+        "index": 37,
+        "stateSHA256": "aa2d460df091249a9c021541919b51ae00b05f99bdb433b087f19654422e9b57"
+      },
+      {
+        "time": 61693,
+        "kind": "dialogue",
+        "stage": "analysis",
+        "chapter": "ready",
+        "scene": "architecture",
+        "level": "FL2",
+        "index": 37,
+        "stateSHA256": "aa2d460df091249a9c021541919b51ae00b05f99bdb433b087f19654422e9b57"
+      },
+      {
+        "time": 66356,
+        "kind": "dialogue",
+        "stage": "analysis",
+        "chapter": "ready",
+        "scene": "architecture",
+        "level": "FL2",
+        "index": 48,
+        "stateSHA256": "6818231a6913988a2bb24189f1adf1d052aefe7e38a1aa5976175c3b3dc2928c"
+      },
+      {
+        "time": 66357,
+        "kind": "intro",
+        "stage": "analysis",
+        "chapter": "construction",
+        "scene": "architecture",
+        "level": "FL2",
+        "index": 48,
+        "stateSHA256": "6818231a6913988a2bb24189f1adf1d052aefe7e38a1aa5976175c3b3dc2928c"
+      },
+      {
+        "time": 70356,
+        "kind": "intro",
+        "stage": "analysis",
+        "chapter": "construction",
+        "scene": "architecture",
+        "level": "FL2",
+        "index": 48,
+        "stateSHA256": "6818231a6913988a2bb24189f1adf1d052aefe7e38a1aa5976175c3b3dc2928c"
+      },
+      {
+        "time": 70357,
+        "kind": "dialogue",
+        "stage": "analysis",
+        "chapter": "construction",
+        "scene": "architecture",
+        "level": "FL2",
+        "index": 48,
+        "stateSHA256": "6818231a6913988a2bb24189f1adf1d052aefe7e38a1aa5976175c3b3dc2928c"
+      },
+      {
+        "time": 75587,
+        "kind": "dialogue",
+        "stage": "analysis",
+        "chapter": "construction",
+        "scene": "architecture",
+        "level": "FL2",
+        "index": 52,
+        "stateSHA256": "da6ce165ff30e2bcf18a4e3d9db9567e246dbd7d421543d7f5bb1967abb63f08"
+      },
+      {
+        "time": 75588,
+        "kind": "notice",
+        "stage": "analysis",
+        "chapter": "construction",
+        "scene": "architecture",
+        "level": "FL2",
+        "index": 52,
+        "stateSHA256": "da6ce165ff30e2bcf18a4e3d9db9567e246dbd7d421543d7f5bb1967abb63f08"
+      },
+      {
+        "time": 91387,
+        "kind": "notice",
+        "stage": "analysis",
+        "chapter": "construction",
+        "scene": "architecture",
+        "level": "FL2",
+        "index": 52,
+        "stateSHA256": "da6ce165ff30e2bcf18a4e3d9db9567e246dbd7d421543d7f5bb1967abb63f08"
+      },
+      {
+        "time": 91388,
+        "kind": "dialogue",
+        "stage": "build",
+        "chapter": "construction",
+        "scene": "architecture",
+        "level": "FL1",
+        "index": 52,
+        "stateSHA256": "da6ce165ff30e2bcf18a4e3d9db9567e246dbd7d421543d7f5bb1967abb63f08"
+      },
+      {
+        "time": 96414,
+        "kind": "dialogue",
+        "stage": "build",
+        "chapter": "construction",
+        "scene": "architecture",
+        "level": "FL1",
+        "index": 56,
+        "stateSHA256": "0b2a4d6130e2c2c2baa43e4d4e5c7d2f0648580978b20f0a38415fa0e334f7e0"
+      },
+      {
+        "time": 96415,
+        "kind": "dialogue",
+        "stage": "build",
+        "chapter": "construction",
+        "scene": "implementation",
+        "level": "FL1",
+        "index": 56,
+        "stateSHA256": "0b2a4d6130e2c2c2baa43e4d4e5c7d2f0648580978b20f0a38415fa0e334f7e0"
+      },
+      {
+        "time": 101808,
+        "kind": "dialogue",
+        "stage": "build",
+        "chapter": "construction",
+        "scene": "implementation",
+        "level": "FL1",
+        "index": 62,
+        "stateSHA256": "e212785f6524af20893d2932d785226b2383d929ace874fc3a932da4849256bc"
+      },
+      {
+        "time": 101809,
+        "kind": "intro",
+        "stage": "build",
+        "chapter": "obstacle",
+        "scene": "implementation",
+        "level": "FL1",
+        "index": 62,
+        "stateSHA256": "e212785f6524af20893d2932d785226b2383d929ace874fc3a932da4849256bc"
+      },
+      {
+        "time": 105808,
+        "kind": "intro",
+        "stage": "build",
+        "chapter": "obstacle",
+        "scene": "implementation",
+        "level": "FL1",
+        "index": 62,
+        "stateSHA256": "e212785f6524af20893d2932d785226b2383d929ace874fc3a932da4849256bc"
+      },
+      {
+        "time": 105809,
+        "kind": "dialogue",
+        "stage": "build",
+        "chapter": "obstacle",
+        "scene": "implementation",
+        "level": "FL1",
+        "index": 62,
+        "stateSHA256": "e212785f6524af20893d2932d785226b2383d929ace874fc3a932da4849256bc"
+      },
+      {
+        "time": 110705,
+        "kind": "dialogue",
+        "stage": "build",
+        "chapter": "obstacle",
+        "scene": "implementation",
+        "level": "FL1",
+        "index": 64,
+        "stateSHA256": "4a79aae2a1843a25e452b39d2a54439efa9184fc5dd130769e102fee779669b1"
+      },
+      {
+        "time": 110706,
+        "kind": "dialogue",
+        "stage": "build",
+        "chapter": "obstacle",
+        "scene": "implementation",
+        "level": "FL1",
+        "index": 64,
+        "stateSHA256": "4a79aae2a1843a25e452b39d2a54439efa9184fc5dd130769e102fee779669b1"
+      },
+      {
+        "time": 114865,
+        "kind": "dialogue",
+        "stage": "build",
+        "chapter": "obstacle",
+        "scene": "implementation",
+        "level": "FL1",
+        "index": 65,
+        "stateSHA256": "c72163d3d94d428e87dada190f70cdbef67a66c027eed1649757c882be2d063a"
+      },
+      {
+        "time": 114866,
+        "kind": "intro",
+        "stage": "build",
+        "chapter": "race",
+        "scene": "implementation",
+        "level": "FL1",
+        "index": 65,
+        "stateSHA256": "c72163d3d94d428e87dada190f70cdbef67a66c027eed1649757c882be2d063a"
+      },
+      {
+        "time": 118865,
+        "kind": "intro",
+        "stage": "build",
+        "chapter": "race",
+        "scene": "implementation",
+        "level": "FL1",
+        "index": 65,
+        "stateSHA256": "c72163d3d94d428e87dada190f70cdbef67a66c027eed1649757c882be2d063a"
+      },
+      {
+        "time": 118866,
+        "kind": "dialogue",
+        "stage": "build",
+        "chapter": "race",
+        "scene": "implementation",
+        "level": "FL1",
+        "index": 65,
+        "stateSHA256": "c72163d3d94d428e87dada190f70cdbef67a66c027eed1649757c882be2d063a"
+      },
+      {
+        "time": 124892,
+        "kind": "dialogue",
+        "stage": "build",
+        "chapter": "race",
+        "scene": "implementation",
+        "level": "FL1",
+        "index": 71,
+        "stateSHA256": "86cdc1ec835a7ffbf3c7f0299d98b4b99ca7d2ca509a840b98fe02a3f9a3c129"
+      },
+      {
+        "time": 124893,
+        "kind": "dialogue",
+        "stage": "test",
+        "chapter": "race",
+        "scene": "testing",
+        "level": "FL1",
+        "index": 71,
+        "stateSHA256": "86cdc1ec835a7ffbf3c7f0299d98b4b99ca7d2ca509a840b98fe02a3f9a3c129"
+      },
+      {
+        "time": 129056,
+        "kind": "dialogue",
+        "stage": "test",
+        "chapter": "race",
+        "scene": "testing",
+        "level": "FL1",
+        "index": 74,
+        "stateSHA256": "650e1f55c9a25cbae6e3a3902c9d67386cd274c5b2c961f4225c052202a0c270"
+      },
+      {
+        "time": 129057,
+        "kind": "intro",
+        "stage": "test",
+        "chapter": "quality",
+        "scene": "testing",
+        "level": "FL1",
+        "index": 74,
+        "stateSHA256": "650e1f55c9a25cbae6e3a3902c9d67386cd274c5b2c961f4225c052202a0c270"
+      },
+      {
+        "time": 133056,
+        "kind": "intro",
+        "stage": "test",
+        "chapter": "quality",
+        "scene": "testing",
+        "level": "FL1",
+        "index": 74,
+        "stateSHA256": "650e1f55c9a25cbae6e3a3902c9d67386cd274c5b2c961f4225c052202a0c270"
+      },
+      {
+        "time": 133057,
+        "kind": "dialogue",
+        "stage": "test",
+        "chapter": "quality",
+        "scene": "testing",
+        "level": "FL1",
+        "index": 74,
+        "stateSHA256": "650e1f55c9a25cbae6e3a3902c9d67386cd274c5b2c961f4225c052202a0c270"
+      },
+      {
+        "time": 138717,
+        "kind": "dialogue",
+        "stage": "test",
+        "chapter": "quality",
+        "scene": "testing",
+        "level": "FL1",
+        "index": 75,
+        "stateSHA256": "77fc1be4dac5436f8cde9108ef039b87b73712eba549ea59e651bfa42f2e9f29"
+      },
+      {
+        "time": 138718,
+        "kind": "dialogue",
+        "stage": "test",
+        "chapter": "quality",
+        "scene": "testing",
+        "level": "FL1",
+        "index": 75,
+        "stateSHA256": "77fc1be4dac5436f8cde9108ef039b87b73712eba549ea59e651bfa42f2e9f29"
+      },
+      {
+        "time": 143478,
+        "kind": "dialogue",
+        "stage": "test",
+        "chapter": "quality",
+        "scene": "testing",
+        "level": "FL1",
+        "index": 77,
+        "stateSHA256": "c99346b9d19e4b6b7e925b9dda86656709ec4a3a7e7e2b442acb4ff2985acd71"
+      },
+      {
+        "time": 143479,
+        "kind": "dialogue",
+        "stage": "test",
+        "chapter": "quality",
+        "scene": "testing",
+        "level": "FL1",
+        "index": 77,
+        "stateSHA256": "c99346b9d19e4b6b7e925b9dda86656709ec4a3a7e7e2b442acb4ff2985acd71"
+      },
+      {
+        "time": 148205,
+        "kind": "dialogue",
+        "stage": "test",
+        "chapter": "quality",
+        "scene": "testing",
+        "level": "FL1",
+        "index": 81,
+        "stateSHA256": "dc1348dd05e656fa048be608cec2e911ad054e45ab8993e2151ecfa49ff6be71"
+      },
+      {
+        "time": 148206,
+        "kind": "intro",
+        "stage": "build",
+        "chapter": "second",
+        "scene": "implementation",
+        "level": "FL1",
+        "index": 81,
+        "stateSHA256": "dc1348dd05e656fa048be608cec2e911ad054e45ab8993e2151ecfa49ff6be71"
+      },
+      {
+        "time": 152205,
+        "kind": "intro",
+        "stage": "build",
+        "chapter": "second",
+        "scene": "implementation",
+        "level": "FL1",
+        "index": 81,
+        "stateSHA256": "dc1348dd05e656fa048be608cec2e911ad054e45ab8993e2151ecfa49ff6be71"
+      },
+      {
+        "time": 152206,
+        "kind": "dialogue",
+        "stage": "build",
+        "chapter": "second",
+        "scene": "implementation",
+        "level": "FL1",
+        "index": 81,
+        "stateSHA256": "dc1348dd05e656fa048be608cec2e911ad054e45ab8993e2151ecfa49ff6be71"
+      },
+      {
+        "time": 157069,
+        "kind": "dialogue",
+        "stage": "build",
+        "chapter": "second",
+        "scene": "implementation",
+        "level": "FL1",
+        "index": 86,
+        "stateSHA256": "f815d6082e46b0fae19ec2d48130a54ad4b8acd9c751d78a474af0753e893eca"
+      },
+      {
+        "time": 157070,
+        "kind": "dialogue",
+        "stage": "build",
+        "chapter": "second",
+        "scene": "implementation",
+        "level": "FL1",
+        "index": 86,
+        "stateSHA256": "f815d6082e46b0fae19ec2d48130a54ad4b8acd9c751d78a474af0753e893eca"
+      },
+      {
+        "time": 161666,
+        "kind": "dialogue",
+        "stage": "build",
+        "chapter": "second",
+        "scene": "implementation",
+        "level": "FL1",
+        "index": 92,
+        "stateSHA256": "43414e834c2888e20add59b36d581efbcb065f96099f5ffd61e8b99d061a319f"
+      },
+      {
+        "time": 161667,
+        "kind": "dialogue",
+        "stage": "test",
+        "chapter": "second",
+        "scene": "testing",
+        "level": "FL1",
+        "index": 92,
+        "stateSHA256": "43414e834c2888e20add59b36d581efbcb065f96099f5ffd61e8b99d061a319f"
+      },
+      {
+        "time": 165296,
+        "kind": "dialogue",
+        "stage": "test",
+        "chapter": "second",
+        "scene": "testing",
+        "level": "FL1",
+        "index": 95,
+        "stateSHA256": "e6794672b9e1553a0d59c5a6a8096997cb21d9571f4842d948accacc3468bda9"
+      },
+      {
+        "time": 165297,
+        "kind": "dialogue",
+        "stage": "test",
+        "chapter": "second",
+        "scene": "testing",
+        "level": "FL1",
+        "index": 95,
+        "stateSHA256": "e6794672b9e1553a0d59c5a6a8096997cb21d9571f4842d948accacc3468bda9"
+      },
+      {
+        "time": 169890,
+        "kind": "dialogue",
+        "stage": "test",
+        "chapter": "second",
+        "scene": "testing",
+        "level": "FL1",
+        "index": 99,
+        "stateSHA256": "5205a654e9485aad60a033b73ef01c0155fb1d683522a2b95d102d4b2ef0bf9a"
+      },
+      {
+        "time": 169891,
+        "kind": "intro",
+        "stage": null,
+        "chapter": "delivery",
+        "scene": "deployment",
+        "level": "FL2",
+        "index": 99,
+        "stateSHA256": "5205a654e9485aad60a033b73ef01c0155fb1d683522a2b95d102d4b2ef0bf9a"
+      },
+      {
+        "time": 173890,
+        "kind": "intro",
+        "stage": null,
+        "chapter": "delivery",
+        "scene": "deployment",
+        "level": "FL2",
+        "index": 99,
+        "stateSHA256": "5205a654e9485aad60a033b73ef01c0155fb1d683522a2b95d102d4b2ef0bf9a"
+      },
+      {
+        "time": 173891,
+        "kind": "dialogue",
+        "stage": null,
+        "chapter": "delivery",
+        "scene": "deployment",
+        "level": "FL2",
+        "index": 99,
+        "stateSHA256": "5205a654e9485aad60a033b73ef01c0155fb1d683522a2b95d102d4b2ef0bf9a"
+      },
+      {
+        "time": 178621,
+        "kind": "dialogue",
+        "stage": null,
+        "chapter": "delivery",
+        "scene": "deployment",
+        "level": "FL2",
+        "index": 102,
+        "stateSHA256": "b75867b7bbd384298be105dec35b1f3fa0ccc3e0df715aee538b17a230f27290"
+      },
+      {
+        "time": 178622,
+        "kind": "dialogue",
+        "stage": null,
+        "chapter": "delivery",
+        "scene": "deployment",
+        "level": "FL2",
+        "index": 102,
+        "stateSHA256": "b75867b7bbd384298be105dec35b1f3fa0ccc3e0df715aee538b17a230f27290"
+      },
+      {
+        "time": 182785,
+        "kind": "dialogue",
+        "stage": null,
+        "chapter": "delivery",
+        "scene": "deployment",
+        "level": "FL2",
+        "index": 107,
+        "stateSHA256": "f94b4958348c3bb286c27986d9395227a153189130c53e735fe6658ead91e59c"
+      },
+      {
+        "time": 182786,
+        "kind": "dialogue",
+        "stage": null,
+        "chapter": "delivery",
+        "scene": "deployment",
+        "level": "FL2",
+        "index": 107,
+        "stateSHA256": "f94b4958348c3bb286c27986d9395227a153189130c53e735fe6658ead91e59c"
+      },
+      {
+        "time": 187979,
+        "kind": "dialogue",
+        "stage": null,
+        "chapter": "delivery",
+        "scene": "deployment",
+        "level": "FL2",
+        "index": 111,
+        "stateSHA256": "a815ce800a25ef3cc6d48bc951989b7cf3aac09764e2ad97f0488a5b4957eb3d"
+      },
+      {
+        "time": 187980,
+        "kind": "dialogue",
+        "stage": null,
+        "chapter": "delivery",
+        "scene": "deployment",
+        "level": "FL2",
+        "index": 111,
+        "stateSHA256": "a815ce800a25ef3cc6d48bc951989b7cf3aac09764e2ad97f0488a5b4957eb3d"
+      },
+      {
+        "time": 192373,
+        "kind": "dialogue",
+        "stage": null,
+        "chapter": "delivery",
+        "scene": "deployment",
+        "level": "FL2",
+        "index": 113,
+        "stateSHA256": "046ad2815fa527b69b5f8a61091b0ceba9a53e49831815da5d50e58979879ed9"
+      },
+      {
+        "time": 192374,
+        "kind": "dialogue",
+        "stage": null,
+        "chapter": "delivery",
+        "scene": "deployment",
+        "level": "FL2",
+        "index": 113,
+        "stateSHA256": "046ad2815fa527b69b5f8a61091b0ceba9a53e49831815da5d50e58979879ed9"
+      },
+      {
+        "time": 197300,
+        "kind": "dialogue",
+        "stage": null,
+        "chapter": "delivery",
+        "scene": "deployment",
+        "level": "FL2",
+        "index": 116,
+        "stateSHA256": "9f388329880fc0337fd72d786caf8c5a5bd87736e7cbd34b1099c991830b79df"
+      },
+      {
+        "time": 197301,
+        "kind": "intro",
+        "stage": null,
+        "chapter": "outcome",
+        "scene": "results",
+        "level": "FL3",
+        "index": 116,
+        "stateSHA256": "9f388329880fc0337fd72d786caf8c5a5bd87736e7cbd34b1099c991830b79df"
+      },
+      {
+        "time": 201300,
+        "kind": "intro",
+        "stage": null,
+        "chapter": "outcome",
+        "scene": "results",
+        "level": "FL3",
+        "index": 116,
+        "stateSHA256": "9f388329880fc0337fd72d786caf8c5a5bd87736e7cbd34b1099c991830b79df"
+      },
+      {
+        "time": 201301,
+        "kind": "dialogue",
+        "stage": null,
+        "chapter": "outcome",
+        "scene": "results",
+        "level": "FL3",
+        "index": 116,
+        "stateSHA256": "9f388329880fc0337fd72d786caf8c5a5bd87736e7cbd34b1099c991830b79df"
+      },
+      {
+        "time": 207761,
+        "kind": "dialogue",
+        "stage": null,
+        "chapter": "outcome",
+        "scene": "results",
+        "level": "FL3",
+        "index": 118,
+        "stateSHA256": "2576ae699d835d5f6fa81e655b5ab8e56a1b4011f12db3bec2e905cee71c6ea7"
+      },
+      {
+        "time": 207762,
+        "kind": "summary",
+        "stage": null,
+        "chapter": "outcome",
+        "scene": "results",
+        "level": "FL3",
+        "index": 118,
+        "stateSHA256": "2576ae699d835d5f6fa81e655b5ab8e56a1b4011f12db3bec2e905cee71c6ea7"
+      },
+      {
+        "time": 219761,
+        "kind": "summary",
+        "stage": null,
+        "chapter": "outcome",
+        "scene": "results",
+        "level": "FL3",
+        "index": 118,
+        "stateSHA256": "2576ae699d835d5f6fa81e655b5ab8e56a1b4011f12db3bec2e905cee71c6ea7"
+      }
+    ],
+    "finalSHA256": "2576ae699d835d5f6fa81e655b5ab8e56a1b4011f12db3bec2e905cee71c6ea7"
+  },
+  "planejamento-pessoas.authoring.html": {
+    "duration": 103440,
+    "frames": 19,
+    "rows": [
+      {
+        "time": 0,
+        "kind": "intro",
+        "stage": null,
+        "chapter": "opportunity",
+        "scene": "discovery",
+        "level": "FL3",
+        "index": 0,
+        "stateSHA256": "4179d3dec9f5a20bfaca17f803fb9e8cd6ce7cd984b4a21e3de1f6db5f83ccd4"
+      },
+      {
+        "time": 3999,
+        "kind": "intro",
+        "stage": null,
+        "chapter": "opportunity",
+        "scene": "discovery",
+        "level": "FL3",
+        "index": 0,
+        "stateSHA256": "4179d3dec9f5a20bfaca17f803fb9e8cd6ce7cd984b4a21e3de1f6db5f83ccd4"
+      },
+      {
+        "time": 4000,
+        "kind": "dialogue",
+        "stage": null,
+        "chapter": "opportunity",
+        "scene": "discovery",
+        "level": "FL3",
+        "index": 0,
+        "stateSHA256": "4179d3dec9f5a20bfaca17f803fb9e8cd6ce7cd984b4a21e3de1f6db5f83ccd4"
+      },
+      {
+        "time": 10859,
+        "kind": "dialogue",
+        "stage": null,
+        "chapter": "opportunity",
+        "scene": "discovery",
+        "level": "FL3",
+        "index": 0,
+        "stateSHA256": "4179d3dec9f5a20bfaca17f803fb9e8cd6ce7cd984b4a21e3de1f6db5f83ccd4"
+      },
+      {
+        "time": 10860,
+        "kind": "dialogue",
+        "stage": null,
+        "chapter": "opportunity",
+        "scene": "discovery",
+        "level": "FL3",
+        "index": 0,
+        "stateSHA256": "4179d3dec9f5a20bfaca17f803fb9e8cd6ce7cd984b4a21e3de1f6db5f83ccd4"
+      },
+      {
+        "time": 15456,
+        "kind": "dialogue",
+        "stage": null,
+        "chapter": "opportunity",
+        "scene": "discovery",
+        "level": "FL3",
+        "index": 2,
+        "stateSHA256": "6457f06b49576666ef77fb32ba858a015dd02f3e840cef16cbf0be142405c173"
+      },
+      {
+        "time": 15457,
+        "kind": "dialogue",
+        "stage": null,
+        "chapter": "opportunity",
+        "scene": "discovery",
+        "level": "FL3",
+        "index": 2,
+        "stateSHA256": "6457f06b49576666ef77fb32ba858a015dd02f3e840cef16cbf0be142405c173"
+      },
+      {
+        "time": 19686,
+        "kind": "dialogue",
+        "stage": null,
+        "chapter": "opportunity",
+        "scene": "discovery",
+        "level": "FL3",
+        "index": 6,
+        "stateSHA256": "92a6e73f8c90667a3615e23e063e019fc997e86556e7f936ddb99e6614dddad9"
+      },
+      {
+        "time": 19687,
+        "kind": "dialogue",
+        "stage": null,
+        "chapter": "opportunity",
+        "scene": "discovery",
+        "level": "FL3",
+        "index": 6,
+        "stateSHA256": "92a6e73f8c90667a3615e23e063e019fc997e86556e7f936ddb99e6614dddad9"
+      },
+      {
+        "time": 25117,
+        "kind": "dialogue",
+        "stage": null,
+        "chapter": "opportunity",
+        "scene": "discovery",
+        "level": "FL3",
+        "index": 7,
+        "stateSHA256": "7cf10178244247bc5f5a594f14f29bd2a4ea41c3552255a73215d239c3c5250c"
+      },
+      {
+        "time": 25118,
+        "kind": "dialogue",
+        "stage": null,
+        "chapter": "opportunity",
+        "scene": "discovery",
+        "level": "FL3",
+        "index": 7,
+        "stateSHA256": "7cf10178244247bc5f5a594f14f29bd2a4ea41c3552255a73215d239c3c5250c"
+      },
+      {
+        "time": 30148,
+        "kind": "dialogue",
+        "stage": null,
+        "chapter": "opportunity",
+        "scene": "discovery",
+        "level": "FL3",
+        "index": 8,
+        "stateSHA256": "3369645ee01c66112cb2ca80dc2405d6a526db2bd51e2702f50794b8c252b20d"
+      },
+      {
+        "time": 30149,
+        "kind": "dialogue",
+        "stage": null,
+        "chapter": "opportunity",
+        "scene": "discovery",
+        "level": "FL3",
+        "index": 8,
+        "stateSHA256": "3369645ee01c66112cb2ca80dc2405d6a526db2bd51e2702f50794b8c252b20d"
+      },
+      {
+        "time": 35842,
+        "kind": "dialogue",
+        "stage": null,
+        "chapter": "opportunity",
+        "scene": "discovery",
+        "level": "FL3",
+        "index": 9,
+        "stateSHA256": "143db26b4ca61549bb15993ac19539e732110721eaa8c376a6b8e4fd4e026f6a"
+      },
+      {
+        "time": 35843,
+        "kind": "dialogue",
+        "stage": null,
+        "chapter": "opportunity",
+        "scene": "discovery",
+        "level": "FL3",
+        "index": 9,
+        "stateSHA256": "143db26b4ca61549bb15993ac19539e732110721eaa8c376a6b8e4fd4e026f6a"
+      },
+      {
+        "time": 41239,
+        "kind": "dialogue",
+        "stage": null,
+        "chapter": "opportunity",
+        "scene": "discovery",
+        "level": "FL3",
+        "index": 10,
+        "stateSHA256": "d4d795967d83f65e4d6887968d759fbdc15dac7c7081dbd1182073e665ff0d50"
+      },
+      {
+        "time": 41240,
+        "kind": "dialogue",
+        "stage": null,
+        "chapter": "opportunity",
+        "scene": "discovery",
+        "level": "FL3",
+        "index": 10,
+        "stateSHA256": "d4d795967d83f65e4d6887968d759fbdc15dac7c7081dbd1182073e665ff0d50"
+      },
+      {
+        "time": 45803,
+        "kind": "dialogue",
+        "stage": null,
+        "chapter": "opportunity",
+        "scene": "discovery",
+        "level": "FL3",
+        "index": 11,
+        "stateSHA256": "b69c24d204017ab6b833c0b819e77c27c7aa7adbd8009cf539b171ffac69b5dc"
+      },
+      {
+        "time": 45804,
+        "kind": "dialogue",
+        "stage": null,
+        "chapter": "opportunity",
+        "scene": "discovery",
+        "level": "FL3",
+        "index": 11,
+        "stateSHA256": "b69c24d204017ab6b833c0b819e77c27c7aa7adbd8009cf539b171ffac69b5dc"
+      },
+      {
+        "time": 50630,
+        "kind": "dialogue",
+        "stage": null,
+        "chapter": "opportunity",
+        "scene": "discovery",
+        "level": "FL3",
+        "index": 13,
+        "stateSHA256": "ee0575bbaad925221848daf2c1a9d5dab0d46cefd61e854cc8b2bc5ab6e48241"
+      },
+      {
+        "time": 50631,
+        "kind": "dialogue",
+        "stage": null,
+        "chapter": "opportunity",
+        "scene": "discovery",
+        "level": "FL3",
+        "index": 13,
+        "stateSHA256": "ee0575bbaad925221848daf2c1a9d5dab0d46cefd61e854cc8b2bc5ab6e48241"
+      },
+      {
+        "time": 55094,
+        "kind": "dialogue",
+        "stage": null,
+        "chapter": "opportunity",
+        "scene": "discovery",
+        "level": "FL3",
+        "index": 17,
+        "stateSHA256": "5abcd1cb34c6557490db74bea0e85a1cd8caecf0330876bf50842545cdde16b6"
+      },
+      {
+        "time": 55095,
+        "kind": "intro",
+        "stage": "analysis",
+        "chapter": "design",
+        "scene": "architecture",
+        "level": "FL2",
+        "index": 17,
+        "stateSHA256": "5abcd1cb34c6557490db74bea0e85a1cd8caecf0330876bf50842545cdde16b6"
+      },
+      {
+        "time": 59094,
+        "kind": "intro",
+        "stage": "analysis",
+        "chapter": "design",
+        "scene": "architecture",
+        "level": "FL2",
+        "index": 17,
+        "stateSHA256": "5abcd1cb34c6557490db74bea0e85a1cd8caecf0330876bf50842545cdde16b6"
+      },
+      {
+        "time": 59095,
+        "kind": "dialogue",
+        "stage": "analysis",
+        "chapter": "design",
+        "scene": "architecture",
+        "level": "FL2",
+        "index": 17,
+        "stateSHA256": "5abcd1cb34c6557490db74bea0e85a1cd8caecf0330876bf50842545cdde16b6"
+      },
+      {
+        "time": 64358,
+        "kind": "dialogue",
+        "stage": "analysis",
+        "chapter": "design",
+        "scene": "architecture",
+        "level": "FL2",
+        "index": 22,
+        "stateSHA256": "f4adc9f91a2ddf7be42f9b6ca8edb55c8169e7a1e959be431b991a2e1fcf97f2"
+      },
+      {
+        "time": 64359,
+        "kind": "dialogue",
+        "stage": "analysis",
+        "chapter": "design",
+        "scene": "architecture",
+        "level": "FL2",
+        "index": 22,
+        "stateSHA256": "f4adc9f91a2ddf7be42f9b6ca8edb55c8169e7a1e959be431b991a2e1fcf97f2"
+      },
+      {
+        "time": 70222,
+        "kind": "dialogue",
+        "stage": "analysis",
+        "chapter": "design",
+        "scene": "architecture",
+        "level": "FL2",
+        "index": 23,
+        "stateSHA256": "d3693f53342ba23919100c585927db0540a61a01ae73b5028b2ee1c3d8fcdd5d"
+      },
+      {
+        "time": 70223,
+        "kind": "dialogue",
+        "stage": "analysis",
+        "chapter": "design",
+        "scene": "architecture",
+        "level": "FL2",
+        "index": 23,
+        "stateSHA256": "d3693f53342ba23919100c585927db0540a61a01ae73b5028b2ee1c3d8fcdd5d"
+      },
+      {
+        "time": 75253,
+        "kind": "dialogue",
+        "stage": "analysis",
+        "chapter": "design",
+        "scene": "architecture",
+        "level": "FL2",
+        "index": 24,
+        "stateSHA256": "dd01354eb52aad446c53c04449ba25b694d1f97ce242664a9ac2b76fc884d699"
+      },
+      {
+        "time": 75254,
+        "kind": "dialogue",
+        "stage": "analysis",
+        "chapter": "design",
+        "scene": "architecture",
+        "level": "FL2",
+        "index": 24,
+        "stateSHA256": "dd01354eb52aad446c53c04449ba25b694d1f97ce242664a9ac2b76fc884d699"
+      },
+      {
+        "time": 80447,
+        "kind": "dialogue",
+        "stage": "analysis",
+        "chapter": "design",
+        "scene": "architecture",
+        "level": "FL2",
+        "index": 26,
+        "stateSHA256": "04a6fef4311e806dc7d0e61e9f7c3f3798494c55472404e5563674aae2d07a50"
+      },
+      {
+        "time": 80448,
+        "kind": "dialogue",
+        "stage": "analysis",
+        "chapter": "design",
+        "scene": "architecture",
+        "level": "FL2",
+        "index": 26,
+        "stateSHA256": "04a6fef4311e806dc7d0e61e9f7c3f3798494c55472404e5563674aae2d07a50"
+      },
+      {
+        "time": 85178,
+        "kind": "dialogue",
+        "stage": "analysis",
+        "chapter": "design",
+        "scene": "architecture",
+        "level": "FL2",
+        "index": 28,
+        "stateSHA256": "722da80274ec55246649f4948fb5961976b9a1a19b57062230fe0182e6ded19e"
+      },
+      {
+        "time": 85179,
+        "kind": "dialogue",
+        "stage": "analysis",
+        "chapter": "design",
+        "scene": "architecture",
+        "level": "FL2",
+        "index": 28,
+        "stateSHA256": "722da80274ec55246649f4948fb5961976b9a1a19b57062230fe0182e6ded19e"
+      },
+      {
+        "time": 91439,
+        "kind": "dialogue",
+        "stage": "analysis",
+        "chapter": "design",
+        "scene": "architecture",
+        "level": "FL2",
+        "index": 32,
+        "stateSHA256": "efcaaad54cb1c24e0951148509e25e786b0fe450b4de965a4ece0e3163f117fe"
+      },
+      {
+        "time": 91440,
+        "kind": "summary",
+        "stage": "analysis",
+        "chapter": "design",
+        "scene": "architecture",
+        "level": "FL2",
+        "index": 32,
+        "stateSHA256": "efcaaad54cb1c24e0951148509e25e786b0fe450b4de965a4ece0e3163f117fe"
+      },
+      {
+        "time": 103439,
+        "kind": "summary",
+        "stage": "analysis",
+        "chapter": "design",
+        "scene": "architecture",
+        "level": "FL2",
+        "index": 32,
+        "stateSHA256": "efcaaad54cb1c24e0951148509e25e786b0fe450b4de965a4ece0e3163f117fe"
+      }
+    ],
+    "finalSHA256": "efcaaad54cb1c24e0951148509e25e786b0fe450b4de965a4ece0e3163f117fe"
+  },
+  "commercial-v2.4.4.html": {
+    "duration": 90184,
+    "frames": 17,
+    "rows": [
+      {
+        "time": 0,
+        "kind": "intro",
+        "stage": "lead",
+        "chapter": "lead",
+        "scene": "sales-office",
+        "level": "CRM",
+        "index": 0,
+        "stateSHA256": "12a94d8b7c768ed7e7bfd2e25ecdcb627d9b71949e241f039e3b8c66e47e2094"
+      },
+      {
+        "time": 3999,
+        "kind": "intro",
+        "stage": "lead",
+        "chapter": "lead",
+        "scene": "sales-office",
+        "level": "CRM",
+        "index": 0,
+        "stateSHA256": "12a94d8b7c768ed7e7bfd2e25ecdcb627d9b71949e241f039e3b8c66e47e2094"
+      },
+      {
+        "time": 4000,
+        "kind": "dialogue",
+        "stage": "lead",
+        "chapter": "lead",
+        "scene": "sales-office",
+        "level": "CRM",
+        "index": 0,
+        "stateSHA256": "12a94d8b7c768ed7e7bfd2e25ecdcb627d9b71949e241f039e3b8c66e47e2094"
+      },
+      {
+        "time": 8760,
+        "kind": "dialogue",
+        "stage": "lead",
+        "chapter": "lead",
+        "scene": "sales-office",
+        "level": "CRM",
+        "index": 2,
+        "stateSHA256": "6a0c38f92630246bbf11c5036703f63a50d8063e55e1e86ff75b983adf8da88d"
+      },
+      {
+        "time": 8761,
+        "kind": "dialogue",
+        "stage": "lead",
+        "chapter": "lead",
+        "scene": "sales-office",
+        "level": "CRM",
+        "index": 2,
+        "stateSHA256": "6a0c38f92630246bbf11c5036703f63a50d8063e55e1e86ff75b983adf8da88d"
+      },
+      {
+        "time": 13657,
+        "kind": "dialogue",
+        "stage": "lead",
+        "chapter": "lead",
+        "scene": "sales-office",
+        "level": "CRM",
+        "index": 3,
+        "stateSHA256": "6d7038aaca1956d2f0959c0b18702d5b980848a6563809459a090fdb3251d534"
+      },
+      {
+        "time": 13658,
+        "kind": "intro",
+        "stage": "qualified",
+        "chapter": "qualified",
+        "scene": "sales-meeting",
+        "level": "CRM",
+        "index": 3,
+        "stateSHA256": "6d7038aaca1956d2f0959c0b18702d5b980848a6563809459a090fdb3251d534"
+      },
+      {
+        "time": 17657,
+        "kind": "intro",
+        "stage": "qualified",
+        "chapter": "qualified",
+        "scene": "sales-meeting",
+        "level": "CRM",
+        "index": 3,
+        "stateSHA256": "6d7038aaca1956d2f0959c0b18702d5b980848a6563809459a090fdb3251d534"
+      },
+      {
+        "time": 17658,
+        "kind": "dialogue",
+        "stage": "qualified",
+        "chapter": "qualified",
+        "scene": "sales-meeting",
+        "level": "CRM",
+        "index": 3,
+        "stateSHA256": "6d7038aaca1956d2f0959c0b18702d5b980848a6563809459a090fdb3251d534"
+      },
+      {
+        "time": 22754,
+        "kind": "dialogue",
+        "stage": "qualified",
+        "chapter": "qualified",
+        "scene": "sales-meeting",
+        "level": "CRM",
+        "index": 4,
+        "stateSHA256": "395c7d85b54ba7b7d6c98ac6b8b04016bd183817058c17bb777dc729b126f7b8"
+      },
+      {
+        "time": 22755,
+        "kind": "dialogue",
+        "stage": "qualified",
+        "chapter": "qualified",
+        "scene": "sales-office",
+        "level": "CRM",
+        "index": 4,
+        "stateSHA256": "395c7d85b54ba7b7d6c98ac6b8b04016bd183817058c17bb777dc729b126f7b8"
+      },
+      {
+        "time": 29048,
+        "kind": "dialogue",
+        "stage": "qualified",
+        "chapter": "qualified",
+        "scene": "sales-office",
+        "level": "CRM",
+        "index": 6,
+        "stateSHA256": "c038a81ef134760a09f34204d1c33699bd7b77f538bffcfdb85b10598c4e8c4f"
+      },
+      {
+        "time": 29049,
+        "kind": "dialogue",
+        "stage": "qualified",
+        "chapter": "qualified",
+        "scene": "sales-office",
+        "level": "CRM",
+        "index": 6,
+        "stateSHA256": "c038a81ef134760a09f34204d1c33699bd7b77f538bffcfdb85b10598c4e8c4f"
+      },
+      {
+        "time": 34412,
+        "kind": "dialogue",
+        "stage": "qualified",
+        "chapter": "qualified",
+        "scene": "sales-office",
+        "level": "CRM",
+        "index": 8,
+        "stateSHA256": "1061048e9334f08a092b35ac4ecd5d5aa5d5cbe89bd455fbb463f4f9fe8ca917"
+      },
+      {
+        "time": 34413,
+        "kind": "intro",
+        "stage": "proposal",
+        "chapter": "proposal",
+        "scene": "sales-office",
+        "level": "CRM",
+        "index": 8,
+        "stateSHA256": "1061048e9334f08a092b35ac4ecd5d5aa5d5cbe89bd455fbb463f4f9fe8ca917"
+      },
+      {
+        "time": 38412,
+        "kind": "intro",
+        "stage": "proposal",
+        "chapter": "proposal",
+        "scene": "sales-office",
+        "level": "CRM",
+        "index": 8,
+        "stateSHA256": "1061048e9334f08a092b35ac4ecd5d5aa5d5cbe89bd455fbb463f4f9fe8ca917"
+      },
+      {
+        "time": 38413,
+        "kind": "dialogue",
+        "stage": "proposal",
+        "chapter": "proposal",
+        "scene": "sales-office",
+        "level": "CRM",
+        "index": 8,
+        "stateSHA256": "1061048e9334f08a092b35ac4ecd5d5aa5d5cbe89bd455fbb463f4f9fe8ca917"
+      },
+      {
+        "time": 44506,
+        "kind": "dialogue",
+        "stage": "proposal",
+        "chapter": "proposal",
+        "scene": "sales-office",
+        "level": "CRM",
+        "index": 10,
+        "stateSHA256": "43e5d1c31b22e9bcafe0210f84aeaf8110d486b1fbced5c78800c1d4f798d2ba"
+      },
+      {
+        "time": 44507,
+        "kind": "dialogue",
+        "stage": "proposal",
+        "chapter": "proposal",
+        "scene": "sales-office",
+        "level": "CRM",
+        "index": 10,
+        "stateSHA256": "43e5d1c31b22e9bcafe0210f84aeaf8110d486b1fbced5c78800c1d4f798d2ba"
+      },
+      {
+        "time": 48836,
+        "kind": "dialogue",
+        "stage": "proposal",
+        "chapter": "proposal",
+        "scene": "sales-office",
+        "level": "CRM",
+        "index": 13,
+        "stateSHA256": "b92c8507e61aeef45e36e831e76ccd1535aa7c6b2955d1dfd22d05e0d6e7b672"
+      },
+      {
+        "time": 48837,
+        "kind": "intro",
+        "stage": "negotiation",
+        "chapter": "negotiation",
+        "scene": "sales-meeting",
+        "level": "CRM",
+        "index": 13,
+        "stateSHA256": "b92c8507e61aeef45e36e831e76ccd1535aa7c6b2955d1dfd22d05e0d6e7b672"
+      },
+      {
+        "time": 52836,
+        "kind": "intro",
+        "stage": "negotiation",
+        "chapter": "negotiation",
+        "scene": "sales-meeting",
+        "level": "CRM",
+        "index": 13,
+        "stateSHA256": "b92c8507e61aeef45e36e831e76ccd1535aa7c6b2955d1dfd22d05e0d6e7b672"
+      },
+      {
+        "time": 52837,
+        "kind": "dialogue",
+        "stage": "negotiation",
+        "chapter": "negotiation",
+        "scene": "sales-meeting",
+        "level": "CRM",
+        "index": 13,
+        "stateSHA256": "b92c8507e61aeef45e36e831e76ccd1535aa7c6b2955d1dfd22d05e0d6e7b672"
+      },
+      {
+        "time": 57867,
+        "kind": "dialogue",
+        "stage": "negotiation",
+        "chapter": "negotiation",
+        "scene": "sales-meeting",
+        "level": "CRM",
+        "index": 14,
+        "stateSHA256": "3b3197dfc73c28140698a2b575fb86868f564ae0c18ecf84baec123602bcb991"
+      },
+      {
+        "time": 57868,
+        "kind": "dialogue",
+        "stage": "negotiation",
+        "chapter": "negotiation",
+        "scene": "sales-meeting",
+        "level": "CRM",
+        "index": 14,
+        "stateSHA256": "3b3197dfc73c28140698a2b575fb86868f564ae0c18ecf84baec123602bcb991"
+      },
+      {
+        "time": 62728,
+        "kind": "dialogue",
+        "stage": "negotiation",
+        "chapter": "negotiation",
+        "scene": "sales-meeting",
+        "level": "CRM",
+        "index": 15,
+        "stateSHA256": "978683d31bfa6a8fa7a30a0e8acb1a1ea2e8198e5b3c160a77c8e5cf519f7924"
+      },
+      {
+        "time": 62729,
+        "kind": "intro",
+        "stage": "done",
+        "chapter": "done",
+        "scene": "sales-office",
+        "level": "CRM",
+        "index": 15,
+        "stateSHA256": "978683d31bfa6a8fa7a30a0e8acb1a1ea2e8198e5b3c160a77c8e5cf519f7924"
+      },
+      {
+        "time": 66728,
+        "kind": "intro",
+        "stage": "done",
+        "chapter": "done",
+        "scene": "sales-office",
+        "level": "CRM",
+        "index": 15,
+        "stateSHA256": "978683d31bfa6a8fa7a30a0e8acb1a1ea2e8198e5b3c160a77c8e5cf519f7924"
+      },
+      {
+        "time": 66729,
+        "kind": "dialogue",
+        "stage": "done",
+        "chapter": "done",
+        "scene": "sales-office",
+        "level": "CRM",
+        "index": 15,
+        "stateSHA256": "978683d31bfa6a8fa7a30a0e8acb1a1ea2e8198e5b3c160a77c8e5cf519f7924"
+      },
+      {
+        "time": 71889,
+        "kind": "dialogue",
+        "stage": "done",
+        "chapter": "done",
+        "scene": "sales-office",
+        "level": "CRM",
+        "index": 17,
+        "stateSHA256": "3fdebefe87029283553f538c55225ef73585eb80f88b0ada6ee779292631ad09"
+      },
+      {
+        "time": 71890,
+        "kind": "dialogue",
+        "stage": "done",
+        "chapter": "done",
+        "scene": "sales-office",
+        "level": "CRM",
+        "index": 17,
+        "stateSHA256": "3fdebefe87029283553f538c55225ef73585eb80f88b0ada6ee779292631ad09"
+      },
+      {
+        "time": 78183,
+        "kind": "dialogue",
+        "stage": "done",
+        "chapter": "done",
+        "scene": "sales-office",
+        "level": "CRM",
+        "index": 18,
+        "stateSHA256": "ec4971ef89da0bd0820cb12cd517b528a36c526771bac3a2abcb6dbe7f85dc44"
+      },
+      {
+        "time": 78184,
+        "kind": "summary",
+        "stage": "done",
+        "chapter": "done",
+        "scene": "sales-office",
+        "level": "CRM",
+        "index": 18,
+        "stateSHA256": "ec4971ef89da0bd0820cb12cd517b528a36c526771bac3a2abcb6dbe7f85dc44"
+      },
+      {
+        "time": 90183,
+        "kind": "summary",
+        "stage": "done",
+        "chapter": "done",
+        "scene": "sales-office",
+        "level": "CRM",
+        "index": 18,
+        "stateSHA256": "ec4971ef89da0bd0820cb12cd517b528a36c526771bac3a2abcb6dbe7f85dc44"
+      }
+    ],
+    "finalSHA256": "ec4971ef89da0bd0820cb12cd517b528a36c526771bac3a2abcb6dbe7f85dc44"
+  }
+}

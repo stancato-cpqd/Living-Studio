@@ -1,0 +1,89 @@
+# Atualização v1.9.1 — Barra de processo e capítulo
+
+Manter uma única barra superior para etapas formais. No modo desacoplado, o palco mostra capítulo narrativo independente; mudanças de etapa e ambiente não criam Chapter Intro. Etapa atual violeta, etapas visitadas lavanda (não conclusão formal), externas sem destaque ativo. Sem segunda navegação de capítulos. Ver `../contracts/NARRATIVE_PROCESS_DECOUPLING.md`.
+
+# Action Chips
+
+Projeção visual de ações sincronizada com o commit, até dois chips no palco (um em mobile), histórico completo e detalhes clicáveis. Consulte `contracts/ACTION_CHIPS.md` e `QA-v1.9-ACTIONS.md`. A revisão integrada v1.9 continua pendente.
+
+# Catálogo de componentes
+Cada componente: estados default, hover, focus, selected, disabled quando aplicável; usar tokens e nomes acessíveis. O catálogo standalone demonstra um subconjunto funcional, não todos os componentes em produção.
+
+| Família | Componente | Anatomia / comportamento |
+|---|---|---|
+| Shell | Sidebar / Topbar / Tabs | ícone 20, alvo 44, label/tooltip, aba ativa com pill violeta |
+| Shell | Drawer / Modal | título, fechar, conteúdo, foco e retorno ao gatilho; glass ou sólido |
+| Primitivos | Button / IconButton / Chip | radius 12, primário violeta, secundário branco, ghost, estado semântico textual |
+| Primitivos | Input / Select / Toggle | label explícito, borda, foco, erro textual |
+| Simulation | Stage | fundo e slots de personagens; z-order; uma fala ativa; anchor normalizado |
+| Simulation | SpeechBubble | autor, fala, cauda, max 3–4 linhas antes de expandir; scale/translate/fade |
+| Simulation | AcrylicChat | autor, avatar, texto, hora simulada, scroll auto condicional, histórico; sem composer no modo passivo |
+| Simulation | JourneyTimeline | nós completos check, atual anel violeta, futuros neutros, gate/impedimento rotulado |
+| Simulation | Playback | anterior/próximo/play/pause/reiniciar/velocidade/seek; estado visível |
+| Workflow | KanbanBoard / Column | seletor FL, coluna pastel, título, contagem, WIP opcional e scroll |
+| Workflow | IssueCard | ID mono, título, tipo, responsável/estado; branco elevado; impedimento rotulado |
+| Workflow | DragPreview / DropZone | sombra, inclinação, curva, alvo tracejado, reflow; animação não muda regras |
+| Workflow | Gate / Blocked / WIP | motivo, critérios, ação humana; sem cor exclusiva |
+| Workflow | DependencyConnector | relação explícita entre IDs e níveis; não cruzar linhas desnecessárias |
+| Analytics | MetricTile | rótulo, valor/unidade, contexto, tendência opcional, trilha quando houver meta |
+| Analytics | Gauge / LevelSelector | arco com valor textual e escala 1–5, não misturar seleção com resultado real |
+| Analytics | Heatmap | células numeradas, legenda, headers, N/A neutro, alternativa tabular |
+| Analytics | Trend / HorizontalBars | eixo, período, unidade, valor, legenda; linha suave e preenchimento leve |
+| Assessment | Question / Answer / Evidence | pergunta, opções, N/A justificado, evidência, progresso e validação |
+| Assessment | Result / Recommendation | score, cobertura, limitações, ações priorizadas |
+| Process | MacroActivity / ActivityRow | ícone, título, descrição, entradas/saídas e expansão |
+| Process | Artifact / Role / AI Capability | tipo, origem, responsável, descrição e estado de revisão |
+
+## Contratos de composição
+Um `eventId` identifica o evento narrativo; `actorId`, `sceneId`, `utterance`, `issueTransition`, `metricChanges` são opcionais e independentes. Um único estado de reprodução alimenta palco, chat, kanban e timeline. Cards usam IDs estáveis. Animações são projeções do estado, não fonte de verdade. As APIs completas serão definidas na etapa Simulation Engine.
+
+### Playback Seek (0.1.3)
+Trilho lavanda de 8 px, preenchimento violeta e marcador circular de 18 px. Range nativo com camada visual decorativa, foco visível e texto acessível indicando evento atual e total. Avanço/retorno/reset animados; manipulação direta imediata. A primeira posição é zero no trilho, embora o contador mostre 1/N.
+
+## Contrato de movimento dos indicadores
+KPI, gauge e progress bar preservam identidade ao atualizar dados. O número e a barra interpolam de forma coordenada; valores iguais não recebem movimento artificial. Em entrada, a barra revela o valor real. Em zero, trilho permanece vazio. Em manipulação direta, resposta imediata.
+
+## Linked Issues (v1.1)
+Ver `LINKED_ISSUES.md`: referências navegáveis a soluções, épicos, itens FL1 e defeitos, modos compacto/resumido/expandido e altura variável. Não duplicar cards nem contabilizar vínculos como WIP.
+
+## Character Avatar (v1.3)
+See [CHARACTER_AVATAR.md](CHARACTER_AVATAR.md). Shared avatar sizes, identity mapping and virtual-clock speaking halo.
+
+## Ajuste v1.5.1
+Cauda curta e suavizada: comprimento maximo 18 px desktop / 12 px mobile, margem facial 12/8 px. Ocultar quando nao houver espaco seguro. Testes em 30 falas por viewport.
+
+
+## Incremento v1.6
+Narrative Notice: painel acrílico sobre cena difusa, título, texto, detalhe opcional, ícone e CTA. Variantes context/orientation/concept/attention/reflection. Em telas estreitas, palco de 440 px com largura limitada ao container e card rolável quando necessário. Ver contrato.
+
+## Artifact Viewer (v1.7)
+
+Soft Glass modal reusing the existing accessible native dialog. Metadata header with actor avatars, current status, ticket and version selector; segmented Visualização / Markdown control with aria-pressed; scrollable read-only document surface; filename and selected version metadata. Source mode preserves whitespace and wraps long lines. Responsive at 390 px; the dialog can scroll. Entry points: event shortcut, linked artifact in issue details, artifact catalog. No automatic modal interruption. See contracts/ARTIFACT_VIEWER.md.
+
+## Artifact Viewer / Mermaid figure (v1.7.1)
+
+Superfície clara, borda lavanda, toolbar discreta com zoom e expansão. Diagrama em SVG inerte com scroll interno; a fonte Markdown permanece intacta. Erro de sintaxe usa diagnóstico e bloco de código. A versão do documento é definida pelo cursor da jornada.
+
+## Journey Summary
+Terminal acrylic card, four responsive metric tiles, observed outcomes, pending counts, restart and analytical detail actions. Use existing Soft Glass tokens and reduced-motion behavior. See `contracts/JOURNEY_SUMMARY.md`.
+
+### Event emphasis / Auto-expand (v1.9)
+No nível visível, um card existente que ganha um vínculo expande temporariamente durante a janela após o commit; respeita o modo global ao recolher. O contorno violeta destaca mudanças derivadas dos snapshots, não do texto da fala. Ambos são funções do tempo virtual e não acionam troca automática de nível. Movimento reduzido elimina a interpolação. Documentos associados também destacam o card e o atalho quando aplicável.
+
+## v1.9.2
+Consultar CINEMATIC_LAYOUT.md para overlay, Chapter Navigator e Contextual Metrics Bar.
+
+## Advanced Roadmap (v1.9.4)
+See `../contracts/ADVANCED_ROADMAP.md`: shared hierarchy/Gantt rows, sticky desktop table, local scroll, adjustable split, virtual-clock motion.
+
+
+## Guided Onboarding
+
+Spotlight de orientação da plataforma, separado de avisos narrativos. Consulte `GUIDED_ONBOARDING.md`.
+
+## Action Priority (v1.9.11)
+Featured: borda funcional, ícone e peso de texto maiores; normal: chip padrão; subtle: superfície neutra. Mesma classificação no palco e histórico; espaço reservado antes do commit. Ver contracts/ACTION_CHIPS.md.
+
+
+## v1.9.12 — Agrupamento e animação por prioridade
+Criações de tickets na mesma fala, com mesmo executor e prioridade, formam um grupo clicável; cada ticket continua acessível individualmente. A entrada é derivada do relógio virtual: featured 420 ms (opacidade, deslocamento de 5 px e escala 0,96–1), normal 260 ms (opacidade e deslocamento de 2 px), subtle 180 ms (opacidade). Movimento reduzido usa o estado final. O palco reserva o espaço dos grupos antes do commit. A lista de detalhes permanece individual.

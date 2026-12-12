@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "id": "commercial",
+  "metricsLevel": "CRM",
+  "levels": {
+    "CRM": {
+      "label": "Pipeline comercial",
+      "kinds": [
+        "opportunity"
+      ],
+      "parentLevel": null,
+      "columns": [
+        {
+          "id": "lead",
+          "label": "Prospecção",
+          "aliases": [],
+          "requires": []
+        },
+        {
+          "id": "qualified",
+          "label": "Qualificação",
+          "aliases": [],
+          "requires": [],
+          "commit": true
+        },
+        {
+          "id": "proposal",
+          "label": "Proposta",
+          "aliases": [],
+          "requires": []
+        },
+        {
+          "id": "negotiation",
+          "label": "Negociação",
+          "aliases": [],
+          "requires": [],
+          "requiredGate": true
+        },
+        {
+          "id": "done",
+          "label": "Contrato fechado",
+          "aliases": [],
+          "requires": []
+        }
+      ],
+      "transitions": [
+        [
+          "lead",
+          "qualified"
+        ],
+        [
+          "qualified",
+          "proposal"
+        ],
+        [
+          "proposal",
+          "negotiation"
+        ],
+        [
+          "negotiation",
+          "done"
+        ]
+      ]
+    }
+  }
+}

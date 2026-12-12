@@ -1,0 +1,7 @@
+# Direção de arte
+Referências em ordem: dashboard-maturidade.webp (hero + métricas + heatmap + tendência + chat), simulador-fluxo.webp (palco + timeline + chat + Kanban), diagnostico.webp (facilitador + diálogo + gauge + barras). Todos 1536×864. Branco luminoso, lilás, tons pastel, vidro fosco, sombras difusas e formas arredondadas. Não usar neon, fundos escuros, contornos pesados, escritório isométrico, emojis ou excesso de informação.
+
+## Assets futuros
+Estética 3D estilizada cinematográfica, toy art profissional, cabelo volumétrico, olhos expressivos, materiais foscos, iluminação difusa, plano médio frontal ou 3/4. Preservar silhueta, roupa, cores e acessórios entre poses. Elenco: produto (blazer violeta/tablet), analista (verde/prancheta), design (rosa/tablet gráfico), arquiteto (azul/óculos/barba), front-end (verde/fones), back-end (índigo/notebook), QA (laranja/checklist), DevOps (petróleo/console), cliente (bege), facilitador (lavanda), IA (robô branco com visor ciano). Papéis não impõem gênero ou aparência.
+
+Cenários separados dos personagens: iluminação e perspectiva consistentes, escritório suavemente desfocado; objetos em camadas independentes. Preferir render 2.5D, PNG/WebP com alpha para poses, WebM alpha ou WebP animado após testes; manter fallback estático. Não assumir que imagens são modelos 3D rigados. Usar contrato assets/asset-contract.json. Aprovar um personagem e sua animação piloto antes de multiplicar a biblioteca.

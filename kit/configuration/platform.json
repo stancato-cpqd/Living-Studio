@@ -1,0 +1,19 @@
+{
+  "version": "1.0",
+  "name": "Living Studio",
+  "tagline": "SOFT GLASS EXPERIENCE",
+  "libraryTitle": "Biblioteca de jornadas",
+  "libraryDescription": "Explore histórias de diferentes processos. Acompanhe decisões, artefatos e colaboração entre pessoas e IA.",
+  "disclaimer": "Os cenários são fictícios, não executam operações reais em sistemas externos e não representam processos oficiais homologados. Jornadas importadas permanecem neste navegador.",
+  "importCategory": "Importada",
+  "categories": [
+    "Jornada completa",
+    "Recorte do processo",
+    "Importada",
+    "Processo comercial",
+    "Atendimento"
+  ],
+  "defaultCover": "discovery",
+  "defaultWorkflow": "cpqd@1",
+  "defaultTerminology": "software@1"
+}

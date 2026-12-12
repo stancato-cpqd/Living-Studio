@@ -1,0 +1,57 @@
+{
+  "pass": true,
+  "images": {
+    "1440": {
+      "catalog": {
+        "pass": true,
+        "changed_ratio": 0.0,
+        "mae": 0.0,
+        "worst_tile_ratio": 0.0
+      },
+      "filtered": {
+        "pass": true,
+        "changed_ratio": 0.0,
+        "mae": 0.0,
+        "worst_tile_ratio": 0.0
+      },
+      "detail": {
+        "pass": true,
+        "changed_ratio": 0.0,
+        "mae": 0.0,
+        "worst_tile_ratio": 0.0
+      },
+      "studio": {
+        "pass": true,
+        "changed_ratio": 0.0,
+        "mae": 0.0,
+        "worst_tile_ratio": 0.0
+      }
+    },
+    "390": {
+      "catalog": {
+        "pass": true,
+        "changed_ratio": 0.0,
+        "mae": 0.0,
+        "worst_tile_ratio": 0.0
+      },
+      "filtered": {
+        "pass": true,
+        "changed_ratio": 0.0,
+        "mae": 0.0,
+        "worst_tile_ratio": 0.0
+      },
+      "detail": {
+        "pass": true,
+        "changed_ratio": 0.0,
+        "mae": 0.0,
+        "worst_tile_ratio": 0.0
+      },
+      "studio": {
+        "pass": true,
+        "changed_ratio": 0.0,
+        "mae": 0.0,
+        "worst_tile_ratio": 0.0
+      }
+    }
+  }
+}

@@ -1,0 +1,8 @@
+1440 Antifraude {'events': 118, 'correct': True} PASS
+390 Antifraude {'events': 118, 'correct': True} PASS
+1440 Planejamento de pessoas {'events': 32, 'correct': True} PASS
+390 Planejamento de pessoas {'events': 32, 'correct': True} PASS
+1440 Do lead ao contrato {'events': 18, 'correct': True} PASS
+390 Do lead ao contrato {'events': 18, 'correct': True} PASS
+390 library search, player navigation, final state, studio return PASS
+1440 library search, player navigation, final state, studio return PASS

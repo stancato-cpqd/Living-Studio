@@ -1,0 +1,18 @@
+{
+  "http": 200,
+  "health": {
+    "status": "ok",
+    "version": "2.5.1"
+  },
+  "id": "commercial-demo",
+  "events": 18,
+  "profiles": {
+    "metrics": "commercial@1",
+    "presentation": "commercial@1",
+    "workflow": "commercial@1",
+    "terminology": "commercial@1",
+    "category": "Processo comercial",
+    "cover": "sales-office"
+  },
+  "htmlBytesBase64": 4326808
+}

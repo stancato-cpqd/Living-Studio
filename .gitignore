@@ -4,3 +4,6 @@ __pycache__/
 .venv/
 node_modules/
 .DS_Store
+
+# Distribution archive is stored as expanded files in kit/dist/skill-expanded/
+/kit/dist/skill.zip

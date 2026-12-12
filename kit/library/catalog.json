@@ -1,0 +1,32 @@
+[
+  {
+    "scenario": "scenarios/antifraude.roadmap.demo.json",
+    "html": "examples/journey-v1.9.12.html",
+    "cover": "runtime/assets/scenes/discovery.webp",
+    "title": "Desenvolver Software · Antifraude",
+    "description": "Acompanhe uma oportunidade de evolução de produto, do Discovery à entrega, com tickets, artefatos e gates humanos.",
+    "category": "Jornada completa",
+    "version": "1.9.12",
+    "featured": true
+  },
+  {
+    "scenario": "scenarios/planejamento-pessoas.authoring.demo.json",
+    "html": "examples/planejamento-pessoas.authoring.html",
+    "cover": "runtime/assets/scenes/architecture.webp",
+    "title": "Planejamento de pessoas",
+    "description": "Da oportunidade ao refinamento técnico de um sistema de alocação de pessoas em projetos.",
+    "category": "Recorte do processo",
+    "version": "2.0",
+    "featured": false
+  },
+  {
+    "scenario": "scenarios/commercial.demo.json",
+    "html": "examples/commercial-v2.4.4.html",
+    "cover": "runtime/assets/scenes/discovery.webp",
+    "title": "Do lead ao contrato",
+    "description": "Jornada comercial fictícia: qualificação, proposta, aprovação, negociação e fechamento. Não representa um processo oficial do CPQD.",
+    "category": "Processo comercial",
+    "version": "1.0",
+    "featured": false
+  }
+]

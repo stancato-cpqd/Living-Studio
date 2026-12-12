@@ -1,0 +1,355 @@
+RUN node --test tests/test_engine_regression_v15.cjs tests/test_workflow.cjs tests/test_ownership.cjs tests/test_roadmap.cjs tests/test_sound.cjs
+TAP version 13
+# Subtest: two scenarios replay to closure
+ok 1 - two scenarios replay to closure
+  ---
+  duration_ms: 25.041717
+  type: 'test'
+  ...
+# Subtest: replay deterministic at every cursor and final
+ok 2 - replay deterministic at every cursor and final
+  ---
+  duration_ms: 234.426629
+  type: 'test'
+  ...
+# Subtest: reducer does not mutate prior state or event
+ok 3 - reducer does not mutate prior state or event
+  ---
+  duration_ms: 0.18984
+  type: 'test'
+  ...
+# Subtest: duplicate event rejected
+ok 4 - duplicate event rejected
+  ---
+  duration_ms: 0.609851
+  type: 'test'
+  ...
+# Subtest: nonmonotonic time rejected
+ok 5 - nonmonotonic time rejected
+  ---
+  duration_ms: 0.429755
+  type: 'test'
+  ...
+# Subtest: unknown event rejected
+ok 6 - unknown event rejected
+  ---
+  duration_ms: 0.174818
+  type: 'test'
+  ...
+# Subtest: invalid hierarchy rejected
+ok 7 - invalid hierarchy rejected
+  ---
+  duration_ms: 0.347743
+  type: 'test'
+  ...
+# Subtest: defect never standalone Kanban card
+ok 8 - defect never standalone Kanban card
+  ---
+  duration_ms: 0.1356
+  type: 'test'
+  ...
+# Subtest: AI cannot commit, create issues or approve
+ok 9 - AI cannot commit, create issues or approve
+  ---
+  duration_ms: 1.002051
+  type: 'test'
+  ...
+# Subtest: story DoR mandatory
+ok 10 - story DoR mandatory
+  ---
+  duration_ms: 2.047375
+  type: 'test'
+  ...
+# Subtest: no skip or backward after commitment
+ok 11 - no skip or backward after commitment
+  ---
+  duration_ms: 1.993255
+  type: 'test'
+  ...
+# Subtest: FL3 discovery may return to backlog
+ok 12 - FL3 discovery may return to backlog
+  ---
+  duration_ms: 0.203751
+  type: 'test'
+  ...
+# Subtest: FL3 discovery may cancel before epic decomposition
+ok 13 - FL3 discovery may cancel before epic decomposition
+  ---
+  duration_ms: 0.19012
+  type: 'test'
+  ...
+# Subtest: impediment prevents transition
+ok 14 - impediment prevents transition
+  ---
+  duration_ms: 1.758638
+  type: 'test'
+  ...
+# Subtest: active rework not an impediment
+ok 15 - active rework not an impediment
+  ---
+  duration_ms: 2.673119
+  type: 'test'
+  ...
+# Subtest: blocking duration and defect links retained
+ok 16 - blocking duration and defect links retained
+  ---
+  duration_ms: 6.043669
+  type: 'test'
+  ...
+# Subtest: open defects prevent story closing even with evidence
+ok 17 - open defects prevent story closing even with evidence
+  ---
+  duration_ms: 3.090927
+  type: 'test'
+  ...
+# Subtest: WIP capacity enforced
+ok 18 - WIP capacity enforced
+  ---
+  duration_ms: 2.391854
+  type: 'test'
+  ...
+# Subtest: epic cannot pass to homologation before children close
+ok 19 - epic cannot pass to homologation before children close
+  ---
+  duration_ms: 1.86815
+  type: 'test'
+  ...
+# Subtest: initiative cannot close before epics
+ok 20 - initiative cannot close before epics
+  ---
+  duration_ms: 2.238306
+  type: 'test'
+  ...
+# Subtest: pending gate blocks move
+ok 21 - pending gate blocks move
+  ---
+  duration_ms: 1.157039
+  type: 'test'
+  ...
+# Subtest: gate requires approved artifacts
+ok 22 - gate requires approved artifacts
+  ---
+  duration_ms: 0.424607
+  type: 'test'
+  ...
+# Subtest: artifact revisions require human approval
+ok 23 - artifact revisions require human approval
+  ---
+  duration_ms: 0.457166
+  type: 'test'
+  ...
+# Subtest: derived metrics match fixture days
+ok 24 - derived metrics match fixture days
+  ---
+  duration_ms: 6.220861
+  type: 'test'
+  ...
+# Subtest: WIP aging and null average before first closure
+ok 25 - WIP aging and null average before first closure
+  ---
+  duration_ms: 1.736436
+  type: 'test'
+  ...
+# Subtest: time-window throughput
+ok 26 - time-window throughput
+  ---
+  duration_ms: 5.881649
+  type: 'test'
+  ...
+# Subtest: malformed cursor and actor rejected
+ok 27 - malformed cursor and actor rejected
+  ---
+  duration_ms: 0.168589
+  type: 'test'
+  ...
+# Subtest: advisory priority right to left and blocked items excluded
+ok 28 - advisory priority right to left and blocked items excluded
+  ---
+  duration_ms: 2.13239
+  type: 'test'
+  ...
+# Subtest: no new children after parent reaches homologation
+ok 29 - no new children after parent reaches homologation
+  ---
+  duration_ms: 4.5558
+  type: 'test'
+  ...
+# Subtest: gate rejection prevents advance until approved
+ok 30 - gate rejection prevents advance until approved
+  ---
+  duration_ms: 1.178982
+  type: 'test'
+  ...
+# Subtest: solution cannot be decided outside active discovery
+ok 31 - solution cannot be decided outside active discovery
+  ---
+  duration_ms: 0.296518
+  type: 'test'
+  ...
+# Subtest: one accountable human, explicit replacement and clear
+ok 32 - one accountable human, explicit replacement and clear
+  ---
+  duration_ms: 2.276313
+  type: 'test'
+  ...
+# Subtest: AI executor with human assignee, explicit clear
+ok 33 - AI executor with human assignee, explicit clear
+  ---
+  duration_ms: 1.034047
+  type: 'test'
+  ...
+# Subtest: multiple participants, deduplication, removal
+ok 34 - multiple participants, deduplication, removal
+  ---
+  duration_ms: 1.214804
+  type: 'test'
+  ...
+# Subtest: authority and reference validation
+ok 35 - authority and reference validation
+  ---
+  duration_ms: 15.789948
+  type: 'test'
+  ...
+# Subtest: prior scenarios preserve original state except new optional ownership
+ok 36 - prior scenarios preserve original state except new optional ownership
+  ---
+  duration_ms: 41.819164
+  type: 'test'
+  ...
+# Subtest: new demo replay deterministic and retains business outcomes
+ok 37 - new demo replay deterministic and retains business outcomes
+  ---
+  duration_ms: 639.099976
+  type: 'test'
+  ...
+# Subtest: projection follows committed events; no future rows or dates
+ok 38 - projection follows committed events; no future rows or dates
+  ---
+  duration_ms: 38.49644
+  type: 'test'
+  ...
+# Subtest: solution and epic are siblings; defect below story; experiment is a record
+ok 39 - solution and epic are siblings; defect below story; experiment is a record
+  ---
+  duration_ms: 17.065692
+  type: 'test'
+  ...
+# Subtest: unplanned rows do not fabricate planned dates; defects do not inflate epic progress
+ok 40 - unplanned rows do not fabricate planned dates; defects do not inflate epic progress
+  ---
+  duration_ms: 16.776747
+  type: 'test'
+  ...
+# Subtest: schedule revision becomes visible only after its event
+ok 41 - schedule revision becomes visible only after its event
+  ---
+  duration_ms: 32.382251
+  type: 'test'
+  ...
+# Subtest: human approvals in real scenario, not AI approvals
+ok 42 - human approvals in real scenario, not AI approvals
+  ---
+  duration_ms: 0.951066
+  type: 'test'
+  ...
+# Subtest: priority and frame cues
+ok 43 - priority and frame cues
+  ---
+  duration_ms: 0.194477
+  type: 'test'
+  ...
+# Subtest: cue timing and positive note durations
+ok 44 - cue timing and positive note durations
+  ---
+  duration_ms: 1.02893
+  type: 'test'
+  ...
+# Subtest: muted default and audio context failure
+ok 45 - muted default and audio context failure
+  ---
+  duration_ms: 0.376416
+  type: 'test'
+  ...
+# Subtest: external CPQD matches all legacy states excluding profile
+ok 46 - external CPQD matches all legacy states excluding profile
+  ---
+  duration_ms: 69.119918
+  type: 'test'
+  ...
+# Subtest: stable IDs and renamed labels with legacy alias
+ok 47 - stable IDs and renamed labels with legacy alias
+  ---
+  duration_ms: 7.373884
+  type: 'test'
+  ...
+# Subtest: custom column and renamed final status preserve outcomes
+ok 48 - custom column and renamed final status preserve outcomes
+  ---
+  duration_ms: 23.847142
+  type: 'test'
+  ...
+# Subtest: incompatible scenario rejected by missing transition
+ok 49 - incompatible scenario rejected by missing transition
+  ---
+  duration_ms: 16.402964
+  type: 'test'
+  ...
+# Subtest: required gate blocks absent gate
+ok 50 - required gate blocks absent gate
+  ---
+  duration_ms: 8.221987
+  type: 'test'
+  ...
+# Subtest: criteria follow column ID
+ok 51 - criteria follow column ID
+  ---
+  duration_ms: 8.041971
+  type: 'test'
+  ...
+# Subtest: invalid aliases, orphan columns, and invalid WIP rejected
+ok 52 - invalid aliases, orphan columns, and invalid WIP rejected
+  ---
+  duration_ms: 0.939238
+  type: 'test'
+  ...
+# Subtest: commitment follows configuration
+ok 53 - commitment follows configuration
+  ---
+  duration_ms: 21.655123
+  type: 'test'
+  ...
+# Subtest: replay deterministic under external profile
+ok 54 - replay deterministic under external profile
+  ---
+  duration_ms: 859.585517
+  type: 'test'
+  ...
+# Subtest: custom number of levels, issue kind and metrics level
+ok 55 - custom number of levels, issue kind and metrics level
+  ---
+  duration_ms: 2.559201
+  type: 'test'
+  ...
+# Subtest: cyclic hierarchy and duplicate issue types rejected
+ok 56 - cyclic hierarchy and duplicate issue types rejected
+  ---
+  duration_ms: 0.789997
+  type: 'test'
+  ...
+# Subtest: explicit edge permits skip without intermediate history and forbids unlisted return
+ok 57 - explicit edge permits skip without intermediate history and forbids unlisted return
+  ---
+  duration_ms: 13.641567
+  type: 'test'
+  ...
+1..57
+# tests 57
+# suites 0
+# pass 57
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1299.214678
+RUN /opt/pyvenv/bin/python -m pytest -q tests/test_contract.py tests/test_decoupling.py tests/test_authoring_kit.py tests/test_action_priorities.py tests/test_notice.py tests/test_presentation_v242.py tests/test_metrics_v243.py tests/test_configuration_v241.py tests/test_author_package_v252.py -k not test_baselines and not test_old_package
+........................................................................
