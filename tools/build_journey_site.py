@@ -61,8 +61,14 @@ def compile_journey(path, workspace):
         work = Path(temp)
         report = work / "validation.json"
         preview = work / "preview.html"
+        # The pinned author CLI detects packages by the .journey.json suffix.
+        # Adapt the folder format at this boundary, not inside the compiler.
+        compiler_input = path.resolve()
+        if path.name == "journey.json":
+            compiler_input = work / "input.journey.json"
+            compiler_input.write_bytes(path.read_bytes())
         result = subprocess.run(
-            [sys.executable, str(compiler), str(path.resolve()), "--package",
+            [sys.executable, str(compiler), str(compiler_input), "--package",
              str(work / "validated.journey.json"), "--report", str(report),
              "--preview", str(preview)],
             capture_output=True, text=True,
