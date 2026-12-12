@@ -10,6 +10,7 @@ on:
       - 'kit/**'
       - 'tools/build_journey_site.py'
       - 'tools/journey_player/**'
+      - 'design-system/**'
       - '.github/workflows/journey-pages.yml'
   workflow_dispatch:
 
