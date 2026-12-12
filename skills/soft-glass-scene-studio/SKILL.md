@@ -1,12 +1,17 @@
 ---
 name: soft-glass-scene-studio
-description: Dirigir e gerar cenas completas pré-renderizadas com IA para jornadas Living Studio. Usar para planejar ou gerar ambiente, elenco, ações, emoções, postura, enquadramento e continuidade a partir de beats e referências visuais canônicas. Entregar imagens candidatas e âncoras por cena, sem composição em camadas nem publicação automática.
+description: Descobrir, criar e evoluir ambientes canônicos vazios e gerar cenas completas pré-renderizadas para Living Studio. Usar para cenários em branco, biblioteca visual, evolução de ambientes ou cenas com personagens. Conduzir entrevista progressiva, propor reutilização e alternativas, preservar continuidade por capítulo e entregar imagens candidatas versionadas, sem composição em camadas.
 ---
 # Soft Glass Scene Studio
 
-Revisão 1.2 — cenas completas pré-renderizadas; contrato de colaboração 0.2. O candidato em camadas 0.1 é histórico, não utilizar para novas autorias.
+Revisão 1.3 — cenas completas pré-renderizadas; contrato de colaboração 0.2. O candidato em camadas 0.1 é histórico, não utilizar para novas autorias.
 
-## Entradas e entregas
+## Modos de operação
+- Environment Discovery: ler `references/ENVIRONMENT_DISCOVERY.md`, consultar biblioteca e conduzir entrevista antes de gerar um ambiente vazio. Não exigir roteiro.
+- Environment Evolution: recuperar ambiente aprovado, esclarecer mudanças e invariantes, seguir a mesma referência e criar nova revisão sem sobrescrever.
+- Scene Generation: seguir fluxo de cenas completas abaixo. Escolher ambiente principal por capítulo, variar poses e câmera sem trocar a arquitetura; registrar deslocamentos narrativos como exceções.
+
+## Entradas e entregas (Scene Generation)
 
 - Receber roteiro e handoff da Story Director, fichas de personagens/variantes da Character Studio quando houver, briefing, processo e decisão de workflow. Validar handoffs recebidos com `python scripts/validate_shared.py --handoff <arquivo>`; conferir os arquivos referidos, não apenas o JSON.
 - Ler `references/shared/SKILLS_CONTRACT.md`, manifesto, `HANDOFF_SCHEMA.json`, `SCENE_DIRECTION_CONTRACT.md` e `EXPRESSIONS_CONTRACT.md`; executar `python scripts/validate_shared.py --check`. Comparar kit/registro do destino com o snapshot antes de indicar disponibilidade.
