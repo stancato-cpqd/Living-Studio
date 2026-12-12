@@ -1,4 +1,5 @@
 """Verify delegated Jira actions and detached speech through the built player."""
+import json
 import os
 from pathlib import Path
 import sys
@@ -6,10 +7,19 @@ import sys
 from playwright.sync_api import sync_playwright
 
 JOURNEY_ID = "jatai-autosservico-cap01-piloto"
+ROOT = Path(__file__).resolve().parents[2]
 
 
 def main(site):
     url = (site / "journeys" / f"{JOURNEY_ID}.html").resolve().as_uri()
+    plan = json.loads((ROOT / "examples/jatai-cap01.scene-generation.json").read_text(encoding="utf-8"))
+    manifest = json.loads((ROOT / "journeys" / JOURNEY_ID / "visual-manifest.json").read_text(encoding="utf-8"))
+    scene_ids = {beat: shot["id"] for shot in plan for beat in shot["beats"]}
+    assert {beat: ref["imageId"] for beat, ref in manifest["beats"].items()} == scene_ids
+    expected_scenes = {
+        beat: f"site-visual-{ref['imageId']}-r{ref['revision']}"
+        for beat, ref in manifest["beats"].items()
+    }
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"))
         for width, height in ((1440, 900), (390, 844), (320, 740)):
@@ -20,7 +30,7 @@ def main(site):
             errors = []
             page.on("pageerror", lambda error: errors.append(str(error)))
             page.goto(url + "?skipTour=1")
-            results = page.evaluate("""async () => {
+            results = page.evaluate("""async expectedScenes => {
               const q = SGSceneQA;
               const issueId = 'JAT-DEMO-001';
               const scenario = DATA.scenario;
@@ -55,7 +65,7 @@ def main(site):
                 await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
                 return i;
               }
-              for (const id of [...DATA.beatIds, 'B-001', 'B-015']) {
+              for (const id of [...DATA.beatIds, 'B-004', 'B-003', 'B-015']) {
                 const i = await seek(id);
                 const cast = DATA.cast.find(c => c.id === DATA.beats[i][2]);
                 const avatar = document.querySelector('#speakerAvatar');
@@ -65,6 +75,8 @@ def main(site):
                   getComputedStyle(tail).display === 'none' &&
                   document.querySelector('#speakerName').textContent === cast.role &&
                   avatar.dataset.actor === cast.id && avatar.src === cast.avatar &&
+                  DATA.siteVisualByBeat[id] === expectedScenes[id] &&
+                  images.src === DATA.scenes[expectedScenes[id]] &&
                   bounds.top >= images.getBoundingClientRect().bottom - 1 &&
                   bounds.left >= stage.left - 1 && bounds.right <= stage.right + 1 &&
                   bounds.bottom <= stage.bottom + 1);
@@ -76,7 +88,7 @@ def main(site):
                 movedBeforeDocuments: scenario.events.findIndex(e => e.payload.to === 'discovery')
                   < scenario.events.findIndex(e => e.type === 'artifact.create'),
               };
-            }""")
+            }""", expected_scenes)
             assert results["executions"] == [
                 ["create", "produto", "assistant"], ["update", "produto", "assistant"],
             ], results

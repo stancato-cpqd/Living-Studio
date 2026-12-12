@@ -13,6 +13,7 @@ Revisão 1.4 — cenas completas pré-renderizadas; contrato de colaboração 0.
 
 ## Padrão de câmera
 - Aplicar os defaults obrigatórios de ENVIRONMENT_DISCOVERY.md sem repetir perguntas: 16:9, médio-aberto, altura dos olhos, perspectiva natural e espaço suficiente para atuação. Na cena completa, variar posição, ângulo e escala da câmera durante a geração, preservando a geometria, mobiliário e luz do ambiente do capítulo. Não simular zoom pelo player.
+- Na revisão do plano, peça ou sugira opções concretas quando a direção visual ainda estiver aberta: perto para expressão, mais longe para mostrar interação no espaço, de frente ou de lado, personagem sentado, em pé ou em movimento. Escolha câmera e marcação dos personagens para cada composição conforme a ação. Marque quando repetir deliberadamente uma câmera. A referência do ambiente orienta a continuidade espacial e a referência do personagem orienta sua identidade. Use a posição, a postura e a ação escolhidas no plano para dirigir a imagem.
 
 ## Entradas e entregas (Scene Generation)
 
@@ -23,6 +24,9 @@ Revisão 1.4 — cenas completas pré-renderizadas; contrato de colaboração 0.
 ## Fluxo ativo — imagens completas
 1. Ler references/PRERENDERED_SCENES.md. Verificar referências publicadas com python scripts/check_composition.py --references (somente hashes) e visualizar a cena de referência em assets/published/. Receber arquivos canônicos reais da Character Studio e anexá-los à geração.
 2. Agrupar beats por mudança visual relevante; escolher elenco, ambiente, postura, emoção, reações e enquadramento. Preservar mobiliário e iluminação. Não exigir imagem por fala.
+   - Para uma jornada configurada, receba da Journey Author as entradas calculadas do pacote da jornada e do plano visual. Use as falas, os eventos, o elenco e as referências de cada composição. Inclua quem aparece em cena antes da primeira fala, como um agente chamado por outro personagem. Confira o elenco na imagem final contra o plano, incluindo a identidade de quem fala, de quem executa uma ação visível e de quem escuta.
+   - Ao revisar cada geração, compare também a distância e o ângulo da câmera, a posição de cada personagem no ambiente e a postura. Gere de novo a composição que repetiu uma pose ou um plano por influência da referência.
 3. Gerar cada cena completa como imagem horizontal 16:9 individual, sem UI, texto narrativo ou pranchas. Anexar referências canônicas e, quando disponível, cena anterior aprovada. Se não houver ferramenta capaz de receber referência, entregar plano/prompts e declarar limitação.
 4. Comparar sequência e identidade, corrigir inconsistências, obter aceite humano. Medir âncoras de fala no raster final; verificar desktop/mobile. Entregar imagens imutáveis, hashes, dimensões, IDs/revisões, intenção, referências, mapa beat -> imagem, QA e handoff. Não inventar arquivos nem aprovações.
+   - Quando a jornada usa balões sem âncora, conferir nomes e avatares na faixa de diálogo e testar a sequência no player.
 5. Journey Author valida as associações editoriais; registro e compatibilidade no destino são separados. Não modificar Journey Package 1.0, runtime ou goldens; não chamar IA no build.

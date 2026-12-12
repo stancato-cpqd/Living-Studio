@@ -8,6 +8,8 @@ O compilador imutável valida a jornada e gera HTML. Apenas para pasta opt-in, a
 
 Pendências: executar CI e validar com o ZIP de imagens reais, aceite estético, ancoragem e QA visual; registrar e publicar só depois. A arquitetura não depende de sprites ou objetos.
 
+Em jornadas com `speechBubble: "detached"`, o manifesto pode fornecer `anchors: {}`. O player mostra nome e avatar abaixo da imagem e conserva a associação dos beats com os WebP.
+
 ## Ajuste de balões do piloto
 A seleção de posição nos beats com imagem pré-renderizada considera rostos, cabeçalho, rótulo da etapa e botão de conversa. A preferência por uma ponta indicadora é subordinada à segurança visual; se não houver espaço suficiente, manter a supressão segura do player. Fallback e jornadas avulsas mantêm geometria legada. Teste com coordenadas reais do piloto em raster sintético; repetir QA com imagens reais no Codex antes de considerar aceite.
 
