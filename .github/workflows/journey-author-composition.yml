@@ -1,16 +1,20 @@
-name: Journey Author composition candidate
+name: Journey Author package validation
 on:
   pull_request:
     branches: [main]
     paths:
       - 'skills/soft-glass-journey-author/**'
       - 'contracts/visual-composition/**'
+      - 'engine/prerendered.py'
+      - 'tools/journey_player/prerendered_bubbles.*'
       - '.github/workflows/journey-author-composition.yml'
   push:
     branches: [main]
     paths:
       - 'skills/soft-glass-journey-author/**'
       - 'contracts/visual-composition/**'
+      - 'engine/prerendered.py'
+      - 'tools/journey_player/prerendered_bubbles.*'
       - '.github/workflows/journey-author-composition.yml'
 permissions:
   contents: read
@@ -28,6 +32,13 @@ jobs:
           python skills/soft-glass-journey-author/scripts/validate_shared.py --check
           python skills/soft-glass-journey-author/scripts/test_composition.py journeys/desenvolver-software.journey.json
           cmp contracts/visual-composition/composition.schema.json skills/soft-glass-journey-author/references/composition.schema.json
+      - name: Verify bundled site validator
+        run: |
+          cmp engine/prerendered.py skills/soft-glass-journey-author/assets/site/engine/prerendered.py
+          cmp tools/journey_player/prerendered_bubbles.js skills/soft-glass-journey-author/assets/site/tools/journey_player/prerendered_bubbles.js
+          cmp tools/journey_player/prerendered_bubbles.css skills/soft-glass-journey-author/assets/site/tools/journey_player/prerendered_bubbles.css
+          python -m pip install Pillow
+          python skills/soft-glass-journey-author/scripts/test_package_visual.py
       - name: Package standalone candidate
         run: |
           mkdir "$RUNNER_TEMP/author-skill"

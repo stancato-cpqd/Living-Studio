@@ -1,0 +1,6 @@
+/* Extra vertical breathing room only on narrow opt-in dialogue frames.
+   The image keeps its aspect ratio; the additional area is for overlays. */
+@media(max-width:480px){
+  #stage.site-visual-dialogue{aspect-ratio:auto!important;height:auto;min-height:420px;max-height:none!important}
+  #stage.site-visual-dialogue .scene{object-fit:contain!important;object-position:center!important}
+}
