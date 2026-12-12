@@ -7,15 +7,11 @@ from pathlib import Path
 import re
 import subprocess
 import sys
-import tarfile
 from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[1]
-# Map an exact package, schema and event contract to the trusted commit that
-# contains its compiler, schemas, profiles, assets and embedded player.
-COMPILER_REVISIONS = {
-    ("soft-glass.journey/1", 1, "1.0"): "5c8c8b14563a28debb5a5d414252a1e588889fe4",
-}
+sys.path.insert(0, str(ROOT))
+from engine.compiler import COMPILER_REVISIONS, prepare_compiler
 PLAYER_PRESENTATION = ROOT / "tools" / "journey_player"
 DESIGN_SYSTEM = ROOT / "design-system"
 MAX_PACKAGE_BYTES = 2 * 1024 * 1024
@@ -55,22 +51,6 @@ def compiler_revision(path):
     if key not in COMPILER_REVISIONS:
         raise ValueError(f"Contrato não suportado: {package_format}, schema {schema}, contrato {contract}")
     return data, COMPILER_REVISIONS[key]
-
-
-def prepare_compiler(revision, workspace):
-    destination = workspace / revision
-    if not destination.exists():
-        archive = workspace / f"{revision}.tar"
-        subprocess.run(
-            ["git", "archive", "--output", str(archive), revision, "kit"],
-            cwd=ROOT,
-            check=True,
-        )
-        destination.mkdir()
-        with tarfile.open(archive) as snapshot:
-            snapshot.extractall(destination, filter="data")
-        archive.unlink()
-    return destination / "kit" / "authoring" / "author_package.py"
 
 
 def compile_journey(path, workspace):

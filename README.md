@@ -26,3 +26,13 @@ Os cinco downloads foram comparados byte a byte (SHA-256) às cópias de trabalh
 ## Design system ativo
 
 Consulte [`design-system/`](design-system/) para qualquer mudança visual. `archive/kit-v2.5.5/design-system/` é somente a referência congelada. A apresentação publicada usa a versão ativa, independentemente do contrato da jornada.
+
+## Arquitetura de publicação
+
+- [`engine/`](engine/README.md): seleção e preparação dos compiladores versionados.
+- `assets/v1/`: biblioteca visual da versão publicada, verificada contra o snapshot original.
+- `contracts/v1/`: contratos originais verificados antes da compilação.
+- `journeys/`: pacotes declarativos publicados.
+- `tools/`: build, apresentação complementar e testes.
+
+As skills mantêm snapshots autocontidos para instalação independente; não são a fonte de renderização do site.
