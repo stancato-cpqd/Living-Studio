@@ -1,16 +1,21 @@
 ---
 name: soft-glass-scene-studio
-description: Dirigir cenas para jornadas Living Studio com ambientes, enquadramentos, composição, elenco, poses, expressões e âncoras, a partir de beats e personagens definidos. Gerar planos editoriais e, quando houver capacidade visual, assets candidatos com revisão de identidade e legibilidade. Usar após Story Director para planejar cena por beat; não afirmar que imagens novas estão cadastradas nem que raster equivale a rig 3D.
+description: Dirigir cenas para jornadas Living Studio com ambientes vazios reutilizáveis, enquadramentos, composição em camadas, slots, elenco, poses, expressões e âncoras, a partir de beats e personagens definidos. Gerar planos editoriais e, quando houver capacidade visual, assets candidatos com revisão de identidade e legibilidade. Usar após Story Director para planejar cena por beat; não afirmar que imagens novas estão cadastradas nem que raster equivale a rig 3D.
 ---
 # Soft Glass Scene Studio
 
-Contrato de colaboração `0.2`; kit de referência `v2.5.5`. A direção de cena é editorial e não entra em `soft-glass.journey/1`.
+Revisão 1.1; contrato de colaboração `0.2`; kit de referência `v2.5.5`. O fluxo de composição em camadas usa o contrato candidato 0.1 separado do legado. A direção de cena é editorial e não entra em `soft-glass.journey/1`.
 
 ## Entradas e entregas
 
 - Receber roteiro e handoff da Story Director, fichas de personagens/variantes da Character Studio quando houver, briefing, processo e decisão de workflow. Validar handoffs recebidos com `python scripts/validate_shared.py --handoff <arquivo>`; conferir os arquivos referidos, não apenas o JSON.
 - Ler `references/shared/SKILLS_CONTRACT.md`, manifesto, `HANDOFF_SCHEMA.json`, `SCENE_DIRECTION_CONTRACT.md` e `EXPRESSIONS_CONTRACT.md`; executar `python scripts/validate_shared.py --check`. Comparar kit/registro do destino com o snapshot antes de indicar disponibilidade.
 - Entregar `scene-plan.json` conforme `references/SCENE_PLAN_SCHEMA.json` e handoff separado. Executar `python scripts/validate_scene.py <plano> <handoff> <roteiro>` para conferir beats, cenas, participantes e pendências; o roteiro precisa ser o outline real da Story Director.
+
+## Composição em camadas (candidata)
+
+- Consultar `references/LAYERED_SCENES.md` antes de produzir ambientes novos. Verificar `python scripts/check_composition.py --references`; abrir a cena publicada correspondente em `assets/published/` como referência estética obrigatória. Se não puder inspecionar a imagem, limitar-se a direção editorial.
+- Receber as variantes candidatas da Character Studio, escolher planos e slots compatíveis, produzir fundo vazio e camadas de mobiliário separadas. Não tratar o raster legado com pessoas como fundo. Entregar `scene-composition.json` e imagens apenas quando existirem de fato; validar com `python scripts/check_composition.py <pasta>`. Manter cenário, personagens e aceite separados. Não inserir esse manifesto no Journey Package 1.0.
 
 ## Procedimento
 
