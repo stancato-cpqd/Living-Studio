@@ -42,6 +42,7 @@ Permitir autoria integral de jornadas por agentes com contratos compartilhados, 
 | C04 | Segurança e operação (G10) | [#33](https://github.com/stancato-cpqd/Living-Studio/issues/33) |
 | C05 | Dispositivos e acessibilidade (G11, G13–G16) | [#34](https://github.com/stancato-cpqd/Living-Studio/issues/34) |
 | C06 | Métricas e biblioteca avançadas | [#35](https://github.com/stancato-cpqd/Living-Studio/issues/35) |
+| C07 | Separar arquitetura ativa do kit legado | [#45](https://github.com/stancato-cpqd/Living-Studio/issues/45) |
 
 ### D — Evoluções futuras
 
