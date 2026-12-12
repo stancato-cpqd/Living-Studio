@@ -1,0 +1,23 @@
+{
+  "workflows": {
+    "cpqd@1": "workflows/cpqd.json",
+    "cpqd-alternativo@1": "workflows/cpqd-alternativo.json",
+    "single-level@1": "workflows/single-level.demo.json",
+    "commercial@1": "workflows/commercial.json"
+  },
+  "terminology": {
+    "software@1": "configuration/software.terminology.json",
+    "generic@1": "configuration/generic.terminology.json",
+    "commercial@1": "configuration/commercial.terminology.json"
+  },
+  "presentation": {
+    "soft-glass@1": "presentation/soft-glass.profile.json",
+    "narrative@1": "presentation/narrative.profile.json",
+    "operational@1": "presentation/operational.profile.json",
+    "commercial@1": "presentation/commercial.profile.json"
+  },
+  "metrics": {
+    "service@1": "configuration/service.metrics.json",
+    "commercial@1": "configuration/commercial.metrics.json"
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "soft-glass.authoring-handoff/1",
+  "title": "Living Studio authoring handoff",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "journeyId", "contractVersion", "baselineSha256", "producer", "artifact", "inputs", "decisions", "gaps", "validation"],
+  "properties": {
+    "format": {"const": "soft-glass.authoring-handoff/1"},
+    "journeyId": {"$ref": "#/$defs/id"},
+    "contractVersion": {"const": "0.2"},
+    "baselineSha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "producer": {"enum": ["soft-glass-journey-author", "soft-glass-process-designer", "soft-glass-workflow-designer", "soft-glass-story-director", "soft-glass-character-studio", "soft-glass-scene-studio"]},
+    "artifact": {
+      "type": "object", "additionalProperties": false,
+      "required": ["kind", "id", "revision", "ref", "status"],
+      "properties": {
+        "kind": {"enum": ["brief", "process", "workflow", "story", "character", "scene", "integration"]},
+        "id": {"$ref": "#/$defs/id"},
+        "revision": {"type": "integer", "minimum": 1},
+        "ref": {"type": "string", "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._/-]*$", "not": {"pattern": "(^|/)\\.\\.(/|$)"}},
+        "status": {"enum": ["editorial-draft", "candidate", "validated", "blocked"]}
+      }
+    },
+    "inputs": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+    "decisions": {"type": "array", "items": {
+      "type": "object", "additionalProperties": false,
+      "required": ["subject", "value", "source", "state"],
+      "properties": {
+        "subject": {"type": "string", "minLength": 1},
+        "value": {"type": "string", "minLength": 1},
+        "source": {"enum": ["user", "source-document", "agent-proposal"]},
+        "state": {"enum": ["confirmed", "proposed", "to-define", "not-applicable"]}
+      }
+    }},
+    "gaps": {"type": "array", "items": {
+      "type": "object", "additionalProperties": false,
+      "required": ["need", "status", "owner"],
+      "properties": {
+        "need": {"type": "string", "minLength": 1},
+        "status": {"enum": ["open", "resolved"]},
+        "owner": {"type": "string", "minLength": 1}
+      }
+    }},
+    "validation": {
+      "type": "object", "additionalProperties": false,
+      "required": ["status", "evidence"],
+      "properties": {
+        "status": {"enum": ["not-tested", "passed", "failed", "blocked"]},
+        "evidence": {"type": "array", "items": {"type": "string", "minLength": 1}}
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"artifact": {"properties": {"status": {"const": "validated"}}}}},
+      "then": {"properties": {"validation": {"properties": {"status": {"const": "passed"}, "evidence": {"minItems": 1}}}}}
+    }
+  ],
+  "$defs": {"id": {"type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"}}
+}

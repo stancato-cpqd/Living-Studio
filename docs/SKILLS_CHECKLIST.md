@@ -25,7 +25,7 @@ Atualizado em 2026-12-12. Escopo: pacotes candidatos de projeto, ainda não inst
 
 ## Skills novas e jornada do zero
 
-- [ ] Criar Process Designer: caso, processo opcional, etapas e premissas identificadas.
+- [x] Criar candidata Process Designer: caso, processo opcional, etapas e premissas identificadas; contrato/handoff e dois exemplos validados estruturalmente. Uso conversacional e aceite seguem pendentes.
 - [ ] Criar Workflow Designer: níveis, colunas, transições e critérios quando houver quadro; validar no reducer.
 - [ ] Criar Story Director: capítulos, beats, eventos, artefatos e indicadores coerentes com o processo e workflow.
 - [x] Criar candidata Scene Studio: planos de ambiente, enquadramento, composição, participantes, âncoras e assets propostos; dois casos passaram validação cruzada com beats. Piloto e QA visual pendentes.
@@ -39,9 +39,9 @@ Atualizado em 2026-12-12. Escopo: pacotes candidatos de projeto, ainda não inst
 - [x] Preservar r1 e registrar o código fonte das duas skills r2 em snapshot Git local do projeto.
 - [x] Receber a URL `stancato-cpqd/Living-Studio`; o repositório foi tornado privado, mas ainda falta acesso do ChatGPT Codex Connector a ele.
 - [x] Inventariar os cinco arquivos da pasta Drive `Living Studio` e comparar SHA-256 dos downloads com as cópias de trabalho; todos coincidiram. Preparar localmente o kit e a skill histórica expandidos, as skills r2 e documentos em árvore de 853 arquivos; `verify_frozen.py` passou para 237 arquivos.
-- [ ] Confirmar acesso do conector ao repositório privado e publicar a árvore preparada, mantendo ZIP histórico apenas dentro da referência congelada do kit.
-- [ ] Publicar os arquivos do projeto e as skills em uma branch revisável; passar a versionar alterações futuras no repositório.
+- [x] Confirmar acesso e publicar a árvore preparada como arquivos individuais; ZIP interno expandido, com hash original documentado.
+- [x] Mesclar a importação inicial; passar a versionar alterações futuras em branch/PR.
 
 ## Evidência e limites
 
-Os testes locais confirmaram hashes, sintaxe Python, validação positiva/negativa dos handoffs e do pacote de imagens. Uma proposta textual não é submetida ao validador de imagens. O compilador completo não foi executado nesta etapa porque `markdown-it-py` não está instalado neste ambiente; não há comprovação de importação nem da experiência visual dinâmica. Expressões e poses no palco continuam dependentes de implementação no player. Os arquivos do Drive foram verificados e preparados, mas ainda não foram enviados ao GitHub.
+Os testes locais confirmaram hashes, sintaxe Python, validação positiva/negativa dos handoffs e do pacote de imagens. A Process Designer candidata também passou na verificação de contrato compartilhado e em dois mapas estruturais (atendimento ilustrativo e software sem processo). Uma proposta textual não é submetida ao validador de imagens. O compilador completo e a importação ainda não foram testados; não há comprovação da experiência visual dinâmica. Expressões e poses no palco continuam dependentes de implementação no player. Os arquivos do Drive foram verificados e publicados em forma expandida no GitHub.

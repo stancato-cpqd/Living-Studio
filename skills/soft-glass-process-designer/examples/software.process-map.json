@@ -1,0 +1,20 @@
+{
+  "format": "soft-glass.process-map/1",
+  "journeyId": "software-exemplo",
+  "case": {
+    "theme": {"value": "Uma equipe identifica e resolve um defeito no aplicativo", "source": "user", "state": "confirmed"},
+    "purpose": {"value": "Mostrar como a equipe aprende com o defeito", "source": "agent-proposal", "state": "proposed"},
+    "audience": {"value": "Pessoas interessadas na evolução do produto", "source": "agent-proposal", "state": "to-define"},
+    "domain": {"value": "Software", "source": "user", "state": "confirmed"},
+    "protagonist": {"value": "Pessoa usuária e equipe de produto", "source": "agent-proposal", "state": "proposed"},
+    "initialSituation": {"value": "Uma falha impede uma tarefa", "source": "agent-proposal", "state": "proposed"},
+    "desiredOutcome": {"value": "A tarefa volta a funcionar e a causa é compreendida", "source": "agent-proposal", "state": "proposed"}
+  },
+  "process": {
+    "mode": "none",
+    "rationale": {"value": "Roteiro narrativo sem alegar fluxo de desenvolvimento nem quadro oficial", "source": "agent-proposal", "state": "proposed"},
+    "steps": []
+  },
+  "decisions": [{"value": "Contar a descoberta e a resolução sem mapa de processo formal", "source": "agent-proposal", "state": "proposed"}],
+  "gaps": [{"need": "Confirmar finalidade e público", "owner": "user"}, {"need": "Decidir se um processo de desenvolvimento deve aparecer", "owner": "user"}]
+}
