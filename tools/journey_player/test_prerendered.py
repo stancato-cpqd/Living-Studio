@@ -1,4 +1,4 @@
-"""Verify real pinned player with synthetic visual-package fixtures; no publication."""
+"""Verify real pinned player with synthetic fixtures and the experimental visual package."""
 import copy
 import hashlib
 import json
@@ -17,6 +17,7 @@ from engine.prerendered import apply_visual_package, MARKER
 from tools.build_journey_site import build
 
 JOURNEY = "antifraude-ownership-demo"
+PILOT = "piloto-visual-arquitetura"
 
 
 def data_from(page):
@@ -81,41 +82,64 @@ def main(site):
         assert len(result["siteVisualByBeat"]) == 2
         for key in base["scenes"]:
             assert result["scenes"][key] == base["scenes"][key]
-        with sync_playwright() as pw:
-            browser = pw.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"))
-            for width,height in ((1440,900),(390,844),(320,740)):
-                page = browser.new_page(viewport={"width":width,"height":height})
-                errors = []
-                page.on("pageerror",lambda e: errors.append(str(e)))
-                page.goto(pagefile.as_uri()+"?skipTour=1")
-                report = page.evaluate("""async () => {
-                    const results = [];
-                    const q=SGSceneQA;
-                    const image=document.getElementById('sceneNow');
-                    for (const id of ['B-008','B-009','B-008','B-010']) {
-                        const i=DATA.beatIds.indexOf(id);
-                        const f=q.frames.find(f=>f.kind==='dialogue'&&f.i===i);
-                        q.seek(f.start+f.ms*.6);
-                        await image.decode();
-                        await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
-                        const key=DATA.siteVisualByBeat[id]||DATA.beatDimensions[i].scene;
-                        const b=document.getElementById('bubble'), stage=document.getElementById('stage');
-                        const a=b.getBoundingClientRect(), s=stage.getBoundingClientRect();
-                        const label=document.getElementById('sceneLabel').getBoundingClientRect();
-                        const labelOverlap=Math.max(0,Math.min(a.right,label.right)-Math.max(a.left,label.left))*Math.max(0,Math.min(a.bottom,label.bottom)-Math.max(a.top,label.top));
-                        const tail=Number(document.getElementById('speechTail').dataset.length);
-                        results.push({id,labelOverlap,tail,expanded:stage.classList.contains('site-visual-dialogue'),match:image.src===DATA.scenes[key],speaker:b.dataset.speaker===DATA.beats[i][2],inside:a.left>=s.left-1&&a.right<=s.right+1&&a.top>=s.top-1&&a.bottom<=s.bottom+1});
-                    }
-                    return results;
-                }""")
-                assert all(x["match"] and x["speaker"] and x["inside"] for x in report),report
-                assert all(x["labelOverlap"]<=1 and x["tail"]>=5 for x in report if x["id"]=="B-009"), report
-                assert all(x["expanded"] == (x["id"] in ("B-008","B-009")) for x in report), report
-                assert not errors,errors
-                print(width,report,flush=True)
-                page.close()
-            browser.close()
-    print("Visual package fixture tests passed")
+        verify_player(pagefile)
+
+    pilot = site / "journeys" / (PILOT + ".html")
+    if (ROOT / "journeys" / PILOT).is_dir():
+        published = data_from(pilot.read_bytes())
+        for key in ("beats", "beatIds", "beatDimensions", "cast", "actorAvatars"):
+            assert base[key] == published[key], key
+        for key in ("events", "config"):
+            assert base["scenario"][key] == published["scenario"][key], key
+        verify_player(pilot)
+    print("Visual package tests passed")
+
+
+def verify_player(pagefile):
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"))
+        for width,height in ((1440,900),(390,844),(320,740)):
+            page = browser.new_page(viewport={"width":width,"height":height}, is_mobile=width<500, has_touch=width<500)
+            errors = []
+            page.on("pageerror",lambda e: errors.append(str(e)))
+            page.goto(pagefile.resolve().as_uri()+"?skipTour=1")
+            report = page.evaluate("""async () => {
+                const results = [];
+                const q=SGSceneQA;
+                const image=document.getElementById('sceneNow');
+                for (const id of ['B-008','B-009','B-008','B-010']) {
+                    const i=DATA.beatIds.indexOf(id);
+                    const f=q.frames.find(f=>f.kind==='dialogue'&&f.i===i);
+                    q.seek(f.start+f.ms*.6);
+                    await image.decode();
+                    await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+                    const key=DATA.siteVisualByBeat[id]||DATA.beatDimensions[i].scene;
+                    const b=document.getElementById('bubble'), stage=document.getElementById('stage');
+                    const a=b.getBoundingClientRect(), s=stage.getBoundingClientRect();
+                    const maxOverlap = rects => Math.max(0, ...rects.map(r =>
+                        Math.max(0, Math.min(a.right, r.right) - Math.max(a.left, r.left)) *
+                        Math.max(0, Math.min(a.bottom, r.bottom) - Math.max(a.top, r.top))));
+                    const labelOverlap = maxOverlap(['cinematicHeading', 'sceneLabel', 'chatToggle'].map(
+                        name => document.getElementById(name).getBoundingClientRect()));
+                    const cover = getComputedStyle(image).objectFit === 'cover';
+                    const scale = (cover ? Math.max : Math.min)(s.width/image.naturalWidth, s.height/image.naturalHeight);
+                    const iw = image.naturalWidth * scale, ih = image.naturalHeight * scale;
+                    const ox = s.left + (s.width-iw)/2, oy = s.top + (s.height-ih)*(cover ? .44 : .5);
+                    const faceOverlap = maxOverlap(Object.values(DATA.presentation.anchors[key]).map(([, , x, y, w, h]) => ({
+                        left: ox+x*iw, right: ox+(x+w)*iw, top: oy+y*ih, bottom: oy+(y+h)*ih
+                    })));
+                    const tail=Number(document.getElementById('speechTail').dataset.length);
+                    results.push({id,labelOverlap,faceOverlap,tail,expanded:stage.classList.contains('site-visual-dialogue'),match:image.src===DATA.scenes[key],speaker:b.dataset.speaker===DATA.beats[i][2],inside:a.left>=s.left-1&&a.right<=s.right+1&&a.top>=s.top-1&&a.bottom<=s.bottom+1});
+                }
+                return results;
+            }""")
+            assert all(x["match"] and x["speaker"] and x["inside"] for x in report),report
+            assert all(x["labelOverlap"]<=1 and x["faceOverlap"]<=1 and x["tail"]>=5 for x in report if x["expanded"]), report
+            assert all(x["expanded"] == (x["id"] in ("B-008","B-009")) for x in report), report
+            assert not errors,errors
+            print(width,report,flush=True)
+            page.close()
+        browser.close()
 
 if __name__ == "__main__":
     main(Path(sys.argv[1]))

@@ -1,0 +1,66 @@
+{
+  "format": "soft-glass.visual-package/1",
+  "journeyId": "piloto-visual-arquitetura",
+  "images": [
+    {
+      "id": "architecture-pilot-01",
+      "revision": 1,
+      "sha256": "cbad2bc094486e6945a7c4d5793cbf2a6d03954bec0a6ebc1fc0cb87ee191d1a",
+      "width": 1672,
+      "height": 941,
+      "anchors": {
+        "architect": [
+          0.356459,
+          0.385106,
+          0.179426,
+          0.093617,
+          0.22488,
+          0.406383
+        ],
+        "ai-agent": [
+          0.833732,
+          0.43617,
+          0.766746,
+          0.238298,
+          0.173445,
+          0.32766
+        ]
+      }
+    },
+    {
+      "id": "architecture-pilot-02",
+      "revision": 1,
+      "sha256": "6294a29f6f92a6755cca234d63c868937a27157ac1102d859b61deb0a09071d6",
+      "width": 1672,
+      "height": 941,
+      "anchors": {
+        "architect": [
+          0.364833,
+          0.421277,
+          0.180622,
+          0.1,
+          0.233254,
+          0.402128
+        ],
+        "ai-agent": [
+          0.833732,
+          0.43617,
+          0.766746,
+          0.238298,
+          0.173445,
+          0.32766
+        ]
+      }
+    }
+  ],
+  "beats": {
+    "B-008": {
+      "imageId": "architecture-pilot-01",
+      "revision": 1
+    },
+    "B-009": {
+      "imageId": "architecture-pilot-02",
+      "revision": 1
+    }
+  }
+}

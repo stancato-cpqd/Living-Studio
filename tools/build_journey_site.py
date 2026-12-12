@@ -34,6 +34,9 @@ FEATURED_CARDS = {
 }
 
 
+EXPERIMENTAL_JOURNEYS = {"piloto-visual-arquitetura"}
+
+
 def compiler_revision(path):
     with path.open("rb") as package:
         raw = package.read(MAX_PACKAGE_BYTES + 1)
@@ -167,9 +170,10 @@ def build(source, output):
     for title, description, journey_id, cover_url, theme in sorted(cards, key=lambda card: card[0].casefold()):
         image = f'<img class="cover" src="{cover_url}" alt="" decoding="async">' if cover_url else ""
         subtitle = f"<p>{escape(description)}</p>" if description else ""
+        badge = '<span class="experimental">Experimental</span>' if journey_id in EXPERIMENTAL_JOURNEYS else ""
         items.append(
             f'<li><a class="card {theme}" href="journeys/{journey_id}.html">{image}'
-            f'<div class="content"><h2>{escape(title)}</h2>{subtitle}'
+            f'<div class="content">{badge}<h2>{escape(title)}</h2>{subtitle}'
             '<span class="action">Abrir jornada <span aria-hidden="true">→</span></span></div></a></li>'
         )
     body = "<ul>" + "\n".join(items) + "</ul>" if items else "<p>Nenhuma jornada publicada.</p>"
@@ -207,6 +211,8 @@ def build(source, output):
                   linear-gradient(0deg, var(--ink), transparent 82%); }}
   .content {{ position: relative; z-index: 1; max-width: 28rem; padding: clamp(1.4rem, 4vw, 2.25rem); }}
   h2 {{ margin: 0; font-size: clamp(1.95rem, 3.5vw, 3.1rem); line-height: 1.03; text-wrap: balance; }}
+  .experimental {{ display: inline-block; margin-bottom: .55rem; padding: .2rem .55rem;
+                   border-radius: 999px; background: #f5e9ff; color: #35204e; font-size: .85rem; font-weight: 700; }}
   .content p {{ margin: .8rem 0 0; max-width: 31ch; }}
   .action {{ display: inline-block; margin-top: 1.2rem; font-weight: 700; color: var(--accent); }}
   .card:hover .action, .card:focus-visible .action {{ text-decoration: underline; }}
