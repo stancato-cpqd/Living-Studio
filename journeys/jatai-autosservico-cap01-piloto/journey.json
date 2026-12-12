@@ -5,7 +5,7 @@
     "schemaVersion": 1,
     "id": "jatai-autosservico-cap01-piloto",
     "title": "Jataí · Uma oportunidade de autosserviço",
-    "description": "Capítulo 1 de um caso fictício. Da dificuldade relatada pela equipe consumidora à preparação da investigação no FL3.",
+    "description": "Caso fictício de evolução da Jataí. Acompanhe a abertura da iniciativa, as entrevistas e a preparação de um experimento de autosserviço no FL3.",
     "mode": "AI-Assisted",
     "config": {},
     "processStages": [
@@ -21,6 +21,12 @@
         "title": "Uma oportunidade na Jataí",
         "subtitle": "Discovery · FL3",
         "description": "Registrar a oportunidade, iniciar a análise e preparar a investigação."
+      },
+      {
+        "id": "discovery-evidence",
+        "title": "O que as equipes precisam",
+        "subtitle": "Entrevistas e síntese · Discovery · FL3",
+        "description": "Reconstruir solicitações, cruzar evidências e planejar uma comparação de alternativas."
       }
     ],
     "events": [
@@ -227,6 +233,138 @@
           ],
           "description": "Investigar frequência, impacto e causas da dependência da plataforma, da descoberta de serviços e da baixa previsibilidade. Próximo passo: entrevistar equipes consumidoras e o time de plataforma, seguindo o roteiro aprovado."
         }
+      },
+      {
+        "id": "EV-015",
+        "day": 4,
+        "type": "artifact.create",
+        "actor": {
+          "id": "designer",
+          "kind": "human"
+        },
+        "payload": {
+          "id": "DOC-03",
+          "issue": "JAT-DEMO-001",
+          "kind": "Síntese de pesquisa",
+          "title": "Oportunidades de autosserviço na Jataí"
+        }
+      },
+      {
+        "id": "EV-016",
+        "day": 4,
+        "type": "artifact.review",
+        "actor": {
+          "id": "produto",
+          "kind": "human"
+        },
+        "payload": {
+          "id": "DOC-03",
+          "decision": "approved"
+        }
+      },
+      {
+        "id": "EV-017",
+        "day": 4,
+        "type": "evidence.record",
+        "actor": {
+          "id": "produto",
+          "kind": "human"
+        },
+        "payload": {
+          "id": "JAT-DEMO-001",
+          "criterion": "discovery-findings",
+          "reference": "Síntese fictícia aprovada no DOC-03. As entrevistas iniciais distinguem descoberta, visibilidade e permissões."
+        }
+      },
+      {
+        "id": "EV-018",
+        "day": 5,
+        "type": "solution.propose",
+        "actor": {
+          "id": "produto",
+          "kind": "human"
+        },
+        "payload": {
+          "id": "JAT-DEMO-S01",
+          "initiative": "JAT-DEMO-001",
+          "hypothesis": "Um catálogo com requisitos e orientações pode ajudar as equipes a encontrar o serviço e o caminho de configuração."
+        }
+      },
+      {
+        "id": "EV-019",
+        "day": 5,
+        "type": "solution.propose",
+        "actor": {
+          "id": "produto",
+          "kind": "human"
+        },
+        "payload": {
+          "id": "JAT-DEMO-S02",
+          "initiative": "JAT-DEMO-001",
+          "hypothesis": "Um fluxo guiado com elegibilidade e acompanhamento pode reduzir dúvidas e retrabalho nas solicitações."
+        }
+      },
+      {
+        "id": "EV-020",
+        "day": 5,
+        "type": "artifact.create",
+        "actor": {
+          "id": "designer",
+          "kind": "human"
+        },
+        "payload": {
+          "id": "DOC-04",
+          "issue": "JAT-DEMO-001",
+          "kind": "Plano de experimento",
+          "title": "Comparação de alternativas de autosserviço"
+        }
+      },
+      {
+        "id": "EV-021",
+        "day": 5,
+        "type": "artifact.review",
+        "actor": {
+          "id": "produto",
+          "kind": "human"
+        },
+        "payload": {
+          "id": "DOC-04",
+          "decision": "approved"
+        }
+      },
+      {
+        "id": "EV-022",
+        "day": 5,
+        "type": "issue.request",
+        "actor": {
+          "id": "produto",
+          "kind": "human"
+        },
+        "payload": {
+          "id": "JAT-DEMO-001",
+          "operation": "update",
+          "instruction": "Atualize a iniciativa com as evidências e as alternativas em teste. Mantenha os quatro documentos vinculados."
+        }
+      },
+      {
+        "id": "EV-023",
+        "day": 5,
+        "type": "issue.update",
+        "actor": {
+          "id": "assistant",
+          "kind": "ai"
+        },
+        "payload": {
+          "id": "JAT-DEMO-001",
+          "request": "EV-022",
+          "artifacts": [
+            "DOC-01",
+            "DOC-02",
+            "DOC-03",
+            "DOC-04"
+          ],
+          "description": "Em análise no FL3. Entrevistas iniciais apontam dificuldade para descobrir requisitos e acompanhar pedidos. Testar catálogo com orientação e fluxo guiado de solicitação. A aprovação de permissões sensíveis permanece com a plataforma."
+        }
       }
     ],
     "beats": [
@@ -389,6 +527,166 @@
         "scene": "discovery",
         "processStage": "discovery",
         "flightLevel": "FL3"
+      },
+      {
+        "id": "B-017",
+        "chapter": "discovery-evidence",
+        "speaker": "product-designer",
+        "text": "Vamos reconstruir sua última solicitação. Qual componente você precisava configurar e onde procurou as instruções?",
+        "throughEvent": "EV-014",
+        "scene": "discovery",
+        "processStage": "discovery",
+        "flightLevel": "FL3"
+      },
+      {
+        "id": "B-018",
+        "chapter": "discovery-evidence",
+        "speaker": "client",
+        "text": "Eu sabia o nome do componente, mas não encontrei os requisitos. Abri o pedido sem saber qual aprovação era necessária.",
+        "throughEvent": "EV-014",
+        "scene": "discovery",
+        "processStage": "discovery",
+        "flightLevel": "FL3"
+      },
+      {
+        "id": "B-019",
+        "chapter": "discovery-evidence",
+        "speaker": "product-designer",
+        "text": "Depois de abrir, como você descobriu quando poderia continuar?",
+        "throughEvent": "EV-014",
+        "scene": "discovery",
+        "processStage": "discovery",
+        "flightLevel": "FL3"
+      },
+      {
+        "id": "B-020",
+        "chapter": "discovery-evidence",
+        "speaker": "client",
+        "text": "Tive de perguntar no chat se o pedido tinha sido recebido. Para outro componente, a documentação já explicava tudo e consegui avançar sozinho.",
+        "throughEvent": "EV-014",
+        "scene": "discovery",
+        "processStage": "discovery",
+        "flightLevel": "FL3"
+      },
+      {
+        "id": "B-021",
+        "chapter": "discovery-evidence",
+        "speaker": "product-designer",
+        "text": "Vou anotar as duas situações. A primeira mostra a dúvida. A segunda ajuda a entender quando o fluxo já funciona.",
+        "throughEvent": "EV-014",
+        "scene": "discovery",
+        "processStage": "discovery",
+        "flightLevel": "FL3"
+      },
+      {
+        "id": "B-022",
+        "chapter": "discovery-evidence",
+        "speaker": "product-designer",
+        "text": "Nas notas anonimizadas, vi dúvidas parecidas. Assistente, agrupe os relatos e marque o que vem só de lembrança das pessoas.",
+        "throughEvent": "EV-014",
+        "scene": "discovery",
+        "processStage": "discovery",
+        "flightLevel": "FL3"
+      },
+      {
+        "id": "B-023",
+        "chapter": "discovery-evidence",
+        "speaker": "ai-agent",
+        "text": "Separei descoberta do serviço, visibilidade do pedido e permissões. Alguns registros confirmam pedidos de atualização. A frequência ainda precisa ser medida.",
+        "throughEvent": "EV-014",
+        "scene": "discovery",
+        "processStage": "discovery",
+        "flightLevel": "FL3"
+      },
+      {
+        "id": "B-024",
+        "chapter": "discovery-evidence",
+        "speaker": "product-lead",
+        "text": "A plataforma confirmou que algumas permissões exigem aprovação. Vamos preservar esse passo e investigar o que pode ser mais claro para quem solicita.",
+        "throughEvent": "EV-014",
+        "scene": "discovery",
+        "processStage": "discovery",
+        "flightLevel": "FL3"
+      },
+      {
+        "id": "B-025",
+        "chapter": "discovery-evidence",
+        "speaker": "product-designer",
+        "text": "Organizei as oportunidades. Encontrar requisitos, entender quem aprova e acompanhar o pedido são necessidades diferentes. Vinculei a síntese à iniciativa.",
+        "throughEvent": "EV-015",
+        "scene": "discovery",
+        "processStage": "discovery",
+        "flightLevel": "FL3"
+      },
+      {
+        "id": "B-026",
+        "chapter": "discovery-evidence",
+        "speaker": "product-lead",
+        "text": "Revisei a síntese. Temos base para testar duas alternativas com usuários, incluindo quem já consegue avançar com a documentação atual.",
+        "throughEvent": "EV-017",
+        "scene": "discovery",
+        "processStage": "discovery",
+        "flightLevel": "FL3"
+      },
+      {
+        "id": "B-027",
+        "chapter": "discovery-evidence",
+        "speaker": "product-lead",
+        "text": "Quero começar pelo catálogo com requisitos e instruções. Vamos ver o que ele já resolve para quem quer configurar um componente.",
+        "throughEvent": "EV-018",
+        "scene": "discovery",
+        "processStage": "discovery",
+        "flightLevel": "FL3"
+      },
+      {
+        "id": "B-028",
+        "chapter": "discovery-evidence",
+        "speaker": "product-lead",
+        "text": "Também vamos testar um fluxo guiado que explica se a operação é elegível e mostra o status do pedido. As aprovações continuam com a plataforma.",
+        "throughEvent": "EV-019",
+        "scene": "discovery",
+        "processStage": "discovery",
+        "flightLevel": "FL3"
+      },
+      {
+        "id": "B-029",
+        "chapter": "discovery-evidence",
+        "speaker": "product-designer",
+        "text": "Preparei tarefas equivalentes para os dois protótipos. Vou observar se as pessoas encontram requisitos, identificam a aprovação e entendem o status.",
+        "throughEvent": "EV-020",
+        "scene": "discovery",
+        "processStage": "discovery",
+        "flightLevel": "FL3"
+      },
+      {
+        "id": "B-030",
+        "chapter": "discovery-evidence",
+        "speaker": "product-lead",
+        "text": "Aprovo o plano de teste. Assistente, atualize a iniciativa com o que aprendemos, as duas alternativas e os documentos vinculados.",
+        "throughEvent": "EV-022",
+        "scene": "discovery",
+        "processStage": "discovery",
+        "flightLevel": "FL3"
+      },
+      {
+        "id": "B-031",
+        "chapter": "discovery-evidence",
+        "speaker": "ai-agent",
+        "text": "Atualizei a iniciativa no Jira com as evidências, as alternativas e os quatro documentos. O card segue em análise.",
+        "throughEvent": "EV-023",
+        "scene": "discovery",
+        "processStage": "discovery",
+        "flightLevel": "FL3"
+      },
+      {
+        "id": "B-032",
+        "chapter": "discovery-evidence",
+        "speaker": "product-lead",
+        "text": "No próximo capítulo vamos executar o teste e comparar os resultados. A escolha da solução vem depois das evidências.",
+        "throughEvent": "EV-023",
+        "scene": "discovery",
+        "processStage": "discovery",
+        "flightLevel": "FL3"
       }
     ],
     "actorAvatars": {
@@ -399,11 +697,13 @@
     },
     "artifactDocuments": {
       "EV-009": "jatai-cap01/doc-01.md",
-      "EV-011": "jatai-cap01/doc-02.md"
+      "EV-011": "jatai-cap01/doc-02.md",
+      "EV-015": "jatai-cap02/doc-03.md",
+      "EV-020": "jatai-cap02/doc-04.md"
     },
     "summary": {
-      "title": "Investigação preparada",
-      "text": "A iniciativa está em análise no FL3. O relato, as hipóteses e o roteiro de entrevistas foram registrados. As entrevistas vão orientar a avaliação do autosserviço."
+      "title": "Evidências organizadas e próximo teste definido",
+      "text": "A iniciativa segue em análise no FL3. As entrevistas iniciais orientaram duas alternativas que serão comparadas em Discovery. A escolha da solução depende dos resultados do teste."
     },
     "speechBubble": "detached",
     "actionPresentation": {
@@ -412,13 +712,21 @@
         "EV-002": "featured",
         "EV-007": "featured",
         "EV-013": "featured",
-        "EV-014": "featured"
+        "EV-014": "featured",
+        "EV-015": "featured",
+        "EV-018": "normal",
+        "EV-019": "normal",
+        "EV-020": "featured",
+        "EV-022": "featured",
+        "EV-023": "featured"
       }
     }
   },
   "documents": {
     "EV-009": "# Registro de oportunidade — Autonomia no consumo da Jataí\n**ID:** DOC-01 | **Versão:** 1.0 | **Responsável:** Líder de Produto | **Status narrativo:** aprovado para investigação\n\n> Caso fictício para demonstração. Não é evidência de problemas reais da Jataí nem política oficial do CPQD.\n\n## Contexto e problema\nEquipes consumidoras de componentes da plataforma relatam, nesta simulação, dificuldade de identificar serviços elegíveis, dependência de configurações manuais e baixa previsibilidade sobre solicitações. A primeira conversa indica possíveis problemas, mas não permite concluir frequência, severidade ou abrangência.\n\n## Pessoas afetadas e trabalho atual\n- Desenvolvedores consumidores: identificar componente, consultar documentação, solicitar acesso e configurar ambiente.\n- Time de plataforma: receber solicitações, verificar permissões, orientar e executar configurações quando necessário.\n- Liderança de produto: avaliar impacto, prioridade e oportunidade de evolução.\n\n## Evidência inicial (sintética)\nUma pessoa descreveu espera por configuração e dificuldade de descobrir serviços. A evidência é um relato qualitativo inicial, não uma medição da plataforma. Não há baseline quantitativa estabelecida.\n\n## Hipóteses de problema a investigar\n1. Dependência manual reduz autonomia para operações elegíveis.\n2. Informação dispersa aumenta tempo de descoberta de serviços e requisitos.\n3. Falta de visibilidade sobre solicitações prejudica planejamento.\n\n## Objetivo do Discovery\nCaracterizar frequência, impacto, causas e segmentos afetados; determinar se vale investir em uma solução e comparar alternativas, incluindo melhorias de documentação, processos e autosserviço.\n\n## Indicadores a estabelecer\n| Indicador | Definição | Fonte proposta |\n|---|---|---|\n| Tempo de atendimento | Tempo entre solicitação elegível e disponibilidade | Amostra de solicitações e timestamps |\n| Dependência manual | Proporção de operações elegíveis que exigem intervenção | Registros do time de plataforma |\n| Facilidade de descoberta | Proporção de participantes que encontram serviço e requisitos em tarefa observada | Teste de tarefa |\n| Visibilidade | Proporção de solicitações com estado consultável | Registros de solicitações |\n\nNão estabelecer metas ou resultados antes de obter baseline; as metas de exemplo da jornada mais ampla serão tratadas como propostas.\n\n## Limites e riscos\nNão assumir que toda configuração pode ser automatizada. Preservar autorização, isolamento, auditoria e limites de infraestrutura. Não coletar credenciais, dados de clientes ou informações sigilosas em ferramentas de IA.\n\n## Decisão e próximo passo\nA IA abriu a iniciativa JAT-DEMO-001 no backlog do FL3 a pedido do Líder de Produto. O líder assumiu a responsabilidade, registrou a evidência inicial e, após a priorização no replenishment, moveu a iniciativa para Em análise/discovery. A investigação começa com a preparação das entrevistas. A decisão sobre a solução e o compromisso de execução ficam para etapas posteriores.\n",
-    "EV-011": "# Roteiro de entrevistas — Discovery Jataí\n**ID:** DOC-02 | **Versão:** 1.0 | **Responsável:** Product Designer | **Status narrativo:** aprovado para aplicação\n\n> Instrumento fictício, sem entrevistas reais realizadas neste capítulo.\n\n## Objetivo e perguntas de pesquisa\nInvestigar como equipes encontram, solicitam, configuram e acompanham componentes da plataforma; distinguir dificuldades de informação, autorização, operação e comunicação.\n\n## Participantes e recrutamento\nAmostra intencional inicial proposta: seis pessoas de pelo menos três equipes consumidoras, com diferentes níveis de experiência, mais duas pessoas da plataforma. Selecionar quem realizou uma solicitação recentemente; evitar entrevistar apenas usuários satisfeitos. Ampliar amostra se houver divergências relevantes.\n\n## Sessão de 40 minutos\n| Tempo | Atividade |\n|---|---|\n| 5 min | Contexto, consentimento e objetivo |\n| 5 min | Papel e experiência com a plataforma |\n| 20 min | Reconstrução da última solicitação concreta |\n| 7 min | Impacto, alternativas e diferenças entre componentes |\n| 3 min | Recapitulação e próximos passos |\n\n## Abertura\nEstamos investigando como o trabalho acontece hoje, não avaliando seu desempenho. Podemos registrar notas sem dados identificáveis? Você pode deixar de responder qualquer pergunta. Não compartilhe segredos, credenciais ou dados de clientes.\n\n## Perguntas principais e sondagens\n1. Conte sobre a última vez que precisou de um componente da Jataí. Qual era o objetivo?\n2. Como descobriu quais componentes estavam disponíveis? Onde buscou requisitos e exemplos?\n3. Mostre, se possível com dados sintéticos, a sequência de ações desde a necessidade até a disponibilidade.\n4. Quais etapas dependiam de outra pessoa? Quem precisava agir e por quê?\n5. Como acompanhou o estado da solicitação? Como soube que poderia continuar?\n6. Quanto tempo levou cada etapa? Há registros que possam corroborar sua lembrança?\n7. O que fez enquanto aguardava? Houve atraso, alternativa ou retrabalho?\n8. Quais operações exigem intervenção humana por razões legítimas de segurança ou governança?\n9. Em que situações o fluxo funciona bem? O que diferencia esses casos?\n10. Se pudesse mudar uma única parte do processo, qual seria e por quê?\n\nEvitar perguntas indutivas como “Você gostaria de um portal de autosserviço?”. Não apresentar solução antes de entender o problema.\n\n## Registro por sessão\nUsar código anônimo, perfil, contexto, episódio, sequência, tempo informado (estimado ou medido), barreira, impacto, workaround, evidência disponível, dúvida e observação. Distinguir fala literal de interpretação. Registrar contraexemplos.\n\n## Análise e critérios de decisão\nAgrupar evidências por oportunidade, comparar segmentos, triangular relatos com registros operacionais quando autorizados e identificar causas concorrentes. Uma hipótese deve ter evidência favorável e contrária. O Líder de Produto decide se aprofunda, reformula ou encerra a investigação; não há limiar oficial assumido.\n\n## Uso assistivo de IA\nA IA pode sugerir perguntas neutras, organizar notas anonimizadas e propor agrupamentos. O Product Designer confronta cada síntese com as notas originais, remove inferências não suportadas e aprova a versão final. Não enviar dados sensíveis ou permitir contato autônomo com participantes.\n\n## Saídas previstas\nNotas anonimizadas, síntese de problemas, mapa de oportunidades e recomendação fundamentada. A execução e os resultados pertencem ao capítulo 2.\n"
+    "EV-011": "# Roteiro de entrevistas — Discovery Jataí\n**ID:** DOC-02 | **Versão:** 1.0 | **Responsável:** Product Designer | **Status narrativo:** aprovado para aplicação\n\n> Instrumento fictício, sem entrevistas reais realizadas neste capítulo.\n\n## Objetivo e perguntas de pesquisa\nInvestigar como equipes encontram, solicitam, configuram e acompanham componentes da plataforma; distinguir dificuldades de informação, autorização, operação e comunicação.\n\n## Participantes e recrutamento\nAmostra intencional inicial proposta: seis pessoas de pelo menos três equipes consumidoras, com diferentes níveis de experiência, mais duas pessoas da plataforma. Selecionar quem realizou uma solicitação recentemente; evitar entrevistar apenas usuários satisfeitos. Ampliar amostra se houver divergências relevantes.\n\n## Sessão de 40 minutos\n| Tempo | Atividade |\n|---|---|\n| 5 min | Contexto, consentimento e objetivo |\n| 5 min | Papel e experiência com a plataforma |\n| 20 min | Reconstrução da última solicitação concreta |\n| 7 min | Impacto, alternativas e diferenças entre componentes |\n| 3 min | Recapitulação e próximos passos |\n\n## Abertura\nEstamos investigando como o trabalho acontece hoje, não avaliando seu desempenho. Podemos registrar notas sem dados identificáveis? Você pode deixar de responder qualquer pergunta. Não compartilhe segredos, credenciais ou dados de clientes.\n\n## Perguntas principais e sondagens\n1. Conte sobre a última vez que precisou de um componente da Jataí. Qual era o objetivo?\n2. Como descobriu quais componentes estavam disponíveis? Onde buscou requisitos e exemplos?\n3. Mostre, se possível com dados sintéticos, a sequência de ações desde a necessidade até a disponibilidade.\n4. Quais etapas dependiam de outra pessoa? Quem precisava agir e por quê?\n5. Como acompanhou o estado da solicitação? Como soube que poderia continuar?\n6. Quanto tempo levou cada etapa? Há registros que possam corroborar sua lembrança?\n7. O que fez enquanto aguardava? Houve atraso, alternativa ou retrabalho?\n8. Quais operações exigem intervenção humana por razões legítimas de segurança ou governança?\n9. Em que situações o fluxo funciona bem? O que diferencia esses casos?\n10. Se pudesse mudar uma única parte do processo, qual seria e por quê?\n\nEvitar perguntas indutivas como “Você gostaria de um portal de autosserviço?”. Não apresentar solução antes de entender o problema.\n\n## Registro por sessão\nUsar código anônimo, perfil, contexto, episódio, sequência, tempo informado (estimado ou medido), barreira, impacto, workaround, evidência disponível, dúvida e observação. Distinguir fala literal de interpretação. Registrar contraexemplos.\n\n## Análise e critérios de decisão\nAgrupar evidências por oportunidade, comparar segmentos, triangular relatos com registros operacionais quando autorizados e identificar causas concorrentes. Uma hipótese deve ter evidência favorável e contrária. O Líder de Produto decide se aprofunda, reformula ou encerra a investigação; não há limiar oficial assumido.\n\n## Uso assistivo de IA\nA IA pode sugerir perguntas neutras, organizar notas anonimizadas e propor agrupamentos. O Product Designer confronta cada síntese com as notas originais, remove inferências não suportadas e aprova a versão final. Não enviar dados sensíveis ou permitir contato autônomo com participantes.\n\n## Saídas previstas\nNotas anonimizadas, síntese de problemas, mapa de oportunidades e recomendação fundamentada. A execução e os resultados pertencem ao capítulo 2.\n",
+    "EV-015": "# Síntese de pesquisa e mapa de oportunidades\n**DOC-03 · JAT-DEMO-001 · Discovery FL3**\n\n> Caso fictício. As entrevistas e os registros abaixo fazem parte da simulação.\n\n## O que apareceu na rodada inicial\n\n| Oportunidade | Sinal observado na simulação | O que ainda precisa ser verificado |\n| --- | --- | --- |\n| Encontrar requisitos antes de solicitar | Um consumidor sabia o nome do componente, mas abriu o pedido sem conhecer os requisitos. Para outro componente, a documentação permitiu avançar. | Descobrir quais serviços têm lacunas de informação e onde as pessoas procuram. |\n| Entender o andamento da solicitação | O consumidor recorreu ao chat. Parte dos registros de exemplo também continha pedidos de atualização. | Medir a frequência e identificar em quais etapas falta visibilidade. |\n| Distinguir operações autônomas de operações com aprovação | O time de plataforma explicou que algumas permissões precisam de aprovação humana. | Identificar operações elegíveis, exceções e o que é preciso mostrar antes de abrir o pedido. |\n\n## Interpretação\n\nO exemplo em que a documentação funcionou sugere que parte da dificuldade pode ser resolvida antes de criar um novo fluxo. Acompanhar solicitações e explicar permissões parecem necessidades diferentes. As entrevistas iniciais orientam a comparação de alternativas. Uma amostra mais ampla é necessária para estimar alcance e impacto.\n\n## Encaminhamento\n\nComparar um catálogo orientado com um fluxo guiado que informe elegibilidade e andamento. A Product Designer organiza os materiais e o Líder de Produto responde pela investigação. A plataforma mantém as decisões sobre permissões. A iniciativa segue Em análise/discovery no FL3.\n",
+    "EV-020": "# Plano de experimento\n**DOC-04 · JAT-DEMO-001 · Discovery FL3**\n\n## Pergunta\n\nEm quais tarefas um catálogo orientado é suficiente? Em quais a pessoa precisa de um fluxo guiado com elegibilidade e acompanhamento?\n\n## Alternativas para comparar\n\n- **A · Catálogo orientado.** Descobrir serviços, consultar requisitos e encontrar instruções e canais de solicitação.\n- **B · Fluxo guiado.** Descobrir requisitos, verificar elegibilidade, simular uma solicitação e consultar seu andamento. Operações sensíveis continuam sujeitas à aprovação da plataforma.\n\n## Sessões propostas\n\nRecrutar pessoas com experiências diferentes, incluindo quem já consegue avançar com a documentação atual. Propor as mesmas situações nos dois protótipos e alternar a ordem de apresentação. Usar dados de demonstração.\n\n1. Encontrar o componente e identificar seus requisitos.\n2. Identificar se uma configuração pode ser feita de forma autônoma ou exige aprovação.\n3. Descobrir a próxima ação em um pedido já aberto.\n4. Explicar o que a pessoa entendeu e indicar onde esperaria encontrar ajuda.\n\n## O que observar\n\nRegistrar conclusão sem ajuda, pontos de desistência, dúvidas e erros sobre permissões, tempo por tarefa e pedidos de atualização. Diferenciar facilidade de uso, percepção de autonomia e autorização real. Comparar por tipo de tarefa e registrar contraexemplos.\n\n## Decisão após o teste\n\nAdotar a alternativa mais simples que resolva cada necessidade e preserve a governança. Se os resultados forem contraditórios, ajustar o protótipo ou ampliar a investigação. Os critérios são propostas para o teste. Os resultados pertencem ao próximo capítulo.\n"
   },
   "options": {
     "workflow": "cpqd@1",

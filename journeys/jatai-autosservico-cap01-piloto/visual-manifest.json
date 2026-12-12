@@ -33,6 +33,30 @@
       "width": 1672,
       "height": 941,
       "anchors": {}
+    },
+    {
+      "id": "discovery-entrevista",
+      "revision": 1,
+      "sha256": "343331e67af4ca24bdb98e6b4dd0c6743798bbc0346440a091ec26789432a984",
+      "width": 1672,
+      "height": 941,
+      "anchors": {}
+    },
+    {
+      "id": "discovery-sintese",
+      "revision": 1,
+      "sha256": "6536e219fd70d65436cc418685ecf67ac98ebde388a64afefcdd44ffed1d22aa",
+      "width": 1672,
+      "height": 941,
+      "anchors": {}
+    },
+    {
+      "id": "discovery-escolha-teste",
+      "revision": 1,
+      "sha256": "1b77dc508189c9dc5850476698bb6637bdd6c550639cc7cb7eabdec0d50e3316",
+      "width": 1672,
+      "height": 941,
+      "anchors": {}
     }
   ],
   "beats": {
@@ -99,6 +123,70 @@
     "B-016": {
       "imageId": "discovery-entrevistas",
       "revision": 2
+    },
+    "B-017": {
+      "imageId": "discovery-entrevista",
+      "revision": 1
+    },
+    "B-018": {
+      "imageId": "discovery-entrevista",
+      "revision": 1
+    },
+    "B-019": {
+      "imageId": "discovery-entrevista",
+      "revision": 1
+    },
+    "B-020": {
+      "imageId": "discovery-entrevista",
+      "revision": 1
+    },
+    "B-021": {
+      "imageId": "discovery-entrevista",
+      "revision": 1
+    },
+    "B-022": {
+      "imageId": "discovery-sintese",
+      "revision": 1
+    },
+    "B-023": {
+      "imageId": "discovery-sintese",
+      "revision": 1
+    },
+    "B-024": {
+      "imageId": "discovery-sintese",
+      "revision": 1
+    },
+    "B-025": {
+      "imageId": "discovery-sintese",
+      "revision": 1
+    },
+    "B-026": {
+      "imageId": "discovery-sintese",
+      "revision": 1
+    },
+    "B-027": {
+      "imageId": "discovery-escolha-teste",
+      "revision": 1
+    },
+    "B-028": {
+      "imageId": "discovery-escolha-teste",
+      "revision": 1
+    },
+    "B-029": {
+      "imageId": "discovery-escolha-teste",
+      "revision": 1
+    },
+    "B-030": {
+      "imageId": "discovery-escolha-teste",
+      "revision": 1
+    },
+    "B-031": {
+      "imageId": "discovery-escolha-teste",
+      "revision": 1
+    },
+    "B-032": {
+      "imageId": "discovery-escolha-teste",
+      "revision": 1
     }
   }
 }
