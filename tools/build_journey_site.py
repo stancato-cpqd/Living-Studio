@@ -104,6 +104,14 @@ def apply_player_presentation(page):
         b"\nmountFloatingConversation($('stage'), document.querySelector('.chat'), SGOnboarding.steps);\n"
         b"if (!inIntro) layoutSpeech(currentBeat);\n"
     )
+    # Update the tour copy for the presentation-only playback simplification.
+    for old, new in (
+        ("Reproduza, pause, navegue pela timeline, ajuste a velocidade ou acesse diretamente um capítulo.",
+         "Reproduza, pause, navegue pela timeline ou acesse diretamente um capítulo."),
+        ("Nas configurações, ajuste os sons, o volume e o movimento reduzido.",
+         "Nas configurações, ajuste a velocidade, os sons, o volume e o movimento reduzido."),
+    ):
+        page = page.replace(old.encode("utf-8"), new.encode("utf-8"), 1)
     theme = (DESIGN_SYSTEM / "theme.js").read_bytes()
     settings = b"""<script>const sgSettingsButton=document.getElementById("soundSettings");const sgOriginalSettings=sgSettingsButton.onclick;sgSettingsButton.onclick=function(event){sgOriginalSettings.call(this,event);SGTheme.mount(document.getElementById("dialogBody"));};</script>"""
     return page.replace(head, b"<style>" + styles + b"</style><script>" + theme + b"</script>" + head, 1).replace(mount, setup + mount, 1).replace(b"</body>", settings + b"</body>", 1)

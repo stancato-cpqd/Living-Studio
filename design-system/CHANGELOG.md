@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.2 — 2026-12-12
+- Simplifica a barra de reprodução: velocidade exclusivamente em Configurações.
+- Oculta o badge de dia no palco, preservando o relógio e os indicadores.
+- Atualiza a orientação do onboarding.
+
 ## 0.2.1 — 2026-12-12
 - Corrige cobertura do modo escuro no Plano Jira: hierarquia, cronograma, status e contraste.
 - Teste verifica cor computada do componente, não apenas a preferência.
