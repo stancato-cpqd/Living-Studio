@@ -1,5 +1,6 @@
 """Build the Living Studio catalog with the canonical journey compiler."""
 import argparse
+import base64
 from html import escape
 import json
 from pathlib import Path
@@ -16,6 +17,22 @@ COMPILER_REVISIONS = {
     ("soft-glass.journey/1", 1, "1.0"): "5c8c8b14563a28debb5a5d414252a1e588889fe4",
 }
 MAX_PACKAGE_BYTES = 2 * 1024 * 1024
+
+# Catalog copy and art direction are independent of the journey event contract.
+FEATURED_CARDS = {
+    "planejamento-pessoas-importado": (
+        "Planejamento de Pessoas",
+        "Investigue conflitos de alocação antes de comprometer a equipe com novos projetos.",
+        "discovery",
+        "violet",
+    ),
+    "antifraude-ownership-demo": (
+        "Desenvolver Software · Antifraude",
+        "Acompanhe uma ideia para reduzir falsos positivos, do discovery à entrega.",
+        "implementation",
+        "teal",
+    ),
+}
 
 
 def compiler_revision(path):
@@ -72,9 +89,25 @@ def compile_journey(path, workspace):
         return data["scenario"], json.loads(report.read_text(encoding="utf-8")), preview.read_bytes()
 
 
+def extract_cover(page, scene=None):
+    # Contract 1.0 embeds the resolved scene assets in its standalone player.
+    _, marker, data = page.partition(b"<script>const DATA=")
+    if not marker:
+        return None
+    player, _ = json.JSONDecoder().raw_decode(data.decode("utf-8"))
+    scene = scene or next((beat["scene"] for beat in player["beatDimensions"]), None)
+    image = player["scenes"].get(scene, "")
+    mime, _, encoded = image.partition(",")
+    extension = {"data:image/webp;base64": "webp", "data:image/png;base64": "png"}.get(mime)
+    if extension:
+        return extension, base64.b64decode(encoded, validate=True)
+    return None
+
+
 def build(source, output):
     cards = []
     pages = {}
+    covers = {}
     with TemporaryDirectory(prefix="journey-compilers-") as temp:
         workspace = Path(temp)
         for path in sorted(source.glob("*.journey.json")):
@@ -86,7 +119,16 @@ def build(source, output):
                 if journey_id in pages:
                     raise ValueError(f"ID duplicado: {journey_id}")
                 pages[journey_id] = page
-                cards.append((scenario["title"], scenario.get("description") or "", journey_id))
+                title, description, scene, theme = FEATURED_CARDS.get(
+                    journey_id, (scenario["title"], scenario.get("description") or "", None, "violet")
+                )
+                cover = extract_cover(page, scene)
+                cover_url = ""
+                if cover:
+                    extension, image = cover
+                    cover_url = f"covers/{journey_id}.{extension}"
+                    covers[cover_url] = image
+                cards.append((title, description, journey_id, cover_url, theme))
             except (OSError, ValueError, subprocess.CalledProcessError) as exc:
                 raise SystemExit(f"{path}: {exc}") from exc
 
@@ -94,12 +136,21 @@ def build(source, output):
     (output / "journeys").mkdir()
     for journey_id, page in pages.items():
         (output / "journeys" / f"{journey_id}.html").write_bytes(page)
-    items = "\n".join(
-        f'<li><a href="journeys/{journey_id}.html"><h2>{escape(title)}</h2>'
-        f'<p>{escape(description)}</p></a></li>'
-        for title, description, journey_id in sorted(cards, key=lambda card: card[0].casefold())
-    )
-    body = f"<ul>{items}</ul>" if cards else "<p>Nenhuma jornada publicada.</p>"
+    if covers:
+        (output / "covers").mkdir()
+        for cover_url, image in covers.items():
+            (output / cover_url).write_bytes(image)
+
+    items = []
+    for title, description, journey_id, cover_url, theme in sorted(cards, key=lambda card: card[0].casefold()):
+        image = f'<img class="cover" src="{cover_url}" alt="" decoding="async">' if cover_url else ""
+        subtitle = f"<p>{escape(description)}</p>" if description else ""
+        items.append(
+            f'<li><a class="card {theme}" href="journeys/{journey_id}.html">{image}'
+            f'<div class="content"><h2>{escape(title)}</h2>{subtitle}'
+            '<span class="action">Abrir jornada <span aria-hidden="true">→</span></span></div></a></li>'
+        )
+    body = "<ul>" + "\n".join(items) + "</ul>" if items else "<p>Nenhuma jornada publicada.</p>"
     (output / "index.html").write_text(f"""<!doctype html>
 <html lang="pt-BR">
 <meta charset="utf-8">
@@ -107,16 +158,35 @@ def build(source, output):
 <title>Living Studio · Jornadas</title>
 <style>
   * {{ box-sizing: border-box; }}
-  body {{ margin: 0; color: #26233d; background: #f5f2fb; font: 1rem/1.55 system-ui, sans-serif; }}
-  main {{ width: min(68rem, 100% - 2rem); margin: 4rem auto; }}
-  h1 {{ font-size: clamp(2rem, 7vw, 4rem); line-height: 1.1; }}
-  ul {{ list-style: none; padding: 0; display: grid; gap: 1rem;
-        grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }}
-  a {{ display: block; height: 100%; padding: 1.4rem; border: 1px solid #dcd3ef;
-       border-radius: 1.2rem; background: #fff; color: inherit; text-decoration: none; }}
-  a:hover, a:focus-visible {{ border-color: #6747a5; outline: 2px solid #6747a5; }}
-  h2 {{ margin: 0; font-size: 1.25rem; }}
-  p {{ margin-bottom: 0; color: #514961; }}
+  body {{ margin: 0; color: #211831; background: #f8f5fb; font: 1rem/1.5 system-ui, sans-serif; }}
+  main {{ width: min(75rem, 100% - 2rem); margin: clamp(2rem, 7vw, 5rem) auto; }}
+  header p {{ margin: 0; color: #5e467c; font-weight: 700; }}
+  h1, h2 {{ font-family: Georgia, serif; }}
+  h1 {{ margin: .25em 0 .6em; font-size: clamp(2.75rem, 7vw, 4.75rem); line-height: 1; }}
+  ul {{ list-style: none; padding: 0; display: grid; gap: 1.25rem;
+        grid-template-columns: repeat(2, minmax(0, 1fr)); }}
+  .card {{ --ink: #211335; --tint: #4e3271; --accent: #ead8ff;
+           position: relative; isolation: isolate; display: grid; align-items: end;
+           min-height: 21rem; height: 100%; overflow: hidden; border-radius: 1.5rem;
+           background: linear-gradient(145deg, var(--tint), var(--ink)); color: #fff;
+           text-decoration: none; box-shadow: 0 .7rem 2rem #25153220; }}
+  .teal {{ --ink: #08272c; --tint: #15616a; --accent: #b8f4ec; }}
+  .cover, .card::after {{ position: absolute; inset: 0; width: 100%; height: 100%; }}
+  .cover {{ object-fit: cover; object-position: 60% center; }}
+  .card::after {{ content: ""; background: linear-gradient(90deg, var(--ink), transparent 90%),
+                  linear-gradient(0deg, var(--ink), transparent 82%); }}
+  .content {{ position: relative; z-index: 1; max-width: 28rem; padding: clamp(1.4rem, 4vw, 2.25rem); }}
+  h2 {{ margin: 0; font-size: clamp(1.95rem, 3.5vw, 3.1rem); line-height: 1.03; text-wrap: balance; }}
+  .content p {{ margin: .8rem 0 0; max-width: 31ch; }}
+  .action {{ display: inline-block; margin-top: 1.2rem; font-weight: 700; color: var(--accent); }}
+  .card:hover .action, .card:focus-visible .action {{ text-decoration: underline; }}
+  .card:focus-visible {{ outline: 3px solid #6845aa; outline-offset: 4px; }}
+  @media (max-width: 47rem) {{
+    ul {{ grid-template-columns: 1fr; }}
+    .card {{ min-height: 21rem; }}
+    .card::after {{ background: linear-gradient(0deg, var(--ink) 15%, transparent 95%); }}
+    .cover {{ object-position: center top; }}
+  }}
 </style>
 <main><header><p>Living Studio</p><h1>Jornadas</h1></header>{body}</main>
 </html>
