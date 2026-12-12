@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 COMPILER_REVISIONS = {
     ("soft-glass.journey/1", 1, "1.0"): "5c8c8b14563a28debb5a5d414252a1e588889fe4",
 }
+PLAYER_PRESENTATION = ROOT / "tools" / "journey_player"
 MAX_PACKAGE_BYTES = 2 * 1024 * 1024
 
 # Catalog copy and art direction are independent of the journey event contract.
@@ -89,6 +90,22 @@ def compile_journey(path, workspace):
         return data["scenario"], json.loads(report.read_text(encoding="utf-8")), preview.read_bytes()
 
 
+def apply_player_presentation(page):
+    # This site-level enhancement leaves the pinned contract compiler and its
+    # standalone output intact. Check the integration point before decorating.
+    mount = b"const tour=SGOnboarding.mount("
+    head = b"</head>"
+    if page.count(mount) != 1 or page.count(head) != 1:
+        raise ValueError("O player do contrato não possui os pontos de integração esperados")
+    styles = (PLAYER_PRESENTATION / "conversation.css").read_bytes()
+    script = (PLAYER_PRESENTATION / "conversation.js").read_bytes()
+    setup = script + (
+        b"\nmountFloatingConversation($('stage'), document.querySelector('.chat'), SGOnboarding.steps);\n"
+        b"if (!inIntro) layoutSpeech(currentBeat);\n"
+    )
+    return page.replace(head, b"<style>" + styles + b"</style>" + head, 1).replace(mount, setup + mount, 1)
+
+
 def extract_cover(page, scene=None):
     # Contract 1.0 embeds the resolved scene assets in its standalone player.
     _, marker, data = page.partition(b"<script>const DATA=")
@@ -118,7 +135,7 @@ def build(source, output):
                     raise ValueError(f"ID inválido para URL: {journey_id}")
                 if journey_id in pages:
                     raise ValueError(f"ID duplicado: {journey_id}")
-                pages[journey_id] = page
+                pages[journey_id] = apply_player_presentation(page)
                 title, description, scene, theme = FEATURED_CARDS.get(
                     journey_id, (scenario["title"], scenario.get("description") or "", None, "violet")
                 )
