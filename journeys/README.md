@@ -5,3 +5,9 @@ Adicione nesta pasta um arquivo `.journey.json` validado pelo compilador do Livi
 O workflow compila os pacotes da pasta, cria os HTMLs e atualiza a página inicial quando uma alteração entra em `main`. Se houver um erro de compilação, o deploy é interrompido e a versão publicada fica disponível.
 
 Para ativar o deploy, selecione **GitHub Actions** em **Settings → Pages** e confira a visibilidade do site. A visibilidade do site é independente da do repositório. Em **Settings → Secrets and variables → Actions → Variables**, configure `JOURNEY_PAGES_ENABLED` como `true` após confirmar o público autorizado. Execute **Catálogo de jornadas** em **Actions** sobre a branch `main` para a primeira publicação. O endereço aparece no deploy.
+
+## Versão do contrato
+
+A publicação seleciona o compilador pela combinação exata de `format`, `scenario.schemaVersion` e `scenario.contractVersion`. Os pacotes `soft-glass.journey/1`, schema 1, contrato `1.0`, usam o compilador e o player do commit que publicou as duas primeiras jornadas. Os HTMLs incorporam esse player. Um pacote sem versão reconhecida interrompe o build antes do deploy.
+
+Para lançar um contrato incompatível, publique a implementação correspondente em um commit estável e cadastre a nova combinação em `tools/build_journey_site.py`. Preserve as entradas antigas e mantenha no workflow as dependências necessárias a cada compilador. Para compilar localmente, use um checkout Git com os commits cadastrados disponíveis.
