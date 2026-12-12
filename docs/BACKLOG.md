@@ -56,6 +56,8 @@ Permitir autoria integral de jornadas por agentes com contratos compartilhados, 
 |---|---|---|
 | E01 | Ciclo de vida e revisão de jornadas | [#38](https://github.com/stancato-cpqd/Living-Studio/issues/38) |
 | E02 | Legibilidade tipográfica da interface | [#39](https://github.com/stancato-cpqd/Living-Studio/issues/39) |
+| E04 | Acompanhamento de mudanças e artefatos | [#41](https://github.com/stancato-cpqd/Living-Studio/issues/41) |
+| E05 | Áudio narrativo complementar em formato podcast | [#42](https://github.com/stancato-cpqd/Living-Studio/issues/42) |
 
 ## Política de manutenção
 
