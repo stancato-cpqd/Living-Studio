@@ -1,9 +1,71 @@
 {
-  "format": "soft-glass.authoring-handoff/1", "journeyId": "software-exemplo", "contractVersion": "0.2",
+  "format": "soft-glass.authoring-handoff/1",
+  "journeyId": "software-exemplo",
+  "contractVersion": "0.2",
   "baselineSha256": "7653b48fa8a520cd70810c7c4f76193ae431243e14a6151483bff4cdd7945f8f",
-  "producer": "soft-glass-story-director", "artifact": {"kind": "story", "id": "story-software", "revision": 1, "ref": "software.story-outline.json", "status": "editorial-draft"},
-  "inputs": ["processo-software", "workflow-software"],
-  "decisions": [{"subject": "escopo", "value": "Narrativa sem quadro e sem eventos de negócio até definir o caso", "source": "agent-proposal", "state": "proposed"}],
-  "gaps": [{"need": "Definir caso real ou fictício", "owner": "user", "status": "open"}, {"need": "Validar falantes e cenas", "owner": "platform", "status": "open"}],
-  "validation": {"status": "passed", "evidence": ["Outline narrativo e handoff validados; não compilado"]}
+  "producer": "soft-glass-story-director",
+  "artifact": {
+    "kind": "story",
+    "id": "story-software",
+    "revision": 1,
+    "ref": "software.story-outline.json",
+    "status": "editorial-draft"
+  },
+  "inputs": [
+    "processo-software",
+    "workflow-software"
+  ],
+  "decisions": [
+    {
+      "subject": "quadro-visivel",
+      "value": "Contar a descoberta e a resolução sem quadro de trabalho",
+      "source": "agent-proposal",
+      "state": "proposed"
+    },
+    {
+      "subject": "escopo",
+      "value": "Contar a descoberta e a resolução sem mapa de processo formal",
+      "source": "agent-proposal",
+      "state": "proposed"
+    },
+    {
+      "subject": "escopo",
+      "value": "Narrativa sem quadro e sem eventos de negócio até definir o caso",
+      "source": "agent-proposal",
+      "state": "proposed"
+    }
+  ],
+  "gaps": [
+    {
+      "need": "Confirmar se o público precisa ver estados de trabalho",
+      "owner": "user",
+      "status": "open"
+    },
+    {
+      "need": "Confirmar finalidade e público",
+      "status": "open",
+      "owner": "user"
+    },
+    {
+      "need": "Decidir se um processo de desenvolvimento deve aparecer",
+      "status": "open",
+      "owner": "user"
+    },
+    {
+      "need": "Definir caso real ou fictício",
+      "owner": "user",
+      "status": "open"
+    },
+    {
+      "need": "Validar falantes e cenas",
+      "owner": "platform",
+      "status": "open"
+    }
+  ],
+  "validation": {
+    "status": "passed",
+    "evidence": [
+      "Outline narrativo e handoff validados; não compilado"
+    ]
+  }
 }
