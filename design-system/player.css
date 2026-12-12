@@ -39,3 +39,8 @@ html[data-sg-theme="dark"] .plan-status.danger { background:#482b40; color:#ffc1
 
 /* Playback speed lives exclusively in Settings. Keep legacy DOM hooks intact. */
 #stage #day, .transport #speed { display: none !important; }
+
+/* Catalog navigation uses the existing brand, without adding controls. */
+.brand.catalog-home { text-decoration:none; cursor:pointer; flex-shrink:0; min-width:44px; min-height:44px; }
+.brand.catalog-home:hover { filter:brightness(1.08); }
+.brand.catalog-home:focus-visible { outline:3px solid var(--sg-primary); outline-offset:3px; }
