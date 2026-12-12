@@ -40,10 +40,12 @@ def main(site):
                 img = original.convert("RGB").resize((1280,720))
                 img.putpixel((1,1),(i*70,0,0))
                 img.save(path, "WEBP", lossless=True)
-            anchors = copy.deepcopy(base["presentation"]["anchors"]["architecture"])
-            # Test fixtures choose anchor points strictly inside measured legacy face boxes.
-            for a in anchors.values():
-                a[0], a[1] = a[2]+a[4]/2, a[3]+a[5]/2
+            # Real pilot geometry, on synthetic raster bytes; no visual acceptance.
+            anchors = {
+                "architect": ([.356459,.385106,.179426,.093617,.22488,.406383] if i==1
+                              else [.364833,.421277,.180622,.1,.233254,.402128]),
+                "ai-agent": [.833732,.43617,.766746,.238298,.173445,.32766],
+            }
             images.append({"id":image_id,"revision":1,"sha256":hashlib.sha256(path.read_bytes()).hexdigest(),
                            "width":1280,"height":720,"anchors":anchors})
             beats[beat] = {"imageId":image_id,"revision":1}
@@ -81,7 +83,7 @@ def main(site):
             assert result["scenes"][key] == base["scenes"][key]
         with sync_playwright() as pw:
             browser = pw.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"))
-            for width,height in ((1440,900),(390,844)):
+            for width,height in ((1440,900),(390,844),(320,740)):
                 page = browser.new_page(viewport={"width":width,"height":height})
                 errors = []
                 page.on("pageerror",lambda e: errors.append(str(e)))
@@ -99,11 +101,16 @@ def main(site):
                         const key=DATA.siteVisualByBeat[id]||DATA.beatDimensions[i].scene;
                         const b=document.getElementById('bubble'), stage=document.getElementById('stage');
                         const a=b.getBoundingClientRect(), s=stage.getBoundingClientRect();
-                        results.push({id,match:image.src===DATA.scenes[key],speaker:b.dataset.speaker===DATA.beats[i][2],inside:a.left>=s.left-1&&a.right<=s.right+1&&a.top>=s.top-1&&a.bottom<=s.bottom+1});
+                        const label=document.getElementById('sceneLabel').getBoundingClientRect();
+                        const labelOverlap=Math.max(0,Math.min(a.right,label.right)-Math.max(a.left,label.left))*Math.max(0,Math.min(a.bottom,label.bottom)-Math.max(a.top,label.top));
+                        const tail=Number(document.getElementById('speechTail').dataset.length);
+                        results.push({id,labelOverlap,tail,expanded:stage.classList.contains('site-visual-dialogue'),match:image.src===DATA.scenes[key],speaker:b.dataset.speaker===DATA.beats[i][2],inside:a.left>=s.left-1&&a.right<=s.right+1&&a.top>=s.top-1&&a.bottom<=s.bottom+1});
                     }
                     return results;
                 }""")
                 assert all(x["match"] and x["speaker"] and x["inside"] for x in report),report
+                assert all(x["labelOverlap"]<=1 and x["tail"]>=5 for x in report if x["id"]=="B-009"), report
+                assert all(x["expanded"] == (x["id"] in ("B-008","B-009")) for x in report), report
                 assert not errors,errors
                 print(width,report,flush=True)
                 page.close()
