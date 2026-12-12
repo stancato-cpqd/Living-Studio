@@ -1,0 +1,193 @@
+{
+  "compositionVersion": "0.1-draft",
+  "catalog": {
+    "version": "synthetic-test-only",
+    "assets": [
+      {
+        "id": "fixture-background",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "mimeType": "image/png",
+        "width": 10,
+        "height": 10
+      },
+      {
+        "id": "fixture-architect",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "mimeType": "image/png",
+        "width": 10,
+        "height": 10
+      },
+      {
+        "id": "fixture-agent",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "mimeType": "image/png",
+        "width": 10,
+        "height": 10
+      }
+    ],
+    "characters": [
+      {
+        "id": "architect",
+        "references": [
+          {
+            "journeyId": "antifraude-ownership-demo",
+            "sceneId": "architecture",
+            "sha256": "f3b21149ee4b3b1243117fc79ca6689bf116eb899d38545e6a769c1376f27fc2"
+          }
+        ],
+        "variants": [
+          {
+            "id": "standing",
+            "assetId": "fixture-architect",
+            "posture": "standing",
+            "pose": "neutral",
+            "expression": "neutral",
+            "orientation": "front",
+            "framings": [
+              "medium-open"
+            ],
+            "speechAnchor": {
+              "x": 0.5,
+              "y": 0.2
+            }
+          }
+        ]
+      },
+      {
+        "id": "ai-agent",
+        "references": [
+          {
+            "journeyId": "antifraude-ownership-demo",
+            "sceneId": "architecture",
+            "sha256": "f3b21149ee4b3b1243117fc79ca6689bf116eb899d38545e6a769c1376f27fc2"
+          }
+        ],
+        "variants": [
+          {
+            "id": "floating",
+            "assetId": "fixture-agent",
+            "posture": "floating",
+            "pose": "neutral",
+            "expression": "neutral",
+            "orientation": "front",
+            "framings": [
+              "medium-open"
+            ],
+            "speechAnchor": {
+              "x": 0.5,
+              "y": 0.2
+            }
+          }
+        ]
+      }
+    ],
+    "scenes": [
+      {
+        "id": "architecture-pilot",
+        "references": [
+          {
+            "journeyId": "antifraude-ownership-demo",
+            "sceneId": "architecture",
+            "sha256": "f3b21149ee4b3b1243117fc79ca6689bf116eb899d38545e6a769c1376f27fc2"
+          }
+        ],
+        "views": [
+          {
+            "framing": "medium-open",
+            "backgroundAssetId": "fixture-background",
+            "minParticipants": 2,
+            "maxParticipants": 2,
+            "slots": [
+              {
+                "id": "left",
+                "rect": {
+                  "x": 0.1,
+                  "y": 0.2,
+                  "w": 0.3,
+                  "h": 0.7
+                },
+                "depth": 1,
+                "postures": [
+                  "standing"
+                ],
+                "orientations": [
+                  "front"
+                ]
+              },
+              {
+                "id": "right",
+                "rect": {
+                  "x": 0.6,
+                  "y": 0.2,
+                  "w": 0.2,
+                  "h": 0.3
+                },
+                "depth": 2,
+                "postures": [
+                  "floating"
+                ],
+                "orientations": [
+                  "front"
+                ]
+              }
+            ],
+            "foreground": []
+          }
+        ]
+      }
+    ]
+  },
+  "beats": [
+    {
+      "beatId": "B-008",
+      "sceneId": "architecture-pilot",
+      "framing": "medium-open",
+      "cast": [
+        {
+          "characterId": "architect",
+          "slotId": "left",
+          "variantId": "standing"
+        },
+        {
+          "characterId": "ai-agent",
+          "slotId": "right",
+          "variantId": "floating"
+        }
+      ]
+    },
+    {
+      "beatId": "B-009",
+      "sceneId": "architecture-pilot",
+      "framing": "medium-open",
+      "cast": [
+        {
+          "characterId": "architect",
+          "slotId": "left",
+          "variantId": "standing"
+        },
+        {
+          "characterId": "ai-agent",
+          "slotId": "right",
+          "variantId": "floating"
+        }
+      ]
+    },
+    {
+      "beatId": "B-010",
+      "sceneId": "architecture-pilot",
+      "framing": "medium-open",
+      "cast": [
+        {
+          "characterId": "architect",
+          "slotId": "left",
+          "variantId": "standing"
+        },
+        {
+          "characterId": "ai-agent",
+          "slotId": "right",
+          "variantId": "floating"
+        }
+      ]
+    }
+  ]
+}
