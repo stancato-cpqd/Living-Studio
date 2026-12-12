@@ -1,0 +1,211 @@
+{
+  "version": "0.6",
+  "mode": "static",
+  "transition": {
+    "type": "crossfade",
+    "durationMs": 600,
+    "reducedMotionMs": 0
+  },
+  "characters": [
+    {
+      "id": "architect",
+      "role": "Arquiteto",
+      "color": "#6B8ED5",
+      "body": "assets/characters/architect/full-body.webp",
+      "avatar": "assets/characters/architect/avatar.webp",
+      "source": "references/architect-corrected.png",
+      "dimensions": [
+        149,
+        285
+      ],
+      "status": "visual-identity-approved; static asset",
+      "animation": "none"
+    },
+    {
+      "id": "product-lead",
+      "role": "Líder de Produto",
+      "color": "#9271E8",
+      "body": "assets/characters/product-lead/full-body.webp",
+      "avatar": "assets/characters/product-lead/avatar.webp",
+      "source": "references/cast-sheet.png",
+      "dimensions": [
+        253,
+        435
+      ],
+      "status": "visual-identity-approved; static asset",
+      "animation": "none"
+    },
+    {
+      "id": "business-analyst",
+      "role": "Analista de Negócio",
+      "color": "#55A87B",
+      "body": "assets/characters/business-analyst/full-body.webp",
+      "avatar": "assets/characters/business-analyst/avatar.webp",
+      "source": "references/cast-sheet.png",
+      "dimensions": [
+        249,
+        438
+      ],
+      "status": "visual-identity-approved; static asset",
+      "animation": "none"
+    },
+    {
+      "id": "product-designer",
+      "role": "Product Designer",
+      "color": "#D88DC2",
+      "body": "assets/characters/product-designer/full-body.webp",
+      "avatar": "assets/characters/product-designer/avatar.webp",
+      "source": "references/cast-sheet.png",
+      "dimensions": [
+        220,
+        442
+      ],
+      "status": "visual-identity-approved; static asset",
+      "animation": "none"
+    },
+    {
+      "id": "frontend",
+      "role": "Desenvolvedor Front-end",
+      "color": "#55B99B",
+      "body": "assets/characters/frontend/full-body.webp",
+      "avatar": "assets/characters/frontend/avatar.webp",
+      "source": "references/cast-sheet.png",
+      "dimensions": [
+        208,
+        441
+      ],
+      "status": "visual-identity-approved; static asset",
+      "animation": "none"
+    },
+    {
+      "id": "backend",
+      "role": "Desenvolvedora Back-end",
+      "color": "#7775CD",
+      "body": "assets/characters/backend/full-body.webp",
+      "avatar": "assets/characters/backend/avatar.webp",
+      "source": "references/cast-sheet.png",
+      "dimensions": [
+        203,
+        441
+      ],
+      "status": "visual-identity-approved; static asset",
+      "animation": "none"
+    },
+    {
+      "id": "qa",
+      "role": "QA",
+      "color": "#E8A36E",
+      "body": "assets/characters/qa/full-body.webp",
+      "avatar": "assets/characters/qa/avatar.webp",
+      "source": "references/cast-sheet.png",
+      "dimensions": [
+        273,
+        433
+      ],
+      "status": "visual-identity-approved; static asset",
+      "animation": "none"
+    },
+    {
+      "id": "devops",
+      "role": "DevOps",
+      "color": "#4DA9AD",
+      "body": "assets/characters/devops/full-body.webp",
+      "avatar": "assets/characters/devops/avatar.webp",
+      "source": "references/cast-sheet.png",
+      "dimensions": [
+        278,
+        438
+      ],
+      "status": "visual-identity-approved; static asset",
+      "animation": "none"
+    },
+    {
+      "id": "ai-agent",
+      "role": "Agente de IA",
+      "color": "#38B9D0",
+      "body": "assets/characters/ai-agent/full-body.webp",
+      "avatar": "assets/characters/ai-agent/avatar.webp",
+      "source": "references/cast-approved.png",
+      "dimensions": [
+        192,
+        204
+      ],
+      "status": "visual-identity-approved; static asset",
+      "animation": "none",
+      "displayScale": 0.43,
+      "design": "compact, no legs, floating, white shell and cyan visor"
+    },
+    {
+      "id": "client",
+      "role": "Cliente",
+      "color": "#B99B7D",
+      "body": "assets/characters/client/full-body.webp",
+      "avatar": "assets/characters/client/avatar.webp",
+      "source": "references/cast-sheet.png",
+      "dimensions": [
+        192,
+        439
+      ],
+      "status": "visual-identity-approved; static asset",
+      "animation": "none"
+    },
+    {
+      "id": "facilitator",
+      "role": "Facilitadora",
+      "color": "#9271E8",
+      "body": "assets/characters/facilitator/full-body.webp",
+      "avatar": "assets/characters/facilitator/avatar.webp",
+      "source": "references/cast-sheet.png",
+      "dimensions": [
+        297,
+        439
+      ],
+      "status": "visual-identity-approved; static asset",
+      "animation": "none"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "discovery",
+      "file": "assets/scenes/discovery.webp",
+      "mode": "static",
+      "source": "references/storyboard.png",
+      "transitionMs": 600
+    },
+    {
+      "id": "architecture",
+      "file": "assets/scenes/architecture.webp",
+      "mode": "static",
+      "source": "references/storyboard.png",
+      "transitionMs": 600
+    },
+    {
+      "id": "implementation",
+      "file": "assets/scenes/implementation.webp",
+      "mode": "static",
+      "source": "references/storyboard.png",
+      "transitionMs": 600
+    },
+    {
+      "id": "testing",
+      "file": "assets/scenes/testing.webp",
+      "mode": "static",
+      "source": "references/storyboard.png",
+      "transitionMs": 600
+    },
+    {
+      "id": "deployment",
+      "file": "assets/scenes/deployment.webp",
+      "mode": "static",
+      "source": "references/storyboard.png",
+      "transitionMs": 600
+    },
+    {
+      "id": "results",
+      "file": "assets/scenes/results.webp",
+      "mode": "static",
+      "source": "references/storyboard.png",
+      "transitionMs": 600
+    }
+  ]
+}
