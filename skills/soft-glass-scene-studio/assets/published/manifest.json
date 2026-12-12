@@ -1,0 +1,41 @@
+{
+  "format": "soft-glass.published-scenes/1",
+  "sourceRun": 49007497069,
+  "sourceCommit": "5406eb99b07e9eaecbb69d7c82d8f6352c7f8e5a",
+  "journeys": [
+    "antifraude-ownership-demo",
+    "planejamento-pessoas-importado"
+  ],
+  "references": [
+    {
+      "sceneId": "discovery",
+      "file": "assets/published/discovery.webp",
+      "sha256": "45100cebbb76aef1063699a6554b3b13cdb119b3285ada9f3524c8f161becdb1"
+    },
+    {
+      "sceneId": "architecture",
+      "file": "assets/published/architecture.webp",
+      "sha256": "f3b21149ee4b3b1243117fc79ca6689bf116eb899d38545e6a769c1376f27fc2"
+    },
+    {
+      "sceneId": "implementation",
+      "file": "assets/published/implementation.webp",
+      "sha256": "93f47f8097ba4d90b9e8558061a48ec19ddcf675a21c7a2884622ffb08399eef"
+    },
+    {
+      "sceneId": "testing",
+      "file": "assets/published/testing.webp",
+      "sha256": "84b44f49371507df95bbd67d7731350f5d09d5048b379f99f8b201420680866c"
+    },
+    {
+      "sceneId": "deployment",
+      "file": "assets/published/deployment.webp",
+      "sha256": "a78fd3a82fb3ddebdaa825fd1dc185abf2cd66de76bc8d15f63f64bc2da3aa93"
+    },
+    {
+      "sceneId": "results",
+      "file": "assets/published/results.webp",
+      "sha256": "02763cb3521e434721853e1380b41696f93d5285844c442801f06bb029a7eed2"
+    }
+  ]
+}
