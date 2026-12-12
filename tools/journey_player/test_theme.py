@@ -1,5 +1,6 @@
 """Smoke test global theme across the published catalog and all players."""
 from pathlib import Path
+import json
 import sys
 import threading
 from functools import partial
@@ -10,6 +11,29 @@ root = Path(sys.argv[1]).resolve()
 server = ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, directory=str(root)))
 threading.Thread(target=server.serve_forever, daemon=True).start()
 base = f"http://127.0.0.1:{server.server_port}"
+source = Path(__file__).resolve().parents[2] / "journeys"
+scenarios = {}
+for path in [*source.glob("*.journey.json"), *source.glob("*/journey.json")]:
+    scenario = json.loads(path.read_text(encoding="utf-8"))["scenario"]
+    scenarios[scenario["id"]] = scenario
+
+
+def verify_header(page, scenario):
+    heading = page.locator(".top h1")
+    assert heading.count() == 1
+    assert heading.inner_text() == scenario["title"]
+    assert page.title() == "Living Studio · " + scenario["title"]
+    assert page.locator(".top .eyebrow, .top .version").count() == 0
+    description = (scenario.get("description") or "").strip()
+    subtitle = page.locator("#journeyDescription")
+    if description:
+        assert subtitle.is_visible()
+        assert subtitle.inner_text() == description
+        assert subtitle.evaluate("(el) => el.getBoundingClientRect().right <= innerWidth")
+    else:
+        assert subtitle.count() == 0
+    assert heading.evaluate("(el) => el.getBoundingClientRect().right <= innerWidth")
+
 try:
     with sync_playwright() as p:
         browser = p.chromium.launch()
@@ -19,7 +43,12 @@ try:
         page.locator("[data-sg-appearance]").select_option("dark")
         assert page.locator("html").get_attribute("data-sg-theme") == "dark"
         for path in sorted((root / "journeys").glob("*.html")):
-            page.goto(base + "/journeys/" + path.name)
+            page.goto(base + "/journeys/" + path.name + "?skipTour=1")
+            scenario = scenarios[path.stem]
+            verify_header(page, scenario)
+            page.set_viewport_size({"width": 390, "height": 844})
+            verify_header(page, scenario)
+            page.set_viewport_size({"width": 1280, "height": 720})
             assert page.locator("html").get_attribute("data-sg-theme") == "dark"
             # Check actual computed colors, not just the theme flag.
             assert page.locator(".plan-scroll").count() == 1
@@ -29,6 +58,7 @@ try:
             page.locator("#dialogBody [data-sg-appearance]").select_option("light")
             assert page.locator("html").get_attribute("data-sg-theme") == "light"
             page.reload()
+            verify_header(page, scenario)
             assert page.locator("html").get_attribute("data-sg-theme") == "light"
             page.evaluate("document.getElementById('soundSettings').click()")
             page.locator("#dialogBody [data-sg-appearance]").select_option("dark")

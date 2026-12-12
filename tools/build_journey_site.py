@@ -81,7 +81,33 @@ def compile_journey(path, workspace):
         return data["scenario"], json.loads(report.read_text(encoding="utf-8")), preview.read_bytes()
 
 
-def apply_player_presentation(page):
+def apply_journey_header(page, scenario):
+    """Render editorial metadata instead of the legacy fixed process heading."""
+    legacy = ('<div class="eyebrow">LIVING STUDIO <span class="version">V2.0</span></div>'
+              '<h1 id="processTitle">Desenvolver Software</h1>'
+              '<div class="sub"><span id="scenarioTitle"></span> <span>·</span> Jornada demonstrativa AI-Assisted</div>').encode("utf-8")
+    title = escape(scenario["title"])
+    description = (scenario.get("description") or "").strip()
+    heading = f'<h1 id="processTitle"><span id="scenarioTitle">{title}</span></h1>'
+    if description:
+        heading += f'<p class="sub journey-description" id="journeyDescription">{escape(description)}</p>'
+    # Keep both legacy DOM IDs, but do not let terminology overwrite the title.
+    replacements = (
+        (legacy, heading.encode("utf-8")),
+        (b"$('processTitle').textContent=T.processTitle||'Desenvolver Software';", b""),
+        (b"<title>Soft Glass \xc2\xb7 Experience Kit v2.0</title>",
+         f"<title>Living Studio · {title}</title>".encode("utf-8")),
+        (b"document.title='Soft Glass \xc2\xb7 '+sc.title;", "document.title='Living Studio · '+sc.title;".encode("utf-8")),
+    )
+    for old, new in replacements:
+        if page.count(old) != 1:
+            raise ValueError("O player não possui o ponto de integração do cabeçalho esperado")
+        page = page.replace(old, new, 1)
+    return page
+
+
+def apply_player_presentation(page, scenario):
+    page = apply_journey_header(page, scenario)
     # This site-level enhancement leaves the pinned contract compiler and its
     # standalone output intact. Check the integration point before decorating.
     mount = b"const tour=SGOnboarding.mount("
@@ -143,7 +169,7 @@ def build(source, output):
                     raise ValueError(f"ID duplicado: {journey_id}")
                 if path.name == "journey.json":
                     page = apply_visual_package(page, path.parent, journey_id)
-                pages[journey_id] = apply_player_presentation(page)
+                pages[journey_id] = apply_player_presentation(page, scenario)
                 title, description, scene, theme = FEATURED_CARDS.get(
                     journey_id, (scenario["title"], scenario.get("description") or "", None, "violet")
                 )
