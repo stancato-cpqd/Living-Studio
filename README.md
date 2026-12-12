@@ -6,7 +6,7 @@ Fonte de projeto do Living Studio. O kit v2.5.5 é uma referência congelada, n�
 
 | Pasta | Conteúdo |
 |---|---|
-| `kit/` | Conteúdo expandido de `living-studio-codex-kit-v2.5.5.zip` da pasta Drive `Living Studio`. O ZIP interno da distribuição está expandido em `kit/dist/skill-expanded/`; o arquivo ZIP não é publicado no Git. Os hashes originais permanecem registrados para conferência contra o download de origem. |
+| `archive/kit-v2.5.5/` | Conteúdo expandido de `living-studio-codex-kit-v2.5.5.zip` da pasta Drive `Living Studio`. O ZIP interno da distribuição está expandido em `archive/kit-v2.5.5/dist/skill-expanded/`; o arquivo ZIP não é publicado no Git. Os hashes originais permanecem registrados para conferência contra o download de origem. |
 | [`skills/`](skills/README.md) | Visão geral, modo de uso e fontes das seis skills candidatas, com detalhes em cada `SKILL.md`. |
 | `archive/drive-uploaded-skill/` | Conteúdo expandido do `skill.zip` enviado separadamente ao Drive, preservado como referência histórica. Esta cópia tem uma diferença em `SKILL.md` em relação ao ZIP interno do kit. |
 | `docs/` | Backlog, checklist, contrato editorial, manifesto e adendos. |
@@ -25,4 +25,4 @@ Os cinco downloads foram comparados byte a byte (SHA-256) às cópias de trabalh
 
 ## Design system ativo
 
-Consulte [`design-system/`](design-system/) para qualquer mudança visual. `kit/design-system/` é somente a referência congelada. A apresentação publicada usa a versão ativa, independentemente do contrato da jornada.
+Consulte [`design-system/`](design-system/) para qualquer mudança visual. `archive/kit-v2.5.5/design-system/` é somente a referência congelada. A apresentação publicada usa a versão ativa, independentemente do contrato da jornada.
