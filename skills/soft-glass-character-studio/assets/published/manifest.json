@@ -1,0 +1,151 @@
+{
+  "format": "soft-glass.published-reference/1",
+  "sourceRun": 49007497069,
+  "sourceCommit": "5406eb99b07e9eaecbb69d7c82d8f6352c7f8e5a",
+  "journeys": [
+    "antifraude-ownership-demo",
+    "planejamento-pessoas-importado"
+  ],
+  "references": [
+    {
+      "key": "scenes/discovery",
+      "file": "assets/published/scenes/discovery.webp",
+      "sha256": "45100cebbb76aef1063699a6554b3b13cdb119b3285ada9f3524c8f161becdb1"
+    },
+    {
+      "key": "scenes/architecture",
+      "file": "assets/published/scenes/architecture.webp",
+      "sha256": "f3b21149ee4b3b1243117fc79ca6689bf116eb899d38545e6a769c1376f27fc2"
+    },
+    {
+      "key": "scenes/implementation",
+      "file": "assets/published/scenes/implementation.webp",
+      "sha256": "93f47f8097ba4d90b9e8558061a48ec19ddcf675a21c7a2884622ffb08399eef"
+    },
+    {
+      "key": "scenes/testing",
+      "file": "assets/published/scenes/testing.webp",
+      "sha256": "84b44f49371507df95bbd67d7731350f5d09d5048b379f99f8b201420680866c"
+    },
+    {
+      "key": "scenes/deployment",
+      "file": "assets/published/scenes/deployment.webp",
+      "sha256": "a78fd3a82fb3ddebdaa825fd1dc185abf2cd66de76bc8d15f63f64bc2da3aa93"
+    },
+    {
+      "key": "scenes/results",
+      "file": "assets/published/scenes/results.webp",
+      "sha256": "02763cb3521e434721853e1380b41696f93d5285844c442801f06bb029a7eed2"
+    },
+    {
+      "key": "avatar/architect",
+      "file": "assets/published/avatar/architect.webp",
+      "sha256": "7cb784558ec9a8aa6abf4658743f85e431b05073f80c16ad61f15f3b0d4bbdc9"
+    },
+    {
+      "key": "body/architect",
+      "file": "assets/published/body/architect.webp",
+      "sha256": "37d7eba165840b0c24c39f9fb77fda679a503cc3c27854d0a8d9c85d3cbe6dc4"
+    },
+    {
+      "key": "avatar/product-lead",
+      "file": "assets/published/avatar/product-lead.webp",
+      "sha256": "f7fa7bdeed794ebc5d416fea47f6cc397968e7244f8cabd94af226f68a7760cd"
+    },
+    {
+      "key": "body/product-lead",
+      "file": "assets/published/body/product-lead.webp",
+      "sha256": "5c04b26968c6c517b729ff784a9b9548ddba7fcc9826c7dc34cfa9c916b59578"
+    },
+    {
+      "key": "avatar/business-analyst",
+      "file": "assets/published/avatar/business-analyst.webp",
+      "sha256": "6bd89627c38f2d5fe95f306e852673adfa492b3de98791b0c616708399f07431"
+    },
+    {
+      "key": "body/business-analyst",
+      "file": "assets/published/body/business-analyst.webp",
+      "sha256": "2280094158296137f362c341685a30d3514b64108ec14fb852f39e2c185def62"
+    },
+    {
+      "key": "avatar/product-designer",
+      "file": "assets/published/avatar/product-designer.webp",
+      "sha256": "a7e65ebf9862c3905755e772872add3e036974d631998f576340d40d4db1e5ef"
+    },
+    {
+      "key": "body/product-designer",
+      "file": "assets/published/body/product-designer.webp",
+      "sha256": "b683b35cc4b2e5523af0babc0df4c470aa1301f436df7fd87c66f477ec3f2134"
+    },
+    {
+      "key": "avatar/frontend",
+      "file": "assets/published/avatar/frontend.webp",
+      "sha256": "50fcab745b4de15db8e49d7282c6decbd20e17d1ea249f65cb6d6a1b1e5bf2d6"
+    },
+    {
+      "key": "body/frontend",
+      "file": "assets/published/body/frontend.webp",
+      "sha256": "1b150b94eb207e03913ded40e585dd2d44adf38fed6a0da4bb384433134a726c"
+    },
+    {
+      "key": "avatar/backend",
+      "file": "assets/published/avatar/backend.webp",
+      "sha256": "731d429a768d2a493363fd64adf2fc205fb199daa449d6973d513bbbd711d27d"
+    },
+    {
+      "key": "body/backend",
+      "file": "assets/published/body/backend.webp",
+      "sha256": "e464226c7a04544cc09852b1c19276b031464bd06e7b6dba1cdc079425fdcbcd"
+    },
+    {
+      "key": "avatar/qa",
+      "file": "assets/published/avatar/qa.webp",
+      "sha256": "a263b113f52944105a826a12c00ef605cad8c8e62ecff058cb554971d8552688"
+    },
+    {
+      "key": "body/qa",
+      "file": "assets/published/body/qa.webp",
+      "sha256": "8804d0c81ecbf1dfa7759b7caac77f7a3a4ebc7f48194c0c5f5e20ecb35cea00"
+    },
+    {
+      "key": "avatar/devops",
+      "file": "assets/published/avatar/devops.webp",
+      "sha256": "dad6dcb82d18e612c071f76fb496334c21ac5a80812713dcac8067849702e7b2"
+    },
+    {
+      "key": "body/devops",
+      "file": "assets/published/body/devops.webp",
+      "sha256": "7b8cda873616202ab99bb1a163d0314c9b23826a921e424f56befedce5a2053a"
+    },
+    {
+      "key": "avatar/ai-agent",
+      "file": "assets/published/avatar/ai-agent.webp",
+      "sha256": "fcbb58d8b86affbbc7eaa4e246cdad6b32b5ed29f541262687c3875b609c9f24"
+    },
+    {
+      "key": "body/ai-agent",
+      "file": "assets/published/body/ai-agent.webp",
+      "sha256": "25d735cc806ffdc6840d0b03b63fb97e98d78b749e46c2a5887c461e2edf6a5d"
+    },
+    {
+      "key": "avatar/client",
+      "file": "assets/published/avatar/client.webp",
+      "sha256": "aabdf1fcc49db5dade3dc4f043aeb469636fc1e2044b2a3548d9bb8ae5232b20"
+    },
+    {
+      "key": "body/client",
+      "file": "assets/published/body/client.webp",
+      "sha256": "6dffbd12ec00e555bf4d3a4657d551d68aca1667b958206903013b0fb8aaca7b"
+    },
+    {
+      "key": "avatar/facilitator",
+      "file": "assets/published/avatar/facilitator.webp",
+      "sha256": "6dbebb8281391017dbd453a6a02b1a7378ca6a912f0bb2f0846843a0efb96af3"
+    },
+    {
+      "key": "body/facilitator",
+      "file": "assets/published/body/facilitator.webp",
+      "sha256": "be2792a88e9e36f399ee01d65f3847825a945835d449f232b1f6e7586dfeb336"
+    }
+  ]
+}

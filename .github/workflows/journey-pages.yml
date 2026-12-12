@@ -11,6 +11,7 @@ on:
       - 'engine/**'
       - 'assets/**'
       - 'contracts/**'
+      - 'skills/soft-glass-character-studio/**'
       - 'tools/build_journey_site.py'
       - 'tools/visual_baseline_audit.py'
       - 'tools/test_visual_composition.py'
@@ -54,6 +55,24 @@ jobs:
           python tools/build_journey_site.py --output "$RUNNER_TEMP/journey-site"
           python tools/journey_player/test_conversation.py "$RUNNER_TEMP/journey-site"
           python tools/journey_player/test_theme.py "$RUNNER_TEMP/journey-site"
+      - name: Testar Character Studio e referências publicadas
+        run: |
+          python skills/soft-glass-character-studio/scripts/validate_shared.py --check
+          python skills/soft-glass-character-studio/scripts/check_composition.py --references
+          python skills/soft-glass-character-studio/scripts/test_composition.py
+          cmp contracts/visual-composition/composition.schema.json skills/soft-glass-character-studio/references/composition.schema.json
+      - name: Empacotar Character Studio candidata
+        if: github.event_name == 'pull_request' && github.head_ref == 'feat/20-character-studio-composition'
+        run: |
+          mkdir "$RUNNER_TEMP/character-skill"
+          cd skills
+          python -c 'import shutil,os; shutil.make_archive(os.path.join(os.environ["RUNNER_TEMP"],"character-skill","skill"),"zip",".","soft-glass-character-studio")'
+      - name: Disponibilizar skill candidata
+        if: github.event_name == 'pull_request' && github.head_ref == 'feat/20-character-studio-composition'
+        uses: actions/upload-artifact@v4
+        with:
+          name: character-studio-candidate
+          path: ${{ runner.temp }}/character-skill/skill.zip
       - name: Testar contrato visual candidato e auditor
         run: python tools/test_visual_composition.py
       # Gate de comparação da baseline apenas para o PR inicial da composição.
