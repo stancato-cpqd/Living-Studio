@@ -1,0 +1,1316 @@
+{
+  "schemaVersion": 1,
+  "id": "antifraude",
+  "title": "Antifraude · piloto técnico",
+  "description": "Fixture técnica sintética, não validada como roteiro de negócio CPQD.",
+  "mode": "AI-Assisted",
+  "config": {
+    "wip": {
+      "FL1": {
+        "2": 2,
+        "4": 2
+      }
+    }
+  },
+  "events": [
+    {
+      "id": "EV-001",
+      "day": 0,
+      "type": "dialogue",
+      "actor": {
+        "id": "produto",
+        "kind": "human"
+      },
+      "payload": {
+        "text": "Identificamos uma oportunidade: Reduzir falsos positivos."
+      }
+    },
+    {
+      "id": "EV-002",
+      "day": 0,
+      "type": "issue.create",
+      "actor": {
+        "id": "produto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "INI-001",
+        "kind": "initiative",
+        "title": "Reduzir falsos positivos"
+      }
+    },
+    {
+      "id": "EV-003",
+      "day": 1,
+      "type": "evidence.record",
+      "actor": {
+        "id": "produto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "INI-001",
+        "criterion": "problem",
+        "reference": "Evidência simulada: problem"
+      }
+    },
+    {
+      "id": "EV-004",
+      "day": 1,
+      "type": "issue.move",
+      "actor": {
+        "id": "produto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "INI-001",
+        "to": "Para análise/discovery"
+      }
+    },
+    {
+      "id": "EV-005",
+      "day": 2,
+      "type": "evidence.record",
+      "actor": {
+        "id": "produto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "INI-001",
+        "criterion": "prioritized",
+        "reference": "Evidência simulada: prioritized"
+      }
+    },
+    {
+      "id": "EV-006",
+      "day": 2,
+      "type": "issue.move",
+      "actor": {
+        "id": "produto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "INI-001",
+        "to": "Em análise/discovery"
+      }
+    },
+    {
+      "id": "EV-007",
+      "day": 2,
+      "type": "solution.propose",
+      "actor": {
+        "id": "assistant",
+        "kind": "ai"
+      },
+      "payload": {
+        "id": "SOL-001",
+        "initiative": "INI-001",
+        "hypothesis": "Primeira hipótese de solução"
+      }
+    },
+    {
+      "id": "EV-008",
+      "day": 3,
+      "type": "experiment.record",
+      "actor": {
+        "id": "assistant",
+        "kind": "ai"
+      },
+      "payload": {
+        "solution": "SOL-001",
+        "result": "Experimento sintético: evidência insuficiente"
+      }
+    },
+    {
+      "id": "EV-009",
+      "day": 3,
+      "type": "solution.decide",
+      "actor": {
+        "id": "produto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "SOL-001",
+        "decision": "rejected"
+      }
+    },
+    {
+      "id": "EV-010",
+      "day": 4,
+      "type": "solution.propose",
+      "actor": {
+        "id": "assistant",
+        "kind": "ai"
+      },
+      "payload": {
+        "id": "SOL-002",
+        "initiative": "INI-001",
+        "hypothesis": "Alternativa com critérios verificáveis"
+      }
+    },
+    {
+      "id": "EV-011",
+      "day": 5,
+      "type": "experiment.record",
+      "actor": {
+        "id": "assistant",
+        "kind": "ai"
+      },
+      "payload": {
+        "solution": "SOL-002",
+        "result": "Experimento sintético: critérios atendidos"
+      }
+    },
+    {
+      "id": "EV-012",
+      "day": 5,
+      "type": "solution.decide",
+      "actor": {
+        "id": "produto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "SOL-002",
+        "decision": "validated"
+      }
+    },
+    {
+      "id": "EV-013",
+      "day": 6,
+      "type": "artifact.create",
+      "actor": {
+        "id": "assistant",
+        "kind": "ai"
+      },
+      "payload": {
+        "id": "PRD-001",
+        "issue": "INI-001",
+        "kind": "PRD",
+        "title": "Documento de requisitos do produto"
+      }
+    },
+    {
+      "id": "EV-014",
+      "day": 6,
+      "type": "artifact.review",
+      "actor": {
+        "id": "produto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "PRD-001",
+        "decision": "approved"
+      }
+    },
+    {
+      "id": "EV-015",
+      "day": 6,
+      "type": "gate.open",
+      "actor": {
+        "id": "produto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "G-PRD-001",
+        "issue": "INI-001",
+        "before": "Para execução",
+        "artifacts": [
+          "PRD-001"
+        ]
+      }
+    },
+    {
+      "id": "EV-016",
+      "day": 6,
+      "type": "gate.decide",
+      "actor": {
+        "id": "produto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "G-PRD-001",
+        "decision": "approved"
+      }
+    },
+    {
+      "id": "EV-017",
+      "day": 6,
+      "type": "issue.create",
+      "actor": {
+        "id": "produto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "EP-001",
+        "kind": "epic",
+        "title": "Reduzir falsos positivos",
+        "parent": "INI-001"
+      }
+    },
+    {
+      "id": "EV-018",
+      "day": 6,
+      "type": "evidence.record",
+      "actor": {
+        "id": "produto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "INI-001",
+        "criterion": "viability",
+        "reference": "Evidência simulada: viability"
+      }
+    },
+    {
+      "id": "EV-019",
+      "day": 6,
+      "type": "evidence.record",
+      "actor": {
+        "id": "produto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "INI-001",
+        "criterion": "documentation",
+        "reference": "Evidência simulada: documentation"
+      }
+    },
+    {
+      "id": "EV-020",
+      "day": 6,
+      "type": "issue.move",
+      "actor": {
+        "id": "produto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "INI-001",
+        "to": "Para execução"
+      }
+    },
+    {
+      "id": "EV-021",
+      "day": 7,
+      "type": "evidence.record",
+      "actor": {
+        "id": "arquiteto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "EP-001",
+        "criterion": "description",
+        "reference": "Evidência simulada: description"
+      }
+    },
+    {
+      "id": "EV-022",
+      "day": 7,
+      "type": "evidence.record",
+      "actor": {
+        "id": "arquiteto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "EP-001",
+        "criterion": "acceptance",
+        "reference": "Evidência simulada: acceptance"
+      }
+    },
+    {
+      "id": "EV-023",
+      "day": 7,
+      "type": "issue.move",
+      "actor": {
+        "id": "arquiteto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "EP-001",
+        "to": "A fazer"
+      }
+    },
+    {
+      "id": "EV-024",
+      "day": 8,
+      "type": "evidence.record",
+      "actor": {
+        "id": "arquiteto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "EP-001",
+        "criterion": "prioritized",
+        "reference": "Evidência simulada: prioritized"
+      }
+    },
+    {
+      "id": "EV-025",
+      "day": 8,
+      "type": "issue.move",
+      "actor": {
+        "id": "arquiteto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "EP-001",
+        "to": "Em análise/design"
+      }
+    },
+    {
+      "id": "EV-026",
+      "day": 9,
+      "type": "artifact.create",
+      "actor": {
+        "id": "assistant",
+        "kind": "ai"
+      },
+      "payload": {
+        "id": "DD-001",
+        "issue": "EP-001",
+        "kind": "Design Doc",
+        "title": "Arquitetura e critérios técnicos"
+      }
+    },
+    {
+      "id": "EV-027",
+      "day": 9,
+      "type": "artifact.review",
+      "actor": {
+        "id": "arquiteto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "DD-001",
+        "decision": "approved"
+      }
+    },
+    {
+      "id": "EV-028",
+      "day": 9,
+      "type": "gate.open",
+      "actor": {
+        "id": "arquiteto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "G-DD-001",
+        "issue": "EP-001",
+        "before": "Para desenvolvimento",
+        "artifacts": [
+          "DD-001"
+        ]
+      }
+    },
+    {
+      "id": "EV-029",
+      "day": 9,
+      "type": "gate.decide",
+      "actor": {
+        "id": "arquiteto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "G-DD-001",
+        "decision": "approved"
+      }
+    },
+    {
+      "id": "EV-030",
+      "day": 9,
+      "type": "issue.create",
+      "actor": {
+        "id": "arquiteto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "ST-001",
+        "kind": "story",
+        "title": "Contextualizar transações",
+        "parent": "EP-001"
+      }
+    },
+    {
+      "id": "EV-031",
+      "day": 9,
+      "type": "issue.create",
+      "actor": {
+        "id": "arquiteto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "ST-002",
+        "kind": "story",
+        "title": "Explicar alertas",
+        "parent": "EP-001"
+      }
+    },
+    {
+      "id": "EV-032",
+      "day": 10,
+      "type": "evidence.record",
+      "actor": {
+        "id": "arquiteto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "EP-001",
+        "criterion": "requirements",
+        "reference": "Evidência simulada: requirements"
+      }
+    },
+    {
+      "id": "EV-033",
+      "day": 10,
+      "type": "evidence.record",
+      "actor": {
+        "id": "arquiteto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "EP-001",
+        "criterion": "estimate",
+        "reference": "Evidência simulada: estimate"
+      }
+    },
+    {
+      "id": "EV-034",
+      "day": 10,
+      "type": "evidence.record",
+      "actor": {
+        "id": "arquiteto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "EP-001",
+        "criterion": "designApproved",
+        "reference": "Evidência simulada: designApproved"
+      }
+    },
+    {
+      "id": "EV-035",
+      "day": 10,
+      "type": "issue.move",
+      "actor": {
+        "id": "arquiteto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "EP-001",
+        "to": "Para desenvolvimento"
+      }
+    },
+    {
+      "id": "EV-036",
+      "day": 11,
+      "type": "evidence.record",
+      "actor": {
+        "id": "produto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "INI-001",
+        "criterion": "prerequisites",
+        "reference": "Evidência simulada: prerequisites"
+      }
+    },
+    {
+      "id": "EV-037",
+      "day": 11,
+      "type": "issue.move",
+      "actor": {
+        "id": "produto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "INI-001",
+        "to": "Em execução"
+      }
+    },
+    {
+      "id": "EV-038",
+      "day": 11,
+      "type": "evidence.record",
+      "actor": {
+        "id": "arquiteto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "EP-001",
+        "criterion": "resources",
+        "reference": "Evidência simulada: resources"
+      }
+    },
+    {
+      "id": "EV-039",
+      "day": 11,
+      "type": "issue.move",
+      "actor": {
+        "id": "arquiteto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "EP-001",
+        "to": "Em desenvolvimento"
+      }
+    },
+    {
+      "id": "EV-040",
+      "day": 12,
+      "type": "evidence.record",
+      "actor": {
+        "id": "dev",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "ST-001",
+        "criterion": "detailed",
+        "reference": "Evidência simulada: detailed"
+      }
+    },
+    {
+      "id": "EV-041",
+      "day": 12,
+      "type": "evidence.record",
+      "actor": {
+        "id": "dev",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "ST-001",
+        "criterion": "acceptance",
+        "reference": "Evidência simulada: acceptance"
+      }
+    },
+    {
+      "id": "EV-042",
+      "day": 12,
+      "type": "evidence.record",
+      "actor": {
+        "id": "dev",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "ST-001",
+        "criterion": "understood",
+        "reference": "Evidência simulada: understood"
+      }
+    },
+    {
+      "id": "EV-043",
+      "day": 12,
+      "type": "issue.move",
+      "actor": {
+        "id": "dev",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "ST-001",
+        "to": "A fazer"
+      }
+    },
+    {
+      "id": "EV-044",
+      "day": 13,
+      "type": "issue.move",
+      "actor": {
+        "id": "dev",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "ST-001",
+        "to": "Em implementação"
+      }
+    },
+    {
+      "id": "EV-045",
+      "day": 13,
+      "type": "dialogue",
+      "actor": {
+        "id": "assistant",
+        "kind": "ai"
+      },
+      "payload": {
+        "text": "Preparei sugestões de implementação e casos de teste para revisão."
+      }
+    },
+    {
+      "id": "EV-046",
+      "day": 14,
+      "type": "block.set",
+      "actor": {
+        "id": "dev",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "ST-001",
+        "reason": "Ambiente de integração indisponível",
+        "reasonKind": "dependency"
+      }
+    },
+    {
+      "id": "EV-047",
+      "day": 15,
+      "type": "block.clear",
+      "actor": {
+        "id": "dev",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "ST-001",
+        "resolution": "Ambiente restabelecido"
+      }
+    },
+    {
+      "id": "EV-048",
+      "day": 16,
+      "type": "evidence.record",
+      "actor": {
+        "id": "dev",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "ST-001",
+        "criterion": "codeReview",
+        "reference": "Evidência simulada: codeReview"
+      }
+    },
+    {
+      "id": "EV-049",
+      "day": 16,
+      "type": "evidence.record",
+      "actor": {
+        "id": "dev",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "ST-001",
+        "criterion": "unitTests",
+        "reference": "Evidência simulada: unitTests"
+      }
+    },
+    {
+      "id": "EV-050",
+      "day": 16,
+      "type": "evidence.record",
+      "actor": {
+        "id": "dev",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "ST-001",
+        "criterion": "integrationTests",
+        "reference": "Evidência simulada: integrationTests"
+      }
+    },
+    {
+      "id": "EV-051",
+      "day": 16,
+      "type": "evidence.record",
+      "actor": {
+        "id": "dev",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "ST-001",
+        "criterion": "testScript",
+        "reference": "Evidência simulada: testScript"
+      }
+    },
+    {
+      "id": "EV-052",
+      "day": 16,
+      "type": "issue.move",
+      "actor": {
+        "id": "dev",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "ST-001",
+        "to": "Para teste"
+      }
+    },
+    {
+      "id": "EV-053",
+      "day": 17,
+      "type": "issue.move",
+      "actor": {
+        "id": "qa",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "ST-001",
+        "to": "Em teste"
+      }
+    },
+    {
+      "id": "EV-054",
+      "day": 18,
+      "type": "defect.find",
+      "actor": {
+        "id": "qa",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "DEF-001",
+        "parent": "ST-001",
+        "title": "Validação de entrada insuficiente"
+      }
+    },
+    {
+      "id": "EV-055",
+      "day": 18,
+      "type": "dialogue",
+      "actor": {
+        "id": "dev",
+        "kind": "human"
+      },
+      "payload": {
+        "text": "Vamos corrigir e testar novamente sem mover a história para trás."
+      }
+    },
+    {
+      "id": "EV-056",
+      "day": 19,
+      "type": "defect.resolve",
+      "actor": {
+        "id": "qa",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "DEF-001",
+        "evidence": "Reteste sintético aprovado"
+      }
+    },
+    {
+      "id": "EV-057",
+      "day": 20,
+      "type": "evidence.record",
+      "actor": {
+        "id": "qa",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "ST-001",
+        "criterion": "systemTests",
+        "reference": "Evidência simulada: systemTests"
+      }
+    },
+    {
+      "id": "EV-058",
+      "day": 20,
+      "type": "evidence.record",
+      "actor": {
+        "id": "qa",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "ST-001",
+        "criterion": "testAutomation",
+        "reference": "Evidência simulada: testAutomation"
+      }
+    },
+    {
+      "id": "EV-059",
+      "day": 20,
+      "type": "evidence.record",
+      "actor": {
+        "id": "qa",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "ST-001",
+        "criterion": "testDocumentation",
+        "reference": "Evidência simulada: testDocumentation"
+      }
+    },
+    {
+      "id": "EV-060",
+      "day": 20,
+      "type": "issue.move",
+      "actor": {
+        "id": "qa",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "ST-001",
+        "to": "Fechado"
+      }
+    },
+    {
+      "id": "EV-061",
+      "day": 21,
+      "type": "evidence.record",
+      "actor": {
+        "id": "dev",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "ST-002",
+        "criterion": "detailed",
+        "reference": "Evidência simulada: detailed"
+      }
+    },
+    {
+      "id": "EV-062",
+      "day": 21,
+      "type": "evidence.record",
+      "actor": {
+        "id": "dev",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "ST-002",
+        "criterion": "acceptance",
+        "reference": "Evidência simulada: acceptance"
+      }
+    },
+    {
+      "id": "EV-063",
+      "day": 21,
+      "type": "evidence.record",
+      "actor": {
+        "id": "dev",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "ST-002",
+        "criterion": "understood",
+        "reference": "Evidência simulada: understood"
+      }
+    },
+    {
+      "id": "EV-064",
+      "day": 21,
+      "type": "issue.move",
+      "actor": {
+        "id": "dev",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "ST-002",
+        "to": "A fazer"
+      }
+    },
+    {
+      "id": "EV-065",
+      "day": 22,
+      "type": "issue.move",
+      "actor": {
+        "id": "dev",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "ST-002",
+        "to": "Em implementação"
+      }
+    },
+    {
+      "id": "EV-066",
+      "day": 22,
+      "type": "dialogue",
+      "actor": {
+        "id": "assistant",
+        "kind": "ai"
+      },
+      "payload": {
+        "text": "Preparei sugestões de implementação e casos de teste para revisão."
+      }
+    },
+    {
+      "id": "EV-067",
+      "day": 25,
+      "type": "evidence.record",
+      "actor": {
+        "id": "dev",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "ST-002",
+        "criterion": "codeReview",
+        "reference": "Evidência simulada: codeReview"
+      }
+    },
+    {
+      "id": "EV-068",
+      "day": 25,
+      "type": "evidence.record",
+      "actor": {
+        "id": "dev",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "ST-002",
+        "criterion": "unitTests",
+        "reference": "Evidência simulada: unitTests"
+      }
+    },
+    {
+      "id": "EV-069",
+      "day": 25,
+      "type": "evidence.record",
+      "actor": {
+        "id": "dev",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "ST-002",
+        "criterion": "integrationTests",
+        "reference": "Evidência simulada: integrationTests"
+      }
+    },
+    {
+      "id": "EV-070",
+      "day": 25,
+      "type": "evidence.record",
+      "actor": {
+        "id": "dev",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "ST-002",
+        "criterion": "testScript",
+        "reference": "Evidência simulada: testScript"
+      }
+    },
+    {
+      "id": "EV-071",
+      "day": 25,
+      "type": "issue.move",
+      "actor": {
+        "id": "dev",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "ST-002",
+        "to": "Para teste"
+      }
+    },
+    {
+      "id": "EV-072",
+      "day": 26,
+      "type": "issue.move",
+      "actor": {
+        "id": "qa",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "ST-002",
+        "to": "Em teste"
+      }
+    },
+    {
+      "id": "EV-073",
+      "day": 29,
+      "type": "evidence.record",
+      "actor": {
+        "id": "qa",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "ST-002",
+        "criterion": "systemTests",
+        "reference": "Evidência simulada: systemTests"
+      }
+    },
+    {
+      "id": "EV-074",
+      "day": 29,
+      "type": "evidence.record",
+      "actor": {
+        "id": "qa",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "ST-002",
+        "criterion": "testAutomation",
+        "reference": "Evidência simulada: testAutomation"
+      }
+    },
+    {
+      "id": "EV-075",
+      "day": 29,
+      "type": "evidence.record",
+      "actor": {
+        "id": "qa",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "ST-002",
+        "criterion": "testDocumentation",
+        "reference": "Evidência simulada: testDocumentation"
+      }
+    },
+    {
+      "id": "EV-076",
+      "day": 29,
+      "type": "issue.move",
+      "actor": {
+        "id": "qa",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "ST-002",
+        "to": "Fechado"
+      }
+    },
+    {
+      "id": "EV-077",
+      "day": 30,
+      "type": "evidence.record",
+      "actor": {
+        "id": "arquiteto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "EP-001",
+        "criterion": "implementation",
+        "reference": "Evidência simulada: implementation"
+      }
+    },
+    {
+      "id": "EV-078",
+      "day": 30,
+      "type": "evidence.record",
+      "actor": {
+        "id": "arquiteto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "EP-001",
+        "criterion": "unitTests",
+        "reference": "Evidência simulada: unitTests"
+      }
+    },
+    {
+      "id": "EV-079",
+      "day": 30,
+      "type": "issue.move",
+      "actor": {
+        "id": "arquiteto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "EP-001",
+        "to": "Para homologação"
+      }
+    },
+    {
+      "id": "EV-080",
+      "day": 31,
+      "type": "issue.move",
+      "actor": {
+        "id": "qa",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "EP-001",
+        "to": "Em homologação"
+      }
+    },
+    {
+      "id": "EV-081",
+      "day": 32,
+      "type": "artifact.create",
+      "actor": {
+        "id": "assistant",
+        "kind": "ai"
+      },
+      "payload": {
+        "id": "HOM-001",
+        "issue": "EP-001",
+        "kind": "Evidência",
+        "title": "Aceite de homologação"
+      }
+    },
+    {
+      "id": "EV-082",
+      "day": 32,
+      "type": "artifact.review",
+      "actor": {
+        "id": "qa",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "HOM-001",
+        "decision": "approved"
+      }
+    },
+    {
+      "id": "EV-083",
+      "day": 32,
+      "type": "gate.open",
+      "actor": {
+        "id": "qa",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "G-HOM-001",
+        "issue": "EP-001",
+        "before": "Para produção",
+        "artifacts": [
+          "HOM-001"
+        ]
+      }
+    },
+    {
+      "id": "EV-084",
+      "day": 32,
+      "type": "gate.decide",
+      "actor": {
+        "id": "qa",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "G-HOM-001",
+        "decision": "approved"
+      }
+    },
+    {
+      "id": "EV-085",
+      "day": 32,
+      "type": "evidence.record",
+      "actor": {
+        "id": "qa",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "EP-001",
+        "criterion": "acceptanceTests",
+        "reference": "Evidência simulada: acceptanceTests"
+      }
+    },
+    {
+      "id": "EV-086",
+      "day": 32,
+      "type": "evidence.record",
+      "actor": {
+        "id": "qa",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "EP-001",
+        "criterion": "integrationTests",
+        "reference": "Evidência simulada: integrationTests"
+      }
+    },
+    {
+      "id": "EV-087",
+      "day": 32,
+      "type": "evidence.record",
+      "actor": {
+        "id": "qa",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "EP-001",
+        "criterion": "homologated",
+        "reference": "Evidência simulada: homologated"
+      }
+    },
+    {
+      "id": "EV-088",
+      "day": 32,
+      "type": "issue.move",
+      "actor": {
+        "id": "qa",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "EP-001",
+        "to": "Para produção"
+      }
+    },
+    {
+      "id": "EV-089",
+      "day": 33,
+      "type": "evidence.record",
+      "actor": {
+        "id": "devops",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "EP-001",
+        "criterion": "deployed",
+        "reference": "Evidência simulada: deployed"
+      }
+    },
+    {
+      "id": "EV-090",
+      "day": 33,
+      "type": "issue.move",
+      "actor": {
+        "id": "devops",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "EP-001",
+        "to": "Em produção"
+      }
+    },
+    {
+      "id": "EV-091",
+      "day": 34,
+      "type": "evidence.record",
+      "actor": {
+        "id": "devops",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "EP-001",
+        "criterion": "productionStable",
+        "reference": "Evidência simulada: productionStable"
+      }
+    },
+    {
+      "id": "EV-092",
+      "day": 34,
+      "type": "issue.move",
+      "actor": {
+        "id": "devops",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "EP-001",
+        "to": "Fechado"
+      }
+    },
+    {
+      "id": "EV-093",
+      "day": 34,
+      "type": "issue.move",
+      "actor": {
+        "id": "produto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "INI-001",
+        "to": "Fechado"
+      }
+    },
+    {
+      "id": "EV-094",
+      "day": 50,
+      "type": "metric.observe",
+      "actor": {
+        "id": "produto",
+        "kind": "human"
+      },
+      "payload": {
+        "name": "falsePositiveRate",
+        "value": 5,
+        "unit": "%"
+      }
+    },
+    {
+      "id": "EV-095",
+      "day": 50,
+      "type": "dialogue",
+      "actor": {
+        "id": "produto",
+        "kind": "human"
+      },
+      "payload": {
+        "text": "Resultado fictício registrado para demonstrar acompanhamento de outcome."
+      }
+    }
+  ]
+}

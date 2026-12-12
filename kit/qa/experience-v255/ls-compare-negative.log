@@ -1,0 +1,4 @@
+comercial 1440 151 motion samples 8 screenshots
+comercial-1440 FAIL ['/trace/49/nodes/issue:OP-01/rect/1: 780.699 != 784.132 (tol 1)', '/trace/49/nodes/issue:OP-01/rect/2: 248.225 != 246.272 (tol 1)']
+comercial 390 151 motion samples 8 screenshots
+comercial-390 FAIL ['/trace/49/nodes/issue:OP-01/rect/1: 1051.601 != 1053.553 (tol 1)', '/trace/49/nodes/issue:OP-01/rect/2: 142.431 != 140.436 (tol 1)']

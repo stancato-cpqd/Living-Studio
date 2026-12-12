@@ -1,0 +1,2153 @@
+{
+  "schemaVersion": 1,
+  "id": "antifraude-ownership-demo",
+  "title": "Antifraude · piloto técnico",
+  "description": "Fixture técnica sintética, não validada como roteiro de negócio CPQD.",
+  "mode": "AI-Assisted",
+  "config": {
+    "wip": {
+      "FL1": {
+        "2": 2,
+        "4": 2
+      }
+    }
+  },
+  "events": [
+    {
+      "id": "EV-001",
+      "day": 0,
+      "type": "dialogue",
+      "actor": {
+        "id": "produto",
+        "kind": "human"
+      },
+      "payload": {
+        "text": "Identificamos uma oportunidade: Reduzir falsos positivos."
+      }
+    },
+    {
+      "id": "EV-002",
+      "day": 0,
+      "type": "issue.create",
+      "actor": {
+        "id": "produto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "INI-001",
+        "kind": "initiative",
+        "title": "Reduzir falsos positivos"
+      }
+    },
+    {
+      "id": "EV-002-OWN1",
+      "day": 0,
+      "type": "issue.assign",
+      "actor": {
+        "id": "produto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "INI-001",
+        "person": {
+          "id": "produto",
+          "kind": "human"
+        }
+      }
+    },
+    {
+      "id": "EV-002-OWN2",
+      "day": 0,
+      "type": "issue.executor.set",
+      "actor": {
+        "id": "produto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "INI-001",
+        "person": {
+          "id": "produto",
+          "kind": "human"
+        }
+      }
+    },
+    {
+      "id": "EV-002-OWN3",
+      "day": 0,
+      "type": "issue.participant.add",
+      "actor": {
+        "id": "produto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "INI-001",
+        "person": {
+          "id": "analista",
+          "kind": "human"
+        }
+      }
+    },
+    {
+      "id": "EV-002-OWN4",
+      "day": 0,
+      "type": "issue.participant.add",
+      "actor": {
+        "id": "produto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "INI-001",
+        "person": {
+          "id": "design",
+          "kind": "human"
+        }
+      }
+    },
+    {
+      "id": "EV-002-OWN5",
+      "day": 0,
+      "type": "issue.participant.add",
+      "actor": {
+        "id": "produto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "INI-001",
+        "person": {
+          "id": "assistant",
+          "kind": "ai"
+        }
+      }
+    },
+    {
+      "id": "EV-003",
+      "day": 1,
+      "type": "evidence.record",
+      "actor": {
+        "id": "produto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "INI-001",
+        "criterion": "problem",
+        "reference": "Evidência simulada: problem"
+      }
+    },
+    {
+      "id": "EV-004",
+      "day": 1,
+      "type": "issue.move",
+      "actor": {
+        "id": "produto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "INI-001",
+        "to": "Para análise/discovery"
+      }
+    },
+    {
+      "id": "EV-005",
+      "day": 2,
+      "type": "evidence.record",
+      "actor": {
+        "id": "produto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "INI-001",
+        "criterion": "prioritized",
+        "reference": "Evidência simulada: prioritized"
+      }
+    },
+    {
+      "id": "EV-006",
+      "day": 2,
+      "type": "issue.move",
+      "actor": {
+        "id": "produto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "INI-001",
+        "to": "Em análise/discovery"
+      }
+    },
+    {
+      "id": "EV-007",
+      "day": 2,
+      "type": "solution.propose",
+      "actor": {
+        "id": "assistant",
+        "kind": "ai"
+      },
+      "payload": {
+        "id": "SOL-001",
+        "initiative": "INI-001",
+        "hypothesis": "Primeira hipótese de solução"
+      }
+    },
+    {
+      "id": "EV-008",
+      "day": 3,
+      "type": "experiment.record",
+      "actor": {
+        "id": "assistant",
+        "kind": "ai"
+      },
+      "payload": {
+        "solution": "SOL-001",
+        "result": "Experimento sintético: evidência insuficiente"
+      }
+    },
+    {
+      "id": "EV-009",
+      "day": 3,
+      "type": "solution.decide",
+      "actor": {
+        "id": "produto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "SOL-001",
+        "decision": "rejected"
+      }
+    },
+    {
+      "id": "EV-010",
+      "day": 4,
+      "type": "solution.propose",
+      "actor": {
+        "id": "assistant",
+        "kind": "ai"
+      },
+      "payload": {
+        "id": "SOL-002",
+        "initiative": "INI-001",
+        "hypothesis": "Alternativa com critérios verificáveis"
+      }
+    },
+    {
+      "id": "EV-011",
+      "day": 5,
+      "type": "experiment.record",
+      "actor": {
+        "id": "assistant",
+        "kind": "ai"
+      },
+      "payload": {
+        "solution": "SOL-002",
+        "result": "Experimento sintético: critérios atendidos"
+      }
+    },
+    {
+      "id": "EV-012",
+      "day": 5,
+      "type": "solution.decide",
+      "actor": {
+        "id": "produto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "SOL-002",
+        "decision": "validated"
+      }
+    },
+    {
+      "id": "EV-013",
+      "day": 6,
+      "type": "artifact.create",
+      "actor": {
+        "id": "assistant",
+        "kind": "ai"
+      },
+      "payload": {
+        "id": "PRD-001",
+        "issue": "INI-001",
+        "kind": "PRD",
+        "title": "Documento de requisitos do produto"
+      }
+    },
+    {
+      "id": "EV-014",
+      "day": 6,
+      "type": "artifact.review",
+      "actor": {
+        "id": "produto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "PRD-001",
+        "decision": "approved"
+      }
+    },
+    {
+      "id": "EV-015",
+      "day": 6,
+      "type": "gate.open",
+      "actor": {
+        "id": "produto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "G-PRD-001",
+        "issue": "INI-001",
+        "before": "Para execução",
+        "artifacts": [
+          "PRD-001"
+        ]
+      }
+    },
+    {
+      "id": "EV-016",
+      "day": 6,
+      "type": "gate.decide",
+      "actor": {
+        "id": "produto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "G-PRD-001",
+        "decision": "approved"
+      }
+    },
+    {
+      "id": "EV-017",
+      "day": 6,
+      "type": "issue.create",
+      "actor": {
+        "id": "produto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "EP-001",
+        "kind": "epic",
+        "title": "Reduzir falsos positivos",
+        "parent": "INI-001"
+      }
+    },
+    {
+      "id": "EV-017-OWN1",
+      "day": 6,
+      "type": "issue.assign",
+      "actor": {
+        "id": "produto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "EP-001",
+        "person": {
+          "id": "arquiteto",
+          "kind": "human"
+        }
+      }
+    },
+    {
+      "id": "EV-017-OWN2",
+      "day": 6,
+      "type": "issue.executor.set",
+      "actor": {
+        "id": "produto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "EP-001",
+        "person": {
+          "id": "arquiteto",
+          "kind": "human"
+        }
+      }
+    },
+    {
+      "id": "EV-017-OWN3",
+      "day": 6,
+      "type": "issue.participant.add",
+      "actor": {
+        "id": "produto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "EP-001",
+        "person": {
+          "id": "analista",
+          "kind": "human"
+        }
+      }
+    },
+    {
+      "id": "EV-017-OWN4",
+      "day": 6,
+      "type": "issue.participant.add",
+      "actor": {
+        "id": "produto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "EP-001",
+        "person": {
+          "id": "assistant",
+          "kind": "ai"
+        }
+      }
+    },
+    {
+      "id": "EV-018",
+      "day": 6,
+      "type": "evidence.record",
+      "actor": {
+        "id": "produto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "INI-001",
+        "criterion": "viability",
+        "reference": "Evidência simulada: viability"
+      }
+    },
+    {
+      "id": "EV-019",
+      "day": 6,
+      "type": "evidence.record",
+      "actor": {
+        "id": "produto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "INI-001",
+        "criterion": "documentation",
+        "reference": "Evidência simulada: documentation"
+      }
+    },
+    {
+      "id": "EV-020",
+      "day": 6,
+      "type": "issue.move",
+      "actor": {
+        "id": "produto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "INI-001",
+        "to": "Para execução"
+      }
+    },
+    {
+      "id": "EV-021",
+      "day": 7,
+      "type": "evidence.record",
+      "actor": {
+        "id": "arquiteto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "EP-001",
+        "criterion": "description",
+        "reference": "Evidência simulada: description"
+      }
+    },
+    {
+      "id": "EV-022",
+      "day": 7,
+      "type": "evidence.record",
+      "actor": {
+        "id": "arquiteto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "EP-001",
+        "criterion": "acceptance",
+        "reference": "Evidência simulada: acceptance"
+      }
+    },
+    {
+      "id": "EV-023",
+      "day": 7,
+      "type": "issue.move",
+      "actor": {
+        "id": "arquiteto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "EP-001",
+        "to": "A fazer"
+      }
+    },
+    {
+      "id": "EV-024",
+      "day": 8,
+      "type": "evidence.record",
+      "actor": {
+        "id": "arquiteto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "EP-001",
+        "criterion": "prioritized",
+        "reference": "Evidência simulada: prioritized"
+      }
+    },
+    {
+      "id": "EV-025",
+      "day": 8,
+      "type": "issue.move",
+      "actor": {
+        "id": "arquiteto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "EP-001",
+        "to": "Em análise/design"
+      }
+    },
+    {
+      "id": "EV-026",
+      "day": 9,
+      "type": "artifact.create",
+      "actor": {
+        "id": "assistant",
+        "kind": "ai"
+      },
+      "payload": {
+        "id": "DD-001",
+        "issue": "EP-001",
+        "kind": "Design Doc",
+        "title": "Arquitetura e critérios técnicos"
+      }
+    },
+    {
+      "id": "EV-027",
+      "day": 9,
+      "type": "artifact.review",
+      "actor": {
+        "id": "arquiteto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "DD-001",
+        "decision": "approved"
+      }
+    },
+    {
+      "id": "EV-028",
+      "day": 9,
+      "type": "gate.open",
+      "actor": {
+        "id": "arquiteto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "G-DD-001",
+        "issue": "EP-001",
+        "before": "Para desenvolvimento",
+        "artifacts": [
+          "DD-001"
+        ]
+      }
+    },
+    {
+      "id": "EV-029",
+      "day": 9,
+      "type": "gate.decide",
+      "actor": {
+        "id": "arquiteto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "G-DD-001",
+        "decision": "approved"
+      }
+    },
+    {
+      "id": "EV-030",
+      "day": 9,
+      "type": "issue.create",
+      "actor": {
+        "id": "arquiteto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "ST-001",
+        "kind": "story",
+        "title": "Contextualizar transações",
+        "parent": "EP-001"
+      }
+    },
+    {
+      "id": "EV-030-OWN1",
+      "day": 9,
+      "type": "issue.assign",
+      "actor": {
+        "id": "arquiteto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "ST-001",
+        "person": {
+          "id": "dev-front",
+          "kind": "human"
+        }
+      }
+    },
+    {
+      "id": "EV-030-OWN2",
+      "day": 9,
+      "type": "issue.executor.set",
+      "actor": {
+        "id": "arquiteto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "ST-001",
+        "person": {
+          "id": "dev-front",
+          "kind": "human"
+        }
+      }
+    },
+    {
+      "id": "EV-030-OWN3",
+      "day": 9,
+      "type": "issue.participant.add",
+      "actor": {
+        "id": "arquiteto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "ST-001",
+        "person": {
+          "id": "dev-back",
+          "kind": "human"
+        }
+      }
+    },
+    {
+      "id": "EV-030-OWN4",
+      "day": 9,
+      "type": "issue.participant.add",
+      "actor": {
+        "id": "arquiteto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "ST-001",
+        "person": {
+          "id": "assistant",
+          "kind": "ai"
+        }
+      }
+    },
+    {
+      "id": "EV-031",
+      "day": 9,
+      "type": "issue.create",
+      "actor": {
+        "id": "arquiteto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "ST-002",
+        "kind": "story",
+        "title": "Explicar alertas",
+        "parent": "EP-001"
+      }
+    },
+    {
+      "id": "EV-031-OWN1",
+      "day": 9,
+      "type": "issue.assign",
+      "actor": {
+        "id": "arquiteto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "ST-002",
+        "person": {
+          "id": "dev-back",
+          "kind": "human"
+        }
+      }
+    },
+    {
+      "id": "EV-031-OWN2",
+      "day": 9,
+      "type": "issue.executor.set",
+      "actor": {
+        "id": "arquiteto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "ST-002",
+        "person": {
+          "id": "dev-back",
+          "kind": "human"
+        }
+      }
+    },
+    {
+      "id": "EV-031-OWN3",
+      "day": 9,
+      "type": "issue.participant.add",
+      "actor": {
+        "id": "arquiteto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "ST-002",
+        "person": {
+          "id": "dev-front",
+          "kind": "human"
+        }
+      }
+    },
+    {
+      "id": "EV-031-OWN4",
+      "day": 9,
+      "type": "issue.participant.add",
+      "actor": {
+        "id": "arquiteto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "ST-002",
+        "person": {
+          "id": "assistant",
+          "kind": "ai"
+        }
+      }
+    },
+    {
+      "id": "EV-032",
+      "day": 10,
+      "type": "evidence.record",
+      "actor": {
+        "id": "arquiteto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "EP-001",
+        "criterion": "requirements",
+        "reference": "Evidência simulada: requirements"
+      }
+    },
+    {
+      "id": "EV-033",
+      "day": 10,
+      "type": "evidence.record",
+      "actor": {
+        "id": "arquiteto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "EP-001",
+        "criterion": "estimate",
+        "reference": "Evidência simulada: estimate"
+      }
+    },
+    {
+      "id": "EV-034",
+      "day": 10,
+      "type": "evidence.record",
+      "actor": {
+        "id": "arquiteto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "EP-001",
+        "criterion": "designApproved",
+        "reference": "Evidência simulada: designApproved"
+      }
+    },
+    {
+      "id": "EV-035",
+      "day": 10,
+      "type": "issue.move",
+      "actor": {
+        "id": "arquiteto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "EP-001",
+        "to": "Para desenvolvimento"
+      }
+    },
+    {
+      "id": "EV-036",
+      "day": 11,
+      "type": "evidence.record",
+      "actor": {
+        "id": "produto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "INI-001",
+        "criterion": "prerequisites",
+        "reference": "Evidência simulada: prerequisites"
+      }
+    },
+    {
+      "id": "EV-037",
+      "day": 11,
+      "type": "issue.move",
+      "actor": {
+        "id": "produto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "INI-001",
+        "to": "Em execução"
+      }
+    },
+    {
+      "id": "EV-038",
+      "day": 11,
+      "type": "evidence.record",
+      "actor": {
+        "id": "arquiteto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "EP-001",
+        "criterion": "resources",
+        "reference": "Evidência simulada: resources"
+      }
+    },
+    {
+      "id": "EV-039",
+      "day": 11,
+      "type": "issue.move",
+      "actor": {
+        "id": "arquiteto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "EP-001",
+        "to": "Em desenvolvimento"
+      }
+    },
+    {
+      "id": "EV-040",
+      "day": 12,
+      "type": "evidence.record",
+      "actor": {
+        "id": "dev",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "ST-001",
+        "criterion": "detailed",
+        "reference": "Evidência simulada: detailed"
+      }
+    },
+    {
+      "id": "EV-041",
+      "day": 12,
+      "type": "evidence.record",
+      "actor": {
+        "id": "dev",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "ST-001",
+        "criterion": "acceptance",
+        "reference": "Evidência simulada: acceptance"
+      }
+    },
+    {
+      "id": "EV-042",
+      "day": 12,
+      "type": "evidence.record",
+      "actor": {
+        "id": "dev",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "ST-001",
+        "criterion": "understood",
+        "reference": "Evidência simulada: understood"
+      }
+    },
+    {
+      "id": "EV-043",
+      "day": 12,
+      "type": "issue.move",
+      "actor": {
+        "id": "dev",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "ST-001",
+        "to": "A fazer"
+      }
+    },
+    {
+      "id": "EV-044",
+      "day": 13,
+      "type": "issue.move",
+      "actor": {
+        "id": "dev",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "ST-001",
+        "to": "Em implementação"
+      }
+    },
+    {
+      "id": "EV-044-OWN1",
+      "day": 13,
+      "type": "issue.executor.set",
+      "actor": {
+        "id": "dev",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "ST-001",
+        "person": {
+          "id": "assistant",
+          "kind": "ai"
+        }
+      }
+    },
+    {
+      "id": "EV-045",
+      "day": 13,
+      "type": "dialogue",
+      "actor": {
+        "id": "assistant",
+        "kind": "ai"
+      },
+      "payload": {
+        "text": "Preparei sugestões de implementação e casos de teste para revisão."
+      }
+    },
+    {
+      "id": "EV-046",
+      "day": 14,
+      "type": "block.set",
+      "actor": {
+        "id": "dev",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "ST-001",
+        "reason": "Ambiente de integração indisponível",
+        "reasonKind": "dependency"
+      }
+    },
+    {
+      "id": "EV-047",
+      "day": 15,
+      "type": "block.clear",
+      "actor": {
+        "id": "dev",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "ST-001",
+        "resolution": "Ambiente restabelecido"
+      }
+    },
+    {
+      "id": "EV-048",
+      "day": 16,
+      "type": "evidence.record",
+      "actor": {
+        "id": "dev",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "ST-001",
+        "criterion": "codeReview",
+        "reference": "Evidência simulada: codeReview"
+      }
+    },
+    {
+      "id": "EV-049",
+      "day": 16,
+      "type": "evidence.record",
+      "actor": {
+        "id": "dev",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "ST-001",
+        "criterion": "unitTests",
+        "reference": "Evidência simulada: unitTests"
+      }
+    },
+    {
+      "id": "EV-050",
+      "day": 16,
+      "type": "evidence.record",
+      "actor": {
+        "id": "dev",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "ST-001",
+        "criterion": "integrationTests",
+        "reference": "Evidência simulada: integrationTests"
+      }
+    },
+    {
+      "id": "EV-051",
+      "day": 16,
+      "type": "evidence.record",
+      "actor": {
+        "id": "dev",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "ST-001",
+        "criterion": "testScript",
+        "reference": "Evidência simulada: testScript"
+      }
+    },
+    {
+      "id": "EV-052",
+      "day": 16,
+      "type": "issue.move",
+      "actor": {
+        "id": "dev",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "ST-001",
+        "to": "Para teste"
+      }
+    },
+    {
+      "id": "EV-052-OWN1",
+      "day": 16,
+      "type": "issue.executor.set",
+      "actor": {
+        "id": "dev",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "ST-001",
+        "person": {
+          "id": "dev-front",
+          "kind": "human"
+        }
+      }
+    },
+    {
+      "id": "EV-053",
+      "day": 17,
+      "type": "issue.move",
+      "actor": {
+        "id": "qa",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "ST-001",
+        "to": "Em teste"
+      }
+    },
+    {
+      "id": "EV-053-OWN1",
+      "day": 17,
+      "type": "issue.assign",
+      "actor": {
+        "id": "qa",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "ST-001",
+        "person": {
+          "id": "qa",
+          "kind": "human"
+        }
+      }
+    },
+    {
+      "id": "EV-053-OWN2",
+      "day": 17,
+      "type": "issue.executor.set",
+      "actor": {
+        "id": "qa",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "ST-001",
+        "person": {
+          "id": "qa",
+          "kind": "human"
+        }
+      }
+    },
+    {
+      "id": "EV-054",
+      "day": 18,
+      "type": "defect.find",
+      "actor": {
+        "id": "qa",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "DEF-001",
+        "parent": "ST-001",
+        "title": "Validação de entrada insuficiente"
+      }
+    },
+    {
+      "id": "EV-055",
+      "day": 18,
+      "type": "dialogue",
+      "actor": {
+        "id": "dev",
+        "kind": "human"
+      },
+      "payload": {
+        "text": "Vamos corrigir e testar novamente sem mover a história para trás."
+      }
+    },
+    {
+      "id": "EV-056",
+      "day": 19,
+      "type": "defect.resolve",
+      "actor": {
+        "id": "qa",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "DEF-001",
+        "evidence": "Reteste sintético aprovado"
+      }
+    },
+    {
+      "id": "EV-057",
+      "day": 20,
+      "type": "evidence.record",
+      "actor": {
+        "id": "qa",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "ST-001",
+        "criterion": "systemTests",
+        "reference": "Evidência simulada: systemTests"
+      }
+    },
+    {
+      "id": "EV-058",
+      "day": 20,
+      "type": "evidence.record",
+      "actor": {
+        "id": "qa",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "ST-001",
+        "criterion": "testAutomation",
+        "reference": "Evidência simulada: testAutomation"
+      }
+    },
+    {
+      "id": "EV-059",
+      "day": 20,
+      "type": "evidence.record",
+      "actor": {
+        "id": "qa",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "ST-001",
+        "criterion": "testDocumentation",
+        "reference": "Evidência simulada: testDocumentation"
+      }
+    },
+    {
+      "id": "EV-060",
+      "day": 20,
+      "type": "issue.move",
+      "actor": {
+        "id": "qa",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "ST-001",
+        "to": "Fechado"
+      }
+    },
+    {
+      "id": "EV-061",
+      "day": 21,
+      "type": "evidence.record",
+      "actor": {
+        "id": "dev",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "ST-002",
+        "criterion": "detailed",
+        "reference": "Evidência simulada: detailed"
+      }
+    },
+    {
+      "id": "EV-062",
+      "day": 21,
+      "type": "evidence.record",
+      "actor": {
+        "id": "dev",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "ST-002",
+        "criterion": "acceptance",
+        "reference": "Evidência simulada: acceptance"
+      }
+    },
+    {
+      "id": "EV-063",
+      "day": 21,
+      "type": "evidence.record",
+      "actor": {
+        "id": "dev",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "ST-002",
+        "criterion": "understood",
+        "reference": "Evidência simulada: understood"
+      }
+    },
+    {
+      "id": "EV-064",
+      "day": 21,
+      "type": "issue.move",
+      "actor": {
+        "id": "dev",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "ST-002",
+        "to": "A fazer"
+      }
+    },
+    {
+      "id": "EV-065",
+      "day": 22,
+      "type": "issue.move",
+      "actor": {
+        "id": "dev",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "ST-002",
+        "to": "Em implementação"
+      }
+    },
+    {
+      "id": "EV-066",
+      "day": 22,
+      "type": "dialogue",
+      "actor": {
+        "id": "assistant",
+        "kind": "ai"
+      },
+      "payload": {
+        "text": "Preparei sugestões de implementação e casos de teste para revisão."
+      }
+    },
+    {
+      "id": "EV-067",
+      "day": 25,
+      "type": "evidence.record",
+      "actor": {
+        "id": "dev",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "ST-002",
+        "criterion": "codeReview",
+        "reference": "Evidência simulada: codeReview"
+      }
+    },
+    {
+      "id": "EV-068",
+      "day": 25,
+      "type": "evidence.record",
+      "actor": {
+        "id": "dev",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "ST-002",
+        "criterion": "unitTests",
+        "reference": "Evidência simulada: unitTests"
+      }
+    },
+    {
+      "id": "EV-069",
+      "day": 25,
+      "type": "evidence.record",
+      "actor": {
+        "id": "dev",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "ST-002",
+        "criterion": "integrationTests",
+        "reference": "Evidência simulada: integrationTests"
+      }
+    },
+    {
+      "id": "EV-070",
+      "day": 25,
+      "type": "evidence.record",
+      "actor": {
+        "id": "dev",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "ST-002",
+        "criterion": "testScript",
+        "reference": "Evidência simulada: testScript"
+      }
+    },
+    {
+      "id": "EV-071",
+      "day": 25,
+      "type": "issue.move",
+      "actor": {
+        "id": "dev",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "ST-002",
+        "to": "Para teste"
+      }
+    },
+    {
+      "id": "EV-072",
+      "day": 26,
+      "type": "issue.move",
+      "actor": {
+        "id": "qa",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "ST-002",
+        "to": "Em teste"
+      }
+    },
+    {
+      "id": "EV-072-OWN1",
+      "day": 26,
+      "type": "issue.assign",
+      "actor": {
+        "id": "qa",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "ST-002",
+        "person": {
+          "id": "qa",
+          "kind": "human"
+        }
+      }
+    },
+    {
+      "id": "EV-072-OWN2",
+      "day": 26,
+      "type": "issue.executor.set",
+      "actor": {
+        "id": "qa",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "ST-002",
+        "person": {
+          "id": "qa",
+          "kind": "human"
+        }
+      }
+    },
+    {
+      "id": "EV-073",
+      "day": 29,
+      "type": "evidence.record",
+      "actor": {
+        "id": "qa",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "ST-002",
+        "criterion": "systemTests",
+        "reference": "Evidência simulada: systemTests"
+      }
+    },
+    {
+      "id": "EV-074",
+      "day": 29,
+      "type": "evidence.record",
+      "actor": {
+        "id": "qa",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "ST-002",
+        "criterion": "testAutomation",
+        "reference": "Evidência simulada: testAutomation"
+      }
+    },
+    {
+      "id": "EV-075",
+      "day": 29,
+      "type": "evidence.record",
+      "actor": {
+        "id": "qa",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "ST-002",
+        "criterion": "testDocumentation",
+        "reference": "Evidência simulada: testDocumentation"
+      }
+    },
+    {
+      "id": "EV-076",
+      "day": 29,
+      "type": "issue.move",
+      "actor": {
+        "id": "qa",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "ST-002",
+        "to": "Fechado"
+      }
+    },
+    {
+      "id": "EV-077",
+      "day": 30,
+      "type": "evidence.record",
+      "actor": {
+        "id": "arquiteto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "EP-001",
+        "criterion": "implementation",
+        "reference": "Evidência simulada: implementation"
+      }
+    },
+    {
+      "id": "EV-078",
+      "day": 30,
+      "type": "evidence.record",
+      "actor": {
+        "id": "arquiteto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "EP-001",
+        "criterion": "unitTests",
+        "reference": "Evidência simulada: unitTests"
+      }
+    },
+    {
+      "id": "EV-079",
+      "day": 30,
+      "type": "issue.move",
+      "actor": {
+        "id": "arquiteto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "EP-001",
+        "to": "Para homologação"
+      }
+    },
+    {
+      "id": "EV-080",
+      "day": 31,
+      "type": "issue.move",
+      "actor": {
+        "id": "qa",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "EP-001",
+        "to": "Em homologação"
+      }
+    },
+    {
+      "id": "EV-081",
+      "day": 32,
+      "type": "artifact.create",
+      "actor": {
+        "id": "assistant",
+        "kind": "ai"
+      },
+      "payload": {
+        "id": "HOM-001",
+        "issue": "EP-001",
+        "kind": "Evidência",
+        "title": "Aceite de homologação"
+      }
+    },
+    {
+      "id": "EV-082",
+      "day": 32,
+      "type": "artifact.review",
+      "actor": {
+        "id": "qa",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "HOM-001",
+        "decision": "approved"
+      }
+    },
+    {
+      "id": "EV-083",
+      "day": 32,
+      "type": "gate.open",
+      "actor": {
+        "id": "qa",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "G-HOM-001",
+        "issue": "EP-001",
+        "before": "Para produção",
+        "artifacts": [
+          "HOM-001"
+        ]
+      }
+    },
+    {
+      "id": "EV-084",
+      "day": 32,
+      "type": "gate.decide",
+      "actor": {
+        "id": "qa",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "G-HOM-001",
+        "decision": "approved"
+      }
+    },
+    {
+      "id": "EV-085",
+      "day": 32,
+      "type": "evidence.record",
+      "actor": {
+        "id": "qa",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "EP-001",
+        "criterion": "acceptanceTests",
+        "reference": "Evidência simulada: acceptanceTests"
+      }
+    },
+    {
+      "id": "EV-086",
+      "day": 32,
+      "type": "evidence.record",
+      "actor": {
+        "id": "qa",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "EP-001",
+        "criterion": "integrationTests",
+        "reference": "Evidência simulada: integrationTests"
+      }
+    },
+    {
+      "id": "EV-087",
+      "day": 32,
+      "type": "evidence.record",
+      "actor": {
+        "id": "qa",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "EP-001",
+        "criterion": "homologated",
+        "reference": "Evidência simulada: homologated"
+      }
+    },
+    {
+      "id": "EV-088",
+      "day": 32,
+      "type": "issue.move",
+      "actor": {
+        "id": "qa",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "EP-001",
+        "to": "Para produção"
+      }
+    },
+    {
+      "id": "EV-089",
+      "day": 33,
+      "type": "evidence.record",
+      "actor": {
+        "id": "devops",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "EP-001",
+        "criterion": "deployed",
+        "reference": "Evidência simulada: deployed"
+      }
+    },
+    {
+      "id": "EV-090",
+      "day": 33,
+      "type": "issue.move",
+      "actor": {
+        "id": "devops",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "EP-001",
+        "to": "Em produção"
+      }
+    },
+    {
+      "id": "EV-091",
+      "day": 34,
+      "type": "evidence.record",
+      "actor": {
+        "id": "devops",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "EP-001",
+        "criterion": "productionStable",
+        "reference": "Evidência simulada: productionStable"
+      }
+    },
+    {
+      "id": "EV-092",
+      "day": 34,
+      "type": "issue.move",
+      "actor": {
+        "id": "devops",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "EP-001",
+        "to": "Fechado"
+      }
+    },
+    {
+      "id": "EV-093",
+      "day": 34,
+      "type": "issue.move",
+      "actor": {
+        "id": "produto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "INI-001",
+        "to": "Fechado"
+      }
+    },
+    {
+      "id": "EV-094",
+      "day": 50,
+      "type": "metric.observe",
+      "actor": {
+        "id": "produto",
+        "kind": "human"
+      },
+      "payload": {
+        "name": "falsePositiveRate",
+        "value": 5,
+        "unit": "%"
+      }
+    },
+    {
+      "id": "EV-095",
+      "day": 50,
+      "type": "dialogue",
+      "actor": {
+        "id": "produto",
+        "kind": "human"
+      },
+      "payload": {
+        "text": "Resultado fictício registrado para demonstrar acompanhamento de outcome."
+      }
+    }
+  ],
+  "contractVersion": "1.0",
+  "chapters": [
+    {
+      "id": "opportunity",
+      "title": "Tudo começa com uma oportunidade",
+      "subtitle": "Descobrindo o problema do usuário",
+      "description": "Entender a oportunidade, investigar necessidades e validar hipóteses antes de decidir o que construir."
+    },
+    {
+      "id": "decision",
+      "title": "Encontramos uma solução",
+      "subtitle": "Descobrindo o problema do usuário",
+      "description": "Entender a oportunidade, investigar necessidades e validar hipóteses antes de decidir o que construir."
+    },
+    {
+      "id": "design",
+      "title": "Transformando ideias em um plano",
+      "subtitle": "Transformando a solução em um plano",
+      "description": "Detalhar requisitos, avaliar impactos e preparar o desenho técnico para orientar a implementação."
+    },
+    {
+      "id": "ready",
+      "title": "Prontos para construir",
+      "subtitle": "Transformando a solução em um plano",
+      "description": "Detalhar requisitos, avaliar impactos e preparar o desenho técnico para orientar a implementação."
+    },
+    {
+      "id": "construction",
+      "title": "Hora de construir",
+      "subtitle": "Do planejamento ao código",
+      "description": "A equipe conclui a preparação e inicia a construção das histórias."
+    },
+    {
+      "id": "obstacle",
+      "title": "Um imprevisto no caminho",
+      "subtitle": "Transformando ideias em software",
+      "description": "Construir as histórias com apoio da IA, revisar o código e registrar evidências de qualidade."
+    },
+    {
+      "id": "race",
+      "title": "Uma corrida contra o tempo",
+      "subtitle": "Transformando ideias em software",
+      "description": "Construir as histórias com apoio da IA, revisar o código e registrar evidências de qualidade."
+    },
+    {
+      "id": "quality",
+      "title": "Nem tudo sai como planejado",
+      "subtitle": "Validando a qualidade da solução",
+      "description": "Verificar o comportamento esperado, tratar falhas e reunir evidências para a entrega."
+    },
+    {
+      "id": "second",
+      "title": "A próxima história",
+      "subtitle": "Transformando ideias em software",
+      "description": "Construir as histórias com apoio da IA, revisar o código e registrar evidências de qualidade."
+    },
+    {
+      "id": "delivery",
+      "title": "Prontos para o mundo real",
+      "subtitle": "Preparando a entrega",
+      "description": "Validar a solução, preparar a implantação e acompanhar a estabilidade em produção."
+    },
+    {
+      "id": "outcome",
+      "title": "Será que fizemos a diferença?",
+      "subtitle": "Aprendendo com a entrega",
+      "description": "Observar os resultados e identificar oportunidades para o próximo ciclo."
+    }
+  ],
+  "beats": [
+    {
+      "id": "B-001",
+      "chapter": "opportunity",
+      "speaker": "product-lead",
+      "text": "Recebemos uma oportunidade: reduzir falsos positivos sem prejudicar a detecção de fraude.",
+      "throughEvent": "EV-001",
+      "scene": "discovery",
+      "processStage": null,
+      "flightLevel": "FL3"
+    },
+    {
+      "id": "B-002",
+      "chapter": "opportunity",
+      "speaker": "product-lead",
+      "text": "Vou registrar a iniciativa e encaminhá-la para análise.",
+      "throughEvent": "EV-004",
+      "scene": "discovery",
+      "processStage": null,
+      "flightLevel": "FL3"
+    },
+    {
+      "id": "B-003",
+      "chapter": "opportunity",
+      "speaker": "ai-agent",
+      "text": "Posso ajudar a formular uma hipótese de solução e estruturar o experimento.",
+      "throughEvent": "EV-007",
+      "scene": "discovery",
+      "processStage": null,
+      "flightLevel": "FL3"
+    },
+    {
+      "id": "B-004",
+      "chapter": "opportunity",
+      "speaker": "product-lead",
+      "text": "A primeira hipótese ainda não tem evidências suficientes. Vamos testar uma alternativa.",
+      "throughEvent": "EV-009",
+      "scene": "discovery",
+      "processStage": null,
+      "flightLevel": "FL3"
+    },
+    {
+      "id": "B-005",
+      "chapter": "decision",
+      "speaker": "product-lead",
+      "text": "Os critérios do segundo experimento foram atendidos. Validamos a solução.",
+      "throughEvent": "EV-012",
+      "scene": "discovery",
+      "processStage": null,
+      "flightLevel": "FL3"
+    },
+    {
+      "id": "B-006",
+      "chapter": "decision",
+      "speaker": "ai-agent",
+      "text": "O PRD está preparado e foi revisado. Falta a decisão humana no gate.",
+      "throughEvent": "EV-015",
+      "scene": "discovery",
+      "processStage": null,
+      "flightLevel": "FL3"
+    },
+    {
+      "id": "B-007",
+      "chapter": "decision",
+      "speaker": "product-lead",
+      "text": "Aprovamos o PRD e criamos o épico. A iniciativa está pronta para execução.",
+      "throughEvent": "EV-020",
+      "scene": "discovery",
+      "processStage": null,
+      "flightLevel": "FL3"
+    },
+    {
+      "id": "B-008",
+      "chapter": "design",
+      "speaker": "architect",
+      "text": "Agora vamos detalhar o épico e os impactos técnicos da solução.",
+      "throughEvent": "EV-025",
+      "scene": "architecture",
+      "processStage": "analysis",
+      "flightLevel": "FL2"
+    },
+    {
+      "id": "B-009",
+      "chapter": "design",
+      "speaker": "ai-agent",
+      "text": "Preparei o Design Doc com arquitetura e critérios técnicos. A revisão humana está registrada.",
+      "throughEvent": "EV-028",
+      "scene": "architecture",
+      "processStage": "analysis",
+      "flightLevel": "FL2"
+    },
+    {
+      "id": "B-010",
+      "chapter": "ready",
+      "speaker": "architect",
+      "text": "Aprovamos o desenho e decompusemos o épico em duas histórias.",
+      "throughEvent": "EV-031-OWN4",
+      "scene": "architecture",
+      "processStage": "analysis",
+      "flightLevel": "FL2"
+    },
+    {
+      "id": "B-011",
+      "chapter": "construction",
+      "speaker": "architect",
+      "text": "Os requisitos, a estimativa e o desenho estão prontos para desenvolvimento.",
+      "throughEvent": "EV-035",
+      "scene": "architecture",
+      "processStage": "analysis",
+      "flightLevel": "FL2"
+    },
+    {
+      "id": "B-012",
+      "chapter": "construction",
+      "speaker": "architect",
+      "text": "A iniciativa e o épico entram em execução. Vamos implementar as histórias.",
+      "throughEvent": "EV-039",
+      "scene": "architecture",
+      "processStage": "build",
+      "flightLevel": "FL1"
+    },
+    {
+      "id": "B-013",
+      "chapter": "construction",
+      "speaker": "frontend",
+      "text": "A primeira história está em implementação. Vamos trabalhar nos detalhes da transação.",
+      "throughEvent": "EV-044-OWN1",
+      "scene": "implementation",
+      "processStage": "build",
+      "flightLevel": "FL1"
+    },
+    {
+      "id": "B-014",
+      "chapter": "obstacle",
+      "speaker": "frontend",
+      "text": "Temos um impedimento: o ambiente de integração está indisponível.",
+      "throughEvent": "EV-046",
+      "scene": "implementation",
+      "processStage": "build",
+      "flightLevel": "FL1"
+    },
+    {
+      "id": "B-015",
+      "chapter": "obstacle",
+      "speaker": "frontend",
+      "text": "O ambiente foi restabelecido. Podemos continuar.",
+      "throughEvent": "EV-047",
+      "scene": "implementation",
+      "processStage": "build",
+      "flightLevel": "FL1"
+    },
+    {
+      "id": "B-016",
+      "chapter": "race",
+      "speaker": "frontend",
+      "text": "O código foi revisado e as evidências de teste registradas. A história está pronta para testes.",
+      "throughEvent": "EV-052-OWN1",
+      "scene": "implementation",
+      "processStage": "build",
+      "flightLevel": "FL1"
+    },
+    {
+      "id": "B-017",
+      "chapter": "race",
+      "speaker": "qa",
+      "text": "Vou executar os testes sistêmicos da primeira história.",
+      "throughEvent": "EV-053-OWN2",
+      "scene": "testing",
+      "processStage": "test",
+      "flightLevel": "FL1"
+    },
+    {
+      "id": "B-018",
+      "chapter": "quality",
+      "speaker": "qa",
+      "text": "Encontrei uma falha de validação de entrada. Ela fica vinculada à história em teste.",
+      "throughEvent": "EV-054",
+      "scene": "testing",
+      "processStage": "test",
+      "flightLevel": "FL1"
+    },
+    {
+      "id": "B-019",
+      "chapter": "quality",
+      "speaker": "qa",
+      "text": "A correção foi retestada. A história permaneceu na etapa de teste.",
+      "throughEvent": "EV-056",
+      "scene": "testing",
+      "processStage": "test",
+      "flightLevel": "FL1"
+    },
+    {
+      "id": "B-020",
+      "chapter": "quality",
+      "speaker": "qa",
+      "text": "As evidências foram concluídas. A primeira história está fechada.",
+      "throughEvent": "EV-060",
+      "scene": "testing",
+      "processStage": "test",
+      "flightLevel": "FL1"
+    },
+    {
+      "id": "B-021",
+      "chapter": "second",
+      "speaker": "backend",
+      "text": "A segunda história entrou em implementação: explicar os alertas.",
+      "throughEvent": "EV-065",
+      "scene": "implementation",
+      "processStage": "build",
+      "flightLevel": "FL1"
+    },
+    {
+      "id": "B-022",
+      "chapter": "second",
+      "speaker": "backend",
+      "text": "A segunda história está pronta para testes após a revisão do código.",
+      "throughEvent": "EV-071",
+      "scene": "implementation",
+      "processStage": "build",
+      "flightLevel": "FL1"
+    },
+    {
+      "id": "B-023",
+      "chapter": "second",
+      "speaker": "qa",
+      "text": "Agora vamos validar a segunda história.",
+      "throughEvent": "EV-072-OWN2",
+      "scene": "testing",
+      "processStage": "test",
+      "flightLevel": "FL1"
+    },
+    {
+      "id": "B-024",
+      "chapter": "second",
+      "speaker": "qa",
+      "text": "Os testes foram concluídos. As duas histórias estão fechadas.",
+      "throughEvent": "EV-076",
+      "scene": "testing",
+      "processStage": "test",
+      "flightLevel": "FL1"
+    },
+    {
+      "id": "B-025",
+      "chapter": "delivery",
+      "speaker": "devops",
+      "text": "Com as histórias encerradas, o épico segue para homologação.",
+      "throughEvent": "EV-079",
+      "scene": "deployment",
+      "processStage": null,
+      "flightLevel": "FL2"
+    },
+    {
+      "id": "B-026",
+      "chapter": "delivery",
+      "speaker": "qa",
+      "text": "O aceite de homologação foi revisado e o gate aprovado.",
+      "throughEvent": "EV-084",
+      "scene": "deployment",
+      "processStage": null,
+      "flightLevel": "FL2"
+    },
+    {
+      "id": "B-027",
+      "chapter": "delivery",
+      "speaker": "qa",
+      "text": "As evidências de homologação estão completas. Podemos encaminhar para produção.",
+      "throughEvent": "EV-088",
+      "scene": "deployment",
+      "processStage": null,
+      "flightLevel": "FL2"
+    },
+    {
+      "id": "B-028",
+      "chapter": "delivery",
+      "speaker": "devops",
+      "text": "A implantação foi registrada. O épico está em produção.",
+      "throughEvent": "EV-090",
+      "scene": "deployment",
+      "processStage": null,
+      "flightLevel": "FL2"
+    },
+    {
+      "id": "B-029",
+      "chapter": "delivery",
+      "speaker": "devops",
+      "text": "A estabilidade foi verificada. O épico e a iniciativa foram encerrados.",
+      "throughEvent": "EV-093",
+      "scene": "deployment",
+      "processStage": null,
+      "flightLevel": "FL2"
+    },
+    {
+      "id": "B-030",
+      "chapter": "outcome",
+      "speaker": "product-lead",
+      "text": "Neste exemplo fictício, registramos 5% de falsos positivos. Agora é hora de avaliar o outcome e aprender.",
+      "throughEvent": "EV-095",
+      "scene": "results",
+      "processStage": null,
+      "flightLevel": "FL3"
+    }
+  ],
+  "metricLabels": {
+    "falsePositiveRate": "Taxa de falsos positivos"
+  },
+  "actorAvatars": {
+    "produto": "product-lead",
+    "assistant": "ai-agent",
+    "arquiteto": "architect",
+    "qa": "qa",
+    "devops": "devops",
+    "dev-front": "frontend",
+    "dev-back": "backend",
+    "analista": "business-analyst",
+    "design": "product-designer"
+  },
+  "notices": [
+    {
+      "id": "NOTICE-ILLUSTRATIVE",
+      "beforeBeat": "B-012",
+      "variant": "orientation",
+      "icon": "info",
+      "title": "Um exemplo, não uma prescrição",
+      "text": "A jornada apresenta um cenário fictício de colaboração entre pessoas e IA. As atividades e os resultados ilustram possibilidades de execução, sem estabelecer novas políticas de processo.",
+      "duration": "auto",
+      "requireAcknowledgement": true,
+      "scope": "global"
+    }
+  ],
+  "artifactDocuments": {
+    "EV-013": "antifraude/prd.md",
+    "EV-026": "antifraude/design-doc.md",
+    "EV-081": "antifraude/homologacao.md"
+  },
+  "summary": {
+    "title": "Jornada concluída",
+    "text": "Da oportunidade à entrega: acompanhe os resultados registrados ao longo desta simulação.",
+    "durationMs": 12000
+  },
+  "processStages": [
+    {
+      "id": "analysis",
+      "title": "Analisar e projetar solução",
+      "flightLevel": "FL2"
+    },
+    {
+      "id": "build",
+      "title": "Implementar",
+      "flightLevel": "FL1"
+    },
+    {
+      "id": "test",
+      "title": "Testar",
+      "flightLevel": "FL1"
+    }
+  ],
+  "planSchedules": {
+    "INI-001": [
+      {
+        "atEvent": "EV-002",
+        "start": 0,
+        "end": 30
+      }
+    ],
+    "SOL-001": [
+      {
+        "atEvent": "EV-007",
+        "start": 2,
+        "end": 5
+      }
+    ],
+    "SOL-002": [
+      {
+        "atEvent": "EV-010",
+        "start": 4,
+        "end": 6
+      }
+    ],
+    "EP-001": [
+      {
+        "atEvent": "EV-017",
+        "start": 6,
+        "end": 28
+      }
+    ],
+    "ST-001": [
+      {
+        "atEvent": "EV-030",
+        "start": 10,
+        "end": 21
+      }
+    ],
+    "ST-002": [
+      {
+        "atEvent": "EV-031",
+        "start": 10,
+        "end": 24
+      }
+    ]
+  }
+}

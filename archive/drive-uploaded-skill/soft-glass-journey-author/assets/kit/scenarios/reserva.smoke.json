@@ -1,0 +1,96 @@
+{
+  "contractVersion": "1.0",
+  "schemaVersion": 1,
+  "id": "demo-reserva",
+  "title": "Reserva de recarga · demonstração curta",
+  "description": "Exemplo sintético de troca de cenário, não roteiro oficial.",
+  "mode": "AI-Assisted",
+  "config": {},
+  "chapters": [
+    {
+      "id": "discovery",
+      "title": "Investigar a necessidade",
+      "subtitle": "Reserva de recarga",
+      "description": "Entender a dificuldade de reservar um ponto.",
+      "flightLevel": "FL3"
+    }
+  ],
+  "events": [
+    {
+      "id": "E-001",
+      "day": 0,
+      "type": "dialogue",
+      "actor": {
+        "id": "produto",
+        "kind": "human"
+      },
+      "payload": {
+        "text": "As pessoas precisam reservar uma recarga."
+      }
+    },
+    {
+      "id": "E-002",
+      "day": 0,
+      "type": "issue.create",
+      "actor": {
+        "id": "produto",
+        "kind": "human"
+      },
+      "payload": {
+        "id": "INI-V01",
+        "kind": "initiative",
+        "title": "Reserva de recarga"
+      }
+    },
+    {
+      "id": "E-003",
+      "day": 1,
+      "type": "metric.observe",
+      "actor": {
+        "id": "produto",
+        "kind": "human"
+      },
+      "payload": {
+        "name": "reservationRate",
+        "value": 60,
+        "unit": "%"
+      }
+    }
+  ],
+  "beats": [
+    {
+      "id": "B-1",
+      "chapter": "discovery",
+      "speaker": "product-lead",
+      "text": "Pessoal, precisamos entender a dificuldade de reservar uma recarga.",
+      "throughEvent": null
+    },
+    {
+      "id": "B-2",
+      "chapter": "discovery",
+      "speaker": "product-lead",
+      "text": "Vou registrar essa oportunidade.",
+      "throughEvent": "E-002"
+    },
+    {
+      "id": "B-3",
+      "chapter": "discovery",
+      "speaker": "ai-agent",
+      "text": "Posso ajudar a investigar?",
+      "throughEvent": "E-002"
+    },
+    {
+      "id": "B-4",
+      "chapter": "discovery",
+      "speaker": "product-lead",
+      "text": "Aqui está nossa primeira observação fictícia.",
+      "throughEvent": "E-003"
+    }
+  ],
+  "metricLabels": {
+    "reservationRate": "Taxa de reserva"
+  },
+  "actorAvatars": {
+    "produto": "product-lead"
+  }
+}

@@ -1,0 +1,444 @@
+{
+  "format": "soft-glass.journey/1",
+  "scenario": {
+    "contractVersion": "1.0",
+    "schemaVersion": 1,
+    "id": "commercial-demo",
+    "title": "Do lead ao contrato",
+    "description": "Jornada comercial fictícia: qualificação, proposta, aprovação, negociação e fechamento. Não representa um processo oficial do CPQD.",
+    "mode": "AI-Assisted",
+    "config": {},
+    "processStages": [
+      {
+        "id": "lead",
+        "title": "Prospecção",
+        "flightLevel": "CRM"
+      },
+      {
+        "id": "qualified",
+        "title": "Qualificação",
+        "flightLevel": "CRM"
+      },
+      {
+        "id": "proposal",
+        "title": "Proposta",
+        "flightLevel": "CRM"
+      },
+      {
+        "id": "negotiation",
+        "title": "Negociação",
+        "flightLevel": "CRM"
+      },
+      {
+        "id": "done",
+        "title": "Contrato fechado",
+        "flightLevel": "CRM"
+      }
+    ],
+    "chapters": [
+      {
+        "id": "lead",
+        "title": "Prospecção",
+        "subtitle": "Jornada comercial fictícia",
+        "description": "Prospecção"
+      },
+      {
+        "id": "qualified",
+        "title": "Qualificação",
+        "subtitle": "Jornada comercial fictícia",
+        "description": "Qualificação"
+      },
+      {
+        "id": "proposal",
+        "title": "Proposta",
+        "subtitle": "Jornada comercial fictícia",
+        "description": "Proposta"
+      },
+      {
+        "id": "negotiation",
+        "title": "Negociação",
+        "subtitle": "Jornada comercial fictícia",
+        "description": "Negociação"
+      },
+      {
+        "id": "done",
+        "title": "Contrato fechado",
+        "subtitle": "Jornada comercial fictícia",
+        "description": "Contrato fechado"
+      }
+    ],
+    "events": [
+      {
+        "id": "E-001",
+        "day": 0,
+        "type": "issue.create",
+        "actor": {
+          "id": "seller",
+          "kind": "human"
+        },
+        "payload": {
+          "id": "OP-01",
+          "kind": "opportunity",
+          "title": "Solução de atendimento"
+        }
+      },
+      {
+        "id": "E-002",
+        "day": 0,
+        "type": "issue.create",
+        "actor": {
+          "id": "seller",
+          "kind": "human"
+        },
+        "payload": {
+          "id": "OP-02",
+          "kind": "opportunity",
+          "title": "Portal de serviços"
+        }
+      },
+      {
+        "id": "E-003",
+        "day": 0,
+        "type": "dialogue",
+        "actor": {
+          "id": "assistant",
+          "kind": "ai"
+        },
+        "payload": {
+          "text": "Preparar perguntas de qualificação"
+        }
+      },
+      {
+        "id": "E-004",
+        "day": 2,
+        "type": "dialogue",
+        "actor": {
+          "id": "buyer",
+          "kind": "human"
+        },
+        "payload": {
+          "text": "Necessidade de atendimento"
+        }
+      },
+      {
+        "id": "E-005",
+        "day": 2,
+        "type": "issue.assign",
+        "actor": {
+          "id": "seller",
+          "kind": "human"
+        },
+        "payload": {
+          "id": "OP-01",
+          "person": {
+            "id": "seller",
+            "kind": "human"
+          }
+        }
+      },
+      {
+        "id": "E-006",
+        "day": 2,
+        "type": "issue.move",
+        "actor": {
+          "id": "seller",
+          "kind": "human"
+        },
+        "payload": {
+          "id": "OP-01",
+          "to": "qualified"
+        }
+      },
+      {
+        "id": "E-007",
+        "day": 3,
+        "type": "issue.move",
+        "actor": {
+          "id": "seller",
+          "kind": "human"
+        },
+        "payload": {
+          "id": "OP-02",
+          "to": "qualified"
+        }
+      },
+      {
+        "id": "E-008",
+        "day": 3,
+        "type": "block.set",
+        "actor": {
+          "id": "seller",
+          "kind": "human"
+        },
+        "payload": {
+          "id": "OP-02",
+          "reason": "Aguardando requisitos do cliente"
+        }
+      },
+      {
+        "id": "E-009",
+        "day": 4,
+        "type": "issue.move",
+        "actor": {
+          "id": "seller",
+          "kind": "human"
+        },
+        "payload": {
+          "id": "OP-01",
+          "to": "proposal"
+        }
+      },
+      {
+        "id": "E-010",
+        "day": 4,
+        "type": "artifact.create",
+        "actor": {
+          "id": "assistant",
+          "kind": "ai"
+        },
+        "payload": {
+          "id": "PROP-01",
+          "issue": "OP-01",
+          "kind": "commercial-proposal",
+          "title": "Proposta comercial"
+        }
+      },
+      {
+        "id": "E-011",
+        "day": 5,
+        "type": "artifact.review",
+        "actor": {
+          "id": "manager",
+          "kind": "human"
+        },
+        "payload": {
+          "id": "PROP-01",
+          "decision": "approved"
+        }
+      },
+      {
+        "id": "E-012",
+        "day": 5,
+        "type": "gate.open",
+        "actor": {
+          "id": "manager",
+          "kind": "human"
+        },
+        "payload": {
+          "id": "G-01",
+          "issue": "OP-01",
+          "before": "negotiation",
+          "artifacts": [
+            "PROP-01"
+          ]
+        }
+      },
+      {
+        "id": "E-013",
+        "day": 5,
+        "type": "gate.decide",
+        "actor": {
+          "id": "manager",
+          "kind": "human"
+        },
+        "payload": {
+          "id": "G-01",
+          "decision": "approved"
+        }
+      },
+      {
+        "id": "E-014",
+        "day": 6,
+        "type": "issue.move",
+        "actor": {
+          "id": "seller",
+          "kind": "human"
+        },
+        "payload": {
+          "id": "OP-01",
+          "to": "negotiation"
+        }
+      },
+      {
+        "id": "E-015",
+        "day": 7,
+        "type": "dialogue",
+        "actor": {
+          "id": "buyer",
+          "kind": "human"
+        },
+        "payload": {
+          "text": "Aceite comercial fictício"
+        }
+      },
+      {
+        "id": "E-016",
+        "day": 8,
+        "type": "issue.move",
+        "actor": {
+          "id": "seller",
+          "kind": "human"
+        },
+        "payload": {
+          "id": "OP-01",
+          "to": "done"
+        }
+      },
+      {
+        "id": "E-017",
+        "day": 8,
+        "type": "metric.observe",
+        "actor": {
+          "id": "seller",
+          "kind": "human"
+        },
+        "payload": {
+          "name": "contractValue",
+          "value": 120000,
+          "unit": "BRL"
+        }
+      },
+      {
+        "id": "E-018",
+        "day": 8,
+        "type": "dialogue",
+        "actor": {
+          "id": "manager",
+          "kind": "human"
+        },
+        "payload": {
+          "text": "Revisar pipeline"
+        }
+      }
+    ],
+    "beats": [
+      {
+        "id": "B-001",
+        "chapter": "lead",
+        "processStage": "lead",
+        "scene": "sales-office",
+        "speaker": "seller",
+        "text": "Recebemos duas oportunidades. Vou registrar ambas no CRM.",
+        "throughEvent": "E-002"
+      },
+      {
+        "id": "B-002",
+        "chapter": "lead",
+        "processStage": "lead",
+        "scene": "sales-office",
+        "speaker": "ai-agent",
+        "text": "Posso organizar o contexto das empresas e preparar perguntas de qualificação.",
+        "throughEvent": "E-003"
+      },
+      {
+        "id": "B-003",
+        "chapter": "qualified",
+        "processStage": "qualified",
+        "scene": "sales-meeting",
+        "speaker": "buyer",
+        "text": "Precisamos reduzir o tempo de atendimento e ter visibilidade dos chamados.",
+        "throughEvent": "E-004"
+      },
+      {
+        "id": "B-004",
+        "chapter": "qualified",
+        "processStage": "qualified",
+        "scene": "sales-office",
+        "speaker": "seller",
+        "text": "A primeira oportunidade tem necessidade e patrocinador. Vou assumir a responsabilidade e iniciar a qualificação.",
+        "throughEvent": "E-006"
+      },
+      {
+        "id": "B-005",
+        "chapter": "qualified",
+        "processStage": "qualified",
+        "scene": "sales-office",
+        "speaker": "seller",
+        "text": "A segunda oportunidade também foi qualificada, mas ainda aguarda informações do cliente.",
+        "throughEvent": "E-008"
+      },
+      {
+        "id": "B-006",
+        "chapter": "proposal",
+        "processStage": "proposal",
+        "scene": "sales-office",
+        "speaker": "ai-agent",
+        "text": "Preparei uma proposta preliminar com escopo, premissas e valor fictício. A aprovação é humana.",
+        "throughEvent": "E-010"
+      },
+      {
+        "id": "B-007",
+        "chapter": "proposal",
+        "processStage": "proposal",
+        "scene": "sales-office",
+        "speaker": "manager",
+        "text": "Vou revisar a proposta e aprovar a passagem para negociação.",
+        "throughEvent": "E-013"
+      },
+      {
+        "id": "B-008",
+        "chapter": "negotiation",
+        "processStage": "negotiation",
+        "scene": "sales-meeting",
+        "speaker": "seller",
+        "text": "Com a aprovação registrada, podemos negociar os termos com o cliente.",
+        "throughEvent": "E-014"
+      },
+      {
+        "id": "B-009",
+        "chapter": "negotiation",
+        "processStage": "negotiation",
+        "scene": "sales-meeting",
+        "speaker": "buyer",
+        "text": "Concordamos com o escopo e o valor de R$ 120 mil. Podemos formalizar.",
+        "throughEvent": "E-015"
+      },
+      {
+        "id": "B-010",
+        "chapter": "done",
+        "processStage": "done",
+        "scene": "sales-office",
+        "speaker": "seller",
+        "text": "Contrato fechado. A segunda oportunidade permanece em acompanhamento.",
+        "throughEvent": "E-017"
+      },
+      {
+        "id": "B-011",
+        "chapter": "done",
+        "processStage": "done",
+        "scene": "sales-office",
+        "speaker": "manager",
+        "text": "O pipeline tem um contrato fechado e uma oportunidade impedida. O próximo passo é acompanhar o cliente pendente.",
+        "throughEvent": "E-018"
+      }
+    ],
+    "actorAvatars": {
+      "seller": "seller",
+      "buyer": "buyer",
+      "manager": "manager",
+      "assistant": "ai-agent"
+    },
+    "metricLabels": {
+      "contractValue": "Valor do contrato (simulado)"
+    },
+    "summary": {
+      "title": "Resultados comerciais",
+      "text": "Um contrato fechado, uma oportunidade em andamento. Valores ilustrativos.",
+      "durationMs": 12000
+    },
+    "artifactDocuments": {
+      "E-010": "commercial/proposta.md"
+    }
+  },
+  "documents": {
+    "E-010": "# Proposta comercial — demonstração\n\n**Valor fictício:** R$ 120.000.\n\n## Escopo\nImplantar solução de atendimento e acompanhamento de chamados.\n\n## Premissas\nDisponibilidade de representantes do cliente e validação conjunta do escopo.\n\n## Aprovação\nRevisão humana antes da negociação.\n\nDocumento ilustrativo, sem validade comercial.\n"
+  },
+  "options": {
+    "workflow": "commercial@1",
+    "terminology": "commercial@1",
+    "presentation": "commercial@1",
+    "metrics": "commercial@1",
+    "category": "Processo comercial",
+    "cover": "sales-office"
+  }
+}

@@ -1,0 +1,12 @@
+# Briefing de jornada
+- ID e título:
+- Objetivo didático:
+- Público:
+- Contexto de negócio e fontes:
+- Escopo (início, fim, dentro/fora do processo):
+- Workflow aprovado e versão:
+- Papéis humanos e IA:
+- Entregas, decisões e gates relevantes:
+- Indicadores observados (fonte, unidade, período ou explicitamente fictícios):
+- Premissas e lacunas:
+- Critérios de aceitação do conteúdo:

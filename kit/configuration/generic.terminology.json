@@ -1,0 +1,20 @@
+{
+  "processTitle": "Atender solicitações",
+  "chatTitle": "Conversa da equipe",
+  "systemLabel": "Sistema simulado",
+  "levelLabel": "Nível de trabalho",
+  "planTitle": "Hierarquia dos itens",
+  "closedLabel": "Solicitações concluídas",
+  "itemPlural": "item(ns)",
+  "epicPlural": "item(ns)",
+  "types": {
+    "initiative": "Iniciativa",
+    "epic": "Épico",
+    "story": "História",
+    "solution": "Solução",
+    "experiment": "Experimento",
+    "defect": "Defeito",
+    "task": "Tarefa",
+    "request": "Solicitação"
+  }
+}

@@ -1,0 +1,112 @@
+[
+  {
+    "case": "antifraude-1440",
+    "pass": true,
+    "trace_differences": [],
+    "images": {
+      "initial": {
+        "pass": true,
+        "changed_ratio": 0.0,
+        "mae": 6.387820828814617e-05,
+        "worst_tile_ratio": 0.0
+      },
+      "typing": {
+        "pass": true,
+        "changed_ratio": 0.0,
+        "mae": 0.0,
+        "worst_tile_ratio": 0.0
+      },
+      "commit": {
+        "pass": true,
+        "changed_ratio": 0.0,
+        "mae": 0.0,
+        "worst_tile_ratio": 0.0
+      },
+      "transition": {
+        "pass": true,
+        "changed_ratio": 0.0,
+        "mae": 0.0,
+        "worst_tile_ratio": 0.0
+      },
+      "action": {
+        "pass": true,
+        "changed_ratio": 0.0,
+        "mae": 0.0,
+        "worst_tile_ratio": 0.0
+      },
+      "exit": {
+        "pass": true,
+        "changed_ratio": 0.0,
+        "mae": 0.0,
+        "worst_tile_ratio": 0.0
+      },
+      "final": {
+        "pass": true,
+        "changed_ratio": 0.0,
+        "mae": 0.0,
+        "worst_tile_ratio": 0.0
+      },
+      "roadmap": {
+        "pass": true,
+        "changed_ratio": 0.0,
+        "mae": 0.0,
+        "worst_tile_ratio": 0.0
+      }
+    }
+  },
+  {
+    "case": "antifraude-390",
+    "pass": true,
+    "trace_differences": [],
+    "images": {
+      "initial": {
+        "pass": true,
+        "changed_ratio": 0.0,
+        "mae": 0.0022000022000022,
+        "worst_tile_ratio": 0.0
+      },
+      "typing": {
+        "pass": true,
+        "changed_ratio": 0.0,
+        "mae": 0.0,
+        "worst_tile_ratio": 0.0
+      },
+      "commit": {
+        "pass": true,
+        "changed_ratio": 0.0,
+        "mae": 0.0,
+        "worst_tile_ratio": 0.0
+      },
+      "transition": {
+        "pass": true,
+        "changed_ratio": 0.0,
+        "mae": 1.5271605503886623e-06,
+        "worst_tile_ratio": 0.0
+      },
+      "action": {
+        "pass": true,
+        "changed_ratio": 4.021070408942861e-06,
+        "mae": 0.005211754035590941,
+        "worst_tile_ratio": 0.00018310546875
+      },
+      "exit": {
+        "pass": true,
+        "changed_ratio": 1.6084281635771444e-05,
+        "mae": 0.0034965441133763143,
+        "worst_tile_ratio": 0.000732421875
+      },
+      "final": {
+        "pass": true,
+        "changed_ratio": 0.0,
+        "mae": 0.0,
+        "worst_tile_ratio": 0.0
+      },
+      "roadmap": {
+        "pass": true,
+        "changed_ratio": 0.0,
+        "mae": 0.0,
+        "worst_tile_ratio": 0.0
+      }
+    }
+  }
+]

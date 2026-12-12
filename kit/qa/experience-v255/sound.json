@@ -1,0 +1,37 @@
+{
+  "spec_equal": true,
+  "waveforms": {
+    "create": {
+      "pass": true,
+      "max_delta_pcm16": 0
+    },
+    "move": {
+      "pass": true,
+      "max_delta_pcm16": 0
+    },
+    "approval": {
+      "pass": true,
+      "max_delta_pcm16": 0
+    },
+    "artifact": {
+      "pass": true,
+      "max_delta_pcm16": 0
+    },
+    "attention": {
+      "pass": true,
+      "max_delta_pcm16": 0
+    },
+    "resolution": {
+      "pass": true,
+      "max_delta_pcm16": 0
+    },
+    "chapter": {
+      "pass": true,
+      "max_delta_pcm16": 0
+    },
+    "summary": {
+      "pass": true,
+      "max_delta_pcm16": 0
+    }
+  }
+}

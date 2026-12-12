@@ -1,0 +1,4 @@
+interface:
+  display_name: "Soft Glass Journey Author"
+  short_description: "Roteirize e valide jornadas para o Living Studio"
+  default_prompt: "Vamos construir uma jornada colaborativamente e, quando eu pedir, exportar um Journey Package validado."

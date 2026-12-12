@@ -1,0 +1,19 @@
+{
+  "processTitle": "Desenvolver Software",
+  "chatTitle": "Conversa da squad",
+  "systemLabel": "Jira simulado",
+  "levelLabel": "Flight Level",
+  "planTitle": "Hierarquia dos tickets",
+  "closedLabel": "Histórias concluídas",
+  "itemPlural": "item(ns)",
+  "epicPlural": "épico(s)",
+  "types": {
+    "initiative": "Iniciativa",
+    "epic": "Épico",
+    "story": "História",
+    "solution": "Solução",
+    "experiment": "Experimento",
+    "defect": "Defeito",
+    "task": "Tarefa"
+  }
+}

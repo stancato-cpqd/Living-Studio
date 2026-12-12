@@ -1,0 +1,16 @@
+{
+  "characters": [
+    {
+      "id": "service-lead",
+      "role": "Especialista de atendimento",
+      "avatar": "assets/characters/product-lead/avatar.webp",
+      "body": "assets/characters/product-lead/full-body.webp"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "service-office",
+      "file": "assets/scenes/discovery.webp"
+    }
+  ]
+}

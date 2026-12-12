@@ -1,0 +1,38 @@
+{
+  "cards": [
+    {
+      "label": "Atendimentos em curso",
+      "source": "wip",
+      "icon": "◇",
+      "target": 5
+    },
+    {
+      "label": "Atendimentos concluídos",
+      "source": "throughput",
+      "icon": "✓",
+      "target": 5
+    },
+    {
+      "label": "Tempo de atendimento",
+      "source": "cycleTime",
+      "unit": "dias",
+      "precision": 1,
+      "target": 10
+    }
+  ],
+  "summary": [
+    {
+      "label": "Atendimentos concluídos",
+      "source": "closed"
+    },
+    {
+      "label": "Pendentes",
+      "source": "open"
+    },
+    {
+      "label": "Duração simulada",
+      "source": "day",
+      "unit": "dias"
+    }
+  ]
+}

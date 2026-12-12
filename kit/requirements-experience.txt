@@ -1,0 +1,2 @@
+# Install in addition to requirements.txt. Chromium and ffmpeg are system tools.
+numpy>=1.26,<3

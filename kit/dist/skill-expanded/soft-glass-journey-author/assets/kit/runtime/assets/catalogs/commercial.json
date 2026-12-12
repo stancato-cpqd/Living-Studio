@@ -1,0 +1,32 @@
+{
+  "characters": [
+    {
+      "id": "seller",
+      "role": "Executivo comercial",
+      "avatar": "assets/characters/product-lead/avatar.webp",
+      "body": "assets/characters/product-lead/full-body.webp"
+    },
+    {
+      "id": "buyer",
+      "role": "Cliente",
+      "avatar": "assets/characters/client/avatar.webp",
+      "body": "assets/characters/client/full-body.webp"
+    },
+    {
+      "id": "manager",
+      "role": "Gerente comercial",
+      "avatar": "assets/characters/business-analyst/avatar.webp",
+      "body": "assets/characters/business-analyst/full-body.webp"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "sales-office",
+      "file": "assets/scenes/discovery.webp"
+    },
+    {
+      "id": "sales-meeting",
+      "file": "assets/scenes/architecture.webp"
+    }
+  ]
+}
