@@ -57,5 +57,100 @@
       "ai-agent": {"position": "no meio do quadro, mais perto da designer", "posture": "flutuando", "action": "acompanha a discussão e os próximos passos"}
     },
     "direction": "Mostre a relação entre a designer em pé perto da lousa e a líder sentada em primeiro plano. Reserve espaço visual para a profundidade da sala."
+  },
+  {
+    "id": "discovery-entrevista",
+    "environment": "discovery",
+    "beats": [
+      "B-017",
+      "B-018",
+      "B-019",
+      "B-020",
+      "B-021"
+    ],
+    "camera": {
+      "framing": "plano médio próximo da entrevista, rostos e parte do tablet",
+      "angle": "lateral de perfil a três quartos, da lateral da mesa à altura dos olhos dos entrevistados"
+    },
+    "blocking": {
+      "product-designer": {
+        "position": "no primeiro plano à esquerda, junto à janela, de perfil",
+        "posture": "sentada de lado para a câmera",
+        "action": "escuta com atenção, segurando tablet e caneta"
+      },
+      "client": {
+        "position": "à direita, do outro lado da mesa",
+        "posture": "sentado em três quartos",
+        "action": "reconstitui a última solicitação, indicando a sequência com uma mão"
+      }
+    },
+    "direction": "Dê ênfase ao olhar de quem escuta e ao gesto do cliente. A história trata de uma entrevista humana nesta composição."
+  },
+  {
+    "id": "discovery-sintese",
+    "environment": "discovery",
+    "beats": [
+      "B-022",
+      "B-023",
+      "B-024",
+      "B-025",
+      "B-026"
+    ],
+    "camera": {
+      "framing": "plano geral de corpo inteiro com espaço entre a lousa e a mesa",
+      "angle": "câmera oblíqua do lado oposto ao da entrevista, com o quadro de notas no fundo e a ponta da mesa no primeiro plano"
+    },
+    "blocking": {
+      "product-designer": {
+        "position": "esquerda, à frente da lousa",
+        "posture": "em pé, com os dois pés visíveis",
+        "action": "agrupa notas coloridas"
+      },
+      "product-lead": {
+        "position": "à direita, mais afastada da lousa, ao lado da ponta da mesa",
+        "posture": "em pé, apoiada levemente na mesa",
+        "action": "compara as duas situações registradas em um tablet"
+      },
+      "ai-agent": {
+        "position": "entre a lousa e a mesa, pequeno",
+        "posture": "flutuando",
+        "action": "auxilia a síntese"
+      }
+    },
+    "direction": "Distribua o trio no espaço, com profundidade. Use a mesa e os post-its como elementos do mesmo ambiente."
+  },
+  {
+    "id": "discovery-escolha-teste",
+    "environment": "discovery",
+    "beats": [
+      "B-027",
+      "B-028",
+      "B-029",
+      "B-030",
+      "B-031",
+      "B-032"
+    ],
+    "camera": {
+      "framing": "plano médio-aberto inclinado levemente sobre a mesa, com as mãos e protótipos visíveis",
+      "angle": "diagonal da cabeceira da mesa, câmera um pouco elevada para ver papéis e as diferentes alturas do elenco"
+    },
+    "blocking": {
+      "product-lead": {
+        "position": "esquerda em primeiro plano, junto à mesa",
+        "posture": "sentada",
+        "action": "aponta com gesto natural para dois protótipos de papel sem textos"
+      },
+      "product-designer": {
+        "position": "à direita, do outro lado da mesa",
+        "posture": "em pé, inclinada para olhar os papéis",
+        "action": "apoia uma mão na mesa e reage à proposta de teste"
+      },
+      "ai-agent": {
+        "position": "ao fundo entre as duas, menor",
+        "posture": "flutuando",
+        "action": "acompanha e registra próximos passos"
+      }
+    },
+    "direction": "Mostre que a equipe está decidindo qual teste fazer. Os dois protótipos de papel têm apenas formas simples, sem palavras legíveis."
   }
 ]

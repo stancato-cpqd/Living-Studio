@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def main(site):
     url = (site / "journeys" / f"{JOURNEY_ID}.html").resolve().as_uri()
-    plan = json.loads((ROOT / "examples/jatai-cap01.scene-generation.json").read_text(encoding="utf-8"))
+    plan = json.loads((ROOT / "examples/jatai.scene-generation.json").read_text(encoding="utf-8"))
     manifest = json.loads((ROOT / "journeys" / JOURNEY_ID / "visual-manifest.json").read_text(encoding="utf-8"))
     scene_ids = {beat: shot["id"] for shot in plan for beat in shot["beats"]}
     assert {beat: ref["imageId"] for beat, ref in manifest["beats"].items()} == scene_ids
@@ -36,6 +36,7 @@ def main(site):
               const scenario = DATA.scenario;
               const end = SGEngine.replay(scenario);
               const issue = end.issues[issueId];
+              const firstChapter = SGEngine.replay(scenario, DATA.beats[DATA.beatIds.indexOf('B-016')][0]);
               const executions = issue.jiraHistory.map(({operation, requestedBy, executedBy}) =>
                 [operation, requestedBy, executedBy]);
               const rejected = [];
@@ -65,7 +66,10 @@ def main(site):
                 await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
                 return i;
               }
-              for (const id of [...DATA.beatIds, 'B-004', 'B-003', 'B-015']) {
+              const chapterIntro = q.frames.find(f => f.kind === 'intro' && f.chapter === 'discovery-evidence');
+              q.seek(chapterIntro.start + chapterIntro.ms * .6);
+              const chapterTitle = document.querySelector('#chapterTitle').textContent;
+              for (const id of [...DATA.beatIds, 'B-004', 'B-003', 'B-017', 'B-016', 'B-031', 'B-015']) {
                 const i = await seek(id);
                 const cast = DATA.cast.find(c => c.id === DATA.beats[i][2]);
                 const avatar = document.querySelector('#speakerAvatar');
@@ -84,6 +88,10 @@ def main(site):
               return {
                 executions, rejected, speechOK, status: issue.status, level: issue.level,
                 responsible: issue.ownership.assignee.id, documents: issue.documentLinks,
+                firstChapterDocuments: firstChapter.issues[issueId].documentLinks,
+                firstChapterSolutions: Object.keys(firstChapter.solutions).length,
+                alternatives: Object.values(end.solutions).map(s => [s.id, s.status, s.experiments.length]),
+                chapterTitle,
                 aiActions: SGEngine.metrics(end).aiActions,
                 movedBeforeDocuments: scenario.events.findIndex(e => e.payload.to === 'discovery')
                   < scenario.events.findIndex(e => e.type === 'artifact.create'),
@@ -91,16 +99,31 @@ def main(site):
             }""", expected_scenes)
             assert results["executions"] == [
                 ["create", "produto", "assistant"], ["update", "produto", "assistant"],
+                ["update", "produto", "assistant"],
             ], results
             assert all(results["rejected"]) and all(results["speechOK"]), results
             assert results["status"] == "Em análise/discovery" and results["level"] == "FL3", results
-            assert results["responsible"] == "produto" and results["aiActions"] == 2, results
-            assert results["documents"] == ["DOC-01", "DOC-02"] and results["movedBeforeDocuments"], results
+            assert results["responsible"] == "produto" and results["aiActions"] == 3, results
+            assert results["firstChapterDocuments"] == ["DOC-01", "DOC-02"] and results["movedBeforeDocuments"], results
+            assert results["documents"] == ["DOC-01", "DOC-02", "DOC-03", "DOC-04"], results
+            assert results["chapterTitle"] == "O que as equipes precisam" and results["firstChapterSolutions"] == 0, results
+            assert results["alternatives"] == [
+                ["JAT-DEMO-S01", "draft", 0], ["JAT-DEMO-S02", "draft", 0],
+            ], results
             page.locator('#speechActions [data-action-event="EV-014"]').click()
             history = page.locator("#dialogBody").inner_text()
             for label in ("Descrição no Jira", "Criação solicitada por", "Atualização solicitada por",
                           "executada por", "roteiro de entrevistas"):
                 assert label in history, history
+            page.keyboard.press("Escape")
+            page.evaluate("""() => {
+              const q = SGSceneQA;
+              const frame = q.frames.find(f => f.kind === 'dialogue' && DATA.beatIds[f.i] === 'B-031');
+              q.seek(frame.start + frame.ms * .8);
+            }""")
+            page.locator('#speechActions [data-action-event="EV-023"]').click()
+            page.locator('#dialogBody [data-artifact="DOC-04"]').first.click()
+            assert "Sessões propostas" in page.locator("#dialogBody").inner_text()
             assert not errors, errors
             page.close()
         browser.close()
