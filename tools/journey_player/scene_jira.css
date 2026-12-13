@@ -35,3 +35,36 @@
   .scene-jira-card { padding: 4px; }
   .scene-jira-card img { width: 17px; height: 17px; }
 }
+
+/* Other committed changes use one centered card, never a duplicate board. */
+.scene-jira-overlay:not([data-mode="move"]) .scene-jira-head {
+  grid-template-columns: minmax(0,1fr); justify-content: center; gap: 1px;
+}
+.scene-jira-overlay:not([data-mode="move"]) .scene-jira-head span {
+  min-height: 0; padding: 2px 5px; background: transparent;
+}
+.scene-jira-overlay:not([data-mode="move"]) [data-to] {
+  font-size: 10px; font-weight: 500; line-height: 1.3; 
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+}
+.scene-jira-overlay:not([data-mode="move"]) :is(.scene-jira-drop,.scene-jira-arrow) { display: none; }
+.scene-jira-overlay:not([data-mode="move"]) .scene-jira-card {
+  width: min(85%, 260px); box-shadow: 0 0 calc(12px + 10px * var(--jira-pulse,0)) #a6aaff80, 0 3px 8px #1e223c55;
+}
+.scene-jira-mark {
+  flex: 0 0 20px; height: 20px; border-radius: 50%; display: grid; place-items: center;
+  font-size: 15px; font-weight: 800; color: var(--sg-primary,#7951cb);
+  background: color-mix(in srgb, var(--sg-primary,#7951cb) 15%, transparent);
+}
+.scene-jira-mark[hidden] { display: none; }
+.scene-jira-overlay:is([data-mode="create"],[data-mode="unblock"]) .scene-jira-mark {
+  color: #167951; background: #d9f5e6;
+}
+.scene-jira-overlay[data-mode="block"] .scene-jira-mark {
+  color: #a32744; background: #ffe0e6;
+}
+.scene-jira-overlay[data-mode="block"] .scene-jira-card { box-shadow: 0 0 14px #e66e8490; }
+@media (max-width: 600px) {
+  .scene-jira-overlay:not([data-mode="move"]) [data-to] { font-size: 10px; }
+  .scene-jira-mark { flex-basis: 17px; height: 17px; font-size: 12px; }
+}
