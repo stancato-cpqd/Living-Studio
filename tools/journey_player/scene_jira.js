@@ -1,4 +1,49 @@
-/* Scene-only projection of committed Jira moves. No timers or business mutations. */
+/* Scene-only projection of committed Jira changes. No timers or business mutations. */
+function projectSceneJira(e, previous, next) {
+  const p = e.payload, type = e.type;
+  const artifact = type === 'artifact.create' ? next.artifacts[p.id] : null;
+  const id = artifact ? artifact.issue : p.id;
+  const before = previous.issues[id], after = next.issues[id];
+  if (!after) return null;
+  const assignee = after.ownership?.assignee?.id || null;
+  const oldAssignee = before?.ownership?.assignee?.id || null;
+  const base = {event:e.id, type, id:after.id, title:after.title, level:after.level,
+    status:after.status, assignee, oldAssignee};
+  switch (type) {
+    case 'issue.move':
+      return before && before.status !== after.status
+        ? {...base, mode:'move', from:before.status, to:after.status} : null;
+    case 'issue.create':
+      return !before ? {...base, mode:'create', label:'Card criado', detail:after.status} : null;
+    case 'issue.update': {
+      if (!before) return null;
+      const prior = before.documentLinks || [], current = after.documentLinks || [];
+      const added = current.filter(id => !prior.includes(id));
+      const removed = prior.filter(id => !current.includes(id));
+      const description = before.description !== after.description;
+      const parts = [];
+      if (description) parts.push('Descrição atualizada');
+      if (added.length) parts.push('+' + added.length + (added.length === 1 ? ' documento vinculado' : ' documentos vinculados'));
+      if (removed.length) parts.push('−' + removed.length + (removed.length === 1 ? ' vínculo removido' : ' vínculos removidos'));
+      if (!parts.length) return null;
+      return {...base, mode:description ? 'update' : 'link',
+        label:description ? 'Card atualizado' : 'Vínculos de documentos', detail:parts.join(' · ')};
+    }
+    case 'issue.assign': case 'issue.unassign':
+      return before && oldAssignee !== assignee ? {...base, mode:'assign',
+        label:assignee ? 'Responsável definido' : 'Responsável removido', detail:after.status} : null;
+    case 'block.set':
+      return before && !before.blocked && after.blocked ? {...base, mode:'block',
+        label:'Impedimento registrado', detail:after.blocked.reason} : null;
+    case 'block.clear':
+      return before?.blocked && !after.blocked ? {...base, mode:'unblock',
+        label:'Impedimento resolvido', detail:p.resolution || after.status} : null;
+    case 'artifact.create':
+      return artifact && !previous.artifacts[p.id] ? {...base, mode:'link',
+        label:'Artefato criado', detail:artifact.kind + ' · ' + artifact.title} : null;
+    default: return null;
+  }
+}
 function sceneJiraController() {
   const pref = 'living-studio.jira-scene';
   const boardPref = 'living-studio.jira-board';
@@ -19,10 +64,19 @@ function sceneJiraController() {
     '<div class="scene-jira-track"><div class="scene-jira-drop"></div>' +
     '<span class="scene-jira-arrow">→</span><div class="scene-jira-card">' +
     '<div class="scene-jira-copy"><strong data-id></strong><span data-title></span></div>' +
-    '<img alt="" hidden></div></div>';
+    '<img alt="" hidden><span class="scene-jira-mark" hidden></span></div></div>';
   host.append(root);
   const card = root.querySelector('.scene-jira-card'), drop = root.querySelector('.scene-jira-drop');
-  const avatar = card.querySelector('img');
+  const avatar = card.querySelector('img'), mark = card.querySelector('.scene-jira-mark');
+  const from = root.querySelector('[data-from]'), to = root.querySelector('[data-to]');
+  function avatarFor(id) { return id && char(sc.actorAvatars?.[id] || id)?.avatar; }
+  function paintAvatar(id) {
+    const image = avatarFor(id);
+    if (image && avatar.getAttribute('src') !== image) avatar.src = image;
+    if (!image && avatar.hasAttribute('src')) avatar.removeAttribute('src');
+    avatar.hidden = !image;
+  }
+  function nameFor(id) { return id ? (char(sc.actorAvatars?.[id] || id)?.role || id) : 'Sem responsável'; }
   let enabled = read(pref, false), boardVisible = read(boardPref, true);
   let lastEvent = null;
   const cache = new Map();
@@ -30,19 +84,15 @@ function sceneJiraController() {
     panel?.classList.toggle('sg-jira-board-hidden', !boardVisible);
   }
   applyBoard();
-  function movesFor(i) {
+  function changesFor(i) {
     if (cache.has(i)) return cache.get(i);
-    const moves = [];
+    const changes = [];
     for (let j = i ? beats[i - 1][0] : 0; j < beats[i][0]; j++) {
-      const e = sc.events[j];
-      if (e.type !== 'issue.move') continue;
-      const before = states[j].issues[e.payload.id], after = states[j + 1].issues[e.payload.id];
-      if (!before || !after || before.status === after.status) continue;
-      moves.push({ event: e.id, id: after.id, title: after.title, from: before.status,
-        to: after.status, level: after.level, assignee: after.ownership?.assignee?.id });
+      const e = sc.events[j], change = projectSceneJira(e, states[j], states[j + 1]);
+      if (change) changes.push(change);
     }
-    cache.set(i, moves);
-    return moves;
+    cache.set(i, changes);
+    return changes;
   }
   const intersects = (a, b, pad = 5) => a.left < b.right + pad && a.right > b.left - pad &&
     a.top < b.bottom + pad && a.bottom > b.top - pad;
@@ -77,7 +127,7 @@ function sceneJiraController() {
   function render(i, f, t, intro, reduce) {
     if (!enabled || intro || document.body.classList.contains('tour-active') || !$('chapterIntro').hidden ||
         !f.plan || t < f.plan.commit) { hide(); return; }
-    const moves = movesFor(i);
+    const moves = changesFor(i);
     if (!moves.length) { hide(); return; }
     // The timeline is authoritative. Fit the effect into the existing action window.
     const elapsed = t - f.plan.commit;
@@ -88,22 +138,35 @@ function sceneJiraController() {
     const index = Math.min(moves.length - 1, Math.floor(elapsed / slot));
     const move = moves[index];
     const progress = Math.min(1, Math.max(0, (elapsed - index * slot) / slot));
+    const moving = move.mode === 'move';
     if (lastEvent !== move.event) {
-      root.querySelector('[data-from]').textContent = move.from;
-      root.querySelector('[data-to]').textContent = move.to;
+      root.dataset.mode = move.mode;
+      from.textContent = moving ? move.from : move.label;
+      to.textContent = moving ? move.to : (move.mode === 'assign'
+        ? nameFor(move.oldAssignee) + ' → ' + nameFor(move.assignee) : move.detail);
       root.querySelector('[data-id]').textContent = move.id;
       root.querySelector('[data-title]').textContent = move.title;
-      const image = move.assignee && char(move.assignee)?.avatar;
-      avatar.hidden = !image;
-      if (image) avatar.src = image; else avatar.removeAttribute('src');
+      mark.textContent = ({create:'+',update:'↻',assign:'↔',block:'!',unblock:'✓',link:'↗'})[move.mode] || '';
+      mark.hidden = moving;
       root.dataset.event = move.event;
       root.dataset.level = move.level;
       lastEvent = move.event;
     }
     const flight = reduce ? 1 : M.smooth(clamp((progress - .20) / .48));
-    card.style.left = (57 * flight) + '%';
-    card.style.transform = reduce ? 'none' : 'translateY(' + (-6 * Math.sin(Math.PI * flight)) + 'px)';
-    drop.style.opacity = String(1 - flight);
+    if (moving) {
+      card.style.left = (57 * flight) + '%';
+      card.style.transform = reduce ? 'none' : 'translateY(' + (-6 * Math.sin(Math.PI * flight)) + 'px)';
+      drop.style.opacity = String(1 - flight);
+      paintAvatar(move.assignee);
+    } else {
+      const entrance = reduce ? 1 : M.smooth(clamp(progress / .35));
+      const pulse = reduce ? 0 : Math.sin(Math.PI * clamp(progress / .65));
+      card.style.left = '50%';
+      card.style.transform = 'translateX(-50%) translateY(' + (move.mode === 'create' ? 8*(1-entrance) : 0) +
+        'px) scale(' + (move.mode === 'create' ? .94+.06*entrance : 1+.025*pulse) + ')';
+      card.style.setProperty('--jira-pulse', String(pulse));
+      paintAvatar(move.mode === 'assign' && !reduce && progress < .48 ? move.oldAssignee : move.assignee);
+    }
     root.style.opacity = String(reduce ? 1 : Math.min(1, progress / .12) *
       (elapsed > activeMs ? 1 - clamp((elapsed - activeMs) / exitMs) : 1));
     root.hidden = false;
