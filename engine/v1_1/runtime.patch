@@ -163,3 +163,9 @@
    "issue.create": "featured",
 +  "issue.update": "featured",
    "issue.move": "subtle",
+
+--- a/kit/runtime/src/app.js
++++ b/kit/runtime/src/app.js
+@@ -201,1 +201,1 @@
+-function advanceSpeech(){const f=frames[currentFrame];if(!f.plan)return;if(clock.playing){return;}unlockSound();const end=f.start+f.plan.exitStart;if(clock.time<end){manualTarget=end;clock.play();return;}if(currentFrame<frames.length-1)playManualFrame(currentFrame+1);}
++function advanceSpeech(){const f=frames[currentFrame];if(!f.plan)return;unlockSound();const end=f.start+f.plan.exitStart;if(clock.time<end){if(clock.playing)clock.pause();manualTarget=end;clock.play();return;}if(clock.playing)clock.pause();if(currentFrame<frames.length-1)playManualFrame(currentFrame+1);}
