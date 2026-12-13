@@ -36,20 +36,45 @@ def main(site):
                 q.seek(f.start);
                 await document.querySelector('#sceneNow').decode();
                 const before = root.hidden;
-                const elapsed = Math.min(3000, f.plan.exitStart-f.plan.commit);
-                q.seek(f.start+f.plan.commit+elapsed*.35);
+                // EV-003 (assignment) and EV-005 (move) share this beat.
+                const elapsed = Math.min(6000, f.plan.exitStart-f.plan.commit);
+                const slot = elapsed / 2;
+                q.seek(f.start+f.plan.commit+slot*.65);
+                const assignment = root.dataset.event === 'EV-003' &&
+                    root.dataset.mode === 'assign' && root.querySelector('[data-to]').textContent.includes('→');
+                q.seek(f.start+f.plan.commit+slot+slot*.35);
                 const middle = !root.hidden && root.dataset.event === event.id;
                 const visible = getComputedStyle(root).visibility !== 'hidden';
                 const fields = [root.querySelector('[data-from]').textContent,root.querySelector('[data-to]').textContent];
                 const pos = parseFloat(root.querySelector('.scene-jira-card').style.left);
-                q.seek(f.start+f.plan.commit+elapsed*.85);
+                q.seek(f.start+f.plan.commit+slot+slot*.85);
                 const end = parseFloat(root.querySelector('.scene-jira-card').style.left);
+                const examples = [];
+                for (const [id,mode,label] of [
+                    ['EV-002','create','Card criado'],
+                    ['EV-009','link','Artefato criado'],
+                    ['EV-014','update','Card atualizado']
+                ]) {
+                    const eventIndex = s.events.findIndex(e => e.id === id);
+                    const beatIndex = DATA.beats.findIndex(b => b[0] > eventIndex);
+                    const frame = q.frames.find(f => f.kind === 'dialogue' && f.i === beatIndex);
+                    const span = Math.min(3000,frame.plan.exitStart-frame.plan.commit);
+                    q.seek(frame.start+frame.plan.commit+span*.65);
+                    examples.push({id, mode:root.dataset.mode, event:root.dataset.event,
+                        expectedMode:mode, label:root.querySelector('[data-from]').textContent,
+                        expectedLabel:label, shown:!root.hidden,
+                        single:root.querySelectorAll('.scene-jira-card').length===1 &&
+                          getComputedStyle(root.querySelector('.scene-jira-drop')).display==='none'});
+                }
                 q.seek(0);
                 const reset = root.hidden;
-                return {before,middle,visible,fields,expected:[old.status,next.status],pos,end,reset};
+                return {before,middle,visible,fields,expected:[old.status,next.status],pos,end,reset,assignment,examples};
             }""")
             assert result["before"] and result["middle"] and result["reset"], result
-            assert result["fields"] == result["expected"], result
+            assert result["fields"] == result["expected"] and result["assignment"], result
+            for example in result["examples"]:
+                assert example["event"] == example["id"] and example["mode"] == example["expectedMode"], example
+                assert example["shown"] and example["single"] and example["label"] == example["expectedLabel"], example
             assert 0 < result["pos"] < result["end"] and result["end"] == 57, result
             # Geometric safety can suppress the crop if no safe area exists.
             print(f"{width}px: overlay visible in sampled scene = {result['visible']}")
