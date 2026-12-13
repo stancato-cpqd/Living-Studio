@@ -65,7 +65,7 @@ function sceneJiraController() {
     for (const y of topCandidates) {
       root.style.top = y + 'px';
       const box = root.getBoundingClientRect();
-      if (box.bottom <= h.top + h.height * .66 && box.left >= h.left && box.right <= h.right &&
+      if (box.bottom <= h.top + h.height * (h.width < 600 ? .88 : .70) && box.left >= h.left && box.right <= h.right &&
           !obstacles.some(o => intersects(box, o))) return true;
     }
     return false;
