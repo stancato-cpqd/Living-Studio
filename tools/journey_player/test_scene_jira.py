@@ -14,6 +14,30 @@ def main(site):
             errors = []
             page.on("pageerror", lambda e: errors.append(str(e)))
             page.goto(url + "?skipTour=1")
+            # Exercise pure projections for events not present in the Jatai sample.
+            projection = Path(__file__).with_name("scene_jira.js").read_text(encoding="utf-8").split("function sceneJiraController()", 1)[0]
+            modes = page.evaluate("""source => {
+                const project = new Function(source + '\\nreturn projectSceneJira;')();
+                const issue = {id:'X-1', title:'Teste', status:'Refino', level:'FL1',
+                  ownership:{assignee:{id:'a'}}, description:'A', documentLinks:[]};
+                const state = (i, artifacts={}) => ({issues:i ? {'X-1':i} : {}, artifacts});
+                const event = (type, payload={id:'X-1'}) => ({id:type,type,payload});
+                const blocked = {...issue,blocked:{reason:'Dependência'}};
+                const unassigned = {...issue,ownership:{assignee:null}};
+                const docs = {...issue,documentLinks:['D-1']};
+                const cases = [
+                  [event('block.set'),state(issue),state(blocked)],
+                  [event('block.clear',{id:'X-1',resolution:'Resolvido'}),state(blocked),state(issue)],
+                  [event('issue.unassign'),state(issue),state(unassigned)],
+                  [event('issue.update'),state(issue),state(docs)],
+                  [event('issue.update'),state(docs),state(issue)],
+                  [event('issue.update'),state(issue),state(issue)],
+                  [event('issue.request'),state(issue),state(issue)],
+                  [event('issue.assign'),state(issue),state(issue)]
+                ];
+                return cases.map(args => project(...args)?.mode || null);
+            }""", projection)
+            assert modes == ["block", "unblock", "assign", "link", "link", None, None, None], modes
             overlay = page.locator("#sceneJiraOverlay")
             assert overlay.count() == 1 and overlay.is_hidden()
             page.locator("#soundSettings").click()
