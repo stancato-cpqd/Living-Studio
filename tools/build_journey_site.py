@@ -119,7 +119,14 @@ def apply_player_presentation(page, scenario):
         raise ValueError("O player não possui o logotipo esperado")
     page = page.replace(brand, b'<a class="brand catalog-home" id="catalogHome" href="../index.html" aria-label="Voltar &agrave;s jornadas" title="Voltar &agrave;s jornadas">S</a>', 1)
     styles = (PLAYER_PRESENTATION / "conversation.css").read_bytes() + b"\n" + (DESIGN_SYSTEM / "themes.css").read_bytes() + b"\n" + (DESIGN_SYSTEM / "player.css").read_bytes()
+    styles += b"\n" + (PLAYER_PRESENTATION / "scene_jira.css").read_bytes()
     script = (PLAYER_PRESENTATION / "conversation.js").read_bytes()
+    script += b"\n" + (PLAYER_PRESENTATION / "scene_jira.js").read_bytes()
+    # Both supported compilers expose the same render/commit boundary.
+    jira_render = b"const ac=Object.keys(currentState.artifacts).length;"
+    if page.count(jira_render) != 1:
+        raise ValueError("O player não possui o ponto de integração dos eventos Jira")
+    page = page.replace(jira_render, b"renderSceneJira(i,f,t,inIntro,reduced);" + jira_render, 1)
     setup = script + (
         b"\nmountFloatingConversation($('stage'), document.querySelector('.chat'), SGOnboarding.steps);\n" +
         "SGOnboarding.steps.push(['#catalogHome', 'Voltar ao catálogo', 'Clique no S do Studio para voltar à seleção de jornadas.']);\n".encode("utf-8") +
@@ -134,7 +141,7 @@ def apply_player_presentation(page, scenario):
     ):
         page = page.replace(old.encode("utf-8"), new.encode("utf-8"), 1)
     theme = (DESIGN_SYSTEM / "theme.js").read_bytes()
-    settings = b"""<script>const sgSettingsButton=document.getElementById("soundSettings");const sgOriginalSettings=sgSettingsButton.onclick;sgSettingsButton.onclick=function(event){sgOriginalSettings.call(this,event);SGTheme.mount(document.getElementById("dialogBody"));};</script>"""
+    settings = b"""<script>const sgSettingsButton=document.getElementById("soundSettings");const sgOriginalSettings=sgSettingsButton.onclick;sgSettingsButton.onclick=function(event){sgOriginalSettings.call(this,event);SGTheme.mount(document.getElementById("dialogBody"));window.SGSceneJiraSettings(document.getElementById("dialogBody"));};</script>"""
     return page.replace(head, b"<style>" + styles + b"</style><script>" + theme + b"</script>" + head, 1).replace(mount, setup + mount, 1).replace(b"</body>", settings + b"</body>", 1)
 
 

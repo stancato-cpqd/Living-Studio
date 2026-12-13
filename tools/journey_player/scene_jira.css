@@ -1,0 +1,37 @@
+/* A feathered scene crop, not a second Kanban board. */
+.sg-jira-board-hidden { display: none !important; }
+.scene-jira-overlay {
+  position: absolute; z-index: 3; left: 50%; transform: translateX(-50%);
+  width: min(52%, 420px); min-width: min(84%, 250px);
+  padding: 6px 4px 9px; isolation: isolate; pointer-events: none;
+  color: #fff; font: 600 12px/1.25 system-ui, sans-serif;
+}
+.scene-jira-overlay[hidden] { display: none !important; }
+.scene-jira-overlay::before {
+  content: ""; position: absolute; z-index: -1; inset: -10px -18px;
+  background: radial-gradient(ellipse, rgba(24,26,43,.66) 15%, rgba(24,26,43,.42) 52%, transparent 76%);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  mask-image: radial-gradient(ellipse, black 24%, rgba(0,0,0,.78) 50%, transparent 75%);
+}
+.scene-jira-head { display: grid; grid-template-columns: 43% 43%; justify-content: space-between; gap: 0; }
+.scene-jira-head span { text-align: center; align-content: center; min-height: 30px; padding: 3px 4px; overflow-wrap: anywhere; text-shadow: 0 1px 4px #111827; background: #24263e55; border-radius: 9px; }
+.scene-jira-track { position: relative; height: 53px; margin-top: 5px; }
+.scene-jira-card, .scene-jira-drop { position: absolute; width: 43%; top: 4px; height: 46px; border-radius: 9px; }
+.scene-jira-drop { right: 0; border: 1px dashed #e3e8ff9c; background: #ffffff15; }
+.scene-jira-arrow { position: absolute; left: 43%; width: 14%; top: 14px; text-align: center; font-size: 19px; text-shadow: 0 0 8px #a9c5ff; color: #e0e9ff; }
+.scene-jira-card { display: flex; align-items: center; gap: 5px; left: 0; padding: 5px 7px; background: var(--sg-surface,#fcfbff); color: var(--sg-text,#302d48); box-shadow: 0 0 15px #a6aaff80, 0 3px 8px #1e223c55; }
+.scene-jira-copy { min-width: 0; flex: 1; }
+.scene-jira-copy strong { display: block; color: var(--sg-primary,#7951cb); font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.scene-jira-copy span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 11px; font-weight: 600; }
+.scene-jira-card img { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; }
+.scene-jira-card img[hidden] { display: none; }
+.scene-jira-settings label { display: flex; align-items: center; gap: 8px; margin: 9px 0; white-space: normal; }
+.scene-jira-settings input { accent-color: var(--sg-primary,#7951cb); }
+@media (max-width: 600px) {
+  .scene-jira-overlay { width: min(80%, 310px); font-size: 11px; padding: 2px 2px 3px; }
+  .scene-jira-head span { min-height: 26px; padding: 2px; }
+  .scene-jira-track { height: 46px; margin-top: 2px; }
+  .scene-jira-card, .scene-jira-drop { height: 42px; top: 2px; }
+  .scene-jira-card { padding: 4px; }
+  .scene-jira-card img { width: 17px; height: 17px; }
+}

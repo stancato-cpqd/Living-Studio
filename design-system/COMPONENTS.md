@@ -97,3 +97,7 @@ No player publicado, o logotipo S é um link nativo para o catálogo de jornadas
 ### Cabeçalho da jornada
 
 O título principal usa exclusivamente `scenario.title`; a descrição editorial opcional usa `scenario.description` em tamanho secundário. Não exibir versão, modo de autoria, rótulos de importação ou título genérico de processo no cabeçalho. O S da navegação mantém a identidade e o retorno ao catálogo. O título da aba usa Living Studio e o título da jornada.
+
+### Scene Jira Overlay (candidato)
+
+Projeção opcional de `issue.move` sobre o palco, independente do painel Jira. Desabilitada por padrão; preferências persistidas separadamente. Exibir apenas o card afetado e os rótulos reais de origem/destino, sem moldura externa; blur radial e movimento regido pelo relógio virtual. As transições de uma mesma fala dividem a janela de ações existente, sem prolongar a narrativa. Em movimento reduzido, mostrar o destino sem deslocamento. Reservar precedência para títulos, balões, conversa, avisos e âncoras faciais disponíveis; suprimir se não houver espaço seguro. Cenas sem âncoras exigem validação visual específica. A seleção FL do quadro não interfere na projeção. Não alterar eventos, estado, contratos congelados ou imagens. Criação e atualização de cards ficam para incremento posterior.
