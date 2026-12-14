@@ -78,14 +78,15 @@ function sceneJiraController() {
   root.innerHTML = '<div class="scene-jira-head"><span data-from></span><span data-to></span></div>' +
     '<div class="scene-jira-track"><div class="scene-jira-drop"></div>' +
     '<span class="scene-jira-arrow">→</span><div class="scene-jira-card">' +
-    '<div class="scene-jira-copy"><div class="scene-jira-key"><span data-icon></span><strong data-id></strong></div><span data-title></span></div>' +
-    '<img alt="" hidden><span class="scene-jira-mark" hidden></span></div></div>' +
-    '<div class="scene-jira-assignee" hidden></div>';
+    '<div class="scene-jira-copy"><div class="scene-jira-key"><span data-icon></span><strong data-id></strong></div>' +
+    '<span data-title></span><span class="scene-jira-assignee" hidden></span></div>' +
+    '<img alt="" hidden><span class="scene-jira-mark" hidden></span></div></div>';
   host.append(root);
   const card = root.querySelector('.scene-jira-card'), drop = root.querySelector('.scene-jira-drop');
   const avatar = card.querySelector('img'), mark = card.querySelector('.scene-jira-mark');
   const icon = card.querySelector('[data-icon]');
   const assigneeCaption = root.querySelector('.scene-jira-assignee');
+  const cardTitle = root.querySelector('[data-title]');
   const from = root.querySelector('[data-from]'), to = root.querySelector('[data-to]');
   function paintAvatar(id) {
     const image = id && actorCharacter(id)?.avatar;
@@ -168,12 +169,11 @@ function sceneJiraController() {
       to.textContent = moving ? move.to : (move.mode === 'assign'
         ? nameFor(move.oldAssignee) + ' → ' + nameFor(move.assignee) : move.detail);
       root.querySelector('[data-id]').textContent = move.id;
-      root.querySelector('[data-title]').textContent = move.title;
+      cardTitle.textContent = move.title;
       icon.innerHTML = entityIcon(move.entity || 'jira');
       if (move.mode === 'link' && !move.entity) mark.innerHTML = entityIcon('document');
       else mark.textContent = ({create:'+',update:'↻',assign:'↔',block:'!',unblock:'✓'})[move.mode] || '';
       mark.hidden = moving || move.entity === 'document';
-      assigneeCaption.hidden = !move.assignment;
       if (move.assignment) assigneeCaption.textContent = 'Responsável · ' + nameFor(move.assignee);
       root.dataset.event = move.event;
       root.dataset.level = move.level;
@@ -181,13 +181,15 @@ function sceneJiraController() {
     }
     const flightStart = move.assignment ? .32 : .20;
     const flight = reduce ? 1 : M.smooth(clamp((progress - flightStart) / .48));
+    const assigning = move.assignment && !reduce && progress < .14;
+    const showAssignee = Boolean(move.assignment) && (reduce || (!assigning && progress < flightStart));
+    assigneeCaption.hidden = !showAssignee;
+    cardTitle.hidden = showAssignee;
     if (moving) {
       card.style.left = (57 * flight) + '%';
       card.style.transform = reduce ? 'none' : 'translateY(' + (-6 * Math.sin(Math.PI * flight)) + 'px)';
       drop.style.opacity = String(1 - flight);
-      const assigning = move.assignment && !reduce && progress < .14;
       paintAvatar(assigning ? move.assignment.oldAssignee : move.assignee);
-      if (move.assignment) assigneeCaption.style.opacity = String(reduce ? 1 : M.smooth(clamp((progress - .14) / .10)));
     } else {
       const entrance = reduce ? 1 : M.smooth(clamp(progress / .35));
       const pulse = reduce ? 0 : Math.sin(Math.PI * clamp(progress / .65));

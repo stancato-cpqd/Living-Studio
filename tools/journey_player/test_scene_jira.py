@@ -73,7 +73,8 @@ def main(site):
                         left: parseFloat(card.style.left),
                         top: root.style.top,
                         event: root.dataset.event,
-                        assigned: !avatar.hidden && !caption.hidden && Number(caption.style.opacity) > 0,
+                        assigned: !avatar.hidden,
+                        showsAssignee: !caption.hidden,
                     };
                 });
                 const responsible = caption.textContent;
@@ -107,6 +108,7 @@ def main(site):
             assert all(s["visible"] and s["opacity"] > .98 and s["event"] == "EV-005" for s in samples), samples
             assert len({s["top"] for s in samples}) == 1, samples
             assert not samples[0]["assigned"] and all(s["assigned"] for s in samples[1:]), samples
+            assert samples[1]["showsAssignee"] and not samples[3]["showsAssignee"], samples
             positions = [s["left"] for s in samples]
             assert positions[:3] == [0, 0, 0] and 0 < positions[3] < positions[4] == 57, positions
             for example in result["examples"]:
