@@ -60,7 +60,6 @@ function projectSceneJira(e, previous, next) {
   }
 }
 function sceneJiraController() {
-  const pref = 'living-studio.jira-scene';
   const boardPref = 'living-studio.jira-board';
   function read(key, fallback) {
     try { const v = localStorage.getItem(key); return v === null ? fallback : v === 'true'; }
@@ -73,7 +72,7 @@ function sceneJiraController() {
   root.id = 'sceneJiraOverlay';
   root.className = 'scene-jira-overlay';
   root.hidden = true;
-  // Existing action chips and Kanban already expose the same event accessibly.
+  // The conversation history and Kanban already expose these events accessibly.
   root.setAttribute('aria-hidden', 'true');
   root.innerHTML = '<div class="scene-jira-head"><span data-from></span><span data-to></span></div>' +
     '<div class="scene-jira-track"><div class="scene-jira-drop"></div>' +
@@ -95,7 +94,7 @@ function sceneJiraController() {
     avatar.hidden = !image;
   }
   function nameFor(id) { return id ? ownerName({id}) : 'Sem responsável'; }
-  let enabled = read(pref, false), boardVisible = read(boardPref, true);
+  let boardVisible = read(boardPref, true);
   let lastEvent = null;
   const cache = new Map();
   function applyBoard() {
@@ -149,7 +148,7 @@ function sceneJiraController() {
     root.style.visibility = '';
   }
   function render(i, f, t, intro, reduce) {
-    if (!enabled || intro || document.body.classList.contains('tour-active') || !$('chapterIntro').hidden ||
+    if (intro || document.body.classList.contains('tour-active') || !$('chapterIntro').hidden ||
         !f.plan || t < f.plan.commit) { hide(); return; }
     const moves = changesFor(i);
     if (!moves.length) { hide(); return; }
@@ -215,13 +214,15 @@ function sceneJiraController() {
     section.className = 'scene-jira-settings sg-appearance';
     section.dataset.sceneJiraSettings = '';
     section.innerHTML = '<h2>Visualização do Jira</h2>' +
-      '<label><input type="checkbox" data-jira-board> Exibir painel do Jira (Kanban e plano)</label>' +
-      '<label><input type="checkbox" data-jira-overlay> Exibir mudanças do Jira na cena</label>';
-    const board = section.querySelector('[data-jira-board]'), overlay = section.querySelector('[data-jira-overlay]');
-    board.checked = boardVisible; overlay.checked = enabled;
-    function save(key, value) { try { localStorage.setItem(key, String(value)); } catch {} }
-    board.addEventListener('change', () => { boardVisible = board.checked; save(boardPref, boardVisible); applyBoard(); clock.draw(); });
-    overlay.addEventListener('change', () => { enabled = overlay.checked; save(pref, enabled); clock.draw(); });
+      '<label><input type="checkbox" data-jira-board> Exibir painel do Jira (Kanban e plano)</label>';
+    const board = section.querySelector('[data-jira-board]');
+    board.checked = boardVisible;
+    board.addEventListener('change', () => {
+      boardVisible = board.checked;
+      try { localStorage.setItem(boardPref, String(boardVisible)); } catch {}
+      applyBoard();
+      clock.draw();
+    });
     container.append(section);
   }
   return {render, mountSettings};

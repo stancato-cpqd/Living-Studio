@@ -125,9 +125,11 @@ def main(site):
             assert results["alternatives"] == [
                 ["SOL-001", "draft", 0], ["SOL-002", "draft", 0],
             ], results
-            jira_chip = page.locator('#speechActions [data-action-event="EV-014"]')
+            assert page.locator('#speechActions').is_hidden()
+            page.locator('#chatToggle').click()
+            jira_chip = page.locator('#messages [data-action-event="EV-014"]')
             assert jira_chip.locator('[data-entity-icon="jira"]').is_visible()
-            assert jira_chip.locator('strong').inner_text() == 'INI-001'
+            assert jira_chip.locator('strong').inner_text().startswith('INI-001 · ')
             jira_chip.click()
             history = page.locator("#dialogBody").inner_text()
             for label in ("Descrição no Jira", "Criação solicitada por", "Atualização solicitada por",
@@ -140,9 +142,9 @@ def main(site):
               const frame = SGSceneQA.frames.find(f => f.kind === 'dialogue' && f.i === beat);
               SGSceneQA.seek(frame.start + frame.plan.exitStart);
             }""")
-            doc_chip = page.locator('#speechActions [data-action-event="EV-009"]')
+            doc_chip = page.locator('#messages [data-action-event="EV-009"]')
             assert doc_chip.locator('[data-entity-icon="document"]').is_visible()
-            assert doc_chip.locator('strong').inner_text() == 'DOC-01'
+            assert doc_chip.locator('strong').inner_text().startswith('DOC-01 · ')
             doc_chip.click()
             assert 'Registro de oportunidade' in page.locator('#dialogBody').inner_text()
             page.keyboard.press("Escape")
@@ -151,10 +153,11 @@ def main(site):
               const frame = q.frames.find(f => f.kind === 'dialogue' && DATA.beatIds[f.i] === 'B-031');
               q.seek(frame.start + frame.ms * .8);
             }""")
-            page.locator('#speechActions [data-action-event="EV-023"]').click()
+            page.locator('#messages [data-action-event="EV-023"]').click()
             page.locator('#dialogBody [data-artifact="DOC-04"]').first.click()
             assert "Sessões propostas" in page.locator("#dialogBody").inner_text()
             page.keyboard.press("Escape")
+            page.locator('#chatToggle').click()
             page.locator("#soundSettings").click()
             page.locator("#settingsReduced").uncheck()
             page.locator("#soundEnabled").uncheck()

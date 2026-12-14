@@ -39,6 +39,7 @@ html[data-sg-theme="dark"] .plan-status.danger { background:#482b40; color:#ffc1
 
 /* Playback speed lives exclusively in Settings. Keep legacy DOM hooks intact. */
 #stage #day, .transport #speed { display: none !important; }
+#stage #speechActions { display: none; }
 
 .sg-entity-icon { display: block; width: 16px; height: 16px; flex: none; }
 .action-chip.compact .sg-entity-icon { width: 14px; height: 14px; }

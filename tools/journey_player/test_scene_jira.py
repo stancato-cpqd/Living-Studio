@@ -14,6 +14,8 @@ def main(site):
             errors = []
             page.on("pageerror", lambda e: errors.append(str(e)))
             page.goto(url + "?skipTour=1")
+            page.evaluate("localStorage.setItem('living-studio.jira-scene', 'false')")
+            page.reload()
             # Exercise pure projections for events not present in the Jatai sample.
             projection = Path(__file__).with_name("scene_jira.js").read_text(encoding="utf-8").split("function sceneJiraController()", 1)[0]
             modes = page.evaluate("""source => {
@@ -41,12 +43,10 @@ def main(site):
             overlay = page.locator("#sceneJiraOverlay")
             assert overlay.count() == 1 and overlay.is_hidden()
             page.locator("#soundSettings").click()
-            page.locator("[data-jira-overlay]").check()
+            assert page.locator("[data-jira-overlay]").count() == 0
             assert page.locator("[data-jira-board]").is_checked()
             page.locator("[data-jira-board]").uncheck()
             assert page.locator(".board-panel").is_hidden()
-            page.locator("[data-jira-board]").check()
-            assert not page.locator(".board-panel").evaluate("(el) => el.classList.contains('sg-jira-board-hidden')")
             page.keyboard.press("Escape")
             result = page.evaluate("""async () => {
                 const q = SGSceneQA, s = DATA.scenario;
@@ -132,10 +132,10 @@ def main(site):
             assert overlay.locator(".scene-jira-assignee").is_visible()
             page.reload()
             page.locator("#soundSettings").click()
-            assert page.locator("[data-jira-overlay]").is_checked()
-            assert page.locator("[data-jira-board]").is_checked()
-            page.locator("[data-jira-overlay]").uncheck()
-            assert overlay.is_hidden()
+            assert page.locator("[data-jira-overlay]").count() == 0
+            assert not page.locator("[data-jira-board]").is_checked()
+            page.locator("[data-jira-board]").check()
+            assert not page.locator(".board-panel").evaluate("(el) => el.classList.contains('sg-jira-board-hidden')")
             assert not errors, errors
             page.close()
         browser.close()
