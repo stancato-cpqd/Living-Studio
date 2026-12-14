@@ -39,7 +39,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "JAT-DEMO-001",
+          "id": "INI-001",
           "operation": "create",
           "instruction": "Abra uma iniciativa com o relato da equipe consumidora e as três hipóteses iniciais."
         }
@@ -53,7 +53,7 @@
           "kind": "ai"
         },
         "payload": {
-          "id": "JAT-DEMO-001",
+          "id": "INI-001",
           "kind": "initiative",
           "title": "Autonomia no consumo da plataforma Jataí",
           "request": "EV-001",
@@ -69,7 +69,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "JAT-DEMO-001",
+          "id": "INI-001",
           "person": {
             "id": "produto",
             "kind": "human"
@@ -85,7 +85,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "JAT-DEMO-001",
+          "id": "INI-001",
           "criterion": "problem",
           "reference": "Relato inicial fictício de dependência do time de plataforma em solicitações de configuração."
         }
@@ -99,7 +99,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "JAT-DEMO-001",
+          "id": "INI-001",
           "to": "ready-discovery"
         }
       },
@@ -112,7 +112,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "JAT-DEMO-001",
+          "id": "INI-001",
           "criterion": "prioritized",
           "reference": "No replenishment simulado, a equipe priorizou investigar a dificuldade e reservou capacidade de Discovery."
         }
@@ -126,7 +126,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "JAT-DEMO-001",
+          "id": "INI-001",
           "to": "discovery"
         }
       },
@@ -139,7 +139,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "JAT-DEMO-001",
+          "id": "INI-001",
           "person": {
             "id": "designer",
             "kind": "human"
@@ -156,7 +156,7 @@
         },
         "payload": {
           "id": "DOC-01",
-          "issue": "JAT-DEMO-001",
+          "issue": "INI-001",
           "kind": "Registro de oportunidade",
           "title": "Autonomia no consumo da Jataí"
         }
@@ -184,7 +184,7 @@
         },
         "payload": {
           "id": "DOC-02",
-          "issue": "JAT-DEMO-001",
+          "issue": "INI-001",
           "kind": "Roteiro de entrevistas",
           "title": "Discovery Jataí — roteiro de entrevistas"
         }
@@ -211,7 +211,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "JAT-DEMO-001",
+          "id": "INI-001",
           "operation": "update",
           "instruction": "Atualize a descrição com o que vamos investigar, vincule os dois documentos e registre as entrevistas como próximo passo."
         }
@@ -225,7 +225,7 @@
           "kind": "ai"
         },
         "payload": {
-          "id": "JAT-DEMO-001",
+          "id": "INI-001",
           "request": "EV-013",
           "artifacts": [
             "DOC-01",
@@ -244,7 +244,7 @@
         },
         "payload": {
           "id": "DOC-03",
-          "issue": "JAT-DEMO-001",
+          "issue": "INI-001",
           "kind": "Síntese de pesquisa",
           "title": "Oportunidades de autosserviço na Jataí"
         }
@@ -271,7 +271,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "JAT-DEMO-001",
+          "id": "INI-001",
           "criterion": "discovery-findings",
           "reference": "Síntese fictícia aprovada no DOC-03. As entrevistas iniciais distinguem descoberta, visibilidade e permissões."
         }
@@ -285,8 +285,8 @@
           "kind": "human"
         },
         "payload": {
-          "id": "JAT-DEMO-S01",
-          "initiative": "JAT-DEMO-001",
+          "id": "SOL-001",
+          "initiative": "INI-001",
           "hypothesis": "Um catálogo com requisitos e orientações pode ajudar as equipes a encontrar o serviço e o caminho de configuração."
         }
       },
@@ -299,8 +299,8 @@
           "kind": "human"
         },
         "payload": {
-          "id": "JAT-DEMO-S02",
-          "initiative": "JAT-DEMO-001",
+          "id": "SOL-002",
+          "initiative": "INI-001",
           "hypothesis": "Um fluxo guiado com elegibilidade e acompanhamento pode reduzir dúvidas e retrabalho nas solicitações."
         }
       },
@@ -314,7 +314,7 @@
         },
         "payload": {
           "id": "DOC-04",
-          "issue": "JAT-DEMO-001",
+          "issue": "INI-001",
           "kind": "Plano de experimento",
           "title": "Comparação de alternativas de autosserviço"
         }
@@ -341,7 +341,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "JAT-DEMO-001",
+          "id": "INI-001",
           "operation": "update",
           "instruction": "Atualize a iniciativa com as evidências e as alternativas em teste. Mantenha os quatro documentos vinculados."
         }
@@ -355,7 +355,7 @@
           "kind": "ai"
         },
         "payload": {
-          "id": "JAT-DEMO-001",
+          "id": "INI-001",
           "request": "EV-022",
           "artifacts": [
             "DOC-01",
@@ -432,7 +432,7 @@
         "id": "B-007",
         "chapter": "opportunity",
         "speaker": "ai-agent",
-        "text": "Criei a iniciativa JAT-DEMO-001 no backlog do FL3 e incluí o relato e as hipóteses.",
+        "text": "Criei a iniciativa INI-001 no backlog do FL3 e incluí o relato e as hipóteses.",
         "throughEvent": "EV-002",
         "scene": "discovery",
         "processStage": "discovery",
@@ -723,10 +723,10 @@
     }
   },
   "documents": {
-    "EV-009": "# Registro de oportunidade — Autonomia no consumo da Jataí\n**ID:** DOC-01 | **Versão:** 1.0 | **Responsável:** Líder de Produto | **Status narrativo:** aprovado para investigação\n\n> Caso fictício para demonstração. Não é evidência de problemas reais da Jataí nem política oficial do CPQD.\n\n## Contexto e problema\nEquipes consumidoras de componentes da plataforma relatam, nesta simulação, dificuldade de identificar serviços elegíveis, dependência de configurações manuais e baixa previsibilidade sobre solicitações. A primeira conversa indica possíveis problemas, mas não permite concluir frequência, severidade ou abrangência.\n\n## Pessoas afetadas e trabalho atual\n- Desenvolvedores consumidores: identificar componente, consultar documentação, solicitar acesso e configurar ambiente.\n- Time de plataforma: receber solicitações, verificar permissões, orientar e executar configurações quando necessário.\n- Liderança de produto: avaliar impacto, prioridade e oportunidade de evolução.\n\n## Evidência inicial (sintética)\nUma pessoa descreveu espera por configuração e dificuldade de descobrir serviços. A evidência é um relato qualitativo inicial, não uma medição da plataforma. Não há baseline quantitativa estabelecida.\n\n## Hipóteses de problema a investigar\n1. Dependência manual reduz autonomia para operações elegíveis.\n2. Informação dispersa aumenta tempo de descoberta de serviços e requisitos.\n3. Falta de visibilidade sobre solicitações prejudica planejamento.\n\n## Objetivo do Discovery\nCaracterizar frequência, impacto, causas e segmentos afetados; determinar se vale investir em uma solução e comparar alternativas, incluindo melhorias de documentação, processos e autosserviço.\n\n## Indicadores a estabelecer\n| Indicador | Definição | Fonte proposta |\n|---|---|---|\n| Tempo de atendimento | Tempo entre solicitação elegível e disponibilidade | Amostra de solicitações e timestamps |\n| Dependência manual | Proporção de operações elegíveis que exigem intervenção | Registros do time de plataforma |\n| Facilidade de descoberta | Proporção de participantes que encontram serviço e requisitos em tarefa observada | Teste de tarefa |\n| Visibilidade | Proporção de solicitações com estado consultável | Registros de solicitações |\n\nNão estabelecer metas ou resultados antes de obter baseline; as metas de exemplo da jornada mais ampla serão tratadas como propostas.\n\n## Limites e riscos\nNão assumir que toda configuração pode ser automatizada. Preservar autorização, isolamento, auditoria e limites de infraestrutura. Não coletar credenciais, dados de clientes ou informações sigilosas em ferramentas de IA.\n\n## Decisão e próximo passo\nA IA abriu a iniciativa JAT-DEMO-001 no backlog do FL3 a pedido do Líder de Produto. O líder assumiu a responsabilidade, registrou a evidência inicial e, após a priorização no replenishment, moveu a iniciativa para Em análise/discovery. A investigação começa com a preparação das entrevistas. A decisão sobre a solução e o compromisso de execução ficam para etapas posteriores.\n",
+    "EV-009": "# Registro de oportunidade — Autonomia no consumo da Jataí\n**ID:** DOC-01 | **Versão:** 1.0 | **Responsável:** Líder de Produto | **Status narrativo:** aprovado para investigação\n\n> Caso fictício para demonstração. Não é evidência de problemas reais da Jataí nem política oficial do CPQD.\n\n## Contexto e problema\nEquipes consumidoras de componentes da plataforma relatam, nesta simulação, dificuldade de identificar serviços elegíveis, dependência de configurações manuais e baixa previsibilidade sobre solicitações. A primeira conversa indica possíveis problemas, mas não permite concluir frequência, severidade ou abrangência.\n\n## Pessoas afetadas e trabalho atual\n- Desenvolvedores consumidores: identificar componente, consultar documentação, solicitar acesso e configurar ambiente.\n- Time de plataforma: receber solicitações, verificar permissões, orientar e executar configurações quando necessário.\n- Liderança de produto: avaliar impacto, prioridade e oportunidade de evolução.\n\n## Evidência inicial (sintética)\nUma pessoa descreveu espera por configuração e dificuldade de descobrir serviços. A evidência é um relato qualitativo inicial, não uma medição da plataforma. Não há baseline quantitativa estabelecida.\n\n## Hipóteses de problema a investigar\n1. Dependência manual reduz autonomia para operações elegíveis.\n2. Informação dispersa aumenta tempo de descoberta de serviços e requisitos.\n3. Falta de visibilidade sobre solicitações prejudica planejamento.\n\n## Objetivo do Discovery\nCaracterizar frequência, impacto, causas e segmentos afetados; determinar se vale investir em uma solução e comparar alternativas, incluindo melhorias de documentação, processos e autosserviço.\n\n## Indicadores a estabelecer\n| Indicador | Definição | Fonte proposta |\n|---|---|---|\n| Tempo de atendimento | Tempo entre solicitação elegível e disponibilidade | Amostra de solicitações e timestamps |\n| Dependência manual | Proporção de operações elegíveis que exigem intervenção | Registros do time de plataforma |\n| Facilidade de descoberta | Proporção de participantes que encontram serviço e requisitos em tarefa observada | Teste de tarefa |\n| Visibilidade | Proporção de solicitações com estado consultável | Registros de solicitações |\n\nNão estabelecer metas ou resultados antes de obter baseline; as metas de exemplo da jornada mais ampla serão tratadas como propostas.\n\n## Limites e riscos\nNão assumir que toda configuração pode ser automatizada. Preservar autorização, isolamento, auditoria e limites de infraestrutura. Não coletar credenciais, dados de clientes ou informações sigilosas em ferramentas de IA.\n\n## Decisão e próximo passo\nA IA abriu a iniciativa INI-001 no backlog do FL3 a pedido do Líder de Produto. O líder assumiu a responsabilidade, registrou a evidência inicial e, após a priorização no replenishment, moveu a iniciativa para Em análise/discovery. A investigação começa com a preparação das entrevistas. A decisão sobre a solução e o compromisso de execução ficam para etapas posteriores.\n",
     "EV-011": "# Roteiro de entrevistas — Discovery Jataí\n**ID:** DOC-02 | **Versão:** 1.0 | **Responsável:** Product Designer | **Status narrativo:** aprovado para aplicação\n\n> Instrumento fictício, sem entrevistas reais realizadas neste capítulo.\n\n## Objetivo e perguntas de pesquisa\nInvestigar como equipes encontram, solicitam, configuram e acompanham componentes da plataforma; distinguir dificuldades de informação, autorização, operação e comunicação.\n\n## Participantes e recrutamento\nAmostra intencional inicial proposta: seis pessoas de pelo menos três equipes consumidoras, com diferentes níveis de experiência, mais duas pessoas da plataforma. Selecionar quem realizou uma solicitação recentemente; evitar entrevistar apenas usuários satisfeitos. Ampliar amostra se houver divergências relevantes.\n\n## Sessão de 40 minutos\n| Tempo | Atividade |\n|---|---|\n| 5 min | Contexto, consentimento e objetivo |\n| 5 min | Papel e experiência com a plataforma |\n| 20 min | Reconstrução da última solicitação concreta |\n| 7 min | Impacto, alternativas e diferenças entre componentes |\n| 3 min | Recapitulação e próximos passos |\n\n## Abertura\nEstamos investigando como o trabalho acontece hoje, não avaliando seu desempenho. Podemos registrar notas sem dados identificáveis? Você pode deixar de responder qualquer pergunta. Não compartilhe segredos, credenciais ou dados de clientes.\n\n## Perguntas principais e sondagens\n1. Conte sobre a última vez que precisou de um componente da Jataí. Qual era o objetivo?\n2. Como descobriu quais componentes estavam disponíveis? Onde buscou requisitos e exemplos?\n3. Mostre, se possível com dados sintéticos, a sequência de ações desde a necessidade até a disponibilidade.\n4. Quais etapas dependiam de outra pessoa? Quem precisava agir e por quê?\n5. Como acompanhou o estado da solicitação? Como soube que poderia continuar?\n6. Quanto tempo levou cada etapa? Há registros que possam corroborar sua lembrança?\n7. O que fez enquanto aguardava? Houve atraso, alternativa ou retrabalho?\n8. Quais operações exigem intervenção humana por razões legítimas de segurança ou governança?\n9. Em que situações o fluxo funciona bem? O que diferencia esses casos?\n10. Se pudesse mudar uma única parte do processo, qual seria e por quê?\n\nEvitar perguntas indutivas como “Você gostaria de um portal de autosserviço?”. Não apresentar solução antes de entender o problema.\n\n## Registro por sessão\nUsar código anônimo, perfil, contexto, episódio, sequência, tempo informado (estimado ou medido), barreira, impacto, workaround, evidência disponível, dúvida e observação. Distinguir fala literal de interpretação. Registrar contraexemplos.\n\n## Análise e critérios de decisão\nAgrupar evidências por oportunidade, comparar segmentos, triangular relatos com registros operacionais quando autorizados e identificar causas concorrentes. Uma hipótese deve ter evidência favorável e contrária. O Líder de Produto decide se aprofunda, reformula ou encerra a investigação; não há limiar oficial assumido.\n\n## Uso assistivo de IA\nA IA pode sugerir perguntas neutras, organizar notas anonimizadas e propor agrupamentos. O Product Designer confronta cada síntese com as notas originais, remove inferências não suportadas e aprova a versão final. Não enviar dados sensíveis ou permitir contato autônomo com participantes.\n\n## Saídas previstas\nNotas anonimizadas, síntese de problemas, mapa de oportunidades e recomendação fundamentada. A execução e os resultados pertencem ao capítulo 2.\n",
-    "EV-015": "# Síntese de pesquisa e mapa de oportunidades\n**DOC-03 · JAT-DEMO-001 · Discovery FL3**\n\n> Caso fictício. As entrevistas e os registros abaixo fazem parte da simulação.\n\n## O que apareceu na rodada inicial\n\n| Oportunidade | Sinal observado na simulação | O que ainda precisa ser verificado |\n| --- | --- | --- |\n| Encontrar requisitos antes de solicitar | Um consumidor sabia o nome do componente, mas abriu o pedido sem conhecer os requisitos. Para outro componente, a documentação permitiu avançar. | Descobrir quais serviços têm lacunas de informação e onde as pessoas procuram. |\n| Entender o andamento da solicitação | O consumidor recorreu ao chat. Parte dos registros de exemplo também continha pedidos de atualização. | Medir a frequência e identificar em quais etapas falta visibilidade. |\n| Distinguir operações autônomas de operações com aprovação | O time de plataforma explicou que algumas permissões precisam de aprovação humana. | Identificar operações elegíveis, exceções e o que é preciso mostrar antes de abrir o pedido. |\n\n## Interpretação\n\nO exemplo em que a documentação funcionou sugere que parte da dificuldade pode ser resolvida antes de criar um novo fluxo. Acompanhar solicitações e explicar permissões parecem necessidades diferentes. As entrevistas iniciais orientam a comparação de alternativas. Uma amostra mais ampla é necessária para estimar alcance e impacto.\n\n## Encaminhamento\n\nComparar um catálogo orientado com um fluxo guiado que informe elegibilidade e andamento. A Product Designer organiza os materiais e o Líder de Produto responde pela investigação. A plataforma mantém as decisões sobre permissões. A iniciativa segue Em análise/discovery no FL3.\n",
-    "EV-020": "# Plano de experimento\n**DOC-04 · JAT-DEMO-001 · Discovery FL3**\n\n## Pergunta\n\nEm quais tarefas um catálogo orientado é suficiente? Em quais a pessoa precisa de um fluxo guiado com elegibilidade e acompanhamento?\n\n## Alternativas para comparar\n\n- **A · Catálogo orientado.** Descobrir serviços, consultar requisitos e encontrar instruções e canais de solicitação.\n- **B · Fluxo guiado.** Descobrir requisitos, verificar elegibilidade, simular uma solicitação e consultar seu andamento. Operações sensíveis continuam sujeitas à aprovação da plataforma.\n\n## Sessões propostas\n\nRecrutar pessoas com experiências diferentes, incluindo quem já consegue avançar com a documentação atual. Propor as mesmas situações nos dois protótipos e alternar a ordem de apresentação. Usar dados de demonstração.\n\n1. Encontrar o componente e identificar seus requisitos.\n2. Identificar se uma configuração pode ser feita de forma autônoma ou exige aprovação.\n3. Descobrir a próxima ação em um pedido já aberto.\n4. Explicar o que a pessoa entendeu e indicar onde esperaria encontrar ajuda.\n\n## O que observar\n\nRegistrar conclusão sem ajuda, pontos de desistência, dúvidas e erros sobre permissões, tempo por tarefa e pedidos de atualização. Diferenciar facilidade de uso, percepção de autonomia e autorização real. Comparar por tipo de tarefa e registrar contraexemplos.\n\n## Decisão após o teste\n\nAdotar a alternativa mais simples que resolva cada necessidade e preserve a governança. Se os resultados forem contraditórios, ajustar o protótipo ou ampliar a investigação. Os critérios são propostas para o teste. Os resultados pertencem ao próximo capítulo.\n"
+    "EV-015": "# Síntese de pesquisa e mapa de oportunidades\n**DOC-03 · INI-001 · Discovery FL3**\n\n> Caso fictício. As entrevistas e os registros abaixo fazem parte da simulação.\n\n## O que apareceu na rodada inicial\n\n| Oportunidade | Sinal observado na simulação | O que ainda precisa ser verificado |\n| --- | --- | --- |\n| Encontrar requisitos antes de solicitar | Um consumidor sabia o nome do componente, mas abriu o pedido sem conhecer os requisitos. Para outro componente, a documentação permitiu avançar. | Descobrir quais serviços têm lacunas de informação e onde as pessoas procuram. |\n| Entender o andamento da solicitação | O consumidor recorreu ao chat. Parte dos registros de exemplo também continha pedidos de atualização. | Medir a frequência e identificar em quais etapas falta visibilidade. |\n| Distinguir operações autônomas de operações com aprovação | O time de plataforma explicou que algumas permissões precisam de aprovação humana. | Identificar operações elegíveis, exceções e o que é preciso mostrar antes de abrir o pedido. |\n\n## Interpretação\n\nO exemplo em que a documentação funcionou sugere que parte da dificuldade pode ser resolvida antes de criar um novo fluxo. Acompanhar solicitações e explicar permissões parecem necessidades diferentes. As entrevistas iniciais orientam a comparação de alternativas. Uma amostra mais ampla é necessária para estimar alcance e impacto.\n\n## Encaminhamento\n\nComparar um catálogo orientado com um fluxo guiado que informe elegibilidade e andamento. A Product Designer organiza os materiais e o Líder de Produto responde pela investigação. A plataforma mantém as decisões sobre permissões. A iniciativa segue Em análise/discovery no FL3.\n",
+    "EV-020": "# Plano de experimento\n**DOC-04 · INI-001 · Discovery FL3**\n\n## Pergunta\n\nEm quais tarefas um catálogo orientado é suficiente? Em quais a pessoa precisa de um fluxo guiado com elegibilidade e acompanhamento?\n\n## Alternativas para comparar\n\n- **A · Catálogo orientado.** Descobrir serviços, consultar requisitos e encontrar instruções e canais de solicitação.\n- **B · Fluxo guiado.** Descobrir requisitos, verificar elegibilidade, simular uma solicitação e consultar seu andamento. Operações sensíveis continuam sujeitas à aprovação da plataforma.\n\n## Sessões propostas\n\nRecrutar pessoas com experiências diferentes, incluindo quem já consegue avançar com a documentação atual. Propor as mesmas situações nos dois protótipos e alternar a ordem de apresentação. Usar dados de demonstração.\n\n1. Encontrar o componente e identificar seus requisitos.\n2. Identificar se uma configuração pode ser feita de forma autônoma ou exige aprovação.\n3. Descobrir a próxima ação em um pedido já aberto.\n4. Explicar o que a pessoa entendeu e indicar onde esperaria encontrar ajuda.\n\n## O que observar\n\nRegistrar conclusão sem ajuda, pontos de desistência, dúvidas e erros sobre permissões, tempo por tarefa e pedidos de atualização. Diferenciar facilidade de uso, percepção de autonomia e autorização real. Comparar por tipo de tarefa e registrar contraexemplos.\n\n## Decisão após o teste\n\nAdotar a alternativa mais simples que resolva cada necessidade e preserve a governança. Se os resultados forem contraditórios, ajustar o protótipo ou ampliar a investigação. Os critérios são propostas para o teste. Os resultados pertencem ao próximo capítulo.\n"
   },
   "options": {
     "workflow": "cpqd@1",

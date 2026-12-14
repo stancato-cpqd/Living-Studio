@@ -74,10 +74,10 @@ def main(site):
                 q.seek(f.start+f.plan.commit+slot+slot*.85);
                 const end = parseFloat(root.querySelector('.scene-jira-card').style.left);
                 const examples = [];
-                for (const [id,mode,label] of [
-                    ['EV-002','create','Card criado'],
-                    ['EV-009','link','Artefato criado'],
-                    ['EV-014','update','Card atualizado']
+                for (const [id,mode,label,key,entity] of [
+                    ['EV-002','create','Card criado','INI-001','jira'],
+                    ['EV-009','link','Documento criado','DOC-01','document'],
+                    ['EV-014','update','Card atualizado','INI-001','jira']
                 ]) {
                     const eventIndex = s.events.findIndex(e => e.id === id);
                     const beatIndex = DATA.beats.findIndex(b => b[0] > eventIndex);
@@ -87,6 +87,8 @@ def main(site):
                     examples.push({id, mode:root.dataset.mode, event:root.dataset.event,
                         expectedMode:mode, label:root.querySelector('[data-from]').textContent,
                         expectedLabel:label, shown:!root.hidden,
+                        correctEntity:root.querySelector('[data-id]').textContent===key &&
+                          root.querySelector('[data-icon] svg').dataset.entityIcon===entity,
                         single:root.querySelectorAll('.scene-jira-card').length===1 &&
                           getComputedStyle(root.querySelector('.scene-jira-drop')).display==='none'});
                 }
@@ -99,6 +101,7 @@ def main(site):
             for example in result["examples"]:
                 assert example["event"] == example["id"] and example["mode"] == example["expectedMode"], example
                 assert example["shown"] and example["single"] and example["label"] == example["expectedLabel"], example
+                assert example["correctEntity"], example
             assert 0 < result["pos"] < result["end"] and result["end"] == 57, result
             # Geometric safety can suppress the crop if no safe area exists.
             print(f"{width}px: overlay visible in sampled scene = {result['visible']}")

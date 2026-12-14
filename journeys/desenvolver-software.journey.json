@@ -322,7 +322,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "EP-001",
+          "id": "EPI-001",
           "kind": "epic",
           "title": "Reduzir falsos positivos",
           "parent": "INI-001"
@@ -337,7 +337,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "EP-001",
+          "id": "EPI-001",
           "person": {
             "id": "arquiteto",
             "kind": "human"
@@ -353,7 +353,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "EP-001",
+          "id": "EPI-001",
           "person": {
             "id": "arquiteto",
             "kind": "human"
@@ -369,7 +369,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "EP-001",
+          "id": "EPI-001",
           "person": {
             "id": "analista",
             "kind": "human"
@@ -385,7 +385,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "EP-001",
+          "id": "EPI-001",
           "person": {
             "id": "assistant",
             "kind": "ai"
@@ -442,7 +442,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "EP-001",
+          "id": "EPI-001",
           "criterion": "description",
           "reference": "Evidência simulada: description"
         }
@@ -456,7 +456,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "EP-001",
+          "id": "EPI-001",
           "criterion": "acceptance",
           "reference": "Evidência simulada: acceptance"
         }
@@ -470,7 +470,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "EP-001",
+          "id": "EPI-001",
           "to": "A fazer"
         }
       },
@@ -483,7 +483,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "EP-001",
+          "id": "EPI-001",
           "criterion": "prioritized",
           "reference": "Evidência simulada: prioritized"
         }
@@ -497,7 +497,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "EP-001",
+          "id": "EPI-001",
           "to": "Em análise/design"
         }
       },
@@ -511,7 +511,7 @@
         },
         "payload": {
           "id": "DD-001",
-          "issue": "EP-001",
+          "issue": "EPI-001",
           "kind": "Design Doc",
           "title": "Arquitetura e critérios técnicos"
         }
@@ -539,7 +539,7 @@
         },
         "payload": {
           "id": "G-DD-001",
-          "issue": "EP-001",
+          "issue": "EPI-001",
           "before": "Para desenvolvimento",
           "artifacts": [
             "DD-001"
@@ -568,10 +568,10 @@
           "kind": "human"
         },
         "payload": {
-          "id": "ST-001",
+          "id": "HIS-001",
           "kind": "story",
           "title": "Contextualizar transações",
-          "parent": "EP-001"
+          "parent": "EPI-001"
         }
       },
       {
@@ -583,7 +583,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "ST-001",
+          "id": "HIS-001",
           "person": {
             "id": "dev-front",
             "kind": "human"
@@ -599,7 +599,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "ST-001",
+          "id": "HIS-001",
           "person": {
             "id": "dev-front",
             "kind": "human"
@@ -615,7 +615,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "ST-001",
+          "id": "HIS-001",
           "person": {
             "id": "dev-back",
             "kind": "human"
@@ -631,7 +631,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "ST-001",
+          "id": "HIS-001",
           "person": {
             "id": "assistant",
             "kind": "ai"
@@ -647,10 +647,10 @@
           "kind": "human"
         },
         "payload": {
-          "id": "ST-002",
+          "id": "HIS-002",
           "kind": "story",
           "title": "Explicar alertas",
-          "parent": "EP-001"
+          "parent": "EPI-001"
         }
       },
       {
@@ -662,7 +662,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "ST-002",
+          "id": "HIS-002",
           "person": {
             "id": "dev-back",
             "kind": "human"
@@ -678,7 +678,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "ST-002",
+          "id": "HIS-002",
           "person": {
             "id": "dev-back",
             "kind": "human"
@@ -694,7 +694,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "ST-002",
+          "id": "HIS-002",
           "person": {
             "id": "dev-front",
             "kind": "human"
@@ -710,7 +710,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "ST-002",
+          "id": "HIS-002",
           "person": {
             "id": "assistant",
             "kind": "ai"
@@ -726,7 +726,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "EP-001",
+          "id": "EPI-001",
           "criterion": "requirements",
           "reference": "Evidência simulada: requirements"
         }
@@ -740,7 +740,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "EP-001",
+          "id": "EPI-001",
           "criterion": "estimate",
           "reference": "Evidência simulada: estimate"
         }
@@ -754,7 +754,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "EP-001",
+          "id": "EPI-001",
           "criterion": "designApproved",
           "reference": "Evidência simulada: designApproved"
         }
@@ -768,7 +768,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "EP-001",
+          "id": "EPI-001",
           "to": "Para desenvolvimento"
         }
       },
@@ -808,7 +808,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "EP-001",
+          "id": "EPI-001",
           "criterion": "resources",
           "reference": "Evidência simulada: resources"
         }
@@ -822,7 +822,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "EP-001",
+          "id": "EPI-001",
           "to": "Em desenvolvimento"
         }
       },
@@ -835,7 +835,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "ST-001",
+          "id": "HIS-001",
           "criterion": "detailed",
           "reference": "Evidência simulada: detailed"
         }
@@ -849,7 +849,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "ST-001",
+          "id": "HIS-001",
           "criterion": "acceptance",
           "reference": "Evidência simulada: acceptance"
         }
@@ -863,7 +863,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "ST-001",
+          "id": "HIS-001",
           "criterion": "understood",
           "reference": "Evidência simulada: understood"
         }
@@ -877,7 +877,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "ST-001",
+          "id": "HIS-001",
           "to": "A fazer"
         }
       },
@@ -890,7 +890,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "ST-001",
+          "id": "HIS-001",
           "to": "Em implementação"
         }
       },
@@ -903,7 +903,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "ST-001",
+          "id": "HIS-001",
           "person": {
             "id": "assistant",
             "kind": "ai"
@@ -931,7 +931,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "ST-001",
+          "id": "HIS-001",
           "reason": "Ambiente de integração indisponível",
           "reasonKind": "dependency"
         }
@@ -945,7 +945,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "ST-001",
+          "id": "HIS-001",
           "resolution": "Ambiente restabelecido"
         }
       },
@@ -958,7 +958,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "ST-001",
+          "id": "HIS-001",
           "criterion": "codeReview",
           "reference": "Evidência simulada: codeReview"
         }
@@ -972,7 +972,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "ST-001",
+          "id": "HIS-001",
           "criterion": "unitTests",
           "reference": "Evidência simulada: unitTests"
         }
@@ -986,7 +986,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "ST-001",
+          "id": "HIS-001",
           "criterion": "integrationTests",
           "reference": "Evidência simulada: integrationTests"
         }
@@ -1000,7 +1000,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "ST-001",
+          "id": "HIS-001",
           "criterion": "testScript",
           "reference": "Evidência simulada: testScript"
         }
@@ -1014,7 +1014,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "ST-001",
+          "id": "HIS-001",
           "to": "Para teste"
         }
       },
@@ -1027,7 +1027,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "ST-001",
+          "id": "HIS-001",
           "person": {
             "id": "dev-front",
             "kind": "human"
@@ -1043,7 +1043,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "ST-001",
+          "id": "HIS-001",
           "to": "Em teste"
         }
       },
@@ -1056,7 +1056,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "ST-001",
+          "id": "HIS-001",
           "person": {
             "id": "qa",
             "kind": "human"
@@ -1072,7 +1072,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "ST-001",
+          "id": "HIS-001",
           "person": {
             "id": "qa",
             "kind": "human"
@@ -1089,7 +1089,7 @@
         },
         "payload": {
           "id": "DEF-001",
-          "parent": "ST-001",
+          "parent": "HIS-001",
           "title": "Validação de entrada insuficiente"
         }
       },
@@ -1127,7 +1127,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "ST-001",
+          "id": "HIS-001",
           "criterion": "systemTests",
           "reference": "Evidência simulada: systemTests"
         }
@@ -1141,7 +1141,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "ST-001",
+          "id": "HIS-001",
           "criterion": "testAutomation",
           "reference": "Evidência simulada: testAutomation"
         }
@@ -1155,7 +1155,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "ST-001",
+          "id": "HIS-001",
           "criterion": "testDocumentation",
           "reference": "Evidência simulada: testDocumentation"
         }
@@ -1169,7 +1169,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "ST-001",
+          "id": "HIS-001",
           "to": "Fechado"
         }
       },
@@ -1182,7 +1182,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "ST-002",
+          "id": "HIS-002",
           "criterion": "detailed",
           "reference": "Evidência simulada: detailed"
         }
@@ -1196,7 +1196,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "ST-002",
+          "id": "HIS-002",
           "criterion": "acceptance",
           "reference": "Evidência simulada: acceptance"
         }
@@ -1210,7 +1210,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "ST-002",
+          "id": "HIS-002",
           "criterion": "understood",
           "reference": "Evidência simulada: understood"
         }
@@ -1224,7 +1224,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "ST-002",
+          "id": "HIS-002",
           "to": "A fazer"
         }
       },
@@ -1237,7 +1237,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "ST-002",
+          "id": "HIS-002",
           "to": "Em implementação"
         }
       },
@@ -1262,7 +1262,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "ST-002",
+          "id": "HIS-002",
           "criterion": "codeReview",
           "reference": "Evidência simulada: codeReview"
         }
@@ -1276,7 +1276,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "ST-002",
+          "id": "HIS-002",
           "criterion": "unitTests",
           "reference": "Evidência simulada: unitTests"
         }
@@ -1290,7 +1290,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "ST-002",
+          "id": "HIS-002",
           "criterion": "integrationTests",
           "reference": "Evidência simulada: integrationTests"
         }
@@ -1304,7 +1304,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "ST-002",
+          "id": "HIS-002",
           "criterion": "testScript",
           "reference": "Evidência simulada: testScript"
         }
@@ -1318,7 +1318,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "ST-002",
+          "id": "HIS-002",
           "to": "Para teste"
         }
       },
@@ -1331,7 +1331,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "ST-002",
+          "id": "HIS-002",
           "to": "Em teste"
         }
       },
@@ -1344,7 +1344,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "ST-002",
+          "id": "HIS-002",
           "person": {
             "id": "qa",
             "kind": "human"
@@ -1360,7 +1360,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "ST-002",
+          "id": "HIS-002",
           "person": {
             "id": "qa",
             "kind": "human"
@@ -1376,7 +1376,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "ST-002",
+          "id": "HIS-002",
           "criterion": "systemTests",
           "reference": "Evidência simulada: systemTests"
         }
@@ -1390,7 +1390,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "ST-002",
+          "id": "HIS-002",
           "criterion": "testAutomation",
           "reference": "Evidência simulada: testAutomation"
         }
@@ -1404,7 +1404,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "ST-002",
+          "id": "HIS-002",
           "criterion": "testDocumentation",
           "reference": "Evidência simulada: testDocumentation"
         }
@@ -1418,7 +1418,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "ST-002",
+          "id": "HIS-002",
           "to": "Fechado"
         }
       },
@@ -1431,7 +1431,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "EP-001",
+          "id": "EPI-001",
           "criterion": "implementation",
           "reference": "Evidência simulada: implementation"
         }
@@ -1445,7 +1445,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "EP-001",
+          "id": "EPI-001",
           "criterion": "unitTests",
           "reference": "Evidência simulada: unitTests"
         }
@@ -1459,7 +1459,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "EP-001",
+          "id": "EPI-001",
           "to": "Para homologação"
         }
       },
@@ -1472,7 +1472,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "EP-001",
+          "id": "EPI-001",
           "to": "Em homologação"
         }
       },
@@ -1486,7 +1486,7 @@
         },
         "payload": {
           "id": "HOM-001",
-          "issue": "EP-001",
+          "issue": "EPI-001",
           "kind": "Evidência",
           "title": "Aceite de homologação"
         }
@@ -1514,7 +1514,7 @@
         },
         "payload": {
           "id": "G-HOM-001",
-          "issue": "EP-001",
+          "issue": "EPI-001",
           "before": "Para produção",
           "artifacts": [
             "HOM-001"
@@ -1543,7 +1543,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "EP-001",
+          "id": "EPI-001",
           "criterion": "acceptanceTests",
           "reference": "Evidência simulada: acceptanceTests"
         }
@@ -1557,7 +1557,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "EP-001",
+          "id": "EPI-001",
           "criterion": "integrationTests",
           "reference": "Evidência simulada: integrationTests"
         }
@@ -1571,7 +1571,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "EP-001",
+          "id": "EPI-001",
           "criterion": "homologated",
           "reference": "Evidência simulada: homologated"
         }
@@ -1585,7 +1585,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "EP-001",
+          "id": "EPI-001",
           "to": "Para produção"
         }
       },
@@ -1598,7 +1598,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "EP-001",
+          "id": "EPI-001",
           "criterion": "deployed",
           "reference": "Evidência simulada: deployed"
         }
@@ -1612,7 +1612,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "EP-001",
+          "id": "EPI-001",
           "to": "Em produção"
         }
       },
@@ -1625,7 +1625,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "EP-001",
+          "id": "EPI-001",
           "criterion": "productionStable",
           "reference": "Evidência simulada: productionStable"
         }
@@ -1639,7 +1639,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "EP-001",
+          "id": "EPI-001",
           "to": "Fechado"
         }
       },
@@ -2129,21 +2129,21 @@
           "end": 6
         }
       ],
-      "EP-001": [
+      "EPI-001": [
         {
           "atEvent": "EV-017",
           "start": 6,
           "end": 28
         }
       ],
-      "ST-001": [
+      "HIS-001": [
         {
           "atEvent": "EV-030",
           "start": 10,
           "end": 21
         }
       ],
-      "ST-002": [
+      "HIS-002": [
         {
           "atEvent": "EV-031",
           "start": 10,
@@ -2162,8 +2162,8 @@
     }
   },
   "documents": {
-    "EV-013": "# PRD — Reduzir falsos positivos\n\n> Documento demonstrativo, não homologado pelo CPQD.\n\n## Problema\nAlertas de risco podem demandar investigação mesmo quando a transação é legítima. A oportunidade é melhorar a contextualização dos alertas.\n\n## Hipótese validada no cenário\n**SOL-002** — alternativa com critérios verificáveis. O primeiro experimento apresentou evidência insuficiente; a alternativa atendeu aos critérios simulados.\n\n## Escopo proposto\n| História | Resultado esperado |\n| --- | --- |\n| ST-001 | Contextualizar transações |\n| ST-002 | Explicar alertas |\n\n## Critérios de aceite ilustrativos\n- Apresentar contexto relevante da transação.\n- Explicar o motivo do alerta de forma compreensível.\n- Preservar a rastreabilidade da decisão.\n\n## Indicador\nTaxa de falsos positivos, a ser observada após a entrega. O valor final não faz parte desta versão inicial do PRD.\n",
-    "EV-026": "# Design Doc — Arquitetura e critérios técnicos\n\n> Exemplo fictício de documentação como código.\n\n## Contexto\nImplementar as histórias ST-001 e ST-002 do épico EP-001.\n\n## Abordagem proposta\nSeparar a contextualização das transações da apresentação da explicação do alerta.\n\n```text\nTransação -> Contextualização -> Alerta -> Explicação\n```\n\n## Contrato ilustrativo\n```json\n{\n  \"alertId\": \"example\",\n  \"context\": {},\n  \"explanation\": \"Motivo do alerta\"\n}\n```\n\n## Verificação\n| Dimensão | Evidência esperada |\n| --- | --- |\n| Implementação | Revisão de código |\n| Integração | Testes automatizados |\n| Aceite | Critérios das histórias |\n\n## Fluxo de processamento\n\n```mermaid\nflowchart LR\n    A[Transação] --> B[Contextualização]\n    B --> C[Alerta]\n    C --> D[Explicação]\n```\n\n## Revisão do documento\n\n```mermaid\nsequenceDiagram\n    actor H as Arquiteto\n    participant IA as Agente IA\n    participant R as Repositório\n    H->>IA: Solicita análise\n    IA->>R: Consulta contexto\n    R-->>IA: Código e requisitos\n    IA-->>H: Design Doc\n    H->>R: Aprova documento\n```\n",
-    "EV-081": "# Evidência de homologação\n\n> Registro sintético para demonstração do visualizador.\n\n## Escopo\nÉpico **EP-001** — Reduzir falsos positivos.\n\n## Evidências do cenário\n- Histórias ST-001 e ST-002 concluídas.\n- Evidências de testes registradas.\n- Aceite de homologação submetido à revisão humana.\n\n## Decisão\nO status oficial desta evidência é apresentado pelos metadados do motor, não pelo conteúdo estático do documento.\n"
+    "EV-013": "# PRD — Reduzir falsos positivos\n\n> Documento demonstrativo, não homologado pelo CPQD.\n\n## Problema\nAlertas de risco podem demandar investigação mesmo quando a transação é legítima. A oportunidade é melhorar a contextualização dos alertas.\n\n## Hipótese validada no cenário\n**SOL-002** — alternativa com critérios verificáveis. O primeiro experimento apresentou evidência insuficiente; a alternativa atendeu aos critérios simulados.\n\n## Escopo proposto\n| História | Resultado esperado |\n| --- | --- |\n| HIS-001 | Contextualizar transações |\n| HIS-002 | Explicar alertas |\n\n## Critérios de aceite ilustrativos\n- Apresentar contexto relevante da transação.\n- Explicar o motivo do alerta de forma compreensível.\n- Preservar a rastreabilidade da decisão.\n\n## Indicador\nTaxa de falsos positivos, a ser observada após a entrega. O valor final não faz parte desta versão inicial do PRD.\n",
+    "EV-026": "# Design Doc — Arquitetura e critérios técnicos\n\n> Exemplo fictício de documentação como código.\n\n## Contexto\nImplementar as histórias HIS-001 e HIS-002 do épico EPI-001.\n\n## Abordagem proposta\nSeparar a contextualização das transações da apresentação da explicação do alerta.\n\n```text\nTransação -> Contextualização -> Alerta -> Explicação\n```\n\n## Contrato ilustrativo\n```json\n{\n  \"alertId\": \"example\",\n  \"context\": {},\n  \"explanation\": \"Motivo do alerta\"\n}\n```\n\n## Verificação\n| Dimensão | Evidência esperada |\n| --- | --- |\n| Implementação | Revisão de código |\n| Integração | Testes automatizados |\n| Aceite | Critérios das histórias |\n\n## Fluxo de processamento\n\n```mermaid\nflowchart LR\n    A[Transação] --> B[Contextualização]\n    B --> C[Alerta]\n    C --> D[Explicação]\n```\n\n## Revisão do documento\n\n```mermaid\nsequenceDiagram\n    actor H as Arquiteto\n    participant IA as Agente IA\n    participant R as Repositório\n    H->>IA: Solicita análise\n    IA->>R: Consulta contexto\n    R-->>IA: Código e requisitos\n    IA-->>H: Design Doc\n    H->>R: Aprova documento\n```\n",
+    "EV-081": "# Evidência de homologação\n\n> Registro sintético para demonstração do visualizador.\n\n## Escopo\nÉpico **EPI-001** — Reduzir falsos positivos.\n\n## Evidências do cenário\n- Histórias HIS-001 e HIS-002 concluídas.\n- Evidências de testes registradas.\n- Aceite de homologação submetido à revisão humana.\n\n## Decisão\nO status oficial desta evidência é apresentado pelos metadados do motor, não pelo conteúdo estático do documento.\n"
   }
 }

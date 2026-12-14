@@ -21,8 +21,11 @@
 .scene-jira-arrow { position: absolute; left: 43%; width: 14%; top: 14px; text-align: center; font-size: 19px; text-shadow: 0 0 8px #a9c5ff; color: #e0e9ff; }
 .scene-jira-card { display: flex; align-items: center; gap: 5px; left: 0; padding: 5px 7px; background: var(--sg-surface,#fcfbff); color: var(--sg-text,#302d48); box-shadow: 0 0 15px #a6aaff80, 0 3px 8px #1e223c55; }
 .scene-jira-copy { min-width: 0; flex: 1; }
+.scene-jira-key { display: flex; align-items: center; gap: 3px; }
+.scene-jira-key [data-icon] { display: flex; color: var(--sg-primary); }
+.scene-jira-key .sg-entity-icon { width: 13px; height: 13px; }
 .scene-jira-copy strong { display: block; color: var(--sg-primary,#7951cb); font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.scene-jira-copy span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 11px; font-weight: 600; }
+.scene-jira-copy [data-title] { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 11px; font-weight: 600; }
 .scene-jira-card img { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; }
 .scene-jira-card img[hidden] { display: none; }
 .scene-jira-settings label { display: flex; align-items: center; gap: 8px; margin: 9px 0; white-space: normal; }

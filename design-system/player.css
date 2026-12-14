@@ -40,6 +40,9 @@ html[data-sg-theme="dark"] .plan-status.danger { background:#482b40; color:#ffc1
 /* Playback speed lives exclusively in Settings. Keep legacy DOM hooks intact. */
 #stage #day, .transport #speed { display: none !important; }
 
+.sg-entity-icon { display: block; width: 16px; height: 16px; flex: none; }
+.action-chip.compact .sg-entity-icon { width: 14px; height: 14px; }
+
 /* Give dialogue without a speaker anchor its own floating card on the scene. */
 #stage.detached-speech {
   --sg-scene-backdrop: #fff;

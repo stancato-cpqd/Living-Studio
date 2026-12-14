@@ -1,3 +1,17 @@
+/* Entity icons shared by action chips and the scene overlay. */
+function entityIcon(kind) {
+  const path = kind === 'document'
+    ? 'M5 2.5h6l4 4v9H5z M11 2.5v4h4 M7.5 9h5 M7.5 12h5'
+    : 'M2.5 4h13v3a2 2 0 0 0 0 4v3h-13v-3a2 2 0 0 0 0-4z M10.5 6.5v1 M10.5 10.5v1';
+  return `<svg class="sg-entity-icon" data-entity-icon="${kind}" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="${path}"/></svg>`;
+}
+
+function actionEntityIcon(action) {
+  if (action.kind === 'artifact') return entityIcon('document');
+  if (['issue', 'solution', 'defect'].includes(action.kind)) return entityIcon('jira');
+  return esc(action.icon);
+}
+
 /* Scene-only projection of committed Jira changes. No timers or business mutations. */
 function projectSceneJira(e, previous, next) {
   const p = e.payload, type = e.type;
@@ -40,7 +54,8 @@ function projectSceneJira(e, previous, next) {
         label:'Impedimento resolvido', detail:p.resolution || after.status} : null;
     case 'artifact.create':
       return artifact && !previous.artifacts[p.id] ? {...base, mode:'link',
-        label:'Artefato criado', detail:artifact.kind + ' · ' + artifact.title} : null;
+        entity:'document', id:p.id, title:artifact.title,
+        label:'Documento criado', detail:artifact.kind + ' · ' + after.id} : null;
     default: return null;
   }
 }
@@ -63,11 +78,12 @@ function sceneJiraController() {
   root.innerHTML = '<div class="scene-jira-head"><span data-from></span><span data-to></span></div>' +
     '<div class="scene-jira-track"><div class="scene-jira-drop"></div>' +
     '<span class="scene-jira-arrow">→</span><div class="scene-jira-card">' +
-    '<div class="scene-jira-copy"><strong data-id></strong><span data-title></span></div>' +
+    '<div class="scene-jira-copy"><div class="scene-jira-key"><span data-icon></span><strong data-id></strong></div><span data-title></span></div>' +
     '<img alt="" hidden><span class="scene-jira-mark" hidden></span></div></div>';
   host.append(root);
   const card = root.querySelector('.scene-jira-card'), drop = root.querySelector('.scene-jira-drop');
   const avatar = card.querySelector('img'), mark = card.querySelector('.scene-jira-mark');
+  const icon = card.querySelector('[data-icon]');
   const from = root.querySelector('[data-from]'), to = root.querySelector('[data-to]');
   function avatarFor(id) { return id && char(sc.actorAvatars?.[id] || id)?.avatar; }
   function paintAvatar(id) {
@@ -146,8 +162,10 @@ function sceneJiraController() {
         ? nameFor(move.oldAssignee) + ' → ' + nameFor(move.assignee) : move.detail);
       root.querySelector('[data-id]').textContent = move.id;
       root.querySelector('[data-title]').textContent = move.title;
-      mark.textContent = ({create:'+',update:'↻',assign:'↔',block:'!',unblock:'✓',link:'↗'})[move.mode] || '';
-      mark.hidden = moving;
+      icon.innerHTML = entityIcon(move.entity || 'jira');
+      if (move.mode === 'link' && !move.entity) mark.innerHTML = entityIcon('document');
+      else mark.textContent = ({create:'+',update:'↻',assign:'↔',block:'!',unblock:'✓'})[move.mode] || '';
+      mark.hidden = moving || move.entity === 'document';
       root.dataset.event = move.event;
       root.dataset.level = move.level;
       lastEvent = move.event;

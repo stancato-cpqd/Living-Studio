@@ -231,7 +231,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "EP-001",
+          "id": "EPI-001",
           "kind": "epic",
           "title": "Mapa de capacidade semanal",
           "parent": "INI-001"
@@ -287,7 +287,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "EP-001",
+          "id": "EPI-001",
           "criterion": "description",
           "reference": "Escopo do PRD-001."
         }
@@ -301,7 +301,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "EP-001",
+          "id": "EPI-001",
           "criterion": "acceptance",
           "reference": "Critérios do PRD-001."
         }
@@ -315,7 +315,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "EP-001",
+          "id": "EPI-001",
           "to": "ready"
         }
       },
@@ -328,7 +328,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "EP-001",
+          "id": "EPI-001",
           "criterion": "prioritized",
           "reference": "Épico selecionado para refinamento fictício."
         }
@@ -342,7 +342,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "EP-001",
+          "id": "EPI-001",
           "to": "design"
         }
       },
@@ -356,7 +356,7 @@
         },
         "payload": {
           "id": "DD-001",
-          "issue": "EP-001",
+          "issue": "EPI-001",
           "kind": "Design Doc",
           "title": "Arquitetura do mapa de capacidade"
         }
@@ -371,7 +371,7 @@
         },
         "payload": {
           "id": "G-DD",
-          "issue": "EP-001",
+          "issue": "EPI-001",
           "before": "ready-development",
           "artifacts": [
             "DD-001"
@@ -413,10 +413,10 @@
           "kind": "human"
         },
         "payload": {
-          "id": "ST-001",
+          "id": "HIS-001",
           "kind": "story",
           "title": "Calcular capacidade semanal",
-          "parent": "EP-001"
+          "parent": "EPI-001"
         }
       },
       {
@@ -428,10 +428,10 @@
           "kind": "human"
         },
         "payload": {
-          "id": "ST-002",
+          "id": "HIS-002",
           "kind": "story",
           "title": "Exibir conflitos de alocação",
-          "parent": "EP-001"
+          "parent": "EPI-001"
         }
       },
       {
@@ -443,7 +443,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "EP-001",
+          "id": "EPI-001",
           "criterion": "requirements",
           "reference": "PRD-001 e DD-001 aprovados."
         }
@@ -457,7 +457,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "EP-001",
+          "id": "EPI-001",
           "criterion": "estimate",
           "reference": "Estimativa ilustrativa disponível no refinamento."
         }
@@ -471,7 +471,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "EP-001",
+          "id": "EPI-001",
           "criterion": "designApproved",
           "reference": "Gate G-DD aprovado."
         }
@@ -485,7 +485,7 @@
           "kind": "human"
         },
         "payload": {
-          "id": "EP-001",
+          "id": "EPI-001",
           "to": "ready-development"
         }
       }

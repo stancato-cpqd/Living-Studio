@@ -127,6 +127,14 @@ def apply_player_presentation(page, scenario):
     if page.count(jira_render) != 1:
         raise ValueError("O player não possui o ponto de integração dos eventos Jira")
     page = page.replace(jira_render, b"renderSceneJira(i,f,t,inIntro,reduced);" + jira_render, 1)
+    for old, new in (
+        (b'${esc(a.icon)}</span>', b'${actionEntityIcon(a)}</span>'),
+        (b'<span class="action-symbol" aria-hidden="true">+</span>',
+         b'<span class="action-symbol" aria-hidden="true">${entityIcon("jira")}</span>'),
+    ):
+        if page.count(old) != 1:
+            raise ValueError("O player não possui o ponto de integração dos ícones dos badges")
+        page = page.replace(old, new, 1)
     setup = script + (
         b"\nmountFloatingConversation($('stage'), document.querySelector('.chat'), SGOnboarding.steps);\n" +
         "SGOnboarding.steps.push(['#catalogHome', 'Voltar ao catálogo', 'Clique no S do Studio para voltar à seleção de jornadas.']);\n".encode("utf-8") +
