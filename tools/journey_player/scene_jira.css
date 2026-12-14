@@ -16,6 +16,7 @@
 .scene-jira-head { display: grid; grid-template-columns: 43% 43%; justify-content: space-between; gap: 0; }
 .scene-jira-head span { text-align: center; align-content: center; min-height: 30px; padding: 3px 4px; overflow-wrap: anywhere; text-shadow: 0 1px 4px #111827; background: #24263e55; border-radius: 9px; }
 .scene-jira-track { position: relative; height: 53px; margin-top: 5px; }
+.scene-jira-assignee { text-align: center; text-shadow: 0 1px 4px #111827; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .scene-jira-card, .scene-jira-drop { position: absolute; width: 43%; top: 4px; height: 46px; border-radius: 9px; }
 .scene-jira-drop { right: 0; border: 1px dashed #e3e8ff9c; background: #ffffff15; }
 .scene-jira-arrow { position: absolute; left: 43%; width: 14%; top: 14px; text-align: center; font-size: 19px; text-shadow: 0 0 8px #a9c5ff; color: #e0e9ff; }

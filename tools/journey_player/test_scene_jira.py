@@ -60,19 +60,24 @@ def main(site):
                 q.seek(f.start);
                 await document.querySelector('#sceneNow').decode();
                 const before = root.hidden;
-                // EV-003 (assignment) and EV-005 (move) share this beat.
-                const elapsed = Math.min(6000, f.plan.exitStart-f.plan.commit);
-                const slot = elapsed / 2;
-                q.seek(f.start+f.plan.commit+slot*.65);
-                const assignment = root.dataset.event === 'EV-003' &&
-                    root.dataset.mode === 'assign' && root.querySelector('[data-to]').textContent.includes('→');
-                q.seek(f.start+f.plan.commit+slot+slot*.35);
-                const middle = !root.hidden && root.dataset.event === event.id;
-                const visible = getComputedStyle(root).visibility !== 'hidden';
+                // EV-003 and EV-005 share one animation at the origin and through the move.
+                const span = Math.min(3000, f.plan.exitStart-f.plan.commit);
+                const card = root.querySelector('.scene-jira-card');
+                const avatar = card.querySelector('img');
+                const caption = root.querySelector('.scene-jira-assignee');
+                const samples = [.12,.26,.32,.50,.90].map(progress => {
+                    q.seek(f.start+f.plan.commit+span*progress);
+                    return {
+                        visible: !root.hidden && getComputedStyle(root).visibility !== 'hidden',
+                        opacity: Number(root.style.opacity),
+                        left: parseFloat(card.style.left),
+                        top: root.style.top,
+                        event: root.dataset.event,
+                        assigned: !avatar.hidden && !caption.hidden && Number(caption.style.opacity) > 0,
+                    };
+                });
+                const responsible = caption.textContent;
                 const fields = [root.querySelector('[data-from]').textContent,root.querySelector('[data-to]').textContent];
-                const pos = parseFloat(root.querySelector('.scene-jira-card').style.left);
-                q.seek(f.start+f.plan.commit+slot+slot*.85);
-                const end = parseFloat(root.querySelector('.scene-jira-card').style.left);
                 const examples = [];
                 for (const [id,mode,label,key,entity] of [
                     ['EV-002','create','Card criado','INI-001','jira'],
@@ -94,17 +99,31 @@ def main(site):
                 }
                 q.seek(0);
                 const reset = root.hidden;
-                return {before,middle,visible,fields,expected:[old.status,next.status],pos,end,reset,assignment,examples};
+                return {before,fields,expected:[old.status,next.status],samples,responsible,reset,examples};
             }""")
-            assert result["before"] and result["middle"] and result["reset"], result
-            assert result["fields"] == result["expected"] and result["assignment"], result
+            assert result["before"] and result["reset"], result
+            assert result["fields"] == result["expected"] and "Líder de Produto" in result["responsible"], result
+            samples = result["samples"]
+            assert all(s["visible"] and s["opacity"] > .98 and s["event"] == "EV-005" for s in samples), samples
+            assert len({s["top"] for s in samples}) == 1, samples
+            assert not samples[0]["assigned"] and all(s["assigned"] for s in samples[1:]), samples
+            positions = [s["left"] for s in samples]
+            assert positions[:3] == [0, 0, 0] and 0 < positions[3] < positions[4] == 57, positions
             for example in result["examples"]:
                 assert example["event"] == example["id"] and example["mode"] == example["expectedMode"], example
                 assert example["shown"] and example["single"] and example["label"] == example["expectedLabel"], example
                 assert example["correctEntity"], example
-            assert 0 < result["pos"] < result["end"] and result["end"] == 57, result
-            # Geometric safety can suppress the crop if no safe area exists.
-            print(f"{width}px: overlay visible in sampled scene = {result['visible']}")
+            page.locator("#soundSettings").click()
+            page.locator("#settingsReduced").check()
+            page.keyboard.press("Escape")
+            page.evaluate("""() => {
+                const j = DATA.scenario.events.findIndex(e => e.id === 'EV-005');
+                const i = DATA.beats.findIndex(b => b[0] > j);
+                const f = SGSceneQA.frames.find(f => f.kind === 'dialogue' && f.i === i);
+                SGSceneQA.seek(f.start + f.plan.commit);
+            }""")
+            assert overlay.locator(".scene-jira-card").evaluate("card => card.style.left") == "57%"
+            assert overlay.locator(".scene-jira-assignee").is_visible()
             page.reload()
             page.locator("#soundSettings").click()
             assert page.locator("[data-jira-overlay]").is_checked()
