@@ -4,6 +4,8 @@ Adicione nesta pasta um arquivo `.journey.json` validado pelo compilador do Livi
 
 Nas jornadas simuladas, use chaves `INI-001` para iniciativas, `SOL-001` para soluções, `EPI-001` para épicos, `HIS-001` para histórias e `DEF-001` para defeitos. Documentos usam chaves como `DOC-01`. Repita a chave nas referências entre eventos, nas falas e nos documentos da jornada.
 
+Ao escrever uma fala que aciona uma animação na cena, dê foco a um único card ou documento. Mudanças consecutivas no mesmo card, como atribuir um responsável e mover o card, podem ficar na mesma fala. Use outra fala quando a cena precisar animar outro card ou documento.
+
 O workflow compila os pacotes da pasta, cria os HTMLs e atualiza a página inicial quando uma alteração entra em `main`. Se houver um erro de compilação, o deploy é interrompido e a versão publicada fica disponível.
 
 Para ativar o deploy, selecione **GitHub Actions** em **Settings → Pages** e confira a visibilidade do site. A visibilidade do site é independente da do repositório. Em **Settings → Secrets and variables → Actions → Variables**, configure `JOURNEY_PAGES_ENABLED` como `true` após confirmar o público autorizado. Execute **Catálogo de jornadas** em **Actions** sobre a branch `main` para a primeira publicação. O endereço aparece no deploy.

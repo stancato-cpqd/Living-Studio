@@ -75,6 +75,7 @@ def main(site):
                         event: root.dataset.event,
                         assigned: !avatar.hidden,
                         showsAssignee: !caption.hidden,
+                        avatarScale: Number(avatar.style.scale || 1),
                     };
                 });
                 const responsible = caption.textContent;
@@ -109,6 +110,8 @@ def main(site):
             assert len({s["top"] for s in samples}) == 1, samples
             assert not samples[0]["assigned"] and all(s["assigned"] for s in samples[1:]), samples
             assert samples[1]["showsAssignee"] and not samples[3]["showsAssignee"], samples
+            assert 1 < samples[1]["avatarScale"] <= 1.12, samples
+            assert all(abs(samples[i]["avatarScale"] - 1) < .001 for i in [0, 2, 3, 4]), samples
             positions = [s["left"] for s in samples]
             assert positions[:3] == [0, 0, 0] and 0 < positions[3] < positions[4] == 57, positions
             for example in result["examples"]:
@@ -125,6 +128,7 @@ def main(site):
                 SGSceneQA.seek(f.start + f.plan.commit);
             }""")
             assert overlay.locator(".scene-jira-card").evaluate("card => card.style.left") == "57%"
+            assert overlay.locator(".scene-jira-card img").evaluate("avatar => avatar.style.scale") == ""
             assert overlay.locator(".scene-jira-assignee").is_visible()
             page.reload()
             page.locator("#soundSettings").click()

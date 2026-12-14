@@ -181,10 +181,15 @@ function sceneJiraController() {
     }
     const flightStart = move.assignment ? .32 : .20;
     const flight = reduce ? 1 : M.smooth(clamp((progress - flightStart) / .48));
-    const assigning = move.assignment && !reduce && progress < .14;
+    const assigneeChange = .14;
+    const assigning = move.assignment && !reduce && progress < assigneeChange;
     const showAssignee = Boolean(move.assignment) && (reduce || (!assigning && progress < flightStart));
     assigneeCaption.hidden = !showAssignee;
     cardTitle.hidden = showAssignee;
+    const pulseAvatar = showAssignee && !reduce && move.assignee;
+    avatar.style.scale = pulseAvatar
+      ? String(1 + .12 * Math.sin(Math.PI * (progress - assigneeChange) / (flightStart - assigneeChange)))
+      : '';
     if (moving) {
       card.style.left = (57 * flight) + '%';
       card.style.transform = reduce ? 'none' : 'translateY(' + (-6 * Math.sin(Math.PI * flight)) + 'px)';
