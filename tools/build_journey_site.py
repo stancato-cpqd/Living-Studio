@@ -153,12 +153,43 @@ def apply_player_presentation(page, scenario):
  }
 }
 """
+    playback = b"""const autoAdvance = $('autoAdvance');
+autoAdvance.checked = false;
+function currentSceneEnd(){
+ const frame = frames[currentFrame];
+ return frame.start + (frame.plan ? frame.plan.exitStart : frame.ms - 1);
+}
+$('play').onclick = () => {
+ if(clock.playing){clock.pause();return;}
+ unlockSound();
+ if(!autoAdvance.checked && !frames[currentFrame].notice?.requireAcknowledgement){
+  const end = currentSceneEnd();
+  if(clock.time >= end) clock.seek(frames[currentFrame].start);
+  manualTarget = end;
+ }
+ clock.play();
+};
+autoAdvance.addEventListener('change', () => {
+ if(!clock.playing) return;
+ if(autoAdvance.checked){manualTarget = null;return;}
+ const end = currentSceneEnd();
+ if(clock.time >= end) clock.pause();
+ else manualTarget = end;
+});
+"""
     for old, new in (
         (rb"function advanceSpeech\(\)\{[^\r\n]*\}\r?\n", advance),
         (rb"\$\('revealSpeech'\)\.hidden=clock\.playing&&\(reduced\|\|n===plan\.chars\.length\);",
          b"$('revealSpeech').hidden=false;"),
         (rb"if\(clock\.playing&&manualTarget!==null\)return;if\(!clock\.playing&&frames\[currentFrame\]\.kind==='dialogue'\)",
          b"if(frames[currentFrame].kind==='dialogue')"),
+        (rb'<div class="speed" id="speed"',
+         '<label class="auto-advance"><input type="checkbox" id="autoAdvance" autocomplete="off"> Avançar automaticamente</label><div class="speed" id="speed"'.encode("utf-8")),
+        (rb"\$\('play'\)\.onclick=\(\)=>\{if\(clock\.playing\)clock\.pause\(\);else\{unlockSound\(\);clock\.play\(\);\}\};", playback),
+        (rb"const auto=resumeAfterNotice\|\|\(clock\.playing&&manualTarget===null\);",
+         b"const auto=$('autoAdvance').checked&&(resumeAfterNotice||(clock.playing&&manualTarget===null));"),
+        (rb"f\.start>this\.time&&f\.start<=target\);",
+         b"f.start>this.time&&f.start<=Math.min(target,manualTarget??target));"),
     ):
         page, count = re.subn(old, new, page)
         if count != 1:
@@ -166,7 +197,7 @@ def apply_player_presentation(page, scenario):
     # Update the tour copy for the presentation-only playback simplification.
     for old, new in (
         ("Reproduza, pause, navegue pela timeline, ajuste a velocidade ou acesse diretamente um capítulo.",
-         "Reproduza, pause, navegue pela timeline ou acesse diretamente um capítulo."),
+         "Use o Play para reproduzir a cena atual. Marque Avançar automaticamente para continuar pelas próximas cenas."),
         ("Nas configurações, ajuste os sons, o volume e o movimento reduzido.",
          "Nas configurações, ajuste a velocidade, os sons, o volume e o movimento reduzido."),
     ):

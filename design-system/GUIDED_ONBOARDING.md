@@ -7,7 +7,7 @@ O tour ensina a operar a plataforma, não o processo. É independente do Narrati
 1. Barra de processo.
 2. Palco narrativo.
 3. Histórico e ações.
-4. Reprodução, velocidade, timeline e capítulos.
+4. Reprodução, avanço automático, timeline e capítulos.
 5. Kanban e Plano.
 6. Indicadores.
 7. Sons opcionais.

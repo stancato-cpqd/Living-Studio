@@ -41,6 +41,10 @@ html[data-sg-theme="dark"] .plan-status.danger { background:#482b40; color:#ffc1
 #stage #day, .transport #speed { display: none !important; }
 #stage #speechActions { display: none; }
 
+.transport-row { flex-wrap: wrap; }
+.auto-advance { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; color: var(--sg-text); cursor: pointer; }
+.auto-advance input { width: 16px; height: 16px; margin: 0; accent-color: var(--sg-primary); }
+
 .sg-entity-icon { display: block; width: 16px; height: 16px; flex: none; }
 .action-chip.compact .sg-entity-icon { width: 14px; height: 14px; }
 

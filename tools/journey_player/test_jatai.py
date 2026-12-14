@@ -162,6 +162,26 @@ def main(site):
             page.locator("#settingsReduced").uncheck()
             page.locator("#soundEnabled").uncheck()
             page.keyboard.press("Escape")
+            autoplay = page.locator("#autoAdvance")
+            assert not autoplay.is_checked()
+            end = page.evaluate("""() => {
+              const frame = SGSceneQA.frames.find(f => f.kind === 'dialogue' && DATA.beatIds[f.i] === 'B-004');
+              const end = frame.start + frame.plan.exitStart;
+              SGSceneQA.seek(end - 400);
+              return end;
+            }""")
+            page.locator("#play").click()
+            page.wait_for_function("end => !SGSceneQA.playing && SGSceneQA.time === end", arg=end)
+            assert page.evaluate("DATA.beatIds[SGSceneQA.beat] === 'B-004'")
+            page.locator("#play").click()
+            assert page.evaluate("SGSceneQA.playing && DATA.beatIds[SGSceneQA.beat] === 'B-004' && SGSceneQA.manualTransition")
+            page.locator("#play").click()
+            autoplay.check()
+            page.evaluate("end => SGSceneQA.seek(end)", end)
+            page.locator("#play").click()
+            page.wait_for_function("SGSceneQA.playing && DATA.beatIds[SGSceneQA.beat] === 'B-005'")
+            autoplay.uncheck()
+            assert page.evaluate("SGSceneQA.manualTransition")
             page.evaluate("""() => {
               const frame = SGSceneQA.frames.find(f => f.kind === 'dialogue' && DATA.beatIds[f.i] === 'B-004');
               SGSceneQA.seek(frame.start + frame.plan.enter);
@@ -184,6 +204,10 @@ def main(site):
             for choice, background in (("dark", "rgb(0, 0, 0)"), ("light", "rgb(255, 255, 255)")):
                 theme.select_option(choice)
                 assert page.locator("#stage").evaluate("node => getComputedStyle(node).backgroundColor") == background
+            page.keyboard.press("Escape")
+            autoplay.check()
+            page.reload()
+            assert not autoplay.is_checked()
             assert not errors, errors
             page.close()
         browser.close()
