@@ -40,6 +40,57 @@ html[data-sg-theme="dark"] .plan-status.danger { background:#482b40; color:#ffc1
 /* Playback speed lives exclusively in Settings. Keep legacy DOM hooks intact. */
 #stage #day, .transport #speed { display: none !important; }
 
+/* Give dialogue without a speaker anchor its own floating card on the scene. */
+#stage.detached-speech {
+  --sg-scene-backdrop: #fff;
+  --sg-scene-max-height: 74svh;
+  grid-template-rows: auto;
+  background: var(--sg-scene-backdrop);
+}
+html[data-sg-theme="dark"] #stage.detached-speech { --sg-scene-backdrop: #000; }
+
+#stage.detached-speech .detached-scene {
+  min-height: 320px;
+  max-height: var(--sg-scene-max-height);
+}
+#stage.detached-speech .scene {
+  inset: 50% auto auto 50%;
+  width: min(100%, calc(var(--sg-scene-max-height) * 16 / 9));
+  height: auto;
+  aspect-ratio: 16 / 9;
+  transform: translate(-50%, -50%);
+  background: transparent;
+  mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent),
+    linear-gradient(to bottom, transparent, #000 5%, #000 93%, transparent);
+  mask-composite: intersect;
+}
+#stage.detached-speech .scene-shade { display: none; }
+html[data-sg-theme="dark"] #stage.detached-speech .cinematic-heading::before {
+  background: linear-gradient(100deg, #000e, #000b 48%, transparent);
+}
+html[data-sg-theme="dark"] #stage.detached-speech .cinematic-heading :is(h2, p, .eyebrow) {
+  color: var(--sg-text);
+  text-shadow: none;
+}
+#stage.detached-speech #bubble {
+  grid-area: 1 / 1;
+  position: relative;
+  align-self: end;
+  justify-self: center;
+  width: max-content;
+  max-width: min(38rem, calc(100% - 24px));
+  margin: 0 0 clamp(12px, 2vw, 26px);
+  background: var(--sg-glass);
+}
+#stage #bubble:has(#revealSpeech) { padding-right: 42px; }
+#stage #revealSpeech {
+  width: 32px;
+  height: 32px;
+  background: var(--sg-surface);
+  color: var(--sg-primary);
+  border-color: var(--sg-border);
+}
+
 /* Catalog navigation uses the existing brand, without adding controls. */
 .brand.catalog-home { text-decoration:none; cursor:pointer; flex-shrink:0; min-width:44px; min-height:44px; }
 .brand.catalog-home:hover { filter:brightness(1.08); }

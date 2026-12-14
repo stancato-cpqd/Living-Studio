@@ -132,6 +132,29 @@ def apply_player_presentation(page, scenario):
         "SGOnboarding.steps.push(['#catalogHome', 'Voltar ao catálogo', 'Clique no S do Studio para voltar à seleção de jornadas.']);\n".encode("utf-8") +
         b"if (!inIntro) layoutSpeech(currentBeat);\n"
     )
+    # Keep the published speech controls responsive during manual and automatic playback.
+    advance = b"""function advanceSpeech(){
+ const frame=frames[currentFrame];
+ if(!frame.plan)return;
+ unlockSound();
+ if(N.visible(frame.plan,clock.time-frame.start,reduced)<frame.plan.chars.length){
+  clock.pause();
+  clock.seek(frame.start+frame.plan.exitStart);
+ }else if(currentFrame<frames.length-1){
+  playManualFrame(currentFrame+1);
+ }
+}
+"""
+    for old, new in (
+        (rb"function advanceSpeech\(\)\{[^\r\n]*\}\r?\n", advance),
+        (rb"\$\('revealSpeech'\)\.hidden=clock\.playing&&\(reduced\|\|n===plan\.chars\.length\);",
+         b"$('revealSpeech').hidden=false;"),
+        (rb"if\(clock\.playing&&manualTarget!==null\)return;if\(!clock\.playing&&frames\[currentFrame\]\.kind==='dialogue'\)",
+         b"if(frames[currentFrame].kind==='dialogue')"),
+    ):
+        page, count = re.subn(old, new, page)
+        if count != 1:
+            raise ValueError("O player não possui o ponto de integração do controle de fala")
     # Update the tour copy for the presentation-only playback simplification.
     for old, new in (
         ("Reproduza, pause, navegue pela timeline, ajuste a velocidade ou acesse diretamente um capítulo.",

@@ -1,4 +1,4 @@
-"""Verify delegated Jira actions and detached speech through the built player."""
+"""Verify delegated Jira actions and floating speech through the built player."""
 import json
 import os
 from pathlib import Path
@@ -73,20 +73,34 @@ def main(site):
                 const i = await seek(id);
                 const cast = DATA.cast.find(c => c.id === DATA.beats[i][2]);
                 const avatar = document.querySelector('#speakerAvatar');
-                const stage = document.querySelector('#stage').getBoundingClientRect();
+                const stageNode = document.querySelector('#stage');
+                const stage = stageNode.getBoundingClientRect();
                 const bounds = bubble.getBoundingClientRect();
+                const photo = images.getBoundingClientRect();
+                const photoStyle = getComputedStyle(images);
                 speechOK.push(!bubble.hidden && tail.hasAttribute('hidden') &&
                   getComputedStyle(tail).display === 'none' &&
                   document.querySelector('#speakerName').textContent === cast.role &&
                   avatar.dataset.actor === cast.id && avatar.src === cast.avatar &&
                   DATA.siteVisualByBeat[id] === expectedScenes[id] &&
                   images.src === DATA.scenes[expectedScenes[id]] &&
-                  bounds.top >= images.getBoundingClientRect().bottom - 1 &&
+                  (stage.width < 800 || bounds.top < photo.bottom) &&
+                  bounds.width < stage.width && photoStyle.objectFit === 'contain' &&
+                  photoStyle.maskImage.includes('linear-gradient') &&
+                  photo.left >= stage.left - 1 && photo.right <= stage.right + 1 &&
+                  photo.top >= stage.top - 1 && photo.bottom <= stage.bottom + 1 &&
+                  (stage.width < 800 || photo.height >= innerHeight * .58) &&
                   bounds.left >= stage.left - 1 && bounds.right <= stage.right + 1 &&
                   bounds.bottom <= stage.bottom + 1);
               }
+              await seek('B-004');
+              const fullBubbleWidth = bubble.offsetWidth;
+              document.querySelector('#speech').textContent = 'Vamos começar.';
+              const shortBubbleWidth = bubble.offsetWidth;
+              await seek('B-015');
               return {
-                executions, rejected, speechOK, status: issue.status, level: issue.level,
+                executions, rejected, speechOK, fullBubbleWidth, shortBubbleWidth,
+                status: issue.status, level: issue.level,
                 responsible: issue.ownership.assignee.id, documents: issue.documentLinks,
                 firstChapterDocuments: firstChapter.issues[issueId].documentLinks,
                 firstChapterSolutions: Object.keys(firstChapter.solutions).length,
@@ -102,6 +116,7 @@ def main(site):
                 ["update", "produto", "assistant"],
             ], results
             assert all(results["rejected"]) and all(results["speechOK"]), results
+            assert results["shortBubbleWidth"] < results["fullBubbleWidth"], results
             assert results["status"] == "Em análise/discovery" and results["level"] == "FL3", results
             assert results["responsible"] == "produto" and results["aiActions"] == 3, results
             assert results["firstChapterDocuments"] == ["DOC-01", "DOC-02"] and results["movedBeforeDocuments"], results
@@ -124,6 +139,33 @@ def main(site):
             page.locator('#speechActions [data-action-event="EV-023"]').click()
             page.locator('#dialogBody [data-artifact="DOC-04"]').first.click()
             assert "Sessões propostas" in page.locator("#dialogBody").inner_text()
+            page.keyboard.press("Escape")
+            page.locator("#soundSettings").click()
+            page.locator("#settingsReduced").uncheck()
+            page.locator("#soundEnabled").uncheck()
+            page.keyboard.press("Escape")
+            page.evaluate("""() => {
+              const frame = SGSceneQA.frames.find(f => f.kind === 'dialogue' && DATA.beatIds[f.i] === 'B-004');
+              SGSceneQA.seek(frame.start + frame.plan.enter);
+            }""")
+            page.locator("#play").click()
+            reveal = page.locator("#revealSpeech")
+            tap = reveal.tap if width < 500 else reveal.click
+            assert page.evaluate("SGSceneQA.playing") and reveal.get_attribute("aria-label") == "Revelar fala"
+            tap()
+            assert page.evaluate("!SGSceneQA.playing && DATA.beatIds[SGSceneQA.beat] === 'B-004' && !document.querySelector('#speech .spoken-pending').textContent")
+            assert reveal.get_attribute("aria-label") == "Próxima fala"
+            tap()
+            assert page.evaluate("SGSceneQA.playing && DATA.beatIds[SGSceneQA.beat] === 'B-005'")
+            page.locator("#next").click()
+            assert page.evaluate("!SGSceneQA.playing && DATA.beatIds[SGSceneQA.beat] === 'B-005' && !document.querySelector('#speech .spoken-pending').textContent")
+            page.locator("#next").click()
+            assert page.evaluate("DATA.beatIds[SGSceneQA.beat] === 'B-006'")
+            page.locator("#soundSettings").click()
+            theme = page.locator(".sg-appearance select")
+            for choice, background in (("dark", "rgb(0, 0, 0)"), ("light", "rgb(255, 255, 255)")):
+                theme.select_option(choice)
+                assert page.locator("#stage").evaluate("node => getComputedStyle(node).backgroundColor") == background
             assert not errors, errors
             page.close()
         browser.close()
