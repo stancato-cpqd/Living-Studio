@@ -117,17 +117,19 @@ def verify_page(page, journey_url):
     assert toggle.evaluate("(button) => button === document.activeElement")
     assert stage.bounding_box()["width"] == initial_width
     page.locator("#help").click()
-    while page.locator("#tourTitle").inner_text() != "Voltar ao catálogo":
+    while page.locator("#tourTitle").inner_text() != "Trocar jornada":
         page.locator("#tourNext").click(timeout=2000)
     assert page.locator(".tour-spot").is_visible()
     page.locator("#tourClose").click()
-    brand = page.get_by_role("link", name="Voltar às jornadas")
-    assert brand.is_visible()
-    assert brand.get_attribute("title") == "Voltar às jornadas"
-    brand.focus()
-    brand.press("Enter")
-    page.wait_for_url("**/index.html")
-    assert page.get_by_role("heading", name="Jornadas", exact=True).is_visible()
+    switch = page.locator("#journeySwitch")
+    assert switch.is_visible()
+    switch.focus()
+    switch.press("Enter")
+    assert page.locator("#journeySelector").is_visible()
+    assert page.locator("#journeySelector [aria-current='page']").count() == 1
+    page.keyboard.press("Escape")
+    assert page.locator("#journeySelector").is_hidden()
+    page.wait_for_function("document.activeElement === document.getElementById('journeySwitch')")
     assert not errors, errors
     return result
 
@@ -148,3 +150,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

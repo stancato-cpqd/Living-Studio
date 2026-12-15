@@ -90,13 +90,13 @@ Featured: borda funcional, ícone e peso de texto maiores; normal: chip padrão;
 ## v1.9.12 — Agrupamento e animação por prioridade
 Criações de tickets na mesma fala, com mesmo executor e prioridade, formam um grupo clicável; cada ticket continua acessível individualmente. A entrada é derivada do relógio virtual: featured 420 ms (opacidade, deslocamento de 5 px e escala 0,96–1), normal 260 ms (opacidade e deslocamento de 2 px), subtle 180 ms (opacidade). Movimento reduzido usa o estado final. O palco reserva o espaço dos grupos antes do commit. A lista de detalhes permanece individual.
 
-### Retorno ao catálogo
-
-No player publicado, o logotipo S é um link nativo para o catálogo de jornadas, com nome acessível e tooltip “Voltar às jornadas”, foco visível, alvo de 44 px e orientação no tour. O compilador de contrato congelado permanece intacto.
+### Seletor de jornadas
+     
+O título da jornada é um botão que abre um diálogo nativo com pesquisa por título e descrição, sem distinção de acentos ou caixa. Reutiliza capas, gradientes, descrições e marca experimental do catálogo; a jornada atual é identificada por rótulo e `aria-current`. Duas colunas em desktop; painel inferior de uma coluna no celular, com scroll interno. O foco entra no diálogo e retorna ao título no fechamento (Escape ou botão). Ao selecionar outra jornada, a URL muda para o player correspondente; fechar sem trocar preserva o estado pausado. A entrada do site recupera a última jornada publicada ou a padrão. O compilador congelado permanece intacto.
 
 ### Cabeçalho da jornada
 
-O título principal usa exclusivamente `scenario.title`; a descrição editorial opcional usa `scenario.description` em tamanho secundário. Não exibir versão, modo de autoria, rótulos de importação ou título genérico de processo no cabeçalho. O S da navegação mantém a identidade e o retorno ao catálogo. O título da aba usa Living Studio e o título da jornada.
+O título principal usa exclusivamente `scenario.title`; a descrição editorial opcional usa `scenario.description` em tamanho secundário. Não exibir versão, modo de autoria, rótulos de importação ou título genérico de processo no cabeçalho. O S da navegação mantém somente a identidade; a troca de jornada está no título. O título da aba usa Living Studio e o título da jornada.
 
 ### Telas do player publicado
 
@@ -105,3 +105,4 @@ Cena, Fluxo de trabalho e Indicadores são destinos da mesma navegação. Fluxo 
 ### Scene Jira Overlay (candidato)
 
 Projeção de `issue.move` habilitada em todas as jornadas publicadas, independente da tela de Fluxo de trabalho. Exibir apenas o card afetado e os rótulos reais de origem/destino, sem moldura externa; blur radial e movimento regido pelo relógio virtual. As transições de uma mesma fala dividem a janela de ações existente, sem prolongar a narrativa. Quando a atribuição e a movimentação consecutivas afetam o mesmo ticket na mesma fala, o card atualiza o responsável na coluna de origem e depois se desloca em uma única animação. Em movimento reduzido, mostrar o destino sem deslocamento. Reservar precedência para títulos, balões, conversa, avisos e âncoras faciais disponíveis; suprimir se não houver espaço seguro. Cenas sem âncoras exigem validação visual específica. A seleção FL do quadro não interfere na projeção. Não alterar eventos, estado, contratos congelados ou imagens. Além de movimentação, projetar criação, atualização real da descrição/vínculos, atribuição/remoção de responsável, impedimento/desbloqueio e criação de artefato associado a um ticket. Nos demais eventos, mostrar um único card central com ação e detalhe textual, sem colunas fictícias. Na atribuição, usar o mapeamento de avatares da jornada e alternar responsável anterior/novo; na atualização, sinalizar campos alterados e contagem de vínculos, sem reproduzir a descrição integral. Solicitações delegadas e eventos sem alteração efetiva não geram animação. Preservar a ordem dos eventos na mesma fala e o orçamento temporal existente. O controle editorial granular de ênfase permanece para o próximo incremento.
+

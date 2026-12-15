@@ -6,7 +6,7 @@ Nas jornadas simuladas, use chaves `INI-001` para iniciativas, `SOL-001` para so
 
 Ao escrever uma fala que aciona uma animação na cena, dê foco a um único card ou documento. Mudanças consecutivas no mesmo card, como atribuir um responsável e mover o card, podem ficar na mesma fala. Use outra fala quando a cena precisar animar outro card ou documento.
 
-O workflow compila os pacotes da pasta, cria os HTMLs e atualiza a página inicial quando uma alteração entra em `main`. Se houver um erro de compilação, o deploy é interrompido e a versão publicada fica disponível.
+O workflow compila os pacotes da pasta, cria os HTMLs e atualiza o seletor visual integrado ao cabeçalho de cada player quando uma alteração entra em `main`. A página inicial abre a última jornada visitada que ainda esteja publicada; na primeira visita, abre Desenvolver Software (ou a primeira jornada disponível). As URLs individuais continuam estáveis. Se houver um erro de compilação, o deploy é interrompido e a versão publicada fica disponível.
 
 Para ativar o deploy, selecione **GitHub Actions** em **Settings → Pages** e confira a visibilidade do site. A visibilidade do site é independente da do repositório. Em **Settings → Secrets and variables → Actions → Variables**, configure `JOURNEY_PAGES_ENABLED` como `true` após confirmar o público autorizado. Execute **Catálogo de jornadas** em **Actions** sobre a branch `main` para a primeira publicação. O endereço aparece no deploy.
 
@@ -19,3 +19,4 @@ Para lançar um contrato incompatível, publique a implementação correspondent
 O contrato [1.1](../contracts/JIRA_DELEGATION.md) acrescenta ações delegadas no
 Jira simulado e a opção de balões sem âncora. O catálogo do site compila essa
 versão. O importador legado usa o contrato 1.0.
+

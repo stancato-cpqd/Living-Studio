@@ -1,6 +1,6 @@
 # Living Studio — roadmap e backlog
 
-Atualizado em 2026-12-12. A fonte oficial do backlog operacional é o [GitHub Issues](https://github.com/stancato-cpqd/Living-Studio/issues). Este documento registra objetivos, frentes e referências, sem duplicar estados, prioridades ou critérios de aceite, que devem ser mantidos nas issues.
+Atualizado em 2026-12-15. A fonte oficial do backlog operacional é o [GitHub Issues](https://github.com/stancato-cpqd/Living-Studio/issues). Este documento registra objetivos, frentes e referências, sem duplicar estados, prioridades ou critérios de aceite, que devem ser mantidos nas issues.
 
 ## Objetivo
 Permitir autoria integral de jornadas por agentes com contratos compartilhados, validação canônica e publicação pelo GitHub Pages. Preservar compatibilidade dos contratos, qualidade visual e experiência do usuário. O kit v2.5.5 permanece referência congelada; o design system ativo evolui separadamente.
@@ -59,6 +59,7 @@ Permitir autoria integral de jornadas por agentes com contratos compartilhados, 
 | E02 | Legibilidade tipográfica da interface | [#39](https://github.com/stancato-cpqd/Living-Studio/issues/39) |
 | E04 | Acompanhamento de mudanças e artefatos | [#41](https://github.com/stancato-cpqd/Living-Studio/issues/41) |
 | E05 | Áudio narrativo complementar em formato podcast | [#42](https://github.com/stancato-cpqd/Living-Studio/issues/42) |
+| E06 | Seletor visual de jornadas integrado ao player | [#73](https://github.com/stancato-cpqd/Living-Studio/issues/73) |
 
 ## Política de manutenção
 
@@ -72,3 +73,4 @@ Permitir autoria integral de jornadas por agentes com contratos compartilhados, 
 ## Referências de continuidade
 
 O backlog anterior à migração está preservado no histórico Git deste arquivo (blob 5209affb96426ba4f722beade2b8f723bec1039f). Os critérios originais foram transferidos para as issues #15–#37. Consultar também [checklist das skills](SKILLS_CHECKLIST.md), [contrato de handoff](HANDOFF_SCHEMA.json), [manifesto](CONTRACTS_MANIFEST.json), [contrato de expressões](EXPRESSIONS_CONTRACT.md), [direção de cenas](SCENE_DIRECTION_CONTRACT.md), [skills](../skills/README.md), [publicação de jornadas](../journeys/README.md) e [design system ativo](../design-system/).
+

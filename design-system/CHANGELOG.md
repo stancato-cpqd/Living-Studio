@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0 — 2026-12-15
+- Integra a seleção ao título do player; a entrada abre a última jornada disponível ou a jornada padrão.
+- Reaproveita os cards editoriais com capas, pesquisa, estados de foco, indicação de jornada atual e painel responsivo nos dois temas.
+- Preserva URLs individuais e contratos de eventos.
+
 ## 0.2.3 — 2026-12-12
 - Cabeçalho de cada jornada usa título e descrição editorial do pacote; elimina marca repetida, versão e rótulos técnicos.
 - Mantém o S de retorno ao catálogo e verifica metadados em desktop e mobile.
@@ -17,3 +22,4 @@
 - Design system ativo separado do kit histórico 0.1.3.
 - Tokens semânticos de aparência clara e escura; preferência automática por padrão.
 - A camada de apresentação evolui independentemente dos contratos de eventos.
+

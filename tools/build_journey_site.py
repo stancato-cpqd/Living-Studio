@@ -88,7 +88,14 @@ def apply_journey_header(page, scenario):
               '<div class="sub"><span id="scenarioTitle"></span> <span>·</span> Jornada demonstrativa AI-Assisted</div>').encode("utf-8")
     title = escape(scenario["title"])
     description = (scenario.get("description") or "").strip()
-    heading = f'<h1 id="processTitle"><span id="scenarioTitle">{title}</span></h1>'
+    heading = (
+        f'<h1 id="processTitle"><button type="button" id="journeySwitch" '
+        'aria-haspopup="dialog" aria-controls="journeySelector" aria-expanded="false" '
+        'title="Trocar jornada"><span id="scenarioTitle">' + title + '</span>'
+        '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+        'stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>'
+        '</button></h1>'
+    )
     if description:
         heading += f'<p class="sub journey-description" id="journeyDescription">{escape(description)}</p>'
     # Keep both legacy DOM IDs, but do not let terminology overwrite the title.
@@ -160,16 +167,14 @@ def apply_player_presentation(page, scenario):
     head = b"</head>"
     if page.count(mount) != 1 or page.count(head) != 1:
         raise ValueError("O player do contrato não possui os pontos de integração esperados")
-    brand = b'<div class="brand" aria-label="Soft Glass">S</div>'
-    if page.count(brand) != 1:
-        raise ValueError("O player não possui o logotipo esperado")
-    page = page.replace(brand, b'<a class="brand catalog-home" id="catalogHome" href="../index.html" aria-label="Voltar &agrave;s jornadas" title="Voltar &agrave;s jornadas">S</a>', 1)
     styles = (PLAYER_PRESENTATION / "conversation.css").read_bytes() + b"\n" + (DESIGN_SYSTEM / "themes.css").read_bytes() + b"\n" + (DESIGN_SYSTEM / "player.css").read_bytes()
     styles += b"\n" + (PLAYER_PRESENTATION / "scene_jira.css").read_bytes()
+    styles += b"\n" + (DESIGN_SYSTEM / "journey_selector.css").read_bytes()
     script = (PLAYER_PRESENTATION / "conversation.js").read_bytes()
     script += b"\n" + (PLAYER_PRESENTATION / "scene_jira.js").read_bytes()
     script += b"\n" + (PLAYER_PRESENTATION / "timeline_changes.js").read_bytes()
     script += b"\n" + (PLAYER_PRESENTATION / "studio_views.js").read_bytes()
+    script += b"\n" + (PLAYER_PRESENTATION / "journey_selector.js").read_bytes()
     # Both supported compilers expose the same render/commit boundary.
     jira_render = b"const ac=Object.keys(currentState.artifacts).length;"
     if page.count(jira_render) != 1:
@@ -185,7 +190,8 @@ def apply_player_presentation(page, scenario):
         page = page.replace(old, new, 1)
     setup = script + (
         b"\nmountFloatingConversation($('stage'), document.querySelector('.chat'), SGOnboarding.steps);\n" +
-        "SGOnboarding.steps.push(['#catalogHome', 'Voltar ao catálogo', 'Clique no S do Studio para voltar à seleção de jornadas.']);\n".encode("utf-8") +
+        b"mountJourneySelector(() => { if (clock.playing) clock.pause(); });\n" +
+        "SGOnboarding.steps.push(['#journeySwitch', 'Trocar jornada', 'Clique no título da jornada para pesquisar e escolher outra jornada.']);\n".encode("utf-8") +
         b"mountTimelineChanges(seekWrap);\n" +
         b"mountStudioViews(SGOnboarding.steps);\n" +
         b"if (!inIntro) layoutSpeech(currentBeat);\n"
@@ -270,6 +276,67 @@ def extract_cover(page, scene=None):
     return None
 
 
+
+def journey_cards(cards, current_id=None):
+    """One card template for the selector and the no-JS entry fallback."""
+    items = []
+    prefix = "../" if current_id is not None else ""
+    for title, description, journey_id, cover_url, theme, source_title, source_description in sorted(
+        cards, key=lambda card: card[0].casefold()
+    ):
+        image = f'<img class="journey-cover" src="{prefix}{cover_url}" alt="" decoding="async" loading="lazy">' if cover_url else ""
+        subtitle = f"<p>{escape(description)}</p>" if description else ""
+        badge = '<span class="journey-experimental">Experimental</span>' if journey_id in EXPERIMENTAL_JOURNEYS else ""
+        current = journey_id == current_id
+        status = '<span class="journey-current">✓ Jornada atual</span>' if current else '<span class="journey-card-action">Abrir jornada <span aria-hidden="true">→</span></span>'
+        current_attr = ' aria-current="page"' if current else ""
+        search = escape(" ".join((title, description, source_title, source_description)), quote=True)
+        href = f"{journey_id}.html" if current_id is not None else f"journeys/{journey_id}.html"
+        items.append(
+            f'<li data-journey-search="{search}"><a class="journey-card {theme}" '
+            f'data-journey-id="{journey_id}" href="{href}"{current_attr}>{image}'
+            f'<div class="journey-card-content">{badge}<h3>{escape(title)}</h3>{subtitle}{status}</div></a></li>'
+        )
+    return '<ul class="journey-cards">' + "\n".join(items) + "</ul>"
+
+
+def apply_journey_selector(page, cards, current_id):
+    selector = f"""<dialog id="journeySelector" class="journey-selector" aria-labelledby="journeySelectorTitle">
+<header class="journey-selector-head"><h2 id="journeySelectorTitle">Escolher jornada</h2>
+<form method="dialog"><button class="journey-selector-close" aria-label="Fechar seletor" title="Fechar" autofocus>×</button></form></header>
+<div class="journey-search-wrap"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg>
+<input id="journeySearch" type="search" placeholder="Pesquisar jornadas..." aria-label="Pesquisar jornadas" autocomplete="off"></div>
+<div class="journey-results">{journey_cards(cards, current_id)}<p id="journeySearchEmpty" role="status" hidden>Nenhuma jornada encontrada.</p></div>
+</dialog>"""
+    marker = b'<dialog id="drawer">'
+    if page.count(marker) != 1:
+        raise ValueError("O player não possui o ponto de integração do seletor de jornadas")
+    return page.replace(marker, selector.encode("utf-8") + marker, 1)
+
+
+def write_entry(output, cards):
+    """The root is a redirect to a player, not a separate catalog screen."""
+    theme_css = (DESIGN_SYSTEM / "themes.css").read_text(encoding="utf-8")
+    theme_js = (DESIGN_SYSTEM / "theme.js").read_text(encoding="utf-8")
+    card_css = (DESIGN_SYSTEM / "journey_selector.css").read_text(encoding="utf-8")
+    entry_script = (PLAYER_PRESENTATION / "journey_entry.js").read_text(encoding="utf-8")
+    body = journey_cards(cards) if cards else "<p>Nenhuma jornada publicada.</p>"
+    (output / "index.html").write_text(f"""<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Living Studio</title>
+<style>{theme_css}\n{card_css}
+* {{ box-sizing:border-box; }}
+body {{ margin:0; background:var(--sg-canvas); color:var(--sg-text); font:1rem/1.5 system-ui,sans-serif; }}
+main {{ width:min(760px,100% - 32px); margin:2rem auto; }}
+</style>
+<script>{theme_js}</script>
+<main id="journeyEntry"><h1>Living Studio</h1>{body}</main>
+<script>{entry_script}</script>
+</html>
+""", encoding="utf-8")
+
 def build(source, output):
     cards = []
     pages = {}
@@ -296,79 +363,20 @@ def build(source, output):
                     extension, image = cover
                     cover_url = f"covers/{journey_id}.{extension}"
                     covers[cover_url] = image
-                cards.append((title, description, journey_id, cover_url, theme))
+                cards.append((title, description, journey_id, cover_url, theme, scenario["title"], scenario.get("description") or ""))
             except (OSError, ValueError, subprocess.CalledProcessError) as exc:
                 raise SystemExit(f"{path}: {exc}") from exc
 
     output.mkdir(parents=True)
     (output / "journeys").mkdir()
     for journey_id, page in pages.items():
-        (output / "journeys" / f"{journey_id}.html").write_bytes(page)
+        (output / "journeys" / f"{journey_id}.html").write_bytes(apply_journey_selector(page, cards, journey_id))
     if covers:
         (output / "covers").mkdir()
         for cover_url, image in covers.items():
             (output / cover_url).write_bytes(image)
 
-    items = []
-    for title, description, journey_id, cover_url, theme in sorted(cards, key=lambda card: card[0].casefold()):
-        image = f'<img class="cover" src="{cover_url}" alt="" decoding="async">' if cover_url else ""
-        subtitle = f"<p>{escape(description)}</p>" if description else ""
-        badge = '<span class="experimental">Experimental</span>' if journey_id in EXPERIMENTAL_JOURNEYS else ""
-        items.append(
-            f'<li><a class="card {theme}" href="journeys/{journey_id}.html">{image}'
-            f'<div class="content">{badge}<h2>{escape(title)}</h2>{subtitle}'
-            '<span class="action">Abrir jornada <span aria-hidden="true">→</span></span></div></a></li>'
-        )
-    body = "<ul>" + "\n".join(items) + "</ul>" if items else "<p>Nenhuma jornada publicada.</p>"
-    theme_css = (DESIGN_SYSTEM / "themes.css").read_text(encoding="utf-8")
-    theme_js = (DESIGN_SYSTEM / "theme.js").read_text(encoding="utf-8")
-    (output / "index.html").write_text(f"""<!doctype html>
-<html lang="pt-BR">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Living Studio · Jornadas</title>
-<style>{theme_css}</style><script>{theme_js}</script>
-<style>
-  * {{ box-sizing: border-box; }}
-  body {{ margin: 0; color: #211831; background: #f8f5fb; font: 1rem/1.5 system-ui, sans-serif; }}
-  main {{ width: min(75rem, 100% - 2rem); margin: clamp(2rem, 7vw, 5rem) auto; }}
-  header p {{ margin: 0; color: #5e467c; font-weight: 700; }}
-  html[data-sg-theme="dark"] body {{ background:var(--sg-canvas); color:var(--sg-text); }}
-  html[data-sg-theme="dark"] header p {{ color:var(--sg-primary); }}
-  .catalog-settings {{ float:right; border:1px solid var(--sg-border); border-radius:12px; background:var(--sg-surface); color:var(--sg-text); padding:.6rem; font:inherit; }}
-  h1, h2 {{ font-family: Georgia, serif; }}
-  h1 {{ margin: .25em 0 .6em; font-size: clamp(2.75rem, 7vw, 4.75rem); line-height: 1; }}
-  ul {{ list-style: none; padding: 0; display: grid; gap: 1.25rem;
-        grid-template-columns: repeat(2, minmax(0, 1fr)); }}
-  .card {{ --ink: #211335; --tint: #4e3271; --accent: #ead8ff;
-           position: relative; isolation: isolate; display: grid; align-items: end;
-           min-height: 21rem; height: 100%; overflow: hidden; border-radius: 1.5rem;
-           background: linear-gradient(145deg, var(--tint), var(--ink)); color: #fff;
-           text-decoration: none; box-shadow: 0 .7rem 2rem #25153220; }}
-  .teal {{ --ink: #08272c; --tint: #15616a; --accent: #b8f4ec; }}
-  .cover, .card::after {{ position: absolute; inset: 0; width: 100%; height: 100%; }}
-  .cover {{ object-fit: cover; object-position: 60% center; }}
-  .card::after {{ content: ""; background: linear-gradient(90deg, var(--ink), transparent 90%),
-                  linear-gradient(0deg, var(--ink), transparent 82%); }}
-  .content {{ position: relative; z-index: 1; max-width: 28rem; padding: clamp(1.4rem, 4vw, 2.25rem); }}
-  h2 {{ margin: 0; font-size: clamp(1.95rem, 3.5vw, 3.1rem); line-height: 1.03; text-wrap: balance; }}
-  .experimental {{ display: inline-block; margin-bottom: .55rem; padding: .2rem .55rem;
-                   border-radius: 999px; background: #f5e9ff; color: #35204e; font-size: .85rem; font-weight: 700; }}
-  .content p {{ margin: .8rem 0 0; max-width: 31ch; }}
-  .action {{ display: inline-block; margin-top: 1.2rem; font-weight: 700; color: var(--accent); }}
-  .card:hover .action, .card:focus-visible .action {{ text-decoration: underline; }}
-  .card:focus-visible {{ outline: 3px solid #6845aa; outline-offset: 4px; }}
-  @media (max-width: 47rem) {{
-    ul {{ grid-template-columns: 1fr; }}
-    .card {{ min-height: 21rem; }}
-    .card::after {{ background: linear-gradient(0deg, var(--ink) 15%, transparent 95%); }}
-    .cover {{ object-position: center top; }}
-  }}
-</style>
-<main><header><button class="catalog-settings" id="catalogSettings" aria-label="Configurações">⚙ Configurações</button><p>Living Studio</p><h1>Jornadas</h1></header>{body}</main>
-<script>document.getElementById("catalogSettings").onclick=SGTheme.open;</script>
-</html>
-""", encoding="utf-8")
+    write_entry(output, cards)
     (output / ".nojekyll").touch()
     print(f"{len(cards)} jornada(s) compilada(s).")
 
@@ -383,3 +391,4 @@ if __name__ == "__main__":
     if args.output.exists():
         parser.error(f"Escolha uma pasta de saída nova: {args.output}")
     build(args.source, args.output)
+

@@ -125,11 +125,6 @@ html[data-sg-theme="dark"] #stage.detached-speech .cinematic-heading :is(h2, p, 
   border-color: var(--sg-border);
 }
 
-/* Catalog navigation uses the existing brand, without adding controls. */
-.brand.catalog-home { text-decoration:none; cursor:pointer; flex-shrink:0; min-width:44px; min-height:44px; }
-.brand.catalog-home:hover { filter:brightness(1.08); }
-.brand.catalog-home:focus-visible { outline:3px solid var(--sg-primary); outline-offset:3px; }
-
 /* Journey metadata is the sole heading; the S icon remains the Studio brand. */
 .top > div:first-child { min-width:0; overflow-wrap:anywhere; }
 .top .journey-description { font-size:14px; line-height:1.45; }
@@ -177,3 +172,4 @@ html[data-sg-theme="dark"] .timeline-changes { --timeline-document: #80bbb2; }
   .timeline-changes { height:24px; }
   .timeline-changes .timeline-change-dot { width:32px; }
 }
+

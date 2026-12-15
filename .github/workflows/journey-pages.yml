@@ -55,6 +55,7 @@ jobs:
           python tools/build_journey_site.py --output "$RUNNER_TEMP/journey-site"
           python tools/journey_player/test_conversation.py "$RUNNER_TEMP/journey-site"
           python tools/journey_player/test_theme.py "$RUNNER_TEMP/journey-site"
+          python tools/journey_player/test_journey_selector.py "$RUNNER_TEMP/journey-site"
       - name: Testar pacote de imagens completas (opt-in)
         run: |
           export CHROMIUM_PATH="$(python -c 'from playwright.sync_api import sync_playwright; p = sync_playwright().start(); print(p.chromium.executable_path); p.stop()')"
@@ -106,3 +107,4 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+

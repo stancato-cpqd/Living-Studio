@@ -1,4 +1,4 @@
-"""Smoke test global theme across the published catalog and all players."""
+"""Smoke test global theme across the unified entry and all players."""
 from pathlib import Path
 import json
 import sys
@@ -38,8 +38,9 @@ try:
     with sync_playwright() as p:
         browser = p.chromium.launch()
         page = browser.new_page(color_scheme="light")
-        page.goto(base)
-        page.click("#catalogSettings")
+        page.goto(base + "/?skipTour=1")
+        page.wait_for_url("**/journeys/*.html?skipTour=1")
+        page.click("#soundSettings")
         page.locator(".sg-theme-dialog").get_by_text("Escuro", exact=True).click()
         assert page.locator("html").get_attribute("data-sg-theme") == "dark"
         for path in sorted((root / "journeys").glob("*.html")):
@@ -63,9 +64,10 @@ try:
             assert page.locator("html").get_attribute("data-sg-theme") == "light"
             page.evaluate("document.getElementById('soundSettings').click()")
             theme.get_by_text("Escuro", exact=True).click()
-        page.goto(base)
+        page.goto(base + "/?skipTour=1")
+        page.wait_for_url("**/journeys/*.html?skipTour=1")
         assert page.locator("html").get_attribute("data-sg-theme") == "dark"
-        page.click("#catalogSettings")
+        page.click("#soundSettings")
         page.locator(".sg-theme-dialog").get_by_text("Sistema", exact=True).click()
         page.emulate_media(color_scheme="dark")
         page.wait_for_function("document.documentElement.dataset.sgTheme === 'dark'")
@@ -74,3 +76,4 @@ try:
         browser.close()
 finally:
     server.shutdown()
+
