@@ -163,6 +163,7 @@ def main(site):
             page.locator("#soundEnabled").uncheck()
             page.keyboard.press("Escape")
             autoplay = page.locator("#autoAdvance")
+            playback = page.locator("#playbackControls summary")
             assert not autoplay.is_checked()
             end = page.evaluate("""() => {
               const frame = SGSceneQA.frames.find(f => f.kind === 'dialogue' && DATA.beatIds[f.i] === 'B-004');
@@ -176,10 +177,12 @@ def main(site):
             page.locator("#play").click()
             assert page.evaluate("SGSceneQA.playing && DATA.beatIds[SGSceneQA.beat] === 'B-004' && SGSceneQA.manualTransition")
             page.locator("#play").click()
+            playback.click()
             autoplay.check()
             page.evaluate("end => SGSceneQA.seek(end)", end)
             page.locator("#play").click()
             page.wait_for_function("SGSceneQA.playing && DATA.beatIds[SGSceneQA.beat] === 'B-005'")
+            playback.click()
             autoplay.uncheck()
             assert page.evaluate("SGSceneQA.manualTransition")
             page.evaluate("""() => {
@@ -205,6 +208,7 @@ def main(site):
                 theme.select_option(choice)
                 assert page.locator("#stage").evaluate("node => getComputedStyle(node).backgroundColor") == background
             page.keyboard.press("Escape")
+            playback.click()
             autoplay.check()
             page.reload()
             assert not autoplay.is_checked()

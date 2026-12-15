@@ -106,6 +106,42 @@ def apply_journey_header(page, scenario):
     return page
 
 
+def apply_studio_views(page):
+    playback_controls = '''<details id="playbackControls" class="playback-controls">
+<summary aria-label="Opções de reprodução" title="Opções de reprodução"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 17h16M9 4v6m6 4v6"/></svg></summary>
+<div class="playback-options"><label><input type="checkbox" id="autoAdvance" autocomplete="off"> Avançar automaticamente</label>
+<label>Velocidade <select id="settingsSpeed"><option value="0.5">0,5×</option><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select></label></div></details>'''
+    flow_button = '<button type="button" class="rail-btn" id="openFlow" title="Fluxo de trabalho" aria-label="Fluxo de trabalho"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16m6-16v16"/></svg></button>'
+    metrics_icon = '<svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 4v16h16M8 16v-3m5 3V9m5 7V5"/></svg>'
+    for old, new in (
+        (b'<button class="rail-btn" id="openMetrics"', flow_button.encode() + b'<button class="rail-btn" id="openMetrics"'),
+        ('aria-label="Indicadores">▥</button>'.encode(), b'aria-label="Indicadores">' + metrics_icon.encode() + b'</button>'),
+        (b'<section class="board-panel panel">', b'<section class="board-panel panel studio-secondary" hidden>'),
+        ('<section class="metrics-panel panel" aria-label="Indicadores da jornada">'.encode(),
+         '<section class="metrics-panel panel studio-secondary" aria-label="Indicadores da simulação" hidden>'.encode()),
+        ('<h2>Indicadores da jornada</h2><span class="sub">Evolução a partir dos eventos</span>'.encode(),
+         '<h2>Indicadores da simulação</h2><span class="sub">Resultados acumulados até a cena atual. Selecione um indicador para ver sua evolução.</span>'.encode()),
+        ('<button class="pill" id="metricsExpand">Explorar indicadores ↗</button>'.encode(), b''),
+        (b'id="metricImpact" aria-live="polite"></p></section>', b'id="metricImpact" aria-live="polite"></p><div id="simulationMetricsDetails"></div></section>'),
+        (b'</button><button id="next"', b'</button>' + playback_controls.encode() + b'<button id="next"'),
+        (b"$('metricsExpand').onclick=showMetrics;", b''),
+        (b"$('drawer').close();seekBeat(DATA.beatDimensions", b"showStudioView('scene');seekBeat(DATA.beatDimensions"),
+        ("openDialog('Indicadores da simulação',".encode(), b'showSimulationMetrics('),
+        ("openDialog(summary?'Resultados da jornada':'Indicadores da simulação',".encode(),
+         "(summary?html=>openDialog('Resultados da jornada',html):showSimulationMetrics)(".encode()),
+        (b'if(e.code===\'Space\')', b"if(document.querySelector('.middle').hidden)return;if(e.code==='Space')"),
+        (b'clock.setRate(v);', b"clock.setRate(v);$('settingsSpeed').value=String(v);"),
+        (b"$('settingsSpeed').onchange=e=>setSpeed(+e.target.value);", b''),
+    ):
+        if page.count(old) != 1:
+            raise ValueError(f"Ponto de integração das telas do player ausente: {old[:60]!r}")
+        page = page.replace(old, new, 1)
+    page, count = re.subn(rb'<h2>Reprodu\xc3\xa7\xc3\xa3o</h2><label>Velocidade <select id="settingsSpeed">[^\r\n]*?</select></label>', b'', page)
+    if count != 1:
+        raise ValueError("Ponto de integração do menu de reprodução ausente")
+    return page
+
+
 def apply_player_presentation(page, scenario):
     page = apply_journey_header(page, scenario)
     # This site-level enhancement leaves the pinned contract compiler and its
@@ -123,6 +159,7 @@ def apply_player_presentation(page, scenario):
     script = (PLAYER_PRESENTATION / "conversation.js").read_bytes()
     script += b"\n" + (PLAYER_PRESENTATION / "scene_jira.js").read_bytes()
     script += b"\n" + (PLAYER_PRESENTATION / "timeline_changes.js").read_bytes()
+    script += b"\n" + (PLAYER_PRESENTATION / "studio_views.js").read_bytes()
     # Both supported compilers expose the same render/commit boundary.
     jira_render = b"const ac=Object.keys(currentState.artifacts).length;"
     if page.count(jira_render) != 1:
@@ -140,6 +177,7 @@ def apply_player_presentation(page, scenario):
         b"\nmountFloatingConversation($('stage'), document.querySelector('.chat'), SGOnboarding.steps);\n" +
         "SGOnboarding.steps.push(['#catalogHome', 'Voltar ao catálogo', 'Clique no S do Studio para voltar à seleção de jornadas.']);\n".encode("utf-8") +
         b"mountTimelineChanges(seekWrap);\n" +
+        b"mountStudioViews(SGOnboarding.steps);\n" +
         b"if (!inIntro) layoutSpeech(currentBeat);\n"
     )
     # Keep the published speech controls responsive during manual and automatic playback.
@@ -185,8 +223,6 @@ autoAdvance.addEventListener('change', () => {
          b"$('revealSpeech').hidden=false;"),
         (rb"if\(clock\.playing&&manualTarget!==null\)return;if\(!clock\.playing&&frames\[currentFrame\]\.kind==='dialogue'\)",
          b"if(frames[currentFrame].kind==='dialogue')"),
-        (rb'<div class="speed" id="speed"',
-         '<label class="auto-advance"><input type="checkbox" id="autoAdvance" autocomplete="off"> Avançar automaticamente</label><div class="speed" id="speed"'.encode("utf-8")),
         (rb"\$\('play'\)\.onclick=\(\)=>\{if\(clock\.playing\)clock\.pause\(\);else\{unlockSound\(\);clock\.play\(\);\}\};", playback),
         (rb"const auto=resumeAfterNotice\|\|\(clock\.playing&&manualTarget===null\);",
          b"const auto=$('autoAdvance').checked&&(resumeAfterNotice||(clock.playing&&manualTarget===null));"),
@@ -196,16 +232,17 @@ autoAdvance.addEventListener('change', () => {
         page, count = re.subn(old, new, page)
         if count != 1:
             raise ValueError("O player não possui o ponto de integração do controle de fala")
-    # Update the tour copy for the presentation-only playback simplification.
+    page = apply_studio_views(page)
+    # Update the tour copy for the published player controls.
     for old, new in (
         ("Reproduza, pause, navegue pela timeline, ajuste a velocidade ou acesse diretamente um capítulo.",
-         "Use o Play para reproduzir a cena atual. Marque Avançar automaticamente para continuar pelas próximas cenas."),
+         "Use o Play para reproduzir a cena atual. Em Opções de reprodução, ajuste a velocidade ou marque Avançar automaticamente."),
         ("Nas configurações, ajuste os sons, o volume e o movimento reduzido.",
-         "Nas configurações, ajuste a velocidade, os sons, o volume e o movimento reduzido."),
+         "Nas configurações, ajuste os sons, o volume e o movimento reduzido."),
     ):
         page = page.replace(old.encode("utf-8"), new.encode("utf-8"), 1)
     theme = (DESIGN_SYSTEM / "theme.js").read_bytes()
-    settings = b"""<script>const sgSettingsButton=document.getElementById("soundSettings");const sgOriginalSettings=sgSettingsButton.onclick;sgSettingsButton.onclick=function(event){sgOriginalSettings.call(this,event);SGTheme.mount(document.getElementById("dialogBody"));window.SGSceneJiraSettings(document.getElementById("dialogBody"));};</script>"""
+    settings = b"""<script>const sgSettingsButton=document.getElementById("soundSettings");const sgOriginalSettings=sgSettingsButton.onclick;sgSettingsButton.onclick=function(event){sgOriginalSettings.call(this,event);SGTheme.mount(document.getElementById("dialogBody"));};</script>"""
     return page.replace(head, b"<style>" + styles + b"</style><script>" + theme + b"</script>" + head, 1).replace(mount, setup + mount, 1).replace(b"</body>", settings + b"</body>", 1)
 
 

@@ -60,14 +60,8 @@ function projectSceneJira(e, previous, next) {
   }
 }
 function sceneJiraController() {
-  const boardPref = 'living-studio.jira-board';
-  function read(key, fallback) {
-    try { const v = localStorage.getItem(key); return v === null ? fallback : v === 'true'; }
-    catch { return fallback; }
-  }
   const stage = $('stage');
   const host = stage.querySelector('.detached-scene') || stage;
-  const panel = document.querySelector('.board-panel');
   const root = document.createElement('div');
   root.id = 'sceneJiraOverlay';
   root.className = 'scene-jira-overlay';
@@ -94,13 +88,8 @@ function sceneJiraController() {
     avatar.hidden = !image;
   }
   function nameFor(id) { return id ? ownerName({id}) : 'Sem responsável'; }
-  let boardVisible = read(boardPref, true);
   let lastEvent = null;
   const cache = new Map();
-  function applyBoard() {
-    panel?.classList.toggle('sg-jira-board-hidden', !boardVisible);
-  }
-  applyBoard();
   function changesFor(i) {
     if (cache.has(i)) return cache.get(i);
     const changes = [];
@@ -208,32 +197,10 @@ function sceneJiraController() {
     root.hidden = false;
     root.style.visibility = place(i) ? '' : 'hidden';
   }
-  function mountSettings(container) {
-    if (!container || container.querySelector('[data-scene-jira-settings]')) return;
-    const section = document.createElement('section');
-    section.className = 'scene-jira-settings sg-appearance';
-    section.dataset.sceneJiraSettings = '';
-    section.innerHTML = '<h2>Visualização do Jira</h2>' +
-      '<label><input type="checkbox" data-jira-board> Exibir painel do Jira (Kanban e plano)</label>';
-    const board = section.querySelector('[data-jira-board]');
-    board.checked = boardVisible;
-    board.addEventListener('change', () => {
-      boardVisible = board.checked;
-      try { localStorage.setItem(boardPref, String(boardVisible)); } catch {}
-      applyBoard();
-      clock.draw();
-    });
-    container.append(section);
-  }
-  return {render, mountSettings};
+  return {render};
 }
 // Function declaration is hoisted: the first clock.draw precedes the site mount.
 function renderSceneJira(i, f, t, intro, reduce) {
   const controller = renderSceneJira.controller || (renderSceneJira.controller = sceneJiraController());
   controller.render(i, f, t, intro, reduce);
 }
-function mountSceneJiraSettings(container) {
-  const controller = renderSceneJira.controller || (renderSceneJira.controller = sceneJiraController());
-  controller.mountSettings(container);
-}
-window.SGSceneJiraSettings = mountSceneJiraSettings;

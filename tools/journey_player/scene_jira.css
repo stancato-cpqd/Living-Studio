@@ -1,5 +1,4 @@
 /* A feathered scene crop, not a second Kanban board. */
-.sg-jira-board-hidden { display: none !important; }
 .scene-jira-overlay {
   position: absolute; z-index: 3; left: 50%; transform: translateX(-50%);
   width: min(52%, 420px); min-width: min(84%, 250px);
@@ -29,8 +28,6 @@
 .scene-jira-copy [hidden] { display: none; }
 .scene-jira-card img { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; }
 .scene-jira-card img[hidden] { display: none; }
-.scene-jira-settings label { display: flex; align-items: center; gap: 8px; margin: 9px 0; white-space: normal; }
-.scene-jira-settings input { accent-color: var(--sg-primary,#7951cb); }
 @media (max-width: 600px) {
   .scene-jira-overlay { width: min(80%, 310px); font-size: 11px; padding: 2px 2px 3px; }
   .scene-jira-head span { min-height: 26px; padding: 2px; }

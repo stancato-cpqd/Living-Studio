@@ -88,12 +88,7 @@ def main(site):
             page.evaluate("SGSceneQA.seek(0)")
             overlay = page.locator("#sceneJiraOverlay")
             assert overlay.count() == 1 and overlay.is_hidden()
-            page.locator("#soundSettings").click()
-            assert page.locator("[data-jira-overlay]").count() == 0
-            assert page.locator("[data-jira-board]").is_checked()
-            page.locator("[data-jira-board]").uncheck()
             assert page.locator(".board-panel").is_hidden()
-            page.keyboard.press("Escape")
             result = page.evaluate("""async () => {
                 const q = SGSceneQA, s = DATA.scenario;
                 const j = s.events.findIndex(e => e.type === 'issue.move');
@@ -177,11 +172,9 @@ def main(site):
             assert overlay.locator(".scene-jira-card img").evaluate("avatar => avatar.style.scale") == ""
             assert overlay.locator(".scene-jira-assignee").is_visible()
             page.reload()
-            page.locator("#soundSettings").click()
-            assert page.locator("[data-jira-overlay]").count() == 0
-            assert not page.locator("[data-jira-board]").is_checked()
-            page.locator("[data-jira-board]").check()
-            assert not page.locator(".board-panel").evaluate("(el) => el.classList.contains('sg-jira-board-hidden')")
+            assert page.locator(".board-panel").is_hidden()
+            page.locator("#openFlow").click()
+            assert page.locator(".board-panel").is_visible()
             assert not errors, errors
             page.close()
         browser.close()
