@@ -159,6 +159,37 @@ def main(site):
                 assert example["event"] == example["id"] and example["mode"] == example["expectedMode"], example
                 assert example["shown"] and example["single"] and example["label"] == example["expectedLabel"], example
                 assert example["correctEntity"], example
+            card = overlay.get_by_role("button", name="Abrir Jira INI-001", exact=False)
+            page.evaluate("time => SGSceneQA.seek(time)", marker_time("EV-005") + 250)
+            if width < 700:
+                card.tap()
+            else:
+                card.press("Enter")
+            assert page.locator("#drawer").is_visible()
+            assert "INI-001" in page.locator("#dialogTitle").inner_text()
+            page.keyboard.press("Escape")
+            if width > 700:
+                assert card.evaluate("el => document.activeElement === el")
+
+            page.emulate_media(color_scheme="dark")
+            page.evaluate("time => SGSceneQA.seek(time)", marker_time("EV-009") + 250)
+            document = overlay.get_by_role("button", name="Abrir documento DOC-01", exact=False)
+            if width < 700:
+                document.tap()
+            else:
+                document.click()
+            content = page.locator("#artifactContent")
+            assert "DOC-01" in page.locator("#dialogTitle").inner_text()
+            assert "Registro de oportunidade" in content.inner_text()
+            assert content.evaluate("el => getComputedStyle(el).backgroundColor") == "rgb(39, 34, 56)"
+            page.locator("#artifactSource").click()
+            assert content.locator("pre").evaluate("el => getComputedStyle(el).backgroundColor") == "rgb(24, 21, 38)"
+            assert content.locator("pre").evaluate("el => getComputedStyle(el).color") == "rgb(242, 237, 249)"
+            page.emulate_media(color_scheme="light")
+            page.wait_for_function("document.documentElement.dataset.sgTheme === 'light'")
+            page.locator("#artifactRendered").click()
+            assert content.evaluate("el => getComputedStyle(el).backgroundColor") == "rgb(252, 251, 255)"
+            page.keyboard.press("Escape")
             page.emulate_media(reduced_motion="reduce")
             page.wait_for_function("SGSceneQA.reduced")
             page.evaluate("""() => {

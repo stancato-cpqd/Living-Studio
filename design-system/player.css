@@ -16,6 +16,14 @@ html[data-sg-theme="dark"] .bubble { background:var(--sg-glass); }
 html[data-sg-theme="dark"] .chapter-intro { background:#18152666; }
 html[data-sg-theme="dark"] :is(button,input,select,[tabindex]):focus-visible { outline-color:var(--sg-primary); }
 
+html[data-sg-theme="dark"] .artifact-document { background:var(--sg-surface); color:var(--sg-text); border-color:var(--sg-border); }
+html[data-sg-theme="dark"] :is(.artifact-file,.artifact-toggle,.artifact-status:not(.status),.artifact-document th,.artifact-document pre,.artifact-document :not(pre) > code) { background:var(--sg-canvas); color:var(--sg-text); }
+html[data-sg-theme="dark"] :is(.artifact-file,.artifact-document th,.artifact-document td) { border-color:var(--sg-border); }
+html[data-sg-theme="dark"] :is(.artifact-toolbar label,.artifact-document blockquote) { color:var(--sg-secondary); }
+html[data-sg-theme="dark"] .artifact-toolbar select { background:var(--sg-surface); color:var(--sg-text); border-color:var(--sg-border); }
+html[data-sg-theme="dark"] :is(.artifact-toggle button[aria-pressed="true"],.artifact-document .md-link) { color:var(--sg-primary); }
+html[data-sg-theme="dark"] .artifact-toggle button[aria-pressed="true"] { background:var(--sg-surface); }
+
 /* Advanced Roadmap / Jira Plan: sticky hierarchy, timeline and semantic states. */
 html[data-sg-theme="dark"] :is(.plan-scroll,.plan-left) { background:var(--sg-surface); border-color:var(--sg-border); }
 html[data-sg-theme="dark"] .plan-grid { border-color:var(--sg-border); }

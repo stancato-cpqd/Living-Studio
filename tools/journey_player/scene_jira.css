@@ -19,6 +19,9 @@
 .scene-jira-drop { right: 0; border: 1px dashed #e3e8ff9c; background: #ffffff15; }
 .scene-jira-arrow { position: absolute; left: 43%; width: 14%; top: 14px; text-align: center; font-size: 19px; text-shadow: 0 0 8px #a9c5ff; color: #e0e9ff; }
 .scene-jira-card { display: flex; align-items: center; gap: 5px; left: 0; padding: 5px 7px; background: var(--sg-surface,#fcfbff); color: var(--sg-text,#302d48); box-shadow: 0 0 15px #a6aaff80, 0 3px 8px #1e223c55; }
+.scene-jira-card { pointer-events: auto; cursor: pointer; text-align: left; }
+.scene-jira-card:hover { outline: 1px solid var(--sg-primary); }
+.scene-jira-card:focus-visible { outline: 2px solid var(--sg-primary); outline-offset: 2px; }
 .scene-jira-copy { min-width: 0; flex: 1; }
 .scene-jira-key { display: flex; align-items: center; gap: 3px; }
 .scene-jira-key [data-icon] { display: flex; color: var(--sg-primary); }
