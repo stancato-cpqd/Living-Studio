@@ -37,13 +37,32 @@ html[data-sg-theme="dark"] .plan-status.done { background:#203e35; color:#a3e8c9
 html[data-sg-theme="dark"] .plan-status.cancelled { background:#39304e; color:var(--sg-secondary); }
 html[data-sg-theme="dark"] .plan-status.danger { background:#482b40; color:#ffc1e0; }
 
-/* Playback speed lives exclusively in Settings. Keep legacy DOM hooks intact. */
+/* The complete player and its secondary views share one navigation rail. */
 #stage #day, .transport #speed { display: none !important; }
 #stage #speechActions { display: none; }
+#journey[hidden], .middle[hidden], .studio-secondary[hidden] { display: none !important; }
+
+.studio-secondary { padding: clamp(14px, 2vw, 24px); }
+.studio-secondary :is(.board-head,.metrics-header) h2 { font-size: 22px; }
+.studio-secondary .metrics-header .sub { display: block; margin-top: 5px; }
+#simulationMetricsDetails { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--sg-border); }
+#simulationMetricsDetails .detail-grid { grid-template-columns: repeat(auto-fit, minmax(min(145px, 100%), 1fr)); margin-block: 10px; }
+.studio-secondary :is(.detail-grid,.artifact-row) + .sub { margin-top: 10px; }
+@media (max-width:760px) {
+  .rail { gap: 3px; padding-inline: 5px; }
+  .rail .rail-btn { width: clamp(30px, 8.8vw, 38px); flex: 0 0 auto; }
+}
 
 .transport-row { flex-wrap: wrap; }
-.auto-advance { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; color: var(--sg-text); cursor: pointer; }
-.auto-advance input { width: 16px; height: 16px; margin: 0; accent-color: var(--sg-primary); }
+.playback-controls { position: relative; }
+.playback-controls summary { display: grid; place-items: center; list-style: none; width: 30px; height: 32px; border-radius: 8px; color: var(--sg-secondary); cursor: pointer; }
+.playback-controls summary::-webkit-details-marker { display: none; }
+.playback-controls summary:focus-visible { outline: 2px solid var(--sg-primary); }
+.playback-controls[open] summary, .playback-controls summary:hover { color: var(--sg-primary); background: var(--sg-canvas); }
+.playback-options { position: absolute; z-index: 60; bottom: calc(100% + 8px); left: -42px; display: grid; gap: 10px; width: 216px; padding: 12px; border: 1px solid var(--sg-border); border-radius: 12px; background: var(--sg-surface); color: var(--sg-text); box-shadow: 0 6px 22px #302d4840; }
+.playback-options label { display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+.playback-options input { width: 16px; height: 16px; margin: 0; accent-color: var(--sg-primary); }
+.playback-options select { margin-left: auto; color: inherit; background: var(--sg-canvas); border: 1px solid var(--sg-border); border-radius: 6px; padding: 3px 6px; }
 
 .sg-entity-icon { display: block; width: 16px; height: 16px; flex: none; }
 .action-chip.compact .sg-entity-icon { width: 14px; height: 14px; }
@@ -51,7 +70,7 @@ html[data-sg-theme="dark"] .plan-status.danger { background:#482b40; color:#ffc1
 /* Give dialogue without a speaker anchor its own floating card on the scene. */
 #stage.detached-speech {
   --sg-scene-backdrop: #fff;
-  --sg-scene-max-height: 74svh;
+  --sg-scene-max-height: min(68svh, var(--scene-budget, 68svh));
   grid-template-rows: auto;
   background: var(--sg-scene-backdrop);
 }
