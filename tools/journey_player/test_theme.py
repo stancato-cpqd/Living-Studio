@@ -40,7 +40,7 @@ try:
         page = browser.new_page(color_scheme="light")
         page.goto(base)
         page.click("#catalogSettings")
-        page.locator("[data-sg-appearance]").select_option("dark")
+        page.locator(".sg-theme-dialog").get_by_text("Escuro", exact=True).click()
         assert page.locator("html").get_attribute("data-sg-theme") == "dark"
         for path in sorted((root / "journeys").glob("*.html")):
             page.goto(base + "/journeys/" + path.name + "?skipTour=1")
@@ -54,18 +54,19 @@ try:
             assert page.locator(".plan-scroll").count() == 1
             assert page.locator(".plan-scroll").evaluate("(e) => getComputedStyle(e).backgroundColor") == "rgb(39, 34, 56)"
             page.evaluate("document.getElementById('soundSettings').click()")
-            assert page.locator("#dialogBody [data-sg-appearance]").input_value() == "dark"
-            page.locator("#dialogBody [data-sg-appearance]").select_option("light")
+            theme = page.locator(".sg-theme-dialog")
+            assert theme.get_by_role("radio", name="Escuro").is_checked()
+            theme.get_by_text("Claro", exact=True).click()
             assert page.locator("html").get_attribute("data-sg-theme") == "light"
             page.reload()
             verify_header(page, scenario)
             assert page.locator("html").get_attribute("data-sg-theme") == "light"
             page.evaluate("document.getElementById('soundSettings').click()")
-            page.locator("#dialogBody [data-sg-appearance]").select_option("dark")
+            theme.get_by_text("Escuro", exact=True).click()
         page.goto(base)
         assert page.locator("html").get_attribute("data-sg-theme") == "dark"
         page.click("#catalogSettings")
-        page.locator("[data-sg-appearance]").select_option("system")
+        page.locator(".sg-theme-dialog").get_by_text("Sistema", exact=True).click()
         page.emulate_media(color_scheme="dark")
         page.wait_for_function("document.documentElement.dataset.sgTheme === 'dark'")
         page.emulate_media(color_scheme="light")

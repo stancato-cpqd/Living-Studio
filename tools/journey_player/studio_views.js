@@ -26,13 +26,18 @@ function showSimulationMetrics(html) {
   showStudioView('metrics');
 }
 
+function chooseWorkView(view) {
+  savePreference('sg.initialView', view);
+  setWorkView(view);
+}
+
 function fitStudioScene() {
   const stage = $('stage');
   if (!stage.getClientRects().length) return;
   const transport = document.querySelector('.transport');
   const sceneTop = stage.getBoundingClientRect().top + window.scrollY;
-  const available = window.innerHeight - sceneTop - transport.offsetHeight - 24;
-  stage.style.setProperty('--scene-budget', Math.max(320, Math.floor(available)) + 'px');
+  const available = window.innerHeight - sceneTop - transport.offsetHeight - 28;
+  stage.style.setProperty('--scene-budget', Math.max(256, Math.floor(available)) + 'px');
 }
 
 function mountStudioViews(tourSteps) {
@@ -48,6 +53,18 @@ function mountStudioViews(tourSteps) {
   const controls = $('playbackControls');
   $('settingsSpeed').value = String(clock.rate);
   $('settingsSpeed').onchange = event => setSpeed(+event.target.value);
+  const soundToggle = $('soundEnabled');
+  soundToggle.checked = audioWanted;
+  soundToggle.onchange = () => {
+    audioWanted = soundToggle.checked;
+    savePreference('sg.audio.enabled', audioWanted);
+    if (audioWanted) unlockSound();
+    else sound.disable();
+  };
+  matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', event => {
+    $('reduced').checked = event.matches;
+    $('reduced').dispatchEvent(new Event('change'));
+  });
   document.addEventListener('pointerdown', event => {
     if (!controls.contains(event.target)) controls.open = false;
   });
