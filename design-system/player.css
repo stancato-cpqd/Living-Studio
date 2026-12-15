@@ -110,7 +110,8 @@ html[data-sg-theme="dark"] #stage.detached-speech .cinematic-heading :is(h2, p, 
 @media (max-width:760px) { .top .journey-description { font-size:13px; } }
 
 /* Separate hit targets below the scrubber keep touch and dragging independent. */
-.timeline-changes { position:relative; margin:0 7px; height:14px; }
+.timeline-changes { position:relative; margin:0 7px; height:14px; --timeline-document: #287872; }
+html[data-sg-theme="dark"] .timeline-changes { --timeline-document: #80bbb2; }
 .timeline-changes .timeline-change-dot {
   position:absolute; top:0; transform:translateX(-50%); width:14px; height:100%;
   padding:0; border:0; border-radius:8px; background:transparent;
@@ -118,10 +119,12 @@ html[data-sg-theme="dark"] #stage.detached-speech .cinematic-heading :is(h2, p, 
 }
 .timeline-change-dot::after {
   content:""; width:5px; height:5px; border-radius:50%;
-  background:var(--sg-secondary); opacity:.8;
+  background:var(--sg-primary); opacity:.8;
 }
+.timeline-change-dot[data-kind="document"]::after { background:var(--timeline-document); }
+.timeline-change-dot[data-kind="mixed"]::after { background:linear-gradient(90deg,var(--sg-primary) 50%,var(--timeline-document) 50%); }
 .timeline-change-dot:is(:hover,:focus-visible,[aria-expanded="true"])::after {
-  background:var(--sg-primary); opacity:1;
+  opacity:1;
 }
 .timeline-change-dot:focus-visible { z-index:1; outline:2px solid var(--sg-primary); }
 .timeline-change-summary {
@@ -131,7 +134,9 @@ html[data-sg-theme="dark"] #stage.detached-speech .cinematic-heading :is(h2, p, 
   background:var(--sg-surface); color:var(--sg-text); box-shadow:0 6px 22px #302d4830;
   font-size:.75rem; line-height:1.4; overflow-wrap:anywhere;
 }
-.timeline-change-summary div + div { margin-top:5px; }
+.timeline-change-summary button { display:block; width:100%; padding:4px; text-align:left; border-radius:4px; }
+.timeline-change-summary button:hover { background:var(--sg-canvas); }
+.timeline-change-summary button + button { margin-top:3px; }
 @media (max-width:700px), (pointer:coarse) {
   .timeline-changes { height:24px; }
   .timeline-changes .timeline-change-dot { width:32px; }

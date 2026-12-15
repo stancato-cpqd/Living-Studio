@@ -43,29 +43,49 @@ def main(site):
             dots = page.locator(".timeline-change-dot")
             summary = page.locator("#timelineChangeSummary")
             assert dots.count() > 0
-            descriptions = dots.evaluate_all("buttons => buttons.map(b => b.getAttribute('aria-description'))")
-            move = next(i for i, text in enumerate(descriptions) if "INI-001 →" in text)
+            descriptions = dots.evaluate_all("buttons => buttons.map(b => b.getAttribute('aria-description') || b.getAttribute('aria-label'))")
+            move = next(i for i, text in enumerate(descriptions) if "Jira INI-001 movido" in text)
             assert "Responsável atribuído" in descriptions[move]
-            assert any("DOC-01 · Documento criado" in text for text in descriptions)
+            assert any("Documento DOC-01 criado" in text for text in descriptions)
             assert all("Solicitação de Jira" not in text for text in descriptions)
+            assert all("Quadro " not in text for text in descriptions)
+
+            def marker_time(event_id):
+                return page.evaluate("""id => {
+                    const j = DATA.scenario.events.findIndex(e => e.id === id);
+                    const i = DATA.beats.findIndex(b => b[0] > j);
+                    const f = SGSceneQA.frames.find(f => f.kind === 'dialogue' && f.i === i);
+                    return f.start + f.plan.commit;
+                }""", event_id)
 
             time = page.evaluate("SGSceneQA.time")
             dot = dots.nth(move)
             if width > 700:
-                assert all(text.count("Quadro ") == 1 for text in descriptions)
+                assert descriptions[move].startswith("Jira INI-001 movido")
+                jira_color = dot.evaluate("el => getComputedStyle(el, '::after').backgroundColor")
+                doc = page.locator('.timeline-change-dot[data-kind="document"]').first
+                doc_color = doc.evaluate("el => getComputedStyle(el, '::after').backgroundColor")
+                assert jira_color != doc_color
                 dot.hover()
+                assert summary.is_visible() and summary.inner_text().startswith("Jira INI-001 movido")
+                assert page.evaluate("SGSceneQA.time") == time
+                dot.click()
+                assert page.evaluate("SGSceneQA.time") == marker_time("EV-005")
             else:
                 page.locator(".timeline-changes").evaluate("rail => rail.style.width = '120px'")
                 page.wait_for_function("""count =>
                     document.querySelectorAll('.timeline-change-dot').length < count
                 """, arg=len(descriptions))
-                dot = page.get_by_role("button", name="Mudanças em", exact=False).first
+                dot = page.locator('.timeline-change-dot[aria-description*="Documento DOC-01 criado"]')
                 dot.tap()
-            assert summary.is_visible()
-            assert page.evaluate("SGSceneQA.time") == time
+                assert summary.is_visible() and page.evaluate("SGSceneQA.time") != time
+                summary.get_by_role("button", name="Documento DOC-01 criado", exact=False).tap()
+                assert page.evaluate("SGSceneQA.time") == marker_time("EV-009")
+            assert not page.evaluate("SGSceneQA.playing")
             page.keyboard.press("Escape")
             assert summary.is_hidden()
             page.locator(".timeline-changes").evaluate("rail => rail.style.removeProperty('width')")
+            page.evaluate("SGSceneQA.seek(0)")
             overlay = page.locator("#sceneJiraOverlay")
             assert overlay.count() == 1 and overlay.is_hidden()
             page.locator("#soundSettings").click()
