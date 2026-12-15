@@ -127,7 +127,7 @@ html[data-sg-theme="dark"] #stage.detached-speech .cinematic-heading :is(h2, p, 
 .top .journey-description { font-size:14px; line-height:1.45; }
 @media (max-width:760px) { .top .journey-description { font-size:13px; } }
 @media (max-width: 480px) {
-  #stage:not(.detached-speech, .site-visual-dialogue):not(:has(.narrative-notice:not([hidden]), .journey-summary:not([hidden]))) {
+  #stage:not(.detached-speech, .site-visual-dialogue):not(:has(.narrative-notice:not([hidden]), .journey-summary:not([hidden]), #squadConversation:not([hidden]))) {
     min-height: min(340px, var(--scene-budget, 340px));
     max-height: var(--scene-budget, none) !important;
   }

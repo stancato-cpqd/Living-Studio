@@ -73,6 +73,7 @@ function mountFloatingConversation(stage, panel, tourSteps) {
     toggle.setAttribute('aria-expanded', String(!panel.hidden));
     toggle.title = panel.hidden ? 'Mostrar conversa' : 'Recolher conversa';
     toggle.setAttribute('aria-label', toggle.title);
+    if (!inIntro) layoutSpeech(currentBeat);
     placePanel();
   }
 
