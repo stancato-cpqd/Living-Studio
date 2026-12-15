@@ -122,6 +122,7 @@ def apply_player_presentation(page, scenario):
     styles += b"\n" + (PLAYER_PRESENTATION / "scene_jira.css").read_bytes()
     script = (PLAYER_PRESENTATION / "conversation.js").read_bytes()
     script += b"\n" + (PLAYER_PRESENTATION / "scene_jira.js").read_bytes()
+    script += b"\n" + (PLAYER_PRESENTATION / "timeline_changes.js").read_bytes()
     # Both supported compilers expose the same render/commit boundary.
     jira_render = b"const ac=Object.keys(currentState.artifacts).length;"
     if page.count(jira_render) != 1:
@@ -138,6 +139,7 @@ def apply_player_presentation(page, scenario):
     setup = script + (
         b"\nmountFloatingConversation($('stage'), document.querySelector('.chat'), SGOnboarding.steps);\n" +
         "SGOnboarding.steps.push(['#catalogHome', 'Voltar ao catálogo', 'Clique no S do Studio para voltar à seleção de jornadas.']);\n".encode("utf-8") +
+        b"mountTimelineChanges(seekWrap);\n" +
         b"if (!inIntro) layoutSpeech(currentBeat);\n"
     )
     # Keep the published speech controls responsive during manual and automatic playback.

@@ -10,7 +10,7 @@ def main(site):
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"))
         for width, height in ((1440, 900), (390, 844)):
-            page = browser.new_page(viewport={"width": width, "height": height})
+            page = browser.new_page(viewport={"width": width, "height": height}, has_touch=width <= 700)
             errors = []
             page.on("pageerror", lambda e: errors.append(str(e)))
             page.goto(url + "?skipTour=1")
@@ -40,6 +40,32 @@ def main(site):
                 return cases.map(args => project(...args)?.mode || null);
             }""", projection)
             assert modes == ["block", "unblock", "assign", "link", "link", None, None, None], modes
+            dots = page.locator(".timeline-change-dot")
+            summary = page.locator("#timelineChangeSummary")
+            assert dots.count() > 0
+            descriptions = dots.evaluate_all("buttons => buttons.map(b => b.getAttribute('aria-description'))")
+            move = next(i for i, text in enumerate(descriptions) if "INI-001 →" in text)
+            assert "Responsável atribuído" in descriptions[move]
+            assert any("DOC-01 · Documento criado" in text for text in descriptions)
+            assert all("Solicitação de Jira" not in text for text in descriptions)
+
+            time = page.evaluate("SGSceneQA.time")
+            dot = dots.nth(move)
+            if width > 700:
+                assert all(text.count("Quadro ") == 1 for text in descriptions)
+                dot.hover()
+            else:
+                page.locator(".timeline-changes").evaluate("rail => rail.style.width = '120px'")
+                page.wait_for_function("""count =>
+                    document.querySelectorAll('.timeline-change-dot').length < count
+                """, arg=len(descriptions))
+                dot = page.get_by_role("button", name="Mudanças em", exact=False).first
+                dot.tap()
+            assert summary.is_visible()
+            assert page.evaluate("SGSceneQA.time") == time
+            page.keyboard.press("Escape")
+            assert summary.is_hidden()
+            page.locator(".timeline-changes").evaluate("rail => rail.style.removeProperty('width')")
             overlay = page.locator("#sceneJiraOverlay")
             assert overlay.count() == 1 and overlay.is_hidden()
             page.locator("#soundSettings").click()
