@@ -21,10 +21,12 @@ def verify_page(page, journey_url):
     assert page.locator(".board-panel").is_hidden() and page.locator(".metrics-panel").is_hidden()
     page.locator("#openFlow").click()
     assert page.locator(".board-panel").is_visible() and page.locator("#stage").is_hidden()
+    assert page.locator("#viewKanban").get_attribute("aria-pressed") == "true"
     page.locator("#viewKanban").click()
     assert page.locator("#boardScroll").is_visible()
     page.locator("#viewPlan").click()
     assert page.locator("#planPanel").is_visible()
+    assert page.evaluate("localStorage.getItem('sg.initialView')") == "plan"
     page.locator("#openMetrics").click()
     assert page.locator(".metrics-panel").is_visible() and page.locator(".board-panel").is_hidden()
     assert page.locator("#simulationMetricsDetails .detail-tile").first.is_visible()

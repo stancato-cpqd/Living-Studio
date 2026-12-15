@@ -159,9 +159,8 @@ def main(site):
                 assert example["event"] == example["id"] and example["mode"] == example["expectedMode"], example
                 assert example["shown"] and example["single"] and example["label"] == example["expectedLabel"], example
                 assert example["correctEntity"], example
-            page.locator("#soundSettings").click()
-            page.locator("#settingsReduced").check()
-            page.keyboard.press("Escape")
+            page.emulate_media(reduced_motion="reduce")
+            page.wait_for_function("SGSceneQA.reduced")
             page.evaluate("""() => {
                 const j = DATA.scenario.events.findIndex(e => e.id === 'EV-005');
                 const i = DATA.beats.findIndex(b => b[0] > j);

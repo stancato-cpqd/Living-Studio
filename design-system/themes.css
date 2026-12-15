@@ -1,2 +1,20 @@
 html[data-sg-theme="light"] { color-scheme: light; --sg-canvas: #F3F2FA; --sg-surface: #FCFBFF; --sg-text: #302D48; --sg-secondary: #666780; --sg-border: #E2DFF0; --sg-primary: #7951CB; --sg-glass: rgba(252,251,255,.88); }
 html[data-sg-theme="dark"] { color-scheme: dark; --sg-canvas: #181526; --sg-surface: #272238; --sg-text: #F2EDF9; --sg-secondary: #C2B8D5; --sg-border: #514663; --sg-primary: #C5ABFF; --sg-glass: rgba(39,34,56,.90); }
+
+dialog.sg-theme-dialog { box-sizing: border-box; margin: auto; width: min(400px, calc(100% - 28px)); padding: 18px; border: 1px solid var(--sg-border); border-radius: 18px; background: var(--sg-surface); color: var(--sg-text); box-shadow: 0 18px 60px #20143355; }
+.sg-theme-dialog::backdrop { background: #17112366; }
+.sg-theme-dialog header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.sg-theme-dialog header h2 { margin: 0; font-size: 20px; }
+.sg-theme-dialog header button { width: 34px; height: 34px; border: 1px solid var(--sg-border); border-radius: 9px; background: var(--sg-canvas); color: inherit; cursor: pointer; font: 22px/1 system-ui; }
+.sg-theme-dialog fieldset { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.sg-theme-dialog label { position: relative; cursor: pointer; }
+.sg-theme-dialog input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.sg-theme-choice { display: grid; gap: 6px; padding: 6px; border: 1px solid var(--sg-border); border-radius: 10px; text-align: center; font: 600 13px/1.5 system-ui; }
+.sg-theme-dialog input:checked + .sg-theme-choice { border-color: var(--sg-primary); background: var(--sg-canvas); color: var(--sg-primary); }
+.sg-theme-dialog input:focus-visible + .sg-theme-choice { outline: 2px solid var(--sg-primary); outline-offset: 2px; }
+.sg-theme-preview { position: relative; height: 42px; border: 1px solid #82759844; border-radius: 6px; background: #ebe5f8; overflow: hidden; }
+.sg-theme-preview[data-preview="dark"] { background: #231c32; }
+.sg-theme-preview[data-preview="system"] { background: linear-gradient(125deg,#ebe5f8 50%,#231c32 50%); }
+.sg-theme-preview i { position: absolute; inset: 8px 8px 8px 26%; border: 1px solid #927bb8; border-radius: 3px; background: #fcfbffe0; }
+.sg-theme-preview[data-preview="dark"] i { background: #423450; }
+.sg-theme-preview[data-preview="system"] i { background: linear-gradient(125deg,#fcfbff 50%,#423450 50%); }

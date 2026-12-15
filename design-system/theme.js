@@ -1,1 +1,44 @@
-(()=>{const key='living-studio.appearance', media=matchMedia('(prefers-color-scheme: dark)');const valid=v=>['light','dark','system'].includes(v)?v:'system';let pref='system';try{pref=valid(localStorage.getItem(key))}catch{}function apply(){document.documentElement.dataset.sgTheme=pref==='system'?(media.matches?'dark':'light'):pref;document.querySelectorAll('[data-sg-appearance]').forEach(e=>e.value=pref)}function set(v){pref=valid(v);try{localStorage.setItem(key,pref)}catch{}apply()}window.SGTheme={mount(container){if(!container||container.querySelector('[data-sg-appearance]'))return;const section=document.createElement('section');section.className='sg-appearance';section.innerHTML='<h2>Aparência</h2><label>Tema <select data-sg-appearance><option value="system">Seguir o sistema</option><option value="light">Claro</option><option value="dark">Escuro</option></select></label>';container.prepend(section);section.querySelector('select').addEventListener('change',e=>set(e.target.value));apply()}};media.addEventListener('change',apply);addEventListener('storage',e=>{if(e.key===key||e.key===null){pref=valid(e.newValue);apply()}});addEventListener('pageshow',()=>{try{pref=valid(localStorage.getItem(key))}catch{}apply()});apply()})();
+(() => {
+  const key = 'living-studio.appearance';
+  const media = matchMedia('(prefers-color-scheme: dark)');
+  const choices = [['system', 'Sistema'], ['light', 'Claro'], ['dark', 'Escuro']];
+  const valid = value => choices.some(([id]) => id === value) ? value : 'system';
+  let preference = 'system';
+  let dialog;
+
+  function apply() {
+    document.documentElement.dataset.sgTheme = preference === 'system' ? (media.matches ? 'dark' : 'light') : preference;
+    dialog?.querySelectorAll('input').forEach(input => { input.checked = input.value === preference; });
+  }
+
+  function load() {
+    try { preference = valid(localStorage.getItem(key)); } catch {}
+    apply();
+  }
+
+  function open() {
+    if (!dialog) {
+      dialog = document.createElement('dialog');
+      dialog.className = 'sg-theme-dialog';
+      dialog.setAttribute('aria-labelledby', 'sgThemeTitle');
+      dialog.innerHTML = `<header><h2 id="sgThemeTitle">Tema</h2><form method="dialog"><button aria-label="Fechar">×</button></form></header>
+        <fieldset aria-label="Tema do Living Studio">${choices.map(([id, label]) => `
+          <label><input type="radio" name="studio-theme" value="${id}"><span class="sg-theme-choice">
+          <span class="sg-theme-preview" data-preview="${id}" aria-hidden="true"><i></i></span><span>${label}</span></span></label>`).join('')}</fieldset>`;
+      dialog.addEventListener('change', event => {
+        preference = valid(event.target.value);
+        try { localStorage.setItem(key, preference); } catch {}
+        apply();
+      });
+      document.body.append(dialog);
+    }
+    apply();
+    dialog.showModal();
+  }
+
+  media.addEventListener('change', apply);
+  addEventListener('storage', event => { if (event.key === key || event.key === null) load(); });
+  addEventListener('pageshow', load);
+  window.SGTheme = {open};
+  load();
+})();

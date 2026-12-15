@@ -110,7 +110,8 @@ def apply_studio_views(page):
     playback_controls = '''<details id="playbackControls" class="playback-controls">
 <summary aria-label="Opções de reprodução" title="Opções de reprodução"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 17h16M9 4v6m6 4v6"/></svg></summary>
 <div class="playback-options"><label><input type="checkbox" id="autoAdvance" autocomplete="off"> Avançar automaticamente</label>
-<label>Velocidade <select id="settingsSpeed"><option value="0.5">0,5×</option><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select></label></div></details>'''
+<label>Velocidade <select id="settingsSpeed"><option value="0.5">0,5×</option><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select></label>
+<label><input type="checkbox" id="soundEnabled"> Tocar sons</label></div></details>'''
     flow_button = '<button type="button" class="rail-btn" id="openFlow" title="Fluxo de trabalho" aria-label="Fluxo de trabalho"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16m6-16v16"/></svg></button>'
     metrics_icon = '<svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 4v16h16M8 16v-3m5 3V9m5 7V5"/></svg>'
     for old, new in (
@@ -123,7 +124,7 @@ def apply_studio_views(page):
          '<h2>Indicadores da simulação</h2><span class="sub">Resultados acumulados até a cena atual. Selecione um indicador para ver sua evolução.</span>'.encode()),
         ('<button class="pill" id="metricsExpand">Explorar indicadores ↗</button>'.encode(), b''),
         (b'id="metricImpact" aria-live="polite"></p></section>', b'id="metricImpact" aria-live="polite"></p><div id="simulationMetricsDetails"></div></section>'),
-        (b'</button><button id="next"', b'</button>' + playback_controls.encode() + b'<button id="next"'),
+        (b'</button></div><span class="step" id="beatCount"', b'</button>' + playback_controls.encode() + b'</div><span class="step" id="beatCount"'),
         (b"$('metricsExpand').onclick=showMetrics;", b''),
         (b"$('drawer').close();seekBeat(DATA.beatDimensions", b"showStudioView('scene');seekBeat(DATA.beatDimensions"),
         ("openDialog('Indicadores da simulação',".encode(), b'showSimulationMetrics('),
@@ -131,14 +132,23 @@ def apply_studio_views(page):
          "(summary?html=>openDialog('Resultados da jornada',html):showSimulationMetrics)(".encode()),
         (b'if(e.code===\'Space\')', b"if(document.querySelector('.middle').hidden)return;if(e.code==='Space')"),
         (b'clock.setRate(v);', b"clock.setRate(v);$('settingsSpeed').value=String(v);"),
-        (b"$('settingsSpeed').onchange=e=>setSpeed(+e.target.value);", b''),
+        (b"const fallback=P.layout?.initialView||'plan';", b"const fallback='kanban';"),
+        (b"$('viewPlan').onclick=()=>setWorkView('plan');$('viewKanban').onclick=()=>setWorkView('kanban');",
+         b"$('viewPlan').onclick=()=>chooseWorkView('plan');$('viewKanban').onclick=()=>chooseWorkView('kanban');"),
+        (b";const saved=localStorage.getItem('sg.reduced');if(saved!==null)reduced=saved==='true';", b';'),
+        (b"try{const v=localStorage.getItem('sg.audio.volume');if(v!==null)sound.setVolume(+v);}catch{};", b''),
+        (b"const sound=new SGSound.SoundSystem({onError:()=>{ $('soundSettings').title='Configura\xc3\xa7\xc3\xb5es \xc2\xb7 \xc3\xa1udio indispon\xc3\xadvel'; }});",
+         b'const sound=new SGSound.SoundSystem();'),
+        (b"$('soundSettings').onclick=showSound;", b"$('soundSettings').onclick=()=>{if(clock.playing)clock.pause();SGTheme.open();};"),
+        (b'paintSound();clock.draw();', b'clock.draw();'),
     ):
         if page.count(old) != 1:
             raise ValueError(f"Ponto de integração das telas do player ausente: {old[:60]!r}")
         page = page.replace(old, new, 1)
-    page, count = re.subn(rb'<h2>Reprodu\xc3\xa7\xc3\xa3o</h2><label>Velocidade <select id="settingsSpeed">[^\r\n]*?</select></label>', b'', page)
-    if count != 1:
-        raise ValueError("Ponto de integração do menu de reprodução ausente")
+    for name in (b'paintSound', b'showSound'):
+        page, count = re.subn(rb'function ' + name + rb'\(\)\{[^\r\n]*\}\r?\n', b'', page)
+        if count != 1:
+            raise ValueError("Ponto de integração do menu de reprodução ausente")
     return page
 
 
@@ -238,12 +248,11 @@ autoAdvance.addEventListener('change', () => {
         ("Reproduza, pause, navegue pela timeline, ajuste a velocidade ou acesse diretamente um capítulo.",
          "Use o Play para reproduzir a cena atual. Em Opções de reprodução, ajuste a velocidade ou marque Avançar automaticamente."),
         ("Nas configurações, ajuste os sons, o volume e o movimento reduzido.",
-         "Nas configurações, ajuste os sons, o volume e o movimento reduzido."),
+         "O tema fica nas configurações gerais. Ajuste os sons nas opções ao lado dos controles da cena."),
     ):
         page = page.replace(old.encode("utf-8"), new.encode("utf-8"), 1)
     theme = (DESIGN_SYSTEM / "theme.js").read_bytes()
-    settings = b"""<script>const sgSettingsButton=document.getElementById("soundSettings");const sgOriginalSettings=sgSettingsButton.onclick;sgSettingsButton.onclick=function(event){sgOriginalSettings.call(this,event);SGTheme.mount(document.getElementById("dialogBody"));};</script>"""
-    return page.replace(head, b"<style>" + styles + b"</style><script>" + theme + b"</script>" + head, 1).replace(mount, setup + mount, 1).replace(b"</body>", settings + b"</body>", 1)
+    return page.replace(head, b"<style>" + styles + b"</style><script>" + theme + b"</script>" + head, 1).replace(mount, setup + mount, 1)
 
 
 def extract_cover(page, scene=None):
@@ -327,8 +336,6 @@ def build(source, output):
   html[data-sg-theme="dark"] body {{ background:var(--sg-canvas); color:var(--sg-text); }}
   html[data-sg-theme="dark"] header p {{ color:var(--sg-primary); }}
   .catalog-settings {{ float:right; border:1px solid var(--sg-border); border-radius:12px; background:var(--sg-surface); color:var(--sg-text); padding:.6rem; font:inherit; }}
-  dialog {{ background:var(--sg-surface); color:var(--sg-text); border:1px solid var(--sg-border); border-radius:16px; padding:1.5rem; }}
-  select {{ font:inherit; color:inherit; background:var(--sg-surface); }}
   h1, h2 {{ font-family: Georgia, serif; }}
   h1 {{ margin: .25em 0 .6em; font-size: clamp(2.75rem, 7vw, 4.75rem); line-height: 1; }}
   ul {{ list-style: none; padding: 0; display: grid; gap: 1.25rem;
@@ -359,8 +366,7 @@ def build(source, output):
   }}
 </style>
 <main><header><button class="catalog-settings" id="catalogSettings" aria-label="Configurações">⚙ Configurações</button><p>Living Studio</p><h1>Jornadas</h1></header>{body}</main>
-<dialog id="appearanceDialog"><form method="dialog"><button>Fechar</button></form><div id="appearanceBody"></div></dialog>
-<script>document.getElementById("catalogSettings").onclick=()=>{{SGTheme.mount(document.getElementById("appearanceBody"));document.getElementById("appearanceDialog").showModal();}};</script>
+<script>document.getElementById("catalogSettings").onclick=SGTheme.open;</script>
 </html>
 """, encoding="utf-8")
     (output / ".nojekyll").touch()

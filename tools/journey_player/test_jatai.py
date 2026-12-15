@@ -158,12 +158,13 @@ def main(site):
             assert "Sessões propostas" in page.locator("#dialogBody").inner_text()
             page.keyboard.press("Escape")
             page.locator('#chatToggle').click()
-            page.locator("#soundSettings").click()
-            page.locator("#settingsReduced").uncheck()
+            page.emulate_media(reduced_motion="no-preference")
+            page.wait_for_function("!SGSceneQA.reduced")
+            playback = page.locator("#playbackControls summary")
+            playback.click()
             page.locator("#soundEnabled").uncheck()
             page.keyboard.press("Escape")
             autoplay = page.locator("#autoAdvance")
-            playback = page.locator("#playbackControls summary")
             assert not autoplay.is_checked()
             end = page.evaluate("""() => {
               const frame = SGSceneQA.frames.find(f => f.kind === 'dialogue' && DATA.beatIds[f.i] === 'B-004');
@@ -203,15 +204,16 @@ def main(site):
             page.locator("#next").click()
             assert page.evaluate("DATA.beatIds[SGSceneQA.beat] === 'B-006'")
             page.locator("#soundSettings").click()
-            theme = page.locator(".sg-appearance select")
-            for choice, background in (("dark", "rgb(0, 0, 0)"), ("light", "rgb(255, 255, 255)")):
-                theme.select_option(choice)
+            theme = page.locator(".sg-theme-dialog")
+            for choice, background in (("Escuro", "rgb(0, 0, 0)"), ("Claro", "rgb(255, 255, 255)")):
+                theme.get_by_text(choice, exact=True).click()
                 assert page.locator("#stage").evaluate("node => getComputedStyle(node).backgroundColor") == background
             page.keyboard.press("Escape")
             playback.click()
             autoplay.check()
             page.reload()
             assert not autoplay.is_checked()
+            assert not page.locator("#soundEnabled").is_checked()
             assert not errors, errors
             page.close()
         browser.close()
