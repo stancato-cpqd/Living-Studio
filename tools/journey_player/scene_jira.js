@@ -66,14 +66,12 @@ function sceneJiraController() {
   root.id = 'sceneJiraOverlay';
   root.className = 'scene-jira-overlay';
   root.hidden = true;
-  // The conversation history and Kanban already expose these events accessibly.
-  root.setAttribute('aria-hidden', 'true');
-  root.innerHTML = '<div class="scene-jira-head"><span data-from></span><span data-to></span></div>' +
-    '<div class="scene-jira-track"><div class="scene-jira-drop"></div>' +
-    '<span class="scene-jira-arrow">→</span><div class="scene-jira-card">' +
-    '<div class="scene-jira-copy"><div class="scene-jira-key"><span data-icon></span><strong data-id></strong></div>' +
-    '<span data-title></span><span class="scene-jira-assignee" hidden></span></div>' +
-    '<img alt="" hidden><span class="scene-jira-mark" hidden></span></div></div>';
+  root.innerHTML = '<div class="scene-jira-head" aria-hidden="true"><span data-from></span><span data-to></span></div>' +
+    '<div class="scene-jira-track"><div class="scene-jira-drop" aria-hidden="true"></div>' +
+    '<span class="scene-jira-arrow" aria-hidden="true">→</span><button type="button" class="scene-jira-card" aria-haspopup="dialog">' +
+    '<span class="scene-jira-copy"><span class="scene-jira-key"><span data-icon></span><strong data-id></strong></span>' +
+    '<span data-title></span><span class="scene-jira-assignee" hidden></span></span>' +
+    '<img alt="" hidden><span class="scene-jira-mark" hidden></span></button></div>';
   host.append(root);
   const card = root.querySelector('.scene-jira-card'), drop = root.querySelector('.scene-jira-drop');
   const avatar = card.querySelector('img'), mark = card.querySelector('.scene-jira-mark');
@@ -81,6 +79,13 @@ function sceneJiraController() {
   const assigneeCaption = root.querySelector('.scene-jira-assignee');
   const cardTitle = root.querySelector('[data-title]');
   const from = root.querySelector('[data-from]'), to = root.querySelector('[data-to]');
+  card.addEventListener('pointerdown', () => { if (clock.playing) clock.pause(); });
+  card.addEventListener('focus', () => {
+    if (clock.playing && card.matches(':focus-visible')) clock.pause();
+  });
+  card.addEventListener('click', () => {
+    openAction(beatActions[currentBeat]?.find(action => action.event === root.dataset.event));
+  });
   function paintAvatar(id) {
     const image = id && actorCharacter(id)?.avatar;
     if (image && avatar.getAttribute('src') !== image) avatar.src = image;
@@ -158,6 +163,7 @@ function sceneJiraController() {
         ? nameFor(move.oldAssignee) + ' → ' + nameFor(move.assignee) : move.detail);
       root.querySelector('[data-id]').textContent = move.id;
       cardTitle.textContent = move.title;
+      card.setAttribute('aria-label', `Abrir ${move.entity === 'document' ? 'documento' : 'Jira'} ${move.id} · ${move.title}`);
       icon.innerHTML = entityIcon(move.entity || 'jira');
       if (move.mode === 'link' && !move.entity) mark.innerHTML = entityIcon('document');
       else mark.textContent = ({create:'+',update:'↻',assign:'↔',block:'!',unblock:'✓'})[move.mode] || '';
@@ -192,7 +198,7 @@ function sceneJiraController() {
       card.style.setProperty('--jira-pulse', String(pulse));
       paintAvatar(move.mode === 'assign' && !reduce && progress < .48 ? move.oldAssignee : move.assignee);
     }
-    root.style.opacity = String(reduce ? 1 : Math.min(1, progress / .12) *
+    root.style.opacity = String(reduce || !clock.playing ? 1 : Math.min(1, progress / .12) *
       (elapsed > activeMs ? 1 - clamp((elapsed - activeMs) / exitMs) : 1));
     root.hidden = false;
     root.style.visibility = place(i) ? '' : 'hidden';
