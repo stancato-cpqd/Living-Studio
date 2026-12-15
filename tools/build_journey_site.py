@@ -320,7 +320,15 @@ def write_entry(output, cards):
     theme_js = (DESIGN_SYSTEM / "theme.js").read_text(encoding="utf-8")
     card_css = (DESIGN_SYSTEM / "journey_selector.css").read_text(encoding="utf-8")
     entry_script = (PLAYER_PRESENTATION / "journey_entry.js").read_text(encoding="utf-8")
-    body = journey_cards(cards) if cards else "<p>Nenhuma jornada publicada.</p>"
+    if cards:
+        targets = "".join(
+            f'<a data-journey-id="{card[2]}" href="journeys/{card[2]}.html" hidden></a>'
+            for card in sorted(cards, key=lambda card: card[0].casefold())
+        )
+        # No intermediate catalog flash or eager cover downloads during redirect.
+        body = targets + "<noscript><h1>Living Studio</h1>" + journey_cards(cards) + "</noscript>"
+    else:
+        body = "<h1>Living Studio</h1><p>Nenhuma jornada publicada.</p>"
     (output / "index.html").write_text(f"""<!doctype html>
 <html lang="pt-BR">
 <meta charset="utf-8">
@@ -332,7 +340,7 @@ body {{ margin:0; background:var(--sg-canvas); color:var(--sg-text); font:1rem/1
 main {{ width:min(760px,100% - 32px); margin:2rem auto; }}
 </style>
 <script>{theme_js}</script>
-<main id="journeyEntry"><h1>Living Studio</h1>{body}</main>
+<main id="journeyEntry">{body}</main>
 <script>{entry_script}</script>
 </html>
 """, encoding="utf-8")

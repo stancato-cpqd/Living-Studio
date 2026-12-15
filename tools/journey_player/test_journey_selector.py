@@ -47,13 +47,13 @@ def verify(page, width, height, theme):
     assert selector.locator(".journey-card:visible").count() == 0
     assert selector.locator("#journeySearchEmpty").is_visible()
     page.keyboard.press("Escape")
-    assert selector.is_hidden()
+    selector.wait_for(state="hidden")
     page.wait_for_function("document.activeElement === document.getElementById('journeySwitch')")
     time = page.evaluate("SGSceneQA.time")
     page.locator("#journeySwitch").click()
     assert search.input_value() == ""
     active.click()
-    assert selector.is_hidden()
+    selector.wait_for(state="hidden")
     assert page.evaluate("SGSceneQA.time") == time
 
     page.locator("#journeySwitch").click()

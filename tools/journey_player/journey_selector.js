@@ -45,6 +45,14 @@ function mountJourneySelector(pausePlayback) {
     if (visible.length === 1) visible[0].querySelector('a').click();
     else visible[0]?.querySelector('a').focus();
   });
+  // A search input may consume Escape to clear its value. Always dismiss
+  // the modal on the first Escape, regardless of which control has focus.
+  dialog.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    event.preventDefault();
+    event.stopPropagation();
+    dialog.close();
+  }, true);
   dialog.addEventListener('close', () => {
     trigger.setAttribute('aria-expanded', 'false');
     trigger.focus({preventScroll: true});
