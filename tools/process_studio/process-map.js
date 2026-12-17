@@ -55,9 +55,11 @@
     }
     for (const card of details) card.hidden = selected !== card.dataset.stationDetail;
     selection.hidden = !current;
-    open.hidden = !current;
+    const destination = details.find(card => !card.hidden)?.querySelector('a');
+    open.hidden = !destination;
+    if (destination) open.href = destination.href;
+    else open.removeAttribute('href');
     if (!current) return;
-    open.href = current.href;
     if (recenter) {
       fitted = false;
       const zoomForStation = Math.min(viewport.clientWidth * .80, viewport.clientHeight * .65, 435);

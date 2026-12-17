@@ -106,3 +106,19 @@
   .studio-nav a { padding-inline: var(--space-2); }
   .directory-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+.process-definition {
+  max-width: min(38rem, calc(100vw - 2rem));
+  padding: var(--space-5);
+  border: 1px solid var(--sg-border);
+  border-radius: var(--radius-panel);
+  background: var(--sg-surface);
+  color: var(--sg-text);
+}
+.process-definition::backdrop { background: #110c2499; }
+.process-definition form { margin-top: var(--space-3); }
+.process-term { text-decoration-style: dotted; text-underline-offset: .2em; }
+.process-task { font-size: .875rem; }
+[data-progress-controls] { margin-block: var(--space-3); }
+.role-portrait { width: 4.5rem; height: 4.5rem; object-fit: cover; border-radius: var(--radius-control); }
+.process-result-nav { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-block: var(--space-3); }

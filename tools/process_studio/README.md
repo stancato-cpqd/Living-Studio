@@ -47,7 +47,11 @@ Abra `http://127.0.0.1:8765/processes/cpqd-desenvolver-software/0.12/index.html`
 
 ## Mapa ilustrado local
 
-Passe um perfil de apresentação ao leitor para habilitar a aba **Mapa**. O visualizador busca os nomes e os links diretamente na versão do processo carregada.
+O leitor gera a aba **Mapa** quando o JSON contém macroatividades. As estações seguem a ordem de `catalogo.macroatividades` e apontam para as seções do índice semântico quando disponíveis. Quando o catálogo declara o campo opcional `transicoes_macroatividades`, o mapa desenha os pares direcionados `[origem, destino]` exatamente como foram declarados, usando IDs de macroatividades. Mais de um destino na mesma origem forma uma ramificação. Arestas para uma estação anterior e ciclos na própria estação são tracejados. Cada par deve ser único e seus dois IDs precisam existir no catálogo.
+
+Por exemplo, `"transicoes_macroatividades": [["D", "A"], ["D", "P"], ["P", "D"]]` cria duas saídas de D e um retorno de P para D. Uma lista vazia deixa as estações sem conexões. Quando o campo está ausente, como no JSON v0.12 original, as setas conectam as estações vizinhas e representam a sequência de leitura.
+
+O campo opcional `catalogo.grupos_paralelos_macroatividades` agrupa dois ou mais IDs em uma faixa. Exemplo para o processo Desenvolver Software: `[["A", "P"], ["I", "V"]]`. Cada macroatividade pode participar de uma faixa. A faixa ocupa a posição do primeiro membro na ordem do catálogo. Sem transições explícitas, as setas de leitura ligam faixas vizinhas e estações individuais. As transições explícitas continuam valendo em mapas com faixas. As faixas descrevem concorrência e as setas inferidas servem para navegação editorial.
 
 ```sh
 python -m tools.process_studio.reader /caminho/para/processo.json --map-profile /caminho/para/perfil.json --output /caminho/para/previa
@@ -55,11 +59,11 @@ python -m http.server 8765 --bind 127.0.0.1 --directory /caminho/para/previa
 python -m unittest tools.process_studio.test_process_map
 ```
 
-O perfil versão 1 identifica o processo e a versão, registra a procedência e contém a superfície (`world`), as estações (`stations`) e as conexões (`edges`). Uma estação referencia uma macroatividade por `macroatividade_id` e declara `x`, `y`, `width`, uma ilustração WebP relativa à pasta do perfil e seu SHA-256. Uma conexão referencia as estações por `from` e `to`, com caminho SVG em `path` e direção dupla opcional em `bidirectional`. Os recortes e efeitos opcionais usam os espaços `rig_artboard` e `effects_artboard`.
+O parâmetro opcional `--map-profile` reaproveita as ilustrações e animações do Playbook. O leitor associa o mesmo ID de processo e cada `macroatividade_id` à ilustração WebP relativa e ao SHA-256 do inventário local. Macroatividades sem arte recebem uma estação padrão. A geometria e as conexões do perfil antigo são dispensáveis. Os recortes e efeitos opcionais continuam usando os espaços `rig_artboard` e `effects_artboard`.
 
 O mapa oferece zoom, enquadramento, foco nas estações e pausa de animações. A lista de macroatividades abre as mesmas seções pelo teclado ou com JavaScript desativado. As preferências de movimento reduzido do sistema também se aplicam ao mapa.
 
-Mantenha o perfil, as artes do Playbook e a prévia fora do Git enquanto a distribuição estiver em revisão. As conexões recuperadas do Playbook v0.11 são uma referência visual durante a validação do processo v0.12. A geração ocorre somente no leitor local.
+Mantenha o perfil, as artes do Playbook e a prévia fora do Git enquanto a distribuição estiver em revisão. A geração ocorre no leitor ativado localmente.
 
 ## Prévia integrada local
 
@@ -77,7 +81,7 @@ A opção `--process-source` habilita a integração. O build padrão do catálo
 ## Integração do conteúdo
 
 1. Revisar o formato e o conteúdo antes de ativar o Process Studio na publicação. Tratar separadamente a identidade do processo, sua versão e a versão do formato. Manter a leitura dos formatos publicados.
-2. Renderizar a hierarquia, os fluxos informacionais, os papéis, os artefatos, as entradas, as saídas, os indicadores, as políticas e o glossário com o [Design System e o tema](../../design-system/README.md). Os modos estruturados preservados pelo adaptador orientam a resolução das referências. A definição de transições e a apresentação do mapa exigem dados próprios.
+2. Renderizar a hierarquia, os fluxos informacionais, os papéis, os artefatos, as entradas, as saídas, os indicadores, as políticas e o glossário com o [Design System e o tema](../../design-system/README.md). Os modos estruturados preservados pelo adaptador orientam a resolução das referências. Quando declaradas no catálogo, as transições também alimentam o mapa.
 3. Resolver personagens, cenários e demais referências visuais pelos manifestos da biblioteca compartilhada com versão explícita. Um papel pode referenciar vários personagens. Resolver a identidade visual fora do conteúdo formal mantém estáveis as responsabilidades do processo.
 4. Resolver links para jornadas pelo ID do catálogo publicado. Prever vínculos opcionais a uma versão exata de processo e, quando aplicável, a IDs de atividades ou subprocessos. A relação poderá ser mantida como metadado de integração sem migrar o contrato de replay. Validar vínculos e versões sem depender deles para reproduzir uma jornada.
 5. Quando houver conteúdo verificável, revisar a ativação da rota de Processos e a navegação para Jornadas e Configurações Gerais. Preservar o redirecionamento da raiz, URLs legadas e preferências armazenadas. Testar links em publicação com prefixo, referências ausentes, versões anteriores e navegação de ida e volta.

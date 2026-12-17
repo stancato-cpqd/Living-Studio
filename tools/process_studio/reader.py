@@ -5,13 +5,14 @@ import base64
 from collections import defaultdict
 from html import escape
 import json
+import re
 from pathlib import Path, PurePosixPath
 from posixpath import relpath
 import unicodedata
 from urllib.parse import quote
 
 from tools.process_studio.adapter import ProcessInputError, read_process
-from tools.process_studio.process_map import map_body, read_profile
+from tools.process_studio.process_map import build_map, map_body, read_portraits
 from tools.process_studio.preview import (
     ARTIFACT_STATES, FLOW_LABELS, PROCESS_STATES, artifact_body, card,
     href, label, page_html, paragraph, section, segment, write_preview,
@@ -107,20 +108,31 @@ class ProcessReader:
         self.role_pages = {key: self.role_index.parent / (segment(key) + ".html") for key in self.roles}
         self.glossary = root / "glossario.html"
         self.search = root / "busca.html"
-        self.map_page = root / "mapa.html" if map_profile is not None else None
+        self.overview = root / "visao-geral.html"
+        self.map_page = root / "mapa.html" if self.macros else None
         self.navigation = (
-            ("Índice", self.index), ("Artefatos", self.artifact_index),
+            ("Índice", self.index), ("Visão geral", self.overview), ("Artefatos", self.artifact_index),
             ("Papéis", self.role_index), ("Glossário", self.glossary), ("Buscar", self.search),
         )
         if journeys_entry is not None:
             self.navigation += (("Jornadas", journeys_entry),)
         if self.map_page is not None:
-            self.map_profile, map_assets = read_profile(map_profile, self.process, self.macro_index)
+            self.map_profile, map_assets = build_map(
+                self.macros, self.process["id"], map_profile,
+                transitions=self.catalog.get("transicoes_macroatividades"),
+                parallel_groups=self.catalog.get("grupos_paralelos_macroatividades", ()),
+            )
+            self.map_title = "Mapa ilustrado do processo" if map_assets else "Mapa do processo"
             self.navigation = (*self.navigation[:1], ("Mapa", self.map_page), *self.navigation[1:])
         else:
             map_assets = {}
         self.images = {}
         self.files = {root / "mapa-assets" / f"{key}.webp": content for key, content in map_assets.items()}
+        self.portraits = {}
+        for key, art in read_portraits(map_profile, self.roles).items():
+            route = self.role_index.parent / "retratos" / f"{key}.webp"
+            self.portraits[key] = route
+            self.files[route] = art
         for image in model["recursos"]["imagens"]:
             suffix = IMAGE_SUFFIXES.get(image["mime_type"])
             if suffix is None:
@@ -129,6 +141,15 @@ class ProcessReader:
             route = root / "imagens" / (segment(key) + suffix)
             self.images[key] = (route, image["nome"])
             self.files[route] = base64.b64decode(image["conteudo_base64"])
+        self.glossary_terms = {
+            row["termo"].casefold(): row for row in self.semantic.get("glossario", [])
+        }
+        self.glossary_pattern = re.compile(
+            r"(?<!\w)(?:" + "|".join(re.escape(row) for row in sorted(self.glossary_terms, key=len, reverse=True)) + r")(?!\w)",
+            re.IGNORECASE,
+        ) if self.glossary_terms else None
+        self.glossary_occurrences = defaultdict(set)
+        self.context_roles = self.catalog.get("responsabilidades_contextuais_macro", {})
         self.role_operations = defaultdict(lambda: defaultdict(set))
         for artifact in self.artifacts.values():
             for interaction in artifact.get("interacoes", []):
@@ -146,7 +167,7 @@ class ProcessReader:
         self.files[route] = page_html(
             route, self.index, self.process, title, body, ancestors, identifier,
             states or (label(self.process["estado"], PROCESS_STATES),),
-            navigation=self.navigation, stylesheets=("reader.css", *stylesheets), scripts=scripts,
+            navigation=self.navigation, stylesheets=("reader.css", *stylesheets), scripts=("process-reading.js", *scripts),
         )
 
     def search_form(self, page, *, filters=False):
@@ -215,7 +236,7 @@ class ProcessReader:
             activity_ids = {activity["id"] for activity in macro["subatividades"]}
             return '<ul class="flow-list">' + "".join(
                 f'<li>{linked(page, self.role_pages[key], item["nome"])}</li>'
-                for key, item in self.roles.items() if activity_ids.intersection(self.role_operations[key])
+                for key, item in self.roles.items() if activity_ids.intersection(self.role_operations[key]) or key in self.context_roles.get(macro_id, {})
             ) + "</ul>"
         if mode == "catalogo":
             return linked(page, self.artifact_index, "Abrir catálogo de artefatos")
@@ -225,16 +246,33 @@ class ProcessReader:
             for key in keys
         )
 
+    def annotated_text(self, page, block, text):
+        if self.glossary_pattern is None or page == self.glossary or block["secao_id"] == "SEC-36":
+            return escape(text)
+        pieces = []
+        end = 0
+        for match in self.glossary_pattern.finditer(text):
+            term = self.glossary_terms.get(match[0].casefold())
+            if term is None:
+                continue
+            self.glossary_occurrences[term["id"]].add((block["secao_id"], block["id"]))
+            pieces.append(escape(text[end:match.start()]))
+            url = fragment(page, self.glossary, term["id"])
+            pieces.append(f'<a class="process-term" href="{url}" data-definition="{escape(self.glossary_definition(term), quote=True)}">{escape(match[0])}</a>')
+            end = match.end()
+        return "".join(pieces) + escape(text[end:])
+
     def paragraph_html(self, page, block):
         if not block.get("trechos"):
-            return escape(block.get("texto", ""))
+            return self.annotated_text(page, block, block.get("texto", ""))
         pieces = []
         for run in block["trechos"]:
             if "imagem_id" in run:
                 route, name = self.images[run["imagem_id"]]
                 pieces.append(f'<img src="{href(page, route)}" alt="{escape(name)}" loading="lazy">')
                 continue
-            text = escape(run.get("texto", ""))
+            raw = run.get("texto", "")
+            text = escape(raw) if run.get("link") else self.annotated_text(page, block, raw)
             if run.get("negrito"):
                 text = f"<strong>{text}</strong>"
             if link := run.get("link"):
@@ -297,14 +335,28 @@ class ProcessReader:
         macro_index = self.macro_index.get(row.get("macroatividade_id"), {})
         activities = macro_index.get("subatividades", [])
         links = "".join(
-            f'<li>{self.activity_link(route, activity["atividade_id"])}</li>' for activity in activities
+            f'<li><label class="process-task" hidden><input type="checkbox" data-process-task="{escape(activity["atividade_id"])}">'
+            f'<span>Concluir {escape(activity["atividade_id"])}</span></label> '
+            f'{self.activity_link(route, activity["atividade_id"])}</li>' for activity in activities
         )
-        toc = section("Atividades nesta seção", f"<ul>{links}</ul>") if links else ""
+        checklist = ('<div data-progress-controls hidden><output data-process-progress aria-live="polite"></output> '
+                     '<button type="button" class="theme-button" data-reset-process>Reiniciar simulação</button></div>')
+        toc = section("Atividades nesta seção", checklist + f"<ul>{links}</ul>") if links else ""
+        if macro_index and self.map_page is not None:
+            toc = '<p>' + linked(route, self.map_page, "Voltar ao mapa") + '</p>' + toc
         return toc + f'<article class="panel document">{body}</article>'
 
     def glossary_definition(self, term):
         text = self.blocks[term["bloco_id"]].get("texto", "")
         return text.removeprefix(term["termo"] + " — ")
+
+    def glossary_backlinks(self, term):
+        items = []
+        for section_id, block_id in sorted(self.glossary_occurrences[term["id"]]):
+            title = self.sections.get(section_id, {}).get("titulo", self.process["nome"])
+            url = self.block_link(self.glossary, block_id)
+            items.append(f'<li><a href="{url}">{escape(title)} · {escape(block_id)}</a></li>')
+        return f'<details><summary>Ocorrências no processo ({len(items)})</summary><ul>{"".join(items)}</ul></details>' if items else ""
 
     def glossary_body(self):
         groups = defaultdict(list)
@@ -316,7 +368,7 @@ class ProcessReader:
             entries = "".join(
                 f'<dt id="{escape(row["id"])}"><a class="term-anchor" href="#{quote(row["id"], safe="")}">'
                 f'{escape(row["termo"])}</a></dt><dd>{escape(self.glossary_definition(row))}'
-                f' <a class="source-link" href="{self.block_link(self.glossary, row["bloco_id"])}">Ver na seção</a></dd>'
+                f' <a class="source-link" href="{self.block_link(self.glossary, row["bloco_id"])}">Ver na seção</a>{self.glossary_backlinks(row)}</dd>'
                 for row in terms
             )
             panels.append(f'<section class="panel glossary-group" id="letra-{escape(letter)}">'
@@ -358,6 +410,10 @@ class ProcessReader:
         ) if value)
         self.page(route, artifact["nome"], body, (*origin, ("Artefatos", self.artifact_index)), key, states)
 
+    def role_portrait(self, route, key):
+        target = self.portraits.get(key)
+        return f'<img class="role-portrait" src="{href(route, target)}" alt="" loading="lazy">' if target else ""
+
     def role_page(self, key, role, origin):
         route = self.role_pages[key]
         contributions = "".join(
@@ -371,11 +427,18 @@ class ProcessReader:
             + escape(" · ".join(f"{operation} — {kind}" for operation, kind in sorted(operations)))
             + "</p></li>" for activity_id, operations in self.role_operations[key].items()
         )
+        context = "".join(
+            f'<li>{linked(route, self.section_pages[self.macro_index[macro]["secao_id"]], self.macros[macro]["nome"])}'
+            f' — {escape(values[key])}</li>'
+            for macro, values in self.context_roles.items() if key in values and macro in self.macro_index
+        )
         body = (
-            section("Responsabilidades por atividade", f"<ul>{responsibilities}</ul>" if responsibilities else "")
+            section("Responsabilidade contextual", f"<ul>{context}</ul>" if context else "")
+            + section("Responsabilidades por atividade", f"<ul>{responsibilities}</ul>" if responsibilities else "")
             + section("Contribuições em artefatos", f"<ul>{contributions}</ul>" if contributions else "")
         )
-        self.page(route, role["nome"], body or "<p>Sem vínculos no catálogo desta versão.</p>",
+        body = body or "<p>Sem vínculos no catálogo desta versão.</p>"
+        self.page(route, role["nome"], self.role_portrait(route, key) + body,
                   (*origin, ("Papéis", self.role_index)), key)
 
     def search_rows(self):
@@ -423,22 +486,35 @@ class ProcessReader:
 
     def render_map(self, origin):
         nodes = {}
-        for station in self.map_profile["stations"]:
-            key = station["macroatividade_id"]
-            row = self.macro_index[key]
-            description = " ".join(
-                self.blocks[block]["texto"] for block in row["objetivo_bloco_ids"]
-                if self.blocks[block].get("texto")
-            )
-            nodes[key] = (self.macros[key]["nome"], description, self.section_pages[row["secao_id"]])
+        for key, macro in self.macros.items():
+            row = self.macro_index.get(key)
+            description, target = "", None
+            if row is not None:
+                description = " ".join(
+                    self.blocks[block]["texto"] for block in row.get("objetivo_bloco_ids", [])
+                    if self.blocks[block].get("texto")
+                )
+                target = self.section_pages[row["secao_id"]]
+            nodes[key] = (macro["nome"], description, target)
         self.page(
-            self.map_page, "Mapa ilustrado do processo", map_body(self.map_page, self.map_profile, nodes),
+            self.map_page, self.map_title, map_body(self.map_page, self.map_profile, nodes),
             origin, scripts=("process-map.js",), stylesheets=("process-map.css",),
         )
+
+    def overview_body(self):
+        cards = []
+        for key, row in self.macro_index.items():
+            objectives = " ".join(self.blocks[block].get("texto", "") for block in row.get("objetivo_bloco_ids", []))
+            cards.append(card(self.overview, self.section_pages[row["secao_id"]], key, self.macros[key]["nome"], objectives))
+        return ('<div data-progress-controls hidden><output data-process-progress aria-live="polite"></output> '
+                '<button type="button" class="theme-button" data-reset-process>Reiniciar simulação</button></div>'
+                + '<ul class="directory-grid">' + "".join(cards) + "</ul>")
 
     def render(self):
         origin = ((self.process["nome"], self.index),)
         self.page(self.index, self.process["nome"], self.index_body())
+        self.page(self.overview, "Visão geral", self.overview_body(), origin)
+        self.files[self.index.with_name("atividades-simulacao.json")] = json.dumps(list(self.activity_index))
         if self.map_page is not None:
             self.render_map(origin)
         ordered = self.section_order()
@@ -451,7 +527,9 @@ class ProcessReader:
             self.page(route, row["titulo"], body, origin, key)
         self.page(self.artifact_index, "Catálogo de artefatos", self.catalog_body(), origin)
         self.page(self.role_index, "Papéis e responsabilidades", '<ul class="directory-grid">' + "".join(
-            card(self.role_index, self.role_pages[key], key, self.roles[key]["nome"])
+            card(self.role_index, self.role_pages[key], key, self.roles[key]["nome"]).replace(
+                '<span class="record-id">', self.role_portrait(self.role_index, key) + '<span class="record-id">', 1
+            )
             for key in sorted(self.roles, key=lambda key: fold(self.roles[key]["nome"]))
         ) + "</ul>", origin)
         self.page(self.glossary, "Glossário", self.glossary_body(), origin)
@@ -460,7 +538,7 @@ class ProcessReader:
         for key, role in self.roles.items():
             self.role_page(key, role, origin)
         search_body = self.search_form(self.search, filters=True) + """
-<p id="search-status" role="status"></p>
+<div id="search-history"></div>\n<p id="search-status" role="status"></p>
 <ol id="search-results" class="cards"></ol>
 <button type="button" id="more-results" class="theme-button" hidden>Mais resultados</button>
 <noscript><p>A busca local requer JavaScript. As páginas e os links do índice continuam disponíveis.</p></noscript>
@@ -475,8 +553,8 @@ class ProcessReader:
 def render_reader(source, map_profile=None, *, journeys_entry=None):
     model, _ = read_process(source)
     reader = ProcessReader(model, map_profile, journeys_entry=journeys_entry)
-    assets = ("reader.css", "search.js")
-    if map_profile is not None:
+    assets = ("reader.css", "search.js", "process-reading.js")
+    if reader.map_page is not None:
         assets += ("process-map.css", "process-map.js")
     return reader.index, reader.render(), assets
 

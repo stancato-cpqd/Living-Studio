@@ -168,6 +168,51 @@ def block_graph(blocks, catalog):
     return children, table_rows
 
 
+def validate_macro_transitions(catalog, macros):
+    field = "transicoes_macroatividades"
+    if field not in catalog:
+        return
+    path = f"/catalogo/{field}"
+    seen = set()
+    for i, pair in enumerate(array_at(catalog[field], path)):
+        item_path = f"{path}/{i}"
+        pair = array_at(pair, item_path)
+        if len(pair) != 2:
+            invalid(item_path, "esperado um par [origem, destino]")
+        resolve_ids(pair, macros, item_path)
+        edge = tuple(pair)
+        if edge in seen:
+            invalid(item_path, f"transição duplicada: {edge[0]} → {edge[1]}")
+        seen.add(edge)
+
+
+def validate_parallel_macro_groups(catalog, macros):
+    path = "/catalogo/grupos_paralelos_macroatividades"
+    assigned = set()
+    for i, values in enumerate(array_at(catalog.get("grupos_paralelos_macroatividades", []), path)):
+        group_path = f"{path}/{i}"
+        members = array_at(values, group_path)
+        if len(members) < 2:
+            invalid(group_path, "esperadas pelo menos duas macroatividades")
+        resolve_ids(members, macros, group_path)
+        for key in members:
+            if key in assigned:
+                invalid(group_path, f"macroatividade repetida em grupos paralelos: {key}")
+            assigned.add(key)
+
+
+def validate_contextual_roles(catalog, indexes):
+    path = "/catalogo/responsabilidades_contextuais_macro"
+    rows = object_at(catalog.get("responsabilidades_contextuais_macro", {}), path)
+    resolve_ids(rows, indexes["macroatividades"], path)
+    for macro, values in rows.items():
+        target = f"{path}/{macro}"
+        roles = object_at(values, target)
+        resolve_ids(roles, indexes["papeis"], target)
+        for key, description in roles.items():
+            text_at(description, f"{target}/{key}")
+
+
 def catalog_indexes(catalog):
     indexes = {
         field: by_id(catalog.get(field, []), f"/catalogo/{field}")
@@ -326,6 +371,9 @@ def adapt(data):
     all_sections = {opening_id: opening, **sections}
     catalog = object_at(data.get("catalogo"), "/catalogo")
     indexes = catalog_indexes(catalog)
+    validate_macro_transitions(catalog, indexes["macroatividades"])
+    validate_parallel_macro_groups(catalog, indexes["macroatividades"])
+    validate_contextual_roles(catalog, indexes)
     semantic = object_at(data.get("indices_semanticos", {}), "/indices_semanticos")
     glossary = by_id(semantic.get("glossario", []), "/indices_semanticos/glossario")
     resources = object_at(data.get("recursos", {}), "/recursos")
