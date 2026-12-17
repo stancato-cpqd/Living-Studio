@@ -22,3 +22,11 @@ versão. O importador legado usa o contrato 1.0.
 
 
 O contrato [1.2](../contracts/NARRATOR.md) admite beats `kind: narration` sem `speaker` e mantém diálogo como padrão. Use o compilador ativo do repositório; não migre jornadas antigas apenas pela existência da nova versão. Voz audível permanece futura.
+
+## Vínculos entre cenas e processos
+
+Um pacote pode declarar vínculos no arquivo adjacente `<nome>.process-links.json` ou em `journey.process-links.json` dentro da pasta de uma jornada. O arquivo fixa `processId` e `processVersion`. Cada entrada em `scenes` aponta para um `beatId`, um `activityId` e uma lista `artifactIds` de artefatos do fluxo da atividade. A jornada mantém seu contrato original.
+
+O build valida o arquivo e os beats mesmo ao gerar somente Jornadas. Quando inclui Processos, valida também o ID e a versão exatos, a âncora da atividade e os artefatos. Uma referência inválida interrompe o build integrado antes de publicar a pasta de saída. O player oferece **Processo nesta cena**, e a seção da atividade e as fichas oferecem links para voltar ao beat correspondente. Jornadas sem arquivo de vínculos preservam seus controles e rotas.
+
+Na Antifraude, as cenas do PRD, do Design Doc e da homologação apontam respectivamente para ART-004, ART-016 e ART-047. A cena de acompanhamento do resultado (B-030) permanece sem vínculo porque o relato de outcome não identifica uma atividade ou artefato operacional específico nesta versão.

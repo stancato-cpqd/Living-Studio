@@ -1,0 +1,6 @@
+.scene-process-panel { padding: 1rem; }
+.scene-process-panel form { margin-top: 1rem; }
+.scene-process-panel ul { padding-left: 1.5rem; }
+.scene-process-panel a { color: var(--sg-primary); }
+#sceneProcessLinks { max-width: min(34rem, calc(100vw - 2rem)); }
+#sceneProcessTrigger { padding-inline: 8px; }

@@ -2,7 +2,7 @@
 import base64
 from html import escape
 import json
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from posixpath import relpath
 import re
 import subprocess
@@ -11,6 +11,7 @@ from tempfile import TemporaryDirectory
 
 from engine.compiler import COMPILER_REVISIONS, prepare_compiler
 from engine.prerendered import apply_visual_package
+from tools.journey_player.process_links import decorate_scene_links, resolve_scene_links, sidecar_path
 
 ROOT = Path(__file__).resolve().parents[2]
 PLAYER_PRESENTATION = Path(__file__).resolve().parent
@@ -390,14 +391,20 @@ def apply_process_link(page, process_entry):
     return page.replace(marker, marker + link, 1).replace(head, b"<style>" + styles + b"</style>" + head, 1)
 
 
-def build_journeys(source, output, *, process_entry=None):
+def build_journeys(source, output, *, process_entry=None, process_reader=None):
     cards = []
     pages = {}
     covers = {}
+    scene_links = {}
     character_images = load_character_images(CHARACTER_LIBRARY)
     with TemporaryDirectory(prefix="journey-compilers-") as temp:
         workspace = Path(temp)
-        for path in sorted([*source.glob("*.journey.json"), *source.glob("*/journey.json")]):
+        journeys = sorted([*source.glob("*.journey.json"), *source.glob("*/journey.json")])
+        sidecars = {sidecar_path(journey) for journey in journeys}
+        for path in sorted([*source.glob("*.process-links.json"), *source.glob("*/journey.process-links.json")]):
+            if path not in sidecars:
+                raise ValueError(f"{path}: arquivo de vínculos sem uma jornada correspondente")
+        for path in journeys:
             try:
                 scenario, report, page = compile_journey(path, workspace)
                 journey_id = report["id"]
@@ -405,6 +412,8 @@ def build_journeys(source, output, *, process_entry=None):
                     raise ValueError(f"ID inválido para URL: {journey_id}")
                 if journey_id in pages:
                     raise ValueError(f"ID duplicado: {journey_id}")
+                route = PurePosixPath("journeys", journey_id + ".html")
+                scene_links[journey_id] = resolve_scene_links(sidecar_path(path), scenario, process_reader, route)
                 if path.name == "journey.json":
                     page = apply_visual_package(page, path.parent, journey_id)
                 page = apply_character_images(page, character_images)
@@ -428,6 +437,8 @@ def build_journeys(source, output, *, process_entry=None):
         page = apply_journey_selector(page, cards, journey_id)
         if process_entry is not None:
             page = apply_process_link(page, process_entry)
+        if scene_links[journey_id]:
+            page = decorate_scene_links(page, journey_id, scene_links[journey_id])
         (output / "journeys" / f"{journey_id}.html").write_bytes(page)
     if covers:
         (output / "covers").mkdir()

@@ -10,11 +10,13 @@ sys.path.insert(0, str(ROOT))
 
 from tools.journey_player.build import build_journeys, write_entry
 from tools.process_studio.preview import write_process_files
-from tools.process_studio.reader import render_reader
+from tools.process_studio.adapter import read_process
+from tools.process_studio.reader import ProcessReader
 
 
-def write_journey_site(source, output, process_entry=None):
-    cards = build_journeys(source, output, process_entry=process_entry)
+def write_journey_site(source, output, process_reader=None):
+    process_entry = process_reader.index if process_reader is not None else None
+    cards = build_journeys(source, output, process_entry=process_entry, process_reader=process_reader)
     write_entry(output, cards, process_entry=process_entry)
     (output / ".nojekyll").touch()
     return len(cards)
@@ -28,14 +30,14 @@ def build(source, output, *, process_source=None, map_profile=None):
     else:
         if output.exists():
             raise FileExistsError(f"Escolha uma pasta de saída nova: {output}")
-        entry, files, assets = render_reader(
-            process_source, map_profile, journeys_entry=PurePosixPath("index.html"),
-        )
+        model, _ = read_process(process_source)
+        reader = ProcessReader(model, map_profile, journeys_entry=PurePosixPath("index.html"))
         output.parent.mkdir(parents=True, exist_ok=True)
         # Expose the combined directory only after both modules have been written.
         with TemporaryDirectory(prefix=".living-studio-", dir=output.parent) as temporary:
             staged = Path(temporary) / "site"
-            count = write_journey_site(source, staged, process_entry=entry)
+            count = write_journey_site(source, staged, process_reader=reader)
+            entry, files, assets = reader.render_bundle()
             write_process_files(staged, files, extra_assets=assets)
             if output.exists():
                 raise FileExistsError(f"Escolha uma pasta de saída nova: {output}")
