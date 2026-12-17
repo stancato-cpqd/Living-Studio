@@ -7,6 +7,8 @@ description: Descobrir, criar e evoluir ambientes canônicos vazios e gerar cena
 Revisão 1.4 — cenas completas pré-renderizadas; contrato de colaboração 0.2. O candidato em camadas 0.1 é histórico, não utilizar para novas autorias.
 
 ## Modos de operação
+
+Environment Discovery e Environment Evolution produzem referências compartilhadas de ambientes. Scene Generation usa as instruções de roteiro e handoff ao compor cenas de uma jornada.
 - Environment Discovery: ler `references/ENVIRONMENT_DISCOVERY.md`, consultar biblioteca e conduzir entrevista antes de gerar um ambiente vazio. Não exigir roteiro.
 - Environment Evolution: recuperar ambiente aprovado, esclarecer mudanças e invariantes, seguir a mesma referência e criar nova revisão sem sobrescrever.
 - Scene Generation: seguir fluxo de cenas completas abaixo. Escolher ambiente principal por capítulo, variar poses e câmera sem trocar a arquitetura; registrar deslocamentos narrativos como exceções.

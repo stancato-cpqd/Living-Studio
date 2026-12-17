@@ -1,0 +1,46 @@
+# ADR 003 — Uma plataforma para processos e jornadas
+
+## Diagnóstico
+
+A base de referência é `6c08df3` (PR #76). O [ADR 002](ADR-002-KIT-LEGADO.md) já separou a arquitetura ativa do kit legado. A issue #73 organizou o seletor no player. O PR #75 acrescentou narração no contrato 1.2. O PR #76 manteve os IDs de personagens e introduziu referências de autoria v2 com seleção explícita.
+
+| Área | Implementação de origem e dependências |
+| --- | --- |
+| Aplicação e rotas | Site estático. `tools/build_journey_site.py` compila conteúdo, adapta o player, monta o catálogo, escreve a raiz e organiza a saída. A raiz abre a última jornada válida ou a jornada padrão, preservando query e fragmento. Links diretos em `journeys/<id>.html` funcionam sem passar pela raiz. |
+| Jornada | Compiladores em `engine/`, complemento de apresentação em `tools/journey_player/`. O runtime versionado cuida de reprodução, capítulos, beats, narração, histórico, documentos e estado simulado de Jira. As extensões ativas adaptam pontos de montagem específicos do HTML gerado. |
+| Apresentação | `design-system/` é a fonte ativa. Tokens, temas e seletor de tema são compartilháveis. Estilos do player, do narrador e do seletor de jornadas têm consumidores específicos. As configurações de reprodução e a última jornada pertencem ao módulo de jornadas. |
+| Assets | `assets/v1/` é uma base verificada contra o snapshot do compilador. `assets/v2/` mantém manifesto próprio e os mesmos IDs para autoria visual. Os pacotes visuais opt-in das jornadas têm suas próprias referências. |
+| Conteúdo e contratos | `journeys/` aceita arquivos `*.journey.json` e pastas com `journey.json`. `contracts/` e os overlays versionados em `engine/` preservam a seleção por formato, versão de schema e versão de contrato. O handoff editorial em `docs/` é um contrato de colaboração entre skills. |
+| Autoria | Journey Author coordena Process Designer, Workflow Designer, Story Director, Character Studio e Scene Studio. Os handoffs têm snapshots autocontidos com hashes. Character Studio e parte da Scene Studio produzem recursos reutilizáveis. |
+| Testes e publicação | O workflow `journey-pages.yml` usa histórico completo, compilação canônica, smoke comercial, Chromium e validações de contratos e assets. Publica um único artefato no Pages quando habilitado em `main`. Workflows de Scene Studio e composição da Journey Author validam e empacotam as respectivas candidatas. |
+
+## Decisão
+
+- Manter a mesma aplicação estática, o repositório e a publicação. O ponto de entrada de build continua em `tools/build_journey_site.py`, responsável pelo caminho de saída, pela porta de entrada do site e pela composição dos módulos.
+- Colocar compilação, apresentação, catálogo e redirecionamento de jornadas na fronteira de Journey Studio em `tools/journey_player/`. O módulo mantém os compiladores versionados e delega a eles a fidelidade dos pacotes. O ponto de entrada público continua delegando a experiência da raiz à jornada padrão.
+- Usar o Design System ativo, o tema persistido em `living-studio.appearance` e os manifestos de `assets/` como fontes compartilhadas. Cada consumidor seleciona a versão compatível. Recursos de documentos, ícones e representações de Jira podem ser extraídos quando houver um segundo consumidor com requisitos concretos. O reducer, a timeline e as animações disparadas por beats ficam com jornadas.
+- Process Studio terá um módulo vizinho, ligado pelo mesmo build quando houver conteúdo publicável. Reservar conceitualmente `processes/` para seu conteúdo e seu espaço de URL. O plano de integração fica em [Process Studio](../tools/process_studio/README.md). A ativação pública de Processos e a navegação entre módulos dependem de revisão.
+- Papel identifica uma responsabilidade no processo. Personagem tem ID próprio no catálogo visual. Participante representa a escolha de personagem e, quando aplicável, de papel em uma jornada. Um papel pode ter múltiplas opções de personagem e o mesmo personagem pode aparecer associado a papéis diferentes.
+- A futura ligação processo–jornada é opcional e aponta para um ID e uma versão exata do processo. O roteiro publicado continua sendo a fonte do replay. Referências a atividades e subprocessos podem enriquecer a navegação e permitir validação explícita de aderência, sem atualizar o roteiro quando uma definição evoluir.
+
+## Riscos e verificação
+
+- **Player versionado.** A apresentação local depende de marcadores de HTML e JS do snapshot. Manter os pontos de montagem e comparar a saída com a base para todas as jornadas e para o smoke comercial.
+- **Links em GitHub Pages.** URLs relativas são importantes quando a publicação fica sob um prefixo. Exercitar raiz, links diretos, memória da última jornada e preservação de query e fragmento.
+- **Bibliotecas e pacotes instaláveis.** V1, V2 e snapshots das skills têm garantias distintas. Preservar IDs, manifestos, hashes e caminhos internos dos pacotes. A mudança de biblioteca requer seleção explícita.
+- **Dependências sobrepostas.** O build depende do histórico Git e das dependências do snapshot. A semelhança entre o mapa editorial da Process Designer e a futura definição formal pode gerar acoplamento cedo demais. Usar contratos separados e aguardar o contrato formal para implementar leitura, validação e publicação.
+
+## Etapas
+
+- [x] Inventariar arquitetura, contratos, biblioteca, testes, CI e refatorações recentes.
+- [x] Delimitar Journey Studio com o build existente e registrar os pontos de extensão de Process Studio.
+- [x] Atualizar as convenções de recursos compartilhados, backlog e skills.
+- [ ] Comparar a saída dos builds, executar os testes de regressão e conferir os checks do PR.
+- [ ] Revisar a estratégia de navegação e ativação pública antes de implementá-la com conteúdo formal.
+
+## Critérios de aceite desta fundação
+
+- Uma aplicação e uma publicação. Processos e jornadas têm responsabilidades próprias, com Design System, tema e fontes visuais compartilháveis.
+- Jornadas compilam pelos mesmos contratos e mantêm suas URLs, reprodução, configurações e apresentação desktop/mobile. Nenhum conteúdo existente precisa de migração.
+- A documentação orienta a integração de JSON versionado e vínculos opcionais. A implementação do schema, a interface de Processos e as skills de autoria formal aguardam o contrato.
+- Evidências de build, regressão e CI ficam vinculadas à issue e ao PR. O PR permanece aberto para revisão antes do merge.

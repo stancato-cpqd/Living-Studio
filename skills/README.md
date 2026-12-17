@@ -19,6 +19,12 @@ Quando estiverem instaladas e validadas no ambiente de destino, as skills poder�
 
 O caminho usual é **ideia → caso/processo → workflow opcional → história → personagens e cenas → integração**. Há idas e voltas quando um asset, uma regra do motor ou uma decisão do usuário altera o roteiro. Uma história narrativa pode dispensar processo formal e quadro visível; isso deve ficar explícito na decisão editorial.
 
+## Escopo das skills
+
+- **Compartilhado.** Character Studio mantém identidades, avatares e referências visuais. Os modos de biblioteca da Scene Studio servem à criação e à evolução de ambientes e assets sem roteiro. Consulte o Design System ativo e valide identidade, consistência e acessibilidade no contexto de uso.
+- **Jornadas.** Journey Author, Process Designer, Workflow Designer, Story Director e o modo de composição narrativa da Scene Studio trabalham com roteiro, capítulos, cenas e validação do replay. A Process Designer fornece o mapa editorial usado no handoff da jornada.
+- **Processos.** A futura autoria de definições formais, incluindo interpretação de fontes, consistência de papéis e artefatos e aderência de jornadas à versão do processo, depende do contrato formal. Reutilize a biblioteca e as capacidades visuais compartilhadas. Consulte a [integração de Process Studio](../tools/process_studio/README.md).
+
 ## O que verificar antes de usar um resultado
 
 Cada skill registra as decisões, sua procedência e as lacunas em um **handoff** separado. A Journey Author confere esses handoffs e distingue três resultados:

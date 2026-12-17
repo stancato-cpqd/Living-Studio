@@ -10,6 +10,9 @@
 
 ## Arquitetura e experiência
 
+- Consulte o [ADR da plataforma](docs/ADR-003-PLATAFORMA.md) para posicionar mudanças. O build do site é o ponto de integração dos módulos. O player e o catálogo de jornadas ficam em `tools/journey_player/`; o [plano de Process Studio](tools/process_studio/README.md) orienta a futura integração com o JSON formal.
+- Use a biblioteca visual versionada em `assets/` com IDs de personagens independentes de papéis e participantes. Organize autoria e validação pelos escopos do [guia das skills](skills/README.md).
+
 - Leia o [README](README.md), [guia das skills](skills/README.md), [checklist](docs/SKILLS_CHECKLIST.md) e contratos aplicáveis. Use o [design system ativo](design-system/) para alterações visuais; o kit congelado é referência, não alvo de mudanças de apresentação.
 - Preserve compatibilidade por versão do contrato, seleção do compilador e jornadas publicadas. Não altere goldens para fazer testes passarem.
 - Distinga rascunho editorial, pacote validado, compilação, reprodução/importação e aceite visual. Execute validações pertinentes à mudança, inclusive regressão e acessibilidade quando aplicável.

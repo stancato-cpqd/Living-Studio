@@ -14,7 +14,7 @@ Para ativar o deploy, selecione **GitHub Actions** em **Settings → Pages** e c
 
 A publicação seleciona o compilador pela combinação exata de `format`, `scenario.schemaVersion` e `scenario.contractVersion`. Os pacotes `soft-glass.journey/1`, schema 1, contrato `1.0`, usam o compilador e o player do commit que publicou as duas primeiras jornadas. Os HTMLs incorporam esse player. Um pacote sem versão reconhecida interrompe o build antes do deploy.
 
-Para lançar um contrato incompatível, publique a implementação correspondente em um commit estável e cadastre a nova combinação em `tools/build_journey_site.py`. Preserve as entradas antigas e mantenha no workflow as dependências necessárias a cada compilador. Para compilar localmente, use um checkout Git com os commits cadastrados disponíveis.
+Para lançar um contrato incompatível, publique a implementação correspondente em um commit estável e cadastre a nova combinação em `engine/compiler.py`. Preserve as entradas antigas e mantenha no workflow as dependências necessárias a cada compilador. Para compilar localmente, use um checkout Git com os commits cadastrados disponíveis.
 
 O contrato [1.1](../contracts/JIRA_DELEGATION.md) acrescenta ações delegadas no
 Jira simulado e a opção de balões sem âncora. O catálogo do site compila essa

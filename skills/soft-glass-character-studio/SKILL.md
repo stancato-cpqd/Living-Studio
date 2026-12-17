@@ -6,6 +6,10 @@ description: Criar, revisar e manter identidades visuais canônicas dos personag
 
 Revisão 1.3 — fluxo ativo de cenas completas, protocolo compartilhado 0.2. A biblioteca publicada é canônica. O candidato em camadas 0.1 foi superado; seus scripts e manifestos são históricos.
 
+## Uso da identidade visual
+
+Reutilize a identidade visual do catálogo em jornadas e em outros contextos da plataforma. Registre o papel e o vínculo com o personagem no contexto que o define. Preserve o ID do personagem e a versão da referência no handoff.
+
 ## Contrato compartilhado e handoff
 - Ler `references/shared/SKILLS_CONTRACT.md`, `references/shared/CONTRACTS_MANIFEST.json` e `references/shared/HANDOFF_SCHEMA.json`; executar `python scripts/validate_shared.py --check` antes de usar as referências. Conferir o registro real da instalação de destino separadamente; snapshot do kit não comprova cadastro.
 - Receber handoff validado da Journey Author ou Story Director, com papel, cenas, identidade, intenções, enquadramentos e lacunas; confrontar com a referência canônica. Ao devolver ficha ou pacote candidato, escrever handoff conforme schema e validar com `python scripts/validate_shared.py --handoff <arquivo.json>`. Manter o handoff fora do ZIP de imagens e do Journey Package.

@@ -8,6 +8,10 @@ python skills/soft-glass-journey-author/scripts/prepare_scene_generation.py jorn
 
 A seleção da v2 é explícita na autoria. A publicação das jornadas existentes continua vinculada à biblioteca v1 pelo [compilador versionado](../../engine/README.md).
 
+## Referências entre módulos
+
+Compartilhe a referência pelo ID do personagem e pela versão da biblioteca. Um papel de processo tem ID próprio. Uma associação com personagem expressa uma escolha de representação visual. Participantes são definidos no contexto de cada jornada. Use os arquivos resolvidos pelo manifesto e preserve a biblioteca selecionada pelo contrato da jornada.
+
 ## Arquiteto
 
 O conjunto v1 mostra cachos fechados e camisa com crachá. A nova referência segue o Arquiteto que o usuário indicou na imagem de cena: cabelo castanho ondulado, óculos azul-escuros, barba curta, blazer azul índigo e camiseta lilás. Calça grafite e tênis brancos completam o corpo inteiro. O enquadramento do avatar e o acabamento 3D seguem as referências do restante do elenco. A ficha visual v2 está pendente de aceite.
