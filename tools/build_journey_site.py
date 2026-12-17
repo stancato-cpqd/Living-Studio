@@ -34,7 +34,7 @@ FEATURED_CARDS = {
 }
 
 
-EXPERIMENTAL_JOURNEYS = {"piloto-visual-arquitetura", "jatai-autosservico-cap01-piloto"}
+EXPERIMENTAL_JOURNEYS = {"piloto-visual-arquitetura", "jatai-autosservico-cap01-piloto", "piloto-narrador"}
 
 
 def compiler_revision(path):

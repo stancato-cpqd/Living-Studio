@@ -9,3 +9,5 @@ A apresentação ativa do site permanece em `tools/journey_player/` e `design-sy
 O contrato [1.1](../contracts/JIRA_DELEGATION.md) é selecionado explicitamente pelo
 pacote. O build verifica a mesma base e prepara uma cópia separada com o schema e
 as mudanças versionadas de `v1_1/`. O contrato 1.0 continua usando a revisão original.
+
+O contrato [1.2](../contracts/NARRATOR.md) aplica o overlay 1.1 e um overlay adicional para beats de narração; mantém o reducer 1.1 e não altera os snapshots legados.

@@ -20,3 +20,5 @@ O contrato [1.1](../contracts/JIRA_DELEGATION.md) acrescenta ações delegadas n
 Jira simulado e a opção de balões sem âncora. O catálogo do site compila essa
 versão. O importador legado usa o contrato 1.0.
 
+
+O contrato [1.2](../contracts/NARRATOR.md) admite beats `kind: narration` sem `speaker` e mantém diálogo como padrão. Use o compilador ativo do repositório; não migre jornadas antigas apenas pela existência da nova versão. Voz audível permanece futura.

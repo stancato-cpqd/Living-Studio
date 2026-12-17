@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.0 — 2026-12-16
+- Faixa cinematográfica de narração opt-in (contrato 1.2), sem avatar, com histórico e controles de fala compartilhados.
+- Sem alterações nos diálogos das versões anteriores.
+
 ## 0.3.0 — 2026-12-15
 - Integra a seleção ao título do player; a entrada abre a última jornada disponível ou a jornada padrão.
 - Reaproveita os cards editoriais com capas, pesquisa, estados de foco, indicação de jornada atual e painel responsivo nos dois temas.

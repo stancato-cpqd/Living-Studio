@@ -34,7 +34,8 @@ def prepare(package, plan, catalog_path):
             raise ValueError(f"Cursor regressivo: {beat['id']}")
         by_id[beat["id"]] = {
             "id": beat["id"],
-            "speaker": beat["speaker"],
+            "speaker": beat.get("speaker"),
+            "kind": beat.get("kind", "dialogue"),
             "text": beat["text"],
             "events": events[previous_cursor:cursor],
         }
@@ -57,7 +58,7 @@ def prepare(package, plan, catalog_path):
             avatars.get(event["actor"]["id"], event["actor"]["id"])
             for event in scene_actions if event["actor"]["kind"] != "system"
         }
-        required_cast = {frame["speaker"] for frame in frames} | (event_actors & characters.keys())
+        required_cast = {frame["speaker"] for frame in frames if frame["speaker"] is not None} | (event_actors & characters.keys())
         missing = required_cast - set(cast)
         if missing:
             raise ValueError(f"{shot['id']}: faltam personagens em cena: {', '.join(sorted(missing))}")
@@ -98,8 +99,10 @@ def prepare(package, plan, catalog_path):
             "Não desenhe falas, legendas, balões ou interface.",
             "Use as falas e eventos abaixo como contexto de atuação.",
         ]
+        if any(frame["kind"] == "narration" for frame in frames):
+            prompt.append("Narração externa à cena: não desenhe narrador, texto ou balão. Reserve área inferior livre de rostos.")
         for frame in frames:
-            prompt.append(f"{frame['id']} · {frame['speaker']}: {frame['text']}")
+            prompt.append(f"{frame['id']} · {frame['speaker'] or 'Narrador (fora de cena)'}: {frame['text']}")
             for event in frame["events"]:
                 actor = event["actor"]
                 prompt.append(

@@ -1,0 +1,688 @@
+{
+  "format": "soft-glass.journey/1",
+  "scenario": {
+    "contractVersion": "1.2",
+    "schemaVersion": 1,
+    "id": "piloto-narrador",
+    "title": "Piloto Visual — Narrador",
+    "description": "Experimento de narração cinematográfica, diálogos e transições de Jira e documentos.",
+    "mode": "AI-Assisted",
+    "config": {},
+    "processStages": [
+      {
+        "id": "analysis",
+        "title": "Analisar e projetar solução",
+        "flightLevel": "FL2"
+      },
+      {
+        "id": "build",
+        "title": "Implementar",
+        "flightLevel": "FL1"
+      },
+      {
+        "id": "test",
+        "title": "Testar",
+        "flightLevel": "FL1"
+      }
+    ],
+    "chapters": [
+      {
+        "id": "opportunity",
+        "title": "Uma alocação mais transparente",
+        "subtitle": "Discovery",
+        "description": "Investigar conflitos de capacidade."
+      },
+      {
+        "id": "design",
+        "title": "Da hipótese ao desenho técnico",
+        "subtitle": "Refinamento",
+        "description": "Preparar a solução para desenvolvimento."
+      }
+    ],
+    "events": [
+      {
+        "id": "EV-001",
+        "day": 0,
+        "type": "issue.create",
+        "actor": {
+          "id": "produto",
+          "kind": "human"
+        },
+        "payload": {
+          "id": "INI-001",
+          "kind": "initiative",
+          "title": "Visualizar conflitos de capacidade"
+        }
+      },
+      {
+        "id": "EV-002",
+        "day": 0,
+        "type": "issue.assign",
+        "actor": {
+          "id": "produto",
+          "kind": "human"
+        },
+        "payload": {
+          "id": "INI-001",
+          "person": {
+            "id": "produto",
+            "kind": "human"
+          }
+        }
+      },
+      {
+        "id": "EV-003",
+        "day": 1,
+        "type": "evidence.record",
+        "actor": {
+          "id": "produto",
+          "kind": "human"
+        },
+        "payload": {
+          "id": "INI-001",
+          "criterion": "problem",
+          "reference": "Hipótese fictícia: conflitos de alocação identificados tarde."
+        }
+      },
+      {
+        "id": "EV-004",
+        "day": 1,
+        "type": "issue.move",
+        "actor": {
+          "id": "produto",
+          "kind": "human"
+        },
+        "payload": {
+          "id": "INI-001",
+          "to": "ready-discovery"
+        }
+      },
+      {
+        "id": "EV-005",
+        "day": 1,
+        "type": "evidence.record",
+        "actor": {
+          "id": "produto",
+          "kind": "human"
+        },
+        "payload": {
+          "id": "INI-001",
+          "criterion": "prioritized",
+          "reference": "Priorização ilustrativa para o piloto."
+        }
+      },
+      {
+        "id": "EV-006",
+        "day": 1,
+        "type": "issue.move",
+        "actor": {
+          "id": "produto",
+          "kind": "human"
+        },
+        "payload": {
+          "id": "INI-001",
+          "to": "discovery"
+        }
+      },
+      {
+        "id": "EV-007",
+        "day": 2,
+        "type": "solution.propose",
+        "actor": {
+          "id": "assistant",
+          "kind": "ai"
+        },
+        "payload": {
+          "id": "SOL-001",
+          "initiative": "INI-001",
+          "hypothesis": "Mapa semanal de capacidade sinaliza sobrecargas antes da aprovação."
+        }
+      },
+      {
+        "id": "EV-008",
+        "day": 3,
+        "type": "experiment.record",
+        "actor": {
+          "id": "assistant",
+          "kind": "ai"
+        },
+        "payload": {
+          "solution": "SOL-001",
+          "result": "Ensaio fictício: dois conflitos conhecidos identificados com dados sintéticos."
+        }
+      },
+      {
+        "id": "EV-009",
+        "day": 3,
+        "type": "solution.decide",
+        "actor": {
+          "id": "produto",
+          "kind": "human"
+        },
+        "payload": {
+          "id": "SOL-001",
+          "decision": "validated"
+        }
+      },
+      {
+        "id": "EV-010",
+        "day": 4,
+        "type": "artifact.create",
+        "actor": {
+          "id": "assistant",
+          "kind": "ai"
+        },
+        "payload": {
+          "id": "PRD-001",
+          "issue": "INI-001",
+          "kind": "PRD",
+          "title": "Mapa semanal de capacidade"
+        }
+      },
+      {
+        "id": "EV-011",
+        "day": 4,
+        "type": "gate.open",
+        "actor": {
+          "id": "produto",
+          "kind": "human"
+        },
+        "payload": {
+          "id": "G-PRD",
+          "issue": "INI-001",
+          "before": "ready-execution",
+          "artifacts": [
+            "PRD-001"
+          ]
+        }
+      },
+      {
+        "id": "EV-012",
+        "day": 4,
+        "type": "artifact.review",
+        "actor": {
+          "id": "produto",
+          "kind": "human"
+        },
+        "payload": {
+          "id": "PRD-001",
+          "decision": "approved"
+        }
+      },
+      {
+        "id": "EV-013",
+        "day": 4,
+        "type": "gate.decide",
+        "actor": {
+          "id": "produto",
+          "kind": "human"
+        },
+        "payload": {
+          "id": "G-PRD",
+          "decision": "approved"
+        }
+      },
+      {
+        "id": "EV-014",
+        "day": 4,
+        "type": "issue.create",
+        "actor": {
+          "id": "produto",
+          "kind": "human"
+        },
+        "payload": {
+          "id": "EPI-001",
+          "kind": "epic",
+          "title": "Mapa de capacidade semanal",
+          "parent": "INI-001"
+        }
+      },
+      {
+        "id": "EV-015",
+        "day": 4,
+        "type": "evidence.record",
+        "actor": {
+          "id": "produto",
+          "kind": "human"
+        },
+        "payload": {
+          "id": "INI-001",
+          "criterion": "viability",
+          "reference": "Viabilidade ilustrativa: cálculo semanal determinístico."
+        }
+      },
+      {
+        "id": "EV-016",
+        "day": 4,
+        "type": "evidence.record",
+        "actor": {
+          "id": "produto",
+          "kind": "human"
+        },
+        "payload": {
+          "id": "INI-001",
+          "criterion": "documentation",
+          "reference": "PRD-001 aprovado no cenário."
+        }
+      },
+      {
+        "id": "EV-017",
+        "day": 4,
+        "type": "issue.move",
+        "actor": {
+          "id": "produto",
+          "kind": "human"
+        },
+        "payload": {
+          "id": "INI-001",
+          "to": "ready-execution"
+        }
+      },
+      {
+        "id": "EV-018",
+        "day": 5,
+        "type": "evidence.record",
+        "actor": {
+          "id": "arquiteto",
+          "kind": "human"
+        },
+        "payload": {
+          "id": "EPI-001",
+          "criterion": "description",
+          "reference": "Escopo do PRD-001."
+        }
+      },
+      {
+        "id": "EV-019",
+        "day": 5,
+        "type": "evidence.record",
+        "actor": {
+          "id": "arquiteto",
+          "kind": "human"
+        },
+        "payload": {
+          "id": "EPI-001",
+          "criterion": "acceptance",
+          "reference": "Critérios do PRD-001."
+        }
+      },
+      {
+        "id": "EV-020",
+        "day": 5,
+        "type": "issue.move",
+        "actor": {
+          "id": "arquiteto",
+          "kind": "human"
+        },
+        "payload": {
+          "id": "EPI-001",
+          "to": "ready"
+        }
+      },
+      {
+        "id": "EV-021",
+        "day": 5,
+        "type": "evidence.record",
+        "actor": {
+          "id": "arquiteto",
+          "kind": "human"
+        },
+        "payload": {
+          "id": "EPI-001",
+          "criterion": "prioritized",
+          "reference": "Épico selecionado para refinamento fictício."
+        }
+      },
+      {
+        "id": "EV-022",
+        "day": 5,
+        "type": "issue.move",
+        "actor": {
+          "id": "arquiteto",
+          "kind": "human"
+        },
+        "payload": {
+          "id": "EPI-001",
+          "to": "design"
+        }
+      },
+      {
+        "id": "EV-023",
+        "day": 6,
+        "type": "artifact.create",
+        "actor": {
+          "id": "assistant",
+          "kind": "ai"
+        },
+        "payload": {
+          "id": "DD-001",
+          "issue": "EPI-001",
+          "kind": "Design Doc",
+          "title": "Arquitetura do mapa de capacidade"
+        }
+      },
+      {
+        "id": "EV-024",
+        "day": 6,
+        "type": "gate.open",
+        "actor": {
+          "id": "arquiteto",
+          "kind": "human"
+        },
+        "payload": {
+          "id": "G-DD",
+          "issue": "EPI-001",
+          "before": "ready-development",
+          "artifacts": [
+            "DD-001"
+          ]
+        }
+      },
+      {
+        "id": "EV-025",
+        "day": 6,
+        "type": "artifact.review",
+        "actor": {
+          "id": "arquiteto",
+          "kind": "human"
+        },
+        "payload": {
+          "id": "DD-001",
+          "decision": "approved"
+        }
+      },
+      {
+        "id": "EV-026",
+        "day": 6,
+        "type": "gate.decide",
+        "actor": {
+          "id": "arquiteto",
+          "kind": "human"
+        },
+        "payload": {
+          "id": "G-DD",
+          "decision": "approved"
+        }
+      },
+      {
+        "id": "EV-027",
+        "day": 6,
+        "type": "issue.create",
+        "actor": {
+          "id": "arquiteto",
+          "kind": "human"
+        },
+        "payload": {
+          "id": "HIS-001",
+          "kind": "story",
+          "title": "Calcular capacidade semanal",
+          "parent": "EPI-001"
+        }
+      },
+      {
+        "id": "EV-028",
+        "day": 6,
+        "type": "issue.create",
+        "actor": {
+          "id": "arquiteto",
+          "kind": "human"
+        },
+        "payload": {
+          "id": "HIS-002",
+          "kind": "story",
+          "title": "Exibir conflitos de alocação",
+          "parent": "EPI-001"
+        }
+      },
+      {
+        "id": "EV-029",
+        "day": 6,
+        "type": "evidence.record",
+        "actor": {
+          "id": "arquiteto",
+          "kind": "human"
+        },
+        "payload": {
+          "id": "EPI-001",
+          "criterion": "requirements",
+          "reference": "PRD-001 e DD-001 aprovados."
+        }
+      },
+      {
+        "id": "EV-030",
+        "day": 6,
+        "type": "evidence.record",
+        "actor": {
+          "id": "arquiteto",
+          "kind": "human"
+        },
+        "payload": {
+          "id": "EPI-001",
+          "criterion": "estimate",
+          "reference": "Estimativa ilustrativa disponível no refinamento."
+        }
+      },
+      {
+        "id": "EV-031",
+        "day": 6,
+        "type": "evidence.record",
+        "actor": {
+          "id": "arquiteto",
+          "kind": "human"
+        },
+        "payload": {
+          "id": "EPI-001",
+          "criterion": "designApproved",
+          "reference": "Gate G-DD aprovado."
+        }
+      },
+      {
+        "id": "EV-032",
+        "day": 6,
+        "type": "issue.move",
+        "actor": {
+          "id": "arquiteto",
+          "kind": "human"
+        },
+        "payload": {
+          "id": "EPI-001",
+          "to": "ready-development"
+        }
+      }
+    ],
+    "beats": [
+      {
+        "id": "B-NARR-001",
+        "chapter": "opportunity",
+        "text": "Toda oportunidade começa com um problema a ser compreendido. Neste exemplo, a equipe investiga conflitos de alocação.",
+        "throughEvent": null,
+        "scene": "discovery",
+        "processStage": null,
+        "flightLevel": "FL3",
+        "kind": "narration"
+      },
+      {
+        "id": "B-001",
+        "chapter": "opportunity",
+        "speaker": "product-lead",
+        "text": "Precisamos enxergar conflitos de alocação antes de comprometer pessoas com novos projetos. Vamos investigar uma solução.",
+        "throughEvent": null,
+        "scene": "discovery",
+        "processStage": null,
+        "flightLevel": "FL3"
+      },
+      {
+        "id": "B-002",
+        "chapter": "opportunity",
+        "text": "O líder de produto registra a oportunidade e assume a responsabilidade pelo discovery.",
+        "throughEvent": "EV-002",
+        "scene": "discovery",
+        "processStage": null,
+        "flightLevel": "FL3",
+        "kind": "narration"
+      },
+      {
+        "id": "B-003",
+        "chapter": "opportunity",
+        "speaker": "product-lead",
+        "text": "O problema está delimitado e vamos investigar a hipótese.",
+        "throughEvent": "EV-006",
+        "scene": "discovery",
+        "processStage": null,
+        "flightLevel": "FL3"
+      },
+      {
+        "id": "B-004",
+        "chapter": "opportunity",
+        "speaker": "ai-agent",
+        "text": "Proponho uma visão semanal de capacidade com alertas de conflito, sem alocação automática.",
+        "throughEvent": "EV-007",
+        "scene": "discovery",
+        "processStage": null,
+        "flightLevel": "FL3"
+      },
+      {
+        "id": "B-005",
+        "chapter": "opportunity",
+        "speaker": "ai-agent",
+        "text": "No ensaio sintético, a visão mostrou os dois conflitos que havíamos preparado.",
+        "throughEvent": "EV-008",
+        "scene": "discovery",
+        "processStage": null,
+        "flightLevel": "FL3"
+      },
+      {
+        "id": "B-006",
+        "chapter": "opportunity",
+        "speaker": "product-lead",
+        "text": "Para este piloto fictício, considero a hipótese validada. Precisamos documentar os limites.",
+        "throughEvent": "EV-009",
+        "scene": "discovery",
+        "processStage": null,
+        "flightLevel": "FL3"
+      },
+      {
+        "id": "B-007",
+        "chapter": "opportunity",
+        "text": "Com a hipótese estruturada, a equipe registra o PRD.",
+        "throughEvent": "EV-010",
+        "scene": "discovery",
+        "processStage": null,
+        "flightLevel": "FL3",
+        "kind": "narration"
+      },
+      {
+        "id": "B-008",
+        "chapter": "opportunity",
+        "speaker": "product-lead",
+        "text": "Abri o gate para revisar o documento antes de autorizar a execução.",
+        "throughEvent": "EV-011",
+        "scene": "discovery",
+        "processStage": null,
+        "flightLevel": "FL3"
+      },
+      {
+        "id": "B-009",
+        "chapter": "opportunity",
+        "speaker": "product-lead",
+        "text": "Revisei e aprovei o PRD. A decisão sobre a passagem do gate é minha.",
+        "throughEvent": "EV-013",
+        "scene": "discovery",
+        "processStage": null,
+        "flightLevel": "FL3"
+      },
+      {
+        "id": "B-010",
+        "chapter": "opportunity",
+        "speaker": "product-lead",
+        "text": "Criei o épico vinculado e encaminhei a iniciativa para execução.",
+        "throughEvent": "EV-017",
+        "scene": "discovery",
+        "processStage": null,
+        "flightLevel": "FL3"
+      },
+      {
+        "id": "B-011",
+        "chapter": "design",
+        "speaker": "architect",
+        "text": "Vou refinar o épico considerando o cálculo semanal e as permissões de consulta.",
+        "throughEvent": "EV-022",
+        "scene": "architecture",
+        "processStage": "analysis",
+        "flightLevel": "FL2"
+      },
+      {
+        "id": "B-012",
+        "chapter": "design",
+        "speaker": "ai-agent",
+        "text": "Preparei o desenho técnico: cálculo determinístico no serviço e visualização de conflitos na interface.",
+        "throughEvent": "EV-023",
+        "scene": "architecture",
+        "processStage": "analysis",
+        "flightLevel": "FL2"
+      },
+      {
+        "id": "B-013",
+        "chapter": "design",
+        "speaker": "architect",
+        "text": "Abri o gate técnico para revisar segurança, critérios e fronteiras da solução.",
+        "throughEvent": "EV-024",
+        "scene": "architecture",
+        "processStage": "analysis",
+        "flightLevel": "FL2"
+      },
+      {
+        "id": "B-014",
+        "chapter": "design",
+        "speaker": "architect",
+        "text": "Aprovo o desenho técnico. O gate fica liberado para preparar o desenvolvimento.",
+        "throughEvent": "EV-026",
+        "scene": "architecture",
+        "processStage": "analysis",
+        "flightLevel": "FL2"
+      },
+      {
+        "id": "B-015",
+        "chapter": "design",
+        "speaker": "architect",
+        "text": "Criei duas histórias: uma para o cálculo e outra para a visualização.",
+        "throughEvent": "EV-028",
+        "scene": "architecture",
+        "processStage": "analysis",
+        "flightLevel": "FL2"
+      },
+      {
+        "id": "B-016",
+        "chapter": "design",
+        "speaker": "architect",
+        "text": "O épico está pronto para desenvolvimento. Encerramos aqui o recorte de autoria, sem simular a implementação.",
+        "throughEvent": "EV-032",
+        "scene": "architecture",
+        "processStage": "analysis",
+        "flightLevel": "FL2"
+      }
+    ],
+    "actorAvatars": {
+      "produto": "product-lead",
+      "assistant": "ai-agent",
+      "arquiteto": "architect"
+    },
+    "artifactDocuments": {
+      "EV-010": "planejamento-pessoas/prd.md",
+      "EV-023": "planejamento-pessoas/design-doc.md"
+    },
+    "actionPresentation": {
+      "overrides": {
+        "EV-025": "normal"
+      }
+    },
+    "summary": {
+      "title": "Refinamento concluído",
+      "text": "Nesta simulação, a solução foi refinada e está preparada para desenvolvimento. A implementação e a entrega não fazem parte deste recorte."
+    }
+  },
+  "documents": {
+    "EV-010": "# PRD — Mapa semanal de capacidade\n\nExemplo fictício, sem dados reais de colaboradores.\n\n## Problema\nConflitos de alocação podem ser percebidos após compromissos de projeto.\n\n## Solução e limites\nExibir capacidade e horas previstas por semana, destacando sobrecarga. Não recomendar ou realizar alocação automaticamente.\n\n## Critérios de aceitação\n- Uma semana com 40 h disponíveis e 48 h planejadas mostra sobrecarga de 8 h.\n- Uma semana com 40 h disponíveis e 32 h planejadas não sinaliza sobrecarga.\n- Usuário sem permissão não consulta dados de terceiros.\n\n## Experimento\nEnsaio sintético com dois conflitos conhecidos; resultado ilustrativo, sem inferência de ganho real.\n",
+    "EV-023": "# Design Doc — Mapa semanal\n\nExemplo fictício. Não representa arquitetura existente do CPQD.\n\n## Decisão\nCalcular `max(0, horas_planejadas - capacidade_disponivel)` em serviço determinístico. O cliente apresenta os resultados e nunca grava alocações nesta funcionalidade.\n\n## Fluxo\n```mermaid\nflowchart LR\n A[Consulta semanal] --> B[Validar permissao]\n B --> C[Calcular capacidade]\n C --> D[Exibir conflitos]\n```\n\n## Contratos e testes\n| Caso | Resultado esperado |\n|---|---|\n| 48 h / 40 h | 8 h de sobrecarga |\n| 32 h / 40 h | Sem sobrecarga |\n| Sem permissão | Consulta negada |\n\n## Segurança\nValidar acesso no servidor, não incluir dados pessoais em logs de teste. O exemplo utiliza somente dados sintéticos.\n"
+  }
+}

@@ -72,7 +72,7 @@ def apply_visual_package(page, folder, journey_id):
     data, end = json.JSONDecoder().raw_decode(raw.decode("utf-8"))
     require("siteVisualByBeat" not in data, "Visual package already applied")
     detached = data["scenario"].get("speechBubble") == "detached"
-    valid_actors = {b[2] for b in data["beats"]}
+    valid_actors = {b[2] for b in data["beats"] if b[2] is not None}
     speakers = dict(zip(data["beatIds"], (b[2] for b in data["beats"]), strict=True))
     images, assignments = manifest["images"], manifest["beats"]
     require(isinstance(images, list) and 0 < len(images) <= 64, "Invalid image count")
@@ -104,7 +104,7 @@ def apply_visual_package(page, folder, journey_id):
             im.load()
             require(im.convert("RGBA").getchannel("A").getextrema() == (255,255), "Scene must be opaque")
         anchors = item["anchors"]
-        require(isinstance(anchors, dict) and (detached or anchors) and set(anchors) <= valid_actors,
+        require(isinstance(anchors, dict) and (detached or anchors or "narration" in data.get("beatKinds", [])) and set(anchors) <= valid_actors,
                 "Unknown actor in visual anchors")
         for anchor in anchors.values():
             check_anchor(anchor)
@@ -121,7 +121,7 @@ def apply_visual_package(page, folder, journey_id):
         key = f"{ident}-r{ref['revision']}"
         require(key in indexed, "Unknown visual image revision")
         asset, anchors = indexed[key]
-        require(detached or speakers[beat] in anchors, "Missing speaker anchor")
+        require(detached or speakers[beat] is None or speakers[beat] in anchors, "Missing speaker anchor")
         mapping[beat] = asset
         used.add(key)
     require(used == set(indexed), "Unused visual image")

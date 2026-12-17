@@ -40,7 +40,10 @@ def validate(plan_path, handoff_path, story_path):
         for beat_id in scene["beatIds"]:
             require(beat_id in beats and beat_id not in seen, "unknown or repeated beat")
             require(beats[beat_id]["sceneId"] in (None, scene["id"]), "scene ID differs from story")
-            require(beats[beat_id]["speakerId"] in people, "speaker missing from scene")
+            if beats[beat_id].get("kind") == "narration":
+                require("speakerId" not in beats[beat_id], "narration cannot have a speaker")
+            else:
+                require(beats[beat_id].get("speakerId") in people, "speaker missing from scene")
             seen.add(beat_id)
         for asset in scene["assets"]:
             require(asset["status"] != "registered-verified" or asset["verification"], "registered asset requires real verification evidence")
