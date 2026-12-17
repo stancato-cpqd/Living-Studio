@@ -1,0 +1,278 @@
+"""Generate the local index-to-artifact preview from an adapted process."""
+
+import argparse
+from html import escape
+from pathlib import Path, PurePosixPath
+from posixpath import relpath
+import re
+from shutil import copyfile
+
+from tools.process_studio.adapter import ProcessInputError, read_process
+
+
+DESIGN_SYSTEM = Path(__file__).resolve().parents[2] / "design-system"
+STATIC = PurePosixPath("processes", "static")
+FLOW_LABELS = {
+    "entrada": "Entrada",
+    "saida": "Saída",
+    "intermediario": "Intermediário",
+    "referencia_contextual": "Referência contextual",
+}
+PROCESS_STATES = {"minuta_process_as_code_em_validacao": "Minuta em validação"}
+ARTIFACT_STATES = {
+    "proposta_detalhada": "Proposta detalhada",
+    "referencia_validada_normalizada": "Referência validada e normalizada",
+}
+
+
+def segment(value):
+    if not re.fullmatch(r"[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?", value):
+        raise ProcessInputError(f"Identificador incompatível com a URL da prévia: {value!r}")
+    # Device names are reserved even when followed by a file extension on Windows.
+    if value.split(".", 1)[0].casefold() in {
+        "con", "prn", "aux", "nul", *(f"{port}{n}" for port in ("com", "lpt") for n in range(1, 10)),
+    }:
+        raise ProcessInputError(f"Identificador reservado no sistema de arquivos: {value!r}")
+    return value
+
+
+def href(page, target):
+    return escape(relpath(target, page.parent), quote=True)
+
+
+def label(value, labels):
+    return labels.get(value, value.replace("_", " ").capitalize())
+
+
+def section(title, body):
+    return f'<section class="panel"><h2>{escape(title)}</h2>{body}</section>' if body else ""
+
+
+def paragraph(text):
+    return f"<p>{escape(text)}</p>" if text else ""
+
+
+def text_list(values):
+    return "<ul>" + "".join(f"<li>{escape(item)}</li>" for item in values) + "</ul>" if values else ""
+
+
+def block_content(model, identifiers):
+    paragraphs = []
+    for identifier in identifiers:
+        block = model["estrutura"]["blocos"][identifier]
+        if block["tipo"] == "paragrafo":
+            paragraphs.append(paragraph(block["texto"]))
+        elif block["tipo"] == "espaco" or block.get("modo") == "fluxo_subatividade":
+            continue
+        else:
+            raise ProcessInputError(f"Bloco {identifier} fora dos tipos exibidos nesta prévia")
+    return "".join(paragraphs)
+
+
+def card(page, target, identifier, title, description="", context=""):
+    return f"""
+<li>
+  <a class="card-link" href="{href(page, target)}" id="{escape(identifier)}">
+    <span class="record-id">{escape(identifier)}</span>
+    <span class="card-title">{escape(title)}</span>
+    {f'<span class="card-detail">{escape(description)}</span>' if description else ''}
+    {f'<span class="card-context">{escape(context)}</span>' if context else ''}
+    <span class="card-arrow" aria-hidden="true">→</span>
+  </a>
+</li>"""
+
+
+def page_html(page, index, process, title, body, ancestors=(), identifier="", states=()):
+    crumbs = "".join(
+        f'<li><a href="{href(page, target)}">{escape(name)}</a></li>'
+        for name, target in ancestors
+    )
+    breadcrumb = (
+        f'<nav class="breadcrumbs" aria-label="Localização"><ol>{crumbs}'
+        f'<li><span aria-current="page">{escape(title)}</span></li></ol></nav>'
+        if crumbs else ""
+    )
+    badges = "".join(f'<span class="badge">{escape(state)}</span>' for state in states)
+    metadata = f'<span class="record-id">{escape(identifier)}</span>' if identifier else ""
+    styles = "\n".join(
+        f'<link rel="stylesheet" href="{href(page, STATIC / name)}">'
+        for name in ("tokens.css", "themes.css", "preview.css")
+    )
+    return f"""<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>{escape(title)} · Living Studio</title>
+{styles}
+<script src="{href(page, STATIC / 'theme.js')}"></script>
+</head>
+<body>
+<a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="{href(page, index)}">Living Studio <span>Processos</span></a>
+    <button type="button" id="theme" class="theme-button" aria-haspopup="dialog" hidden>Tema</button>
+  </div>
+</header>
+<div class="shell">
+  {breadcrumb}
+  <main id="conteudo" tabindex="-1">
+    <header class="page-heading">
+      <div class="heading-meta">{metadata}<span class="edition">v{escape(process["versao_proposta"])}</span>{badges}</div>
+      <h1>{escape(title)}</h1>
+    </header>
+    {body}
+  </main>
+</div>
+<script>
+  if (window.SGTheme) {{
+    const theme = document.getElementById('theme');
+    theme.hidden = false;
+    theme.addEventListener('click', () => SGTheme.open());
+  }}
+</script>
+</body>
+</html>
+"""
+
+
+def artifact_body(artifact, roles, back):
+    details = (
+        section("Conteúdo mínimo", text_list(artifact.get("conteudo_minimo", [])))
+        + section("Critérios de suficiência", text_list(artifact.get("criterios_suficiencia", [])))
+    )
+    source = artifact.get("fonte_oficial_sugerida", {})
+    related = [
+        f'{roles[entry["papel_id"]]} — {entry["contribuicao"]}'
+        for entry in artifact.get("papeis", [])
+    ]
+    context = (
+        section("Aplicabilidade", paragraph(artifact.get("aplicabilidade")))
+        + section("Representação", paragraph(artifact.get("representacoes")))
+        + section("Fonte oficial sugerida", paragraph(source.get("orientacao")))
+        + section("Papéis", text_list(related))
+    )
+    return f"""
+<div class="reading-grid">
+  <div class="column">{paragraph(artifact.get("finalidade"))}{details}</div>
+  <aside class="column" aria-label="Contexto do artefato">{context}</aside>
+</div>
+<a class="back-link" href="{back}">← Voltar à atividade</a>"""
+
+
+def preview_pages(model, macro_id, activity_id):
+    process = model["processo"]
+    catalog = model["catalogo"]
+    try:
+        macro = next(row for row in catalog["macroatividades"] if row["id"] == macro_id)
+        activity = next(row for row in macro["subatividades"] if row["id"] == activity_id)
+        macro_index = next(
+            row for row in model["indices_semanticos"].get("macroatividades", [])
+            if row["macroatividade_id"] == macro_id
+        )
+        activity_index = next(row for row in macro_index["subatividades"] if row["atividade_id"] == activity_id)
+    except StopIteration as exc:
+        raise ProcessInputError(f"Macroatividade {macro_id} ou atividade {activity_id} não encontrada no catálogo e no índice") from exc
+
+    root = PurePosixPath("processes", segment(process["id"].lower()), segment(process["versao_proposta"]))
+    index = root / "index.html"
+    macro_page = root / "macroatividades" / (segment(macro_id) + ".html")
+    activity_page = root / "atividades" / (segment(activity_id) + ".html")
+    origin = ((process["nome"], index),)
+    lineage = (*origin, (macro["nome"], macro_page))
+    process_state = label(process["estado"], PROCESS_STATES)
+
+    objectives = macro_index.get("objetivo_bloco_ids", [])
+    description = " ".join(model["estrutura"]["blocos"][key]["texto"] for key in objectives
+                           if model["estrutura"]["blocos"][key]["tipo"] == "paragrafo")
+    pages = {
+        index: page_html(
+            index, index, process, process["nome"],
+            section("Macroatividades", '<ul class="cards">' + card(index, macro_page, macro_id, macro["nome"], description) + "</ul>"),
+            states=(process_state,),
+        ),
+        macro_page: page_html(
+            macro_page, index, process, macro["nome"],
+            section("Objetivo", block_content(model, objectives))
+            + section("Atividades", '<ul class="cards">' + card(
+                macro_page, activity_page, activity_id, activity["nome"], activity.get("resultado_esperado", ""),
+            ) + "</ul>"),
+            ancestors=origin, identifier=macro_id, states=(process_state,),
+        ),
+    }
+
+    artifacts = {row["id"]: row for row in catalog.get("artefatos", [])}
+    roles = {row["id"]: row["nome"] for row in catalog.get("papeis", [])}
+    links = []
+    for flow in activity.get("fluxo_artefatos", []):
+        artifact_id = flow["artefato_id"]
+        artifact = artifacts[artifact_id]
+        artifact_page = root / "artefatos" / (segment(artifact_id) + ".html")
+        context = " · ".join(FLOW_LABELS[item] for item in flow["papeis_fluxo"])
+        links.append(card(activity_page, artifact_page, artifact_id, artifact["nome"], context=context))
+        state = label(artifact.get("status_ficha", ""), ARTIFACT_STATES)
+        pages[artifact_page] = page_html(
+            artifact_page, index, process, artifact["nome"],
+            artifact_body(artifact, roles, href(artifact_page, activity_page) + "#" + escape(artifact_id)),
+            ancestors=(*lineage, (activity["nome"], activity_page)),
+            identifier=artifact_id, states=tuple(value for value in (artifact.get("tipo"), state) if value),
+        )
+
+    linked_artifacts = (
+        '<ul class="cards">' + "".join(links) + "</ul>" if links else "<p>Nenhum artefato vinculado.</p>"
+    )
+    jump = '<a class="artifact-jump" href="#artefatos">Ver artefatos da atividade ↓</a>' if links else ""
+    pages[activity_page] = page_html(
+        activity_page, index, process, activity["nome"], f"""
+{jump}
+<div class="reading-grid">
+  <div class="column">
+    {section("Resultado esperado", paragraph(activity.get("resultado_esperado")))}
+    {section("Orientações", block_content(model, activity_index.get("conteudo_bloco_ids", [])))}
+    {section("Referências contextuais", paragraph(activity.get("referencias_externas_contextuais")))}
+  </div>
+  <aside class="column" id="artefatos" tabindex="-1" aria-label="Artefatos">
+    {section("Artefatos da atividade", linked_artifacts + paragraph(activity.get("nota_aplicabilidade")))}
+  </aside>
+</div>""",
+        ancestors=lineage, identifier=activity_id, states=(process_state,),
+    )
+    if len({str(route).casefold() for route in pages}) != len(pages):
+        raise ProcessInputError("IDs geram URLs indistintas no sistema de arquivos")
+    return index, pages
+
+
+def build_preview(source, output, macro_id, activity_id):
+    model, _ = read_process(source)
+    index, pages = preview_pages(model, macro_id, activity_id)
+    output.mkdir(parents=True, exist_ok=False)
+    static = output / STATIC
+    static.mkdir(parents=True)
+    for asset in ("tokens.css", "themes.css", "theme.js"):
+        copyfile(DESIGN_SYSTEM / asset, static / asset)
+    copyfile(Path(__file__).with_name("preview.css"), static / "preview.css")
+    for route, html in pages.items():
+        target = output / route
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(html, encoding="utf-8", newline="\n")
+    return output / index
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Gera uma prévia estática local do Process Studio.")
+    parser.add_argument("source", type=Path, help="JSON de origem")
+    parser.add_argument("--output", type=Path, required=True, help="novo diretório de saída")
+    parser.add_argument("--macro", required=True, help="ID da macroatividade")
+    parser.add_argument("--activity", required=True, help="ID da atividade")
+    args = parser.parse_args()
+    try:
+        entry = build_preview(args.source, args.output, args.macro, args.activity)
+    except (OSError, ValueError, RecursionError) as exc:
+        parser.exit(1, f"Prévia indisponível: {exc}\n")
+    print(entry.resolve())
+
+
+if __name__ == "__main__":
+    main()

@@ -16,6 +16,23 @@ Por padrão, a saída é um relatório com a cobertura, os vínculos verificados
 
 O modelo inclui conteúdo da origem e deve receber o mesmo tratamento de acesso que a minuta. O adaptador roda sob demanda, separado do build do site. A validação confere estrutura e consistência das referências. A aprovação normativa e a fidelidade visual dependem das respectivas revisões.
 
+## Prévia navegável local
+
+Selecione na linha de comando os IDs de uma macroatividade e de uma subatividade. Para testar Descobrir Solução e D.1 com a minuta v0.12:
+
+```sh
+python -m tools.process_studio.preview /caminho/para/processo.json --output /caminho/para/previa --macro D --activity D.1
+python -m http.server 8765 --bind 127.0.0.1 --directory /caminho/para/previa
+```
+
+Abra `http://127.0.0.1:8765/processes/cpqd-desenvolver-software/0.12/index.html`. O índice leva à macroatividade e à atividade selecionadas. Cada artefato vinculado tem uma página com URL própria e retorno à atividade. O visual usa os tokens e o seletor de tema compartilhados. O tema persiste no navegador entre páginas servidas pela mesma origem.
+
+Use um diretório de saída novo fora da árvore versionada. A prévia contém HTML renderizado a partir da minuta e roda com o servidor restrito ao loopback. A geração da prévia é um comando separado do build de publicação.
+
+```sh
+python -m unittest tools.process_studio.test_adapter tools.process_studio.test_preview
+```
+
 ## Integração do conteúdo
 
 1. Integrar o modelo de leitura ao build compartilhado após aprovação do formato e do conteúdo publicável. Tratar separadamente a identidade do processo, sua versão e a versão do formato. Manter a leitura dos formatos publicados.

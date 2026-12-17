@@ -438,19 +438,25 @@ def reject_constant(value):
     invalid("", f"valor JSON inválido: {value}")
 
 
+def read_process(source):
+    """Read a UTF-8 source file and attach its byte-level provenance to both outputs."""
+    raw = source.read_bytes()
+    data = json.loads(raw.decode("utf-8-sig"), object_pairs_hook=unique_keys, parse_constant=reject_constant)
+    model, report = adapt(data)
+    digest = sha256(raw).hexdigest()
+    model["sha256_origem"] = report["sha256_origem"] = digest
+    return model, report
+
 def main():
     parser = argparse.ArgumentParser(description="Valida um processo local no formato 1.0.0.")
     parser.add_argument("source", type=Path, help="caminho do JSON de origem")
     parser.add_argument("--model", action="store_true", help="emite o modelo de leitura em vez do relatório")
     args = parser.parse_args()
     try:
-        raw = args.source.read_bytes()
-        data = json.loads(raw.decode("utf-8-sig"), object_pairs_hook=unique_keys, parse_constant=reject_constant)
-        model, report = adapt(data)
+        model, report = read_process(args.source)
     except (OSError, ValueError, RecursionError) as exc:
         parser.exit(1, f"Processo inválido: {exc}\n")
     result = model if args.model else report
-    result["sha256_origem"] = sha256(raw).hexdigest()
     encoded = json.dumps(result, indent=2, ensure_ascii=False) + "\n"
     sys.stdout.buffer.write(encoded.encode("utf-8"))
 
