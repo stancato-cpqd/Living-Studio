@@ -82,7 +82,10 @@ def card(page, target, identifier, title, description="", context=""):
 </li>"""
 
 
-def page_html(page, index, process, title, body, ancestors=(), identifier="", states=()):
+def page_html(
+    page, index, process, title, body, ancestors=(), identifier="", states=(),
+    *, navigation=(), stylesheets=(), scripts=(),
+):
     crumbs = "".join(
         f'<li><a href="{href(page, target)}">{escape(name)}</a></li>'
         for name, target in ancestors
@@ -94,9 +97,15 @@ def page_html(page, index, process, title, body, ancestors=(), identifier="", st
     )
     badges = "".join(f'<span class="badge">{escape(state)}</span>' for state in states)
     metadata = f'<span class="record-id">{escape(identifier)}</span>' if identifier else ""
+    nav_links = "".join(
+        f'<a href="{href(page, target)}"' + (' aria-current="page"' if target == page else "") + f'>{escape(name)}</a>'
+        for name, target in navigation
+    )
+    nav = f'<nav class="studio-nav" aria-label="Process Studio">{nav_links}</nav>' if nav_links else ""
+    extra_scripts = "\n".join(f'<script defer src="{href(page, STATIC / name)}"></script>' for name in scripts)
     styles = "\n".join(
         f'<link rel="stylesheet" href="{href(page, STATIC / name)}">'
-        for name in ("tokens.css", "themes.css", "preview.css")
+        for name in ("tokens.css", "themes.css", "preview.css", *stylesheets)
     )
     return f"""<!doctype html>
 <html lang="pt-BR">
@@ -107,12 +116,14 @@ def page_html(page, index, process, title, body, ancestors=(), identifier="", st
 <title>{escape(title)} · Living Studio</title>
 {styles}
 <script src="{href(page, STATIC / 'theme.js')}"></script>
+{extra_scripts}
 </head>
 <body>
 <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
 <header class="topbar">
   <div class="topbar-inner">
     <a class="brand" href="{href(page, index)}">Living Studio <span>Processos</span></a>
+    {nav}
     <button type="button" id="theme" class="theme-button" aria-haspopup="dialog" hidden>Tema</button>
   </div>
 </header>
@@ -138,28 +149,32 @@ def page_html(page, index, process, title, body, ancestors=(), identifier="", st
 """
 
 
-def artifact_body(artifact, roles, back):
+def artifact_body(artifact, roles, back, *, back_label="Voltar à atividade", linked_roles=None):
     details = (
         section("Conteúdo mínimo", text_list(artifact.get("conteudo_minimo", [])))
         + section("Critérios de suficiência", text_list(artifact.get("criterios_suficiencia", [])))
     )
     source = artifact.get("fonte_oficial_sugerida", {})
-    related = [
-        f'{roles[entry["papel_id"]]} — {entry["contribuicao"]}'
-        for entry in artifact.get("papeis", [])
-    ]
+    role_rows = []
+    for entry in artifact.get("papeis", []):
+        role_id = entry["papel_id"]
+        name = escape(roles[role_id])
+        if linked_roles is not None:
+            name = f'<a href="{linked_roles[role_id]}">{name}</a>'
+        role_rows.append(f'<li>{name} — {escape(entry["contribuicao"])}</li>')
+    related = "<ul>" + "".join(role_rows) + "</ul>" if role_rows else ""
     context = (
         section("Aplicabilidade", paragraph(artifact.get("aplicabilidade")))
         + section("Representação", paragraph(artifact.get("representacoes")))
         + section("Fonte oficial sugerida", paragraph(source.get("orientacao")))
-        + section("Papéis", text_list(related))
+        + section("Papéis", related)
     )
     return f"""
 <div class="reading-grid">
   <div class="column">{paragraph(artifact.get("finalidade"))}{details}</div>
   <aside class="column" aria-label="Contexto do artefato">{context}</aside>
 </div>
-<a class="back-link" href="{back}">← Voltar à atividade</a>"""
+<a class="back-link" href="{back}">← {escape(back_label)}</a>"""
 
 
 def preview_pages(model, macro_id, activity_id):
@@ -244,19 +259,30 @@ def preview_pages(model, macro_id, activity_id):
     return index, pages
 
 
-def build_preview(source, output, macro_id, activity_id):
-    model, _ = read_process(source)
-    index, pages = preview_pages(model, macro_id, activity_id)
+
+def write_preview(output, files, extra_assets=()):
+    if len({str(route).casefold() for route in files}) != len(files):
+        raise ProcessInputError("IDs geram URLs indistintas no sistema de arquivos")
     output.mkdir(parents=True, exist_ok=False)
     static = output / STATIC
     static.mkdir(parents=True)
     for asset in ("tokens.css", "themes.css", "theme.js"):
         copyfile(DESIGN_SYSTEM / asset, static / asset)
-    copyfile(Path(__file__).with_name("preview.css"), static / "preview.css")
-    for route, html in pages.items():
+    for asset in ("preview.css", *extra_assets):
+        copyfile(Path(__file__).with_name(asset), static / asset)
+    for route, content in files.items():
         target = output / route
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(html, encoding="utf-8", newline="\n")
+        if isinstance(content, bytes):
+            target.write_bytes(content)
+        else:
+            target.write_text(content, encoding="utf-8", newline="\n")
+
+
+def build_preview(source, output, macro_id, activity_id):
+    model, _ = read_process(source)
+    index, pages = preview_pages(model, macro_id, activity_id)
+    write_preview(output, pages)
     return output / index
 
 

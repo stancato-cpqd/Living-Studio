@@ -1,0 +1,108 @@
+"""Verify document and link coverage with a synthetic process."""
+
+from html.parser import HTMLParser
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+from urllib.parse import unquote, urlsplit
+
+from tools.process_studio.reader import build_reader
+from tools.process_studio.test_adapter import document
+
+
+class Links(HTMLParser):
+    def __init__(self, source):
+        super().__init__()
+        self.ids = []
+        self.references = []
+        self.feed(source.read_text(encoding="utf-8"))
+
+    def handle_starttag(self, tag, attrs):
+        attributes = dict(attrs)
+        if "id" in attributes:
+            self.ids.append(attributes["id"])
+        for attribute in ("href", "src", "action"):
+            if attribute in attributes:
+                self.references.append(attributes[attribute])
+
+
+class ReaderTests(unittest.TestCase):
+    def setUp(self):
+        temp = TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        data = document()
+        structure = data["estrutura"]
+        structure["navegacao"][0]["titulo"] = "Operação"
+        structure["secoes"][0]["titulo"] = "Reservas"
+        structure["secoes"].append({"id": "regras", "titulo": "Regras", "bloco_ids": ["termo"]})
+        structure["blocos"]["termo"] = {
+            "id": "termo", "secao_id": "regras", "tipo": "paragrafo",
+            "texto": "Reserva — Bloqueio temporário de um item.", "trechos": [],
+        }
+        macro = data["catalogo"]["macroatividades"][0]
+        macro["nome"] = "Organizar empréstimos"
+        macro["subatividades"][0]["nome"] = "Registrar solicitação"
+        artifact = data["catalogo"]["artefatos"][0]
+        artifact.update(nome="Pedido de empréstimo", conteudo_minimo=["Data do pedido"])
+        artifact["papeis"] = [{"papel_id": "AT", "contribuicao": "Conferir pedido"}]
+        data["catalogo"]["papeis"] = [{"id": "AT", "nome": "Atendente"}]
+        data["indices_semanticos"].update(
+            glossario=[{"id": "G-1", "termo": "Reserva", "secao_id": "regras", "bloco_id": "termo"}],
+            macroatividades=[{
+                "macroatividade_id": "FILA", "secao_id": "reservas",
+                "subatividades": [{"atividade_id": "ENTRAR", "heading_bloco_id": "regra"}],
+            }],
+        )
+        src = self.root / "source.json"
+        src.write_text(json.dumps(data), encoding="utf-8")
+        self.output = self.root / "output"
+        self.index = build_reader(src, self.output)
+        self.pages = self.index.parent
+
+    def test_index_lists_all_sections_and_offers_direct_entity_links(self):
+        index = self.index.read_text(encoding="utf-8")
+        self.assertIn('href="secoes/reservas.html"', index)
+        self.assertIn('href="secoes/regras.html"', index)
+        self.assertNotIn("Regra histórica", index)
+        section = (self.pages / "secoes/reservas.html").read_text(encoding="utf-8")
+        self.assertIn('href="reservas.html#fluxo"', section)
+        self.assertIn('href="../artefatos/PEDIDO.html"', section)
+        self.assertNotIn("https://example.org/guia", section)
+        artifact = (self.pages / "artefatos/PEDIDO.html").read_text(encoding="utf-8")
+        self.assertIn('href="../papeis/AT.html"', artifact)
+        self.assertIn("Data do pedido", artifact)
+        glossary = (self.pages / "glossario.html").read_text(encoding="utf-8")
+        self.assertIn('id="G-1"', glossary)
+        self.assertIn('href="secoes/regras.html#termo"', glossary)
+
+    def test_all_local_links_and_search_destinations_resolve(self):
+        pages = {path: Links(path) for path in self.output.rglob("*.html")}
+        for path, page in pages.items():
+            self.assertEqual(len(page.ids), len(set(page.ids)), path)
+            for reference in page.references:
+                self.check_target(path, reference, pages)
+        rows = json.loads((self.pages / "indice-busca.json").read_text(encoding="utf-8"))
+        indexed = {row["id"]: row["href"] for row in rows}
+        self.assertEqual(indexed["ENTRAR"], "secoes/reservas.html#regra")
+        self.assertEqual(indexed["G-1"], "glossario.html#G-1")
+        self.assertEqual(indexed["AT"], "papeis/AT.html")
+        self.assertNotIn("regra-antiga", indexed)
+        for row in rows:
+            self.check_target(self.pages / "busca.html", row["href"], pages)
+            self.assertNotIn("Regra histórica", row["texto"])
+
+    def check_target(self, path, reference, pages):
+        with self.subTest(path=path.name, reference=reference):
+            link = urlsplit(reference)
+            if link.scheme:
+                return
+            target = (path.parent / unquote(link.path)).resolve() if link.path else path
+            self.assertTrue(target.is_file())
+            if link.fragment:
+                self.assertIn(unquote(link.fragment), pages[target].ids)
+
+
+if __name__ == "__main__":
+    unittest.main()

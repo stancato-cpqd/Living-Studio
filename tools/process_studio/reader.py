@@ -1,0 +1,467 @@
+"""Render an adapted process as a local, linked reference."""
+
+import argparse
+import base64
+from collections import defaultdict
+from html import escape
+import json
+from pathlib import Path, PurePosixPath
+from posixpath import relpath
+import unicodedata
+from urllib.parse import quote
+
+from tools.process_studio.adapter import ProcessInputError, read_process
+from tools.process_studio.preview import (
+    ARTIFACT_STATES, FLOW_LABELS, PROCESS_STATES, artifact_body, card,
+    href, label, page_html, paragraph, section, segment, write_preview,
+)
+
+
+IMAGE_SUFFIXES = {"image/png": ".png", "image/jpeg": ".jpg", "image/webp": ".webp", "image/gif": ".gif"}
+HEADING_TAGS = {"Title": "h2", "Heading1": "h2", "Heading2": "h3", "Heading3": "h4"}
+CATALOG_LABELS = {
+    "ia": "IA",
+    "modelo_aplicabilidade": "Modelo de aplicabilidade",
+    "metadados_comuns": "Metadados comuns",
+    "referencias_externas_reutilizaveis": "Referências externas reutilizáveis",
+    "regras_evidencias_seguranca": "Regras de evidências de segurança",
+    "resultados_verificacao": "Resultados de verificação",
+    "controle_transformacao_release": "Controle de transformação da release",
+    "contrato_consumo_playbooks": "Contrato de consumo dos playbooks",
+    "organizacao_referencias": "Organização das referências",
+    "referencias_processo": "Referências do processo",
+    "regra": "Regra",
+    "papel_id": "Papel",
+    "operacao": "Operação",
+    "referencia": "Referência",
+}
+
+
+def by_id(rows):
+    return {row["id"]: row for row in rows}
+
+
+def fold(text):
+    return "".join(ch for ch in unicodedata.normalize("NFD", text) if not unicodedata.combining(ch)).casefold()
+
+
+def title_for(key):
+    return CATALOG_LABELS.get(key, key.replace("_", " ").capitalize())
+
+
+def fragment(page, target, identifier):
+    return f"{href(page, target)}#{quote(identifier, safe='')}"
+
+
+def record_list(rows):
+    return '<ul class="cards">' + "".join(rows) + "</ul>"
+
+
+def linked(page, target, name):
+    return f'<a href="{href(page, target)}">{escape(name)}</a>'
+
+
+def data_html(value):
+    """Render structured catalog values as readable HTML without allowing source markup."""
+    if isinstance(value, dict):
+        rows = "".join(
+            f"<dt>{escape(title_for(key))}</dt><dd>{data_html(item)}</dd>"
+            for key, item in value.items() if item not in (None, "", [], {})
+        )
+        return f'<dl class="data-list">{rows}</dl>' if rows else ""
+    if isinstance(value, list):
+        return "<ul>" + "".join(f"<li>{data_html(item)}</li>" for item in value) + "</ul>" if value else ""
+    if isinstance(value, bool):
+        return "Sim" if value else "Não"
+    return escape(str(value)) if value is not None else ""
+
+
+class ProcessReader:
+    def __init__(self, model):
+        self.process = model["processo"]
+        self.structure = model["estrutura"]
+        self.catalog = model["catalogo"]
+        self.semantic = model["indices_semanticos"]
+        self.blocks = self.structure["blocos"]
+        self.sections = by_id(self.structure["secoes"])
+        self.macros = by_id(self.catalog["macroatividades"])
+        self.artifacts = by_id(self.catalog["artefatos"])
+        self.roles = by_id(self.catalog["papeis"])
+        self.operations = by_id(self.catalog.get("operacoes", []))
+        self.activities = {
+            row["id"]: row for macro in self.macros.values() for row in macro["subatividades"]
+        } | by_id(self.catalog.get("contextos_adicionais", []))
+        self.macro_index = {row["macroatividade_id"]: row for row in self.semantic.get("macroatividades", [])}
+        self.activity_index = {
+            row["atividade_id"]: (macro["secao_id"], row["heading_bloco_id"])
+            for macro in self.macro_index.values() for row in macro["subatividades"]
+        }
+        root = PurePosixPath("processes", segment(self.process["id"].lower()), segment(self.process["versao_proposta"]))
+        self.index = root / "index.html"
+        self.section_pages = {key: root / "secoes" / (segment(key) + ".html") for key in self.sections}
+        self.section_pages[self.structure["abertura"]["id"]] = self.index
+        self.artifact_index = root / "artefatos" / "index.html"
+        self.artifact_pages = {key: self.artifact_index.parent / (segment(key) + ".html") for key in self.artifacts}
+        self.role_index = root / "papeis" / "index.html"
+        self.role_pages = {key: self.role_index.parent / (segment(key) + ".html") for key in self.roles}
+        self.glossary = root / "glossario.html"
+        self.search = root / "busca.html"
+        self.navigation = (
+            ("Índice", self.index), ("Artefatos", self.artifact_index),
+            ("Papéis", self.role_index), ("Glossário", self.glossary), ("Buscar", self.search),
+        )
+        self.images = {}
+        self.files = {}
+        for image in model["recursos"]["imagens"]:
+            suffix = IMAGE_SUFFIXES.get(image["mime_type"])
+            if suffix is None:
+                raise ProcessInputError(f'Tipo de imagem não suportado: {image["mime_type"]}')
+            key = image["id"]
+            route = root / "imagens" / (segment(key) + suffix)
+            self.images[key] = (route, image["nome"])
+            self.files[route] = base64.b64decode(image["conteudo_base64"])
+        self.role_operations = defaultdict(lambda: defaultdict(set))
+        for artifact in self.artifacts.values():
+            for interaction in artifact.get("interacoes", []):
+                for occurrence in interaction.get("ocorrencias", []):
+                    for operation in occurrence.get("por_operacao", []):
+                        name = self.operations.get(operation["operacao"], {}).get("nome", operation["operacao"])
+                        for role in operation.get("responsabilidades", []):
+                            self.role_operations[role["papel_id"]][interaction["atividade_id"]].add(
+                                (name, label(role["tipo"], {}))
+                            )
+
+    def page(self, route, title, body, ancestors=(), identifier="", states=(), scripts=()):
+        if route in self.files:
+            raise ProcessInputError(f"Rota repetida: {route}")
+        self.files[route] = page_html(
+            route, self.index, self.process, title, body, ancestors, identifier,
+            states or (label(self.process["estado"], PROCESS_STATES),),
+            navigation=self.navigation, stylesheets=("reader.css",), scripts=scripts,
+        )
+
+    def search_form(self, page, *, filters=False):
+        kinds = ("Seção", "Trecho", "Atividade", "Artefato", "Papel", "Glossário")
+        options = "".join(f"<option>{kind}</option>" for kind in kinds)
+        select = (
+            '<div class="search-filter"><label for="kind">Tipo de resultado</label>'
+            f'<select id="kind" name="tipo"><option value="">Todos</option>{options}</select></div>'
+            if filters else ""
+        )
+        return f"""
+<form class="search-form" action="{href(page, self.search)}" role="search">
+  <div class="search-field"><label for="query">Buscar no processo</label>
+  <input id="query" name="q" type="search" placeholder="Atividade, artefato, papel ou termo"></div>
+  {select}
+  <button class="theme-button" type="submit">Buscar</button>
+</form>"""
+
+    def block_target(self, key):
+        return self.section_pages[self.blocks[key]["secao_id"]]
+
+    def block_link(self, page, key):
+        return fragment(page, self.block_target(key), key)
+
+    def activity_link(self, page, identifier):
+        name = f'{identifier} · {self.activities[identifier]["nome"]}'
+        if identifier in self.activity_index:
+            section_id, heading_id = self.activity_index[identifier]
+            return f'<a href="{fragment(page, self.section_pages[section_id], heading_id)}">{escape(name)}</a>'
+        return escape(name)
+
+    def flow_html(self, page, activity):
+        rows = [
+            f'<li>{linked(page, self.artifact_pages[flow["artefato_id"]], self.artifacts[flow["artefato_id"]]["nome"])}'
+            f' <span class="flow-label">{escape(" · ".join(FLOW_LABELS[role] for role in flow["papeis_fluxo"]))}</span></li>'
+            for flow in activity.get("fluxo_artefatos", [])
+        ]
+        return '<ul class="flow-list">' + "".join(rows) + "</ul>" if rows else ""
+
+    def reference_html(self, page, block):
+        mode = block["modo"]
+        reference = block["referencia_catalogo"]
+        macro_id = reference.get("macroatividade_id")
+        macro = self.macros.get(macro_id, {})
+        if mode == "mapa_macroatividades":
+            return record_list(
+                card(page, self.section_pages[row["secao_id"]], key, self.macros[key]["nome"])
+                for key, row in self.macro_index.items()
+            )
+        if mode == "fluxo_subatividade":
+            return self.flow_html(page, self.activities[reference["atividade_id"]])
+        if mode == "fluxo_macro":
+            return "".join(
+                f'<details><summary>{escape(activity["id"] + " · " + activity["nome"])}</summary>'
+                f'{self.flow_html(page, activity)}</details>' for activity in macro["subatividades"]
+                if activity.get("fluxo_artefatos")
+            )
+        if mode == "artefatos_macro":
+            return '<ul class="flow-list">' + "".join(
+                f'<li>{linked(page, self.artifact_pages[key], key + " · " + item["nome"])}</li>'
+                for key, item in self.artifacts.items() if macro_id in item.get("macro_ids", [])
+            ) + "</ul>"
+        if mode == "responsabilidades_macro":
+            activity_ids = {activity["id"] for activity in macro["subatividades"]}
+            return '<ul class="flow-list">' + "".join(
+                f'<li>{linked(page, self.role_pages[key], item["nome"])}</li>'
+                for key, item in self.roles.items() if activity_ids.intersection(self.role_operations[key])
+            ) + "</ul>"
+        if mode == "catalogo":
+            return linked(page, self.artifact_index, "Abrir catálogo de artefatos")
+        keys = reference.get("chaves", [reference.get("chave")])
+        return "".join(
+            f'<details><summary>{escape(title_for(key))}</summary>{data_html(self.catalog[key])}</details>'
+            for key in keys
+        )
+
+    def paragraph_html(self, page, block):
+        if not block.get("trechos"):
+            return escape(block.get("texto", ""))
+        pieces = []
+        for run in block["trechos"]:
+            if "imagem_id" in run:
+                route, name = self.images[run["imagem_id"]]
+                pieces.append(f'<img src="{href(page, route)}" alt="{escape(name)}" loading="lazy">')
+                continue
+            text = escape(run.get("texto", ""))
+            if run.get("negrito"):
+                text = f"<strong>{text}</strong>"
+            if link := run.get("link"):
+                target = self.block_link(page, link["bloco_destino_id"]) if "bloco_destino_id" in link else escape(link["url"])
+                text = f'<a href="{target}">{text}</a>'
+            pieces.append(text)
+        return "".join(pieces)
+
+    def block_html(self, page, identifier):
+        block = self.blocks[identifier]
+        anchor = escape(identifier)
+        kind = block["tipo"]
+        if kind in ("espaco", "quebra_secao"):
+            return f'<span class="empty-block" id="{anchor}"></span>'
+        if kind == "tabela":
+            rows = [
+                "<tr>" + "".join(
+                    f'<{tag}{" scope=col" if tag == "th" else ""}>' + "".join(
+                        self.block_html(page, child) for child in cell["bloco_ids"]
+                    ) + f"</{tag}>"
+                    for cell in row["celulas"]
+                ) + "</tr>"
+                for row, tag in (
+                    (row, "th" if i == 0 and block.get("primeira_linha_cabecalho") else "td")
+                    for i, row in enumerate(block["linhas"])
+                )
+            ]
+            head = ""
+            if rows and block.get("primeira_linha_cabecalho"):
+                head = "<thead>" + rows.pop(0) + "</thead>"
+            return (f'<div class="table-scroll" id="{anchor}" role="region" tabindex="0" '
+                    f'aria-label="Tabela {anchor}"><table>{head}<tbody>{"".join(rows)}</tbody></table></div>')
+        if kind == "referencia_estruturada":
+            return (f'<section id="{anchor}" class="structured">'
+                    f'{paragraph(block.get("descricao"))}{self.reference_html(page, block)}</section>')
+        tag = HEADING_TAGS.get(block.get("estilo"), "p")
+        return f'<{tag} id="{anchor}">{self.paragraph_html(page, block)}</{tag}>'
+
+    def index_body(self):
+        opening = "".join(
+            f'<span id="{escape(key)}"></span>' if self.blocks[key].get("estilo") == "Title"
+            else self.block_html(self.index, key)
+            for key in self.structure["abertura"]["bloco_ids"]
+        )
+        assigned = set()
+        groups = []
+        for group in self.structure["navegacao"]:
+            assigned.update(group["secao_ids"])
+            groups.append((group["titulo"], group["secao_ids"]))
+        if ungrouped := [key for key in self.sections if key not in assigned]:
+            groups.append(("Outras seções", ungrouped))
+        return self.search_form(self.index) + opening + "".join(
+            section(title, '<ul class="directory-grid">' + "".join(
+                card(self.index, self.section_pages[key], key, self.sections[key]["titulo"]) for key in keys
+            ) + "</ul>") for title, keys in groups if keys
+        )
+
+    def document_body(self, route, row):
+        body = "".join(self.block_html(route, key) for key in row["bloco_ids"])
+        macro_index = self.macro_index.get(row.get("macroatividade_id"), {})
+        activities = macro_index.get("subatividades", [])
+        links = "".join(
+            f'<li>{self.activity_link(route, activity["atividade_id"])}</li>' for activity in activities
+        )
+        toc = section("Atividades nesta seção", f"<ul>{links}</ul>") if links else ""
+        return toc + f'<article class="panel document">{body}</article>'
+
+    def glossary_definition(self, term):
+        text = self.blocks[term["bloco_id"]].get("texto", "")
+        return text.removeprefix(term["termo"] + " — ")
+
+    def glossary_body(self):
+        groups = defaultdict(list)
+        for term in sorted(self.semantic.get("glossario", []), key=lambda row: fold(row["termo"])):
+            groups[fold(term["termo"])[0].upper()].append(term)
+        alphabet = " ".join(f'<a href="#letra-{quote(letter, safe="")}">{escape(letter)}</a>' for letter in groups)
+        panels = []
+        for letter, terms in groups.items():
+            entries = "".join(
+                f'<dt id="{escape(row["id"])}"><a class="term-anchor" href="#{quote(row["id"], safe="")}">'
+                f'{escape(row["termo"])}</a></dt><dd>{escape(self.glossary_definition(row))}'
+                f' <a class="source-link" href="{self.block_link(self.glossary, row["bloco_id"])}">Ver na seção</a></dd>'
+                for row in terms
+            )
+            panels.append(f'<section class="panel glossary-group" id="letra-{escape(letter)}">'
+                          f'<h2>{escape(letter)}</h2><dl>{entries}</dl></section>')
+        return f'<nav class="alphabet" aria-label="Índice de letras">{alphabet}</nav>' + "".join(panels)
+
+    def catalog_body(self):
+        categories = by_id(self.catalog.get("categorias", []))
+        groups = defaultdict(list)
+        for key, artifact in self.artifacts.items():
+            groups[artifact.get("categoria_id")].append(card(
+                self.artifact_index, self.artifact_pages[key], key, artifact["nome"],
+                artifact.get("finalidade", ""), artifact.get("tipo", ""),
+            ))
+        return "".join(
+            section(categories.get(category, {}).get("nome", "Artefatos"),
+                    '<ul class="directory-grid">' + "".join(rows) + "</ul>")
+            for category, rows in groups.items()
+        )
+
+    def artifact_page(self, key, artifact, origin):
+        route = self.artifact_pages[key]
+        activity_ids = dict.fromkeys(item["atividade_id"] for item in artifact.get("interacoes", []))
+        activities = "".join(f'<li>{self.activity_link(route, item)}</li>' for item in activity_ids)
+        related = "".join(
+            f'<li>{linked(route, self.artifact_pages[item["artefato_id"]], self.artifacts[item["artefato_id"]]["nome"])}'
+            f' — {escape(item["relacao"])}</li>' for item in artifact.get("relacionamentos", [])
+            if item["artefato_id"] in self.artifact_pages
+        )
+        body = artifact_body(
+            artifact, {role_id: role["nome"] for role_id, role in self.roles.items()},
+            href(route, self.artifact_index), back_label="Voltar ao catálogo",
+            linked_roles={role_id: href(route, target) for role_id, target in self.role_pages.items()},
+        )
+        body += section("Atividades relacionadas", f"<ul>{activities}</ul>" if activities else "")
+        body += section("Artefatos relacionados", f"<ul>{related}</ul>" if related else "")
+        states = tuple(value for value in (
+            artifact.get("tipo"), label(artifact.get("status_ficha", ""), ARTIFACT_STATES),
+        ) if value)
+        self.page(route, artifact["nome"], body, (*origin, ("Artefatos", self.artifact_index)), key, states)
+
+    def role_page(self, key, role, origin):
+        route = self.role_pages[key]
+        contributions = "".join(
+            f'<li>{linked(route, self.artifact_pages[artifact_id], artifact["nome"])}'
+            f' — {escape(item["contribuicao"])}</li>'
+            for artifact_id, artifact in self.artifacts.items() for item in artifact.get("papeis", [])
+            if item["papel_id"] == key
+        )
+        responsibilities = "".join(
+            f'<li>{self.activity_link(route, activity_id)}<p class="flow-label">'
+            + escape(" · ".join(f"{operation} — {kind}" for operation, kind in sorted(operations)))
+            + "</p></li>" for activity_id, operations in self.role_operations[key].items()
+        )
+        body = (
+            section("Responsabilidades por atividade", f"<ul>{responsibilities}</ul>" if responsibilities else "")
+            + section("Contribuições em artefatos", f"<ul>{contributions}</ul>" if contributions else "")
+        )
+        self.page(route, role["nome"], body or "<p>Sem vínculos no catálogo desta versão.</p>",
+                  (*origin, ("Papéis", self.role_index)), key)
+
+    def search_rows(self):
+        rows = []
+
+        def add(kind, identifier, title, text, target, anchor=None):
+            url = relpath(target, self.search.parent)
+            if anchor is not None:
+                url += "#" + quote(anchor, safe="")
+            rows.append({"tipo": kind, "id": identifier, "titulo": title, "texto": text, "href": url})
+
+        for key, row in self.sections.items():
+            add("Seção", key, row["titulo"], "", self.section_pages[key])
+        glossary_blocks = {row["bloco_id"] for row in self.semantic.get("glossario", [])}
+        for key, block in self.blocks.items():
+            if key not in glossary_blocks and block.get("texto"):
+                owner = self.sections.get(block["secao_id"], self.process)
+                title = owner.get("titulo", self.process["nome"])
+                add("Trecho", key, title, block["texto"], self.block_target(key), key)
+        for key, (section_id, heading) in self.activity_index.items():
+            row = self.activities[key]
+            add("Atividade", key, row["nome"], row.get("resultado_esperado", ""), self.section_pages[section_id], heading)
+        for key, row in self.artifacts.items():
+            content = " ".join((row.get("finalidade", ""), row.get("aplicabilidade", ""),
+                                *row.get("conteudo_minimo", []), *row.get("criterios_suficiencia", [])))
+            add("Artefato", key, row["nome"], content, self.artifact_pages[key])
+        for key, row in self.roles.items():
+            add("Papel", key, row["nome"], "", self.role_pages[key])
+        for term in self.semantic.get("glossario", []):
+            add("Glossário", term["id"], term["termo"], self.glossary_definition(term), self.glossary, term["id"])
+        return rows
+
+
+    def section_order(self):
+        ordered = dict.fromkeys(key for group in self.structure["navegacao"] for key in group["secao_ids"])
+        return list(dict.fromkeys((*ordered, *self.sections)))
+
+    def section_neighbors(self, route, before, after):
+        links = []
+        for key, direction in ((before, "← Seção anterior"), (after, "Próxima seção →")):
+            if key is not None:
+                links.append(f'<a class="section-neighbor" href="{href(route, self.section_pages[key])}">'
+                             f'<span>{direction}</span><strong>{escape(self.sections[key]["titulo"])}</strong></a>')
+        return f'<nav class="section-neighbors" aria-label="Percorrer seções">{"".join(links)}</nav>' if links else ""
+
+    def render(self):
+        origin = ((self.process["nome"], self.index),)
+        self.page(self.index, self.process["nome"], self.index_body())
+        ordered = self.section_order()
+        for position, key in enumerate(ordered):
+            row = self.sections[key]
+            route = self.section_pages[key]
+            before = ordered[position - 1] if position else None
+            after = ordered[position + 1] if position + 1 < len(ordered) else None
+            body = self.document_body(route, row) + self.section_neighbors(route, before, after)
+            self.page(route, row["titulo"], body, origin, key)
+        self.page(self.artifact_index, "Catálogo de artefatos", self.catalog_body(), origin)
+        self.page(self.role_index, "Papéis e responsabilidades", '<ul class="directory-grid">' + "".join(
+            card(self.role_index, self.role_pages[key], key, self.roles[key]["nome"])
+            for key in sorted(self.roles, key=lambda key: fold(self.roles[key]["nome"]))
+        ) + "</ul>", origin)
+        self.page(self.glossary, "Glossário", self.glossary_body(), origin)
+        for key, artifact in self.artifacts.items():
+            self.artifact_page(key, artifact, origin)
+        for key, role in self.roles.items():
+            self.role_page(key, role, origin)
+        search_body = self.search_form(self.search, filters=True) + """
+<p id="search-status" role="status"></p>
+<ol id="search-results" class="cards"></ol>
+<button type="button" id="more-results" class="theme-button" hidden>Mais resultados</button>
+<noscript><p>A busca local requer JavaScript. As páginas e os links do índice continuam disponíveis.</p></noscript>
+"""
+        self.page(self.search, "Busca", search_body, origin, scripts=("search.js",))
+        self.files[self.search.with_name("indice-busca.json")] = json.dumps(
+            self.search_rows(), ensure_ascii=False, separators=(",", ":")
+        )
+        return self.files
+
+
+def build_reader(source, output):
+    model, _ = read_process(source)
+    reader = ProcessReader(model)
+    write_preview(output, reader.render(), extra_assets=("reader.css", "search.js"))
+    return output / reader.index
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Gera a prévia local da documentação de um processo.")
+    parser.add_argument("source", type=Path, help="JSON do processo")
+    parser.add_argument("--output", required=True, type=Path, help="novo diretório de saída")
+    args = parser.parse_args()
+    try:
+        entry = build_reader(args.source, args.output)
+    except (OSError, ValueError, RecursionError) as exc:
+        parser.exit(1, f"Prévia indisponível: {exc}\n")
+    print(entry.resolve())
+
+
+if __name__ == "__main__":
+    main()

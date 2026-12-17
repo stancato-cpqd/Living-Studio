@@ -33,6 +33,18 @@ Use um diretório de saída novo fora da árvore versionada. A prévia contém H
 python -m unittest tools.process_studio.test_adapter tools.process_studio.test_preview
 ```
 
+## Leitor local da documentação
+
+O leitor gera as seções ativas na ordem de navegação do JSON, com links por seção e por bloco. O catálogo, a galeria de papéis e o glossário têm endereços próprios. A busca usa um índice local gerado somente com conteúdo ativo. Uma consulta pode ser reaberta pela URL da busca, e cada resultado aponta para o trecho ou a ficha correspondente.
+
+```sh
+python -m tools.process_studio.reader /caminho/para/processo.json --output /caminho/para/leitor
+python -m http.server 8765 --bind 127.0.0.1 --directory /caminho/para/leitor
+python -m unittest tools.process_studio.test_reader
+```
+
+Abra `http://127.0.0.1:8765/processes/cpqd-desenvolver-software/0.12/index.html` para a minuta v0.12. O HTML e o índice de busca contêm material da minuta. Use um diretório novo fora do Git e mantenha o servidor no loopback. As páginas e os links funcionam com JavaScript desativado. O seletor de tema e a busca no índice local usam JavaScript.
+
 ## Integração do conteúdo
 
 1. Integrar o modelo de leitura ao build compartilhado após aprovação do formato e do conteúdo publicável. Tratar separadamente a identidade do processo, sua versão e a versão do formato. Manter a leitura dos formatos publicados.
