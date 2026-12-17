@@ -1,4 +1,5 @@
 """Contract 1.2 regression: narrator is a beat, never a character."""
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -7,6 +8,7 @@ from tempfile import TemporaryDirectory
 
 from jsonschema import Draft202012Validator
 from playwright.sync_api import sync_playwright
+from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
@@ -30,11 +32,11 @@ def schemas():
             assert not validator.is_valid(scenario), (kind, speaker)
 
 
-def browser_check(site):
-    url = (site / "journeys/piloto-narrador.html").resolve().as_uri() + "?skipTour=1"
+def browser_check(site, journey="piloto-narrador", sizes=((1440, 900), (390, 844), (320, 720))):
+    url = (site / f"journeys/{journey}.html").resolve().as_uri() + "?skipTour=1"
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"))
-        for width, height in [(1440, 900), (390, 844), (320, 720)]:
+        for width, height in sizes:
             for color in ("light", "dark"):
                 page = browser.new_page(viewport={"width": width, "height": height}, color_scheme=color,
                                         reduced_motion="reduce")
@@ -56,7 +58,7 @@ def browser_check(site):
                           && document.querySelector('#speakerName').textContent==='Narrador'
                           && document.querySelector('#messages .message:last-child').classList.contains('narration')
                           && b.left>=stage.left-1 && b.right<=stage.right+1 && b.bottom<=stage.bottom+1
-                          && b.top>=stage.top-1 && q.state.index===DATA.beats[f.i][0];
+                          && b.top>=stage.top-1 && getComputedStyle(r).position==='absolute' && q.state.index===DATA.beats[f.i][0];
                         narrations.push({i:f.i,valid});
                       }else if(r.classList.contains('narration') || document.querySelector('#speakerAvatar').hidden)
                         throw Error('Narration leaked into dialogue');
@@ -78,7 +80,33 @@ def browser_check(site):
         browser.close()
 
 
+def detached_visual():
+    """A narrator-only raster requires no anchors, even with detached dialogue."""
+    from tools.build_journey_site import build
+    with TemporaryDirectory() as temp:
+        root = Path(temp)
+        folder = root / "source" / "pilot-detached-narrator"
+        (folder / "scenes").mkdir(parents=True)
+        package = json.loads((ROOT / "journeys/piloto-narrador.journey.json").read_text())
+        package["scenario"].update(id=folder.name, speechBubble="detached")
+        (folder / "journey.json").write_text(json.dumps(package, ensure_ascii=False))
+        source = next((ROOT / "journeys/piloto-visual-arquitetura/scenes").glob("*.webp"))
+        target = folder / "scenes/narration-r1.webp"
+        target.write_bytes(source.read_bytes())
+        with Image.open(target) as image:
+            width, height = image.size
+        manifest = {"format": "soft-glass.visual-package/1", "journeyId": folder.name,
+                    "images": [{"id": "narration", "revision": 1, "sha256": hashlib.sha256(target.read_bytes()).hexdigest(),
+                                "width": width, "height": height, "anchors": {}}],
+                    "beats": {"B-NARR-001": {"imageId": "narration", "revision": 1}}}
+        (folder / "visual-manifest.json").write_text(json.dumps(manifest))
+        site = root / "site"
+        build(folder.parent, site)
+        browser_check(site, folder.name, sizes=((1440, 900), (390, 844)))
+
+
 if __name__ == "__main__":
     schemas()
     browser_check(Path(sys.argv[1]))
+    detached_visual()
     print("Narrator schema, seek, history, state and layout OK.")

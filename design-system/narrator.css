@@ -1,5 +1,6 @@
 /* Narration is a presentation of a beat, not an avatar or anchored dialogue. */
-#stage #bubble.narration {
+#stage #bubble.narration,
+#stage.detached-speech #bubble.narration {
   position: absolute; inset: auto 0 clamp(10px, 2vw, 22px);
   margin: 0 auto; width: min(42rem, calc(100% - 24px));
   max-width: calc(100% - 24px); max-height: calc(100% - 24px);
