@@ -11,6 +11,7 @@ import unicodedata
 from urllib.parse import quote
 
 from tools.process_studio.adapter import ProcessInputError, read_process
+from tools.process_studio.process_map import map_body, read_profile
 from tools.process_studio.preview import (
     ARTIFACT_STATES, FLOW_LABELS, PROCESS_STATES, artifact_body, card,
     href, label, page_html, paragraph, section, segment, write_preview,
@@ -77,7 +78,7 @@ def data_html(value):
 
 
 class ProcessReader:
-    def __init__(self, model):
+    def __init__(self, model, map_profile=None):
         self.process = model["processo"]
         self.structure = model["estrutura"]
         self.catalog = model["catalogo"]
@@ -86,7 +87,7 @@ class ProcessReader:
         self.sections = by_id(self.structure["secoes"])
         self.macros = by_id(self.catalog["macroatividades"])
         self.artifacts = by_id(self.catalog["artefatos"])
-        self.roles = by_id(self.catalog["papeis"])
+        self.roles = by_id(self.catalog.get("papeis", []))
         self.operations = by_id(self.catalog.get("operacoes", []))
         self.activities = {
             row["id"]: row for macro in self.macros.values() for row in macro["subatividades"]
@@ -106,12 +107,18 @@ class ProcessReader:
         self.role_pages = {key: self.role_index.parent / (segment(key) + ".html") for key in self.roles}
         self.glossary = root / "glossario.html"
         self.search = root / "busca.html"
+        self.map_page = root / "mapa.html" if map_profile is not None else None
         self.navigation = (
             ("Índice", self.index), ("Artefatos", self.artifact_index),
             ("Papéis", self.role_index), ("Glossário", self.glossary), ("Buscar", self.search),
         )
+        if self.map_page is not None:
+            self.map_profile, map_assets = read_profile(map_profile, self.process, self.macro_index)
+            self.navigation = (*self.navigation[:1], ("Mapa", self.map_page), *self.navigation[1:])
+        else:
+            map_assets = {}
         self.images = {}
-        self.files = {}
+        self.files = {root / "mapa-assets" / f"{key}.webp": content for key, content in map_assets.items()}
         for image in model["recursos"]["imagens"]:
             suffix = IMAGE_SUFFIXES.get(image["mime_type"])
             if suffix is None:
@@ -131,13 +138,13 @@ class ProcessReader:
                                 (name, label(role["tipo"], {}))
                             )
 
-    def page(self, route, title, body, ancestors=(), identifier="", states=(), scripts=()):
+    def page(self, route, title, body, ancestors=(), identifier="", states=(), scripts=(), stylesheets=()):
         if route in self.files:
             raise ProcessInputError(f"Rota repetida: {route}")
         self.files[route] = page_html(
             route, self.index, self.process, title, body, ancestors, identifier,
             states or (label(self.process["estado"], PROCESS_STATES),),
-            navigation=self.navigation, stylesheets=("reader.css",), scripts=scripts,
+            navigation=self.navigation, stylesheets=("reader.css", *stylesheets), scripts=scripts,
         )
 
     def search_form(self, page, *, filters=False):
@@ -183,6 +190,8 @@ class ProcessReader:
         macro_id = reference.get("macroatividade_id")
         macro = self.macros.get(macro_id, {})
         if mode == "mapa_macroatividades":
+            if self.map_page is not None:
+                return linked(page, self.map_page, "Abrir mapa ilustrado")
             return record_list(
                 card(page, self.section_pages[row["secao_id"]], key, self.macros[key]["nome"])
                 for key, row in self.macro_index.items()
@@ -410,9 +419,26 @@ class ProcessReader:
                              f'<span>{direction}</span><strong>{escape(self.sections[key]["titulo"])}</strong></a>')
         return f'<nav class="section-neighbors" aria-label="Percorrer seções">{"".join(links)}</nav>' if links else ""
 
+    def render_map(self, origin):
+        nodes = {}
+        for station in self.map_profile["stations"]:
+            key = station["macroatividade_id"]
+            row = self.macro_index[key]
+            description = " ".join(
+                self.blocks[block]["texto"] for block in row["objetivo_bloco_ids"]
+                if self.blocks[block].get("texto")
+            )
+            nodes[key] = (self.macros[key]["nome"], description, self.section_pages[row["secao_id"]])
+        self.page(
+            self.map_page, "Mapa ilustrado do processo", map_body(self.map_page, self.map_profile, nodes),
+            origin, scripts=("process-map.js",), stylesheets=("process-map.css",),
+        )
+
     def render(self):
         origin = ((self.process["nome"], self.index),)
         self.page(self.index, self.process["nome"], self.index_body())
+        if self.map_page is not None:
+            self.render_map(origin)
         ordered = self.section_order()
         for position, key in enumerate(ordered):
             row = self.sections[key]
@@ -444,10 +470,13 @@ class ProcessReader:
         return self.files
 
 
-def build_reader(source, output):
+def build_reader(source, output, map_profile=None):
     model, _ = read_process(source)
-    reader = ProcessReader(model)
-    write_preview(output, reader.render(), extra_assets=("reader.css", "search.js"))
+    reader = ProcessReader(model, map_profile)
+    assets = ("reader.css", "search.js")
+    if map_profile is not None:
+        assets += ("process-map.css", "process-map.js")
+    write_preview(output, reader.render(), extra_assets=assets)
     return output / reader.index
 
 
@@ -455,9 +484,10 @@ def main():
     parser = argparse.ArgumentParser(description="Gera a prévia local da documentação de um processo.")
     parser.add_argument("source", type=Path, help="JSON do processo")
     parser.add_argument("--output", required=True, type=Path, help="novo diretório de saída")
+    parser.add_argument("--map-profile", type=Path, help="perfil local do mapa ilustrado")
     args = parser.parse_args()
     try:
-        entry = build_reader(args.source, args.output)
+        entry = build_reader(args.source, args.output, args.map_profile)
     except (OSError, ValueError, RecursionError) as exc:
         parser.exit(1, f"Prévia indisponível: {exc}\n")
     print(entry.resolve())

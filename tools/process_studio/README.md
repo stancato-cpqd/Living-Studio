@@ -45,6 +45,22 @@ python -m unittest tools.process_studio.test_reader
 
 Abra `http://127.0.0.1:8765/processes/cpqd-desenvolver-software/0.12/index.html` para a minuta v0.12. O HTML e o índice de busca contêm material da minuta. Use um diretório novo fora do Git e mantenha o servidor no loopback. As páginas e os links funcionam com JavaScript desativado. O seletor de tema e a busca no índice local usam JavaScript.
 
+## Mapa ilustrado local
+
+Passe um perfil de apresentação ao leitor para habilitar a aba **Mapa**. O visualizador busca os nomes e os links diretamente na versão do processo carregada.
+
+```sh
+python -m tools.process_studio.reader /caminho/para/processo.json --map-profile /caminho/para/perfil.json --output /caminho/para/previa
+python -m http.server 8765 --bind 127.0.0.1 --directory /caminho/para/previa
+python -m unittest tools.process_studio.test_process_map
+```
+
+O perfil versão 1 identifica o processo e a versão, registra a procedência e contém a superfície (`world`), as estações (`stations`) e as conexões (`edges`). Uma estação referencia uma macroatividade por `macroatividade_id` e declara `x`, `y`, `width`, uma ilustração WebP relativa à pasta do perfil e seu SHA-256. Uma conexão referencia as estações por `from` e `to`, com caminho SVG em `path` e direção dupla opcional em `bidirectional`. Os recortes e efeitos opcionais usam os espaços `rig_artboard` e `effects_artboard`.
+
+O mapa oferece zoom, enquadramento, foco nas estações e pausa de animações. A lista de macroatividades abre as mesmas seções pelo teclado ou com JavaScript desativado. As preferências de movimento reduzido do sistema também se aplicam ao mapa.
+
+Mantenha o perfil, as artes do Playbook e a prévia fora do Git enquanto a distribuição estiver em revisão. As conexões recuperadas do Playbook v0.11 são uma referência visual durante a validação do processo v0.12. A geração ocorre somente no leitor local.
+
 ## Integração do conteúdo
 
 1. Integrar o modelo de leitura ao build compartilhado após aprovação do formato e do conteúdo publicável. Tratar separadamente a identidade do processo, sua versão e a versão do formato. Manter a leitura dos formatos publicados.
