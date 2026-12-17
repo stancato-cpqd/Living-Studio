@@ -29,11 +29,13 @@ Consulte [`design-system/`](design-system/) para qualquer mudança visual. `arch
 
 ## Arquitetura de publicação
 
+O Living Studio usa um build estático em `tools/build_journey_site.py`. A aplicação reúne o módulo de jornadas e a fronteira para o futuro módulo de processos. Consulte o [ADR 003](docs/ADR-003-PLATAFORMA.md) e o [plano de integração de Process Studio](tools/process_studio/README.md).
+
 - [`engine/`](engine/README.md): seleção e preparação dos compiladores versionados.
 - `assets/v1/`: biblioteca visual da versão publicada, verificada contra o snapshot original.
 - [`assets/v2/`](assets/v2/): biblioteca opcional para autoria de novas cenas, com avatar e corpo inteiro por personagem.
 - `contracts/v1/`: contratos originais verificados antes da compilação.
 - `journeys/`: pacotes declarativos publicados.
-- `tools/`: build, apresentação complementar e testes.
+- `tools/journey_player/`: compilação do catálogo, apresentação complementar e regressões do Journey Studio.
 
 As skills mantêm snapshots autocontidos para instalação independente; não são a fonte de renderização do site.

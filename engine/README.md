@@ -4,7 +4,7 @@ O contrato 1.0 continua compilado pelo snapshot imutável `5c8c8b14563a28debb5a5
 
 A integração verifica igualdade da base v1 com o snapshot antes de copiar assets e contratos para a área temporária do compilador. Uma evolução visual deve receber versão própria e seleção explícita; não substituir silenciosamente a base v1. Perfis de apresentação, registros e catálogos estendidos do compilador também fazem parte da compatibilidade. O manifesto visual usa caminhos relativos à raiz `assets/v1/`, como `assets/characters/...`.
 
-A apresentação ativa do site permanece em `tools/journey_player/` e `design-system/`. A seleção de compiladores está centralizada em `compiler.py`. A validação de regressão é executada pelo workflow de publicação.
+O módulo de jornadas em `tools/journey_player/` usa o compilador e compõe a apresentação com o `design-system/`. A seleção de compiladores está centralizada em `compiler.py`. A validação de regressão é executada pelo workflow de publicação.
 
 O contrato [1.1](../contracts/JIRA_DELEGATION.md) é selecionado explicitamente pelo
 pacote. O build verifica a mesma base e prepara uma cópia separada com o schema e

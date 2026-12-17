@@ -4,6 +4,8 @@ description: Transformar uma ideia inicial em caso e mapa de processo editorial 
 ---
 # Soft Glass Process Designer
 
+O mapa produzido por esta skill destina-se ao handoff de autoria de jornadas. Trate o JSON versionado de definição formal do Process Studio como um contrato independente.
+
 Contrato de colaboração `0.2`; kit de referência `v2.5.5`. Produzir **proposta editorial**, não um Journey Package importável.
 
 ## Entradas e entregas
