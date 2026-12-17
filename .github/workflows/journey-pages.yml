@@ -16,6 +16,8 @@ on:
       - 'tools/visual_baseline_audit.py'
       - 'tools/test_visual_composition.py'
       - 'tools/journey_player/**'
+      - 'tools/process_studio/**'
+      - 'process-content/**'
       - 'design-system/**'
       - '.github/workflows/journey-pages.yml'
   workflow_dispatch:
@@ -45,6 +47,14 @@ jobs:
           git show 5c8c8b14563a28debb5a5d414252a1e588889fe4:kit/requirements.txt > "$RUNNER_TEMP/requirements-journey.txt"
           python -m pip install -r "$RUNNER_TEMP/requirements-journey.txt"
       - run: python -m playwright install --with-deps chromium
+      - name: Testar Process Studio
+        run: python -m unittest discover -s tools/process_studio
+      - name: Preparar fonte do processo publicado
+        if: github.ref == 'refs/heads/main' && vars.JOURNEY_PAGES_ENABLED == 'true'
+        env:
+          PROCESS_PACKAGE_KEY: ${{ secrets.PROCESS_PACKAGE_KEY }}
+        run: |
+          node tools/process_studio/package.mjs unpack process-content/desenvolver-software.bundle "$RUNNER_TEMP/process-package"
       - name: Compilar catálogo e jornadas
         run: |
           export CHROMIUM_PATH="$(python -c 'from playwright.sync_api import sync_playwright; p = sync_playwright().start(); print(p.chromium.executable_path); p.stop()')"
@@ -52,7 +62,15 @@ jobs:
           git show 5c8c8b14563a28debb5a5d414252a1e588889fe4:kit/library/samples/commercial.journey.json > "$RUNNER_TEMP/journey-smoke/commercial.journey.json"
           python tools/build_journey_site.py --source "$RUNNER_TEMP/journey-smoke" --output "$RUNNER_TEMP/journey-smoke-site"
           test -s "$RUNNER_TEMP/journey-smoke-site/journeys/commercial-demo.html"
-          python tools/build_journey_site.py --output "$RUNNER_TEMP/journey-site"
+          process_args=()
+          if [[ "$GITHUB_REF" == "refs/heads/main" && "${{ vars.JOURNEY_PAGES_ENABLED }}" == "true" ]]; then
+            process_args=(--process-source "$RUNNER_TEMP/process-package/process.json" --map-profile "$RUNNER_TEMP/process-package/map.json")
+          fi
+          python tools/build_journey_site.py --output "$RUNNER_TEMP/journey-site" "${process_args[@]}"
+          if [[ ${#process_args[@]} -gt 0 ]]; then
+            test -s "$RUNNER_TEMP/journey-site/processes/cpqd-desenvolver-software/0.12/mapa.html"
+            grep -q 'studio-process-link' "$RUNNER_TEMP/journey-site/journeys/antifraude-ownership-demo.html"
+          fi
           python tools/journey_player/test_conversation.py "$RUNNER_TEMP/journey-site"
           python tools/journey_player/test_theme.py "$RUNNER_TEMP/journey-site"
           python tools/journey_player/test_journey_selector.py "$RUNNER_TEMP/journey-site"

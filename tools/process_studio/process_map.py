@@ -1,15 +1,16 @@
-"""Load a local presentation profile and render a document-linked process map."""
+"""Lay out the process catalog and optionally decorate the map with local artwork."""
 
 from hashlib import sha256
 from html import escape
+from itertools import product
 import json
 from math import isfinite
 from pathlib import Path, PurePosixPath
 import re
+from urllib.parse import quote
 
 from tools.process_studio.adapter import (
-    ProcessInputError, array_at, by_id, invalid, object_at, reject_constant,
-    resolve_ids, text_at, unique_keys,
+    array_at, invalid, object_at, reject_constant, text_at, unique_keys,
 )
 from tools.process_studio.preview import href, paragraph, segment
 
@@ -78,8 +79,8 @@ def validate_effect(effect, path):
     number(effect.get("delay", 0), path + "/delay")
 
 
-def read_profile(source, process, macro_ids):
-    """Validate geometry and load only the artwork named by this profile."""
+def read_artwork(source, process_id, macros):
+    """Load WebPs and animation data for matching IDs from the legacy profile."""
     profile = object_at(json.loads(
         source.read_text(encoding="utf-8-sig"),
         object_pairs_hook=unique_keys, parse_constant=reject_constant,
@@ -87,65 +88,166 @@ def read_profile(source, process, macro_ids):
     if type(profile.get("schema_version")) is not int or profile["schema_version"] != 1:
         invalid("/schema_version", "esperado perfil de apresentação versão 1")
     reference = object_at(profile.get("processo"), "/processo")
-    if reference.get("id") != process["id"] or reference.get("versao") != process["versao_proposta"]:
-        invalid("/processo", "o perfil pertence a outro processo ou versão")
-    provenance = object_at(profile.get("proveniencia"), "/proveniencia")
-    text_at(provenance.get("origem"), "/proveniencia/origem")
-    text_at(provenance.get("nota"), "/proveniencia/nota")
-    world = object_at(profile.get("world"), "/world")
-    width = number(world.get("width"), "/world/width", positive=True)
-    height = number(world.get("height"), "/world/height", positive=True)
+    if reference.get("id") != process_id:
+        invalid("/processo", "o perfil pertence a outro processo")
     rig_width, rig_height = pair(profile.get("rig_artboard"), "/rig_artboard", positive=True)
-    pair(profile.get("effects_artboard"), "/effects_artboard", positive=True)
-
-    stations = array_at(profile.get("stations"), "/stations")
-    if not stations:
-        invalid("/stations", "esperada pelo menos uma estação")
-    assets = {}
+    effects_artboard = pair(profile.get("effects_artboard"), "/effects_artboard", positive=True)
+    artwork, animations = {}, {}
     root = source.parent.resolve()
-    for i, station in enumerate(stations):
+    seen = set()
+    for i, station in enumerate(array_at(profile.get("stations"), "/stations")):
         path = f"/stations/{i}"
         station = object_at(station, path)
         identifier = text_at(station.get("macroatividade_id"), path + "/macroatividade_id")
-        resolve_ids([identifier], macro_ids, path + "/macroatividade_id")
-        segment(identifier)
-        if identifier in assets:
+        if identifier not in macros:
+            continue
+        if identifier in seen:
             invalid(path, f"estação duplicada: {identifier}")
-        text_at(station.get("label"), path + "/label")
-        x = number(station.get("x"), path + "/x")
-        y = number(station.get("y"), path + "/y")
-        size = number(station.get("width"), path + "/width", positive=True)
-        if not (size / 2 <= x <= width - size / 2 and 0 < y <= height):
-            invalid(path, "estação fora da superfície do mapa")
-
-        illustration = Path(text_at(station.get("illustration"), path + "/illustration"))
+        seen.add(identifier)
+        if station.get("illustration") is None:
+            continue
+        illustration = Path(text_at(station["illustration"], path + "/illustration"))
         resolved = (root / illustration).resolve()
         if illustration.anchor or not resolved.is_relative_to(root) or resolved.suffix.lower() != ".webp":
             invalid(path + "/illustration", "esperado arquivo WebP relativo dentro da pasta do perfil")
-        art = resolved.read_bytes()
+        try:
+            art = resolved.read_bytes()
+        except FileNotFoundError:
+            continue
         if art[:4] != b"RIFF" or art[8:12] != b"WEBP" or sha256(art).hexdigest() != station.get("sha256"):
             invalid(path + "/illustration", "WebP inválido ou hash diferente do inventário")
-        assets[identifier] = art
-        for j, rig in enumerate(array_at(station.get("rigs", []), path + "/rigs")):
+        rigs = array_at(station.get("rigs", []), path + "/rigs")
+        for j, rig in enumerate(rigs):
             validate_rig(rig, f"{path}/rigs/{j}", rig_width, rig_height)
-        for j, effect in enumerate(array_at(station.get("effects", []), path + "/effects")):
+        effects = array_at(station.get("effects", []), path + "/effects")
+        for j, effect in enumerate(effects):
             validate_effect(effect, f"{path}/effects/{j}")
+        segment(identifier)
+        artwork[identifier] = art
+        animations[identifier] = {"rigs": rigs, "effects": effects}
 
-    connections = set()
-    for i, edge in enumerate(array_at(profile.get("edges"), "/edges")):
-        path = f"/edges/{i}"
-        edge = object_at(edge, path)
-        left, right = edge.get("from"), edge.get("to")
-        resolve_ids([left, right], assets, path)
-        bidirectional = edge.get("bidirectional", False)
-        if not isinstance(bidirectional, bool):
-            invalid(path + "/bidirectional", "esperado booleano")
-        pairs = {(left, right), (right, left)} if bidirectional else {(left, right)}
-        if pairs & connections:
-            invalid(path, "conexão duplicada")
-        connections.update(pairs)
-        path_data(edge.get("path"), path + "/path")
-    return profile, assets
+    return artwork, animations, (rig_width, rig_height), effects_artboard
+
+
+def read_portraits(source, roles):
+    if source is None:
+        return {}
+    profile = object_at(json.loads(source.read_text(encoding="utf-8-sig"),
+                                   object_pairs_hook=unique_keys, parse_constant=reject_constant), "")
+    entries = object_at(profile.get("role_portraits", {}), "/role_portraits")
+    images = {}
+    root = source.parent.resolve()
+    for role in roles.keys() & entries.keys():
+        segment(role)
+        path = f"/role_portraits/{role}"
+        item = object_at(entries[role], path)
+        illustration = Path(text_at(item.get("illustration"), path))
+        resolved = (root / illustration).resolve()
+        if illustration.anchor or not resolved.is_relative_to(root) or resolved.suffix.lower() != ".webp":
+            invalid(path, "esperado arquivo WebP relativo dentro da pasta do perfil")
+        art = resolved.read_bytes()
+        if art[:4] != b"RIFF" or art[8:12] != b"WEBP" or sha256(art).hexdigest() != item.get("sha256"):
+            invalid(path, "WebP inválido ou hash diferente do inventário")
+        images[role] = art
+    return images
+
+
+def station_rows(macros, parallel_groups):
+    """Place each group at its earliest member and retain catalog order within the row."""
+    positions = {key: i for i, key in enumerate(macros)}
+    groups = [tuple(sorted(group, key=positions.__getitem__)) for group in parallel_groups]
+    grouped = {key: group for group in groups for key in group}
+    return [grouped.get(key, (key,)) for key in macros if key not in grouped or key == grouped[key][0]]
+
+
+def plan_connections(rows, transitions):
+    """Allocate separate gutters for skips and returns that span the same rows."""
+    positions = {key: i for i, row in enumerate(rows) for key in row}
+    pairs = transitions
+    if pairs is None:
+        pairs = (pair for first, last in zip(rows, rows[1:]) for pair in product(first, last))
+    gutters = {"left": [], "right": []}
+    connections = []
+    for source, target in pairs:
+        first, last = positions[source], positions[target]
+        side, lane = None, None
+        if last != first + 1:
+            side = "right" if last > first else "left"
+            start, end = sorted((first, last))
+            lanes = gutters[side]
+            for lane, occupied in enumerate(lanes):
+                if all(end < a or start > b for a, b in occupied):
+                    occupied.append((start, end))
+                    break
+            else:
+                lane = len(lanes)
+                lanes.append([(start, end)])
+        connections.append((source, target, side, lane, last < first or source == target))
+    return connections, gutters
+
+
+def connection_path(source, target, gutter=None):
+    x1, y1 = source["x"], source["y"] + 6
+    x2, y2 = target["x"], target["y"] - 214
+    if gutter is None:
+        middle = (y1 + y2) // 2
+        return f"M{x1} {y1} C{x1} {middle} {x2} {middle} {x2} {y2}"
+    # Start and end curves stay in row gaps. The long segment bypasses the artwork.
+    launch, approach = y1 + 24, y2 - 24
+    return (f"M{x1} {y1} C{x1} {launch} {gutter} {launch} {gutter} {launch}"
+            f" L{gutter} {approach} C{gutter} {approach} {x2} {approach} {x2} {y2}")
+
+
+def build_map(macros, process_id, artwork_profile=None, *, transitions=None, parallel_groups=()):
+    """Generate station geometry in catalog order and route the selected connections."""
+    artwork, animations, rig_artboard, effects_artboard = {}, {}, (1, 1), (1, 1)
+    if artwork_profile is not None:
+        artwork, animations, rig_artboard, effects_artboard = read_artwork(artwork_profile, process_id, macros)
+    rows = station_rows(macros, parallel_groups)
+    connections, gutters = plan_connections(rows, transitions)
+    columns = max(map(len, rows))
+    lane_spacing = 16
+    left_padding = max(0, len(gutters["left"]) - 3) * lane_spacing
+    right_padding = max(0, len(gutters["right"]) - 3) * lane_spacing
+    station_width, column_spacing = 230, 264
+    content_width = 420 + (columns - 1) * column_spacing
+    width = content_width + left_padding + right_padding
+    center = left_padding + content_width // 2
+    stations = {}
+    parallel_rows = []
+    for i, row in enumerate(rows):
+        y = 248 + 276 * i
+        if len(row) > 1:
+            parallel_rows.append({"members": row, "y": y})
+        for j, key in enumerate(row):
+            if columns == 1:
+                x = center + (-34 if i % 2 == 0 else 34)
+            else:
+                x = center + (2 * j - len(row) + 1) * column_spacing // 2
+            stations[key] = {
+                "macroatividade_id": key, "label": macros[key]["nome"],
+                "x": x, "y": y, "width": station_width, "illustrated": key in artwork,
+                **animations.get(key, {}),
+            }
+
+    edges = []
+    for source, target, side, lane, returning in connections:
+        gutter = None
+        if side == "left":
+            gutter = left_padding + 40 - lane_spacing * lane
+        elif side == "right":
+            gutter = left_padding + content_width - 40 + lane_spacing * lane
+        edges.append({
+            "from": source, "to": target, "return": returning,
+            "path": connection_path(stations[source], stations[target], gutter),
+        })
+    station_list = list(stations.values())
+    return {
+        "world": {"width": width, "height": station_list[-1]["y"] + 32},
+        "rig_artboard": rig_artboard, "effects_artboard": effects_artboard,
+        "stations": station_list, "edges": edges, "explicit_transitions": transitions is not None,
+        "parallel_rows": parallel_rows,
+    }, artwork
 
 
 def effect_markup(station, profile):
@@ -176,26 +278,28 @@ def rig_markup(station, profile, image):
 def station_markup(route, station, profile, title, target):
     width, height = profile["world"]["width"], profile["world"]["height"]
     identifier = station["macroatividade_id"]
-    image = href(route, route.parent / "mapa-assets" / f"{identifier}.webp")
+    anchor = "estacao-" + quote(identifier, safe="")
+    destination = href(route, target) if target is not None else f"#{anchor}"
+    scene = '<span class="scene scene-placeholder" aria-hidden="true"></span>'
+    if station["illustrated"]:
+        image = href(route, route.parent / "mapa-assets" / f"{identifier}.webp")
+        scene = (f'<span class="scene"><img src="{image}" alt="" draggable="false">'
+                 f'{rig_markup(station, profile, image)}{effect_markup(station, profile)}</span>')
     return f"""
-<a class="map-station" id="estacao-{escape(identifier)}" data-station="{escape(identifier)}"
-   href="{href(route, target)}"
+<a class="map-station" id="{anchor}" data-station="{escape(identifier)}"
+   href="{destination}"
    style="--x:{100 * station['x'] / width:.6f}%;--y:{100 * station['y'] / height:.6f}%;--w:{100 * station['width'] / width:.6f}%"
    aria-label="{escape(identifier + ' · ' + title)}" title="{escape(title)}">
-  <span class="scene">
-    <img src="{image}" alt="" draggable="false">
-    {rig_markup(station, profile, image)}
-    {effect_markup(station, profile)}
-  </span>
+  {scene}
   <span class="station-label"><b>{escape(identifier)}</b><span class="station-name">{escape(station["label"])}</span></span>
 </a>"""
 
 
 def edge_markup(edge, index):
-    start = ' marker-start="url(#map-arrow)"' if edge.get("bidirectional") else ""
     path = escape(edge["path"])
-    return (f'<g class="map-edge" data-from="{escape(edge["from"])}" data-to="{escape(edge["to"])}">'
-            f'<path d="{path}" marker-end="url(#map-arrow)"{start}/>'
+    kind = ' map-edge--return' if edge['return'] else ''
+    return (f'<g class="map-edge{kind}" data-from="{escape(edge["from"])}" data-to="{escape(edge["to"])}">'
+            f'<path d="{path}" marker-end="url(#map-arrow)"/>'
             f'<path d="{path}" class="map-signal" pathLength="100" style="--delay:{-index * .31:.3f}s"/></g>')
 
 
@@ -206,17 +310,37 @@ def map_body(route, profile, nodes):
         key = station["macroatividade_id"]
         title, description, target = nodes[key]
         stations.append(station_markup(route, station, profile, title, target))
+        if target is None:
+            link = ""
+            item = escape(title)
+        else:
+            target_url = href(route, target)
+            link = f'<a class="back-link" href="{target_url}">Abrir macroatividade</a>'
+            item = f'<a href="{target_url}">{escape(title)}</a>'
         descriptions.append(f'<article data-station-detail="{escape(key)}" hidden>'
                             f'<p class="record-id">{escape(key)}</p><h2>{escape(title)}</h2>'
-                            f'{paragraph(description)}'
-                            f'<a class="back-link" href="{href(route, target)}">Abrir macroatividade</a></article>')
-        links.append(f'<li><a href="{href(route, target)}">{escape(title)}</a></li>')
+                            f'{paragraph(description)}{link}</article>')
+        links.append(f'<li>{item}</li>')
     for edge in profile["edges"]:
-        symbol = "↔" if edge.get("bidirectional") else "→"
-        connections.append(f'<li>{escape(nodes[edge["from"]][0])} {symbol} {escape(nodes[edge["to"]][0])}</li>')
+        connections.append(f'<li>{escape(nodes[edge["from"]][0])} → {escape(nodes[edge["to"]][0])}</li>')
+    bands, groups = [], []
+    for group in profile["parallel_rows"]:
+        y = group["y"]
+        bands.append(f'<div class="map-parallel-band" aria-hidden="true" '
+                     f'style="--band-top:{100 * (y - 204) / height:.6f}%;--band-height:{100 * 204 / height:.6f}%">'
+                     '<span>Em paralelo</span></div>')
+        names = " e ".join(escape(nodes[key][0]) for key in group["members"])
+        groups.append(f"<li>{names}</li>")
+    group_panel = ('<section class="panel"><h2>Em paralelo</h2><ul>'
+                   + "".join(groups) + "</ul></section>") if groups else ""
+    explicit = profile["explicit_transitions"]
+    note = ("As setas seguem as transições declaradas no JSON. As setas tracejadas indicam retornos ou ciclos."
+            if explicit else "As setas indicam a sequência de leitura das estações ou faixas paralelas.")
+    if not connections:
+        connections.append("<li>Nenhuma conexão definida.</li>")
     return f"""
 <div class="map-layout">
-  <section class="map-panel" aria-label="Mapa ilustrado">
+  <section class="map-panel" aria-label="Mapa de macroatividades">
     <div class="map-controls" data-map-controls hidden>
       <button class="theme-button" type="button" data-map-action="zoom-in">Ampliar</button>
       <button class="theme-button" type="button" data-map-action="zoom-out">Reduzir</button>
@@ -231,6 +355,7 @@ def map_body(route, profile, nodes):
             <path d="M0 0L4 3L0 6"/></marker></defs>
           {"".join(edge_markup(edge, i) for i, edge in enumerate(profile["edges"]))}
         </svg>
+        {"".join(bands)}
         {"".join(stations)}
       </div>
     </div>
@@ -241,6 +366,7 @@ def map_body(route, profile, nodes):
       <h2>Macroatividades</h2><ul>{"".join(links)}</ul>
       <details><summary>Conexões do mapa</summary><ul>{"".join(connections)}</ul></details>
     </section>
-    <p class="map-source">{escape(profile["proveniencia"]["nota"])}</p>
+    {group_panel}
+    <p class="map-source">{note}</p>
   </aside>
 </div>"""

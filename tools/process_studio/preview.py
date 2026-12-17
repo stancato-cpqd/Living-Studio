@@ -129,7 +129,7 @@ def page_html(
 </header>
 <div class="shell">
   {breadcrumb}
-  <main id="conteudo" tabindex="-1">
+  <main id="conteudo" tabindex="-1" data-process-root="{href(page, index)}">
     <header class="page-heading">
       <div class="heading-meta">{metadata}<span class="edition">v{escape(process["versao_proposta"])}</span>{badges}</div>
       <h1>{escape(title)}</h1>
