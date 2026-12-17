@@ -1,0 +1,20 @@
+# Biblioteca visual v2
+
+Use `assets/v2/asset-manifest.json` como catálogo de referência na autoria de novas cenas. A pasta de personagens contém 11 IDs e dois arquivos por ID: `avatar.webp` para identificação do falante e `full-body.webp` para referência de corpo inteiro. O catálogo é autocontido, com os mesmos ambientes e catálogos complementares da v1.
+
+```sh
+python skills/soft-glass-journey-author/scripts/prepare_scene_generation.py jornada.json plano.json --catalog assets/v2/asset-manifest.json
+```
+
+A seleção da v2 é explícita na autoria. A publicação das jornadas existentes continua vinculada à biblioteca v1 pelo [compilador versionado](../../engine/README.md).
+
+## Arquiteto
+
+O conjunto v1 mostra cachos fechados e camisa com crachá. A nova referência segue o Arquiteto que o usuário indicou na imagem de cena: cabelo castanho ondulado, óculos azul-escuros, barba curta, blazer azul índigo e camiseta lilás. Calça grafite e tênis brancos completam o corpo inteiro. O enquadramento do avatar e o acabamento 3D seguem as referências do restante do elenco. A ficha visual v2 está pendente de aceite.
+
+As duas imagens foram produzidas com a ferramenta integrada de geração de imagens:
+
+- Corpo inteiro: usar a imagem indicada pelo usuário como referência de identidade e o corpo inteiro da Líder de Produto como referência de acabamento 3D. Mostrar o Arquiteto de pé em ângulo 3/4, com expressão amigável e fundo transparente.
+- Avatar: usar o novo corpo inteiro como referência de identidade e o avatar da Líder de Produto como guia de enquadramento. Mostrar rosto e ombros com margem para a máscara circular do player e fundo transparente.
+
+Trabalho relacionado às issues [#28](https://github.com/stancato-cpqd/Living-Studio/issues/28) e [#29](https://github.com/stancato-cpqd/Living-Studio/issues/29).
