@@ -15,14 +15,15 @@ def package(folder, preview, output):
     require(not journey.is_symlink(), "Journey symlink forbidden")
     data = json.loads(read_limited(journey, 2*1024*1024))
     scenario = data["scenario"]
-    require(data["format"] == "soft-glass.journey/1" and scenario["contractVersion"] in {"1.0", "1.1"}
+    require(data["format"] == "soft-glass.journey/1" and scenario["contractVersion"] in {"1.0", "1.1", "1.2"}
             and scenario["schemaVersion"] == 1, "Unsupported journey contract")
     page = preview.read_bytes()
     compiled, _ = json.JSONDecoder().raw_decode(page.split(MARKER, 1)[1].decode("utf-8"))
     ident = scenario["id"]
     require(folder.name == ident and compiled["scenario"]["id"] == ident, "Journey ID mismatch")
     require(compiled["beatIds"] == [b["id"] for b in scenario["beats"]], "Preview beat IDs mismatch")
-    require([b[2] for b in compiled["beats"]] == [b["speaker"] for b in scenario["beats"]], "Preview speakers mismatch")
+    require([b[2] for b in compiled["beats"]] == [b.get("speaker") for b in scenario["beats"]], "Preview speakers mismatch")
+    require(compiled.get("beatKinds", ["dialogue"] * len(compiled["beats"])) == [b.get("kind", "dialogue") for b in scenario["beats"]], "Preview beat kinds mismatch")
     require([b[3] for b in compiled["beats"]] == [b["text"] for b in scenario["beats"]], "Preview dialogue mismatch")
     require(compiled["scenario"]["events"] == scenario["events"], "Preview events mismatch")
     require(compiled["scenario"].get("speechBubble") == scenario.get("speechBubble"), "Preview speech mode mismatch")

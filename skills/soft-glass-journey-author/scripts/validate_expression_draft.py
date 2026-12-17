@@ -18,7 +18,7 @@ def check(package, draft):
     beats={b['id']:b for b in s['beats']}; count=0
     for bid, expressions in draft['beats'].items():
         if bid not in beats or not isinstance(expressions,dict) or not expressions: raise ValueError('Beat desconhecido ou mapa vazio: '+bid)
-        b=beats[bid]; scene=b.get('scene') if 'processStages' in s else p['visualOverrides'].get(b['chapter'],{}).get(b['speaker'],b['chapter'])
+        b=beats[bid]; scene=b.get('scene') if 'processStages' in s else p['visualOverrides'].get(b['chapter'],{}).get(b.get('speaker'),b['chapter'])
         for actor,state in expressions.items():
             if actor not in chars or actor not in p['anchors'].get(scene,{}): raise ValueError('Personagem fora da cena: '+actor)
             if actor!='architect' or not isinstance(state,str) or state not in STATES or not (ROOT/'runtime/assets/characters/architect'/f'{state}.webp').is_file(): raise ValueError('Expressão indisponível: '+actor)

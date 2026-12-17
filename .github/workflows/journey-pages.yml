@@ -62,6 +62,7 @@ jobs:
           python tools/journey_player/test_prerendered.py "$RUNNER_TEMP/journey-site"
           python tools/journey_player/test_jatai.py "$RUNNER_TEMP/journey-site"
           python tools/journey_player/test_scene_jira.py "$RUNNER_TEMP/journey-site"
+          python tools/journey_player/test_narrator.py "$RUNNER_TEMP/journey-site"
       - name: Testar Character Studio e referências publicadas
         run: |
           python skills/soft-glass-character-studio/scripts/validate_shared.py --check

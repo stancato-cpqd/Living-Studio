@@ -6,12 +6,14 @@ import subprocess
 import tarfile
 
 from engine.v1_1.schema import install as install_v1_1_schema
+from engine.v1_2.schema import install as install_v1_2_schema
 
 ROOT = Path(__file__).resolve().parents[1]
 BASELINE_REVISION = "5c8c8b14563a28debb5a5d414252a1e588889fe4"
 COMPILER_REVISIONS = {
     ("soft-glass.journey/1", 1, "1.0"): (BASELINE_REVISION, None),
     ("soft-glass.journey/1", 1, "1.1"): (BASELINE_REVISION, "v1_1"),
+    ("soft-glass.journey/1", 1, "1.2"): (BASELINE_REVISION, "v1_2"),
 }
 
 
@@ -53,10 +55,16 @@ def prepare_compiler(selection, workspace):
             install_verified(ROOT / "assets/v1/assets", runtime / "assets")
             install_verified(ROOT / "assets/v1/asset-manifest.json", runtime / "asset-manifest.json")
             install_verified(ROOT / "contracts/v1", destination / "kit/contracts")
-        if overlay == "v1_1":
+        if overlay in {"v1_1", "v1_2"}:
             subprocess.run(
                 ["git", "apply", str(ROOT / "engine/v1_1/runtime.patch")],
                 cwd=destination, check=True,
             )
             install_v1_1_schema(destination / "kit/contracts/scenario.schema.json")
+        if overlay == "v1_2":
+            subprocess.run(["git", "apply", str(ROOT / "engine/v1_2/runtime.patch")],
+                           cwd=destination, check=True)
+            install_v1_2_schema(destination / "kit/contracts/scenario.schema.json")
+            with (runtime / "src/app.css").open("ab") as css:
+                css.write(b"\n" + (ROOT / "design-system/narrator.css").read_bytes())
     return destination / "kit/authoring/author_package.py"

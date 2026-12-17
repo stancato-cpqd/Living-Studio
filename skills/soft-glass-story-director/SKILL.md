@@ -21,3 +21,6 @@ Contrato de colaboração `0.2`; kit de referência `v2.5.5`. Produzir roteiro e
 5. Validar estrutura e sequência, revisar coerência narrativa, repassar lacunas e decisões no handoff. Validação do outline não equivale a replay do reducer, compilação, importação ou aceite visual. Quando o roteiro for convertido para cenário, a Journey Author deve executar esses testes separadamente.
 
 Não alterar schemas, reducer ou registro confiável para acomodar um enredo. Não apresentar processo ilustrativo como regra de negócio confirmada.
+
+## Narração — contrato alvo 1.2
+- Use `kind: narration` no beat editorial, sem `speakerId`; diálogo usa `kind: dialogue` (ou omitido) e exige `speakerId`. Preservar propósito, capítulo, cena e cursor. Narração contextualiza, explica conceitos, passagem de tempo ou síntese; não repete o diálogo nem inventa ator/evento. Pode acompanhar eventos atribuídos a atores reais. Manter até 240 caracteres; dividir trechos longos. Não converter em aviso ou personagem.

@@ -15,3 +15,6 @@ Revisão 1.3 — fluxo ativo de cenas completas, protocolo compartilhado 0.2. A 
 2. Reutilizar ID existente quando adequado. Definir ficha curta de rosto, silhueta, cabelo, pele, roupa, acessórios, anatomia e proporções. Para personagem novo, produzir referências de rosto/corpo com ferramenta de imagem quando disponível e obter aceite antes de usar em cenas. Não produzir poses antecipadamente.
 3. Entregar identity.md, referências reais e handoff 0.2 com procedência e lacunas. Para personagens existentes, reutilizar arquivos canônicos; não recriar desnecessariamente. Se não houver imagens, entregar somente proposta editorial. Não declarar cadastro nem aprovação sem evidência.
 4. Revisar cenas completas produzidas pela Scene Studio lado a lado com as referências e entre si. Corrigir deriva de identidade na cena problemática. Não colar sprites ou trocar rostos no player. Preservar v1 e Experience Lock.
+
+## Narração externa à cena (1.2)
+- Não criar identidade, avatar, pose, expressão ou voz para o narrador. Ele não pertence ao elenco; preserve as fichas dos participantes reais e suas ações.

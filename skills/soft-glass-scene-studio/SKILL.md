@@ -30,3 +30,6 @@ Revisão 1.4 — cenas completas pré-renderizadas; contrato de colaboração 0.
 4. Comparar sequência e identidade, corrigir inconsistências, obter aceite humano. Medir âncoras de fala no raster final; verificar desktop/mobile. Entregar imagens imutáveis, hashes, dimensões, IDs/revisões, intenção, referências, mapa beat -> imagem, QA e handoff. Não inventar arquivos nem aprovações.
    - Quando a jornada usa balões sem âncora, conferir nomes e avatares na faixa de diálogo e testar a sequência no player.
 5. Journey Author valida as associações editoriais; registro e compatibilidade no destino são separados. Não modificar Journey Package 1.0, runtime ou goldens; não chamar IA no build.
+
+## Beats de narração (1.2)
+- Narração não exige participante ou âncora de falante. Preserve os personagens reais visíveis e as ações dos eventos; reserve faixa inferior sem rostos/rótulos. Reutilize a imagem anterior se a composição servir. Não desenhe narrador, texto, balão ou legenda no raster. Valide a faixa no desktop e mobile.
