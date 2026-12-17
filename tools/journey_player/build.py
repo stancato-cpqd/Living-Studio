@@ -3,6 +3,7 @@ import base64
 from html import escape
 import json
 from pathlib import Path
+from posixpath import relpath
 import re
 import subprocess
 import sys
@@ -340,7 +341,7 @@ def apply_journey_selector(page, cards, current_id):
     return page.replace(marker, selector.encode("utf-8") + marker, 1)
 
 
-def write_entry(output, cards):
+def write_entry(output, cards, *, process_entry=None):
     """The root is a redirect to a player, not a separate catalog screen."""
     theme_css = (DESIGN_SYSTEM / "themes.css").read_text(encoding="utf-8")
     theme_js = (DESIGN_SYSTEM / "theme.js").read_text(encoding="utf-8")
@@ -355,6 +356,12 @@ def write_entry(output, cards):
         body = targets + "<noscript><h1>Living Studio</h1>" + journey_cards(cards) + "</noscript>"
     else:
         body = "<h1>Living Studio</h1><p>Nenhuma jornada publicada.</p>"
+    if process_entry is not None:
+        link = f'<p><a href="{escape(process_entry.as_posix(), quote=True)}">Processos</a></p>'
+        if cards:
+            body = body.replace("</noscript>", link + "</noscript>")
+        else:
+            body += link
     (output / "index.html").write_text(f"""<!doctype html>
 <html lang="pt-BR">
 <meta charset="utf-8">
@@ -371,7 +378,19 @@ main {{ width:min(760px,100% - 32px); margin:2rem auto; }}
 </html>
 """, encoding="utf-8")
 
-def build_journeys(source, output):
+
+def apply_process_link(page, process_entry):
+    marker = b'<div class="top-actions">'
+    head = b"</head>"
+    if page.count(marker) != 1 or page.count(head) != 1:
+        raise ValueError("O player não possui o ponto de integração de Processos")
+    target = escape(relpath(process_entry, "journeys"), quote=True)
+    link = f'<a class="studio-process-link" href="{target}">Processos</a>'.encode("utf-8")
+    styles = (DESIGN_SYSTEM / "studio_navigation.css").read_bytes()
+    return page.replace(marker, marker + link, 1).replace(head, b"<style>" + styles + b"</style>" + head, 1)
+
+
+def build_journeys(source, output, *, process_entry=None):
     cards = []
     pages = {}
     covers = {}
@@ -406,7 +425,10 @@ def build_journeys(source, output):
     output.mkdir(parents=True)
     (output / "journeys").mkdir()
     for journey_id, page in pages.items():
-        (output / "journeys" / f"{journey_id}.html").write_bytes(apply_journey_selector(page, cards, journey_id))
+        page = apply_journey_selector(page, cards, journey_id)
+        if process_entry is not None:
+            page = apply_process_link(page, process_entry)
+        (output / "journeys" / f"{journey_id}.html").write_bytes(page)
     if covers:
         (output / "covers").mkdir()
         for cover_url, image in covers.items():

@@ -1,0 +1,133 @@
+(() => {
+  const panel = document.querySelector('.map-panel');
+  if (!panel) return;
+  const viewport = panel.querySelector('.map-viewport');
+  const world = panel.querySelector('.map-world');
+  const toolbar = panel.querySelector('[data-map-controls]');
+  const stations = new Map([...world.querySelectorAll('[data-station]')].map(node => [node.id, node]));
+  const edges = [...world.querySelectorAll('.map-edge')];
+  const selection = document.querySelector('[data-map-selection]');
+  const details = [...selection.querySelectorAll('[data-station-detail]')];
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const pause = toolbar.querySelector('[data-map-action="pause"]');
+  const open = toolbar.querySelector('[data-map-open]');
+  const ratio = world.offsetWidth / world.offsetHeight;
+  const preference = 'living-studio.process-map-paused';
+  let paused = false;
+  let current = null;
+  let fitted = false;
+  let pinch = null;
+  try { paused = localStorage.getItem(preference) === 'true'; } catch {}
+
+  const availableWidth = () => Math.min(viewport.clientWidth - 16, 520);
+  const fitWidth = () => Math.min(availableWidth(), Math.max(1, viewport.clientHeight - 16) * ratio);
+  const smooth = () => paused || reduced.matches ? 'instant' : 'smooth';
+  const center = () => [
+    (viewport.scrollLeft + viewport.clientWidth / 2 - world.offsetLeft) / world.offsetWidth,
+    (viewport.scrollTop + viewport.clientHeight / 2 - world.offsetTop) / world.offsetHeight,
+  ];
+  const point = station => {
+    const node = station.getBoundingClientRect();
+    const surface = world.getBoundingClientRect();
+    return [(node.left + node.width / 2 - surface.left) / surface.width,
+      (node.top + node.height / 2 - surface.top) / surface.height];
+  };
+
+  function zoom(target, [x, y], behavior = smooth()) {
+    const width = Math.min(availableWidth() * 2.55, Math.max(fitWidth(), target));
+    world.style.width = width + 'px';
+    viewport.scrollTo({
+      left: world.offsetLeft + x * world.offsetWidth - viewport.clientWidth / 2,
+      top: world.offsetTop + y * world.offsetHeight - viewport.clientHeight / 2,
+      behavior,
+    });
+  }
+
+  function reveal(recenter = true) {
+    current = stations.get(location.hash.slice(1)) || null;
+    const selected = current?.dataset.station;
+    for (const node of stations.values()) {
+      if (node === current) node.setAttribute('aria-current', 'true');
+      else node.removeAttribute('aria-current');
+    }
+    for (const edge of edges) {
+      edge.classList.toggle('is-active', selected === edge.dataset.from || selected === edge.dataset.to);
+    }
+    for (const card of details) card.hidden = selected !== card.dataset.stationDetail;
+    selection.hidden = !current;
+    open.hidden = !current;
+    if (!current) return;
+    open.href = current.href;
+    if (recenter) {
+      fitted = false;
+      const zoomForStation = Math.min(viewport.clientWidth * .80, viewport.clientHeight * .65, 435);
+      const stationRatio = current.offsetWidth / world.offsetWidth;
+      zoom(Math.max(availableWidth(), zoomForStation / stationRatio), point(current));
+    }
+  }
+
+  function updatePause() {
+    pause.disabled = reduced.matches;
+    pause.setAttribute('aria-pressed', String(paused || reduced.matches));
+    panel.dataset.paused = String(paused || reduced.matches);
+  }
+
+  toolbar.hidden = false;
+  updatePause();
+  reduced.addEventListener('change', updatePause);
+  for (const station of stations.values()) {
+    station.addEventListener('click', event => {
+      if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      if (location.hash !== '#' + station.id) history.pushState(null, '', '#' + station.id);
+      reveal();
+    });
+  }
+  addEventListener('hashchange', () => {
+    reveal();
+    if (!current) zoom(availableWidth(), [.5, 0]);
+  });
+  toolbar.addEventListener('click', event => {
+    switch (event.target.closest('[data-map-action]')?.dataset.mapAction) {
+      case 'zoom-in':
+        fitted = false;
+        zoom(world.offsetWidth * 1.23, center());
+        break;
+      case 'zoom-out':
+        fitted = false;
+        zoom(world.offsetWidth / 1.23, center());
+        break;
+      case 'fit':
+        fitted = true;
+        zoom(fitWidth(), [.5, .5], 'instant');
+        panel.scrollIntoView({block: 'nearest', behavior: 'instant'});
+        break;
+      case 'pause':
+        paused = !paused;
+        try { localStorage.setItem(preference, String(paused)); } catch {}
+        updatePause();
+        break;
+    }
+  });
+
+  const distance = touches => Math.hypot(touches[0].clientX - touches[1].clientX, touches[0].clientY - touches[1].clientY);
+  viewport.addEventListener('touchstart', event => {
+    if (event.touches.length === 2) {
+      const spread = distance(event.touches);
+      if (spread > 0) pinch = { width: world.offsetWidth, distance: spread, center: center() };
+    }
+  }, {passive: true});
+  viewport.addEventListener('touchmove', event => {
+    if (pinch && event.touches.length === 2) {
+      if (event.cancelable) event.preventDefault();
+      fitted = false;
+      zoom(pinch.width * distance(event.touches) / pinch.distance, pinch.center, 'instant');
+    }
+  }, {passive: false});
+  const endPinch = () => { pinch = null; };
+  viewport.addEventListener('touchend', endPinch);
+  viewport.addEventListener('touchcancel', endPinch);
+  addEventListener('resize', () => zoom(fitted ? fitWidth() : world.offsetWidth, current ? point(current) : center(), 'instant'));
+  zoom(availableWidth(), [.5, 0], 'instant');
+  reveal();
+})();
