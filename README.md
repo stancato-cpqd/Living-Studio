@@ -31,6 +31,7 @@ Consulte [`design-system/`](design-system/) para qualquer mudança visual. `arch
 
 - [`engine/`](engine/README.md): seleção e preparação dos compiladores versionados.
 - `assets/v1/`: biblioteca visual da versão publicada, verificada contra o snapshot original.
+- [`assets/v2/`](assets/v2/): biblioteca opcional para autoria de novas cenas, com avatar e corpo inteiro por personagem.
 - `contracts/v1/`: contratos originais verificados antes da compilação.
 - `journeys/`: pacotes declarativos publicados.
 - `tools/`: build, apresentação complementar e testes.
