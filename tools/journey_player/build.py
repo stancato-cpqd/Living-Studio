@@ -14,6 +14,7 @@ from engine.prerendered import apply_visual_package
 ROOT = Path(__file__).resolve().parents[2]
 PLAYER_PRESENTATION = Path(__file__).resolve().parent
 DESIGN_SYSTEM = ROOT / "design-system"
+CHARACTER_LIBRARY = ROOT / "assets/v2"
 MAX_PACKAGE_BYTES = 2 * 1024 * 1024
 
 # Catalog copy and art direction are independent of the journey event contract.
@@ -260,6 +261,32 @@ autoAdvance.addEventListener('change', () => {
     return page.replace(head, b"<style>" + styles + b"</style><script>" + theme + b"</script>" + head, 1).replace(mount, setup + mount, 1)
 
 
+def load_character_images(library):
+    catalog = json.loads((library / "asset-manifest.json").read_text(encoding="utf-8"))
+    return {
+        character["id"]: {
+            field: "data:image/webp;base64," + base64.b64encode(
+                (library / character[field]).read_bytes()
+            ).decode("ascii")
+            for field in ("avatar", "body")
+        }
+        for character in catalog["characters"]
+    }
+
+
+def apply_character_images(page, images):
+    """Apply the site's character library to the bundled cast."""
+    prefix, marker, data = page.partition(b"<script>const DATA=")
+    if not marker:
+        raise ValueError("O player não possui o catálogo de personagens")
+    raw = data.decode("utf-8")
+    player, end = json.JSONDecoder().raw_decode(raw)
+    for character in player["cast"]:
+        character.update(images.get(character["id"], {}))
+    encoded = json.dumps(player, ensure_ascii=True, separators=(",", ":"), allow_nan=False)
+    return prefix + marker + encoded.replace("<", "\\u003c").encode("utf-8") + raw[end:].encode("utf-8")
+
+
 def extract_cover(page, scene=None):
     # Contract 1.0 embeds the resolved scene assets in its standalone player.
     _, marker, data = page.partition(b"<script>const DATA=")
@@ -348,6 +375,7 @@ def build_journeys(source, output):
     cards = []
     pages = {}
     covers = {}
+    character_images = load_character_images(CHARACTER_LIBRARY)
     with TemporaryDirectory(prefix="journey-compilers-") as temp:
         workspace = Path(temp)
         for path in sorted([*source.glob("*.journey.json"), *source.glob("*/journey.json")]):
@@ -360,6 +388,7 @@ def build_journeys(source, output):
                     raise ValueError(f"ID duplicado: {journey_id}")
                 if path.name == "journey.json":
                     page = apply_visual_package(page, path.parent, journey_id)
+                page = apply_character_images(page, character_images)
                 pages[journey_id] = apply_player_presentation(page, scenario)
                 title, description, scene, theme = FEATURED_CARDS.get(
                     journey_id, (scenario["title"], scenario.get("description") or "", None, "violet")

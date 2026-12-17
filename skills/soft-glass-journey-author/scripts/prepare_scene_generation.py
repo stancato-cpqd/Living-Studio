@@ -119,9 +119,13 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("journey", type=Path)
     parser.add_argument("plan", type=Path, help="JSON com id, environment, beats, camera, blocking e direction por imagem")
-    parser.add_argument("--catalog", type=Path, required=True, help="asset-manifest.json do destino")
+    default_catalog = Path(__file__).resolve().parents[3] / "assets/v2/asset-manifest.json"
+    parser.add_argument("--catalog", type=Path, help="asset-manifest.json do destino (v2 no repositório)")
     args = parser.parse_args()
+    catalog = args.catalog or default_catalog
+    if not args.catalog and not catalog.is_file():
+        parser.error("Informe --catalog com o asset-manifest.json da biblioteca visual do destino")
     try:
-        print(json.dumps(prepare(read(args.journey), read(args.plan), args.catalog), ensure_ascii=False, indent=2))
+        print(json.dumps(prepare(read(args.journey), read(args.plan), catalog), ensure_ascii=False, indent=2))
     except (KeyError, OSError, ValueError) as error:
         parser.error(str(error))

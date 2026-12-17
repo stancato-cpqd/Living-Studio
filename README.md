@@ -33,7 +33,7 @@ O Living Studio usa um build estático em `tools/build_journey_site.py`. A aplic
 
 - [`engine/`](engine/README.md): seleção e preparação dos compiladores versionados.
 - `assets/v1/`: biblioteca visual da versão publicada, verificada contra o snapshot original.
-- [`assets/v2/`](assets/v2/): biblioteca opcional para autoria de novas cenas, com avatar e corpo inteiro por personagem.
+- [`assets/v2/`](assets/v2/): biblioteca de personagens para a autoria de novas cenas e a apresentação no site.
 - `contracts/v1/`: contratos originais verificados antes da compilação.
 - `journeys/`: pacotes declarativos publicados.
 - `tools/journey_player/`: compilação do catálogo, apresentação complementar e regressões do Journey Studio.

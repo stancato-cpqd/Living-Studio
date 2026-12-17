@@ -17,7 +17,7 @@ Reutilize a identidade visual do catálogo em jornadas e em outros contextos da 
 ## Fluxo ativo — identidade canônica
 1. Ler references/PRERENDERED_SCENES.md e references/VISUAL_IDENTITY.md. Executar python scripts/check_composition.py --references exclusivamente para verificar hashes da biblioteca publicada (não usar manifesto de sprites). Visualizar cena relevante, avatar e corpo em assets/published/. Priorizar a imagem de palco.
 2. Reutilizar ID existente quando adequado. Definir ficha curta de rosto, silhueta, cabelo, pele, roupa, acessórios, anatomia e proporções. Para personagem novo, produzir referências de rosto/corpo com ferramenta de imagem quando disponível e obter aceite antes de usar em cenas. Não produzir poses antecipadamente.
-3. Entregar identity.md, referências reais e handoff 0.2 com procedência e lacunas. Para personagens existentes, reutilizar arquivos canônicos; não recriar desnecessariamente. Se não houver imagens, entregar somente proposta editorial. Não declarar cadastro nem aprovação sem evidência.
+3. Entregar identity.md, referências reais e handoff 0.2 com procedência e lacunas. Para personagens existentes, reutilizar arquivos canônicos. Na autoria no repositório, resolver avatar e corpo inteiro em `assets/v2/asset-manifest.json`. Em instalações separadas, usar a biblioteca selecionada para o destino. Se não houver imagens, entregar somente proposta editorial. Não declarar cadastro nem aprovação sem evidência.
 4. Revisar cenas completas produzidas pela Scene Studio lado a lado com as referências e entre si. Corrigir deriva de identidade na cena problemática. Não colar sprites ou trocar rostos no player. Preservar v1 e Experience Lock.
 
 ## Narração externa à cena (1.2)

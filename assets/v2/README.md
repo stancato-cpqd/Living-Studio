@@ -6,7 +6,7 @@ Use `assets/v2/asset-manifest.json` como catálogo de referência na autoria de 
 python skills/soft-glass-journey-author/scripts/prepare_scene_generation.py jornada.json plano.json --catalog assets/v2/asset-manifest.json
 ```
 
-A seleção da v2 é explícita na autoria. A publicação das jornadas existentes continua vinculada à biblioteca v1 pelo [compilador versionado](../../engine/README.md).
+A v2 é o padrão de autoria no repositório e fornece as imagens do elenco no site. O site aplica os avatares e corpos inteiros após a compilação. O [compilador versionado](../../engine/README.md) mantém a base v1 verificada, e as cenas completas já geradas continuam associadas aos mesmos arquivos.
 
 ## Referências entre módulos
 
