@@ -260,12 +260,12 @@ def preview_pages(model, macro_id, activity_id):
 
 
 
-def write_preview(output, files, extra_assets=()):
+def write_process_files(output, files, extra_assets=()):
     if len({str(route).casefold() for route in files}) != len(files):
         raise ProcessInputError("IDs geram URLs indistintas no sistema de arquivos")
-    output.mkdir(parents=True, exist_ok=False)
     static = output / STATIC
-    static.mkdir(parents=True)
+    static.parent.mkdir()
+    static.mkdir()
     for asset in ("tokens.css", "themes.css", "theme.js"):
         copyfile(DESIGN_SYSTEM / asset, static / asset)
     for asset in ("preview.css", *extra_assets):
@@ -277,6 +277,11 @@ def write_preview(output, files, extra_assets=()):
             target.write_bytes(content)
         else:
             target.write_text(content, encoding="utf-8", newline="\n")
+
+
+def write_preview(output, files, extra_assets=()):
+    output.mkdir(parents=True, exist_ok=False)
+    write_process_files(output, files, extra_assets=extra_assets)
 
 
 def build_preview(source, output, macro_id, activity_id):

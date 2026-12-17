@@ -61,9 +61,22 @@ O mapa oferece zoom, enquadramento, foco nas estações e pausa de animações. 
 
 Mantenha o perfil, as artes do Playbook e a prévia fora do Git enquanto a distribuição estiver em revisão. As conexões recuperadas do Playbook v0.11 são uma referência visual durante a validação do processo v0.12. A geração ocorre somente no leitor local.
 
+## Prévia integrada local
+
+O comando de build do Living Studio aceita um JSON local de processo e, quando disponível, seu perfil de mapa:
+
+```sh
+python tools/build_journey_site.py --process-source /caminho/processo.json --map-profile /caminho/perfil.json --output /caminho/previa/living-studio
+python -m http.server 8765 --bind 127.0.0.1 --directory /caminho/previa
+```
+
+Abra `http://127.0.0.1:8765/living-studio/`. A raiz mantém o redirecionamento existente, incluindo query e fragmento. O cabeçalho do player oferece **Processos**, e a navegação do leitor oferece **Jornadas**. O retorno usa a raiz do site, que abre a última jornada disponível. Os links entre módulos são relativos ao mesmo site e funcionam sob um prefixo de URL.
+
+A opção `--process-source` habilita a integração. O build padrão do catálogo de jornadas continua disponível com apenas `--output`. A prévia integrada inclui conteúdo da minuta e deve ser gerada fora do Git e servida no loopback. O workflow de publicação existente usa o build padrão.
+
 ## Integração do conteúdo
 
-1. Integrar o modelo de leitura ao build compartilhado após aprovação do formato e do conteúdo publicável. Tratar separadamente a identidade do processo, sua versão e a versão do formato. Manter a leitura dos formatos publicados.
+1. Revisar o formato e o conteúdo antes de ativar o Process Studio na publicação. Tratar separadamente a identidade do processo, sua versão e a versão do formato. Manter a leitura dos formatos publicados.
 2. Renderizar a hierarquia, os fluxos informacionais, os papéis, os artefatos, as entradas, as saídas, os indicadores, as políticas e o glossário com o [Design System e o tema](../../design-system/README.md). Os modos estruturados preservados pelo adaptador orientam a resolução das referências. A definição de transições e a apresentação do mapa exigem dados próprios.
 3. Resolver personagens, cenários e demais referências visuais pelos manifestos da biblioteca compartilhada com versão explícita. Um papel pode referenciar vários personagens. Resolver a identidade visual fora do conteúdo formal mantém estáveis as responsabilidades do processo.
 4. Resolver links para jornadas pelo ID do catálogo publicado. Prever vínculos opcionais a uma versão exata de processo e, quando aplicável, a IDs de atividades ou subprocessos. A relação poderá ser mantida como metadado de integração sem migrar o contrato de replay. Validar vínculos e versões sem depender deles para reproduzir uma jornada.

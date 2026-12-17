@@ -78,7 +78,7 @@ def data_html(value):
 
 
 class ProcessReader:
-    def __init__(self, model, map_profile=None):
+    def __init__(self, model, map_profile=None, *, journeys_entry=None):
         self.process = model["processo"]
         self.structure = model["estrutura"]
         self.catalog = model["catalogo"]
@@ -112,6 +112,8 @@ class ProcessReader:
             ("Índice", self.index), ("Artefatos", self.artifact_index),
             ("Papéis", self.role_index), ("Glossário", self.glossary), ("Buscar", self.search),
         )
+        if journeys_entry is not None:
+            self.navigation += (("Jornadas", journeys_entry),)
         if self.map_page is not None:
             self.map_profile, map_assets = read_profile(map_profile, self.process, self.macro_index)
             self.navigation = (*self.navigation[:1], ("Mapa", self.map_page), *self.navigation[1:])
@@ -470,14 +472,19 @@ class ProcessReader:
         return self.files
 
 
-def build_reader(source, output, map_profile=None):
+def render_reader(source, map_profile=None, *, journeys_entry=None):
     model, _ = read_process(source)
-    reader = ProcessReader(model, map_profile)
+    reader = ProcessReader(model, map_profile, journeys_entry=journeys_entry)
     assets = ("reader.css", "search.js")
     if map_profile is not None:
         assets += ("process-map.css", "process-map.js")
-    write_preview(output, reader.render(), extra_assets=assets)
-    return output / reader.index
+    return reader.index, reader.render(), assets
+
+
+def build_reader(source, output, map_profile=None):
+    index, files, assets = render_reader(source, map_profile)
+    write_preview(output, files, extra_assets=assets)
+    return output / index
 
 
 def main():
