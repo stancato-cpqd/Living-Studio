@@ -1,0 +1,459 @@
+"""Read and validate the process-as-code export used by the v0.12 draft."""
+
+import argparse
+import base64
+from collections import Counter
+from hashlib import sha256
+import json
+from pathlib import Path
+import sys
+from urllib.parse import urlsplit
+
+
+SOURCE_SCHEMA = "1.0.0"
+
+REFERENCE_MODES = {
+    "mapa_macroatividades": None,
+    "responsabilidades_macro": "macroatividade_id",
+    "artefatos_macro": "macroatividade_id",
+    "fluxo_macro": "macroatividade_id",
+    "fluxo_subatividade": "atividade_id",
+    "aplicabilidade_catalogo": "chave",
+    "catalogo": "chave",
+    "fontes_oficiais_catalogo": "chave",
+    "templates_catalogo": "chave",
+    "governanca_catalogo": "chaves",
+    "regras_tematicas_catalogo": "chaves",
+}
+
+BLOCK_REFERENCE_FIELDS = (
+    "bloco_id", "bloco_ids", "heading_bloco_id", "conteudo_bloco_ids",
+    "objetivo_bloco_ids", "responsabilidades_contextuais_bloco_ids", "tabela_id",
+    "novo_bloco_id", "blocos_base_ids", "blocos_base_substituidos",
+)
+HISTORICAL_REFERENCE_FIELDS = {
+    "blocos_base_ids", "blocos_base_substituidos", "ordem_original_blocos_raiz",
+}
+
+
+class ProcessInputError(ValueError):
+    """The process data cannot be projected without losing or mislinking content."""
+
+
+def invalid(path, detail):
+    raise ProcessInputError(f"{path or '/'}: {detail}")
+
+
+def object_at(value, path):
+    if not isinstance(value, dict):
+        invalid(path, "esperado um objeto")
+    return value
+
+
+def array_at(value, path):
+    if not isinstance(value, list):
+        invalid(path, "esperada uma lista")
+    return value
+
+
+def text_at(value, path):
+    if not isinstance(value, str) or not value.strip():
+        invalid(path, "esperado texto não vazio")
+    return value
+
+
+def by_id(values, path):
+    found = {}
+    for i, value in enumerate(array_at(values, path)):
+        row = object_at(value, f"{path}/{i}")
+        identifier = text_at(row.get("id"), f"{path}/{i}/id")
+        if identifier in found:
+            invalid(f"{path}/{i}/id", f"ID duplicado: {identifier}")
+        found[identifier] = row
+    return found
+
+
+def dictionaries(value, path):
+    if isinstance(value, dict):
+        yield value, path
+        for key, item in value.items():
+            yield from dictionaries(item, (*path, key))
+    elif isinstance(value, list):
+        for i, item in enumerate(value):
+            yield from dictionaries(item, (*path, str(i)))
+
+
+def resolve_ids(values, targets, path):
+    for identifier in values:
+        text_at(identifier, path)
+        if identifier not in targets:
+            invalid(path, f"referência sem destino: {identifier}")
+
+
+def closure(roots, children, path):
+    # Visit each table descendant once, while detecting a reference to any open ancestor.
+    done = set()
+    pending = [(identifier, False) for identifier in reversed(roots)]
+    visiting = set()
+    while pending:
+        identifier, leaving = pending.pop()
+        if leaving:
+            visiting.remove(identifier)
+            done.add(identifier)
+        elif identifier in visiting:
+            invalid(path, f"ciclo de blocos em {identifier}")
+        elif identifier not in children:
+            invalid(path, f"bloco sem destino: {identifier}")
+        elif identifier not in done:
+            visiting.add(identifier)
+            pending.append((identifier, True))
+            pending.extend((child, False) for child in reversed(children[identifier]))
+    return done
+
+
+def block_graph(blocks, catalog):
+    children = {}
+    table_rows = {}
+    for identifier, value in blocks.items():
+        path = f"/estrutura/blocos/{identifier}"
+        block = object_at(value, path)
+        if block.get("id") != identifier:
+            invalid(path + "/id", "ID diferente da chave do bloco")
+        text_at(block.get("secao_id"), path + "/secao_id")
+        kind = block.get("tipo")
+        nested = []
+        if kind == "tabela":
+            numbers = set()
+            cells = set()
+            for i, value in enumerate(array_at(block.get("linhas"), path + "/linhas")):
+                row_path = f"{path}/linhas/{i}"
+                row = object_at(value, row_path)
+                number = row.get("numero")
+                if type(number) is not int or number < 1 or number in numbers:
+                    invalid(row_path + "/numero", "número de linha inválido ou repetido")
+                numbers.add(number)
+                for cell_id, cell in by_id(row.get("celulas"), row_path + "/celulas").items():
+                    if cell_id in cells:
+                        invalid(row_path + "/celulas", f"ID de célula duplicado: {cell_id}")
+                    cells.add(cell_id)
+                    cell_path = f"{row_path}/celulas/{cell_id}/bloco_ids"
+                    nested.extend(text_at(child, cell_path) for child in array_at(cell.get("bloco_ids"), cell_path))
+            table_rows[identifier] = numbers
+        elif kind == "referencia_estruturada":
+            mode = block.get("modo")
+            if not isinstance(mode, str) or mode not in REFERENCE_MODES:
+                invalid(path + "/modo", "modo de referência estruturada desconhecido")
+            ref_path = path + "/referencia_catalogo"
+            reference = object_at(block.get("referencia_catalogo"), ref_path)
+            field = REFERENCE_MODES[mode]
+            if field == "chaves":
+                keys = array_at(reference.get(field), ref_path + "/chaves")
+                if not keys:
+                    invalid(ref_path + "/chaves", "esperada ao menos uma chave de catálogo")
+                resolve_ids(keys, catalog, ref_path + "/chaves")
+            elif field == "chave":
+                resolve_ids([reference.get(field)], catalog, ref_path + "/chave")
+            elif field:
+                text_at(reference.get(field), ref_path + f"/{field}")
+        elif kind not in ("paragrafo", "espaco", "quebra_secao"):
+            invalid(path + "/tipo", "tipo de bloco desconhecido")
+        elif kind == "paragrafo" and not isinstance(block.get("texto"), str):
+            invalid(path + "/texto", "esperado texto do parágrafo")
+        children[identifier] = nested
+    for identifier, nested in children.items():
+        path = f"/estrutura/blocos/{identifier}/linhas"
+        resolve_ids(nested, blocks, path)
+        if any(blocks[child]["secao_id"] != blocks[identifier]["secao_id"] for child in nested):
+            invalid(path, "célula referencia um bloco de outra seção")
+    return children, table_rows
+
+
+def catalog_indexes(catalog):
+    indexes = {
+        field: by_id(catalog.get(field, []), f"/catalogo/{field}")
+        for field in ("macroatividades", "contextos_adicionais", "artefatos", "papeis", "categorias", "operacoes")
+    }
+    activities = dict(indexes["contextos_adicionais"])
+    for macro_id, macro in indexes["macroatividades"].items():
+        path = f"/catalogo/macroatividades/{macro_id}/subatividades"
+        for identifier, row in by_id(macro.get("subatividades"), path).items():
+            if identifier in activities:
+                invalid(path, f"ID de atividade duplicado: {identifier}")
+            activities[identifier] = row
+    indexes["atividades"] = activities
+    for field in ("templates", "referencias_externas_reutilizaveis"):
+        group = object_at(catalog.get(field, {}), f"/catalogo/{field}")
+        indexes[field] = by_id(group.get("lista", []), f"/catalogo/{field}/lista")
+    return indexes
+
+
+
+def activity_flows(indexes):
+    """Check both directions of the catalog's declared informational flows."""
+    from_activity = {}
+    macro_activities = indexes["atividades"].keys() - indexes["contextos_adicionais"].keys()
+    for activity_id in sorted(macro_activities):
+        activity = indexes["atividades"][activity_id]
+        path = f"/catalogo/macroatividades/{activity_id}/fluxo_artefatos"
+        for item in array_at(activity.get("fluxo_artefatos", []), path):
+            item = object_at(item, path)
+            artifact_id = text_at(item.get("artefato_id"), path + "/artefato_id")
+            key = (activity_id, artifact_id)
+            if key in from_activity:
+                invalid(path, f"fluxo duplicado para {artifact_id}")
+            from_activity[key] = flow_roles(item.get("papeis_fluxo"), path)
+
+    from_artifact = {}
+    for artifact_id, artifact in indexes["artefatos"].items():
+        path = f"/catalogo/artefatos/{artifact_id}/interacoes"
+        for item in array_at(artifact.get("interacoes", []), path):
+            item = object_at(item, path)
+            activity_id = text_at(item.get("atividade_id"), path + "/atividade_id")
+            if activity_id not in macro_activities or not item.get("papeis_fluxo"):
+                continue
+            key = (activity_id, artifact_id)
+            if key in from_artifact:
+                invalid(path, f"fluxo duplicado para {activity_id}")
+            from_artifact[key] = flow_roles(item["papeis_fluxo"], path)
+
+    for activity_id, artifact_id in sorted(from_activity.keys() | from_artifact.keys()):
+        key = (activity_id, artifact_id)
+        if from_activity.get(key) != from_artifact.get(key):
+            invalid("/catalogo", f"fluxo divergente entre a atividade {activity_id} e o artefato {artifact_id}")
+    return len(from_activity)
+
+
+def flow_roles(values, path):
+    path += "/papeis_fluxo"
+    roles = array_at(values, path)
+    if not roles:
+        invalid(path, "esperado ao menos um papel de fluxo")
+    resolve_ids(roles, {"entrada", "saida", "intermediario", "referencia_contextual"}, path)
+    return set(roles)
+
+
+def image_index(resources):
+    images = by_id(resources.get("imagens", []), "/recursos/imagens")
+    for identifier, row in images.items():
+        path = f"/recursos/imagens/{identifier}"
+        data = text_at(row.get("conteudo_base64"), path + "/conteudo_base64")
+        try:
+            decoded = base64.b64decode(data, validate=True)
+        except ValueError:
+            invalid(path + "/conteudo_base64", "Base64 inválido")
+        if type(row.get("bytes")) is not int or len(decoded) != row["bytes"]:
+            invalid(path + "/bytes", "tamanho diferente do conteúdo")
+        if sha256(decoded).hexdigest() != row.get("sha256"):
+            invalid(path + "/sha256", "hash diferente do conteúdo")
+    return images
+
+
+def validate_references(data, targets, blocks, table_rows, active):
+    stats = Counter()
+    used_images = set()
+
+    for row, address in dictionaries(data, ()):
+        path = "".join("/" + part.replace("~", "~0").replace("/", "~1") for part in address)
+        owner = address[2] if len(address) >= 3 and address[:2] == ("estrutura", "blocos") else None
+        live = owner in active if owner is not None else address[:1] != ("historico_migracao",)
+        for key, value in row.items():
+            if key not in targets:
+                continue
+            if (address, key) in (
+                (("catalogo",), "operacoes"),
+                (("historico_migracao",), "blocos_base_substituidos"),
+            ):
+                continue
+            destination = targets[key]
+            if live and key in BLOCK_REFERENCE_FIELDS and key not in HISTORICAL_REFERENCE_FIELDS:
+                destination = active
+            ref_path = f"{path}/{key}"
+            list_field = key.endswith("_ids") or key in HISTORICAL_REFERENCE_FIELDS or key in (
+                "operacoes", "referencia_ids_externas",
+            )
+            values = array_at(value, ref_path) if list_field else [value]
+            resolve_ids(values, destination, ref_path)
+            stats["referencias_verificadas"] += len(values)
+            if key == "tabela_id" and value not in table_rows:
+                invalid(ref_path, "o destino não é uma tabela")
+            if key == "imagem_id" and live:
+                used_images.add(value)
+
+        if address[:1] == ("indices_semanticos",) and "secao_id" in row:
+            for key in ("bloco_id", "heading_bloco_id", "tabela_id"):
+                if key in row and row["secao_id"] != blocks[row[key]]["secao_id"]:
+                    invalid(path + "/secao_id", f"seção não corresponde a {key}")
+        if "tabela_id" in row and "linha" in row:
+            if type(row["linha"]) is not int or row["linha"] not in table_rows.get(row["tabela_id"], ()):
+                invalid(path + "/linha", "linha sem destino na tabela")
+            stats["linhas_indexadas"] += 1
+
+        if "link" in row:
+            ref_path = path + "/link"
+            link = object_at(row["link"], ref_path)
+            url = text_at(link.get("url"), ref_path + "/url")
+            parsed = urlsplit(url)
+            if parsed.scheme not in ("http", "https") or not parsed.hostname or parsed.username or parsed.password:
+                invalid(ref_path + "/url", "URL HTTP(S) inválida")
+            if "bloco_destino_id" in link or "secao_destino_id" in link:
+                identifier = link.get("bloco_destino_id")
+                resolve_ids([identifier], active if live else blocks, ref_path + "/bloco_destino_id")
+                if link.get("secao_destino_id") != blocks[identifier].get("secao_id"):
+                    invalid(ref_path + "/secao_destino_id", "seção não corresponde ao bloco de destino")
+                stats["links_internos"] += 1
+                stats["links_internos_ativos"] += int(live)
+            else:
+                stats["links_externos"] += 1
+                stats["links_externos_ativos"] += int(live)
+    return stats, used_images
+
+
+def adapt(data):
+    """Return (active reading model, validation report) for a parsed source document."""
+    data = object_at(data, "")
+    if data.get("schema_version") != SOURCE_SCHEMA:
+        invalid("/schema_version", f"esperada versão de formato {SOURCE_SCHEMA}")
+    process = object_at(data.get("processo"), "/processo")
+    for field in ("id", "nome", "versao_proposta", "estado"):
+        text_at(process.get(field), f"/processo/{field}")
+    structure = object_at(data.get("estrutura"), "/estrutura")
+    opening = object_at(structure.get("abertura"), "/estrutura/abertura")
+    sections = by_id(structure.get("secoes"), "/estrutura/secoes")
+    navigation = by_id(structure.get("navegacao"), "/estrutura/navegacao")
+    opening_id = text_at(opening.get("id"), "/estrutura/abertura/id")
+    if opening_id in sections:
+        invalid("/estrutura/abertura/id", f"ID duplicado: {opening_id}")
+    all_sections = {opening_id: opening, **sections}
+    catalog = object_at(data.get("catalogo"), "/catalogo")
+    indexes = catalog_indexes(catalog)
+    semantic = object_at(data.get("indices_semanticos", {}), "/indices_semanticos")
+    glossary = by_id(semantic.get("glossario", []), "/indices_semanticos/glossario")
+    resources = object_at(data.get("recursos", {}), "/recursos")
+    images = image_index(resources)
+    blocks = object_at(structure.get("blocos"), "/estrutura/blocos")
+    children, table_rows = block_graph(blocks, catalog)
+    roots = []
+    for identifier, section in all_sections.items():
+        path = f"/estrutura/{identifier}/bloco_ids"
+        for root in array_at(section.get("bloco_ids"), path):
+            resolve_ids([root], blocks, path)
+            if blocks[root].get("secao_id") != identifier:
+                invalid(path, f"bloco {root} pertence a outra seção")
+            roots.append(root)
+    if len(set(roots)) != len(roots):
+        invalid("/estrutura", "bloco raiz repetido na navegação de conteúdo")
+    active = closure(roots, children, "/estrutura/blocos")
+    history = object_at(data.get("historico_migracao", {}), "/historico_migracao")
+    original = array_at(history.get("ordem_original_blocos_raiz", []), "/historico_migracao/ordem_original_blocos_raiz")
+    resolve_ids(original, blocks, "/historico_migracao/ordem_original_blocos_raiz")
+    archived = closure(original, children, "/historico_migracao/ordem_original_blocos_raiz") - active
+    orphaned = blocks.keys() - active - archived
+    if orphaned:
+        invalid("/estrutura/blocos", f"{len(orphaned)} bloco(s) sem vínculo ativo ou histórico: {min(orphaned)}")
+
+    targets = dict.fromkeys(BLOCK_REFERENCE_FIELDS, blocks)
+    targets.update({
+        "ordem_original_blocos_raiz": blocks,
+        "secao_id": all_sections.keys() | {blocks[i]["secao_id"] for i in archived},
+        "secao_ids": sections,
+        "imagem_id": images,
+        "macroatividade_id": indexes["macroatividades"],
+        "catalogo_macroatividade_id": indexes["macroatividades"],
+        "macro_ids": indexes["macroatividades"],
+        "atividade_id": indexes["atividades"],
+        "atividade_ids": indexes["atividades"],
+        "contexto_ids": indexes["macroatividades"].keys() | indexes["atividades"].keys(),
+        "artefato_id": indexes["artefatos"],
+        "artefato_ids": indexes["artefatos"],
+        "papel_id": indexes["papeis"],
+        "papel_ids": indexes["papeis"],
+        "operacao": indexes["operacoes"],
+        "operacoes": indexes["operacoes"],
+        "categoria_id": indexes["categorias"],
+        "template_id": indexes["templates"],
+        "template_ids": indexes["templates"],
+        "referencia_ids_externas": indexes["referencias_externas_reutilizaveis"],
+    })
+    stats, used_images = validate_references(data, targets, blocks, table_rows, active)
+
+    report = {
+        "schema_version": SOURCE_SCHEMA,
+        "processo_id": process["id"],
+        "versao_processo": process["versao_proposta"],
+        "estado_processo": process["estado"],
+        "secoes": len(sections),
+        "grupos_navegacao": len(navigation),
+        "macroatividades": len(indexes["macroatividades"]),
+        "subatividades": len(indexes["atividades"]) - len(indexes["contextos_adicionais"]),
+        "contextos_adicionais": len(indexes["contextos_adicionais"]),
+        "papeis": len(indexes["papeis"]),
+        "artefatos": len(indexes["artefatos"]),
+        "vinculos_atividade_artefato": activity_flows(indexes),
+        "verbetes": len(glossary),
+        "blocos_total": len(blocks),
+        "blocos_raiz_ativos": len(roots),
+        "blocos_ativos": len(active),
+        "blocos_historicos": len(archived),
+        "blocos_por_tipo_ativo": dict(Counter(blocks[i]["tipo"] for i in blocks if i in active)),
+        "referencias_estruturadas_ativas": sum(blocks[i]["tipo"] == "referencia_estruturada" for i in active),
+        "referencias_verificadas": stats["referencias_verificadas"],
+        "linhas_indexadas": stats["linhas_indexadas"],
+        "links_internos": stats["links_internos"],
+        "links_internos_ativos": stats["links_internos_ativos"],
+        "links_externos": stats["links_externos"],
+        "links_externos_ativos": stats["links_externos_ativos"],
+        "imagens_verificadas": len(images),
+        "imagens_ativas": len(used_images),
+    }
+    model = {
+        "versao_modelo_leitura": 1,
+        "schema_version": SOURCE_SCHEMA,
+        "processo": process,
+        "estrutura": {
+            "abertura": opening,
+            "secoes": list(sections.values()),
+            "navegacao": list(navigation.values()),
+            "blocos": {
+                identifier: {k: v for k, v in block.items() if k not in HISTORICAL_REFERENCE_FIELDS}
+                for identifier, block in blocks.items() if identifier in active
+            },
+        },
+        "catalogo": catalog,
+        "indices_semanticos": semantic,
+        "recursos": {"imagens": [row for identifier, row in images.items() if identifier in used_images]},
+    }
+    return model, report
+
+
+def unique_keys(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            invalid("", f"chave JSON duplicada: {key}")
+        result[key] = value
+    return result
+
+
+def reject_constant(value):
+    invalid("", f"valor JSON inválido: {value}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Valida um processo local no formato 1.0.0.")
+    parser.add_argument("source", type=Path, help="caminho do JSON de origem")
+    parser.add_argument("--model", action="store_true", help="emite o modelo de leitura em vez do relatório")
+    args = parser.parse_args()
+    try:
+        raw = args.source.read_bytes()
+        data = json.loads(raw.decode("utf-8-sig"), object_pairs_hook=unique_keys, parse_constant=reject_constant)
+        model, report = adapt(data)
+    except (OSError, ValueError, RecursionError) as exc:
+        parser.exit(1, f"Processo inválido: {exc}\n")
+    result = model if args.model else report
+    result["sha256_origem"] = sha256(raw).hexdigest()
+    encoded = json.dumps(result, indent=2, ensure_ascii=False) + "\n"
+    sys.stdout.buffer.write(encoded.encode("utf-8"))
+
+
+if __name__ == "__main__":
+    main()
