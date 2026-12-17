@@ -102,6 +102,9 @@ class ProcessReader:
         self.index = root / "index.html"
         self.section_pages = {key: root / "secoes" / (segment(key) + ".html") for key in self.sections}
         self.section_pages[self.structure["abertura"]["id"]] = self.index
+        self.activity_anchors = {heading: key for key, (_, heading) in self.activity_index.items()}
+        self.journey_activities = defaultdict(list)
+        self.journey_artifacts = defaultdict(list)
         self.artifact_index = root / "artefatos" / "index.html"
         self.artifact_pages = {key: self.artifact_index.parent / (segment(key) + ".html") for key in self.artifacts}
         self.role_index = root / "papeis" / "index.html"
@@ -160,6 +163,19 @@ class ProcessReader:
                             self.role_operations[role["papel_id"]][interaction["atividade_id"]].add(
                                 (name, label(role["tipo"], {}))
                             )
+
+    def add_journey_reference(self, activity, artifacts, journey, query, label):
+        entry = (journey, query, label)
+        self.journey_activities[activity].append(entry)
+        for key in artifacts:
+            self.journey_artifacts[key].append(entry)
+
+    def journey_backlinks(self, route, references):
+        if not references:
+            return ""
+        links = "".join(f'<li><a href="{href(route, path)}?{escape(query, quote=True)}">{escape(label)}</a></li>'
+                        for path, query, label in references)
+        return f'<details class="journey-backlinks"><summary>Cenas relacionadas na Jornada</summary><ul>{links}</ul></details>'
 
     def page(self, route, title, body, ancestors=(), identifier="", states=(), scripts=(), stylesheets=()):
         if route in self.files:
@@ -309,7 +325,9 @@ class ProcessReader:
             return (f'<section id="{anchor}" class="structured">'
                     f'{paragraph(block.get("descricao"))}{self.reference_html(page, block)}</section>')
         tag = HEADING_TAGS.get(block.get("estilo"), "p")
-        return f'<{tag} id="{anchor}">{self.paragraph_html(page, block)}</{tag}>'
+        body = f'<{tag} id="{anchor}">{self.paragraph_html(page, block)}</{tag}>'
+        activity = self.activity_anchors.get(identifier)
+        return body + self.journey_backlinks(page, self.journey_activities.get(activity))
 
     def index_body(self):
         opening = "".join(
@@ -403,6 +421,7 @@ class ProcessReader:
             href(route, self.artifact_index), back_label="Voltar ao catálogo",
             linked_roles={role_id: href(route, target) for role_id, target in self.role_pages.items()},
         )
+        body += self.journey_backlinks(route, self.journey_artifacts.get(key))
         body += section("Atividades relacionadas", f"<ul>{activities}</ul>" if activities else "")
         body += section("Artefatos relacionados", f"<ul>{related}</ul>" if related else "")
         states = tuple(value for value in (
@@ -550,13 +569,18 @@ class ProcessReader:
         return self.files
 
 
+    def render_bundle(self):
+        assets = ("reader.css", "search.js", "process-reading.js")
+        if self.map_page is not None:
+            assets += ("process-map.css", "process-map.js")
+        if self.journey_activities:
+            assets += ("journey-process-links.js",)
+        return self.index, self.render(), assets
+
+
 def render_reader(source, map_profile=None, *, journeys_entry=None):
     model, _ = read_process(source)
-    reader = ProcessReader(model, map_profile, journeys_entry=journeys_entry)
-    assets = ("reader.css", "search.js", "process-reading.js")
-    if reader.map_page is not None:
-        assets += ("process-map.css", "process-map.js")
-    return reader.index, reader.render(), assets
+    return ProcessReader(model, map_profile, journeys_entry=journeys_entry).render_bundle()
 
 
 def build_reader(source, output, map_profile=None):

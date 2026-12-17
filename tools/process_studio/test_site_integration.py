@@ -8,6 +8,9 @@ from unittest.mock import patch
 
 from tools.build_journey_site import build
 from tools.journey_player.build import apply_process_link
+from tools.journey_player.process_links import read_scene_links, resolve_scene_links
+from tools.process_studio.adapter import read_process
+from tools.process_studio.reader import ProcessReader
 from tools.process_studio.test_adapter import document
 
 
@@ -60,6 +63,46 @@ class SiteIntegrationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "--map-profile requer --process-source"):
             build(self.source, output, map_profile=self.root / "profile.json")
         self.assertFalse(output.exists())
+
+    def test_resolves_versioned_scene_links_in_both_directions(self):
+        data = json.loads(self.process.read_text(encoding="utf-8"))
+        data["indices_semanticos"]["macroatividades"] = [{
+            "macroatividade_id": "FILA", "secao_id": "reservas",
+            "subatividades": [{"atividade_id": "ENTRAR", "heading_bloco_id": "regra"}],
+        }]
+        self.process.write_text(json.dumps(data), encoding="utf-8")
+        model, _ = read_process(self.process)
+        reader = ProcessReader(model)
+        activity = reader.activities["ENTRAR"]
+        artifact = activity["fluxo_artefatos"][0]["artefato_id"]
+        manifest = self.root / "demo.process-links.json"
+        scenario = {"id": "demo", "title": "Jornada de teste", "beats": [{"id": "B-001"}]}
+        row = {"beatId": "B-001", "activityId": "ENTRAR", "artifactIds": [artifact]}
+        body = {"processId": "emprestimos", "processVersion": "2.0", "scenes": [row]}
+        manifest.write_text(json.dumps(body), encoding="utf-8")
+        route = PurePosixPath("journeys/demo.html")
+
+        rows = resolve_scene_links(manifest, scenario, reader, route)
+        self.assertEqual(rows[0][:4], ("B-001", "ENTRAR", reader.section_pages["reservas"], "regra"))
+        _, pages, static = reader.render_bundle()
+        self.assertIn("journey-process-links.js", static)
+        for target in (reader.section_pages["reservas"], reader.artifact_pages[artifact]):
+            self.assertIn("journeys/demo.html?cena=B-001&amp;skipTour=1", pages[target])
+
+        for change, message in [
+            ({"processVersion": "2.1"}, "processo e versão"),
+            ({"scenes": [{**row, "activityId": "OUTRA"}]}, "atividade sem âncora"),
+            ({"scenes": [{**row, "artifactIds": ["OUTRO"]}]}, "artefato inexistente"),
+            ({"scenes": [{**row, "beatId": "B-002"}]}, "cena sem destino"),
+            ({"scenes": [row, row]}, "cena duplicada"),
+        ]:
+            with self.subTest(change=change):
+                manifest.write_text(json.dumps({**body, **change}), encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, message):
+                    resolve_scene_links(manifest, scenario, reader, route)
+
+    def test_missing_manifest_keeps_existing_journey_unlinked(self):
+        self.assertIsNone(read_scene_links(self.root / "absent.process-links.json", {}))
 
     def test_process_link_is_relative_from_journey_pages(self):
         original = b'<head></head><header><div class="top-actions"></div></header>'
