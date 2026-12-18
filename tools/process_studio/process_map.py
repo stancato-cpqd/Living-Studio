@@ -1,5 +1,6 @@
 """Lay out the process catalog and optionally decorate the map with local artwork."""
 
+from collections import defaultdict
 from hashlib import sha256
 from html import escape
 from itertools import product
@@ -198,11 +199,21 @@ def connection_path(source, target, gutter=None):
             f" L{gutter} {approach} C{gutter} {approach} {x2} {approach} {x2} {y2}")
 
 
-def build_map(macros, process_id, artwork_profile=None, *, transitions=None, parallel_groups=()):
+def build_map(macros, process_id, artwork_profile=None, *, transitions=None, parallel_groups=(), rules=()):
     """Generate station geometry in catalog order and route the selected connections."""
     artwork, animations, rig_artboard, effects_artboard = {}, {}, (1, 1), (1, 1)
     if artwork_profile is not None:
         artwork, animations, rig_artboard, effects_artboard = read_artwork(artwork_profile, process_id, macros)
+    rules_by_station = defaultdict(list)
+    conditional = set()
+    declared_returns = set()
+    for rule in rules:
+        key, kind = rule["macroatividade_id"], rule["tipo"]
+        rules_by_station[key].append(rule)
+        if kind == "condicional":
+            conditional.add(key)
+        elif kind == "retorno":
+            declared_returns.update((key, target) for target in rule["macro_ids"])
     rows = station_rows(macros, parallel_groups)
     connections, gutters = plan_connections(rows, transitions)
     columns = max(map(len, rows))
@@ -227,6 +238,7 @@ def build_map(macros, process_id, artwork_profile=None, *, transitions=None, par
             stations[key] = {
                 "macroatividade_id": key, "label": macros[key]["nome"],
                 "x": x, "y": y, "width": station_width, "illustrated": key in artwork,
+                "rules": rules_by_station.get(key, ()),
                 **animations.get(key, {}),
             }
 
@@ -238,7 +250,9 @@ def build_map(macros, process_id, artwork_profile=None, *, transitions=None, par
         elif side == "right":
             gutter = left_padding + content_width - 40 + lane_spacing * lane
         edges.append({
-            "from": source, "to": target, "return": returning,
+            "from": source, "to": target,
+            "return": returning or (source, target) in declared_returns,
+            "conditional": source in conditional or target in conditional,
             "path": connection_path(stations[source], stations[target], gutter),
         })
     station_list = list(stations.values())
@@ -246,7 +260,7 @@ def build_map(macros, process_id, artwork_profile=None, *, transitions=None, par
         "world": {"width": width, "height": station_list[-1]["y"] + 32},
         "rig_artboard": rig_artboard, "effects_artboard": effects_artboard,
         "stations": station_list, "edges": edges, "explicit_transitions": transitions is not None,
-        "parallel_rows": parallel_rows,
+        "parallel_rows": parallel_rows, "has_rules": bool(rules),
     }, artwork
 
 
@@ -285,12 +299,18 @@ def station_markup(route, station, profile, title, target):
         image = href(route, route.parent / "mapa-assets" / f"{identifier}.webp")
         scene = (f'<span class="scene"><img src="{image}" alt="" draggable="false">'
                  f'{rig_markup(station, profile, image)}{effect_markup(station, profile)}</span>')
+    rules = station["rules"]
+    label = " · ".join([identifier, title, *(row["titulo"] for row in rules)])
+    tags = ('<span class="station-rules">' + "".join(
+        f'<span data-rule-badge="{row["tipo"]}">{escape(row["titulo"])}</span>' for row in rules
+    ) + "</span>") if rules else ""
     return f"""
 <a class="map-station" id="{anchor}" data-station="{escape(identifier)}"
    href="{destination}"
    style="--x:{100 * station['x'] / width:.6f}%;--y:{100 * station['y'] / height:.6f}%;--w:{100 * station['width'] / width:.6f}%"
-   aria-label="{escape(identifier + ' · ' + title)}" title="{escape(title)}">
+   aria-label="{escape(label)}" title="{escape(title)}">
   {scene}
+  {tags}
   <span class="station-label"><b>{escape(identifier)}</b><span class="station-name">{escape(station["label"])}</span></span>
 </a>"""
 
@@ -298,14 +318,76 @@ def station_markup(route, station, profile, title, target):
 def edge_markup(edge, index):
     path = escape(edge["path"])
     kind = ' map-edge--return' if edge['return'] else ''
+    if edge["conditional"]:
+        kind += " map-edge--conditional"
     return (f'<g class="map-edge{kind}" data-from="{escape(edge["from"])}" data-to="{escape(edge["to"])}">'
             f'<path d="{path}" marker-end="url(#map-arrow)"/>'
             f'<path d="{path}" class="map-signal" pathLength="100" style="--delay:{-index * .31:.3f}s"/></g>')
 
 
-def map_body(route, profile, nodes):
+def rule_card(rule, source):
+    return (f'<li class="map-rule" data-rule-kind="{rule["tipo"]}">'
+            f'<strong>{escape(rule["titulo"])}</strong>{paragraph(rule["descricao"])}'
+            f'<a href="{source}">Ver referência no processo</a></li>')
+
+
+def main_flow_body(route, layout, nodes, flow, rules, rule_sources, level_links):
+    """Render a sequence with local fork/join branches and nested subprocesses."""
+    stations = {row["macroatividade_id"]: row for row in layout["stations"]}
+
+    def render_station(key):
+        station = stations[key]
+        title, _, target = nodes[key]
+        art = ""
+        if station["illustrated"]:
+            image = href(route, route.parent / "mapa-assets" / f"{key}.webp")
+            art = f'<img src="{image}" alt="" loading="lazy">'
+        label = f'<strong><small>{escape(key)}</small> {escape(title)}</strong>'
+        destination = f'<a href="{href(route, target)}">{art}{label}</a>' if target is not None else art + label
+        tags = " · ".join(escape(rule["titulo"]) for rule in station["rules"])
+        note = f'<p>{tags}</p>' if tags else ""
+        return (f'<article class="flow-node" id="estacao-{quote(key, safe="")}" '
+                f'data-flow-station="{escape(key)}">{destination}{note}</article>')
+
+    def sequence(items):
+        return '<div class="flow-sequence">' + "".join(
+            '<div class="flow-step">' + node(item) + "</div>" for item in items
+        ) + "</div>"
+
+    def node(item):
+        if "macroatividade_id" in item:
+            return render_station(item["macroatividade_id"])
+        kind = item["tipo"]
+        title = escape(item["titulo"])
+        children = item["etapas"]
+        if kind == "paralelo":
+            branches = "".join('<div class="flow-branch">' + node(child) + "</div>" for child in children)
+            return (f'<section class="flow-parallel" aria-label="{title}"><h3>{title}</h3>'
+                    f'<div class="flow-branches" style="--branches:{len(children)}">{branches}</div></section>')
+        level = item.get("flight_level_id")
+        badge = f'<a class="flow-level" href="{level_links[level]}">{escape(level)}</a>' if level else ""
+        return (f'<section class="flow-group flow-group--{kind}" data-flight-level="{escape(level or "")}">'
+                f'<h2>{badge}{title}</h2>{sequence(children)}</section>')
+
+    decisions = "".join(rule_card(rule, rule_sources[rule["bloco_id"]]) for rule in rules)
+    support = "".join(render_station(key) for key in flow.get("apoio", []))
+    support_panel = f'<section class="panel"><h2>Apoio, quando necessário</h2>{support}</section>' if support else ""
+    rules_panel = f'<section class="panel"><h2>Regras do fluxo</h2><ul>{decisions}</ul></section>' if decisions else ""
+    return f"""
+<div class="map-layout">
+  <section class="map-panel flow-diagram" aria-label="Fluxo principal">
+    {sequence(flow["etapas"])}
+  </section>
+  <aside class="map-sidebar" aria-label="Apoio e regras">
+    {support_panel}
+    {rules_panel}
+  </aside>
+</div>"""
+
+
+def map_body(route, profile, nodes, rule_sources):
     width, height = profile["world"]["width"], profile["world"]["height"]
-    stations, descriptions, links, connections = [], [], [], []
+    stations, descriptions, links, connections, rules = [], [], [], [], []
     for station in profile["stations"]:
         key = station["macroatividade_id"]
         title, description, target = nodes[key]
@@ -315,14 +397,24 @@ def map_body(route, profile, nodes):
             item = escape(title)
         else:
             target_url = href(route, target)
-            link = f'<a class="back-link" href="{target_url}">Abrir macroatividade</a>'
+            link = f'<a class="back-link" data-station-open href="{target_url}">Abrir macroatividade</a>'
             item = f'<a href="{target_url}">{escape(title)}</a>'
+        cards = "".join(rule_card(row, rule_sources[row["bloco_id"]]) for row in station["rules"])
+        if cards:
+            rules.append(f'<div class="map-rule-group"><h3>{escape(title)}</h3><ul>{cards}</ul></div>')
+        selected_rules = f"<ul>{cards}</ul>" if cards else ""
         descriptions.append(f'<article data-station-detail="{escape(key)}" hidden>'
                             f'<p class="record-id">{escape(key)}</p><h2>{escape(title)}</h2>'
-                            f'{paragraph(description)}{link}</article>')
+                            f'{paragraph(description)}{selected_rules}{link}</article>')
         links.append(f'<li>{item}</li>')
     for edge in profile["edges"]:
-        connections.append(f'<li>{escape(nodes[edge["from"]][0])} → {escape(nodes[edge["to"]][0])}</li>')
+        kinds = []
+        if edge["return"]:
+            kinds.append("retorno")
+        if edge["conditional"]:
+            kinds.append("condicional")
+        label = f" ({' e '.join(kinds)})" if kinds else ""
+        connections.append(f'<li>{escape(nodes[edge["from"]][0])} → {escape(nodes[edge["to"]][0])}{label}</li>')
     bands, groups = [], []
     for group in profile["parallel_rows"]:
         y = group["y"]
@@ -336,6 +428,12 @@ def map_body(route, profile, nodes):
     explicit = profile["explicit_transitions"]
     note = ("As setas seguem as transições declaradas no JSON. As setas tracejadas indicam retornos ou ciclos."
             if explicit else "As setas indicam a sequência de leitura das estações ou faixas paralelas.")
+    rules_panel = ""
+    if profile["has_rules"]:
+        rules_panel = '<section class="panel" aria-label="Regras do fluxo"><h2>Regras do fluxo</h2>' + "".join(rules) + "</section>"
+        introduction = "As setas mostram as relações declaradas no JSON." if explicit else note
+        note = (f"{introduction} Linhas pontilhadas indicam caminhos condicionais "
+                "e linhas tracejadas indicam retornos. As regras descrevem as decisões do processo.")
     if not connections:
         connections.append("<li>Nenhuma conexão definida.</li>")
     return f"""
@@ -367,6 +465,7 @@ def map_body(route, profile, nodes):
       <details><summary>Conexões do mapa</summary><ul>{"".join(connections)}</ul></details>
     </section>
     {group_panel}
+    {rules_panel}
     <p class="map-source">{note}</p>
   </aside>
 </div>"""

@@ -177,6 +177,73 @@ class ProcessMapTests(unittest.TestCase):
                 with self.assertRaisesRegex(ProcessInputError, "/catalogo/grupos_paralelos_macroatividades.*" + error):
                     self.build("invalid-parallel")
 
+    def test_operational_rules_link_to_sources_and_style_a_same_row_return(self):
+        data = json.loads(self.source.read_text(encoding="utf-8"))
+        catalog = data["catalogo"]
+        catalog["grupos_paralelos_macroatividades"] = [["FILA", "ENTREGA"]]
+        catalog["transicoes_macroatividades"] = [["ENTREGA", "FILA"], ["FILA", "ENTREGA"]]
+        catalog["regras_mapa_macroatividades"] = [
+            {"macroatividade_id": "FILA", "tipo": "condicional", "titulo": "Quando necessário",
+             "descricao": "Reutilizar recursos.", "bloco_id": "regra"},
+            {"macroatividade_id": "ENTREGA", "tipo": "retorno", "titulo": "Retestar",
+             "descricao": "Corrigir e verificar.", "bloco_id": "regra", "macro_ids": ["FILA"]},
+        ]
+        self.source.write_text(json.dumps(data), encoding="utf-8")
+        index = self.build("rules")
+        page = (index.parent / "mapa.html").read_text(encoding="utf-8")
+        self.assertIn('data-rule-badge="condicional"', page)
+        self.assertIn('class="map-edge map-edge--return map-edge--conditional" data-from="ENTREGA"', page)
+        self.assertIn('href="secoes/reservas.html#regra">Ver referência no processo', page)
+        self.assertIn('data-station-open href="secoes/reservas.html"', page)
+
+    def test_operational_rules_need_active_sources_and_declared_returns(self):
+        data = json.loads(self.source.read_text(encoding="utf-8"))
+        catalog = data["catalogo"]
+        rule = {"macroatividade_id": "ENTREGA", "tipo": "retorno", "titulo": "Retestar",
+                "descricao": "Corrigir e verificar.", "bloco_id": "regra", "macro_ids": ["FILA"]}
+        catalog["regras_mapa_macroatividades"] = [rule]
+        self.source.write_text(json.dumps(data), encoding="utf-8")
+        with self.assertRaisesRegex(ProcessInputError, "retorno sem transição declarada"):
+            self.build("missing-return")
+        catalog["transicoes_macroatividades"] = [["ENTREGA", "FILA"]]
+        rule["bloco_id"] = "inexistente"
+        self.source.write_text(json.dumps(data), encoding="utf-8")
+        with self.assertRaisesRegex(ProcessInputError, "bloco_id.*referência sem destino"):
+            self.build("missing-rule-source")
+
+    def test_main_flow_renders_only_its_declared_sequence_and_moves_support_aside(self):
+        data = json.loads(self.source.read_text(encoding="utf-8"))
+        data["indices_semanticos"]["flight_levels"] = [{"id": "FL1", "secao_id": "reservas"}]
+        data["catalogo"]["fluxo_principal_mapa"] = {
+            "etapas": [{"tipo": "subprocesso", "flight_level_id": "FL1", "titulo": "Operação",
+                        "etapas": [{"macroatividade_id": "FILA"}]}],
+            "apoio": ["ENTREGA"],
+        }
+        self.source.write_text(json.dumps(data), encoding="utf-8")
+        index = self.build("main-flow")
+        page = (index.parent / "mapa.html").read_text(encoding="utf-8")
+        self.assertIn('data-flight-level="FL1"', page)
+        self.assertIn('href="secoes/reservas.html">FL1', page)
+        self.assertIn('data-flow-station="FILA"', page)
+        self.assertIn('data-flow-station="ENTREGA"', page.split('<aside class="map-sidebar"')[1])
+        self.assertNotIn('class="map-edge"', page)
+        self.assertEqual(page.count('src="mapa-assets/'), 2)
+
+    def test_main_flow_rejects_repeated_missing_and_unknown_flight_levels(self):
+        data = json.loads(self.source.read_text(encoding="utf-8"))
+        first = {"macroatividade_id": "FILA"}
+        for flow, message in [
+            ({"etapas": [first], "apoio": ["FILA"]}, "apoio repetida"),
+            ({"etapas": [first]}, "todas as macroatividades"),
+            ({"etapas": [{"tipo": "grupo", "titulo": "Operação", "flight_level_id": "FL9", "etapas": [first]}],
+              "apoio": ["ENTREGA"]}, "flight_level_id.*FL9"),
+        ]:
+            with self.subTest(flow=flow):
+                data["catalogo"]["fluxo_principal_mapa"] = flow
+                self.source.write_text(json.dumps(data), encoding="utf-8")
+                with self.assertRaisesRegex(ProcessInputError, message):
+                    self.build("invalid-flow")
+
     def test_missing_artwork_does_not_block_the_map(self):
         self.profile["stations"][1]["illustration"] = "missing.webp"
         index = self.build("partial")
