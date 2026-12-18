@@ -123,14 +123,19 @@
     timer = setTimeout(() => {
       const active = document.activeElement;
       const focused = focusTerm(active);
-      if (focused && home.contains(focused)) show(focused, active);
+      if (focused && active.matches(':focus-visible') && home.contains(focused)) show(focused, active);
       else hide();
     }, 180);
   });
   home.addEventListener('focusin', event => {
     const term = focusTerm(event.target);
-    if (term) show(term, event.target);
-    else hide();
+    if (term && event.target.matches(':focus-visible')) show(term, event.target);
+    else if (term !== trigger) hide();
+  });
+  home.addEventListener('click', event => {
+    if (event.pointerType !== 'touch') return;
+    const term = event.target.closest('[data-map-definition][tabindex]');
+    if (term) show(term);
   });
   home.addEventListener('focusout', () => hide());
   document.addEventListener('keydown', event => {
