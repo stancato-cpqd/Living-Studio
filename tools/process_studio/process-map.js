@@ -10,20 +10,21 @@
   const details = [...selection.querySelectorAll('[data-station-detail]')];
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const home = panel.closest('.playbook-home');
-  const pause = (home || toolbar).querySelector('[data-map-action="pause"]');
+  const pause = (home ? document.querySelector('.playbook-bar') : toolbar).querySelector('[data-map-action="pause"]');
   const open = toolbar.querySelector('[data-map-open]');
   const ratio = world.offsetWidth / world.offsetHeight;
   const preference = 'living-studio.process-map-paused';
   let paused = false;
   let current = null;
   let fitted = false;
+  let manualZoom = false;
   let pinch = null;
   try { paused = localStorage.getItem(preference) === 'true'; } catch {}
 
   const availableWidth = () => Math.max(1, Math.min(
     viewport.clientWidth - 16,
     home ? Math.max(310, viewport.clientHeight * .697) : 520,
-    home ? 640 : 520,
+    home ? 540 : 520,
   ));
   const fitWidth = () => Math.min(availableWidth(), Math.max(1, viewport.clientHeight - 16) * ratio);
   const smooth = () => paused || reduced.matches ? 'instant' : 'smooth';
@@ -67,6 +68,7 @@
     if (!current) return;
     if (recenter) {
       fitted = false;
+      manualZoom = false;
       const zoomForStation = Math.min(viewport.clientWidth * .80, viewport.clientHeight * .65, 435);
       const stationRatio = current.offsetWidth / world.offsetWidth;
       zoom(Math.max(availableWidth(), zoomForStation / stationRatio), point(current));
@@ -106,6 +108,8 @@
         const key = current?.dataset.station;
         history.pushState(null, '', location.pathname + location.search);
         reveal(false);
+        fitted = false;
+        manualZoom = false;
         zoom(availableWidth(), [.5, 0]);
         [...home.querySelectorAll('[data-map-select]')].find(item => item.dataset.mapSelect === key)?.focus();
       }
@@ -113,16 +117,22 @@
   }
   addEventListener('hashchange', () => {
     reveal();
-    if (!current) zoom(availableWidth(), [.5, 0]);
+    if (!current) {
+      fitted = false;
+      manualZoom = false;
+      zoom(availableWidth(), [.5, 0]);
+    }
   });
   toolbar.addEventListener('click', event => {
     switch (event.target.closest('[data-map-action]')?.dataset.mapAction) {
       case 'zoom-in':
         fitted = false;
+        manualZoom = true;
         zoom(world.offsetWidth * 1.23, center());
         break;
       case 'zoom-out':
         fitted = false;
+        manualZoom = true;
         zoom(world.offsetWidth / 1.23, center());
         break;
       case 'fit':
@@ -144,13 +154,18 @@
     if (pinch && event.touches.length === 2) {
       if (event.cancelable) event.preventDefault();
       fitted = false;
+      manualZoom = true;
       zoom(pinch.width * distance(event.touches) / pinch.distance, pinch.center, 'instant');
     }
   }, {passive: false});
   const endPinch = () => { pinch = null; };
   viewport.addEventListener('touchend', endPinch);
   viewport.addEventListener('touchcancel', endPinch);
-  addEventListener('resize', () => zoom(fitted ? fitWidth() : world.offsetWidth, current ? point(current) : center(), 'instant'));
+  addEventListener('resize', () => {
+    if (fitted) zoom(fitWidth(), [.5, .5], 'instant');
+    else if (home && !manualZoom && !current) zoom(availableWidth(), viewport.scrollTop ? center() : [.5, 0], 'instant');
+    else zoom(world.offsetWidth, current ? point(current) : center(), 'instant');
+  });
   zoom(availableWidth(), [.5, 0], 'instant');
   reveal();
 })();

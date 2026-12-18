@@ -46,6 +46,7 @@ BOOK = """
     <path d="M132 63L147 58V91L139 86L132 97Z" fill="#00d7bf"/>
   </g>
   <path fill="#76ffe5" d="M98 3Q98 21 115 22Q98 24 98 41Q96 24 80 22Q96 21 98 3M153 4Q154 13 163 14Q154 15 153 24Q152 15 143 14Q152 13 153 4"/>
+  <circle fill="#76ffe5" cx="46" cy="28" r="3"/><circle fill="#76ffe5" cx="125" cy="20" r="2"/>
 </svg>"""
 
 
@@ -80,6 +81,29 @@ def station_labels(nodes, *, software):
     }
 
 
+def header_for(reader):
+    def header(navigation, theme):
+        title = escape(reader.process["nome"])
+        mark = '<strong>CPQD</strong>' if reader.process["id"] == "CPQD-DESENVOLVER-SOFTWARE" else ""
+        state = escape(label(reader.process["estado"], PROCESS_STATES))
+        return f"""
+<header class="playbook-bar">
+  <a class="playbook-brand" href="{href(reader.index, reader.index)}">{mark}{title}</a>
+  <a class="playbook-icon" href="{href(reader.index, reader.search)}" aria-label="Buscar no processo" title="Buscar no processo">{icon("D")}</a>
+  <details class="playbook-settings">
+    <summary class="playbook-icon" aria-label="Configurações" title="Configurações">{icon("S")}</summary>
+    <div class="playbook-menu">
+      <p>{state}</p>
+      {navigation}
+      <a href="#documentacao">Documentação</a>
+      <button type="button" class="theme-button" data-map-action="pause" aria-pressed="false" hidden>Pausar animações</button>
+      {theme}
+    </div>
+  </details>
+</header>"""
+    return header
+
+
 def sidebar(reader, nodes):
     def perspective(target, title, count, art, kind):
         return (f'<a class="playbook-card {kind}" href="{href(reader.index, target)}">'
@@ -106,7 +130,6 @@ def sidebar(reader, nodes):
     roles = perspective(reader.role_index, "Papéis e responsabilidades", f"{len(reader.roles)} perfis", team, "playbook-team")
     glossary = perspective(reader.glossary, "Glossário", f"{len(reader.glossary_terms)} verbetes", BOOK, "playbook-book")
     version = escape(reader.process["versao_proposta"])
-    state = escape(label(reader.process["estado"], PROCESS_STATES))
     return f"""
 <div class="playbook-directory">
   <p class="playbook-meta">{escape(reader.process["nome"])} · v{version}</p>
@@ -114,11 +137,4 @@ def sidebar(reader, nodes):
   <ol class="playbook-phases">{"".join(phases)}</ol>
   <h2>Explore por perspectiva</h2>
   <div class="playbook-perspectives">{roles}{glossary}</div>
-  <div class="playbook-links">
-    <span>{state}</span>
-    <a href="{href(reader.index, reader.overview)}">Visão geral</a>
-    <a href="{href(reader.index, reader.map_page)}">Fluxo e regras</a>
-    <a href="#documentacao">Documentação</a>
-    <button type="button" class="theme-button" data-map-action="pause" aria-pressed="false" hidden>Pausar animações</button>
-  </div>
 </div>"""

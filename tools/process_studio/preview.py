@@ -87,7 +87,7 @@ def card(page, target, identifier, title, description="", context=""):
 
 def page_html(
     page, index, process, title, body, ancestors=(), identifier="", states=(),
-    *, navigation=(), stylesheets=(), scripts=(),
+    *, navigation=(), stylesheets=(), scripts=(), header=None,
 ):
     crumbs = "".join(
         f'<li><a href="{href(page, target)}">{escape(name)}</a></li>'
@@ -105,6 +105,15 @@ def page_html(
         for name, target in navigation
     )
     nav = f'<nav class="studio-nav" aria-label="Process Studio">{nav_links}</nav>' if nav_links else ""
+    theme = '<button type="button" id="theme" class="theme-button" aria-haspopup="dialog" hidden>Tema</button>'
+    topbar = header(nav, theme) if header else f"""
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="{href(page, index)}">Living Studio <span>Processos</span></a>
+    {nav}
+    {theme}
+  </div>
+</header>"""
     extra_scripts = "\n".join(f'<script defer src="{href(page, STATIC / name)}"></script>' for name in scripts)
     styles = "\n".join(
         f'<link rel="stylesheet" href="{href(page, STATIC / name)}">'
@@ -123,13 +132,7 @@ def page_html(
 </head>
 <body>
 <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
-<header class="topbar">
-  <div class="topbar-inner">
-    <a class="brand" href="{href(page, index)}">Living Studio <span>Processos</span></a>
-    {nav}
-    <button type="button" id="theme" class="theme-button" aria-haspopup="dialog" hidden>Tema</button>
-  </div>
-</header>
+{topbar}
 <div class="shell">
   {breadcrumb}
   <main id="conteudo" tabindex="-1" data-process-root="{href(page, index)}">
@@ -272,7 +275,9 @@ def write_process_files(output, files, extra_assets=()):
     for asset in ("tokens.css", "themes.css", "theme.js"):
         copyfile(DESIGN_SYSTEM / asset, static / asset)
     for asset in ("preview.css", *extra_assets):
-        copyfile(Path(__file__).with_name(asset), static / asset)
+        target = static / asset
+        target.parent.mkdir(parents=True, exist_ok=True)
+        copyfile(Path(__file__).parent / asset, target)
     for route, content in files.items():
         target = output / route
         target.parent.mkdir(parents=True, exist_ok=True)

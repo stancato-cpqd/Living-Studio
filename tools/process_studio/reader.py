@@ -13,7 +13,7 @@ from urllib.parse import quote
 
 from tools.process_studio.adapter import ProcessInputError, read_process
 from tools.character_library import LIBRARY, asset_path, process_role_characters
-from tools.process_studio.playbook import map_layout, sidebar, station_labels
+from tools.process_studio.playbook import header_for, map_layout, sidebar, station_labels
 from tools.process_studio.process_map import build_map, main_flow_body, map_body, read_portraits
 from tools.process_studio.preview import (
     ARTIFACT_STATES, FLOW_LABELS, PROCESS_STATES, artifact_body, card,
@@ -131,7 +131,7 @@ class ProcessReader:
                 rules=self.map_rules,
             )
             self.map_title = "Mapa ilustrado do processo" if map_assets else "Mapa do processo"
-            self.navigation = (*self.navigation[:1], ("Mapa", self.map_page), *self.navigation[1:])
+            self.navigation = (*self.navigation[:1], ("Fluxo e regras", self.map_page), *self.navigation[1:])
         else:
             map_assets = {}
         self.images = {}
@@ -191,13 +191,14 @@ class ProcessReader:
                         for path, query, label in references)
         return f'<details class="journey-backlinks"><summary>Cenas relacionadas na Jornada</summary><ul>{links}</ul></details>'
 
-    def page(self, route, title, body, ancestors=(), identifier="", states=(), scripts=(), stylesheets=()):
+    def page(self, route, title, body, ancestors=(), identifier="", states=(), scripts=(), stylesheets=(), header=None):
         if route in self.files:
             raise ProcessInputError(f"Rota repetida: {route}")
         self.files[route] = page_html(
             route, self.index, self.process, title, body, ancestors, identifier,
             states or (label(self.process["estado"], PROCESS_STATES),),
             navigation=self.navigation, stylesheets=("reader.css", *stylesheets), scripts=("process-reading.js", *scripts),
+            header=header,
         )
 
     def search_form(self, page, *, filters=False):
@@ -570,7 +571,7 @@ class ProcessReader:
         origin = ((self.process["nome"], self.index),)
         if self.map_page is not None:
             self.page(self.index, self.process["nome"], self.playbook_body(), scripts=("process-map.js",),
-                      stylesheets=("process-map.css", "playbook.css"))
+                      stylesheets=("process-map.css", "playbook.css"), header=header_for(self))
         else:
             self.page(self.index, self.process["nome"], self.index_body())
         self.page(self.overview, "Visão geral", self.overview_body(), origin)
@@ -613,7 +614,9 @@ class ProcessReader:
     def render_bundle(self):
         assets = ("reader.css", "search.js", "process-reading.js")
         if self.map_page is not None:
-            assets += ("process-map.css", "process-map.js", "playbook.css")
+            assets += ("process-map.css", "process-map.js", "playbook.css",
+                       "fonts/inter.woff2", "fonts/jetbrains-mono.woff2",
+                       "fonts/inter-OFL.txt", "fonts/jetbrains-mono-OFL.txt")
         if self.journey_activities:
             assets += ("journey-process-links.js",)
         return self.index, self.render(), assets
