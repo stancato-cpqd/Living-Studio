@@ -60,6 +60,14 @@ python -m unittest tools.process_studio.test_reader
 
 Abra `http://127.0.0.1:8765/processes/cpqd-desenvolver-software/0.12/index.html` para a minuta v0.12. O HTML e o índice de busca contêm material da minuta. Use um diretório novo fora do Git e mantenha o servidor no loopback. As páginas e os links funcionam com JavaScript desativado. O seletor de tema e a busca no índice local usam JavaScript.
 
+## Exportações do leitor
+
+**Visão geral** mostra o BPMN acima das macroatividades e oferece acesso à documentação. O mesmo SVG aparece na visualização da documentação e no arquivo `documentacao.md`. O arquivo `documentacao.zip` inclui o Markdown, as imagens do documento e o BPMN editável para abrir localmente. Os links para fichas e páginas externas ao documento apontam para a navegação do site.
+
+O build gera essas saídas na rota `processes/<id>/<versão>/` a partir do conteúdo ativo. A versão de origem permanece registrada no pacote cifrado e em `process-content/release.json`. A publicação atual seleciona uma versão por build. Versões anteriores podem ser regeneradas a partir da respectiva revisão do pacote.
+
+O `processo.bpmn` inclui geometria BPMN DI e usa `isExecutable="false"`. Se `fluxo_principal_mapa` estiver declarado, usa a sequência e os paralelos desse recorte. Macroatividades de apoio aparecem isoladas. Na ausência desse campo, usa transições explícitas com saída e entrada inequívocas. A ordem de leitura, as relações entre artefatos e regras textuais não estabelecem fluxo de controle. Um BPMN operacional exige a modelagem da sequência entre subatividades, dos eventos, das condições e das responsabilidades de execução.
+
 ## Mapa ilustrado local
 
 O leitor gera a aba **Mapa** quando o JSON contém macroatividades. As estações seguem a ordem de `catalogo.macroatividades` e apontam para as seções do índice semântico quando disponíveis. Quando o catálogo declara o campo opcional `transicoes_macroatividades`, o mapa desenha os pares direcionados `[origem, destino]` exatamente como foram declarados, usando IDs de macroatividades. Mais de um destino na mesma origem forma uma ramificação. Arestas para uma estação anterior e ciclos na própria estação são tracejados. Cada par deve ser único e seus dois IDs precisam existir no catálogo.

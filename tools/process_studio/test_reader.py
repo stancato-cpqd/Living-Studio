@@ -6,6 +6,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 from urllib.parse import unquote, urlsplit
+from zipfile import ZipFile
 
 from tools.process_studio.reader import build_reader
 from tools.process_studio.test_adapter import document
@@ -111,6 +112,24 @@ class ReaderTests(unittest.TestCase):
         for row in rows:
             self.check_target(self.pages / "busca.html", row["href"], pages)
             self.assertNotIn("Regra histórica", row["texto"])
+
+    def test_versioned_markdown_and_classic_reader_share_the_bpmn(self):
+        overview = (self.pages / "visao-geral.html").read_text(encoding="utf-8")
+        preview = (self.pages / "documentacao.html").read_text(encoding="utf-8")
+        markdown = (self.pages / "documentacao.md").read_text(encoding="utf-8")
+        self.assertEqual(self.pages.name, "2.0")
+        self.assertIn("Versão 2.0", markdown)
+        self.assertIn('<a href="#fluxo">Fluxo</a>', markdown)
+        self.assertIn("<table>", markdown)
+        self.assertIn("Pedido de empréstimo", markdown)
+        self.assertNotIn("Regra histórica", markdown)
+        self.assertIn('download>Baixar Markdown', preview)
+        self.assertIn('src="processo-bpmn.svg"', overview.split("Macroatividades</h2>")[0])
+        self.assertIn('src="processo-bpmn.svg"', preview)
+        self.assertIn("![Diagrama BPMN](processo-bpmn.svg)", markdown.split("## Reservas")[0])
+        with ZipFile(self.pages / "documentacao.zip") as archive:
+            for filename in ("documentacao.md", "processo-bpmn.svg", "processo.bpmn"):
+                self.assertEqual(archive.read(filename), (self.pages / filename).read_bytes())
 
     def check_target(self, path, reference, pages):
         with self.subTest(path=path.name, reference=reference):

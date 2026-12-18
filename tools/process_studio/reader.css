@@ -68,6 +68,19 @@
 }
 .empty-block { display: block; }
 .document img { display: block; max-width: 100%; height: auto; margin-block: var(--space-4); }
+.process-bpmn { display: grid; gap: var(--space-3); margin: 0; }
+.process-bpmn-scroll {
+  max-height: 34rem;
+  overflow: auto;
+  border: 1px solid var(--sg-border);
+  border-radius: var(--radius-control);
+  background: var(--sg-canvas);
+}
+.process-bpmn-scroll a { display: block; width: max-content; margin-inline: auto; }
+.process-bpmn-scroll :focus-visible, .process-bpmn-scroll:focus-visible { outline-offset: -3px; }
+.process-bpmn img { display: block; width: auto; max-width: none; height: auto; }
+.process-export-links { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
+.process-export-links a { display: inline-flex; align-items: center; min-height: 44px; }
 .table-scroll { overflow-x: auto; border: 1px solid var(--sg-border); border-radius: var(--radius-control); }
 .table-scroll table { width: 100%; min-width: 28rem; border-collapse: collapse; }
 .table-scroll :is(th, td) { padding: var(--space-3); border-bottom: 1px solid var(--sg-border); text-align: start; vertical-align: top; }

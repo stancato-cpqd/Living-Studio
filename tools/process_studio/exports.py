@@ -1,0 +1,126 @@
+"""Export the active reader document in its versioned directory."""
+
+from html import escape
+from io import BytesIO
+import re
+from zipfile import ZIP_DEFLATED, ZipFile
+
+from tools.process_studio.bpmn import Diagram
+from tools.process_studio.preview import PROCESS_STATES, href, label, section
+
+
+def markdown_text(text):
+    text = escape(" ".join(text.split()), quote=False)
+    text = re.sub(r"([\\`*_\[\]#!|~])", r"\\\1", text)
+    return re.sub(r"^(\d*)([.+-])(?= )", r"\1\\\2", text)
+
+
+def paragraph_markdown(reader, route, block):
+    if not block.get("trechos"):
+        return markdown_text(block.get("texto", ""))
+    pieces = []
+    for run in block["trechos"]:
+        if "imagem_id" in run:
+            image, name = reader.images[run["imagem_id"]]
+            pieces.append(f"![{markdown_text(name)}](<{href(route, image)}>)")
+            continue
+        raw = run.get("texto", "")
+        whitespace = bool(raw) and not raw.strip()
+        text = markdown_text(raw)
+        if text and run.get("negrito"):
+            text = f"**{text}**"
+        if text and (link := run.get("link")):
+            url = (reader.block_link(route, link["bloco_destino_id"]) if "bloco_destino_id" in link
+                   else link["url"])
+            url = escape(url, quote=False).replace("\r", "%0D").replace("\n", "%0A")
+            text = f"[{text}](<{url}>)"
+        before = " " if raw[:1].isspace() else ""
+        after = " " if raw[-1:].isspace() else ""
+        pieces.append(" " if whitespace else before + text + after)
+    return "".join(pieces).strip()
+
+
+def block_markdown(reader, route, key, *, opening=False):
+    block = reader.blocks[key]
+    if block["tipo"] in {"tabela", "referencia_estruturada"}:
+        return reader.block_html(route, key)
+    anchor = f'<a id="{escape(key, quote=True)}"></a>'
+    if block["tipo"] in {"espaco", "quebra_secao"} or (opening and block.get("estilo") == "Title"):
+        return anchor
+    level = {"Title": 3, "Heading1": 3, "Heading2": 4, "Heading3": 5}.get(block.get("estilo"))
+    content = paragraph_markdown(reader, route, block)
+    return anchor + "\n\n" + ("#" * level + " " if level else "") + content
+
+
+class ProcessExports:
+    def __init__(self, root, catalog, macros):
+        self.markdown = root / "documentacao.md"
+        self.view = root / "documentacao.html"
+        self.archive = root / "documentacao.zip"
+        self.bpmn = root / "processo.bpmn"
+        self.image = root / "processo-bpmn.svg"
+        self.diagram = Diagram(catalog, macros) if macros else None
+
+    def figure(self, route, *, downloads=False):
+        if self.diagram is None:
+            return ""
+        image, bpmn = href(route, self.image), href(route, self.bpmn)
+        transitions = "".join(
+            f"<li>{escape(self.diagram.names.get(source, 'Paralelo'))} → "
+            f"{escape(self.diagram.names.get(target, 'Paralelo'))}</li>" for source, target in self.diagram.flows
+        )
+        tasks = "".join(f"<li>{escape(name)}</li>" for name in self.diagram.names.values())
+        transitions = f"<p>Transições</p><ul>{transitions}</ul>" if transitions else ""
+        description = (f'<details><summary>Diagrama em texto</summary><p>Macroatividades</p>'
+                       f'<ul>{tasks}</ul>{transitions}</details>')
+        links = (f' <a href="{href(route, self.view)}">Visualizar documentação</a> '
+                 f'<a href="{href(route, self.markdown)}" download>Baixar Markdown</a>' if downloads else "")
+        return section("BPMN de macroatividades", (
+            '<figure class="process-bpmn"><div class="process-bpmn-scroll" role="region" '
+            'tabindex="0" aria-label="Diagrama BPMN">'
+            f'<a href="{image}"><img src="{image}" alt="Ampliar diagrama BPMN de macroatividades"></a></div>'
+            f'<figcaption>{escape(self.diagram.note)}</figcaption></figure>{description}'
+            f'<p class="process-export-links"><a href="{bpmn}" download>Baixar BPMN</a>{links}</p>'
+        ))
+
+    def write(self, reader):
+        process = reader.process
+        status = f'Versão {process["versao_proposta"]} · {label(process["estado"], PROCESS_STATES)}'
+        opening = reader.structure["abertura"]["bloco_ids"]
+        keys = reader.section_order()
+        parts = ["# " + markdown_text(process["nome"]), markdown_text(status)]
+        parts.extend(block_markdown(reader, self.markdown, key, opening=True) for key in opening)
+        body = [f'<p>{escape(status)}</p>']
+        for key in opening:
+            if reader.blocks[key].get("estilo") == "Title":
+                body.append(f'<span id="{escape(key, quote=True)}"></span>')
+            else:
+                body.append(reader.block_html(self.view, key))
+        files = reader.files
+        if self.diagram is not None:
+            files[self.bpmn], files[self.image] = self.diagram.render(process["nome"])
+            parts.extend(("## BPMN de macroatividades", f"![Diagrama BPMN]({self.image.name})",
+                          self.diagram.note, f"[Baixar BPMN]({self.bpmn.name})"))
+            body.append(self.figure(self.view))
+        body.append('<article class="panel document">')
+        for key in keys:
+            row = reader.sections[key]
+            title = row["titulo"]
+            parts.append("## " + markdown_text(title))
+            parts.extend(block_markdown(reader, self.markdown, block) for block in row["bloco_ids"])
+            body.append(f"<h2>{escape(title)}</h2>")
+            body.extend(reader.block_html(self.view, block) for block in row["bloco_ids"])
+        body.append('</article>')
+        files[self.markdown] = "\n\n".join(parts) + "\n"
+        attachments = [self.markdown, *(path for path, _ in reader.images.values())]
+        if self.diagram is not None:
+            attachments.extend((self.image, self.bpmn))
+        archive = BytesIO()
+        with ZipFile(archive, "w") as bundle:
+            for path in attachments:
+                bundle.writestr(path.relative_to(self.markdown.parent).as_posix(), files[path], ZIP_DEFLATED)
+        files[self.archive] = archive.getvalue()
+        actions = (f'<p class="process-export-links"><a href="{self.markdown.name}" download>Baixar Markdown</a> '
+                   f'<a href="{self.archive.name}" download>Baixar Markdown e imagens (ZIP)</a></p>')
+        reader.page(self.view, "Documentação do processo", actions + "".join(body),
+                    ((process["nome"], reader.index),))
