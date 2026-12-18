@@ -95,32 +95,25 @@ def phase_detail(reader, key, position, total, next_key=None):
     def render(block_ids, part):
         return "".join(reader.block_html(page, block_id, id_prefix=f"playbook-{key}-{part}-") for block_id in block_ids)
 
-    activities = []
+    activities, shortcuts = [], {}
+    phase_id = f"playbook-{escape(key)}"
     for number, activity in enumerate(macro.get("subatividades", ()), start=1):
         identifier = activity["atividade_id"]
         name = reader.activities[identifier]["nome"]
         heading = reader.blocks[activity["heading_bloco_id"]]
         activities.append(
-            f'<li class="phase-activity" data-search-activity="{escape(identifier)}"><label hidden>'
-            f'<input type="checkbox" aria-label="{escape(name)}" '
-            f'data-process-task="{escape(identifier)}"></label>'
-            f'<details><summary id="playbook-{escape(key)}-task-heading-{escape(heading["id"])}">{escape(name)}</summary>'
+            f'<li class="phase-activity" data-search-activity="{escape(identifier)}">'
+            f'<details><summary id="{phase_id}-task-heading-{escape(heading["id"])}">{escape(name)}</summary>'
             f'{render(activity.get("conteudo_bloco_ids", ()), f"task-{number}")}</details></li>'
         )
-    checklist = ""
+    activity_section = ""
     if activities:
-        checklist = f"""
-<div data-phase-orb="Atividades">
-<div class="phase-progress" data-progress-controls hidden>
-  <div><output data-process-progress aria-live="polite"></output>
-  <button type="button" data-reset-process class="theme-button" aria-label="Reiniciar simulação" title="Reiniciar simulação">⟲</button></div>
-  <progress data-progress-meter aria-label="Progresso da simulação"></progress>
-</div>
-<section class="phase-tasks" data-phase-tasks>
-  <h3><span aria-hidden="true">☑</span> Atividades <output data-phase-progress aria-label="Atividades concluídas" hidden></output></h3>
+        shortcuts["activities"] = f"{phase_id}-activities"
+        activity_section = f"""
+<section class="phase-tasks" id="{shortcuts["activities"]}">
+  <h3 tabindex="-1">Atividades</h3>
   <ul>{"".join(activities)}</ul>
-</section>
-</div>"""
+</section>"""
 
     groups = []
     for block_id in section["bloco_ids"]:
@@ -135,14 +128,16 @@ def phase_detail(reader, key, position, total, next_key=None):
     )):
         if not block_ids or heading.strip().casefold() in {"objetivo", "atividades"}:
             continue
-        heading_anchor = f'playbook-{escape(key)}-section-heading-{escape(heading_id)}'
+        heading_anchor = f'{phase_id}-section-heading-{escape(heading_id)}'
         special = {"responsabilidades_macro", "artefatos_macro"}
         cards = []
         role_first = False
         for block_id in block_ids:
             mode = reader.blocks[block_id].get("modo")
             if mode in special:
-                cards.append(phase_records(reader, key, block_id, mode))
+                anchor = f"{phase_id}-record-{escape(block_id)}"
+                shortcuts.setdefault(mode, anchor)
+                cards.append(phase_records(reader, key, block_id, mode, anchor))
                 role_first = role_first or mode == "responsabilidades_macro"
         if cards:
             remaining = [block_id for block_id in block_ids if reader.blocks[block_id].get("modo") not in special]
@@ -151,11 +146,10 @@ def phase_detail(reader, key, position, total, next_key=None):
                 label = "Orientações de responsabilidade" if role_first else "Orientações sobre artefatos"
                 notes = (f'<details class="phase-section"><summary>{label}</summary>'
                          f'{render(remaining, f"section-{i}")}</details>')
-            highlights.append((not role_first, f'<section class="phase-records" id="{heading_anchor}" '
-                               f'data-phase-orb="{escape(heading)}">{"".join(cards)}'
+            highlights.append((not role_first, f'<section class="phase-records" id="{heading_anchor}">{"".join(cards)}'
                                f'{notes}</section>'))
         else:
-            sections.append(f'<details class="phase-section" data-phase-orb="{escape(heading)}">'
+            sections.append('<details class="phase-section">'
                             f'<summary id="{heading_anchor}">{escape(heading)}</summary>'
                             f'{render(block_ids, f"section-{i}")}</details>')
     destination = href(page, reader.section_pages[macro["secao_id"]])
@@ -165,17 +159,28 @@ def phase_detail(reader, key, position, total, next_key=None):
         advance = (f'<a class="phase-next" data-map-select="{escape(next_key)}" href="{following}">'
                    'Próxima fase <span aria-hidden="true">→</span></a>')
     objective = render(macro.get("objetivo_bloco_ids", ()), "objective")
+    links = "".join(
+        f'<a class="theme-button" data-phase-shortcut href="#{shortcuts[mode]}" aria-label="{label}">{text}</a>'
+        for mode, label, text in (
+            ("activities", "Atividades", "Atividades"),
+            ("responsabilidades_macro", "Papéis e responsabilidades", "Papéis"),
+            ("artefatos_macro", "Artefatos", "Artefatos"),
+        ) if mode in shortcuts
+    )
+    navigation = f'<nav class="phase-shortcuts" aria-label="Atalhos da macroatividade">{links}</nav>' if links else ""
+    guidance = (f'<section class="phase-guidance"><h3>Orientações da macroatividade</h3>{"".join(sections)}</section>'
+                if sections else "")
     return f"""
 <header class="phase-heading"><span>{position:02}/{total:02}</span><h2>{title}</h2></header>
-{f'<div class="phase-objective" data-phase-orb="Objetivo">{objective}</div>' if objective else ''}
-{checklist}
-{"".join(sections)}
+{navigation}
+{f'<div class="phase-objective">{objective}</div>' if objective else ''}
+{activity_section}
 {"".join(markup for _, markup in sorted(highlights, key=lambda group: group[0]))}
+{guidance}
 <footer class="phase-footer"><a data-station-open href="{destination}">Abrir seção completa</a>{advance}</footer>"""
 
 
-def phase_records(reader, key, block_id, mode):
-    anchor = f"playbook-{escape(key)}-record-{escape(block_id)}"
+def phase_records(reader, key, block_id, mode, anchor):
     description = reader.blocks[block_id].get("descricao")
     note = f'<p class="phase-record-note">{escape(description)}</p>' if description else ""
     if mode == "responsabilidades_macro":
@@ -184,7 +189,7 @@ def phase_records(reader, key, block_id, mode):
             f'{escape(reader.roles[role]["nome"])}</a>'
             for role in reader.macro_roles(key)
         )
-        return (f'<div id="{anchor}"><h3>{icon("roles")}Papéis e responsabilidades</h3>'
+        return (f'<div id="{anchor}"><h3 tabindex="-1">{icon("roles")}Papéis e responsabilidades</h3>'
                 f'<div class="phase-roles">{links}</div>{note}</div>')
     artifacts = [(artifact, row) for artifact, row in reader.artifacts.items() if key in row.get("macro_ids", [])]
     links = "".join(
@@ -192,7 +197,7 @@ def phase_records(reader, key, block_id, mode):
         f'<span>{escape(row["nome"])}</span><span aria-hidden="true">›</span></a></li>'
         for artifact, row in artifacts
     )
-    return (f'<div id="{anchor}"><h3>{icon("artifact")}Artefatos <small>{len(artifacts)}</small></h3>'
+    return (f'<div id="{anchor}"><h3 tabindex="-1">{icon("artifact")}Artefatos <small>{len(artifacts)}</small></h3>'
             f'<ul class="phase-artifacts">{links}</ul>{note}</div>')
 
 

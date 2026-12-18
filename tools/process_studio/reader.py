@@ -344,8 +344,16 @@ class ProcessReader:
             return (f'<div class="table-scroll" id="{anchor}" role="region" tabindex="0" '
                     f'aria-label="Tabela {anchor}"><table>{head}<tbody>{"".join(rows)}</tbody></table></div>')
         if kind == "referencia_estruturada":
+            description = block.get("descricao")
+            content = self.reference_html(page, block)
+            if block["modo"] == "fluxo_subatividade":
+                activity_id = block["referencia_catalogo"]["atividade_id"]
+                if description == f"Fluxo informacional e condições aprovados para {activity_id}.":
+                    description = None
+                if not description and not content:
+                    return f'<span id="{anchor}"></span>'
             return (f'<section id="{anchor}" class="structured">'
-                    f'{paragraph(block.get("descricao"))}{self.reference_html(page, block)}</section>')
+                    f'{paragraph(description)}{content}</section>')
         tag = HEADING_TAGS.get(block.get("estilo"), "p")
         body = f'<{tag} id="{anchor}">{self.paragraph_html(page, block)}</{tag}>'
         activity = self.activity_anchors.get(identifier)
@@ -375,13 +383,9 @@ class ProcessReader:
         macro_index = self.macro_index.get(row.get("macroatividade_id"), {})
         activities = macro_index.get("subatividades", [])
         links = "".join(
-            f'<li><label class="process-task" hidden><input type="checkbox" data-process-task="{escape(activity["atividade_id"])}">'
-            f'<span>Concluir {escape(activity["atividade_id"])}</span></label> '
-            f'{self.activity_link(route, activity["atividade_id"])}</li>' for activity in activities
+            f'<li>{self.activity_link(route, activity["atividade_id"])}</li>' for activity in activities
         )
-        checklist = ('<div data-progress-controls hidden><output data-process-progress aria-live="polite"></output> '
-                     '<button type="button" class="theme-button" data-reset-process>Reiniciar simulação</button></div>')
-        toc = section("Atividades nesta seção", checklist + f"<ul>{links}</ul>") if links else ""
+        toc = section("Atividades nesta seção", f"<ul>{links}</ul>") if links else ""
         if macro_index and self.map_page is not None:
             toc = '<p>' + linked(route, self.map_page, "Voltar ao mapa") + '</p>' + toc
         return toc + f'<article class="panel document">{body}</article>'
@@ -616,9 +620,7 @@ class ProcessReader:
         for key, row in self.macro_index.items():
             objectives = " ".join(self.blocks[block].get("texto", "") for block in row.get("objetivo_bloco_ids", []))
             cards.append(card(self.overview, self.section_pages[row["secao_id"]], key, self.macros[key]["nome"], objectives))
-        return ('<div data-progress-controls hidden><output data-process-progress aria-live="polite"></output> '
-                '<button type="button" class="theme-button" data-reset-process>Reiniciar simulação</button></div>'
-                + '<ul class="directory-grid">' + "".join(cards) + "</ul>")
+        return '<ul class="directory-grid">' + "".join(cards) + "</ul>"
 
     def render(self):
         origin = ((self.process["nome"], self.index),)
@@ -630,7 +632,6 @@ class ProcessReader:
         else:
             self.page(self.index, self.process["nome"], self.index_body())
         self.page(self.overview, "Visão geral", self.overview_body(), origin)
-        self.files[self.index.with_name("atividades-simulacao.json")] = json.dumps(list(self.activity_index))
         if self.map_page is not None:
             self.render_map(origin)
         ordered = self.section_order()

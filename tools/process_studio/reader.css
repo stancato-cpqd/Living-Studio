@@ -118,7 +118,6 @@
 .process-definition::backdrop { background: #110c2499; }
 .process-definition form { margin-top: var(--space-3); }
 .process-term { text-decoration-style: dotted; text-underline-offset: .2em; }
-.process-task { font-size: .875rem; }
 [data-progress-controls] { margin-block: var(--space-3); }
 .role-portrait { width: 4.5rem; height: 4.5rem; object-fit: cover; border-radius: var(--radius-control); }
 .process-result-nav { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-block: var(--space-3); }
