@@ -134,3 +134,33 @@
 [data-progress-controls] { margin-block: var(--space-3); }
 .role-portrait { width: 4.5rem; height: 4.5rem; object-fit: cover; border-radius: var(--radius-control); }
 .process-result-nav { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-block: var(--space-3); }
+
+/* Artifact actions describe the step, not execution status. */
+.artifact-heading { margin: 0 0 var(--space-1); color: var(--sg-text); font-size: 1rem; font-weight: 650; }
+.artifact-note { color: var(--sg-secondary); font-size: .875rem; }
+.artifact-flow { padding: 0; margin: 0; list-style: none; }
+.artifact-flow > li {
+  display: flex; align-items: center; flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3); padding-block: var(--space-2);
+  border-bottom: 1px solid var(--sg-border);
+}
+.artifact-flow > li:last-child { border-bottom: 0; }
+.artifact-flow > li > a { flex: 1 1 10rem; min-width: 0; overflow-wrap: anywhere; }
+.artifact-actions { display: inline-flex; flex-wrap: wrap; gap: var(--space-1); }
+.artifact-action {
+  display: inline-block; padding: 2px var(--space-2); border-radius: 999px;
+  font-size: .8125rem; line-height: 1.5; font-weight: 650; white-space: nowrap;
+  color: var(--sg-text); background: var(--sg-surface); border: 1px solid var(--sg-border);
+}
+.action-consulted { color: #254f92; background: var(--color-blue-soft); }
+.action-created { color: #205c43; background: var(--color-mint-soft); }
+.action-updated { color: #873e0a; background: var(--color-peach-soft); }
+.action-validated { color: #59358e; background: var(--color-violet-soft); }
+.action-completed { color: #47445e; background: var(--color-neutral-soft); }
+.action-published { color: #75315f; background: var(--color-pink-soft); }
+html[data-sg-theme="dark"] .action-consulted { color: #b8d7ff; background: #263c5f; }
+html[data-sg-theme="dark"] .action-created { color: #a9e8cd; background: #24483b; }
+html[data-sg-theme="dark"] .action-updated { color: #ffd3a7; background: #593b26; }
+html[data-sg-theme="dark"] .action-validated { color: #dcc5ff; background: #443263; }
+html[data-sg-theme="dark"] .action-completed { color: #dfdbea; background: #444052; }
+html[data-sg-theme="dark"] .action-published { color: #f6c8e8; background: #56354b; }

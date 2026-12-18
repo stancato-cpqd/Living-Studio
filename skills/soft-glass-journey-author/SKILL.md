@@ -64,3 +64,7 @@ Para pacote existente, fornecer o próprio `.journey.json` como entrada e omitir
 ## Papéis formais e personagens compartilhados
 - Para jornadas ligadas a um processo, consulte a versão exata e `assets/v2/process-role-map.json` da raiz do repositório. Selecione IDs de personagens no manifesto v2; não use IDs de papel (SEG, IMP etc.) como `speaker`. Documente a escolha no briefing/handoff, sem mudar responsabilidades ou replay existente.
 - Segurança (`security-specialist`) e SRE (`sre`) estão disponíveis no catálogo ativo. Para novos IDs, valide o pacote pelo build do repositório (`python tools/build_journey_site.py --source <pasta> --output <nova-pasta>`), não pelo kit legado isolado. Os IDs selecionam assets adicionais confiáveis no compilador temporário; respeite contrato e âncoras/balão destacado. Em instalação separada, confira o registro real antes de afirmar suporte.
+
+## Ações de artefatos vinculados ao processo formal
+
+Ao consultar uma etapa do Process Studio, diferencie o fluxo informacional das ações previstas no catálogo formal: U/Consultado, C/Criado, A/Atualizado, V/Validado, P/Publicado; F/Concluído somente quando explicitamente declarado na versão. Múltiplas ações podem ser previstas, inclusive condicionais. Não transforme badges do processo em eventos já executados: o roteiro deve mostrar apenas ações efetivas do caso, conforme autoridade, condição e evidência. Preserve os IDs e vínculos de versão da jornada; não migre os contratos do player.

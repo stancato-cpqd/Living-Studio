@@ -20,7 +20,7 @@ from tools.process_studio.playbook import (
 )
 from tools.process_studio.process_map import build_map, main_flow_body, map_body, read_portraits
 from tools.process_studio.preview import (
-    ARTIFACT_STATES, FLOW_LABELS, PROCESS_STATES, artifact_body, card,
+    ARTIFACT_STATES, PROCESS_STATES, artifact_body, card, artifact_actions,
     href, label, page_html, paragraph, section, segment, write_preview,
 )
 
@@ -283,13 +283,52 @@ class ProcessReader:
             return f'<a href="{fragment(page, self.section_pages[section_id], heading_id)}">{escape(name)}</a>'
         return escape(name)
 
-    def flow_html(self, page, activity):
-        rows = [
-            f'<li>{linked(page, self.artifact_pages[flow["artefato_id"]], self.artifacts[flow["artefato_id"]]["nome"])}'
-            f' <span class="flow-label">{escape(" · ".join(FLOW_LABELS[role] for role in flow["papeis_fluxo"]))}</span></li>'
-            for flow in activity.get("fluxo_artefatos", [])
-        ]
-        return '<ul class="flow-list">' + "".join(rows) + "</ul>" if rows else ""
+    def flow_html(self, page, activity, *, heading=True):
+        rows = []
+        for flow in activity.get("fluxo_artefatos", []):
+            key = flow["artefato_id"]
+            artifact = self.artifacts[key]
+            badges = "".join(
+                f'<span class="artifact-action action-{tone}">{escape(name)}</span>'
+                for name, tone in artifact_actions(artifact, activity["id"], self.operations)
+            )
+            rows.append(
+                f'<li>{linked(page, self.artifact_pages[key], artifact["nome"])}'
+                f'<span class="artifact-actions">{badges}</span></li>'
+            )
+        if not rows:
+            return ""
+        title = '<h4 class="artifact-heading">Artefatos</h4>' if heading else ""
+        return (title + '<p class="artifact-note">Ações previstas, conforme aplicabilidade.</p>'
+                + '<ul class="flow-list artifact-flow">' + "".join(rows) + "</ul>")
+
+    def activity_block_order(self, block_ids):
+        """Place applicability and AI support before artifacts, preserving every anchor."""
+        ids = list(block_ids)
+        flow = next((key for key in ids if self.blocks[key].get("modo") == "fluxo_subatividade"), None)
+        if flow is None:
+            return ids
+        labels = ("aplicabilidade:", "apoio ai-assisted:", "ai-assisted:")
+        context = [key for key in ids if fold(self.blocks[key].get("texto", "").strip()).startswith(labels)]
+        if not context:
+            return ids
+        ordered = [key for key in ids if key not in context]
+        position = ordered.index(flow)
+        context.sort(key=lambda key: not fold(self.blocks[key].get("texto", "").strip()).startswith("aplicabilidade:"))
+        ordered[position:position] = context
+        return ordered
+
+    def section_block_order(self, row):
+        ids = list(row["bloco_ids"])
+        macro = self.macro_index.get(row.get("macroatividade_id"), {})
+        for activity in macro.get("subatividades", []):
+            original = list(activity.get("conteudo_bloco_ids", []))
+            # Only reorder within a contiguous, declared activity; never move unrelated blocks.
+            if original and original[0] in ids:
+                start = ids.index(original[0])
+                if ids[start:start + len(original)] == original:
+                    ids[start:start + len(original)] = self.activity_block_order(original)
+        return ids
 
     def macro_roles(self, macro_id):
         activity_ids = {activity["id"] for activity in self.macros[macro_id]["subatividades"]}
@@ -313,7 +352,7 @@ class ProcessReader:
         if mode == "fluxo_macro":
             return "".join(
                 f'<details><summary>{escape(activity["id"] + " · " + activity["nome"])}</summary>'
-                f'{self.flow_html(page, activity)}</details>' for activity in macro["subatividades"]
+                f'{self.flow_html(page, activity, heading=False)}</details>' for activity in macro["subatividades"]
                 if activity.get("fluxo_artefatos")
             )
         if mode == "artefatos_macro":
@@ -430,7 +469,7 @@ class ProcessReader:
         )
 
     def document_body(self, route, row):
-        body = "".join(self.block_html(route, key) for key in row["bloco_ids"])
+        body = "".join(self.block_html(route, key) for key in self.section_block_order(row))
         macro_index = self.macro_index.get(row.get("macroatividade_id"), {})
         activities = macro_index.get("subatividades", [])
         links = "".join(

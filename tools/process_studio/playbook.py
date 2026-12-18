@@ -106,7 +106,7 @@ def phase_detail(reader, key, position, total, next_key=None):
         activities.append(
             f'<li class="phase-activity" data-search-activity="{escape(identifier)}">'
             f'<details><summary id="{phase_id}-task-heading-{escape(heading["id"])}">{escape(name)}</summary>'
-            f'{render(activity.get("conteudo_bloco_ids", ()), f"task-{number}")}</details></li>'
+            f'{render(reader.activity_block_order(activity.get("conteudo_bloco_ids", ())), f"task-{number}")}</details></li>'
         )
     activity_section = ""
     if activities:

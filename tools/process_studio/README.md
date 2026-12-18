@@ -117,3 +117,7 @@ O mapa editorial da skill Process Designer continua ligado ao roteiro e ao hando
 ## Identidade visual dos papéis
 
 O leitor usa `assets/v2/process-role-map.json` somente para o processo e revisão exatos, valida a cobertura integral dos papéis e os IDs do manifesto. Cada avatar compartilhado é exportado uma vez por personagem na galeria; papéis com múltiplas opções mostram todos os avatares. Retratos do perfil local permanecem como fallback para outros processos/versões e suas URLs anteriores são preservadas. O mapeamento não altera o JSON formal nem a autoridade dos papéis.
+
+### Ações de artefatos por etapa
+
+No leitor e painel do mapa, a seção de artefatos vem após Aplicabilidade e Apoio AI-Assisted. Os badges são derivados das operações da interação do artefato com aquela atividade, sem duplicar a classificação nos dados: U (Consultado), C (Criado), A (Atualizado), V (Validado), P (Publicado), e F (Concluído, reservado para versões que declarem explicitamente essa operação). As ações são previstas, não estados observados; continuam sujeitas à aplicabilidade e às condições da ficha. Sem operação declarada, exibir “Ação não especificada”. Preserve `papeis_fluxo` para o fluxo informacional, as referências e a validação bidirecional; nunca infira uma ação de “intermediário”. A v0.12 já registra as ações dos 327 vínculos, incluindo operações condicionais, portanto não requer migração do JSON.

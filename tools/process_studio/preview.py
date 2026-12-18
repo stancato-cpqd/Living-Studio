@@ -25,6 +25,34 @@ FLOW_LABELS = {
     "intermediario": "Intermediário",
     "referencia_contextual": "Referência contextual",
 }
+# Operations and flow direction are independent. A published artifact is not
+# necessarily concluded; a validation operation is not evidence of approval.
+ACTION_BADGES = {
+    "U": ("Consultado", "consulted"),
+    "C": ("Criado", "created"),
+    "A": ("Atualizado", "updated"),
+    "V": ("Validado", "validated"),
+    "F": ("Concluído", "completed"),
+    "P": ("Publicado", "published"),
+}
+
+
+def artifact_actions(artifact, activity_id, operations=None):
+    """Use declared operations from this interaction, never infer from flow direction."""
+    codes = set()
+    for interaction in artifact.get("interacoes", []):
+        if interaction.get("atividade_id") != activity_id:
+            continue
+        for occurrence in interaction.get("ocorrencias", []):
+            codes.update(occurrence.get("operacoes", []))
+            codes.update(row["operacao"] for row in occurrence.get("por_operacao", []))
+    badges = [badge for code, badge in ACTION_BADGES.items() if code in codes]
+    for code in sorted(codes - ACTION_BADGES.keys()):
+        name = (operations or {}).get(code, {}).get("nome", code)
+        badges.append((name, "unspecified"))
+    return badges or [("Ação não especificada", "unspecified")]
+
+
 PROCESS_STATES = {
     "minuta_process_as_code_em_validacao": "Minuta em validação",
     "processo_vigente": "Versão vigente",
@@ -244,7 +272,7 @@ def preview_pages(model, macro_id, activity_id):
         artifact_id = flow["artefato_id"]
         artifact = artifacts[artifact_id]
         artifact_page = root / "artefatos" / (segment(artifact_id) + ".html")
-        context = " · ".join(FLOW_LABELS[item] for item in flow["papeis_fluxo"])
+        context = " · ".join(name for name, _ in artifact_actions(artifact, activity["id"], {row["id"]: row for row in catalog.get("operacoes", [])}))
         links.append(card(activity_page, artifact_page, artifact_id, artifact["nome"], context=context))
         state = label(artifact.get("status_ficha", ""), ARTIFACT_STATES)
         pages[artifact_page] = page_html(
