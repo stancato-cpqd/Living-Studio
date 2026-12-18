@@ -15,11 +15,21 @@
   const readerBody = reader.querySelector('[data-reader-body]');
   const readerTitle = reader.querySelector('#map-reader-title');
   const readerBack = reader.querySelector('[data-reader-back]');
+  const readerClose = reader.querySelector('[data-library-close]');
+  const readerHeader = readerTitle.parentElement;
+  const sidebarReader = home.querySelector('[data-sidebar-reader]');
+  const selection = home.querySelector('[data-map-selection]');
+  const phasePaths = new Map();
+  for (const phase of selection.querySelectorAll('[data-station-detail]')) {
+    const full = phase.querySelector('[data-station-open]');
+    if (full) phasePaths.set(new URL(full.href).pathname, phase);
+  }
   const documentation = document.querySelector('#documentacao');
   const documentSections = [...documentation.children].filter(node => !node.matches('form'));
   const processRoot = new URL('.', location.href);
   const trail = [];
   let pending;
+  let sidebarOrigin;
   const fold = text => text.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('pt-BR');
   const entryTexts = entries.map(entry => fold(
     entry.querySelector('summary').textContent + ' ' + entry.querySelector('p').textContent
@@ -64,7 +74,7 @@
     pending?.abort();
     const request = new AbortController();
     pending = request;
-    if (!reader.open) reader.showModal();
+    if (sidebarReader.hidden && !reader.open) reader.showModal();
     readerBack.hidden = trail.length < 2;
     readerTitle.textContent = 'Documentação';
     readerTitle.focus();
@@ -98,6 +108,7 @@
       }
       home.dispatchEvent(new CustomEvent('playbook:content', {detail: readerBody}));
       readerBody.scrollTop = 0;
+      if (!sidebarReader.hidden) sidebarReader.parentElement.scrollTop = 0;
       const id = decodeURIComponent(url.hash.slice(1));
       const target = [...readerBody.querySelectorAll('[id]')].find(node => node.id === id);
       if (target) {
@@ -116,6 +127,24 @@
   }
 
   documentation.remove();
+  function closeSidebar({restoreFocus = true} = {}) {
+    if (sidebarReader.hidden) return;
+    pending?.abort();
+    trail.length = 0;
+    readerBody.replaceChildren();
+    reader.append(readerHeader, readerBody);
+    sidebarReader.hidden = true;
+    readerClose.setAttribute('aria-label', 'Fechar documentação');
+    if (restoreFocus && sidebarOrigin) {
+      sidebarOrigin.link.focus({preventScroll: true});
+      selection.parentElement.scrollTop = sidebarOrigin.scroll;
+    }
+    sidebarOrigin = null;
+  }
+  home.addEventListener('playbook:reset-reader', () => {
+    closeSidebar({restoreFocus: false});
+    if (reader.open) reader.close();
+  });
   readerBack.addEventListener('click', () => {
     trail.pop();
     readDocument(trail.at(-1));
@@ -126,7 +155,10 @@
     trail.length = 0;
     readerBody.replaceChildren();
   });
-  reader.querySelector('[data-library-close]').addEventListener('click', () => reader.close());
+  readerClose.addEventListener('click', () => {
+    if (sidebarReader.hidden) reader.close();
+    else closeSidebar();
+  });
 
   document.addEventListener('click', event => {
     if (!normalClick(event) || event.defaultPrevented) return;
@@ -174,10 +206,29 @@
       }}));
       return;
     }
+    const phase = inProcess && phasePaths.get(url.pathname);
+    if (phase) {
+      event.preventDefault();
+      const block = decodeURIComponent(url.hash.slice(1));
+      const destination = block ? [...phase.querySelectorAll('[id]')].find(node => node.id.endsWith('-' + block)) : null;
+      const activity = destination?.closest('[data-search-activity]')?.dataset.searchActivity;
+      link.closest('dialog')?.close();
+      home.dispatchEvent(new CustomEvent('playbook:activate', {detail: {
+        estacao: phase.dataset.stationDetail, atividade: activity, bloco: block,
+      }}));
+      if (link.matches('[data-station-open]')) phase.querySelectorAll('details').forEach(item => { item.open = true; });
+      return;
+    }
     if (inProcess && (url.pathname !== location.pathname || (url.hash && !url.hash.startsWith('#estacao-')))) {
       event.preventDefault();
       const settings = link.closest('.playbook-settings');
       if (settings) settings.open = false;
+      if (sidebarReader.hidden && !selection.hidden && link.closest('.map-sidebar')) {
+        sidebarOrigin = {link, scroll: selection.parentElement.scrollTop};
+        sidebarReader.append(readerHeader, readerBody);
+        sidebarReader.hidden = false;
+        readerClose.setAttribute('aria-label', 'Voltar à fase');
+      }
       trail.push(url);
       readDocument(url);
     } else if (!inProcess && ['http:', 'https:'].includes(url.protocol)) {

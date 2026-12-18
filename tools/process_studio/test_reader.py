@@ -66,6 +66,7 @@ class ReaderTests(unittest.TestCase):
         self.assertIn('data-map-finder', index)
         self.assertIn('data-find-bar hidden', index)
         self.assertIn('data-find-preview hidden', index)
+        self.assertIn('data-sidebar-reader hidden', index)
         self.assertIn('data-map-role-detail="AT"', index)
         self.assertIn('data-map-library="playbook-book"', index)
         self.assertIn('data-station-detail="FILA"', index)

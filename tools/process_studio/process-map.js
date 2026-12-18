@@ -52,6 +52,7 @@
   function reveal(recenter = true) {
     const previous = current;
     current = stations.get(location.hash.slice(1)) || null;
+    home?.dispatchEvent(new Event('playbook:reset-reader'));
     const selected = current?.dataset.station;
     for (const node of stations.values()) {
       if (node === current) node.setAttribute('aria-current', 'true');
