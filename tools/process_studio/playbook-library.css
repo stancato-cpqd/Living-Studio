@@ -41,57 +41,35 @@
   gap: 5px;
   min-width: 0;
   overflow: hidden;
-  padding-bottom: 12px;
+  padding: 11px;
   border: 1px solid #bfa0fe44;
   border-radius: 15px;
   background: linear-gradient(145deg, #482469, #211631);
   color: inherit;
   text-decoration: none;
 }
-.map-role-card:hover, .map-role-card:focus-visible { border-color: var(--playbook-accent); }
-.map-role-card-art {
-  display: flex;
-  align-items: end;
-  justify-content: center;
-  aspect-ratio: 5 / 4;
-  min-width: 0;
-  overflow: hidden;
-  background: radial-gradient(ellipse at 50% 20%, #9055cd75, transparent 75%);
-  mask-image: linear-gradient(#000 75%, transparent);
+.map-role-card:hover { border-color: var(--playbook-accent); }
+.map-role-card:focus-visible { outline: 2px solid var(--playbook-accent); outline-offset: 2px; }
+.map-role-avatars { display: flex; flex-wrap: wrap; gap: 5px; }
+.map-role-avatars img, .playbook-team .playbook-art img {
+  width: var(--role-avatar-size, 40px);
+  height: var(--role-avatar-size, 40px);
+  object-fit: cover;
+  border: 1px solid #bfa0fe;
+  border-radius: var(--radius-pill);
+  background: #211631;
 }
-.map-role-card-art img { width: 100%; min-width: 0; max-height: 100%; object-fit: contain; object-position: bottom; }
-.map-role-card-art img + img { margin-inline-start: -20%; }
-.map-role-card > strong, .map-role-card > small { padding-inline: 11px; }
 .map-role-card > small { color: #d8beef; }
 .map-role-hero {
-  position: relative;
-  display: grid;
-  align-items: center;
-  min-height: clamp(190px, 38vw, 345px);
-  overflow: hidden;
-  isolation: isolate;
-  padding: clamp(16px, 4vw, 30px);
-  background: radial-gradient(ellipse at 70% 30%, #58247a, transparent 72%);
-}
-.map-role-hero > div:first-child { width: 56%; z-index: 1; }
-.map-role-hero small {
-  color: var(--playbook-accent);
-  font-size: 13px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: .08em;
-}
-.map-role-hero h2 { margin: 8px 0; font-size: clamp(23px, 4vw, 34px); line-height: 1.08; letter-spacing: -.04em; }
-.map-role-hero p { margin: 8px 0 0; color: #dcc3f2; font-weight: 700; font-size: clamp(16px, 2.6vw, 22px); }
-.map-role-portrait {
-  position: absolute;
-  inset: 0 0 0 36%;
+  --role-avatar-size: clamp(40px, 8vw, 48px);
   display: flex;
-  align-items: end;
-  mask-image: linear-gradient(#000 74%, transparent);
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 26px;
 }
-.map-role-portrait img { width: 100%; min-width: 0; max-height: 100%; object-fit: contain; object-position: bottom; }
-.map-role-portrait img + img { margin-inline-start: -24%; }
+.map-role-hero h2 { margin: 0; font-size: clamp(21px, 4vw, 28px); line-height: 1.15; letter-spacing: -.025em; }
+.map-role-hero p { margin: 4px 0 0; color: #dcc3f2; font-size: 14px; }
 .map-role-content { padding: 6px 26px 24px; }
 .map-role-content > h2 { margin: 0 0 14px; color: var(--playbook-accent); font-size: 17px; }
 .map-role-phase {

@@ -492,16 +492,11 @@ body:has(.playbook-home) .page-heading { display: none; }
   overflow: hidden;
   background: radial-gradient(ellipse at 50% 15%, #8550d98c, transparent 75%);
 }
-.playbook-art img {
-  position: absolute;
-  width: 52%;
-  top: 11%;
-  mask-image: radial-gradient(ellipse at 50% 45%, black 46%, transparent 73%);
+.playbook-team .playbook-art {
+  --role-avatar-size: clamp(24px, 25cqw, 40px);
+  container-type: inline-size;
+  gap: 3px;
 }
-.playbook-team .playbook-art { mask-image: linear-gradient(#000 78%, transparent); }
-.playbook-art img:first-child { left: -9%; }
-.playbook-art img:last-child { right: -9%; }
-.playbook-art img:nth-child(2) { width: 58%; left: 21%; top: 0; z-index: 1; }
 .playbook-art svg { width: 100%; height: 100%; }
 .playbook-book { background: radial-gradient(ellipse at 45% 28%, #6440b3, transparent 58%), linear-gradient(140deg, #292457, #161435); }
 .playbook-document { width: min(94%, 75rem); margin: 2rem auto 0; }

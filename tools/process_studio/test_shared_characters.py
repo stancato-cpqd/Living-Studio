@@ -1,4 +1,5 @@
 """Shared cast registration and exact-version process associations."""
+from hashlib import sha256
 import json
 import unittest
 from pathlib import PurePosixPath
@@ -57,10 +58,31 @@ class SharedCharactersTests(unittest.TestCase):
         with TemporaryDirectory() as tmp:
             path = Path(tmp) / "process.json"
             path.write_text(json.dumps(data), encoding="utf-8")
+            legacy = asset_path(LIBRARY, read_catalog()[1]["architect"]["body"]).read_bytes()
+            (path.parent / "legacy.webp").write_bytes(legacy)
+            profile = path.with_name("map.json")
+            profile.write_text(json.dumps({
+                "schema_version": 1,
+                "processo": {"id": self.process["id"]},
+                "rig_artboard": [1, 1],
+                "effects_artboard": [1, 1],
+                "stations": [],
+                "role_portraits": {"AR": {"illustration": "legacy.webp", "sha256": sha256(legacy).hexdigest()}},
+            }), encoding="utf-8")
             model, _ = read_process(path)
-            reader = ProcessReader(model)
-            _, pages, _ = reader.render_bundle()
+            reader = ProcessReader(model, profile)
+            index, pages, _ = reader.render_bundle()
         root = PurePosixPath("processes/cpqd-desenvolver-software/0.12/papeis")
+        self.assertEqual(pages[root / "retratos/AR.webp"], legacy)
+        home = pages[index]
+        self.assertNotIn("retratos/AR.webp", home)
+        self.assertIn('class="playbook-art" aria-hidden="true"><img src="papeis/personagens/architect.webp"', home)
+        gallery = home.split('data-role-gallery>', 1)[1].split('</div>', 1)[0]
+        development = home.split('data-map-role-detail="DEV"', 1)[1].split('</article>', 1)[0]
+        for name in ("frontend", "backend"):
+            image = f'src="papeis/personagens/{name}.webp"'
+            self.assertIn(image, gallery)
+            self.assertIn(image, development)
         for role in ("AR", "REV"):
             self.assertIn('src="personagens/architect.webp"', pages[root / f"{role}.html"])
         self.assertIn('src="personagens/security-specialist.webp"', pages[root / "SEG.html"])

@@ -243,10 +243,7 @@ def sidebar(reader, nodes):
         )
     portraits = []
     for key in ("AR", "DEV", "QA"):
-        legacy = reader.role_index.with_name("retratos") / f"{key}.webp"
-        if legacy in reader.files:
-            portraits.append(legacy)
-        elif images := reader.portraits.get(key):
+        if images := reader.portraits.get(key):
             portraits.append(images[0][0])
     if not portraits:
         portraits = [images[0][0] for images in reader.portraits.values() if images][:3]
@@ -312,16 +309,11 @@ def map_link(reader, key, title, *, activity=None, block=None):
 def role_dialog(reader):
     order = {key: i for i, key in enumerate(reader.macros, start=1)}
 
-    def presentation_portraits(key):
-        legacy = reader.role_index.with_name("retratos") / f"{key}.webp"
-        if legacy in reader.files:
-            return f'<img src="{href(reader.index, legacy)}" alt="" loading="lazy">'
-        return reader.role_portrait(reader.index, key)
-
     cards, profiles = [], []
     for key, role in sorted(reader.roles.items(), key=lambda pair: pair[1]["nome"].casefold()):
         name = escape(role["nome"])
-        picture = presentation_portraits(key)
+        picture = reader.role_portrait(reader.index, key)
+        avatars = f'<span class="map-role-avatars">{picture}</span>' if picture else ""
         operations = reader.role_operations[key]
         phases = []
         mapped = set()
@@ -357,7 +349,7 @@ def role_dialog(reader):
         classic = href(reader.index, reader.role_pages[key])
         cards.append(
             f'<a class="map-role-card" data-map-role="{escape(key, quote=True)}" href="{classic}">'
-            f'<span class="map-role-card-art">{picture}</span><strong>{name}</strong><small>{count}</small></a>'
+            f'{avatars}<strong>{name}</strong><small>{count}</small></a>'
         )
         profile = (
             '<h2>Responsabilidades por etapa</h2>' + "".join(phases)
@@ -365,8 +357,7 @@ def role_dialog(reader):
         )
         profiles.append(
             f'<article class="map-role-profile" data-map-role-detail="{escape(key, quote=True)}" hidden>'
-            f'<div class="map-role-hero"><div><small>Papel</small><h2>{name}</h2><p>{count}</p></div>'
-            f'<div class="map-role-portrait">{picture}</div></div>'
+            f'<div class="map-role-hero">{avatars}<div><h2>{name}</h2><p>{count}</p></div></div>'
             f'<div class="map-role-content">{profile}{extra_list}<a href="{classic}">Ver responsabilidades completas</a></div></article>'
         )
     return f"""
