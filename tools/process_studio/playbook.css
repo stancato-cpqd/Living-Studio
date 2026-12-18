@@ -268,6 +268,7 @@ body:has(.playbook-home) .page-heading { display: none; }
 .phase-shortcuts a {
   display: inline-flex;
   align-items: center;
+  gap: 8px;
   min-height: 44px;
   padding-inline: 13px;
   border: 1px solid var(--sg-border);
@@ -277,15 +278,50 @@ body:has(.playbook-home) .page-heading { display: none; }
   text-decoration: none;
 }
 .phase-shortcuts a:hover { border-color: var(--playbook-accent); }
+.phase-shortcuts svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 .playbook-home .phase-shortcuts a:focus-visible { outline-offset: 2px; }
 @media (min-width: 840px) {
-  .phase-shortcuts {
+  .phase-navigation {
     position: sticky;
     top: 0;
     z-index: 1;
+    margin-inline: -10px;
+    padding-inline: 10px;
+    background: var(--sg-surface);
+  }
+  .phase-navigation .phase-heading {
+    margin: 0;
+    padding-block: 8px;
+    background: var(--sg-surface);
+  }
+  .phase-navigation .phase-shortcuts::before {
+    inset: 0 -10px;
+    border-radius: 0;
+    background: var(--sg-surface);
+  }
+  .phase-navigation .phase-shortcuts {
+    margin-block-end: 0;
+    padding-block: 4px calc(6px + var(--phase-shortcuts-fade));
+  }
+  .phase-navigation .phase-shortcuts::before {
+    inset-block-start: 0;
+    inset-block-end: var(--phase-shortcuts-fade);
+    border-radius: 0 0 var(--radius-panel) var(--radius-panel);
+    background: linear-gradient(var(--sg-surface), transparent);
+  }
+  .phase-navigation .phase-shortcuts a {
+    background: var(--sg-surface);
   }
   .playbook-home .map-sidebar:has([data-map-selection]:not([hidden])) {
-    scroll-padding-block-start: calc(88px + var(--phase-shortcuts-fade));
+    scroll-padding-block-start: 140px;
   }
 }
 .phase-objective, .phase-activity details > :not(summary), .phase-section > :not(summary) {

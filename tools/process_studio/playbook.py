@@ -16,6 +16,7 @@ ICONS = {
     "R": '<path d="M9 12c3-6 7-9 12-9 0 5-3 9-9 12l-3-3Zm0 0-4 1-2 4 5-1m4-1-1 4-4 2 1-5"/><circle cx="16" cy="8" r="1.4"/>',
     "roles": '<circle cx="9" cy="7" r="3"/><path d="M3 20v-3a6 6 0 0 1 12 0v3M16 4a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v2"/>',
     "artifact": '<path d="M6 3h8l4 4v14H6ZM14 3v5h4M9 12h6m-6 4h6"/>',
+    "activity": '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m8 12 3 3 5-6"/>',
 }
 SHORT_TITLES = {
     "D": "Descobrir", "A": "Analisar", "P": "Projetar", "S": "Setup",
@@ -160,19 +161,20 @@ def phase_detail(reader, key, position, total, next_key=None):
                    'Próxima fase <span aria-hidden="true">→</span></a>')
     objective = render(macro.get("objetivo_bloco_ids", ()), "objective")
     links = "".join(
-        f'<a class="theme-button" data-phase-shortcut href="#{shortcuts[mode]}" aria-label="{label}">{text}</a>'
-        for mode, label, text in (
-            ("activities", "Atividades", "Atividades"),
-            ("responsabilidades_macro", "Papéis e responsabilidades", "Papéis"),
-            ("artefatos_macro", "Artefatos", "Artefatos"),
+        f'<a class="theme-button" data-phase-shortcut href="#{shortcuts[mode]}" aria-label="{label}">'
+        f'{icon(icon_key)}<span>{text}</span></a>'
+        for mode, label, text, icon_key in (
+            ("activities", "Atividades", "Atividades", "activity"),
+            ("responsabilidades_macro", "Papéis e responsabilidades", "Papéis", "roles"),
+            ("artefatos_macro", "Artefatos", "Artefatos", "artifact"),
         ) if mode in shortcuts
     )
     navigation = f'<nav class="phase-shortcuts" aria-label="Atalhos da macroatividade">{links}</nav>' if links else ""
+    heading = f'<header class="phase-heading"><span>{position:02}/{total:02}</span><h2>{title}</h2></header>'
     guidance = (f'<section class="phase-guidance"><h3>Orientações da macroatividade</h3>{"".join(sections)}</section>'
                 if sections else "")
     return f"""
-<header class="phase-heading"><span>{position:02}/{total:02}</span><h2>{title}</h2></header>
-{navigation}
+<div class="phase-navigation">{heading}{navigation}</div>
 {f'<div class="phase-objective">{objective}</div>' if objective else ''}
 {activity_section}
 {"".join(markup for _, markup in sorted(highlights, key=lambda group: group[0]))}
