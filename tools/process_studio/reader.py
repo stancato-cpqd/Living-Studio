@@ -14,7 +14,8 @@ from urllib.parse import quote
 from tools.process_studio.adapter import ProcessInputError, read_process
 from tools.character_library import LIBRARY, asset_path, process_role_characters
 from tools.process_studio.playbook import (
-    glossary_dialog, header_for, map_layout, phase_detail, role_dialog, search_dialog, search_navigation, sidebar, station_labels,
+    document_dialog, glossary_dialog, header_for, map_layout, phase_detail, role_dialog, search_dialog, search_navigation,
+    sidebar, station_labels,
 )
 from tools.process_studio.process_map import build_map, main_flow_body, map_body, read_portraits
 from tools.process_studio.preview import (
@@ -240,6 +241,11 @@ class ProcessReader:
         ]
         return '<ul class="flow-list">' + "".join(rows) + "</ul>" if rows else ""
 
+    def macro_roles(self, macro_id):
+        activity_ids = {activity["id"] for activity in self.macros[macro_id]["subatividades"]}
+        return [key for key in self.roles
+                if activity_ids.intersection(self.role_operations[key]) or key in self.context_roles.get(macro_id, {})]
+
     def reference_html(self, page, block):
         mode = block["modo"]
         reference = block["referencia_catalogo"]
@@ -266,10 +272,9 @@ class ProcessReader:
                 for key, item in self.artifacts.items() if macro_id in item.get("macro_ids", [])
             ) + "</ul>"
         if mode == "responsabilidades_macro":
-            activity_ids = {activity["id"] for activity in macro["subatividades"]}
             return '<ul class="flow-list">' + "".join(
-                f'<li>{linked(page, self.role_pages[key], item["nome"])}</li>'
-                for key, item in self.roles.items() if activity_ids.intersection(self.role_operations[key]) or key in self.context_roles.get(macro_id, {})
+                f'<li>{linked(page, self.role_pages[key], self.roles[key]["nome"])}</li>'
+                for key in self.macro_roles(macro_id)
             ) + "</ul>"
         if mode == "catalogo":
             return linked(page, self.artifact_index, "Abrir catálogo de artefatos")
@@ -579,12 +584,14 @@ class ProcessReader:
         nodes = self.map_nodes()
         is_software = self.process["id"] == "CPQD-DESENVOLVER-SOFTWARE"
         labels = station_labels(nodes, software=is_software)
-        details = {key: phase_detail(self, key, index, len(nodes))
+        indexed = [key for key in nodes if key in self.macro_index]
+        following = dict(zip(indexed, indexed[1:]))
+        details = {key: phase_detail(self, key, index, len(nodes), following.get(key))
                    for index, key in enumerate(nodes, start=1) if key in self.macro_index}
         body = map_body(self.index, map_layout(self.map_profile, prototype=is_software), nodes, {},
                         playbook_sidebar=sidebar(self, nodes), station_labels=labels, playbook_details=details)
         return ('<div class="playbook-home">' + search_navigation() + body
-                + search_dialog(self) + role_dialog(self) + glossary_dialog(self) + '</div>'
+                + search_dialog(self) + role_dialog(self) + glossary_dialog(self) + document_dialog() + '</div>'
                 '<div class="playbook-document" id="documentacao">' + self.index_body() + '</div>')
 
     def render_map(self, origin):
@@ -614,7 +621,7 @@ class ProcessReader:
         origin = ((self.process["nome"], self.index),)
         if self.map_page is not None:
             self.page(self.index, self.process["nome"], self.playbook_body(),
-                      scripts=("process-map.js", "playbook-search.js", "playbook-library.js"),
+                      scripts=("process-map.js", "playbook-search.js", "playbook-library.js", "playbook-terms.js"),
                       stylesheets=("process-map.css", "playbook.css", "playbook-search.css", "playbook-library.css"),
                       header=header_for(self))
         else:
@@ -661,7 +668,7 @@ class ProcessReader:
         if self.map_page is not None:
             assets += ("process-map.css", "process-map.js", "playbook.css",
                        "playbook-search.js", "playbook-search.css",
-                       "playbook-library.js", "playbook-library.css",
+                       "playbook-library.js", "playbook-library.css", "playbook-terms.js",
                        "fonts/inter.woff2", "fonts/jetbrains-mono.woff2",
                        "fonts/inter-OFL.txt", "fonts/jetbrains-mono-OFL.txt")
         if self.journey_activities:

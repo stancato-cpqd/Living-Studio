@@ -15,6 +15,15 @@
 .map-library-bar [data-library-close] { font-size: 24px; margin-inline-start: auto; }
 .map-library-bar [data-role-back] { color: var(--playbook-accent); }
 .map-library-body { min-height: 0; overflow: auto; scrollbar-width: thin; }
+.playbook-reader { width: min(940px, calc(100vw - 28px)); }
+.map-reader-body { padding: 18px clamp(14px, 3vw, 26px); overflow-wrap: anywhere; }
+.map-reader-body > :first-child { margin-top: 0; }
+.map-reader-body img { max-width: 100%; }
+.map-reader-body .map-layout { display: block; min-height: 0; }
+.map-reader-body .map-layout > * + * { margin-top: 14px; }
+.playbook-home .map-reader-body .map-viewport { height: min(54dvh, 420px); min-height: 220px; }
+.playbook-home .map-reader-body a:not(.card-link) { color: var(--playbook-accent); }
+[data-reader-back] { margin-inline-end: 12px; }
 .map-role-gallery {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr));

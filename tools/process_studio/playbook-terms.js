@@ -1,0 +1,153 @@
+(() => {
+  const home = document.querySelector('.playbook-home');
+  const terms = new Map();
+  const entries = new Map();
+  const fold = text => text.toLocaleLowerCase('pt-BR');
+  for (const entry of home.querySelectorAll('[data-map-term]')) {
+    const name = entry.querySelector('summary').textContent;
+    const term = {name, definition: entry.querySelector('p').textContent};
+    entries.set(entry.id.slice('map-term-'.length), term);
+    terms.set(fold(name), term);
+    // Verbetes como "DevEx (Developer Experience)" também aparecem pelo nome curto.
+    const alias = name.match(/^(.+?) \((.+)\)$/);
+    for (const text of alias?.slice(1) || []) {
+      if (!terms.has(fold(text))) terms.set(fold(text), term);
+    }
+  }
+  if (!terms.size) return;
+  for (const [alias, name] of [
+    ['entregas de valor', 'entrega de valor'], ['riscos', 'risco'], ['controles', 'controle'],
+  ]) {
+    if (!terms.has(alias) && terms.has(name)) terms.set(alias, terms.get(name));
+  }
+
+  const names = [...terms.keys()].sort((a, b) => b.length - a.length)
+    .map(text => text.replace(/[.*+?^{}()|[\]\\]/g, '\\$&'));
+  const pattern = new RegExp('(?<![\\p{L}\\p{N}_])(?:' + names.join('|') + ')(?![\\p{L}\\p{N}_])', 'giu');
+  const definitions = new WeakMap();
+  const selector = '[data-map-definition], [data-definition]';
+
+  function annotate(scope) {
+    const walker = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    for (const node of nodes) {
+      const parent = node.parentElement;
+      if (parent.closest(selector + ', svg, script, style, [aria-hidden="true"]')) continue;
+      const matches = [...node.data.matchAll(pattern)];
+      if (!matches.length) continue;
+      const replacement = document.createDocumentFragment();
+      let end = 0;
+      for (const match of matches) {
+        const term = terms.get(fold(match[0]));
+        if (!term) continue;
+        const span = document.createElement('span');
+        span.dataset.mapDefinition = '';
+        span.textContent = match[0];
+        if (!parent.closest('a, button')) span.tabIndex = 0;
+        definitions.set(span, term);
+        replacement.append(node.data.slice(end, match.index), span);
+        end = match.index + match[0].length;
+      }
+      replacement.append(node.data.slice(end));
+      node.replaceWith(replacement);
+    }
+  }
+  for (const scope of home.querySelectorAll('.map-sidebar, .map-role-content, .map-role-hero, [data-map-term]')) annotate(scope);
+  home.addEventListener('playbook:content', ({detail}) => annotate(detail));
+
+  const tooltip = document.createElement('div');
+  tooltip.className = 'map-definition-tooltip';
+  tooltip.id = 'map-definition-tooltip';
+  tooltip.setAttribute('role', 'tooltip');
+  tooltip.setAttribute('popover', 'manual');
+  const title = document.createElement('strong');
+  const body = document.createElement('div');
+  tooltip.append(title, body);
+  let trigger;
+  let owner;
+  let timer;
+
+  function hide() {
+    clearTimeout(timer);
+    if (!trigger) return;
+    owner.removeAttribute('aria-describedby');
+    tooltip.hidePopover();
+    tooltip.remove();
+    trigger = owner = null;
+  }
+
+  function place() {
+    const rect = trigger.getBoundingClientRect();
+    const width = tooltip.offsetWidth;
+    const height = tooltip.offsetHeight;
+    const top = rect.bottom + height + 8 <= innerHeight ? rect.bottom + 4 : rect.top - height - 4;
+    tooltip.style.left = Math.max(8, Math.min(rect.left, innerWidth - width - 8)) + 'px';
+    tooltip.style.top = Math.max(8, Math.min(top, innerHeight - height - 8)) + 'px';
+  }
+
+  function show(termNode, focusOwner = termNode) {
+    clearTimeout(timer);
+    if (trigger === termNode && owner === focusOwner) return;
+    hide();
+    const definition = definitions.get(termNode) || entries.get(decodeURIComponent(termNode.hash?.slice(1) || ''));
+    if (!definition) return;
+    trigger = termNode;
+    owner = focusOwner;
+    owner.setAttribute('aria-describedby', tooltip.id);
+    title.textContent = definition.name;
+    body.textContent = definition.definition;
+    (trigger.closest('dialog') || home).append(tooltip);
+    tooltip.showPopover();
+    place();
+  }
+
+  function focusTerm(node) {
+    return node.matches(selector) ? node : node.matches('a, summary, button') ? node.querySelector(selector) : null;
+  }
+
+  home.addEventListener('pointerover', event => {
+    if (event.pointerType === 'touch') return;
+    if (tooltip.contains(event.target)) {
+      clearTimeout(timer);
+      return;
+    }
+    const term = event.target.closest(selector);
+    if (term) show(term);
+  });
+  home.addEventListener('pointerout', event => {
+    const term = event.target.closest(selector);
+    if ((!term || term.contains(event.relatedTarget)) && !tooltip.contains(event.target)) return;
+    if (tooltip.contains(event.relatedTarget)) return;
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      const active = document.activeElement;
+      const focused = focusTerm(active);
+      if (focused && active.matches(':focus-visible') && home.contains(focused)) show(focused, active);
+      else hide();
+    }, 180);
+  });
+  home.addEventListener('focusin', event => {
+    const term = focusTerm(event.target);
+    if (term && event.target.matches(':focus-visible')) show(term, event.target);
+    else if (term !== trigger) hide();
+  });
+  home.addEventListener('click', event => {
+    if (event.pointerType !== 'touch') return;
+    const term = event.target.closest('[data-map-definition][tabindex]');
+    if (term) show(term);
+  });
+  home.addEventListener('focusout', () => hide());
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || !trigger) return;
+    event.preventDefault();
+    hide();
+  }, true);
+  home.addEventListener('scroll', event => {
+    if (!trigger || event.target === tooltip) return;
+    if (owner === document.activeElement) place();
+    else hide();
+  }, true);
+  home.addEventListener('close', hide, true);
+  addEventListener('resize', hide);
+})();
