@@ -10,7 +10,7 @@ sys.path.insert(0, str(ROOT))
 
 from tools.journey_player.build import build_journeys, write_entry
 from tools.process_studio.apply_release import apply_publication_state
-from tools.process_studio.preview import write_process_files
+from tools.process_studio.preview import href, write_process_files
 from tools.process_studio.adapter import read_process
 from tools.process_studio.reader import ProcessReader
 
@@ -21,6 +21,26 @@ def write_journey_site(source, output, process_reader=None):
     write_entry(output, cards, process_entry=process_entry)
     (output / ".nojekyll").touch()
     return len(cards)
+
+
+def write_process_redirect(output, entry):
+    route = entry.parent.parent / "index.html"
+    target = href(route, entry)
+    (output / route).write_text(
+        f"""<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Versão vigente do processo</title>
+  <meta http-equiv="refresh" content="0; url={target}">
+</head>
+<body>
+  <p><a href="{target}">Abrir a versão vigente do processo</a></p>
+</body>
+</html>
+""",
+        encoding="utf-8",
+    )
 
 
 def build(source, output, *, process_source=None, map_profile=None, process_release=None):
@@ -44,6 +64,8 @@ def build(source, output, *, process_source=None, map_profile=None, process_rele
             count = write_journey_site(source, staged, process_reader=reader)
             entry, files, assets = reader.render_bundle()
             write_process_files(staged, files, extra_assets=assets)
+            if process_release is not None:
+                write_process_redirect(staged, entry)
             if output.exists():
                 raise FileExistsError(f"Escolha uma pasta de saída nova: {output}")
             staged.rename(output)

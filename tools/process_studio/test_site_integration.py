@@ -48,6 +48,7 @@ class SiteIntegrationTests(unittest.TestCase):
             (output / "processes/emprestimos/2.0/secoes/reservas.html").read_text(encoding="utf-8"),
         )
         self.assertTrue((output / "journeys").is_dir())
+        self.assertFalse((output / "processes/emprestimos/index.html").exists())
         self.assertEqual(sorted(p.name for p in output.rglob("*.json")), ["indice-busca.json"])
 
     def test_failed_combined_build_leaves_no_incomplete_site(self):
@@ -75,6 +76,25 @@ class SiteIntegrationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "versão.*registro de publicação"):
             build(self.source, invalid_output, process_source=self.process, process_release=release)
         self.assertFalse(invalid_output.exists())
+
+    def test_stable_process_route_follows_the_validated_release(self):
+        data = json.loads(self.process.read_text(encoding="utf-8"))
+        release = self.root / "release.json"
+        route = Path("processes/emprestimos")
+        for version in ("2.0", "2.1"):
+            with self.subTest(version=version):
+                data["processo"]["versao_proposta"] = version
+                self.process.write_text(json.dumps(data), encoding="utf-8")
+                release.write_text(json.dumps({
+                    "process_id": "emprestimos", "process_version": version, "state": "processo_vigente",
+                }), encoding="utf-8")
+                output = self.root / version
+                build(self.source, output, process_source=self.process, process_release=release)
+
+                redirect = (output / route / "index.html").read_text(encoding="utf-8")
+                self.assertIn(f'http-equiv="refresh" content="0; url={version}/index.html"', redirect)
+                self.assertIn(f'href="{version}/index.html"', redirect)
+                self.assertTrue((output / route / version / "index.html").is_file())
 
     def test_profile_by_itself_does_not_activate_process_studio(self):
         output = self.root / "invalid"

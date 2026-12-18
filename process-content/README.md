@@ -4,7 +4,7 @@ O JSON formal de Desenvolver Software v0.12 está em [0.12/process.json](0.12/pr
 
 `release.json` registra a versão vigente para publicação. O build confere o ID e a versão do JSON e aplica o estado oficial em memória.
 
-Para atualizar o conteúdo, edite `process.json`, valide o JSON, gere uma prévia e abra um PR com a alteração. Preserve os IDs para manter links e progresso. Para publicar outra versão, registre a fonte em sua pasta de versão e atualize os caminhos no build e o registro `release.json` na mesma revisão.
+Para atualizar o conteúdo, edite `process.json`, valide o JSON, gere uma prévia e abra um PR com a alteração. Preserve os IDs para manter links e progresso. Para publicar outra versão, registre a fonte, o perfil do mapa e as artes em sua pasta de versão e atualize `release.json` na mesma revisão. O GitHub Actions seleciona a pasta pela versão registrada e o [endereço fixo de Desenvolver Software](https://stancato-cpqd.github.io/Living-Studio/processes/cpqd-desenvolver-software/) abre a versão vigente a cada publicação.
 
 ```sh
 python -m tools.process_studio.adapter process-content/0.12/process.json
