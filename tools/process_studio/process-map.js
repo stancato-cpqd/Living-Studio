@@ -274,7 +274,7 @@
     popup.setAttribute('aria-labelledby', 'map-section-title');
     popup.innerHTML = '<header><h3 id="map-section-title"></h3>' +
       '<button type="button" class="theme-button" aria-label="Fechar seção">×</button></header>' +
-      '<div class="map-section-body"></div>';
+      '<div class="map-section-body" tabindex="0"></div>';
     panel.append(popup);
     const title = popup.querySelector('h3');
     const body = popup.querySelector('.map-section-body');
@@ -312,7 +312,8 @@
       }
       active.group.style.visibility = '';
       const right = width - (compactLayout.matches ? 48 : 104);
-      const rx = Math.max(0, Math.min(rect.width / 2 + 48, (right - 48) / 2));
+      const radius = Math.max(rect.width / 2 + 48, active.buttons.length * 13);
+      const rx = Math.max(0, Math.min(radius, (right - 48) / 2));
       const ry = Math.min(rect.height / 2 + 38, height / 2 - 43);
       const cx = clamp(x, 48 + rx, right - rx);
       const cy = clamp(y, 36 + ry, height - 42 - ry);
