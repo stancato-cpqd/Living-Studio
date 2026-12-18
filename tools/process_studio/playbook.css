@@ -643,5 +643,11 @@ body:has(.playbook-home) .page-heading { display: none; }
   }
   .playbook-home .map-controls button { border-bottom: 0; border-inline-end: 1px solid #cdb5f222; }
   .map-section-orb > span { max-width: 78px; padding-inline: 4px; font-size: .65rem; }
+  .map-section-orb > .map-orb-word {
+    max-width: 94px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
   .playbook-home .map-sidebar { max-height: none; padding: 1rem; border-inline-start: 0; border-top: 1px solid #8c6ab9a0; border-radius: 0; }
 }

@@ -403,6 +403,7 @@
         const name = label.trim().toLowerCase();
         const collaboration = name.match(/^atividades? (colaborativas?)/);
         caption.textContent = collaboration?.[1] || shortLabels.get(name) || label;
+        caption.classList.toggle('map-orb-word', !caption.textContent.includes(' '));
         button.append(caption);
         group.append(button);
         const entry = {button, section, label};
