@@ -50,10 +50,30 @@ class ReaderTests(unittest.TestCase):
         artifact.update(nome="Pedido de empréstimo", conteudo_minimo=["Data do pedido"])
         artifact["papeis"] = [{"papel_id": "AT", "contribuicao": "Conferir pedido"}]
         data["catalogo"]["papeis"] = [{"id": "AT", "nome": "Atendente"}]
+        data["catalogo"]["operacoes"] = [{"id": "C", "nome": "Criar"}]
+        artifact["interacoes"][0]["ocorrencias"] = [{
+            "contexto": "Registrar o pedido recebido.",
+            "por_operacao": [{"operacao": "C", "responsabilidades": [{"papel_id": "AT", "tipo": "executa"}]}],
+        }]
+        rows = (("Perfil ou papel de referência", "Contribuição esperada"),
+                ("Atendente", "Orientar a pessoa e conferir a solicitação."))
+        table = {"id": "responsabilidades", "secao_id": "reservas", "tipo": "tabela", "linhas": []}
+        for i, row in enumerate(rows, 1):
+            cells = []
+            for j, value in enumerate(row, 1):
+                key = f"papel-{i}-{j}"
+                structure["blocos"][key] = {
+                    "id": key, "secao_id": "reservas", "tipo": "paragrafo", "texto": value, "trechos": [],
+                }
+                cells.append({"id": f"celula-{i}-{j}", "bloco_ids": [key]})
+            table["linhas"].append({"numero": i, "celulas": cells})
+        structure["blocos"]["responsabilidades"] = table
+        structure["secoes"][0]["bloco_ids"].append("responsabilidades")
         data["indices_semanticos"].update(
             glossario=[{"id": "G-1", "termo": "Reserva", "secao_id": "regras", "bloco_id": "termo"}],
             macroatividades=[{
                 "macroatividade_id": "FILA", "secao_id": "reservas",
+                "responsabilidades_contextuais_bloco_ids": ["responsabilidades"],
                 "subatividades": [{"atividade_id": "ENTRAR", "heading_bloco_id": "regra", "conteudo_bloco_ids": ["fluxo"]}],
             }],
         )
@@ -93,6 +113,16 @@ class ReaderTests(unittest.TestCase):
         glossary = (self.pages / "glossario.html").read_text(encoding="utf-8")
         self.assertIn('id="G-1"', glossary)
         self.assertIn('href="secoes/regras.html#termo"', glossary)
+
+    def test_role_profile_recovers_narrative_and_keeps_structured_operations(self):
+        index = self.index.read_text(encoding="utf-8")
+        profile = index.split('data-map-role-detail="AT"', 1)[1].split("</article>", 1)[0]
+        direct = (self.pages / "papeis/AT.html").read_text(encoding="utf-8")
+        for source in (profile, direct):
+            self.assertIn("Orientar a pessoa e conferir a solicitação.", source)
+            self.assertIn("Registrar o pedido recebido.", source)
+            self.assertIn("Criar — Executa", source)
+            self.assertIn("Pedido de empréstimo", source)
 
     def test_all_local_links_and_search_destinations_resolve(self):
         pages = {path: Links(path) for path in self.output.rglob("*.html")}
