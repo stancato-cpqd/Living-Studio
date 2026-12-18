@@ -110,6 +110,7 @@ def phase_detail(reader, key, position, total, next_key=None):
     checklist = ""
     if activities:
         checklist = f"""
+<div data-phase-orb="Atividades">
 <div class="phase-progress" data-progress-controls hidden>
   <div><output data-process-progress aria-live="polite"></output>
   <button type="button" data-reset-process class="theme-button" aria-label="Reiniciar simulação" title="Reiniciar simulação">⟲</button></div>
@@ -118,7 +119,8 @@ def phase_detail(reader, key, position, total, next_key=None):
 <section class="phase-tasks" data-phase-tasks>
   <h3><span aria-hidden="true">☑</span> Atividades <output data-phase-progress aria-label="Atividades concluídas" hidden></output></h3>
   <ul>{"".join(activities)}</ul>
-</section>"""
+</section>
+</div>"""
 
     groups = []
     for block_id in section["bloco_ids"]:
@@ -149,10 +151,12 @@ def phase_detail(reader, key, position, total, next_key=None):
                 label = "Orientações de responsabilidade" if role_first else "Orientações sobre artefatos"
                 notes = (f'<details class="phase-section"><summary>{label}</summary>'
                          f'{render(remaining, f"section-{i}")}</details>')
-            highlights.append((not role_first, f'<section class="phase-records" id="{heading_anchor}">{"".join(cards)}'
+            highlights.append((not role_first, f'<section class="phase-records" id="{heading_anchor}" '
+                               f'data-phase-orb="{escape(heading)}">{"".join(cards)}'
                                f'{notes}</section>'))
         else:
-            sections.append(f'<details class="phase-section"><summary id="{heading_anchor}">{escape(heading)}</summary>'
+            sections.append(f'<details class="phase-section" data-phase-orb="{escape(heading)}">'
+                            f'<summary id="{heading_anchor}">{escape(heading)}</summary>'
                             f'{render(block_ids, f"section-{i}")}</details>')
     destination = href(page, reader.section_pages[macro["secao_id"]])
     advance = ""
@@ -160,9 +164,10 @@ def phase_detail(reader, key, position, total, next_key=None):
         following = href(page, reader.section_pages[reader.macro_index[next_key]["secao_id"]])
         advance = (f'<a class="phase-next" data-map-select="{escape(next_key)}" href="{following}">'
                    'Próxima fase <span aria-hidden="true">→</span></a>')
+    objective = render(macro.get("objetivo_bloco_ids", ()), "objective")
     return f"""
 <header class="phase-heading"><span>{position:02}/{total:02}</span><h2>{title}</h2></header>
-<div class="phase-objective">{render(macro.get("objetivo_bloco_ids", ()), "objective")}</div>
+{f'<div class="phase-objective" data-phase-orb="Objetivo">{objective}</div>' if objective else ''}
 {checklist}
 {"".join(sections)}
 {"".join(markup for _, markup in sorted(highlights, key=lambda group: group[0]))}
