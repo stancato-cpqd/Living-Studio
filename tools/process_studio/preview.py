@@ -1,6 +1,8 @@
 """Generate the local index-to-artifact preview from an adapted process."""
 
 import argparse
+from functools import cache
+from hashlib import sha256
 from html import escape
 from pathlib import Path, PurePosixPath
 from posixpath import relpath
@@ -12,6 +14,7 @@ from tools.process_studio.adapter import ProcessInputError, read_process
 
 DESIGN_SYSTEM = Path(__file__).resolve().parents[2] / "design-system"
 STATIC = PurePosixPath("processes", "static")
+PLAYBOOK_ASSETS = {"playbook.css", "process-map.js"}
 FLOW_LABELS = {
     "entrada": "Entrada",
     "saida": "Saída",
@@ -41,6 +44,16 @@ def segment(value):
 
 def href(page, target):
     return escape(relpath(target, page.parent), quote=True)
+
+
+@cache
+def asset_revision(name):
+    return sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()[:12]
+
+
+def asset_href(page, name):
+    url = href(page, STATIC / name)
+    return f"{url}?v={asset_revision(name)}" if name in PLAYBOOK_ASSETS else url
 
 
 def label(value, labels):
@@ -114,9 +127,9 @@ def page_html(
     {theme}
   </div>
 </header>"""
-    extra_scripts = "\n".join(f'<script defer src="{href(page, STATIC / name)}"></script>' for name in scripts)
+    extra_scripts = "\n".join(f'<script defer src="{asset_href(page, name)}"></script>' for name in scripts)
     styles = "\n".join(
-        f'<link rel="stylesheet" href="{href(page, STATIC / name)}">'
+        f'<link rel="stylesheet" href="{asset_href(page, name)}">'
         for name in ("tokens.css", "themes.css", "preview.css", *stylesheets)
     )
     return f"""<!doctype html>
