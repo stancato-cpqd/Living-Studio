@@ -14,7 +14,7 @@ from urllib.parse import quote
 from tools.process_studio.adapter import ProcessInputError, read_process
 from tools.character_library import LIBRARY, asset_path, process_role_characters
 from tools.process_studio.playbook import (
-    glossary_dialog, header_for, map_layout, phase_detail, role_dialog, search_dialog, sidebar, station_labels,
+    glossary_dialog, header_for, map_layout, phase_detail, role_dialog, search_dialog, search_navigation, sidebar, station_labels,
 )
 from tools.process_studio.process_map import build_map, main_flow_body, map_body, read_portraits
 from tools.process_studio.preview import (
@@ -583,7 +583,8 @@ class ProcessReader:
                    for index, key in enumerate(nodes, start=1) if key in self.macro_index}
         body = map_body(self.index, map_layout(self.map_profile, prototype=is_software), nodes, {},
                         playbook_sidebar=sidebar(self, nodes), station_labels=labels, playbook_details=details)
-        return ('<div class="playbook-home">' + body + search_dialog(self) + role_dialog(self) + glossary_dialog(self) + '</div>'
+        return ('<div class="playbook-home">' + search_navigation() + body
+                + search_dialog(self) + role_dialog(self) + glossary_dialog(self) + '</div>'
                 '<div class="playbook-document" id="documentacao">' + self.index_body() + '</div>')
 
     def render_map(self, origin):

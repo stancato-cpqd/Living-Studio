@@ -95,6 +95,8 @@
   const selectStation = (event, station) => {
     if (!station || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
+    const searchPreview = home?.querySelector('[data-find-preview]');
+    if (searchPreview) searchPreview.hidden = true;
     if (location.hash !== '#' + station.id) history.pushState(null, '', '#' + station.id);
     reveal();
   };
@@ -112,15 +114,18 @@
         .find(item => item.dataset.searchActivity === detail.atividade);
       if (activity) activity.querySelector('details').open = true;
       const target = block || activity?.querySelector('summary') || card.querySelector('h2');
-      for (let parent = target?.parentElement; parent && parent !== card; parent = parent.parentElement) {
-        if (parent.tagName === 'DETAILS') parent.open = true;
-      }
       home.querySelectorAll('[data-search-highlight]').forEach(item => item.removeAttribute('data-search-highlight'));
       if (target) {
-        target.setAttribute('data-search-highlight', '');
+        const scope = block || activity || card;
+        home.dispatchEvent(new CustomEvent('playbook:focused', {detail: {scope, terms: detail.termos}}));
+        const occurrence = scope.querySelector('[data-playbook-match]') || target;
+        occurrence.setAttribute('data-search-highlight', '');
+        for (let parent = occurrence.parentElement; parent && parent !== card; parent = parent.parentElement) {
+          if (parent.tagName === 'DETAILS') parent.open = true;
+        }
         if (!target.matches('summary')) target.tabIndex = -1;
         target.focus({preventScroll: true});
-        target.scrollIntoView({block: 'nearest'});
+        occurrence.scrollIntoView({block: 'nearest'});
       }
     });
     home.addEventListener('click', event => {
