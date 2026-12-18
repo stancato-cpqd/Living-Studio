@@ -65,6 +65,10 @@ O mapa oferece zoom, enquadramento, foco nas estações e pausa de animações. 
 
 Mantenha o perfil, as artes do Playbook e a prévia fora do Git enquanto a distribuição estiver em revisão. A geração ocorre no leitor ativado localmente.
 
+O campo opcional `catalogo.regras_mapa_macroatividades` destaca regras com macroatividade, tipo, título, descrição e referência a um bloco ativo do documento. Os tipos cobrem caminho condicional, prontidão, retorno, bloqueio e autorização. Uma regra de retorno lista os IDs de destino e exige a transição correspondente no JSON. Caminhos por uma estação condicional ficam pontilhados. As regras são referências de leitura e decisão humana.
+
+Para diagramas com uma ordem principal, o catálogo pode declarar o campo opcional `fluxo_principal_mapa`. Sua lista `etapas` aceita estações, grupos, ramificações paralelas e subprocessos. Grupos podem referenciar IDs de Flight Level do índice semântico. A lista `apoio` mantém estações condicionais fora da sequência principal. A visão principal exibe apenas as conexões de sequência e de abertura e fechamento do paralelo. O painel ao lado mantém as regras, inclusive retornos e decisões, com links para as referências do processo.
+
 ## Prévia integrada local
 
 O comando de build do Living Studio aceita um JSON local de processo e, quando disponível, seu perfil de mapa:

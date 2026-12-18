@@ -12,7 +12,7 @@ import unicodedata
 from urllib.parse import quote
 
 from tools.process_studio.adapter import ProcessInputError, read_process
-from tools.process_studio.process_map import build_map, map_body, read_portraits
+from tools.process_studio.process_map import build_map, main_flow_body, map_body, read_portraits
 from tools.process_studio.preview import (
     ARTIFACT_STATES, FLOW_LABELS, PROCESS_STATES, artifact_body, card,
     href, label, page_html, paragraph, section, segment, write_preview,
@@ -83,6 +83,8 @@ class ProcessReader:
         self.process = model["processo"]
         self.structure = model["estrutura"]
         self.catalog = model["catalogo"]
+        self.map_rules = self.catalog.get("regras_mapa_macroatividades", ())
+        self.main_map_flow = self.catalog.get("fluxo_principal_mapa")
         self.semantic = model["indices_semanticos"]
         self.blocks = self.structure["blocos"]
         self.sections = by_id(self.structure["secoes"])
@@ -124,6 +126,7 @@ class ProcessReader:
                 self.macros, self.process["id"], map_profile,
                 transitions=self.catalog.get("transicoes_macroatividades"),
                 parallel_groups=self.catalog.get("grupos_paralelos_macroatividades", ()),
+                rules=self.map_rules,
             )
             self.map_title = "Mapa ilustrado do processo" if map_assets else "Mapa do processo"
             self.navigation = (*self.navigation[:1], ("Mapa", self.map_page), *self.navigation[1:])
@@ -515,10 +518,17 @@ class ProcessReader:
                 )
                 target = self.section_pages[row["secao_id"]]
             nodes[key] = (macro["nome"], description, target)
-        self.page(
-            self.map_page, self.map_title, map_body(self.map_page, self.map_profile, nodes),
-            origin, scripts=("process-map.js",), stylesheets=("process-map.css",),
-        )
+        sources = {row["bloco_id"]: self.block_link(self.map_page, row["bloco_id"]) for row in self.map_rules}
+        if self.main_map_flow is None:
+            body = map_body(self.map_page, self.map_profile, nodes, sources)
+            scripts = ("process-map.js",)
+        else:
+            links = {level["id"]: href(self.map_page, self.section_pages[level["secao_id"]])
+                     for level in self.semantic.get("flight_levels", [])}
+            body = main_flow_body(self.map_page, self.map_profile, nodes, self.main_map_flow,
+                                  self.map_rules, sources, links)
+            scripts = ()
+        self.page(self.map_page, self.map_title, body, origin, scripts=scripts, stylesheets=("process-map.css",))
 
     def overview_body(self):
         cards = []

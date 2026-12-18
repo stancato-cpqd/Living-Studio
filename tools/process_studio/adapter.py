@@ -213,6 +213,79 @@ def validate_contextual_roles(catalog, indexes):
             text_at(description, f"{target}/{key}")
 
 
+def validate_map_rules(catalog, macros):
+    path = "/catalogo/regras_mapa_macroatividades"
+    rules = array_at(catalog.get("regras_mapa_macroatividades", []), path)
+    transitions = {tuple(pair) for pair in catalog.get("transicoes_macroatividades", [])}
+    seen = set()
+    for i, value in enumerate(rules):
+        rule_path = f"{path}/{i}"
+        rule = object_at(value, rule_path)
+        key = text_at(rule.get("macroatividade_id"), rule_path + "/macroatividade_id")
+        resolve_ids([key], macros, rule_path + "/macroatividade_id")
+        kind = text_at(rule.get("tipo"), rule_path + "/tipo")
+        if kind not in {"condicional", "prontidao", "retorno", "bloqueio", "autorizacao"}:
+            invalid(rule_path + "/tipo", "tipo de regra do mapa desconhecido")
+        if (key, kind) in seen:
+            invalid(rule_path, "tipo de regra repetido na macroatividade")
+        seen.add((key, kind))
+        for field in ("titulo", "descricao", "bloco_id"):
+            text_at(rule.get(field), f"{rule_path}/{field}")
+        if kind == "retorno":
+            targets = array_at(rule.get("macro_ids"), rule_path + "/macro_ids")
+            resolve_ids(targets, macros, rule_path + "/macro_ids")
+            if not targets or len(set(targets)) != len(targets):
+                invalid(rule_path + "/macro_ids", "informe destinos de retorno distintos")
+            for target in targets:
+                if (key, target) not in transitions:
+                    invalid(rule_path + "/macro_ids", f"retorno sem transição declarada: {key} → {target}")
+        elif "macro_ids" in rule:
+            invalid(rule_path + "/macro_ids", "destinos de retorno só se aplicam ao tipo retorno")
+
+
+def validate_main_map_flow(catalog, macros, semantic):
+    field = "fluxo_principal_mapa"
+    if field not in catalog:
+        return
+    path = f"/catalogo/{field}"
+    flow = object_at(catalog[field], path)
+    levels = by_id(semantic.get("flight_levels", []), "/indices_semanticos/flight_levels")
+    used = set()
+
+    def visit(rows, address):
+        nodes = array_at(rows, address)
+        if not nodes:
+            invalid(address, "esperada ao menos uma etapa")
+        for i, value in enumerate(nodes):
+            item_path = f"{address}/{i}"
+            node = object_at(value, item_path)
+            if "macroatividade_id" in node:
+                key = text_at(node["macroatividade_id"], item_path + "/macroatividade_id")
+                resolve_ids([key], macros, item_path + "/macroatividade_id")
+                if key in used:
+                    invalid(item_path, f"macroatividade repetida no mapa: {key}")
+                used.add(key)
+                continue
+            kind = text_at(node.get("tipo"), item_path + "/tipo")
+            if kind not in {"grupo", "subprocesso", "paralelo"}:
+                invalid(item_path + "/tipo", "tipo de agrupamento desconhecido")
+            text_at(node.get("titulo"), item_path + "/titulo")
+            if "flight_level_id" in node:
+                resolve_ids([node["flight_level_id"]], levels, item_path + "/flight_level_id")
+            children = array_at(node.get("etapas"), item_path + "/etapas")
+            if kind == "paralelo" and len(children) < 2:
+                invalid(item_path + "/etapas", "paralelo exige pelo menos dois ramos")
+            visit(children, item_path + "/etapas")
+
+    visit(flow.get("etapas"), path + "/etapas")
+    support = array_at(flow.get("apoio", []), path + "/apoio")
+    resolve_ids(support, macros, path + "/apoio")
+    if len(support) != len(set(support)) or used.intersection(support):
+        invalid(path + "/apoio", "macroatividade de apoio repetida ou presente no fluxo principal")
+    if used.union(support) != macros.keys():
+        invalid(path, "inclua todas as macroatividades no fluxo principal ou no apoio")
+
+
 def catalog_indexes(catalog):
     indexes = {
         field: by_id(catalog.get(field, []), f"/catalogo/{field}")
@@ -374,7 +447,9 @@ def adapt(data):
     validate_macro_transitions(catalog, indexes["macroatividades"])
     validate_parallel_macro_groups(catalog, indexes["macroatividades"])
     validate_contextual_roles(catalog, indexes)
+    validate_map_rules(catalog, indexes["macroatividades"])
     semantic = object_at(data.get("indices_semanticos", {}), "/indices_semanticos")
+    validate_main_map_flow(catalog, indexes["macroatividades"], semantic)
     glossary = by_id(semantic.get("glossario", []), "/indices_semanticos/glossario")
     resources = object_at(data.get("recursos", {}), "/recursos")
     images = image_index(resources)
