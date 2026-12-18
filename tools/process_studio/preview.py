@@ -18,7 +18,10 @@ FLOW_LABELS = {
     "intermediario": "Intermediário",
     "referencia_contextual": "Referência contextual",
 }
-PROCESS_STATES = {"minuta_process_as_code_em_validacao": "Minuta em validação"}
+PROCESS_STATES = {
+    "minuta_process_as_code_em_validacao": "Minuta em validação",
+    "processo_vigente": "Versão vigente",
+}
 ARTIFACT_STATES = {
     "proposta_detalhada": "Proposta detalhada",
     "referencia_validada_normalizada": "Referência validada e normalizada",

@@ -1,6 +1,19 @@
 # Process Studio
 
-O módulo exibirá a definição formal de processos no mesmo site estático das jornadas. O namespace de saída previsto é `processes/`.
+O Process Studio publica a definição formal de processos no mesmo site estático das jornadas, sob o namespace `processes/`. A versão selecionada para publicação de Desenvolver Software é a v0.12. A v0.11 publicada no Site anterior serve como referência histórica de interface e navegação; o conteúdo oficial vem do pacote v0.12.
+
+## Estado da versão publicada
+
+`process-content/release.json` identifica o processo, a versão vigente e seu estado público. Depois de abrir o pacote cifrado, o workflow aplica esse estado apenas à cópia temporária usada na validação e na publicação. O pacote de origem permanece cifrado e sem alteração. A página apresenta o estado como **Versão vigente**.
+
+Para reproduzir a publicação localmente, aplique o registro de release ao JSON extraído antes de validar ou gerar o site:
+
+```sh
+python tools/process_studio/apply_release.py /caminho/entrada/process.json process-content/release.json
+python -m tools.process_studio.adapter /caminho/entrada/process.json
+```
+
+O adaptador continua preservando o estado que recebe. Sem aplicar o registro, um JSON original que ainda esteja marcado como minuta continua aparecendo como minuta.
 
 ## Validar uma minuta local
 

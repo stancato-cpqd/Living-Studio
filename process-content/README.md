@@ -1,8 +1,10 @@
 # Fonte de processo do Living Studio
 
-O pacote versionado deste diretório contém o JSON canônico de Desenvolver Software v0.12, o perfil e as artes. O pacote usa AES-256-GCM. O GitHub Actions usa `PROCESS_PACKAGE_KEY` para abrir o pacote em um diretório temporário e publica somente a saída do gerador. O JSON-fonte e a chave ficam fora da árvore publicada. A versão continua identificada como minuta.
+O pacote versionado deste diretório contém o JSON de Desenvolver Software v0.12, o perfil e as artes. O pacote usa AES-256-GCM. O GitHub Actions usa `PROCESS_PACKAGE_KEY` para abrir o pacote em um diretório temporário e publica somente a saída do gerador. O JSON-fonte e a chave ficam fora da árvore publicada.
 
-Para uma atualização, abra o pacote em ambiente autorizado, altere `process.json`, valide o JSON, gere uma prévia e crie um novo pacote. Preserve IDs para manter links e progresso. Use a mesma chave em armazenamento de credenciais privado e no segredo do Actions.
+`release.json` registra a versão vigente para publicação. O workflow aplica esse estado apenas à cópia temporária do JSON antes da validação e do build. O pacote cifrado permanece intacto; a versão e o estado oficiais publicados são identificados pelo registro de release versionado aqui.
+
+Para atualizar o conteúdo, abra o pacote em ambiente autorizado, altere `process.json`, valide o JSON, gere uma prévia e crie um novo pacote. Preserve IDs para manter links e progresso. Para mudar a versão ou o estado vigente, atualize `release.json` com a mesma revisão. Use a mesma chave em armazenamento de credenciais privado e no segredo do Actions.
 
 ```sh
 node tools/process_studio/package.mjs unpack process-content/desenvolver-software.bundle /tmp/entrada-processo

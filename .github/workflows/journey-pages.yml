@@ -58,6 +58,7 @@ jobs:
           PROCESS_PACKAGE_KEY: ${{ secrets.PROCESS_PACKAGE_KEY }}
         run: |
           node tools/process_studio/package.mjs unpack process-content/desenvolver-software.bundle "$RUNNER_TEMP/process-package"
+          python tools/process_studio/apply_release.py "$RUNNER_TEMP/process-package/process.json" process-content/release.json
       - name: Compilar catálogo e jornadas
         run: |
           export CHROMIUM_PATH="$(python -c 'from playwright.sync_api import sync_playwright; p = sync_playwright().start(); print(p.chromium.executable_path); p.stop()')"
