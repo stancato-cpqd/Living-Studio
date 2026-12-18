@@ -162,7 +162,7 @@
 
   document.addEventListener('click', event => {
     if (!normalClick(event) || event.defaultPrevented) return;
-    const link = event.target.closest('.playbook-home a[href], .playbook-menu a[href]');
+    const link = event.target.closest('.playbook-home a[href]');
     if (!link) return;
     const url = new URL(link.href);
     const inProcess = url.origin === processRoot.origin && url.pathname.startsWith(processRoot.pathname);
@@ -171,8 +171,6 @@
     const dialog = trigger ? dialogs.get(trigger.dataset.mapLibraryOpen) : glossaryLink ? glossary : null;
     if (dialog?.showModal) {
       event.preventDefault();
-      const settings = link.closest('.playbook-settings');
-      if (settings) settings.open = false;
       if (dialog === roleDialog) showGallery();
       if (!dialog.open) dialog.showModal();
       if (dialog === glossary) {
@@ -221,8 +219,6 @@
     }
     if (inProcess && (url.pathname !== location.pathname || (url.hash && !url.hash.startsWith('#estacao-')))) {
       event.preventDefault();
-      const settings = link.closest('.playbook-settings');
-      if (settings) settings.open = false;
       if (sidebarReader.hidden && !selection.hidden && link.closest('.map-sidebar')) {
         sidebarOrigin = {link, scroll: selection.parentElement.scrollTop};
         sidebarReader.append(readerHeader, readerBody);

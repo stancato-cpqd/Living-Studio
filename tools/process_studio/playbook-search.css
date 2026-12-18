@@ -121,7 +121,7 @@
 
 .playbook-find-bar {
   position: sticky;
-  top: 0;
+  top: var(--studio-bar-height);
   z-index: 3;
   min-height: var(--playbook-find-height);
   padding: 0 12px;
@@ -172,3 +172,12 @@
 .playbook-find-controls output { flex: none; color: var(--playbook-accent); font: 600 12px/1.4 var(--font-mono); }
 .map-sidebar:has([data-find-preview]:not([hidden])) .playbook-directory { display: none; }
 .map-search-preview { overflow-wrap: anywhere; }
+
+html[data-sg-theme="light"] :is(.playbook-search,.playbook-find-bar) {
+  background: var(--sg-surface); color: var(--sg-text); border-color: var(--sg-border);
+}
+html[data-sg-theme="light"] :is(.map-search-form,.map-search-filters,.map-search-filters button,.map-search-result,.map-search-recent,.playbook-search footer,.map-search-back,.map-search-body > button) { border-color: var(--sg-border); }
+html[data-sg-theme="light"] :is(.map-search-group h2,.map-search-result span,.map-search-detail) { color: var(--sg-secondary); }
+html[data-sg-theme="light"] .map-search-form input::placeholder { color: var(--sg-secondary); }
+html[data-sg-theme="light"] .map-search-filters button[aria-pressed="true"] { color: white; }
+html[data-sg-theme="light"] :is(.map-search-result,.map-search-recent):hover { background: #eee8f8; }

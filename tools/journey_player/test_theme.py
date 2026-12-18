@@ -73,6 +73,30 @@ try:
         page.wait_for_function("document.documentElement.dataset.sgTheme === 'dark'")
         page.emulate_media(color_scheme="light")
         page.wait_for_function("document.documentElement.dataset.sgTheme === 'light'")
+        # Integrated publication: both modules use the same global bar and theme.
+        process_tab = page.locator('.studio-global-nav a', has_text="Processos")
+        if process_tab.count():
+            page.locator('.sg-theme-dialog button').click()
+            process_tab.click()
+            page.wait_for_selector('.playbook-home')
+            assert page.locator('.studio-global-nav [aria-current="page"]').inner_text() == "Processos"
+            assert page.locator('.playbook-home').evaluate("(e) => getComputedStyle(e).colorScheme") == "light"
+            light = page.locator('.map-sidebar').evaluate("(e) => getComputedStyle(e).backgroundImage")
+            page.locator('#theme').click()
+            page.locator('.sg-theme-dialog').get_by_text("Escuro", exact=True).click()
+            assert page.locator('.playbook-home').evaluate("(e) => getComputedStyle(e).colorScheme") == "dark"
+            assert light != page.locator('.map-sidebar').evaluate("(e) => getComputedStyle(e).backgroundImage")
+            page.locator('.sg-theme-dialog button').click()
+            for name in ("Visão geral", "Fluxo e regras", "Documentação"):
+                assert page.locator('.playbook-context-links').get_by_text(name, exact=True).count() == 1
+            assert page.locator('.map-controls [data-map-action="pause"]').is_visible()
+            page.set_viewport_size({"width": 390, "height": 844})
+            assert page.locator('.studio-global-bar').evaluate("(e) => e.scrollWidth <= e.clientWidth")
+            page.locator('.studio-global-nav').get_by_text("Jornadas", exact=True).click()
+            page.wait_for_url("**/journeys/*.html")
+            assert page.locator('html').get_attribute('data-sg-theme') == "dark"
+            assert page.locator('.studio-global-nav [aria-current="page"]').inner_text() == "Jornadas"
+            assert page.locator('.studio-global-bar').evaluate("(e) => e.scrollWidth <= e.clientWidth")
         browser.close()
 finally:
     server.shutdown()

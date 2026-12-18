@@ -11,6 +11,7 @@ from tempfile import TemporaryDirectory
 
 from engine.compiler import COMPILER_REVISIONS, prepare_compiler, selected_shared_characters
 from engine.prerendered import apply_visual_package
+from tools.studio_navigation import studio_header, theme_button
 from tools.journey_player.process_links import decorate_scene_links, resolve_scene_links, sidecar_path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -381,14 +382,17 @@ main {{ width:min(760px,100% - 32px); margin:2rem auto; }}
 
 
 def apply_process_link(page, process_entry):
-    marker = b'<div class="top-actions">'
     head = b"</head>"
-    if page.count(marker) != 1 or page.count(head) != 1:
-        raise ValueError("O player não possui o ponto de integração de Processos")
-    target = escape(relpath(process_entry, "journeys"), quote=True)
-    link = f'<a class="studio-process-link" href="{target}">Processos</a>'.encode("utf-8")
+    marker = b'<div class="shell">'
+    pattern = rb'<button id="soundSettings"[^>]*>.*?</button>'
+    page, count = re.subn(pattern, b"", page, count=1, flags=re.S)
+    if count != 1 or page.count(marker) != 1 or page.count(head) != 1:
+        raise ValueError("O player não possui os pontos de integração da navegação global")
+    bar = studio_header(PurePosixPath("journeys/player.html"), process_entry=process_entry,
+                        journeys_entry=PurePosixPath("index.html"), active="Jornadas",
+                        settings=theme_button("soundSettings")).encode()
     styles = (DESIGN_SYSTEM / "studio_navigation.css").read_bytes()
-    return page.replace(marker, marker + link, 1).replace(head, b"<style>" + styles + b"</style>" + head, 1)
+    return page.replace(marker, bar + marker, 1).replace(head, b"<style>" + styles + b"</style>" + head, 1)
 
 
 def build_journeys(source, output, *, process_entry=None, process_reader=None):
@@ -435,8 +439,7 @@ def build_journeys(source, output, *, process_entry=None, process_reader=None):
     (output / "journeys").mkdir()
     for journey_id, page in pages.items():
         page = apply_journey_selector(page, cards, journey_id)
-        if process_entry is not None:
-            page = apply_process_link(page, process_entry)
+        page = apply_process_link(page, process_entry)
         if scene_links[journey_id]:
             page = decorate_scene_links(page, journey_id, scene_links[journey_id])
         (output / "journeys" / f"{journey_id}.html").write_bytes(page)

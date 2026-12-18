@@ -22,7 +22,7 @@
       dialog.className = 'sg-theme-dialog';
       dialog.setAttribute('aria-labelledby', 'sgThemeTitle');
       dialog.innerHTML = `<header><h2 id="sgThemeTitle">Tema</h2><form method="dialog"><button aria-label="Fechar">×</button></form></header>
-        <fieldset aria-label="Tema do Living Studio">${choices.map(([id, label]) => `
+        <fieldset aria-label="Tema da aplicação">${choices.map(([id, label]) => `
           <label><input type="radio" name="studio-theme" value="${id}"><span class="sg-theme-choice">
           <span class="sg-theme-preview" data-preview="${id}" aria-hidden="true"><i></i></span><span>${label}</span></span></label>`).join('')}</fieldset>`;
       dialog.addEventListener('change', event => {

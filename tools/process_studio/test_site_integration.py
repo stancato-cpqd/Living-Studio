@@ -143,11 +143,13 @@ class SiteIntegrationTests(unittest.TestCase):
         self.assertIsNone(read_scene_links(self.root / "absent.process-links.json", {}))
 
     def test_process_link_is_relative_from_journey_pages(self):
-        original = b'<head></head><header><div class="top-actions"></div></header>'
+        original = b'<head></head><div class="shell"><button id="soundSettings">Tema</button></div>'
         entry = PurePosixPath("processes/emprestimos/2.0/index.html")
         result = apply_process_link(original, entry)
         self.assertIn(b'href="../processes/emprestimos/2.0/index.html">Processos</a>', result)
-        self.assertIn(b'<div class="top-actions"><a ', result)
+        self.assertIn(b'class="studio-global-bar"', result)
+        self.assertIn(b'href="../index.html" aria-current="page">Jornadas</a>', result)
+        self.assertEqual(result.count(b'id="soundSettings"'), 1)
 
 
 if __name__ == "__main__":

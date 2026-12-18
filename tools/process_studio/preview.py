@@ -4,6 +4,7 @@ import argparse
 from functools import cache
 from hashlib import sha256
 from html import escape
+from tools.studio_navigation import studio_header, theme_button
 from pathlib import Path, PurePosixPath
 from posixpath import relpath
 import re
@@ -118,22 +119,18 @@ def page_html(
     metadata = f'<span class="record-id">{escape(identifier)}</span>' if identifier else ""
     nav_links = "".join(
         f'<a href="{href(page, target)}"' + (' aria-current="page"' if target == page else "") + f'>{escape(name)}</a>'
-        for name, target in navigation
+        for name, target in navigation if name != "Jornadas"
     )
     nav = f'<nav class="studio-nav" aria-label="Process Studio">{nav_links}</nav>' if nav_links else ""
-    theme = '<button type="button" id="theme" class="theme-button" aria-haspopup="dialog" hidden>Tema</button>'
-    topbar = header(nav, theme) if header else f"""
-<header class="topbar">
-  <div class="topbar-inner">
-    <a class="brand" href="{href(page, index)}">Living Studio <span>Processos</span></a>
-    {nav}
-    {theme}
-  </div>
-</header>"""
+    theme = theme_button()
+    journeys_entry = next((target for name, target in navigation if name == "Jornadas"), None)
+    topbar = header(nav, theme) if header else studio_header(
+        page, process_entry=index, journeys_entry=journeys_entry, active="Processos", settings=theme,
+    ) + (f'<div class="topbar"><div class="topbar-inner">{nav}</div></div>' if nav else "")
     extra_scripts = "\n".join(f'<script defer src="{asset_href(page, name)}"></script>' for name in scripts)
     styles = "\n".join(
         f'<link rel="stylesheet" href="{asset_href(page, name)}">'
-        for name in ("tokens.css", "themes.css", "preview.css", *stylesheets)
+        for name in ("tokens.css", "themes.css", "preview.css", "studio_navigation.css", *stylesheets)
     )
     return f"""<!doctype html>
 <html lang="pt-BR">
@@ -288,7 +285,7 @@ def write_process_files(output, files, extra_assets=()):
     static = output / STATIC
     static.parent.mkdir()
     static.mkdir()
-    for asset in ("tokens.css", "themes.css", "theme.js"):
+    for asset in ("tokens.css", "themes.css", "theme.js", "studio_navigation.css"):
         copyfile(DESIGN_SYSTEM / asset, static / asset)
     for asset in ("preview.css", *extra_assets):
         target = static / asset

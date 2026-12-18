@@ -126,3 +126,10 @@
 .map-glossary-entry > p { margin: 3px 0 10px; }
 .map-glossary-entry > h3 { font-size: 14px; color: var(--playbook-accent); }
 .map-glossary-entry > a { display: inline-block; font-size: 13px; margin-bottom: 6px; }
+
+html[data-sg-theme="light"] .map-role-card {
+  background: linear-gradient(145deg, #eee6fa, #fcfbff); border-color: var(--sg-border);
+}
+html[data-sg-theme="light"] :is(.map-role-card > small,.map-role-hero p,.map-role-phase li p) { color: var(--sg-secondary); }
+html[data-sg-theme="light"] :is(.map-library-bar,.map-role-phase,.map-role-phase > div,.map-role-phase li + li,.map-glossary-entry) { border-color: var(--sg-border); }
+html[data-sg-theme="light"] .map-role-avatar { background: #eae4f5; }

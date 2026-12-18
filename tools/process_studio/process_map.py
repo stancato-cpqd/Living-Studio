@@ -458,7 +458,7 @@ def map_body(route, profile, nodes, rule_sources, *, playbook_sidebar=None, stat
                    if playbook_sidebar is not None else "")
     pause_button = (
         '<button class="theme-button" type="button" data-map-action="pause" aria-pressed="false">Pausar animações</button>'
-        if playbook_sidebar is None else ""
+        if playbook_sidebar is None else '<button class="theme-button" type="button" data-map-action="pause" aria-pressed="false" aria-label="Pausar animações" title="Pausar animações">Ⅱ</button>'
     )
     playbook_controls = """
       <button class="theme-button map-sidebar-toggle" type="button" aria-controls="playbook-map-sidebar"

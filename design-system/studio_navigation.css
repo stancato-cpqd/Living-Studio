@@ -1,16 +1,39 @@
-.top .top-actions:has(> .studio-process-link) { display: flex; }
-.top-actions .studio-process-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 12px;
-  border: 1px solid var(--sg-border);
-  border-radius: 12px;
-  background: var(--sg-surface);
-  color: var(--sg-primary);
-  font-size: 13px;
-  font-weight: 600;
-  text-decoration: none;
+/* Shared navigation; the active module's controls remain contextual. */
+:root { --studio-bar-height: 48px; }
+.studio-global-bar {
+  position: sticky; top: 0; z-index: 90;
+  height: var(--studio-bar-height); box-sizing: border-box;
+  display: flex; align-items: center; gap: clamp(8px, 2vw, 24px);
+  padding: 0 clamp(8px, 3vw, 40px);
+  background: var(--sg-surface, #fcfbff); color: var(--sg-text, #302d48);
+  border-bottom: 1px solid var(--sg-border, #e2dff0);
+  font: 600 14px/1.2 system-ui, sans-serif;
 }
-.top-actions .studio-process-link:hover { border-color: var(--sg-primary); }
-.top-actions .studio-process-link:focus-visible { outline: 2px solid var(--sg-primary); outline-offset: 3px; }
+.studio-global-brand { font-weight: 800; letter-spacing: -.04em; }
+.studio-global-nav, .studio-global-actions { display: flex; align-items: center; gap: 4px; }
+.studio-global-actions { margin-inline-start: auto; }
+.studio-global-bar :is(.studio-tab, .studio-settings, .playbook-icon) {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 40px; padding: 0 10px; border: 0; border-radius: 8px;
+  background: transparent; color: inherit; text-decoration: none; white-space: nowrap;
+}
+.studio-global-bar .studio-tab[aria-current="page"] {
+  color: var(--sg-primary); background: color-mix(in srgb, var(--sg-primary) 12%, var(--sg-surface));
+}
+.studio-global-bar :is(.studio-tab, .studio-settings, .playbook-icon):hover { background: var(--sg-canvas); }
+.studio-global-bar :is(.studio-settings,.playbook-icon) { width: 40px; padding: 0; cursor: pointer; }
+.studio-global-bar :focus-visible { outline: 2px solid var(--sg-primary); outline-offset: -2px; }
+html:has(.studio-global-bar) { scroll-padding-top: calc(var(--studio-bar-height) + 8px); }
+@media (max-width: 360px) {
+  .studio-global-bar { gap: 4px; font-size: 13px; }
+  .studio-global-bar .studio-tab { padding-inline: 6px; }
+  .studio-global-bar :is(.studio-settings,.playbook-icon) { width: 36px; }
+}
+/* Player rail begins below the shared bar. */
+@media (min-width: 701px) {
+  body:has(.studio-global-bar[data-studio="Jornadas"]) .shell { min-height: calc(100dvh - var(--studio-bar-height)); }
+  body:has(.studio-global-bar[data-studio="Jornadas"]) .rail {
+    top: calc(var(--studio-bar-height) + 12px);
+    height: calc(100dvh - var(--studio-bar-height) - 24px);
+  }
+}

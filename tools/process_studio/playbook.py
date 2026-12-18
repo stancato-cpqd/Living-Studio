@@ -1,5 +1,6 @@
 """Landing directory for the illustrated Process Studio map."""
 
+from tools.studio_navigation import studio_header
 from html import escape
 from urllib.parse import quote
 
@@ -205,38 +206,11 @@ def phase_records(reader, key, block_id, mode, anchor):
 
 def header_for(reader):
     def header(_navigation, theme):
-        title = escape(reader.process["nome"])
-        mark = '<strong>CPQD</strong>' if reader.process["id"] == "CPQD-DESENVOLVER-SOFTWARE" else ""
-        state = escape(label(reader.process["estado"], PROCESS_STATES))
-        menu = "".join(
-            f'<a href="{href(reader.index, target)}"{attrs}>{name}</a>'
-            for name, target, attrs in (
-                ("Visão geral", reader.overview, ""),
-                ("Fluxo e regras", reader.map_page, ""),
-                ("Artefatos", reader.artifact_index, ""),
-                ("Papéis", reader.role_index, ' data-map-library-open="playbook-team"'),
-                ("Glossário", reader.glossary, ' data-map-library-open="playbook-book"'),
-            )
-        )
-        menu += "".join(
-            f'<a target="_blank" rel="noopener noreferrer" href="{href(reader.index, target)}">{name}</a>'
-            for name, target in reader.navigation if name == "Jornadas"
-        )
-        return f"""
-<header class="playbook-bar">
-  <a class="playbook-brand" href="{href(reader.index, reader.index)}">{mark}{title}</a>
-  <a class="playbook-icon" data-map-search href="{href(reader.index, reader.search)}" aria-label="Buscar no processo" title="Buscar (Ctrl ou ⌘ + K)">{icon("D")}</a>
-  <details class="playbook-settings">
-    <summary class="playbook-icon" aria-label="Configurações" title="Configurações">{icon("S")}</summary>
-    <div class="playbook-menu">
-      <p>{state}</p>
-      {menu}
-      <a href="#documentacao">Documentação</a>
-      <button type="button" class="theme-button" data-map-action="pause" aria-pressed="false" hidden>Pausar animações</button>
-      {theme}
-    </div>
-  </details>
-</header>"""
+        search = (f'<a class="playbook-icon" data-map-search href="{href(reader.index, reader.search)}" '
+                  f'aria-label="Buscar no processo" title="Buscar (Ctrl ou ⌘ + K)">{icon("D")}</a>')
+        journeys = next((target for name, target in reader.navigation if name == "Jornadas"), None)
+        return studio_header(reader.index, process_entry=reader.index, journeys_entry=journeys,
+                             active="Processos", settings=theme, actions=search)
     return header
 
 
@@ -265,13 +239,20 @@ def sidebar(reader, nodes):
         icon("artifact"), "playbook-artifacts", library=False,
     ) if artifact_count else ""
     version = escape(reader.process["versao_proposta"])
+    state = escape(label(reader.process["estado"], PROCESS_STATES))
+    shortcuts = "".join(
+        f'<a href="{href(reader.index, target)}">{name}</a>'
+        for name, target in (("Visão geral", reader.overview), ("Fluxo e regras", reader.map_page))
+        if target is not None
+    ) + '<a href="#documentacao">Documentação</a>'
     return f"""
 <div class="playbook-directory">
-  <p class="playbook-meta">{escape(reader.process["nome"])} · v{version}</p>
+  <p class="playbook-meta">{escape(reader.process["nome"])} · v{version} · {state}</p>
   <h1>Explore o playbook</h1>
   <ol class="playbook-phases">{"".join(phases)}</ol>
   <h2>Explore por perspectiva</h2>
   <div class="playbook-perspectives">{roles}{glossary}{artifacts}</div>
+  <nav class="playbook-context-links" aria-label="Outros recursos do processo">{shortcuts}</nav>
 </div>"""
 
 

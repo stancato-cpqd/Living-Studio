@@ -16,3 +16,14 @@ Jornada ilustrativa: Triagem → Discovery → Definição → Refinamento → I
 
 ## Aparência e governança (0.2.0)
 Esta pasta é a fonte ativa para catálogo, player e agentes. O kit histórico permanece imutável. Use tokens semânticos, preserve assets e geometria das cenas, valide contraste, foco, onboarding e ambas as jornadas em ambos os temas. Preferência global claro/escuro/sistema, armazenada no navegador. Mudanças visuais compatíveis usam versão minor; correções patch; incompatibilidades major. Não versionar o contrato de eventos por mudanças visuais.
+
+## Navegação global
+
+A barra compartilhada é gerada por `tools/studio_navigation.py` e usa
+`studio_navigation.css`. Mostra **Processos** e **Jornadas** com a seção ativa;
+as configurações de aparência (Claro, Escuro, Sistema) usam a preferência
+`living-studio.appearance` em ambos os módulos. Links relativos preservam o
+prefixo do Pages. Controles específicos permanecem no contexto: reprodução
+na jornada, zoom/animação no mapa, e acesso a visão geral, fluxo/regras e
+documentação no índice lateral de Processos. O tema claro do playbook
+preserva as ilustrações e ajusta as superfícies, rótulos e interações.

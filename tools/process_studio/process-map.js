@@ -14,7 +14,7 @@
   const sidebar = home?.querySelector('.map-sidebar');
   const sidebarToggle = toolbar.querySelector('[data-sidebar-toggle]');
   const indexButton = toolbar.querySelector('[data-map-action="index"]');
-  const pause = (home ? document.querySelector('.playbook-bar') : toolbar).querySelector('[data-map-action="pause"]');
+  const pause = toolbar.querySelector('[data-map-action="pause"]');
   const open = toolbar.querySelector('[data-map-open]');
   const ratio = world.offsetWidth / world.offsetHeight;
   const preference = 'living-studio.process-map-paused';
@@ -112,6 +112,7 @@
     if (paused || reduced.matches) zoomAnimation?.cancel();
     pause.disabled = reduced.matches;
     pause.setAttribute('aria-pressed', String(paused || reduced.matches));
+    if (home) pause.textContent = paused || reduced.matches ? '▶' : 'Ⅱ';
     panel.dataset.paused = String(paused || reduced.matches);
   }
 
