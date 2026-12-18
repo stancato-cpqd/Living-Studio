@@ -1,0 +1,14 @@
+# SRE — r1 — aceite visual em 18/12/2026
+- ID: `sre`; papel de referência: IMP.
+- Origem: https://stancato-cpqd.github.io/Living-Studio/processes/cpqd-desenvolver-software/0.12/papeis/retratos/IMP.webp
+- SHA-256 do retrato: 67f63ac9a74812b1c72d0bff96ccc230670f7881914a1ab31aa342ac69819cc8 (idêntico à exportação original v0.11).
+- Estética: CGI Soft Glass, referências publicadas de DevOps (avatar/corpo) e cena deployment, commit 5052700f48a17574032217cad8ef8a6a038642cf.
+- Traços: Mulher jovem adulta à esquerda do retrato de implantação, pele quente, cabelo castanho escuro ondulado em coque alto e mechas soltas, óculos escuros arredondados, argolas douradas, sorriso aberto, moletom teal; calça cinza-azulada e tênis cinza claro (propostos).
+- Proporções: humano cartoon adulto; escala relativa em cena a validar. Luz suave difusa; PNG RGBA transparente, sem elementos de contexto ou props.
+- Intenção de geração: preservar rosto, cabelo, pele, óculos, figurino e estilo; separar sujeito do retrato original, gerar somente avatar e corpo inteiro; corpo neutro com mãos e calçados visíveis.
+- Origem da decisão: solicitação direta do usuário, sem jornada/cena específica; SRE representada pela mulher do retrato IMP para distinguir do DevOps. Calça/calçado e pose inferidos.
+- Estado: identidade visual aprovada pelo usuário em 18/12/2026; registro v2. Nenhuma nova cena gerada. PNGs originais preservados no pacote de aprovação; WebP lossless redimensionado para distribuição (avatar 512 px; corpo 800 px de altura).
+- avatar.png: 1254×1254, RGBA, SHA-256 `1f4257d195ffb064b76408385a54420d2f14300e9d75f33792196f9139a341a1`.
+- full-body.png: 999×1574, RGBA, SHA-256 `0693a2d25e498e6b62b457d366f4e84912d37aa81e6b17ac7094510e31ce746e`.
+- avatar.webp: 512×512, SHA-256 `59acffb618b45d07d175ad9c059ef6d40e7c686e268eb4d6576e0b5752c5f0c2`.
+- full-body.webp: 508×800, SHA-256 `fb26bd7cc79456fa3e9851c01cc9bab3b695bd40faf6e6b4ffa3b0a8bbe5eb97`.

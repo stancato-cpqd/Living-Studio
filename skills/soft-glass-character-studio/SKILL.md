@@ -22,3 +22,7 @@ Reutilize a identidade visual do catálogo em jornadas e em outros contextos da 
 
 ## Narração externa à cena (1.2)
 - Não criar identidade, avatar, pose, expressão ou voz para o narrador. Ele não pertence ao elenco; preserve as fichas dos participantes reais e suas ações.
+
+## Identidades compartilhadas com Process Studio
+- No repositório, consulte primeiro `assets/v2/asset-manifest.json` e `assets/v2/process-role-map.json` (raiz do projeto). São a fonte ativa de IDs e associações exatas por processo/versão; os 28 assets históricos continuam intactos para verificação. Segurança (`security-specialist`) e SRE (`sre`) são identidades já aprovadas nessa biblioteca.
+- Ao reutilizar retratos de papéis, conferir a referência original e escolher um único sujeito por personagem. Produzir exclusivamente avatar e corpo inteiro com transparência, preservar identidade e revisar em fundos claros/escuros. A associação é visual, não modifica a responsabilidade formal. Registrar somente após aceite e evidência no catálogo de destino.

@@ -11,3 +11,7 @@ pacote. O build verifica a mesma base e prepara uma cópia separada com o schema
 as mudanças versionadas de `v1_1/`. O contrato 1.0 continua usando a revisão original.
 
 O contrato [1.2](../contracts/NARRATOR.md) aplica o overlay 1.1 e um overlay adicional para beats de narração; mantém o reducer 1.1 e não altera os snapshots legados.
+
+## Elenco compartilhado adicional
+
+A seleção explícita por IDs de personagem em `speaker`, `actorAvatars` e participantes/eventos de um cenário disponibiliza as novas identidades v2 na área temporária validada do compilador. A seleção não modifica a base v1 nem o contrato. Jornadas sem novos IDs usam a cópia original; cada seleção tem diretório temporário independente. O manifesto confiável é o de `assets/v2/`, nunca caminhos de assets informados pelo pacote.

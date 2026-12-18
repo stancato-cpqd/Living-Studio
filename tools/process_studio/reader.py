@@ -12,6 +12,7 @@ import unicodedata
 from urllib.parse import quote
 
 from tools.process_studio.adapter import ProcessInputError, read_process
+from tools.character_library import LIBRARY, asset_path, process_role_characters
 from tools.process_studio.process_map import build_map, main_flow_body, map_body, read_portraits
 from tools.process_studio.preview import (
     ARTIFACT_STATES, FLOW_LABELS, PROCESS_STATES, artifact_body, card,
@@ -137,8 +138,17 @@ class ProcessReader:
         self.portraits = {}
         for key, art in read_portraits(map_profile, self.roles).items():
             route = self.role_index.parent / "retratos" / f"{key}.webp"
-            self.portraits[key] = route
+            self.portraits[key] = [(route, "")]
             self.files[route] = art
+        # Prefer approved shared identities for the exact process revision.
+        # Keep legacy profile URLs available for backward compatibility.
+        self.role_characters = process_role_characters(self.process, self.roles)
+        for key, characters in self.role_characters.items():
+            self.portraits[key] = []
+            for character in characters:
+                route = self.role_index.parent / "personagens" / f"{segment(character['id'])}.webp"
+                self.files[route] = asset_path(LIBRARY, character["avatar"]).read_bytes()
+                self.portraits[key].append((route, character["role"]))
         for image in model["recursos"]["imagens"]:
             suffix = IMAGE_SUFFIXES.get(image["mime_type"])
             if suffix is None:
@@ -433,8 +443,11 @@ class ProcessReader:
         self.page(route, artifact["nome"], body, (*origin, ("Artefatos", self.artifact_index)), key, states)
 
     def role_portrait(self, route, key):
-        target = self.portraits.get(key)
-        return f'<img class="role-portrait" src="{href(route, target)}" alt="" loading="lazy">' if target else ""
+        portraits = self.portraits.get(key, [])
+        return "".join(
+            f'<img class="role-portrait" src="{href(route, target)}" alt="{escape(name, quote=True)}" loading="lazy">'
+            for target, name in portraits
+        )
 
     def role_page(self, key, role, origin):
         route = self.role_pages[key]
