@@ -1,0 +1,1333 @@
+{
+  "schema_version": 1,
+  "processo": {
+    "id": "CPQD-DESENVOLVER-SOFTWARE",
+    "versao": "0.12"
+  },
+  "proveniencia": {
+    "origem": "Playbook Desenvolver Software v0.11",
+    "sha256_zip": "7334f02cfa32f9e412ac0038e2929436ad433f9b3bd27ff384acc2ebc841cc8f",
+    "nota": "Conexões ilustrativas recuperadas do Playbook v0.11. A topologia é uma referência visual e aguarda validação normativa."
+  },
+  "world": {
+    "width": 400,
+    "height": 1252
+  },
+  "rig_artboard": [
+    360,
+    320
+  ],
+  "effects_artboard": [
+    180,
+    160
+  ],
+  "stations": [
+    {
+      "macroatividade_id": "D",
+      "label": "Descobrir",
+      "x": 200,
+      "y": 222,
+      "width": 222,
+      "illustration": "ilustracoes/0.webp",
+      "sha256": "04439c5e366dfe3cf8190eaa0a6b0e62f99295d22adef4cd9ab523fe919fc53a",
+      "rigs": [
+        {
+          "origin": [
+            218,
+            146
+          ],
+          "angle": 4.4,
+          "duration": 3.9,
+          "delay": 0,
+          "polygon": [
+            [
+              209,
+              139
+            ],
+            [
+              219,
+              136
+            ],
+            [
+              225,
+              121
+            ],
+            [
+              238,
+              111
+            ],
+            [
+              241,
+              116
+            ],
+            [
+              236,
+              132
+            ],
+            [
+              228,
+              151
+            ],
+            [
+              217,
+              154
+            ],
+            [
+              210,
+              151
+            ]
+          ],
+          "motion": "gesture"
+        },
+        {
+          "origin": [
+            128,
+            121
+          ],
+          "angle": 2.5,
+          "duration": 4.6,
+          "delay": 0.5,
+          "polygon": [
+            [
+              108,
+              115
+            ],
+            [
+              102,
+              97
+            ],
+            [
+              112,
+              81
+            ],
+            [
+              137,
+              78
+            ],
+            [
+              149,
+              92
+            ],
+            [
+              147,
+              113
+            ],
+            [
+              137,
+              122
+            ],
+            [
+              119,
+              125
+            ]
+          ],
+          "motion": "gesture"
+        },
+        {
+          "origin": [
+            281,
+            162
+          ],
+          "angle": -3,
+          "duration": 4.8,
+          "delay": 1.2,
+          "polygon": [
+            [
+              271,
+              162
+            ],
+            [
+              255,
+              141
+            ],
+            [
+              283,
+              143
+            ],
+            [
+              294,
+              152
+            ],
+            [
+              311,
+              157
+            ],
+            [
+              306,
+              169
+            ],
+            [
+              283,
+              163
+            ]
+          ],
+          "motion": "gesture"
+        }
+      ],
+      "effects": [
+        {
+          "shape": "circle",
+          "motion": "lamp",
+          "delay": 0,
+          "attributes": {
+            "cx": 74,
+            "cy": 24,
+            "r": 19,
+            "fill": "#ffc467"
+          }
+        },
+        {
+          "shape": "path",
+          "motion": "trace",
+          "delay": 0,
+          "attributes": {
+            "d": "M121 52l5-5 4 2 5-6"
+          }
+        },
+        {
+          "shape": "circle",
+          "motion": "led",
+          "delay": 0,
+          "attributes": {
+            "cx": 132,
+            "cy": 68,
+            "r": 1.6
+          }
+        }
+      ]
+    },
+    {
+      "macroatividade_id": "A",
+      "label": "Analisar",
+      "x": 99,
+      "y": 396,
+      "width": 157,
+      "illustration": "ilustracoes/1.webp",
+      "sha256": "9bbd50e97a4c4e28380c23d34cf2dec234caf2003e6c35e8904b250bd177072a",
+      "rigs": [
+        {
+          "origin": [
+            180,
+            121
+          ],
+          "angle": -4.1,
+          "duration": 3.9,
+          "delay": 0,
+          "polygon": [
+            [
+              167,
+              116
+            ],
+            [
+              185,
+              111
+            ],
+            [
+              214,
+              101
+            ],
+            [
+              232,
+              105
+            ],
+            [
+              231,
+              114
+            ],
+            [
+              221,
+              114
+            ],
+            [
+              222,
+              122
+            ],
+            [
+              207,
+              123
+            ],
+            [
+              180,
+              133
+            ],
+            [
+              167,
+              131
+            ]
+          ],
+          "motion": "gesture"
+        },
+        {
+          "origin": [
+            139,
+            127
+          ],
+          "angle": 2,
+          "duration": 4.2,
+          "delay": 0.6,
+          "polygon": [
+            [
+              99,
+              113
+            ],
+            [
+              92,
+              88
+            ],
+            [
+              112,
+              76
+            ],
+            [
+              134,
+              85
+            ],
+            [
+              153,
+              81
+            ],
+            [
+              166,
+              98
+            ],
+            [
+              163,
+              119
+            ],
+            [
+              146,
+              136
+            ],
+            [
+              123,
+              132
+            ]
+          ],
+          "motion": "gesture"
+        },
+        {
+          "origin": [
+            182,
+            85
+          ],
+          "angle": 2.8,
+          "duration": 4.7,
+          "delay": 1.4,
+          "polygon": [
+            [
+              164,
+              84
+            ],
+            [
+              159,
+              58
+            ],
+            [
+              166,
+              39
+            ],
+            [
+              190,
+              31
+            ],
+            [
+              208,
+              39
+            ],
+            [
+              215,
+              57
+            ],
+            [
+              210,
+              83
+            ],
+            [
+              195,
+              94
+            ],
+            [
+              176,
+              90
+            ]
+          ],
+          "motion": "gesture"
+        }
+      ],
+      "effects": [
+        {
+          "shape": "path",
+          "motion": "barLight",
+          "delay": 0.0,
+          "attributes": {
+            "d": "M116 66v-6",
+            "stroke-width": 3
+          }
+        },
+        {
+          "shape": "path",
+          "motion": "barLight",
+          "delay": 0.19,
+          "attributes": {
+            "d": "M121 66v-10",
+            "stroke-width": 3
+          }
+        },
+        {
+          "shape": "path",
+          "motion": "barLight",
+          "delay": 0.38,
+          "attributes": {
+            "d": "M126 66v-14",
+            "stroke-width": 3
+          }
+        },
+        {
+          "shape": "path",
+          "motion": "barLight",
+          "delay": 0.5700000000000001,
+          "attributes": {
+            "d": "M131 66v-19",
+            "stroke-width": 3
+          }
+        },
+        {
+          "shape": "circle",
+          "motion": "scanArc",
+          "delay": 0,
+          "attributes": {
+            "cx": 148,
+            "cy": 57,
+            "r": 10
+          }
+        }
+      ]
+    },
+    {
+      "macroatividade_id": "P",
+      "label": "Projetar",
+      "x": 301,
+      "y": 396,
+      "width": 157,
+      "illustration": "ilustracoes/2.webp",
+      "sha256": "29e18a80347a83b2168d0aa906c792b603877e130053d0f888953dbd8ffe83a2",
+      "rigs": [
+        {
+          "origin": [
+            200,
+            160
+          ],
+          "angle": -4.5,
+          "duration": 2.6,
+          "delay": 0,
+          "polygon": [
+            [
+              194,
+              151
+            ],
+            [
+              212,
+              161
+            ],
+            [
+              194,
+              182
+            ],
+            [
+              184,
+              190
+            ],
+            [
+              177,
+              183
+            ],
+            [
+              177,
+              151
+            ],
+            [
+              184,
+              151
+            ],
+            [
+              188,
+              164
+            ]
+          ],
+          "motion": "sketch"
+        },
+        {
+          "origin": [
+            244,
+            137
+          ],
+          "angle": 2.5,
+          "duration": 4,
+          "delay": 0.2,
+          "polygon": [
+            [
+              209,
+              120
+            ],
+            [
+              214,
+              99
+            ],
+            [
+              236,
+              80
+            ],
+            [
+              261,
+              81
+            ],
+            [
+              279,
+              105
+            ],
+            [
+              277,
+              136
+            ],
+            [
+              260,
+              144
+            ],
+            [
+              238,
+              141
+            ],
+            [
+              220,
+              133
+            ]
+          ],
+          "motion": "gesture"
+        },
+        {
+          "origin": [
+            115,
+            120
+          ],
+          "angle": 2.2,
+          "duration": 5,
+          "delay": 1.2,
+          "polygon": [
+            [
+              86,
+              96
+            ],
+            [
+              93,
+              73
+            ],
+            [
+              119,
+              62
+            ],
+            [
+              138,
+              80
+            ],
+            [
+              140,
+              106
+            ],
+            [
+              128,
+              114
+            ],
+            [
+              110,
+              123
+            ],
+            [
+              95,
+              119
+            ]
+          ],
+          "motion": "gesture"
+        }
+      ],
+      "effects": [
+        {
+          "shape": "path",
+          "motion": "trace",
+          "delay": 0,
+          "attributes": {
+            "d": "M53 98l14-9 23 3 13 8 16-2M87 94l-12 9 20 3"
+          }
+        },
+        {
+          "shape": "path",
+          "motion": "trace",
+          "delay": 0,
+          "attributes": {
+            "d": "M77 38l11-6 12 6-12 6zM77 44l11 6 12-6M77 50l11 6 12-6"
+          }
+        }
+      ]
+    },
+    {
+      "macroatividade_id": "S",
+      "label": "Setup",
+      "x": 200,
+      "y": 558,
+      "width": 176,
+      "illustration": "ilustracoes/3.webp",
+      "sha256": "efb8f47e5be6220d9233b3ad5cfaa6c3cbebdd5cf87e6dd7d8315ec9f8a5ebbe",
+      "rigs": [
+        {
+          "origin": [
+            151,
+            161
+          ],
+          "angle": 3.2,
+          "duration": 1.65,
+          "delay": 0,
+          "polygon": [
+            [
+              144,
+              154
+            ],
+            [
+              162,
+              146
+            ],
+            [
+              174,
+              142
+            ],
+            [
+              185,
+              151
+            ],
+            [
+              180,
+              161
+            ],
+            [
+              160,
+              169
+            ],
+            [
+              151,
+              170
+            ]
+          ],
+          "motion": "keys"
+        },
+        {
+          "origin": [
+            114,
+            105
+          ],
+          "angle": 3.1,
+          "duration": 5,
+          "delay": 0.45,
+          "polygon": [
+            [
+              90,
+              102
+            ],
+            [
+              87,
+              76
+            ],
+            [
+              100,
+              59
+            ],
+            [
+              123,
+              56
+            ],
+            [
+              137,
+              75
+            ],
+            [
+              137,
+              104
+            ],
+            [
+              123,
+              115
+            ],
+            [
+              105,
+              113
+            ]
+          ],
+          "motion": "gesture"
+        }
+      ],
+      "effects": [
+        {
+          "shape": "circle",
+          "motion": "scanArc",
+          "delay": 0,
+          "attributes": {
+            "cx": 96,
+            "cy": 40,
+            "r": 15
+          }
+        },
+        {
+          "shape": "circle",
+          "motion": "led",
+          "delay": 0.0,
+          "attributes": {
+            "cx": 133,
+            "cy": 20,
+            "r": 1.4
+          }
+        },
+        {
+          "shape": "circle",
+          "motion": "led",
+          "delay": 0.35,
+          "attributes": {
+            "cx": 152,
+            "cy": 31,
+            "r": 1.4
+          }
+        },
+        {
+          "shape": "circle",
+          "motion": "led",
+          "delay": 0.7,
+          "attributes": {
+            "cx": 133,
+            "cy": 42,
+            "r": 1.4
+          }
+        },
+        {
+          "shape": "circle",
+          "motion": "led",
+          "delay": 1.0499999999999998,
+          "attributes": {
+            "cx": 152,
+            "cy": 53,
+            "r": 1.4
+          }
+        },
+        {
+          "shape": "circle",
+          "motion": "led",
+          "delay": 1.4,
+          "attributes": {
+            "cx": 133,
+            "cy": 64,
+            "r": 1.4
+          }
+        }
+      ]
+    },
+    {
+      "macroatividade_id": "I",
+      "label": "Implementar",
+      "x": 200,
+      "y": 778,
+      "width": 190,
+      "illustration": "ilustracoes/4.webp",
+      "sha256": "f76ab56355bda161e62060b3667c17d1f931d05ead715d582ea688743aad5c28",
+      "rigs": [
+        {
+          "origin": [
+            171,
+            182
+          ],
+          "angle": 3.8,
+          "duration": 1.35,
+          "delay": 0,
+          "polygon": [
+            [
+              165,
+              176
+            ],
+            [
+              187,
+              165
+            ],
+            [
+              199,
+              161
+            ],
+            [
+              216,
+              165
+            ],
+            [
+              218,
+              174
+            ],
+            [
+              204,
+              180
+            ],
+            [
+              185,
+              188
+            ],
+            [
+              174,
+              193
+            ]
+          ],
+          "motion": "keys"
+        },
+        {
+          "origin": [
+            159,
+            171
+          ],
+          "angle": -3.2,
+          "duration": 1.25,
+          "delay": 0.2,
+          "polygon": [
+            [
+              157,
+              158
+            ],
+            [
+              184,
+              155
+            ],
+            [
+              199,
+              161
+            ],
+            [
+              187,
+              169
+            ],
+            [
+              164,
+              172
+            ]
+          ],
+          "motion": "keys"
+        },
+        {
+          "origin": [
+            135,
+            137
+          ],
+          "angle": 2.6,
+          "duration": 4.9,
+          "delay": 0.6,
+          "polygon": [
+            [
+              107,
+              127
+            ],
+            [
+              110,
+              99
+            ],
+            [
+              126,
+              87
+            ],
+            [
+              152,
+              86
+            ],
+            [
+              167,
+              105
+            ],
+            [
+              168,
+              135
+            ],
+            [
+              150,
+              145
+            ],
+            [
+              131,
+              145
+            ]
+          ],
+          "motion": "gesture"
+        }
+      ],
+      "effects": [
+        {
+          "shape": "path",
+          "motion": "codeLine",
+          "delay": 0.0,
+          "attributes": {
+            "d": "M85 26l29 2"
+          }
+        },
+        {
+          "shape": "path",
+          "motion": "codeLine",
+          "delay": 0.32,
+          "attributes": {
+            "d": "M85 31l39 2"
+          }
+        },
+        {
+          "shape": "path",
+          "motion": "codeLine",
+          "delay": 0.64,
+          "attributes": {
+            "d": "M85 36l20 2"
+          }
+        },
+        {
+          "shape": "path",
+          "motion": "codeLine",
+          "delay": 0.96,
+          "attributes": {
+            "d": "M85 41l30 2"
+          }
+        },
+        {
+          "shape": "path",
+          "motion": "codeLine",
+          "delay": 1.28,
+          "attributes": {
+            "d": "M85 46l42 2"
+          }
+        },
+        {
+          "shape": "path",
+          "motion": "codeLine",
+          "delay": 1.6,
+          "attributes": {
+            "d": "M85 51l18 2"
+          }
+        }
+      ]
+    },
+    {
+      "macroatividade_id": "V",
+      "label": "Validar",
+      "x": 200,
+      "y": 998,
+      "width": 190,
+      "illustration": "ilustracoes/5.webp",
+      "sha256": "4250eddc042941cccc1990d730c4373d179bf8abde5c05a4e928e5f328ad5576",
+      "rigs": [
+        {
+          "origin": [
+            143,
+            168
+          ],
+          "angle": 4.6,
+          "duration": 3.25,
+          "delay": 0,
+          "polygon": [
+            [
+              135,
+              158
+            ],
+            [
+              161,
+              139
+            ],
+            [
+              173,
+              117
+            ],
+            [
+              198,
+              116
+            ],
+            [
+              190,
+              145
+            ],
+            [
+              175,
+              158
+            ],
+            [
+              150,
+              179
+            ],
+            [
+              138,
+              176
+            ]
+          ],
+          "motion": "gesture"
+        },
+        {
+          "origin": [
+            126,
+            134
+          ],
+          "angle": 3,
+          "duration": 4.5,
+          "delay": 1,
+          "polygon": [
+            [
+              79,
+              97
+            ],
+            [
+              87,
+              73
+            ],
+            [
+              116,
+              71
+            ],
+            [
+              137,
+              77
+            ],
+            [
+              158,
+              85
+            ],
+            [
+              164,
+              113
+            ],
+            [
+              151,
+              136
+            ],
+            [
+              131,
+              142
+            ],
+            [
+              104,
+              132
+            ]
+          ],
+          "motion": "gesture"
+        }
+      ],
+      "effects": [
+        {
+          "shape": "circle",
+          "motion": "radar",
+          "delay": 0,
+          "attributes": {
+            "cx": 116,
+            "cy": 53,
+            "r": 14
+          }
+        },
+        {
+          "shape": "path",
+          "motion": "trace",
+          "delay": 0,
+          "attributes": {
+            "d": "M109 53l5 5 9-10",
+            "stroke-width": 3
+          }
+        }
+      ]
+    },
+    {
+      "macroatividade_id": "R",
+      "label": "Disponibilizar",
+      "x": 200,
+      "y": 1218,
+      "width": 190,
+      "illustration": "ilustracoes/6.webp",
+      "sha256": "f6faccc209bad0dd36a4b1929b408c3a71ba0a3446a16fb287bad5c86bb17fcd",
+      "rigs": [
+        {
+          "origin": [
+            124,
+            127
+          ],
+          "angle": 5,
+          "duration": 2.9,
+          "delay": 0,
+          "polygon": [
+            [
+              110,
+              121
+            ],
+            [
+              119,
+              89
+            ],
+            [
+              116,
+              74
+            ],
+            [
+              125,
+              69
+            ],
+            [
+              146,
+              74
+            ],
+            [
+              143,
+              96
+            ],
+            [
+              134,
+              132
+            ],
+            [
+              118,
+              138
+            ]
+          ],
+          "motion": "gesture"
+        },
+        {
+          "origin": [
+            253,
+            183
+          ],
+          "angle": -5,
+          "duration": 3,
+          "delay": 0.32,
+          "polygon": [
+            [
+              244,
+              188
+            ],
+            [
+              231,
+              147
+            ],
+            [
+              238,
+              137
+            ],
+            [
+              255,
+              139
+            ],
+            [
+              254,
+              155
+            ],
+            [
+              264,
+              177
+            ],
+            [
+              261,
+              188
+            ]
+          ],
+          "motion": "gesture"
+        },
+        {
+          "origin": [
+            305,
+            186
+          ],
+          "angle": 4.7,
+          "duration": 3,
+          "delay": 0.45,
+          "polygon": [
+            [
+              296,
+              191
+            ],
+            [
+              278,
+              169
+            ],
+            [
+              274,
+              152
+            ],
+            [
+              282,
+              145
+            ],
+            [
+              295,
+              147
+            ],
+            [
+              308,
+              169
+            ],
+            [
+              315,
+              183
+            ]
+          ],
+          "motion": "gesture"
+        }
+      ],
+      "effects": [
+        {
+          "shape": "ellipse",
+          "motion": "flame",
+          "delay": 0,
+          "attributes": {
+            "cx": 94,
+            "cy": 84,
+            "rx": 10,
+            "ry": 24,
+            "fill": "#fff894"
+          }
+        },
+        {
+          "shape": "circle",
+          "motion": "ember",
+          "delay": 0.0,
+          "attributes": {
+            "cx": 83,
+            "cy": 96,
+            "r": 2
+          }
+        },
+        {
+          "shape": "circle",
+          "motion": "ember",
+          "delay": -0.27,
+          "attributes": {
+            "cx": 88,
+            "cy": 103,
+            "r": 2
+          }
+        },
+        {
+          "shape": "circle",
+          "motion": "ember",
+          "delay": -0.54,
+          "attributes": {
+            "cx": 93,
+            "cy": 110,
+            "r": 2
+          }
+        },
+        {
+          "shape": "circle",
+          "motion": "ember",
+          "delay": -0.81,
+          "attributes": {
+            "cx": 98,
+            "cy": 96,
+            "r": 2
+          }
+        },
+        {
+          "shape": "circle",
+          "motion": "ember",
+          "delay": -1.08,
+          "attributes": {
+            "cx": 103,
+            "cy": 103,
+            "r": 2
+          }
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "D",
+      "to": "A",
+      "path": "M200 222V233 Q200 246 186 246H113 Q99 246 99 260",
+      "bidirectional": false
+    },
+    {
+      "from": "D",
+      "to": "P",
+      "path": "M200 222V233 Q200 246 214 246H287 Q301 246 301 260",
+      "bidirectional": false
+    },
+    {
+      "from": "A",
+      "to": "P",
+      "path": "M181 349H219",
+      "bidirectional": true
+    },
+    {
+      "from": "A",
+      "to": "S",
+      "path": "M99 396V406Q99 420 115 420H180Q200 420 200 436",
+      "bidirectional": false
+    },
+    {
+      "from": "P",
+      "to": "S",
+      "path": "M301 396V406Q301 420 285 420H220Q200 420 200 436",
+      "bidirectional": false
+    },
+    {
+      "from": "S",
+      "to": "I",
+      "path": "M200 558V601",
+      "bidirectional": false
+    },
+    {
+      "from": "I",
+      "to": "V",
+      "path": "M200 778V821",
+      "bidirectional": false
+    },
+    {
+      "from": "V",
+      "to": "R",
+      "path": "M200 998V1041",
+      "bidirectional": false
+    }
+  ],
+  "role_portraits": {
+    "AR": {
+      "illustration": "retratos/0.webp",
+      "sha256": "45dbbe47c4653539a9a330278c69f8b9c3a208988ac6f010ad5adccabf091ce8"
+    },
+    "DEV": {
+      "illustration": "retratos/1.webp",
+      "sha256": "bad157aebdf5aae4590908b2ea6e581a3fddcb22479429a1e62a217f352d5656"
+    },
+    "AN": {
+      "illustration": "retratos/2.webp",
+      "sha256": "285306bffdf3b71a037f4c0d6c4a0f87c573696981fc679f2d95722e7aa36c9f"
+    },
+    "UX": {
+      "illustration": "retratos/3.webp",
+      "sha256": "fefa718491044c135ea2bda2635b33928da5e8170e8f9050cb2d09c99d0f75ec"
+    },
+    "RS": {
+      "illustration": "retratos/4.webp",
+      "sha256": "983b4d1ce3bcf3ea5231b1a85f49d93bfb57e61b3a0aa18744b6d749292516c2"
+    },
+    "QA": {
+      "illustration": "retratos/5.webp",
+      "sha256": "6e0f7556a3f5c70f592a007558356480bab4c2f551db4c43c672f308c540881c"
+    },
+    "SEG": {
+      "illustration": "retratos/6.webp",
+      "sha256": "56fa9304bbdf47d80bc4d0eccbfb0fae56e19667c7ca8ff671710045efb3e809"
+    },
+    "ST": {
+      "illustration": "retratos/7.webp",
+      "sha256": "490c36148cfef0528f377065597383e66563496f1f7b375df3de7e1947ea1518"
+    },
+    "PL": {
+      "illustration": "retratos/8.webp",
+      "sha256": "14e34f612d5a5090c12d3fe682830c1f3eaa0a4e03bbfc08ed6c4851e8650558"
+    },
+    "REV": {
+      "illustration": "retratos/9.webp",
+      "sha256": "9b1cf64f6fd646e2512cf249a81b9861dc859c47a8e1b384638c56c9336a8e54"
+    },
+    "REL": {
+      "illustration": "retratos/10.webp",
+      "sha256": "82698cf7879549213bb1eb10a7cf507bd86e43bf9a8bf00d6fd4dda68575dbe5"
+    },
+    "IMP": {
+      "illustration": "retratos/11.webp",
+      "sha256": "67f63ac9a74812b1c72d0bff96ccc230670f7881914a1ab31aa342ac69819cc8"
+    }
+  }
+}

@@ -58,6 +58,24 @@ class SiteIntegrationTests(unittest.TestCase):
         self.assertFalse(output.exists())
         self.assertEqual(list(self.root.glob(".living-studio-*")), [])
 
+    def test_published_build_applies_release_state_to_the_versioned_source_in_memory(self):
+        output = self.root / "published"
+        release = self.root / "release.json"
+        original = self.process.read_bytes()
+        metadata = {"process_id": "emprestimos", "process_version": "2.0", "state": "processo_vigente"}
+        release.write_text(json.dumps(metadata), encoding="utf-8")
+        build(self.source, output, process_source=self.process, process_release=release)
+        markdown = output / "processes/emprestimos/2.0/documentacao.md"
+        self.assertIn("Versão vigente", markdown.read_text(encoding="utf-8"))
+        self.assertEqual(self.process.read_bytes(), original)
+
+        metadata["process_version"] = "2.1"
+        release.write_text(json.dumps(metadata), encoding="utf-8")
+        invalid_output = self.root / "wrong-release"
+        with self.assertRaisesRegex(ValueError, "versão.*registro de publicação"):
+            build(self.source, invalid_output, process_source=self.process, process_release=release)
+        self.assertFalse(invalid_output.exists())
+
     def test_profile_by_itself_does_not_activate_process_studio(self):
         output = self.root / "invalid"
         with self.assertRaisesRegex(ValueError, "--map-profile requer --process-source"):

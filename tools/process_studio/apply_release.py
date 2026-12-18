@@ -1,4 +1,4 @@
-"""Apply the reviewed public release state to a temporary process source."""
+"""Resolve the reviewed public release state for a process revision."""
 
 import argparse
 import json
@@ -7,11 +7,8 @@ from pathlib import Path
 from tools.process_studio.adapter import reject_constant, unique_keys
 
 
-def apply_release(source: Path, release_path: Path) -> None:
-    process_data = json.loads(source.read_text(encoding="utf-8-sig"),
-                              object_pairs_hook=unique_keys, parse_constant=reject_constant)
+def apply_publication_state(process, release_path: Path) -> None:
     release = json.loads(release_path.read_text(encoding="utf-8"), object_pairs_hook=unique_keys)
-    process = process_data.get("processo") if isinstance(process_data, dict) else None
     if not isinstance(process, dict) or not isinstance(release, dict):
         raise ValueError("O processo e o registro de publicação devem ser objetos JSON.")
 
@@ -23,6 +20,13 @@ def apply_release(source: Path, release_path: Path) -> None:
         raise ValueError("O estado de publicação deve ser um texto não vazio.")
 
     process["estado"] = release["state"]
+
+
+def apply_release(source: Path, release_path: Path) -> None:
+    process_data = json.loads(source.read_text(encoding="utf-8-sig"),
+                              object_pairs_hook=unique_keys, parse_constant=reject_constant)
+    process = process_data.get("processo") if isinstance(process_data, dict) else None
+    apply_publication_state(process, release_path)
     source.write_text(json.dumps(process_data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 

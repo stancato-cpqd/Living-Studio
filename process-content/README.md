@@ -1,18 +1,16 @@
 # Fonte de processo do Living Studio
 
-O pacote versionado deste diretório contém o JSON de Desenvolver Software v0.12, o perfil e as artes. O pacote usa AES-256-GCM. O GitHub Actions usa `PROCESS_PACKAGE_KEY` para abrir o pacote em um diretório temporário e publica somente a saída do gerador. O JSON-fonte e a chave ficam fora da árvore publicada.
+O JSON formal de Desenvolver Software v0.12 está em [0.12/process.json](0.12/process.json). A mesma pasta contém o [perfil do mapa](0.12/map.json) e suas artes. O GitHub Actions lê esses arquivos no checkout para gerar o site, o Markdown e o BPMN.
 
-`release.json` registra a versão vigente para publicação. O workflow aplica esse estado apenas à cópia temporária do JSON antes da validação e do build. O pacote cifrado permanece intacto; a versão e o estado oficiais publicados são identificados pelo registro de release versionado aqui.
+`release.json` registra a versão vigente para publicação. O build confere o ID e a versão do JSON e aplica o estado oficial em memória.
 
-Para atualizar o conteúdo, abra o pacote em ambiente autorizado, altere `process.json`, valide o JSON, gere uma prévia e crie um novo pacote. Preserve IDs para manter links e progresso. Para mudar a versão ou o estado vigente, atualize `release.json` com a mesma revisão. Use a mesma chave em armazenamento de credenciais privado e no segredo do Actions.
+Para atualizar o conteúdo, edite `process.json`, valide o JSON, gere uma prévia e abra um PR com a alteração. Preserve os IDs para manter links e progresso. Para publicar outra versão, registre a fonte em sua pasta de versão e atualize os caminhos no build e o registro `release.json` na mesma revisão.
 
 ```sh
-node tools/process_studio/package.mjs unpack process-content/desenvolver-software.bundle /tmp/entrada-processo
-python -m tools.process_studio.apply_release /tmp/entrada-processo/process.json process-content/release.json
-python -m tools.process_studio.adapter /tmp/entrada-processo/process.json
-python tools/build_journey_site.py --process-source /tmp/entrada-processo/process.json --map-profile /tmp/entrada-processo/map.json --output /tmp/living-studio
+python -m tools.process_studio.adapter process-content/0.12/process.json
+python tools/build_journey_site.py --process-source process-content/0.12/process.json --map-profile process-content/0.12/map.json --process-release process-content/release.json --output /tmp/living-studio
 ```
 
-O comando `pack` recebe o diretório contendo `process.json`, `map.json`, `ilustracoes/` e `retratos/`, seguido de um novo arquivo de saída. A chave entra pela variável de ambiente `PROCESS_PACKAGE_KEY`, com 32 bytes em hexadecimal. A compilação de referência ocorre em Linux por causa do compilador histórico de jornadas.
+A compilação de referência ocorre em Linux por causa do compilador histórico de jornadas.
 
 O mapa usa as faixas declaradas no JSON. As setas inferidas representam a sequência de leitura.
