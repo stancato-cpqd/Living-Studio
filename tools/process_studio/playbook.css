@@ -231,6 +231,7 @@ body:has(.playbook-home) .page-heading { display: none; }
   margin: 0 0 24px;
 }
 .phase-heading > span {
+  flex: none;
   padding: 6px 9px;
   border-radius: 9px;
   background: var(--playbook-accent);
