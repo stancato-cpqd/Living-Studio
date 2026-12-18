@@ -100,7 +100,8 @@ def phase_detail(reader, key, position, total):
         heading = reader.blocks[activity["heading_bloco_id"]]
         text = reader.annotated_text(page, heading, name)
         activities.append(
-            f'<li class="phase-activity"><label hidden><input type="checkbox" aria-label="{escape(name)}" '
+            f'<li class="phase-activity" data-search-activity="{escape(identifier)}"><label hidden>'
+            f'<input type="checkbox" aria-label="{escape(name)}" '
             f'data-process-task="{escape(identifier)}"></label>'
             f'<details><summary>{text}</summary>{render(activity.get("conteudo_bloco_ids", ()), f"task-{number}")}</details></li>'
         )
@@ -148,7 +149,7 @@ def header_for(reader):
         return f"""
 <header class="playbook-bar">
   <a class="playbook-brand" href="{href(reader.index, reader.index)}">{mark}{title}</a>
-  <a class="playbook-icon" href="{href(reader.index, reader.search)}" aria-label="Buscar no processo" title="Buscar no processo">{icon("D")}</a>
+  <a class="playbook-icon" data-map-search href="{href(reader.index, reader.search)}" aria-label="Buscar no processo" title="Buscar (Ctrl ou ⌘ + K)">{icon("D")}</a>
   <details class="playbook-settings">
     <summary class="playbook-icon" aria-label="Configurações" title="Configurações">{icon("S")}</summary>
     <div class="playbook-menu">
@@ -197,3 +198,21 @@ def sidebar(reader, nodes):
   <h2>Explore por perspectiva</h2>
   <div class="playbook-perspectives">{roles}{glossary}</div>
 </div>"""
+
+
+def search_dialog(reader):
+    return f"""
+<dialog class="playbook-search" aria-label="Buscar no mapa" data-map-finder>
+  <form class="map-search-form" role="search">
+    {icon("D")}
+    <input type="search" name="q" aria-label="Buscar no processo" placeholder="Buscar no processo…" autocomplete="off">
+    <button type="button" data-search-close aria-label="Fechar busca">×</button>
+  </form>
+  <div class="map-search-filters" role="group" aria-label="Tipos de resultado"></div>
+  <div class="map-search-body">
+    <p class="map-search-status" role="status"></p>
+    <div data-map-search-results></div>
+    <button type="button" data-map-search-more hidden>Mais resultados</button>
+  </div>
+  <footer><a href="{href(reader.index, reader.search)}" data-classic-search>Busca clássica</a></footer>
+</dialog>"""

@@ -100,6 +100,7 @@
     } catch {}
   }
   document.addEventListener('keydown', event => {
+    if (event.defaultPrevented) return;
     if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === 'k') {
       const search = document.querySelector('a[href$="busca.html"]');
       if (!search) return;

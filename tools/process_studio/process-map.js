@@ -101,6 +101,28 @@
   for (const station of stations.values()) station.addEventListener('click', event => selectStation(event, station));
   if (home) {
     const stationByKey = new Map([...stations.values()].map(station => [station.dataset.station, station]));
+    home.addEventListener('playbook:search-result', ({detail}) => {
+      const station = stationByKey.get(detail.estacao);
+      if (!station) return;
+      if (location.hash !== '#' + station.id) history.pushState(null, '', '#' + station.id);
+      reveal();
+      const card = details.find(item => item.dataset.stationDetail === detail.estacao);
+      const block = detail.bloco && [...card.querySelectorAll('[id]')].find(item => item.id.endsWith('-' + detail.bloco));
+      const activity = detail.atividade && [...card.querySelectorAll('[data-search-activity]')]
+        .find(item => item.dataset.searchActivity === detail.atividade);
+      if (activity) activity.querySelector('details').open = true;
+      const target = block || activity?.querySelector('summary') || card.querySelector('h2');
+      for (let parent = target?.parentElement; parent && parent !== card; parent = parent.parentElement) {
+        if (parent.tagName === 'DETAILS') parent.open = true;
+      }
+      home.querySelectorAll('[data-search-highlight]').forEach(item => item.removeAttribute('data-search-highlight'));
+      if (target) {
+        target.setAttribute('data-search-highlight', '');
+        if (!target.matches('summary')) target.tabIndex = -1;
+        target.focus({preventScroll: true});
+        target.scrollIntoView({block: 'nearest'});
+      }
+    });
     home.addEventListener('click', event => {
       const link = event.target.closest('[data-map-select]');
       if (link) {

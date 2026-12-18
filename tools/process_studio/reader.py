@@ -13,7 +13,7 @@ from urllib.parse import quote
 
 from tools.process_studio.adapter import ProcessInputError, read_process
 from tools.character_library import LIBRARY, asset_path, process_role_characters
-from tools.process_studio.playbook import header_for, map_layout, phase_detail, sidebar, station_labels
+from tools.process_studio.playbook import header_for, map_layout, phase_detail, search_dialog, sidebar, station_labels
 from tools.process_studio.process_map import build_map, main_flow_body, map_body, read_portraits
 from tools.process_studio.preview import (
     ARTIFACT_STATES, FLOW_LABELS, PROCESS_STATES, artifact_body, card,
@@ -480,24 +480,61 @@ class ProcessReader:
 
     def search_rows(self):
         rows = []
+        section_macros = {row["secao_id"]: key for key, row in self.macro_index.items()}
+        activity_blocks = {}
+        section_topics = {}
+        for key, macro in self.macro_index.items():
+            topic = ""
+            for block_id in self.sections[macro["secao_id"]]["bloco_ids"]:
+                block = self.blocks[block_id]
+                if block.get("estilo") == "Heading2":
+                    topic = block.get("texto", "")
+                section_topics[block_id] = topic
+            for activity in macro.get("subatividades", ()):
+                for block_id in activity.get("conteudo_bloco_ids", ()):
+                    activity_blocks[block_id] = activity["atividade_id"]
 
-        def add(kind, identifier, title, text, target, anchor=None):
+        def add(kind, identifier, title, text, target, anchor=None, **map_fields):
             url = relpath(target, self.search.parent)
             if anchor is not None:
                 url += "#" + quote(anchor, safe="")
-            rows.append({"tipo": kind, "id": identifier, "titulo": title, "texto": text, "href": url})
+            rows.append({"tipo": kind, "id": identifier, "titulo": title, "texto": text, "href": url, "mapa": map_fields})
+
+        def station_fields(section_id):
+            key = section_macros.get(section_id)
+            return {"estacao": key, "grupo": self.macros[key]["nome"]} if key else {}
 
         for key, row in self.sections.items():
-            add("Seção", key, row["titulo"], "", self.section_pages[key])
+            fields = station_fields(key)
+            if fields:
+                macro = self.macro_index[fields["estacao"]]
+                fields.update(tipo="Fase", titulo=fields["grupo"], texto=" ".join(
+                    self.blocks[block_id].get("texto", "") for block_id in macro.get("objetivo_bloco_ids", ())
+                ))
+            add("Seção", key, row["titulo"], "", self.section_pages[key], **fields)
         glossary_blocks = {row["bloco_id"] for row in self.semantic.get("glossario", [])}
         for key, block in self.blocks.items():
             if key not in glossary_blocks and block.get("texto"):
                 owner = self.sections.get(block["secao_id"], self.process)
                 title = owner.get("titulo", self.process["nome"])
-                add("Trecho", key, title, block["texto"], self.block_target(key), key)
+                fields = station_fields(block["secao_id"])
+                normalized_text = fold(block["texto"]).lstrip()
+                if normalized_text.startswith(("apoio ai-assisted", "apoio de ia", "ia:")) or "inteligencia artificial" in fold(title):
+                    fields["ia"] = True
+                if "estacao" in fields:
+                    fields["bloco"] = key
+                    if activity := activity_blocks.get(key):
+                        fields.update(atividade=activity, tipo="Atividade", titulo=self.activities[activity]["nome"])
+                    elif topic := section_topics.get(key):
+                        normalized = fold(topic)
+                        category = "Critério" if normalized.startswith("criterios") else (
+                            "Regra" if "regra" in normalized or "riscos e controles" in normalized else "Trecho")
+                        fields.update(titulo=topic, tipo=category)
+                add("Trecho", key, title, block["texto"], self.block_target(key), key, **fields)
         for key, (section_id, heading) in self.activity_index.items():
             row = self.activities[key]
-            add("Atividade", key, row["nome"], row.get("resultado_esperado", ""), self.section_pages[section_id], heading)
+            add("Atividade", key, row["nome"], row.get("resultado_esperado", ""), self.section_pages[section_id], heading,
+                atividade=key, **station_fields(section_id))
         for key, row in self.artifacts.items():
             content = " ".join((row.get("finalidade", ""), row.get("aplicabilidade", ""),
                                 *row.get("conteudo_minimo", []), *row.get("criterios_suficiencia", [])))
@@ -505,7 +542,8 @@ class ProcessReader:
         for key, row in self.roles.items():
             add("Papel", key, row["nome"], "", self.role_pages[key])
         for term in self.semantic.get("glossario", []):
-            add("Glossário", term["id"], term["termo"], self.glossary_definition(term), self.glossary, term["id"])
+            add("Glossário", term["id"], term["termo"], self.glossary_definition(term), self.glossary, term["id"],
+                tipo="Definição", grupo="Glossário")
         return rows
 
 
@@ -543,7 +581,7 @@ class ProcessReader:
                    for index, key in enumerate(nodes, start=1) if key in self.macro_index}
         body = map_body(self.index, map_layout(self.map_profile, prototype=is_software), nodes, {},
                         playbook_sidebar=sidebar(self, nodes), station_labels=labels, playbook_details=details)
-        return ('<div class="playbook-home">' + body + '</div>'
+        return ('<div class="playbook-home">' + body + search_dialog(self) + '</div>'
                 '<div class="playbook-document" id="documentacao">' + self.index_body() + '</div>')
 
     def render_map(self, origin):
@@ -572,8 +610,9 @@ class ProcessReader:
     def render(self):
         origin = ((self.process["nome"], self.index),)
         if self.map_page is not None:
-            self.page(self.index, self.process["nome"], self.playbook_body(), scripts=("process-map.js",),
-                      stylesheets=("process-map.css", "playbook.css"), header=header_for(self))
+            self.page(self.index, self.process["nome"], self.playbook_body(),
+                      scripts=("process-map.js", "playbook-search.js"),
+                      stylesheets=("process-map.css", "playbook.css", "playbook-search.css"), header=header_for(self))
         else:
             self.page(self.index, self.process["nome"], self.index_body())
         self.page(self.overview, "Visão geral", self.overview_body(), origin)
@@ -617,6 +656,7 @@ class ProcessReader:
         assets = ("reader.css", "search.js", "process-reading.js")
         if self.map_page is not None:
             assets += ("process-map.css", "process-map.js", "playbook.css",
+                       "playbook-search.js", "playbook-search.css",
                        "fonts/inter.woff2", "fonts/jetbrains-mono.woff2",
                        "fonts/inter-OFL.txt", "fonts/jetbrains-mono-OFL.txt")
         if self.journey_activities:

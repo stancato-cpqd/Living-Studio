@@ -63,6 +63,7 @@ class ReaderTests(unittest.TestCase):
 
     def test_index_lists_all_sections_and_offers_direct_entity_links(self):
         index = self.index.read_text(encoding="utf-8")
+        self.assertIn('data-map-finder', index)
         self.assertIn('data-station-detail="FILA"', index)
         self.assertIn('data-process-task="ENTRAR"', index)
         self.assertIn("Registrar solicitação", index)
@@ -88,6 +89,9 @@ class ReaderTests(unittest.TestCase):
                 self.check_target(path, reference, pages)
         rows = json.loads((self.pages / "indice-busca.json").read_text(encoding="utf-8"))
         indexed = {row["id"]: row["href"] for row in rows}
+        activity = next(row for row in rows if row["id"] == "ENTRAR")
+        self.assertEqual(activity["mapa"]["estacao"], "FILA")
+        self.assertEqual(activity["mapa"]["atividade"], "ENTRAR")
         self.assertEqual(indexed["ENTRAR"], "secoes/reservas.html#regra")
         self.assertEqual(indexed["G-1"], "glossario.html#G-1")
         self.assertEqual(indexed["AT"], "papeis/AT.html")
