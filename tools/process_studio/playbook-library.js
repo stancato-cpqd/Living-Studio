@@ -11,6 +11,15 @@
   const filter = glossary.querySelector('[data-glossary-filter]');
   const entries = [...glossary.querySelectorAll('[data-map-term]')];
   const count = glossary.querySelector('[data-glossary-count]');
+  const reader = home.querySelector('[data-map-reader]');
+  const readerBody = reader.querySelector('[data-reader-body]');
+  const readerTitle = reader.querySelector('#map-reader-title');
+  const readerBack = reader.querySelector('[data-reader-back]');
+  const documentation = document.querySelector('#documentacao');
+  const documentSections = [...documentation.children].filter(node => !node.matches('form'));
+  const processRoot = new URL('.', location.href);
+  const trail = [];
+  let pending;
   const fold = text => text.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('pt-BR');
   const entryTexts = entries.map(entry => fold(
     entry.querySelector('summary').textContent + ' ' + entry.querySelector('p').textContent
@@ -21,12 +30,15 @@
     for (const profile of profiles.values()) profile.hidden = true;
     gallery.hidden = galleryTitle.hidden = false;
     back.hidden = true;
-    if (restoreFocus) currentRole?.focus();
+    if (restoreFocus) {
+      (gallery.contains(currentRole) ? currentRole : gallery.querySelector('[data-map-role]'))?.focus();
+    }
     else roleDialog.querySelector('.map-library-body').scrollTop = 0;
   }
 
   function showRole(link, profile) {
     currentRole = link;
+    if (!roleDialog.open) roleDialog.showModal();
     gallery.hidden = galleryTitle.hidden = true;
     for (const other of profiles.values()) other.hidden = other !== profile;
     back.hidden = false;
@@ -48,17 +60,97 @@
     return !event.button && !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey;
   }
 
-  home.addEventListener('click', event => {
-    if (!normalClick(event)) return;
+  async function readDocument(url) {
+    pending?.abort();
+    const request = new AbortController();
+    pending = request;
+    if (!reader.open) reader.showModal();
+    readerBack.hidden = trail.length < 2;
+    readerTitle.textContent = 'Documentação';
+    readerTitle.focus();
+    readerBody.textContent = 'Carregando…';
+    try {
+      if (url.pathname === location.pathname || url.pathname === processRoot.pathname) {
+        readerBody.replaceChildren(...documentSections.map(node => node.cloneNode(true)));
+      } else {
+        const response = await fetch(url, {signal: request.signal});
+        if (!response.ok) throw new Error(response.status);
+        const html = new DOMParser().parseFromString(await response.text(), 'text/html');
+        if (request.signal.aborted) return;
+        const content = html.querySelector('main[data-process-root]');
+        if (!content) throw new Error('Conteúdo ausente');
+        readerTitle.textContent = content.querySelector('h1').textContent;
+        content.querySelector('.page-heading').remove();
+        const embeddedMap = content.querySelector('.map-panel:has(.map-world)');
+        if (embeddedMap) {
+          embeddedMap.dataset.paused = 'true';
+          content.querySelector('[data-map-selection]')?.remove();
+          for (const node of embeddedMap.querySelectorAll('[id]')) node.id = 'reader-' + node.id;
+          for (const edge of embeddedMap.querySelectorAll('[marker-end]')) {
+            edge.setAttribute('marker-end', edge.getAttribute('marker-end').replace('url(#', 'url(#reader-'));
+          }
+        }
+        for (const node of content.querySelectorAll('a[href], img[src]')) {
+          const attribute = node.matches('a') ? 'href' : 'src';
+          node.setAttribute(attribute, new URL(node.getAttribute(attribute), url).href);
+        }
+        readerBody.replaceChildren(...content.children);
+      }
+      home.dispatchEvent(new CustomEvent('playbook:content', {detail: readerBody}));
+      readerBody.scrollTop = 0;
+      const id = decodeURIComponent(url.hash.slice(1));
+      const target = [...readerBody.querySelectorAll('[id]')].find(node => node.id === id);
+      if (target) {
+        target.tabIndex = -1;
+        target.focus({preventScroll: true});
+        target.scrollIntoView({block: 'nearest'});
+      }
+    } catch {
+      if (request.signal.aborted) return;
+      const retry = document.createElement('button');
+      retry.type = 'button';
+      retry.textContent = 'Tentar novamente';
+      retry.addEventListener('click', () => readDocument(url));
+      readerBody.replaceChildren('O conteúdo está indisponível. ', retry);
+    }
+  }
+
+  documentation.remove();
+  readerBack.addEventListener('click', () => {
+    trail.pop();
+    readDocument(trail.at(-1));
+  });
+  reader.addEventListener('close', () => {
+    if (reader.open) return;
+    pending?.abort();
+    trail.length = 0;
+    readerBody.replaceChildren();
+  });
+  reader.querySelector('[data-library-close]').addEventListener('click', () => reader.close());
+
+  document.addEventListener('click', event => {
+    if (!normalClick(event) || event.defaultPrevented) return;
+    const link = event.target.closest('.playbook-home a[href], .playbook-menu a[href]');
+    if (!link) return;
+    const url = new URL(link.href);
+    const inProcess = url.origin === processRoot.origin && url.pathname.startsWith(processRoot.pathname);
     const trigger = event.target.closest('[data-map-library-open]');
-    const dialog = trigger && dialogs.get(trigger.dataset.mapLibraryOpen);
+    const glossaryLink = inProcess && url.pathname === new URL('glossario.html', processRoot).pathname;
+    const dialog = trigger ? dialogs.get(trigger.dataset.mapLibraryOpen) : glossaryLink ? glossary : null;
     if (dialog?.showModal) {
       event.preventDefault();
+      const settings = link.closest('.playbook-settings');
+      if (settings) settings.open = false;
       if (dialog === roleDialog) showGallery();
-      dialog.showModal();
+      if (!dialog.open) dialog.showModal();
       if (dialog === glossary) {
+        if (url.hash) filter.value = '';
         filterGlossary();
-        filter.focus();
+        const entry = entries.find(item => item.id === 'map-term-' + decodeURIComponent(url.hash.slice(1)));
+        if (entry) {
+          entry.open = true;
+          entry.querySelector('summary').focus();
+        } else filter.focus();
       }
       return;
     }
@@ -72,12 +164,25 @@
     const result = event.target.closest('[data-map-jump]');
     if (result) {
       event.preventDefault();
-      result.closest('dialog').close();
+      result.closest('dialog')?.close();
+      if (reader.open) reader.close();
+      if (roleDialog.open) roleDialog.close();
       home.dispatchEvent(new CustomEvent('playbook:activate', {detail: {
         estacao: result.dataset.mapJump,
         atividade: result.dataset.mapActivity,
         bloco: result.dataset.mapBlock,
       }}));
+      return;
+    }
+    if (inProcess && (url.pathname !== location.pathname || (url.hash && !url.hash.startsWith('#estacao-')))) {
+      event.preventDefault();
+      const settings = link.closest('.playbook-settings');
+      if (settings) settings.open = false;
+      trail.push(url);
+      readDocument(url);
+    } else if (!inProcess && ['http:', 'https:'].includes(url.protocol)) {
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
     }
   });
 

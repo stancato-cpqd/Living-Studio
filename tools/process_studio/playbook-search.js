@@ -10,7 +10,6 @@
   const status = dialog.querySelector('.map-search-status');
   const results = dialog.querySelector('[data-map-search-results]');
   const more = dialog.querySelector('[data-map-search-more]');
-  const classic = dialog.querySelector('[data-classic-search]');
   const home = dialog.closest('.playbook-home');
   const bar = home.querySelector('[data-find-bar]');
   const preview = home.querySelector('[data-find-preview]');
@@ -174,9 +173,10 @@
       const text = element('p', 'map-search-detail');
       highlight(title, result.title, terms);
       highlight(text, result.text || 'Consulte a ficha para ver mais informações.', terms);
-      const link = element('a', 'map-search-back', 'Abrir na navegação clássica');
+      const link = element('a', 'map-search-back', 'Abrir conteúdo');
       link.href = result.row.href;
       preview.replaceChildren(element('p', 'map-search-status', result.kind), title, text, link);
+      home.dispatchEvent(new CustomEvent('playbook:content', {detail: preview}));
       preview.hidden = false;
       preview.tabIndex = -1;
       preview.parentElement.scrollTop = 0;
@@ -214,7 +214,6 @@
   function render() {
     const query = input.value.trim();
     const terms = words(query);
-    classic.href = classic.pathname + (query ? '?' + new URLSearchParams({q: query}) : '');
     results.replaceChildren();
     more.hidden = true;
     if (!terms.length) {
@@ -254,6 +253,7 @@
       }
       results.append(group);
     }
+    home.dispatchEvent(new CustomEvent('playbook:content', {detail: results}));
   }
 
   function groupName({info, row}) {

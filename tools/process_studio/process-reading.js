@@ -2,13 +2,7 @@
   const main = document.querySelector('[data-process-root]');
   const root = new URL(main.dataset.processRoot, location.href);
   const key = 'living-studio.process-progress:' + root.pathname;
-  const checks = [...document.querySelectorAll('[data-process-task]')];
-  const progress = [...document.querySelectorAll('[data-process-progress]')];
-  const groups = [...document.querySelectorAll('[data-phase-tasks]')].map(group => ({
-    output: group.querySelector('[data-phase-progress]'),
-    ids: [...group.querySelectorAll('[data-process-task]')].map(box => box.dataset.processTask),
-  }));
-  if (progress.length) {
+  if (main.querySelector('[data-process-progress]')) {
     fetch(new URL('atividades-simulacao.json', root)).then(response => {
       if (!response.ok) throw Error();
       return response.json();
@@ -19,41 +13,46 @@
         if (Array.isArray(stored)) done = new Set(stored.filter(id => ids.includes(id)));
       } catch {}
       const refresh = () => {
-        checks.forEach(box => { box.checked = done.has(box.dataset.processTask); });
-        progress.forEach(output => {
+        main.querySelectorAll('[data-process-task]').forEach(box => {
+          box.closest('label').hidden = false;
+          box.checked = done.has(box.dataset.processTask);
+        });
+        main.querySelectorAll('[data-process-progress]').forEach(output => {
           const suffix = output.closest('.phase-progress') ? '' : ' atividades concluídas';
           output.textContent = 'Simulação · ' + done.size + '/' + ids.length + suffix;
         });
-        groups.forEach(({output, ids}) => {
-          output.textContent = ids.filter(id => done.has(id)).length + '/' + ids.length;
+        main.querySelectorAll('[data-phase-tasks]').forEach(group => {
+          const output = group.querySelector('[data-phase-progress]');
+          const tasks = [...group.querySelectorAll('[data-process-task]')];
+          output.textContent = tasks.filter(box => box.checked).length + '/' + tasks.length;
           output.hidden = false;
         });
-        document.querySelectorAll('[data-progress-meter]').forEach(meter => {
+        main.querySelectorAll('[data-progress-meter]').forEach(meter => {
           meter.max = ids.length || 1;
           meter.value = done.size;
         });
+        main.querySelectorAll('[data-progress-controls]').forEach(controls => { controls.hidden = false; });
       };
       const save = () => {
         try { localStorage.setItem(key, JSON.stringify([...done])); } catch {}
         refresh();
       };
-      checks.forEach(box => {
-        box.closest('label').hidden = false;
-        box.addEventListener('change', () => {
-          if (box.checked) done.add(box.dataset.processTask);
-          else done.delete(box.dataset.processTask);
+      main.addEventListener('change', event => {
+        const box = event.target.closest('[data-process-task]');
+        if (!box) return;
+        if (box.checked) done.add(box.dataset.processTask);
+        else done.delete(box.dataset.processTask);
+        save();
+      });
+      main.addEventListener('click', event => {
+        if (event.target.closest('[data-reset-process]') && done.size && confirm('Limpar as marcações desta simulação?')) {
+          done.clear();
           save();
-        });
+        }
       });
-      document.querySelectorAll('[data-reset-process]').forEach(button => {
-        button.addEventListener('click', () => {
-          if (done.size && confirm('Limpar as marcações desta simulação?')) {
-            done.clear();
-            save();
-          }
-        });
+      main.querySelector('.playbook-home')?.addEventListener('playbook:content', ({detail}) => {
+        if (detail.matches('[data-reader-body]')) refresh();
       });
-      document.querySelectorAll('[data-progress-controls]').forEach(controls => { controls.hidden = false; });
       refresh();
     }).catch(() => {});
   }
@@ -68,7 +67,8 @@
   dialog.addEventListener('close', () => trigger?.focus());
   main.addEventListener('click', event => {
     const link = event.target.closest('[data-definition]');
-    if (!link || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    if (!link || event.defaultPrevented || link.closest('.playbook-home') ||
+        event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     trigger = link;
     dialog.querySelector('h2').textContent = link.textContent;

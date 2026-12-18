@@ -14,6 +14,8 @@ ICONS = {
     "I": '<path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/>',
     "V": '<path d="M12 3c3 2 5 2 8 3v6c0 5-5 8-8 9-3-1-8-4-8-9V6c3-1 5-1 8-3Z"/><path d="m9 12 2 2 4-4"/>',
     "R": '<path d="M9 12c3-6 7-9 12-9 0 5-3 9-9 12l-3-3Zm0 0-4 1-2 4 5-1m4-1-1 4-4 2 1-5"/><circle cx="16" cy="8" r="1.4"/>',
+    "roles": '<circle cx="9" cy="7" r="3"/><path d="M3 20v-3a6 6 0 0 1 12 0v3M16 4a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v2"/>',
+    "artifact": '<path d="M6 3h8l4 4v14H6ZM14 3v5h4M9 12h6m-6 4h6"/>',
 }
 SHORT_TITLES = {
     "D": "Descobrir", "A": "Analisar", "P": "Projetar", "S": "Setup",
@@ -84,7 +86,7 @@ def station_labels(nodes, *, software):
     }
 
 
-def phase_detail(reader, key, position, total):
+def phase_detail(reader, key, position, total, next_key=None):
     macro = reader.macro_index[key]
     section = reader.sections[macro["secao_id"]]
     title = escape(reader.macros[key]["nome"])
@@ -98,12 +100,11 @@ def phase_detail(reader, key, position, total):
         identifier = activity["atividade_id"]
         name = reader.activities[identifier]["nome"]
         heading = reader.blocks[activity["heading_bloco_id"]]
-        text = reader.annotated_text(page, heading, name)
         activities.append(
             f'<li class="phase-activity" data-search-activity="{escape(identifier)}"><label hidden>'
             f'<input type="checkbox" aria-label="{escape(name)}" '
             f'data-process-task="{escape(identifier)}"></label>'
-            f'<details><summary id="playbook-{escape(key)}-task-heading-{escape(heading["id"])}">{text}</summary>'
+            f'<details><summary id="playbook-{escape(key)}-task-heading-{escape(heading["id"])}">{escape(name)}</summary>'
             f'{render(activity.get("conteudo_bloco_ids", ()), f"task-{number}")}</details></li>'
         )
     checklist = ""
@@ -126,28 +127,89 @@ def phase_detail(reader, key, position, total):
             groups.append((block.get("texto", ""), block_id, []))
         elif groups:
             groups[-1][2].append(block_id)
-    sections = "".join(
-        f'<details class="phase-section"><summary id="playbook-{escape(key)}-section-heading-{escape(heading_id)}">'
-        f'{escape(heading)}</summary>{render(block_ids, f"section-{i}")}</details>'
-        for i, (heading, heading_id, block_ids) in enumerate(sorted(
-            groups, key=lambda group: PHASE_SECTION_ORDER.get(group[0].strip().casefold(), len(PHASE_SECTION_ORDER))
-        ))
-        if block_ids and heading.strip().casefold() not in {"objetivo", "atividades"}
-    )
+    sections, highlights = [], []
+    for i, (heading, heading_id, block_ids) in enumerate(sorted(
+        groups, key=lambda group: PHASE_SECTION_ORDER.get(group[0].strip().casefold(), len(PHASE_SECTION_ORDER))
+    )):
+        if not block_ids or heading.strip().casefold() in {"objetivo", "atividades"}:
+            continue
+        heading_anchor = f'playbook-{escape(key)}-section-heading-{escape(heading_id)}'
+        special = {"responsabilidades_macro", "artefatos_macro"}
+        cards = []
+        role_first = False
+        for block_id in block_ids:
+            mode = reader.blocks[block_id].get("modo")
+            if mode in special:
+                cards.append(phase_records(reader, key, block_id, mode))
+                role_first = role_first or mode == "responsabilidades_macro"
+        if cards:
+            remaining = [block_id for block_id in block_ids if reader.blocks[block_id].get("modo") not in special]
+            notes = ""
+            if remaining:
+                label = "Orientações de responsabilidade" if role_first else "Orientações sobre artefatos"
+                notes = (f'<details class="phase-section"><summary>{label}</summary>'
+                         f'{render(remaining, f"section-{i}")}</details>')
+            highlights.append((not role_first, f'<section class="phase-records" id="{heading_anchor}">{"".join(cards)}'
+                               f'{notes}</section>'))
+        else:
+            sections.append(f'<details class="phase-section"><summary id="{heading_anchor}">{escape(heading)}</summary>'
+                            f'{render(block_ids, f"section-{i}")}</details>')
     destination = href(page, reader.section_pages[macro["secao_id"]])
+    advance = ""
+    if next_key is not None:
+        following = href(page, reader.section_pages[reader.macro_index[next_key]["secao_id"]])
+        advance = (f'<a class="phase-next" data-map-select="{escape(next_key)}" href="{following}">'
+                   'Próxima fase <span aria-hidden="true">→</span></a>')
     return f"""
 <header class="phase-heading"><span>{position:02}/{total:02}</span><h2>{title}</h2></header>
 <div class="phase-objective">{render(macro.get("objetivo_bloco_ids", ()), "objective")}</div>
 {checklist}
-{sections}
-<p class="phase-document"><a data-station-open href="{destination}">Abrir seção completa</a></p>"""
+{"".join(sections)}
+{"".join(markup for _, markup in sorted(highlights, key=lambda group: group[0]))}
+<footer class="phase-footer"><a data-station-open href="{destination}">Abrir seção completa</a>{advance}</footer>"""
+
+
+def phase_records(reader, key, block_id, mode):
+    anchor = f"playbook-{escape(key)}-record-{escape(block_id)}"
+    description = reader.blocks[block_id].get("descricao")
+    note = f'<p class="phase-record-note">{escape(description)}</p>' if description else ""
+    if mode == "responsabilidades_macro":
+        links = "".join(
+            f'<a data-map-role="{escape(role)}" href="{href(reader.index, reader.role_pages[role])}">'
+            f'{escape(reader.roles[role]["nome"])}</a>'
+            for role in reader.macro_roles(key)
+        )
+        return (f'<div id="{anchor}"><h3>{icon("roles")}Papéis e responsabilidades</h3>'
+                f'<div class="phase-roles">{links}</div>{note}</div>')
+    artifacts = [(artifact, row) for artifact, row in reader.artifacts.items() if key in row.get("macro_ids", [])]
+    links = "".join(
+        f'<li><a href="{href(reader.index, reader.artifact_pages[artifact])}">{icon("artifact")}'
+        f'<span>{escape(row["nome"])}</span><span aria-hidden="true">›</span></a></li>'
+        for artifact, row in artifacts
+    )
+    return (f'<div id="{anchor}"><h3>{icon("artifact")}Artefatos <small>{len(artifacts)}</small></h3>'
+            f'<ul class="phase-artifacts">{links}</ul>{note}</div>')
 
 
 def header_for(reader):
-    def header(navigation, theme):
+    def header(_navigation, theme):
         title = escape(reader.process["nome"])
         mark = '<strong>CPQD</strong>' if reader.process["id"] == "CPQD-DESENVOLVER-SOFTWARE" else ""
         state = escape(label(reader.process["estado"], PROCESS_STATES))
+        menu = "".join(
+            f'<a href="{href(reader.index, target)}"{attrs}>{name}</a>'
+            for name, target, attrs in (
+                ("Visão geral", reader.overview, ""),
+                ("Fluxo e regras", reader.map_page, ""),
+                ("Artefatos", reader.artifact_index, ""),
+                ("Papéis", reader.role_index, ' data-map-library-open="playbook-team"'),
+                ("Glossário", reader.glossary, ' data-map-library-open="playbook-book"'),
+            )
+        )
+        menu += "".join(
+            f'<a target="_blank" rel="noopener noreferrer" href="{href(reader.index, target)}">{name}</a>'
+            for name, target in reader.navigation if name == "Jornadas"
+        )
         return f"""
 <header class="playbook-bar">
   <a class="playbook-brand" href="{href(reader.index, reader.index)}">{mark}{title}</a>
@@ -156,7 +218,7 @@ def header_for(reader):
     <summary class="playbook-icon" aria-label="Configurações" title="Configurações">{icon("S")}</summary>
     <div class="playbook-menu">
       <p>{state}</p>
-      {navigation}
+      {menu}
       <a href="#documentacao">Documentação</a>
       <button type="button" class="theme-button" data-map-action="pause" aria-pressed="false" hidden>Pausar animações</button>
       {theme}
@@ -216,7 +278,6 @@ def search_dialog(reader):
     <div data-map-search-results></div>
     <button type="button" data-map-search-more hidden>Mais resultados</button>
   </div>
-  <footer><a href="{href(reader.index, reader.search)}" data-classic-search>Busca clássica</a></footer>
 </dialog>"""
 
 
@@ -306,7 +367,7 @@ def role_dialog(reader):
             f'<article class="map-role-profile" data-map-role-detail="{escape(key, quote=True)}" hidden>'
             f'<div class="map-role-hero"><div><small>Papel</small><h2>{name}</h2><p>{count}</p></div>'
             f'<div class="map-role-portrait">{picture}</div></div>'
-            f'<div class="map-role-content">{profile}{extra_list}<a href="{classic}">Abrir ficha clássica</a></div></article>'
+            f'<div class="map-role-content">{profile}{extra_list}<a href="{classic}">Ver responsabilidades completas</a></div></article>'
         )
     return f"""
 <dialog class="playbook-search playbook-library playbook-role-dialog" aria-label="Papéis e responsabilidades" data-map-library="playbook-team">
@@ -317,7 +378,6 @@ def role_dialog(reader):
     <div class="map-role-gallery" data-role-gallery>{"".join(cards)}</div>
     {"".join(profiles)}
   </div>
-  <footer><a href="{href(reader.index, reader.role_index)}">Galeria clássica</a></footer>
 </dialog>"""
 
 
@@ -335,11 +395,9 @@ def glossary_dialog(reader):
             occurrences.add(key)
             links.append(f'<li>{map_link(reader, key, reader.macros[key]["nome"], block=block)}</li>')
         usages = f'<h3>Onde aparece no mapa</h3><ul>{"".join(links)}</ul>' if links else ""
-        url = href(reader.index, reader.glossary) + "#" + quote(row["id"], safe="")
         entries.append(
-            f'<details class="map-glossary-entry" data-map-term><summary>{escape(name)}</summary>'
-            f'<p>{escape(reader.glossary_definition(row))}</p>{usages}'
-            f'<a href="{url}">Ver no glossário clássico</a></details>'
+            f'<details class="map-glossary-entry" id="map-term-{escape(row["id"])}" data-map-term>'
+            f'<summary>{escape(name)}</summary><p>{escape(reader.glossary_definition(row))}</p>{usages}</details>'
         )
     return f"""
 <dialog class="playbook-search playbook-library" aria-label="Glossário do processo" data-map-library="playbook-book">
@@ -350,5 +408,16 @@ def glossary_dialog(reader):
     <p class="map-search-status" role="status" data-glossary-count></p>
     {"".join(entries)}
   </div>
-  <footer><a href="{href(reader.index, reader.glossary)}">Glossário clássico</a></footer>
+</dialog>"""
+
+
+def document_dialog():
+    return """
+<dialog class="playbook-search playbook-library playbook-reader" aria-labelledby="map-reader-title" data-map-reader>
+  <header class="map-library-bar">
+    <button type="button" data-reader-back hidden>‹ Voltar</button>
+    <strong id="map-reader-title" tabindex="-1">Documentação</strong>
+    <button type="button" data-library-close aria-label="Fechar documentação">×</button>
+  </header>
+  <div class="map-library-body map-reader-body" data-reader-body></div>
 </dialog>"""
