@@ -68,6 +68,7 @@ Permitir autoria integral de jornadas por agentes com contratos compartilhados, 
 |---|---|---|
 | F01 | Fundação arquitetural para processos e jornadas | [#77](https://github.com/stancato-cpqd/Living-Studio/issues/77) |
 | F02 | Documentação Markdown e BPMN por versão de processo | [#93](https://github.com/stancato-cpqd/Living-Studio/issues/93) |
+| F03 | Fonte editável e versionada no build de processos | [#95](https://github.com/stancato-cpqd/Living-Studio/issues/95) |
 
 ## Política de manutenção
 

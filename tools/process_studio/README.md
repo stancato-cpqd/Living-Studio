@@ -6,16 +6,15 @@ A abertura reproduz o mapa e o painel do protótipo para navegar pelo conteúdo 
 
 ## Estado da versão publicada
 
-`process-content/release.json` identifica o processo, a versão vigente e seu estado público. Depois de abrir o pacote cifrado, o workflow aplica esse estado apenas à cópia temporária usada na validação e na publicação. O pacote de origem permanece cifrado e sem alteração. A página apresenta o estado como **Versão vigente**.
+`process-content/release.json` identifica o processo, a versão vigente e seu estado público. O build lê o JSON versionado e aplica o registro ao modelo em memória. A página apresenta o estado como **Versão vigente**.
 
-Para reproduzir a publicação localmente, aplique o registro de release ao JSON extraído antes de validar ou gerar o site:
+Para reproduzir a publicação localmente, informe a fonte, o perfil e o registro ao build:
 
 ```sh
-python -m tools.process_studio.apply_release /caminho/entrada/process.json process-content/release.json
-python -m tools.process_studio.adapter /caminho/entrada/process.json
+python tools/build_journey_site.py --process-source process-content/0.12/process.json --map-profile process-content/0.12/map.json --process-release process-content/release.json --output /tmp/living-studio
 ```
 
-O adaptador continua preservando o estado que recebe. Sem aplicar o registro, um JSON original que ainda esteja marcado como minuta continua aparecendo como minuta.
+O adaptador preserva o estado editorial da fonte. Use o registro de publicação para reproduzir o estado oficial na prévia.
 
 ## Validar uma minuta local
 
@@ -64,7 +63,7 @@ Abra `http://127.0.0.1:8765/processes/cpqd-desenvolver-software/0.12/index.html`
 
 **Visão geral** mostra o BPMN acima das macroatividades e oferece acesso à documentação. O mesmo SVG aparece na visualização da documentação e no arquivo `documentacao.md`. O arquivo `documentacao.zip` inclui o Markdown, as imagens do documento e o BPMN editável para abrir localmente. Os links para fichas e páginas externas ao documento apontam para a navegação do site.
 
-O build gera essas saídas na rota `processes/<id>/<versão>/` a partir do conteúdo ativo. A versão de origem permanece registrada no pacote cifrado e em `process-content/release.json`. A publicação atual seleciona uma versão por build. Versões anteriores podem ser regeneradas a partir da respectiva revisão do pacote.
+O build gera essas saídas na rota `processes/<id>/<versão>/` a partir do conteúdo ativo. A fonte da versão fica no Git em `process-content/`, e `process-content/release.json` registra a versão vigente. A publicação seleciona uma versão por build. Versões anteriores podem ser regeneradas a partir da respectiva revisão da fonte.
 
 O `processo.bpmn` inclui geometria BPMN DI e usa `isExecutable="false"`. Se `fluxo_principal_mapa` estiver declarado, usa a sequência e os paralelos desse recorte. Macroatividades de apoio aparecem isoladas. Na ausência desse campo, usa transições explícitas com saída e entrada inequívocas. A ordem de leitura, as relações entre artefatos e regras textuais não estabelecem fluxo de controle. Um BPMN operacional exige a modelagem da sequência entre subatividades, dos eventos, das condições e das responsabilidades de execução.
 
@@ -103,7 +102,7 @@ python -m http.server 8765 --bind 127.0.0.1 --directory /caminho/previa
 
 Abra `http://127.0.0.1:8765/living-studio/`. A raiz mantém o redirecionamento existente, incluindo query e fragmento. O cabeçalho do player oferece **Processos**, e a navegação do leitor oferece **Jornadas**. O retorno usa a raiz do site, que abre a última jornada disponível. Os links entre módulos são relativos ao mesmo site e funcionam sob um prefixo de URL.
 
-A opção `--process-source` habilita a integração. O build padrão do catálogo de jornadas continua disponível com apenas `--output`. Gere a prévia integrada fora do Git e sirva no loopback. No build de publicação do Pages, o GitHub Actions fornece o JSON e o perfil extraídos do pacote cifrado de `process-content/`.
+A opção `--process-source` habilita a integração. O build padrão do catálogo de jornadas continua disponível com apenas `--output`. Gere a prévia integrada fora do Git e sirva no loopback. No build de publicação do Pages, o GitHub Actions fornece o JSON, o perfil e o registro de publicação a partir de `process-content/`.
 
 ## Integração do conteúdo
 
