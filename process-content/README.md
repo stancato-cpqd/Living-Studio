@@ -15,4 +15,4 @@ python tools/build_journey_site.py --process-source /tmp/entrada-processo/proces
 
 O comando `pack` recebe o diretório contendo `process.json`, `map.json`, `ilustracoes/` e `retratos/`, seguido de um novo arquivo de saída. A chave entra pela variável de ambiente `PROCESS_PACKAGE_KEY`, com 32 bytes em hexadecimal. A compilação de referência ocorre em Linux por causa do compilador histórico de jornadas.
 
-O mapa usa as faixas declaradas no JSON. As setas inferidas representam a sequência de leitura. O checklist é uma simulação persistida no navegador por URL de processo e versão.
+O mapa usa as faixas declaradas no JSON. As setas inferidas representam a sequência de leitura.

@@ -36,6 +36,11 @@
               radial-gradient(ellipse at center, #2a1057, #0e0622 78%);
 }
 .map-viewport:focus-visible { outline-offset: -3px; }
+.map-stage {
+  width: 100%;
+  min-width: 100%;
+  box-sizing: border-box;
+}
 .map-world {
   position: relative;
   width: min(100%, var(--width));

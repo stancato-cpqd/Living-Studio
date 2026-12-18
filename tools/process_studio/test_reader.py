@@ -41,6 +41,7 @@ class ReaderTests(unittest.TestCase):
             "id": "termo", "secao_id": "regras", "tipo": "paragrafo",
             "texto": "Reserva — Bloqueio temporário de um item.", "trechos": [],
         }
+        structure["blocos"]["fluxo"]["descricao"] = "Fluxo informacional e condições aprovados para ENTRAR."
         macro = data["catalogo"]["macroatividades"][0]
         macro["nome"] = "Organizar empréstimos"
         macro["subatividades"][0]["nome"] = "Registrar solicitação"
@@ -52,7 +53,7 @@ class ReaderTests(unittest.TestCase):
             glossario=[{"id": "G-1", "termo": "Reserva", "secao_id": "regras", "bloco_id": "termo"}],
             macroatividades=[{
                 "macroatividade_id": "FILA", "secao_id": "reservas",
-                "subatividades": [{"atividade_id": "ENTRAR", "heading_bloco_id": "regra"}],
+                "subatividades": [{"atividade_id": "ENTRAR", "heading_bloco_id": "regra", "conteudo_bloco_ids": ["fluxo"]}],
             }],
         )
         src = self.root / "source.json"
@@ -72,13 +73,17 @@ class ReaderTests(unittest.TestCase):
         self.assertIn('<a class="playbook-card playbook-artifacts" href="artefatos/index.html">', index)
         self.assertIn('<strong>Artefatos</strong><small>1 artefato<', index)
         self.assertIn('data-station-detail="FILA"', index)
-        self.assertIn('data-process-task="ENTRAR"', index)
+        self.assertIn('data-phase-shortcut href="#playbook-FILA-activities"', index)
+        self.assertNotIn('data-process-task', index)
+        self.assertNotIn('Fluxo informacional e condições aprovados para', index)
         self.assertIn("Registrar solicitação", index)
         self.assertIn('href="secoes/reservas.html"', index)
         self.assertIn('href="secoes/regras.html"', index)
         self.assertNotIn("Regra histórica", index)
         section = (self.pages / "secoes/reservas.html").read_text(encoding="utf-8")
         self.assertIn('href="reservas.html#fluxo"', section)
+        self.assertIn('id="fluxo" class="structured"', section)
+        self.assertNotIn('Fluxo informacional e condições aprovados para', section)
         self.assertIn('href="../artefatos/PEDIDO.html"', section)
         self.assertNotIn("https://example.org/guia", section)
         artifact = (self.pages / "artefatos/PEDIDO.html").read_text(encoding="utf-8")

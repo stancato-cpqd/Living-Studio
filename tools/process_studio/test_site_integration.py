@@ -48,7 +48,7 @@ class SiteIntegrationTests(unittest.TestCase):
             (output / "processes/emprestimos/2.0/secoes/reservas.html").read_text(encoding="utf-8"),
         )
         self.assertTrue((output / "journeys").is_dir())
-        self.assertEqual(sorted(p.name for p in output.rglob("*.json")), ["atividades-simulacao.json", "indice-busca.json"])
+        self.assertEqual(sorted(p.name for p in output.rglob("*.json")), ["indice-busca.json"])
 
     def test_failed_combined_build_leaves_no_incomplete_site(self):
         output = self.root / "failed"

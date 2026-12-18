@@ -489,14 +489,16 @@ def map_body(route, profile, nodes, rule_sources, *, playbook_sidebar=None, stat
       <a class="theme-button" data-map-open hidden>Abrir macroatividade</a>
     </div>
     <div class="map-viewport" tabindex="0" role="region" aria-label="Mapa rolável">
-      <div class="map-world" style="--width:{width}px;--ratio:{width} / {height}">
-        <svg class="map-connections" width="100%" height="100%" viewBox="0 0 {width} {height}" aria-hidden="true">
-          <defs><marker id="map-arrow" markerWidth="6" markerHeight="6" refX="4" refY="3" orient="auto-start-reverse">
-            <path d="M0 0L4 3L0 6"/></marker></defs>
-          {"".join(edge_markup(edge, i) for i, edge in enumerate(profile["edges"]))}
-        </svg>
-        {"".join(bands)}
-        {"".join(stations)}
+      <div class="map-stage">
+        <div class="map-world" style="--width:{width}px;--ratio:{width} / {height}">
+          <svg class="map-connections" width="100%" height="100%" viewBox="0 0 {width} {height}" aria-hidden="true">
+            <defs><marker id="map-arrow" markerWidth="6" markerHeight="6" refX="4" refY="3" orient="auto-start-reverse">
+              <path d="M0 0L4 3L0 6"/></marker></defs>
+            {"".join(edge_markup(edge, i) for i, edge in enumerate(profile["edges"]))}
+          </svg>
+          {"".join(bands)}
+          {"".join(stations)}
+        </div>
       </div>
     </div>
   </section>

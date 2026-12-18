@@ -1,62 +1,6 @@
 (() => {
   const main = document.querySelector('[data-process-root]');
   const root = new URL(main.dataset.processRoot, location.href);
-  const key = 'living-studio.process-progress:' + root.pathname;
-  if (main.querySelector('[data-process-progress]')) {
-    fetch(new URL('atividades-simulacao.json', root)).then(response => {
-      if (!response.ok) throw Error();
-      return response.json();
-    }).then(ids => {
-      let done = new Set();
-      try {
-        const stored = JSON.parse(localStorage.getItem(key) || '[]');
-        if (Array.isArray(stored)) done = new Set(stored.filter(id => ids.includes(id)));
-      } catch {}
-      const refresh = () => {
-        main.querySelectorAll('[data-process-task]').forEach(box => {
-          box.closest('label').hidden = false;
-          box.checked = done.has(box.dataset.processTask);
-        });
-        main.querySelectorAll('[data-process-progress]').forEach(output => {
-          const suffix = output.closest('.phase-progress') ? '' : ' atividades concluídas';
-          output.textContent = 'Simulação · ' + done.size + '/' + ids.length + suffix;
-        });
-        main.querySelectorAll('[data-phase-tasks]').forEach(group => {
-          const output = group.querySelector('[data-phase-progress]');
-          const tasks = [...group.querySelectorAll('[data-process-task]')];
-          output.textContent = tasks.filter(box => box.checked).length + '/' + tasks.length;
-          output.hidden = false;
-        });
-        main.querySelectorAll('[data-progress-meter]').forEach(meter => {
-          meter.max = ids.length || 1;
-          meter.value = done.size;
-        });
-        main.querySelectorAll('[data-progress-controls]').forEach(controls => { controls.hidden = false; });
-      };
-      const save = () => {
-        try { localStorage.setItem(key, JSON.stringify([...done])); } catch {}
-        refresh();
-      };
-      main.addEventListener('change', event => {
-        const box = event.target.closest('[data-process-task]');
-        if (!box) return;
-        if (box.checked) done.add(box.dataset.processTask);
-        else done.delete(box.dataset.processTask);
-        save();
-      });
-      main.addEventListener('click', event => {
-        if (event.target.closest('[data-reset-process]') && done.size && confirm('Limpar as marcações desta simulação?')) {
-          done.clear();
-          save();
-        }
-      });
-      main.querySelector('.playbook-home')?.addEventListener('playbook:content', ({detail}) => {
-        if (detail.matches('[data-reader-body]')) refresh();
-      });
-      refresh();
-    }).catch(() => {});
-  }
-
   const dialog = document.createElement('dialog');
   dialog.className = 'process-definition';
   dialog.setAttribute('aria-labelledby', 'process-definition-title');
