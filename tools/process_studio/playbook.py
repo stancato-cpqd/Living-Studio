@@ -229,8 +229,9 @@ def header_for(reader):
 
 
 def sidebar(reader, nodes):
-    def perspective(target, title, count, art, kind):
-        return (f'<a class="playbook-card {kind}" data-map-library-open="{kind}" href="{href(reader.index, target)}">'
+    def perspective(target, title, count, art, kind, *, library=True):
+        trigger = f' data-map-library-open="{kind}"' if library else ""
+        return (f'<a class="playbook-card {kind}"{trigger} href="{href(reader.index, target)}">'
                 f'<div class="playbook-art" aria-hidden="true">{art}</div>'
                 f'<strong>{title}</strong><small>{count}<span aria-hidden="true">↗</span></small></a>')
 
@@ -246,6 +247,11 @@ def sidebar(reader, nodes):
         team = f'<img src="{asset_href(reader.index, "role-team.webp")}" alt="" loading="lazy">'
     roles = perspective(reader.role_index, "Papéis e responsabilidades", f"{len(reader.roles)} perfis", team, "playbook-team")
     glossary = perspective(reader.glossary, "Glossário", f"{len(reader.glossary_terms)} verbetes", BOOK, "playbook-book")
+    artifact_count = len(reader.artifacts)
+    artifacts = perspective(
+        reader.artifact_index, "Artefatos", f"{artifact_count} {'artefato' if artifact_count == 1 else 'artefatos'}",
+        icon("artifact"), "playbook-artifacts", library=False,
+    ) if artifact_count else ""
     version = escape(reader.process["versao_proposta"])
     return f"""
 <div class="playbook-directory">
@@ -253,7 +259,7 @@ def sidebar(reader, nodes):
   <h1>Explore o playbook</h1>
   <ol class="playbook-phases">{"".join(phases)}</ol>
   <h2>Explore por perspectiva</h2>
-  <div class="playbook-perspectives">{roles}{glossary}</div>
+  <div class="playbook-perspectives">{roles}{glossary}{artifacts}</div>
 </div>"""
 
 

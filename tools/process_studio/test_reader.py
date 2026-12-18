@@ -69,6 +69,8 @@ class ReaderTests(unittest.TestCase):
         self.assertIn('data-sidebar-reader hidden', index)
         self.assertIn('data-map-role-detail="AT"', index)
         self.assertIn('data-map-library="playbook-book"', index)
+        self.assertIn('<a class="playbook-card playbook-artifacts" href="artefatos/index.html">', index)
+        self.assertIn('<strong>Artefatos</strong><small>1 artefato<', index)
         self.assertIn('data-station-detail="FILA"', index)
         self.assertIn('data-process-task="ENTRAR"', index)
         self.assertIn("Registrar solicitação", index)
