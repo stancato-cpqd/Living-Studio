@@ -191,6 +191,9 @@ class ProcessMapTests(unittest.TestCase):
         self.source.write_text(json.dumps(data), encoding="utf-8")
         index = self.build("rules")
         page = (index.parent / "mapa.html").read_text(encoding="utf-8")
+        home = index.read_text(encoding="utf-8").split('id="documentacao"', 1)[0]
+        self.assertNotIn('data-rule-badge=', home)
+        self.assertNotIn('map-edge--return', home)
         self.assertIn('data-rule-badge="condicional"', page)
         self.assertIn('class="map-edge map-edge--return map-edge--conditional" data-from="ENTREGA"', page)
         self.assertIn('href="secoes/reservas.html#regra">Ver referência no processo', page)

@@ -9,7 +9,8 @@
   const selection = document.querySelector('[data-map-selection]');
   const details = [...selection.querySelectorAll('[data-station-detail]')];
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const pause = toolbar.querySelector('[data-map-action="pause"]');
+  const home = panel.closest('.playbook-home');
+  const pause = (home || toolbar).querySelector('[data-map-action="pause"]');
   const open = toolbar.querySelector('[data-map-open]');
   const ratio = world.offsetWidth / world.offsetHeight;
   const preference = 'living-studio.process-map-paused';
@@ -19,8 +20,11 @@
   let pinch = null;
   try { paused = localStorage.getItem(preference) === 'true'; } catch {}
 
-  const home = panel.closest('.playbook-home');
-  const availableWidth = () => Math.max(1, Math.min(viewport.clientWidth - 16, home ? 960 : 520));
+  const availableWidth = () => Math.max(1, Math.min(
+    viewport.clientWidth - 16,
+    home ? Math.max(310, viewport.clientHeight * .697) : 520,
+    home ? 640 : 520,
+  ));
   const fitWidth = () => Math.min(availableWidth(), Math.max(1, viewport.clientHeight - 16) * ratio);
   const smooth = () => paused || reduced.matches ? 'instant' : 'smooth';
   const center = () => [
@@ -76,14 +80,35 @@
   }
 
   toolbar.hidden = false;
+  pause.hidden = false;
+  pause.addEventListener('click', () => {
+    paused = !paused;
+    try { localStorage.setItem(preference, String(paused)); } catch {}
+    updatePause();
+  });
   updatePause();
   reduced.addEventListener('change', updatePause);
-  for (const station of stations.values()) {
-    station.addEventListener('click', event => {
-      if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      event.preventDefault();
-      if (location.hash !== '#' + station.id) history.pushState(null, '', '#' + station.id);
-      reveal();
+  const selectStation = (event, station) => {
+    if (!station || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (location.hash !== '#' + station.id) history.pushState(null, '', '#' + station.id);
+    reveal();
+  };
+  for (const station of stations.values()) station.addEventListener('click', event => selectStation(event, station));
+  if (home) {
+    const stationByKey = new Map([...stations.values()].map(station => [station.dataset.station, station]));
+    home.addEventListener('click', event => {
+      const link = event.target.closest('[data-map-select]');
+      if (link) {
+        selectStation(event, stationByKey.get(link.dataset.mapSelect));
+        if (event.defaultPrevented) home.querySelector('[data-map-clear]').focus({preventScroll: true});
+      } else if (event.target.closest('[data-map-clear]')) {
+        const key = current?.dataset.station;
+        history.pushState(null, '', location.pathname + location.search);
+        reveal(false);
+        zoom(availableWidth(), [.5, 0]);
+        [...home.querySelectorAll('[data-map-select]')].find(item => item.dataset.mapSelect === key)?.focus();
+      }
     });
   }
   addEventListener('hashchange', () => {
@@ -104,11 +129,6 @@
         fitted = true;
         zoom(fitWidth(), [.5, .5], 'instant');
         panel.scrollIntoView({block: 'nearest', behavior: 'instant'});
-        break;
-      case 'pause':
-        paused = !paused;
-        try { localStorage.setItem(preference, String(paused)); } catch {}
-        updatePause();
         break;
     }
   });

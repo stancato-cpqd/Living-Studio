@@ -322,8 +322,9 @@ def edge_markup(edge, index):
     kind = ' map-edge--return' if edge['return'] else ''
     if edge["conditional"]:
         kind += " map-edge--conditional"
+    marker_start = ' marker-start="url(#map-arrow)"' if edge.get("bidirectional") else ""
     return (f'<g class="map-edge{kind}" data-from="{escape(edge["from"])}" data-to="{escape(edge["to"])}">'
-            f'<path d="{path}" marker-end="url(#map-arrow)"/>'
+            f'<path d="{path}"{marker_start} marker-end="url(#map-arrow)"/>'
             f'<path d="{path}" class="map-signal" pathLength="100" style="--delay:{-index * .31:.3f}s"/></g>')
 
 
@@ -375,6 +376,17 @@ def main_flow_body(route, layout, nodes, flow, rules, rule_sources, level_links)
     support = "".join(render_station(key) for key in flow.get("apoio", []))
     support_panel = f'<section class="panel"><h2>Apoio, quando necessário</h2>{support}</section>' if support else ""
     rules_panel = f'<section class="panel"><h2>Regras do fluxo</h2><ul>{decisions}</ul></section>' if decisions else ""
+    connections = []
+    for edge in layout["edges"]:
+        origin, destination = (escape(nodes[edge[key]][0]) for key in ("from", "to"))
+        kinds = [name for key, name in (("return", "retorno"), ("conditional", "condicional")) if edge[key]]
+        note = f' ({", ".join(kinds)})' if kinds else ""
+        connections.append(f'<li>{origin} → {destination}{note}</li>')
+    connections_panel = (
+        '<details class="panel"><summary>Conexões do processo</summary><ul>'
+        + "".join(connections) + "</ul></details>"
+        if connections and layout["explicit_transitions"] else ""
+    )
     return f"""
 <div class="map-layout">
   <section class="map-panel flow-diagram" aria-label="Fluxo principal">
@@ -383,6 +395,7 @@ def main_flow_body(route, layout, nodes, flow, rules, rule_sources, level_links)
   <aside class="map-sidebar" aria-label="Apoio e regras">
     {support_panel}
     {rules_panel}
+    {connections_panel}
   </aside>
 </div>"""
 
@@ -439,6 +452,12 @@ def map_body(route, profile, nodes, rule_sources, *, playbook_sidebar=None, stat
                 "e linhas tracejadas indicam retornos. As regras descrevem as decisões do processo.")
     if not connections:
         connections.append("<li>Nenhuma conexão definida.</li>")
+    back_button = ('<button class="theme-button playbook-back" data-map-clear type="button">‹ Voltar ao índice</button>'
+                   if playbook_sidebar is not None else "")
+    pause_button = (
+        '<button class="theme-button" type="button" data-map-action="pause" aria-pressed="false">Pausar animações</button>'
+        if playbook_sidebar is None else ""
+    )
     sidebar = playbook_sidebar if playbook_sidebar is not None else f"""
     <section class="panel">
       <h2>Macroatividades</h2><ul>{"".join(links)}</ul>
@@ -454,7 +473,7 @@ def map_body(route, profile, nodes, rule_sources, *, playbook_sidebar=None, stat
       <button class="theme-button" type="button" data-map-action="zoom-in" aria-label="Ampliar" title="Ampliar"><span>Ampliar</span></button>
       <button class="theme-button" type="button" data-map-action="zoom-out" aria-label="Reduzir" title="Reduzir"><span>Reduzir</span></button>
       <button class="theme-button" type="button" data-map-action="fit" aria-label="Ver mapa inteiro" title="Ver mapa inteiro"><span>Ver mapa inteiro</span></button>
-      <button class="theme-button" type="button" data-map-action="pause" aria-label="Pausar animações" title="Pausar animações" aria-pressed="false"><span>Pausar animações</span></button>
+      {pause_button}
       <a class="theme-button" data-map-open hidden>Abrir macroatividade</a>
     </div>
     <div class="map-viewport" tabindex="0" role="region" aria-label="Mapa rolável">
@@ -470,7 +489,7 @@ def map_body(route, profile, nodes, rule_sources, *, playbook_sidebar=None, stat
     </div>
   </section>
   <aside class="map-sidebar" aria-label="Informações do mapa">
-    <div class="panel" data-map-selection aria-live="polite" hidden>{"".join(descriptions)}</div>
+    <div class="panel" data-map-selection aria-live="polite" hidden>{back_button}{"".join(descriptions)}</div>
     {sidebar}
   </aside>
 </div>"""

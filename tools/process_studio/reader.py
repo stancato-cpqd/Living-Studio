@@ -13,7 +13,7 @@ from urllib.parse import quote
 
 from tools.process_studio.adapter import ProcessInputError, read_process
 from tools.character_library import LIBRARY, asset_path, process_role_characters
-from tools.process_studio.playbook import sidebar, station_labels
+from tools.process_studio.playbook import map_layout, sidebar, station_labels
 from tools.process_studio.process_map import build_map, main_flow_body, map_body, read_portraits
 from tools.process_studio.preview import (
     ARTIFACT_STATES, FLOW_LABELS, PROCESS_STATES, artifact_body, card,
@@ -536,9 +536,9 @@ class ProcessReader:
 
     def playbook_body(self):
         nodes = self.map_nodes()
-        sources = {row["bloco_id"]: self.block_link(self.index, row["bloco_id"]) for row in self.map_rules}
-        labels = station_labels(nodes, software=self.process["id"] == "CPQD-DESENVOLVER-SOFTWARE")
-        body = map_body(self.index, self.map_profile, nodes, sources,
+        is_software = self.process["id"] == "CPQD-DESENVOLVER-SOFTWARE"
+        labels = station_labels(nodes, software=is_software)
+        body = map_body(self.index, map_layout(self.map_profile, prototype=is_software), nodes, {},
                         playbook_sidebar=sidebar(self, nodes), station_labels=labels)
         return ('<div class="playbook-home">' + body + '</div>'
                 '<div class="playbook-document" id="documentacao">' + self.index_body() + '</div>')

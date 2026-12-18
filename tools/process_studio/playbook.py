@@ -19,6 +19,18 @@ SHORT_TITLES = {
     "D": "Descobrir", "A": "Analisar", "P": "Projetar", "S": "Setup",
     "I": "Implementar", "V": "Validar", "R": "Disponibilizar",
 }
+PROTOTYPE_COORDS = {
+    "D": (200, 222, 222), "A": (99, 396, 157), "P": (301, 396, 157),
+    "S": (200, 558, 176), "I": (200, 778, 190), "V": (200, 998, 190), "R": (200, 1218, 190),
+}
+PROTOTYPE_PATHS = (
+    ("D", "A", "M200 222V233 Q200 246 186 246H113 Q99 246 99 260"),
+    ("D", "P", "M200 222V233 Q200 246 214 246H287 Q301 246 301 260"),
+    ("A", "P", "M181 349H219"),
+    ("A", "S", "M99 396V406Q99 420 115 420H180Q200 420 200 436"),
+    ("P", "S", "M301 396V406Q301 420 285 420H220Q200 420 200 436"),
+    ("S", "I", "M200 558V601"), ("I", "V", "M200 778V821"), ("V", "R", "M200 998V1041"),
+)
 BOOK = """
 <svg viewBox="0 0 200 110" aria-hidden="true">
   <defs>
@@ -42,6 +54,24 @@ def icon(key):
     return f'<svg viewBox="0 0 24 24" aria-hidden="true">{drawing}</svg>'
 
 
+def map_layout(profile, *, prototype):
+    """Arrange the entrance independently from the operational flow."""
+    stations = profile["stations"]
+    use_prototype = prototype and {row["macroatividade_id"] for row in stations} == PROTOTYPE_COORDS.keys()
+    entrance = []
+    for station in stations:
+        key = station["macroatividade_id"]
+        x, y, width = PROTOTYPE_COORDS[key] if use_prototype else (station["x"], station["y"], station["width"])
+        entrance.append({**station, "x": x, "y": y, "width": width, "rules": ()})
+    edges = (
+        [{"from": start, "to": end, "path": path, "return": False, "conditional": False,
+          "bidirectional": (start, end) == ("A", "P")} for start, end, path in PROTOTYPE_PATHS]
+        if use_prototype else [edge for edge in profile["edges"] if not edge["return"] and not edge["conditional"]]
+    )
+    world = {"width": 400, "height": 1252} if use_prototype else profile["world"]
+    return {**profile, "stations": entrance, "edges": edges, "world": world, "parallel_rows": (), "has_rules": False}
+
+
 def station_labels(nodes, *, software):
     return {
         key: (f'{icon(key)}<span><small>{i:02}</small>'
@@ -60,10 +90,18 @@ def sidebar(reader, nodes):
     for i, (key, (title, _, target)) in enumerate(nodes.items(), start=1):
         target_url = href(reader.index, target) if target else f"#estacao-{quote(key, safe='')}"
         phases.append(
-            f'<li><a href="{target_url}">{icon(key)}'
+            f'<li><a href="{target_url}" data-map-select="{escape(key, quote=True)}">{icon(key)}'
             f'<small>{i:02}</small><span>{escape(title)}</span><b aria-hidden="true">›</b></a></li>'
         )
-    portraits = [images[0][0] for images in reader.portraits.values() if images][:3]
+    portraits = []
+    for key in ("AR", "DEV", "QA"):
+        legacy = reader.role_index.with_name("retratos") / f"{key}.webp"
+        if legacy in reader.files:
+            portraits.append(legacy)
+        elif images := reader.portraits.get(key):
+            portraits.append(images[0][0])
+    if not portraits:
+        portraits = [images[0][0] for images in reader.portraits.values() if images][:3]
     team = "".join(f'<img src="{href(reader.index, image)}" alt="">' for image in portraits)
     roles = perspective(reader.role_index, "Papéis e responsabilidades", f"{len(reader.roles)} perfis", team, "playbook-team")
     glossary = perspective(reader.glossary, "Glossário", f"{len(reader.glossary_terms)} verbetes", BOOK, "playbook-book")
@@ -81,5 +119,6 @@ def sidebar(reader, nodes):
     <a href="{href(reader.index, reader.overview)}">Visão geral</a>
     <a href="{href(reader.index, reader.map_page)}">Fluxo e regras</a>
     <a href="#documentacao">Documentação</a>
+    <button type="button" class="theme-button" data-map-action="pause" aria-pressed="false" hidden>Pausar animações</button>
   </div>
 </div>"""
