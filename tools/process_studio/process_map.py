@@ -460,6 +460,15 @@ def map_body(route, profile, nodes, rule_sources, *, playbook_sidebar=None, stat
         '<button class="theme-button" type="button" data-map-action="pause" aria-pressed="false">Pausar animações</button>'
         if playbook_sidebar is None else ""
     )
+    playbook_controls = """
+      <button class="theme-button map-sidebar-toggle" type="button" aria-controls="playbook-map-sidebar"
+              aria-expanded="true" aria-label="Recolher painel" title="Recolher painel" data-sidebar-toggle>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/>
+          <path d="M14 5v14"/></svg>
+      </button>
+      <button class="theme-button" type="button" data-map-action="index" aria-label="Voltar ao índice"
+              title="Voltar ao índice" hidden>‹</button>""" if playbook_sidebar is not None else ""
+    sidebar_id = ' id="playbook-map-sidebar"' if playbook_sidebar is not None else ""
     sidebar = playbook_sidebar if playbook_sidebar is not None else f"""
     <section class="panel">
       <h2>Macroatividades</h2><ul>{"".join(links)}</ul>
@@ -476,6 +485,7 @@ def map_body(route, profile, nodes, rule_sources, *, playbook_sidebar=None, stat
       <button class="theme-button" type="button" data-map-action="zoom-out" aria-label="Reduzir" title="Reduzir"><span>Reduzir</span></button>
       <button class="theme-button" type="button" data-map-action="fit" aria-label="Ver mapa inteiro" title="Ver mapa inteiro"><span>Ver mapa inteiro</span></button>
       {pause_button}
+      {playbook_controls}
       <a class="theme-button" data-map-open hidden>Abrir macroatividade</a>
     </div>
     <div class="map-viewport" tabindex="0" role="region" aria-label="Mapa rolável">
@@ -490,7 +500,7 @@ def map_body(route, profile, nodes, rule_sources, *, playbook_sidebar=None, stat
       </div>
     </div>
   </section>
-  <aside class="map-sidebar" aria-label="Informações do mapa">
+  <aside class="map-sidebar"{sidebar_id} aria-label="Informações do mapa">
     {'<article class="map-search-preview" data-find-preview hidden></article>' if playbook_sidebar is not None else ''}
     <div class="panel" data-map-selection aria-live="polite" hidden>{back_button}{"".join(descriptions)}</div>
     {'<section class="map-sidebar-reader" aria-labelledby="map-reader-title" data-sidebar-reader hidden></section>' if playbook_sidebar is not None else ''}
