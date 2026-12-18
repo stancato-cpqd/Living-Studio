@@ -84,6 +84,46 @@ def data_html(value):
     return escape(str(value)) if value is not None else ""
 
 
+def contextual_role_descriptions(catalog, macro_index, blocks, roles):
+    """Recover the active narrative responsibility tables, without redefining roles."""
+    names = {fold(row["nome"]).strip(): (key,) for key, row in roles.items()}
+    # The source also uses combined labels and short names for these canonical roles.
+    aliases = {
+        "arquiteto e desenvolvedor": ("AR", "DEV"),
+        "product designer / ux e analista de negocio": ("UX", "AN"),
+        "seguranca": ("SEG",),
+        "equipe de implantacao": ("IMP",),
+    }
+    for name, keys in aliases.items():
+        names.setdefault(name, tuple(key for key in keys if key in roles))
+
+    def cell_text(cell):
+        return " ".join(blocks[key].get("texto", "").strip()
+                        for key in cell.get("bloco_ids", ()) if key in blocks).strip()
+
+    result = {key: dict(values)
+              for key, values in catalog.get("responsabilidades_contextuais_macro", {}).items()}
+    for macro_key, macro in macro_index.items():
+        for block_id in macro.get("responsabilidades_contextuais_bloco_ids", ()):
+            block = blocks.get(block_id, {})
+            if block.get("tipo") != "tabela":
+                continue
+            rows = [tuple(cell_text(cell) for cell in row.get("celulas", ()))
+                    for row in block.get("linhas", ())]
+            if not rows or len(rows[0]) != 2 or not (
+                fold(rows[0][0]).startswith("perfil ou papel")
+                and fold(rows[0][1]) == "contribuicao esperada"
+            ):
+                continue
+            for row in rows[1:]:
+                if len(row) != 2 or not row[1]:
+                    continue
+                for key in names.get(fold(row[0]), ()):
+                    # Explicit catalog descriptions take precedence where present.
+                    result.setdefault(macro_key, {}).setdefault(key, row[1])
+    return result
+
+
 class ProcessReader:
     def __init__(self, model, map_profile=None, *, journeys_entry=None):
         self.process = model["processo"]
@@ -171,17 +211,23 @@ class ProcessReader:
             re.IGNORECASE,
         ) if self.glossary_terms else None
         self.glossary_occurrences = defaultdict(set)
-        self.context_roles = self.catalog.get("responsabilidades_contextuais_macro", {})
+        self.context_roles = contextual_role_descriptions(self.catalog, self.macro_index, self.blocks, self.roles)
         self.role_operations = defaultdict(lambda: defaultdict(set))
+        self.role_activity_contexts = defaultdict(lambda: defaultdict(dict))
         for artifact in self.artifacts.values():
             for interaction in artifact.get("interacoes", []):
                 for occurrence in interaction.get("ocorrencias", []):
                     for operation in occurrence.get("por_operacao", []):
                         name = self.operations.get(operation["operacao"], {}).get("nome", operation["operacao"])
                         for role in operation.get("responsabilidades", []):
-                            self.role_operations[role["papel_id"]][interaction["atividade_id"]].add(
-                                (name, label(role["tipo"], {}))
-                            )
+                            role_id, activity_id = role["papel_id"], interaction["atividade_id"]
+                            responsibility = (name, label(role["tipo"], {}))
+                            self.role_operations[role_id][activity_id].add(responsibility)
+                            context = (occurrence.get("contexto") or "").strip()
+                            if context:
+                                self.role_activity_contexts[role_id][activity_id].setdefault(
+                                    (artifact["id"], context), set()
+                                ).add(responsibility)
 
     def add_journey_reference(self, activity, artifacts, journey, query, label):
         entry = (journey, query, label)
@@ -471,6 +517,24 @@ class ProcessReader:
             portraits.append(image)
         return "".join(portraits)
 
+
+    def role_activity_detail(self, route, role_id, activity_id):
+        """Show the source context alongside each role's structured operations."""
+        contexts = self.role_activity_contexts[role_id].get(activity_id, {})
+        entries = []
+        for (artifact_id, context), responsibilities in contexts.items():
+            artifact = self.artifacts[artifact_id]
+            title = linked(route, self.artifact_pages[artifact_id], artifact["nome"])
+            summary = " · ".join(f"{operation} — {kind}" for operation, kind in sorted(responsibilities))
+            entries.append(f'<li><strong>{title}</strong>: {escape(context)}'
+                           f'<p class="flow-label">{escape(summary)}</p></li>')
+        # Keep the original aggregate responsibility, including operations without context.
+        covered = set().union(*contexts.values())
+        operations = self.role_operations[role_id].get(activity_id, set()) - covered
+        summary = " · ".join(f"{operation} — {kind}" for operation, kind in sorted(operations))
+        narrative = ('<ul class="role-activity-contexts">' + "".join(entries) + '</ul>') if entries else ""
+        return narrative + (f'<p class="flow-label">{escape(summary)}</p>' if summary else "")
+
     def role_page(self, key, role, origin):
         route = self.role_pages[key]
         contributions = "".join(
@@ -480,9 +544,9 @@ class ProcessReader:
             if item["papel_id"] == key
         )
         responsibilities = "".join(
-            f'<li>{self.activity_link(route, activity_id)}<p class="flow-label">'
-            + escape(" · ".join(f"{operation} — {kind}" for operation, kind in sorted(operations)))
-            + "</p></li>" for activity_id, operations in self.role_operations[key].items()
+            f'<li>{self.activity_link(route, activity_id)}'
+            f'{self.role_activity_detail(route, key, activity_id)}</li>'
+            for activity_id in self.role_operations[key]
         )
         context = "".join(
             f'<li>{linked(route, self.section_pages[self.macro_index[macro]["secao_id"]], self.macros[macro]["nome"])}'
@@ -490,7 +554,7 @@ class ProcessReader:
             for macro, values in self.context_roles.items() if key in values and macro in self.macro_index
         )
         body = (
-            section("Responsabilidade contextual", f"<ul>{context}</ul>" if context else "")
+            section("Como atua nas macroatividades", f"<ul>{context}</ul>" if context else "")
             + section("Responsabilidades por atividade", f"<ul>{responsibilities}</ul>" if responsibilities else "")
             + section("Contribuições em artefatos", f"<ul>{contributions}</ul>" if contributions else "")
         )
