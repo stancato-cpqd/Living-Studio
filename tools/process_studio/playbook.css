@@ -289,39 +289,46 @@ body:has(.playbook-home) .page-heading { display: none; }
 }
 .playbook-home .phase-shortcuts a:focus-visible { outline-offset: 2px; }
 @media (min-width: 840px) {
+  .playbook-home .map-sidebar {
+    --map-sidebar-inline: 22px;
+    padding-inline: var(--map-sidebar-inline);
+  }
+  .playbook-home .map-sidebar:has([data-map-selection]:not([hidden])) {
+    padding-block-start: 0;
+    scroll-padding-block-start: 140px;
+  }
+  .playbook-home [data-map-selection] {
+    padding-block-start: 24px;
+  }
   .phase-navigation {
     position: sticky;
     top: 0;
     z-index: 1;
-    margin-inline: -10px;
-    padding-inline: 10px;
+    margin: 0 calc(-1 * var(--map-sidebar-inline)) var(--phase-shortcuts-fade);
+    padding-inline: var(--map-sidebar-inline);
     background: var(--sg-surface);
+  }
+  .phase-navigation::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    pointer-events: none;
+  }
+  .phase-navigation::after {
+    top: 100%;
+    height: var(--phase-shortcuts-fade);
+    background: linear-gradient(var(--sg-surface), transparent);
   }
   .phase-navigation .phase-heading {
     margin: 0;
     padding-block: 8px;
-    background: var(--sg-surface);
   }
   .phase-navigation .phase-shortcuts::before {
-    inset: 0 -10px;
-    border-radius: 0;
-    background: var(--sg-surface);
+    content: none;
   }
   .phase-navigation .phase-shortcuts {
     margin-block-end: 0;
-    padding-block: 4px calc(6px + var(--phase-shortcuts-fade));
-  }
-  .phase-navigation .phase-shortcuts::before {
-    inset-block-start: 0;
-    inset-block-end: var(--phase-shortcuts-fade);
-    border-radius: 0 0 var(--radius-panel) var(--radius-panel);
-    background: linear-gradient(var(--sg-surface), transparent);
-  }
-  .phase-navigation .phase-shortcuts a {
-    background: var(--sg-surface);
-  }
-  .playbook-home .map-sidebar:has([data-map-selection]:not([hidden])) {
-    scroll-padding-block-start: 140px;
+    padding-block: 4px 6px;
   }
 }
 .phase-objective, .phase-activity details > :not(summary), .phase-section > :not(summary) {
