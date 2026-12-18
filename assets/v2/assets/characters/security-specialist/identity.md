@@ -1,0 +1,14 @@
+# Especialista em Segurança — r1 — aceite visual em 18/12/2026
+- ID: `security-specialist`; papel de referência: SEG.
+- Origem: https://stancato-cpqd.github.io/Living-Studio/processes/cpqd-desenvolver-software/0.12/papeis/retratos/SEG.webp
+- SHA-256 do retrato: 56fa9304bbdf47d80bc4d0eccbfb0fae56e19667c7ca8ff671710045efb3e809 (idêntico à exportação original v0.11).
+- Estética: CGI Soft Glass, referências publicadas de DevOps (avatar/corpo) e cena deployment, commit 5052700f48a17574032217cad8ef8a6a038642cf.
+- Traços: Homem jovem adulto, pele quente, cabelo escuro volumoso penteado para o lado, sem barba, sobrancelhas espessas, óculos retangulares escuros, sorriso aberto, moletom índigo/roxo; calça jeans grafite e tênis escuros de sola branca (propostos).
+- Proporções: humano cartoon adulto; escala relativa em cena a validar. Luz suave difusa; PNG RGBA transparente, sem elementos de contexto ou props.
+- Intenção de geração: preservar rosto, cabelo, pele, óculos, figurino e estilo; separar sujeito do retrato original, gerar somente avatar e corpo inteiro; corpo neutro com mãos e calçados visíveis.
+- Origem da decisão: solicitação direta do usuário, sem jornada/cena específica; SRE representada pela mulher do retrato IMP para distinguir do DevOps. Calça/calçado e pose inferidos.
+- Estado: identidade visual aprovada pelo usuário em 18/12/2026; registro v2. Nenhuma nova cena gerada. PNGs originais preservados no pacote de aprovação; WebP lossless redimensionado para distribuição (avatar 512 px; corpo 800 px de altura).
+- avatar.png: 1254×1254, RGBA, SHA-256 `70d72ef960b2c801ba782786cf792e36c1b59b3f9fc63a92deb86d3ee04c5bc0`.
+- full-body.png: 999×1574, RGBA, SHA-256 `3b52183f70e091c5b224fcdf393b3ad5feb01f5fce27c018f111f0e88efcf9ff`.
+- avatar.webp: 512×512, SHA-256 `301906061b1e65659c72d5c3af1994d65d4eef7d09c3d9d6bfbe8aa41ed31572`.
+- full-body.webp: 508×800, SHA-256 `dd22c5de2150ea0b500f10d883775f0f9dbf445cf1753d89516a6704e1e2dcc2`.

@@ -44,3 +44,5 @@ Para decisões visuais novas, consulte o [design system ativo](../design-system/
 ## Integração com o repositório ativo
 
 A publicação usa [engine](../engine/README.md), `assets/v1/` e `contracts/v1/` verificados contra o snapshot do contrato 1.0. As cópias autocontidas das skills permanecem versionadas para instalação independente; não são a fonte de publicação. Ao trabalhar no repositório, consulte a biblioteca e os contratos da versão de destino. Não substitua arquivos v1 nem altere os hashes compartilhados para aprovar novas variantes. A evolução de poses e cenas exige versão e integração próprias.
+
+Para processos formais, a biblioteca ativa v2 e o [mapa de papéis versionado](../assets/v2/process-role-map.json) são a fonte para escolher personagens em novas jornadas. Consulte o registro real do destino; o kit histórico não deve ser atualizado por cópias de assets. Os 13 IDs de personagem incluem Segurança e SRE; o Agente de IA não corresponde a um papel formal.

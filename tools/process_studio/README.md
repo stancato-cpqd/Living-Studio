@@ -91,3 +91,7 @@ A opção `--process-source` habilita a integração. O build padrão do catálo
 5. Quando houver conteúdo verificável, revisar a ativação da rota de Processos e a navegação para Jornadas e Configurações Gerais. Preservar o redirecionamento da raiz, URLs legadas e preferências armazenadas. Testar links em publicação com prefixo, referências ausentes, versões anteriores e navegação de ida e volta.
 
 O mapa editorial da skill Process Designer continua ligado ao roteiro e ao handoff de autoria. Consulte o [ADR 003](../../docs/ADR-003-PLATAFORMA.md).
+
+## Identidade visual dos papéis
+
+O leitor usa `assets/v2/process-role-map.json` somente para o processo e revisão exatos, valida a cobertura integral dos papéis e os IDs do manifesto. Cada avatar compartilhado é exportado uma vez por personagem na galeria; papéis com múltiplas opções mostram todos os avatares. Retratos do perfil local permanecem como fallback para outros processos/versões e suas URLs anteriores são preservadas. O mapeamento não altera o JSON formal nem a autoridade dos papéis.

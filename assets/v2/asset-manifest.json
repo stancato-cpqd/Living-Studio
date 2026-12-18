@@ -162,6 +162,34 @@
       ],
       "status": "visual-identity-approved; static asset",
       "animation": "none"
+    },
+    {
+      "id": "security-specialist",
+      "role": "Especialista em Segurança",
+      "color": "#6746A5",
+      "body": "assets/characters/security-specialist/full-body.webp",
+      "avatar": "assets/characters/security-specialist/avatar.webp",
+      "source": "assets/characters/security-specialist/identity.md",
+      "dimensions": [
+        508,
+        800
+      ],
+      "status": "visual-identity-approved; static asset",
+      "animation": "none"
+    },
+    {
+      "id": "sre",
+      "role": "SRE",
+      "color": "#16838A",
+      "body": "assets/characters/sre/full-body.webp",
+      "avatar": "assets/characters/sre/avatar.webp",
+      "source": "assets/characters/sre/identity.md",
+      "dimensions": [
+        508,
+        800
+      ],
+      "status": "visual-identity-approved; static asset",
+      "animation": "none"
     }
   ],
   "scenes": [

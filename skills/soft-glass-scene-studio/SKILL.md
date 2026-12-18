@@ -35,3 +35,6 @@ Environment Discovery e Environment Evolution produzem referências compartilhad
 
 ## Beats de narração (1.2)
 - Narração não exige participante ou âncora de falante. Preserve os personagens reais visíveis e as ações dos eventos; reserve faixa inferior sem rostos/rótulos. Reutilize a imagem anterior se a composição servir. Não desenhe narrador, texto, balão ou legenda no raster. Valide a faixa no desktop e mobile.
+
+## Personagens da biblioteca compartilhada
+- Use referências reais de avatar e corpo inteiro de `assets/v2/asset-manifest.json` na raiz do repositório. Quando o roteiro referencia papel formal, valide a identidade escolhida contra o mapa versionado `assets/v2/process-role-map.json`. Segurança e SRE já têm duas referências cada; não recrie identidades, nem gere poses antecipadamente. Para nova cena, anexe os corpos canônicos ao gerador, mantendo continuidade visual.

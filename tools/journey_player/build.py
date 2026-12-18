@@ -9,7 +9,7 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
-from engine.compiler import COMPILER_REVISIONS, prepare_compiler
+from engine.compiler import COMPILER_REVISIONS, prepare_compiler, selected_shared_characters
 from engine.prerendered import apply_visual_package
 from tools.journey_player.process_links import decorate_scene_links, resolve_scene_links, sidecar_path
 
@@ -61,7 +61,7 @@ def compiler_revision(path):
 
 def compile_journey(path, workspace):
     data, selection = compiler_revision(path)
-    compiler = prepare_compiler(selection, workspace)
+    compiler = prepare_compiler(selection, workspace, selected_shared_characters(data["scenario"]))
     with TemporaryDirectory(dir=workspace) as temp:
         work = Path(temp)
         report = work / "validation.json"
