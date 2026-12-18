@@ -123,12 +123,13 @@ def phase_detail(reader, key, position, total):
     for block_id in section["bloco_ids"]:
         block = reader.blocks[block_id]
         if block.get("estilo") == "Heading2":
-            groups.append((block.get("texto", ""), []))
+            groups.append((block.get("texto", ""), block_id, []))
         elif groups:
-            groups[-1][1].append(block_id)
+            groups[-1][2].append(block_id)
     sections = "".join(
-        f'<details class="phase-section"><summary>{escape(heading)}</summary>{render(block_ids, f"section-{i}")}</details>'
-        for i, (heading, block_ids) in enumerate(sorted(
+        f'<details class="phase-section"><summary id="playbook-{escape(key)}-section-heading-{escape(heading_id)}">'
+        f'{escape(heading)}</summary>{render(block_ids, f"section-{i}")}</details>'
+        for i, (heading, heading_id, block_ids) in enumerate(sorted(
             groups, key=lambda group: PHASE_SECTION_ORDER.get(group[0].strip().casefold(), len(PHASE_SECTION_ORDER))
         ))
         if block_ids and heading.strip().casefold() not in {"objetivo", "atividades"}
@@ -217,6 +218,19 @@ def search_dialog(reader):
   </div>
   <footer><a href="{href(reader.index, reader.search)}" data-classic-search>Busca clássica</a></footer>
 </dialog>"""
+
+
+def search_navigation():
+    return f"""
+<nav class="playbook-find-bar" aria-label="Navegar pelos resultados da busca" data-find-bar hidden>
+  <div class="playbook-find-controls">
+    <button type="button" data-find-query aria-label="Voltar à busca">{icon("D")}<span></span></button>
+    <button type="button" data-find-previous aria-label="Resultado anterior">‹</button>
+    <output data-find-position aria-live="polite"></output>
+    <button type="button" data-find-next aria-label="Próximo resultado">›</button>
+    <button type="button" data-find-clear aria-label="Encerrar navegação da busca">×</button>
+  </div>
+</nav>"""
 
 
 def map_link(reader, key, title, *, activity=None, block=None):
