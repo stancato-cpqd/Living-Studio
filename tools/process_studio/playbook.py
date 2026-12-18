@@ -340,12 +340,12 @@ def role_dialog(reader):
             mapped.update(activity_ids)
             activities = []
             for activity in activity_ids:
-                summary = " · ".join(f"{operation} — {kind}" for operation, kind in sorted(operations[activity]))
                 link = map_link(reader, macro_key, reader.activities[activity]["nome"], activity=activity)
-                activities.append(f'<li>{link}<p>{escape(summary)}</p></li>')
+                detail = reader.role_activity_detail(reader.index, key, activity)
+                activities.append(f'<li>{link}{detail}</li>')
             heading = f'{order[macro_key]:02} · {reader.macros[macro_key]["nome"]}'
             phase_link = map_link(reader, macro_key, heading)
-            description = f'<p>{escape(context)}</p>' if context else ""
+            description = f'<p><strong>Como atua:</strong> {escape(context)}</p>' if context else ""
             phases.append(
                 f'<section class="map-role-phase">{icon(macro_key)}<div><h3>{phase_link}</h3>'
                 f'{description}<ul>{"".join(activities)}</ul></div></section>'
@@ -356,7 +356,8 @@ def role_dialog(reader):
             links = " · ".join(map_link(reader, macro_key, reader.macros[macro_key]["nome"])
                                for macro_key in item.get("macro_ids", ()) if macro_key in reader.macro_index)
             reference = f'<p>{links}</p>' if links else ""
-            contexts.append(f'<li>{escape(item["nome"])}{reference}</li>')
+            detail = reader.role_activity_detail(reader.index, key, activity)
+            contexts.append(f'<li>{escape(item["nome"])}{reference}{detail}</li>')
         extras = "".join(contexts)
         extra_list = f'<h3>Outras participações</h3><ul>{extras}</ul>' if extras else ""
         count = f'{len(phases)} {"etapa" if len(phases) == 1 else "etapas"}'
