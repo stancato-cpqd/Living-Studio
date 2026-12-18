@@ -8,6 +8,7 @@ Para atualizar o conteúdo, abra o pacote em ambiente autorizado, altere `proces
 
 ```sh
 node tools/process_studio/package.mjs unpack process-content/desenvolver-software.bundle /tmp/entrada-processo
+python -m tools.process_studio.apply_release /tmp/entrada-processo/process.json process-content/release.json
 python -m tools.process_studio.adapter /tmp/entrada-processo/process.json
 python tools/build_journey_site.py --process-source /tmp/entrada-processo/process.json --map-profile /tmp/entrada-processo/map.json --output /tmp/living-studio
 ```

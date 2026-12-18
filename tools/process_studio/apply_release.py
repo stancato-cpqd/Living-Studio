@@ -4,15 +4,20 @@ import argparse
 import json
 from pathlib import Path
 
+from tools.process_studio.adapter import reject_constant, unique_keys
+
 
 def apply_release(source: Path, release_path: Path) -> None:
-    process_data = json.loads(source.read_text(encoding="utf-8-sig"))
-    release = json.loads(release_path.read_text(encoding="utf-8"))
-    process = process_data.get("processo", {})
+    process_data = json.loads(source.read_text(encoding="utf-8-sig"),
+                              object_pairs_hook=unique_keys, parse_constant=reject_constant)
+    release = json.loads(release_path.read_text(encoding="utf-8"), object_pairs_hook=unique_keys)
+    process = process_data.get("processo") if isinstance(process_data, dict) else None
+    if not isinstance(process, dict) or not isinstance(release, dict):
+        raise ValueError("O processo e o registro de publicação devem ser objetos JSON.")
 
-    if process.get("id") != release.get("process_id"):
+    if not release.get("process_id") or process.get("id") != release["process_id"]:
         raise ValueError("O ID do processo não corresponde ao registro de publicação.")
-    if process.get("versao_proposta") != release.get("process_version"):
+    if not release.get("process_version") or process.get("versao_proposta") != release["process_version"]:
         raise ValueError("A versão do processo não corresponde ao registro de publicação.")
     if not isinstance(release.get("state"), str) or not release["state"].strip():
         raise ValueError("O estado de publicação deve ser um texto não vazio.")

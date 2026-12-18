@@ -1,6 +1,6 @@
 # Process Studio
 
-O Process Studio publica a definição formal de processos no mesmo site estático das jornadas, sob o namespace `processes/`. A versão selecionada para publicação de Desenvolver Software é a v0.12. A v0.11 publicada no Site anterior serve como referência histórica de interface e navegação; o conteúdo oficial vem do pacote v0.12.
+O Process Studio publica a definição formal de processos no mesmo site estático das jornadas, sob o namespace `processes/`. A versão selecionada para publicação de Desenvolver Software é a v0.12. O [Playbook v0.11](https://playbook-dps-09.workspace-cp-0473.chatgpt.site/) serve como referência histórica de interface e navegação.
 
 ## Estado da versão publicada
 
@@ -9,7 +9,7 @@ O Process Studio publica a definição formal de processos no mesmo site estáti
 Para reproduzir a publicação localmente, aplique o registro de release ao JSON extraído antes de validar ou gerar o site:
 
 ```sh
-python tools/process_studio/apply_release.py /caminho/entrada/process.json process-content/release.json
+python -m tools.process_studio.apply_release /caminho/entrada/process.json process-content/release.json
 python -m tools.process_studio.adapter /caminho/entrada/process.json
 ```
 
@@ -93,7 +93,7 @@ python -m http.server 8765 --bind 127.0.0.1 --directory /caminho/previa
 
 Abra `http://127.0.0.1:8765/living-studio/`. A raiz mantém o redirecionamento existente, incluindo query e fragmento. O cabeçalho do player oferece **Processos**, e a navegação do leitor oferece **Jornadas**. O retorno usa a raiz do site, que abre a última jornada disponível. Os links entre módulos são relativos ao mesmo site e funcionam sob um prefixo de URL.
 
-A opção `--process-source` habilita a integração. O build padrão do catálogo de jornadas continua disponível com apenas `--output`. A prévia integrada inclui conteúdo da minuta e deve ser gerada fora do Git e servida no loopback. O workflow de publicação existente usa o build padrão.
+A opção `--process-source` habilita a integração. O build padrão do catálogo de jornadas continua disponível com apenas `--output`. Gere a prévia integrada fora do Git e sirva no loopback. No build de publicação do Pages, o GitHub Actions fornece o JSON e o perfil extraídos do pacote cifrado de `process-content/`.
 
 ## Integração do conteúdo
 
