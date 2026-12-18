@@ -95,7 +95,7 @@ def phase_detail(reader, key, position, total, next_key=None):
     page = reader.index
 
     def render(block_ids, part):
-        return "".join(reader.block_html(page, block_id, id_prefix=f"playbook-{key}-{part}-") for block_id in block_ids)
+        return reader.render_blocks(page, block_ids, id_prefix=f"playbook-{key}-{part}-")
 
     activities, shortcuts = [], {}
     phase_id = f"playbook-{escape(key)}"

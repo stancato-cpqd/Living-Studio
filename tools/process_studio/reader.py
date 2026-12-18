@@ -146,6 +146,16 @@ class ProcessReader:
             row["atividade_id"]: (macro["secao_id"], row["heading_bloco_id"])
             for macro in self.macro_index.values() for row in macro["subatividades"]
         }
+        self.activity_detail_ids = set()
+        for macro in self.macro_index.values():
+            for activity in macro["subatividades"]:
+                narrative, _, _, flows = self.activity_parts(activity.get("conteudo_bloco_ids", ()))
+                if flows and len(narrative) > 1 and self.blocks[narrative[0]].get("tipo") == "paragrafo":
+                    self.activity_detail_ids.update(
+                        key for key in narrative[1:]
+                        if self.blocks[key].get("tipo") == "paragrafo"
+                        and self.blocks[key].get("estilo") == "Normal"
+                    )
         root = PurePosixPath("processes", segment(self.process["id"].lower()), segment(self.process["versao_proposta"]))
         self.index = root / "index.html"
         self.section_pages = {key: root / "secoes" / (segment(key) + ".html") for key in self.sections}
@@ -299,24 +309,48 @@ class ProcessReader:
         if not rows:
             return ""
         title = '<h4 class="artifact-heading">Artefatos</h4>' if heading else ""
-        return (title + '<p class="artifact-note">Ações previstas, conforme aplicabilidade.</p>'
-                + '<ul class="flow-list artifact-flow">' + "".join(rows) + "</ul>")
+        return title + '<ul class="flow-list artifact-flow">' + "".join(rows) + "</ul>"
+
+    def activity_parts(self, block_ids):
+        """Separate narrative, applicability, AI guidance and artifact references."""
+        narrative, applicability, assisted, flows = [], [], [], []
+        for key in block_ids:
+            block = self.blocks[key]
+            text = fold(block.get("texto", "").strip())
+            if block.get("modo") == "fluxo_subatividade":
+                flows.append(key)
+            elif text.startswith("aplicabilidade:"):
+                applicability.append(key)
+            elif text.startswith(("apoio ai-assisted:", "ai-assisted:")):
+                assisted.append(key)
+            else:
+                narrative.append(key)
+        return narrative, applicability, assisted, flows
 
     def activity_block_order(self, block_ids):
-        """Place applicability and AI support before artifacts, preserving every anchor."""
+        """Keep the description together, then context, then artifacts."""
         ids = list(block_ids)
-        flow = next((key for key in ids if self.blocks[key].get("modo") == "fluxo_subatividade"), None)
-        if flow is None:
-            return ids
-        labels = ("aplicabilidade:", "apoio ai-assisted:", "ai-assisted:")
-        context = [key for key in ids if fold(self.blocks[key].get("texto", "").strip()).startswith(labels)]
-        if not context:
-            return ids
-        ordered = [key for key in ids if key not in context]
-        position = ordered.index(flow)
-        context.sort(key=lambda key: not fold(self.blocks[key].get("texto", "").strip()).startswith("aplicabilidade:"))
-        ordered[position:position] = context
-        return ordered
+        narrative, applicability, assisted, flows = self.activity_parts(ids)
+        return narrative + applicability + assisted + flows if flows else ids
+
+    def render_blocks(self, page, block_ids, *, id_prefix=""):
+        """Present consecutive execution paragraphs as a real list, preserving anchors."""
+        output, items = [], []
+
+        def flush():
+            if items:
+                output.append('<ul class="activity-description">' + "".join(items) + "</ul>")
+                items.clear()
+
+        for key in block_ids:
+            markup = self.block_html(page, key, id_prefix=id_prefix)
+            if key in self.activity_detail_ids:
+                items.append(f"<li>{markup}</li>")
+            else:
+                flush()
+                output.append(markup)
+        flush()
+        return "".join(output)
 
     def section_block_order(self, row):
         ids = list(row["bloco_ids"])
@@ -441,7 +475,8 @@ class ProcessReader:
                     description = None
                 if not description and not content:
                     return f'<span id="{anchor}"></span>'
-            return (f'<section id="{anchor}" class="structured">'
+            css_class = "activity-artifacts" if block["modo"] == "fluxo_subatividade" else "structured"
+            return (f'<section id="{anchor}" class="{css_class}">'
                     f'{paragraph(description)}{content}</section>')
         tag = HEADING_TAGS.get(block.get("estilo"), "p")
         body = f'<{tag} id="{anchor}">{self.paragraph_html(page, block)}</{tag}>'
@@ -469,7 +504,7 @@ class ProcessReader:
         )
 
     def document_body(self, route, row):
-        body = "".join(self.block_html(route, key) for key in self.section_block_order(row))
+        body = self.render_blocks(route, self.section_block_order(row))
         macro_index = self.macro_index.get(row.get("macroatividade_id"), {})
         activities = macro_index.get("subatividades", [])
         links = "".join(

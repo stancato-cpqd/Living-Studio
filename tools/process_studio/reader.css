@@ -57,10 +57,10 @@
 #more-results { margin-block-start: var(--space-4); }
 
 .document, .glossary-group { min-width: 0; }
-.document > :is(p, h2, h3, h4, .table-scroll, .structured) { margin-block: var(--space-3); }
+.document > :is(p, h2, h3, h4, .table-scroll, .structured, .activity-artifacts) { margin-block: var(--space-3); }
 .document :is(h2, h3, h4) { margin-block-start: var(--space-6); }
 .document :is(h3, h4) { line-height: 1.4; }
-.document :is(h2, h3, h4, p, .structured, .table-scroll)[id], .glossary-group dt { scroll-margin-top: 16px; }
+.document :is(h2, h3, h4, p, .structured, .activity-artifacts, .table-scroll)[id], .glossary-group dt { scroll-margin-top: 16px; }
 .document [id]:target, .glossary-group dt:target {
   outline: 2px solid var(--sg-primary);
   outline-offset: 3px;
@@ -136,17 +136,23 @@
 .process-result-nav { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-block: var(--space-3); }
 
 /* Artifact actions describe the step, not execution status. */
-.artifact-heading { margin: 0 0 var(--space-1); color: var(--sg-text); font-size: 1rem; font-weight: 650; }
-.artifact-note { color: var(--sg-secondary); font-size: .875rem; }
-.artifact-flow { padding: 0; margin: 0; list-style: none; }
-.artifact-flow > li {
-  display: flex; align-items: center; flex-wrap: wrap;
-  gap: var(--space-1) var(--space-3); padding-block: var(--space-2);
-  border-bottom: 1px solid var(--sg-border);
+/* An activity already has a container; use plain typography for its subsections. */
+.activity-description, .panel ul.activity-description { margin-block: var(--space-2) var(--space-4); padding-inline-start: 1.35em; }
+.activity-description > li { margin-block: var(--space-2); padding-inline-start: 2px; }
+.activity-description > li > p { margin: 0; }
+.activity-artifacts { margin-block: var(--space-4) var(--space-2); padding: 0; }
+.artifact-heading, .document .artifact-heading {
+  margin: 0 0 var(--space-2); color: var(--sg-text); font-size: 1rem; font-weight: 650;
 }
-.artifact-flow > li:last-child { border-bottom: 0; }
-.artifact-flow > li > a { flex: 1 1 10rem; min-width: 0; overflow-wrap: anywhere; }
-.artifact-actions { display: inline-flex; flex-wrap: wrap; gap: var(--space-1); }
+.artifact-flow, .panel ul.artifact-flow { padding: 0; margin: 0; list-style: none; }
+.panel .artifact-flow > li + li { margin-top: 0; }
+.artifact-flow > li {
+  display: flex; align-items: baseline; flex-wrap: wrap;
+  justify-content: flex-start; gap: var(--space-1) var(--space-2);
+  padding-block: var(--space-1); min-width: 0;
+}
+.artifact-flow > li > a { flex: 0 1 auto; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+.artifact-actions { display: contents; }
 .artifact-action {
   display: inline-block; padding: 2px var(--space-2); border-radius: 999px;
   font-size: .8125rem; line-height: 1.5; font-weight: 650; white-space: nowrap;

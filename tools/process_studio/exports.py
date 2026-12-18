@@ -109,7 +109,7 @@ class ProcessExports:
             parts.append("## " + markdown_text(title))
             parts.extend(block_markdown(reader, self.markdown, block) for block in reader.section_block_order(row))
             body.append(f"<h2>{escape(title)}</h2>")
-            body.extend(reader.block_html(self.view, block) for block in reader.section_block_order(row))
+            body.append(reader.render_blocks(self.view, reader.section_block_order(row)))
         body.append('</article>')
         files[self.markdown] = "\n\n".join(parts) + "\n"
         attachments = [self.markdown, *(path for path, _ in reader.images.values())]

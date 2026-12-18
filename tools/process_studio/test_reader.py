@@ -103,7 +103,7 @@ class ReaderTests(unittest.TestCase):
         self.assertNotIn("Regra histórica", index)
         section = (self.pages / "secoes/reservas.html").read_text(encoding="utf-8")
         self.assertIn('href="reservas.html#fluxo"', section)
-        self.assertIn('id="fluxo" class="structured"', section)
+        self.assertIn('id="fluxo" class="activity-artifacts"', section)
         self.assertNotIn('Fluxo informacional e condições aprovados para', section)
         self.assertIn('href="../artefatos/PEDIDO.html"', section)
         self.assertNotIn("https://example.org/guia", section)
