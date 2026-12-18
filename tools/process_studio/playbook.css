@@ -40,7 +40,7 @@ body:has(.playbook-home) .page-heading { display: none; }
 .playbook-home:has([data-find-bar]:not([hidden])) { --playbook-find-height: 52px; }
 
 .playbook-home .map-layout {
-  grid-template-columns: minmax(0, 1fr) min(40%, 560px);
+  grid-template-columns: minmax(0, 1fr) min(44%, 640px);
   gap: 0;
   align-items: stretch;
   min-height: calc(100svh - 54px - var(--playbook-find-height));
@@ -184,6 +184,8 @@ body:has(.playbook-home) .page-heading { display: none; }
 .playbook-home .map-sidebar {
   align-content: start;
   padding: 24px 22px 22px;
+  font-size: 1rem;
+  line-height: 1.5;
   border: 1px solid #bfa0fe44;
   border-bottom: 0;
   border-start-start-radius: 24px;
@@ -225,12 +227,12 @@ body:has(.playbook-home) .page-heading { display: none; }
 }
 .phase-heading h2 {
   margin: 0;
-  font: 750 25px/1.15 var(--font-sans);
+  font: 750 1.75rem/1.15 var(--font-sans);
   letter-spacing: -.04em;
 }
 .phase-objective, .phase-activity details > :not(summary), .phase-section > :not(summary) {
   color: #d2c7e3;
-  font-size: 15px;
+  font-size: 1rem;
   line-height: 1.55;
 }
 .phase-objective p { margin: 0 0 12px; }
@@ -238,7 +240,7 @@ body:has(.playbook-home) .page-heading { display: none; }
 .phase-progress > div { display: flex; align-items: center; justify-content: space-between; }
 .phase-progress output, .phase-tasks output {
   color: var(--playbook-accent);
-  font: 600 12px/1.4 var(--font-mono);
+  font: 600 .8125rem/1.4 var(--font-mono);
   text-transform: uppercase;
 }
 .phase-progress button { min-height: 36px; color: inherit; background: transparent; border: 0; padding: 0 8px; font-size: 20px; }
@@ -261,7 +263,7 @@ body:has(.playbook-home) .page-heading { display: none; }
   align-items: center;
   gap: 10px;
   margin: 0 0 14px;
-  font-size: 17px;
+  font-size: 1.125rem;
 }
 .phase-tasks h3 span { color: var(--playbook-accent); }
 .phase-tasks output { margin-inline-start: auto; }
@@ -285,7 +287,7 @@ body:has(.playbook-home) .page-heading { display: none; }
   padding: 14px 22px 14px 0;
   cursor: pointer;
   list-style: none;
-  font-size: 15px;
+  font-size: 1rem;
   font-weight: 650;
   line-height: 1.4;
 }
@@ -321,10 +323,10 @@ body:has(.playbook-home) .page-heading { display: none; }
   align-items: center;
   gap: 9px;
   margin: 0 0 14px;
-  font-size: 17px;
+  font-size: 1.125rem;
 }
-.phase-records h3 small { color: var(--playbook-accent); font: 650 12px var(--font-mono); }
-.phase-record-note { color: var(--sg-secondary); font-size: 13px; line-height: 1.5; }
+.phase-records h3 small { color: var(--playbook-accent); font: 650 .8125rem var(--font-mono); }
+.phase-record-note { color: var(--sg-secondary); font-size: .9375rem; line-height: 1.5; }
 .phase-records svg {
   width: 18px;
   flex: none;
@@ -344,7 +346,7 @@ body:has(.playbook-home) .page-heading { display: none; }
   border-radius: 7px;
   background: #142d3c;
   color: var(--playbook-accent);
-  font: 650 13px/1.4 var(--font-mono);
+  font: 650 .875rem/1.4 var(--font-mono);
   text-decoration: none;
 }
 .playbook-home .phase-roles a:nth-child(3n + 2) {
@@ -412,13 +414,13 @@ body:has(.playbook-home) .page-heading { display: none; }
 .playbook-home a { color: inherit; }
 .playbook-directory h1 {
   margin: 7px 0 12px;
-  font: 700 25px/31px var(--font-sans);
+  font: 700 1.75rem/1.2 var(--font-sans);
   letter-spacing: -.04em;
 }
 
 .playbook-meta, .playbook-phases small, .playbook-card small {
   color: var(--playbook-accent);
-  font: 600 11px/15px var(--font-mono);
+  font: 600 .8125rem/1.4 var(--font-mono);
 }
 
 .playbook-meta { margin: 0; text-transform: uppercase; letter-spacing: .08em; }
@@ -468,7 +470,7 @@ body:has(.playbook-home) .page-heading { display: none; }
 .playbook-home .station-label strong { display: block; overflow: hidden; text-overflow: ellipsis; }
 
 .playbook-phases b { color: #ddc9f2; font-size: 1.25rem; font-weight: 400; }
-.playbook-directory h2 { margin: 20px 0 12px; font-size: 16px; line-height: 19px; letter-spacing: -.03em; }
+.playbook-directory h2 { margin: 20px 0 12px; font-size: 1.125rem; line-height: 1.25; letter-spacing: -.03em; }
 .playbook-perspectives { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .playbook-card {
   display: grid;
@@ -492,12 +494,9 @@ body:has(.playbook-home) .page-heading { display: none; }
   overflow: hidden;
   background: radial-gradient(ellipse at 50% 15%, #8550d98c, transparent 75%);
 }
-.playbook-team .playbook-art {
-  --role-avatar-size: clamp(24px, 25cqw, 40px);
-  container-type: inline-size;
-  gap: 3px;
-}
+.playbook-team .playbook-art img { width: 100%; height: 100%; object-fit: cover; }
 .playbook-art svg { width: 100%; height: 100%; }
+.playbook-team .playbook-art svg { width: 48px; height: 48px; stroke: var(--playbook-accent); fill: none; }
 .playbook-book { background: radial-gradient(ellipse at 45% 28%, #6440b3, transparent 58%), linear-gradient(140deg, #292457, #161435); }
 .playbook-document { width: min(94%, 75rem); margin: 2rem auto 0; }
 

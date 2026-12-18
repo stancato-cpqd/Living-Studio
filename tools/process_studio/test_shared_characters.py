@@ -71,18 +71,20 @@ class SharedCharactersTests(unittest.TestCase):
             }), encoding="utf-8")
             model, _ = read_process(path)
             reader = ProcessReader(model, profile)
-            index, pages, _ = reader.render_bundle()
+            index, pages, assets = reader.render_bundle()
         root = PurePosixPath("processes/cpqd-desenvolver-software/0.12/papeis")
         self.assertEqual(pages[root / "retratos/AR.webp"], legacy)
         home = pages[index]
         self.assertNotIn("retratos/AR.webp", home)
-        self.assertIn('class="playbook-art" aria-hidden="true"><img src="papeis/personagens/architect.webp"', home)
+        self.assertIn("role-team.webp", assets)
+        self.assertIn('class="playbook-art" aria-hidden="true"><img src="../../static/role-team.webp?v=', home)
         gallery = home.split('data-role-gallery>', 1)[1].split('</div>', 1)[0]
         development = home.split('data-map-role-detail="DEV"', 1)[1].split('</article>', 1)[0]
         for name in ("frontend", "backend"):
             image = f'src="papeis/personagens/{name}.webp"'
             self.assertIn(image, gallery)
             self.assertIn(image, development)
+            self.assertIn(f'data-character="{name}"', development)
         for role in ("AR", "REV"):
             self.assertIn('src="personagens/architect.webp"', pages[root / f"{role}.html"])
         self.assertIn('src="personagens/security-specialist.webp"', pages[root / "SEG.html"])

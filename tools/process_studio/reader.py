@@ -451,12 +451,15 @@ class ProcessReader:
         ) if value)
         self.page(route, artifact["nome"], body, (*origin, ("Artefatos", self.artifact_index)), key, states)
 
-    def role_portrait(self, route, key):
-        portraits = self.portraits.get(key, [])
-        return "".join(
-            f'<img class="role-portrait" src="{href(route, target)}" alt="{escape(name, quote=True)}" loading="lazy">'
-            for target, name in portraits
-        )
+    def role_portrait(self, route, key, *, framed=False):
+        portraits = []
+        for target, name in self.portraits.get(key, ()):
+            image = f'<img class="role-portrait" src="{href(route, target)}" alt="{escape(name, quote=True)}" loading="lazy">'
+            if framed:
+                character = f' data-character="{escape(target.stem, quote=True)}"' if key in self.role_characters else ""
+                image = f'<span class="map-role-avatar"{character}>{image}</span>'
+            portraits.append(image)
+        return "".join(portraits)
 
     def role_page(self, key, role, origin):
         route = self.role_pages[key]
@@ -671,6 +674,8 @@ class ProcessReader:
                        "playbook-library.js", "playbook-library.css", "playbook-terms.js",
                        "fonts/inter.woff2", "fonts/jetbrains-mono.woff2",
                        "fonts/inter-OFL.txt", "fonts/jetbrains-mono-OFL.txt")
+            if self.role_characters:
+                assets += ("role-team.webp",)
         if self.journey_activities:
             assets += ("journey-process-links.js",)
         return self.index, self.render(), assets

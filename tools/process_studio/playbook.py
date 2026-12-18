@@ -3,7 +3,7 @@
 from html import escape
 from urllib.parse import quote
 
-from tools.process_studio.preview import PROCESS_STATES, href, label
+from tools.process_studio.preview import PROCESS_STATES, asset_href, href, label
 
 
 ICONS = {
@@ -241,13 +241,9 @@ def sidebar(reader, nodes):
             f'<li><a href="{target_url}" data-map-select="{escape(key, quote=True)}">{icon(key)}'
             f'<small>{i:02}</small><span>{escape(title)}</span><b aria-hidden="true">›</b></a></li>'
         )
-    portraits = []
-    for key in ("AR", "DEV", "QA"):
-        if images := reader.portraits.get(key):
-            portraits.append(images[0][0])
-    if not portraits:
-        portraits = [images[0][0] for images in reader.portraits.values() if images][:3]
-    team = "".join(f'<img src="{href(reader.index, image)}" alt="">' for image in portraits)
+    team = icon("roles")
+    if reader.role_characters:
+        team = f'<img src="{asset_href(reader.index, "role-team.webp")}" alt="" loading="lazy">'
     roles = perspective(reader.role_index, "Papéis e responsabilidades", f"{len(reader.roles)} perfis", team, "playbook-team")
     glossary = perspective(reader.glossary, "Glossário", f"{len(reader.glossary_terms)} verbetes", BOOK, "playbook-book")
     version = escape(reader.process["versao_proposta"])
@@ -312,7 +308,7 @@ def role_dialog(reader):
     cards, profiles = [], []
     for key, role in sorted(reader.roles.items(), key=lambda pair: pair[1]["nome"].casefold()):
         name = escape(role["nome"])
-        picture = reader.role_portrait(reader.index, key)
+        picture = reader.role_portrait(reader.index, key, framed=True)
         avatars = f'<span class="map-role-avatars">{picture}</span>' if picture else ""
         operations = reader.role_operations[key]
         phases = []

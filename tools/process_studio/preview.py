@@ -16,7 +16,7 @@ DESIGN_SYSTEM = Path(__file__).resolve().parents[2] / "design-system"
 STATIC = PurePosixPath("processes", "static")
 PLAYBOOK_ASSETS = {
     "playbook.css", "process-map.js", "process-reading.js", "playbook-search.js", "playbook-search.css",
-    "playbook-library.js", "playbook-library.css", "playbook-terms.js",
+    "playbook-library.js", "playbook-library.css", "playbook-terms.js", "role-team.webp",
 }
 FLOW_LABELS = {
     "entrada": "Entrada",
