@@ -13,6 +13,7 @@ from urllib.parse import quote
 
 from tools.process_studio.adapter import ProcessInputError, read_process
 from tools.character_library import LIBRARY, asset_path, process_role_characters
+from tools.process_studio.playbook import sidebar, station_labels
 from tools.process_studio.process_map import build_map, main_flow_body, map_body, read_portraits
 from tools.process_studio.preview import (
     ARTIFACT_STATES, FLOW_LABELS, PROCESS_STATES, artifact_body, card,
@@ -519,7 +520,7 @@ class ProcessReader:
                              f'<span>{direction}</span><strong>{escape(self.sections[key]["titulo"])}</strong></a>')
         return f'<nav class="section-neighbors" aria-label="Percorrer seções">{"".join(links)}</nav>' if links else ""
 
-    def render_map(self, origin):
+    def map_nodes(self):
         nodes = {}
         for key, macro in self.macros.items():
             row = self.macro_index.get(key)
@@ -531,6 +532,19 @@ class ProcessReader:
                 )
                 target = self.section_pages[row["secao_id"]]
             nodes[key] = (macro["nome"], description, target)
+        return nodes
+
+    def playbook_body(self):
+        nodes = self.map_nodes()
+        sources = {row["bloco_id"]: self.block_link(self.index, row["bloco_id"]) for row in self.map_rules}
+        labels = station_labels(nodes, software=self.process["id"] == "CPQD-DESENVOLVER-SOFTWARE")
+        body = map_body(self.index, self.map_profile, nodes, sources,
+                        playbook_sidebar=sidebar(self, nodes), station_labels=labels)
+        return ('<div class="playbook-home">' + body + '</div>'
+                '<div class="playbook-document" id="documentacao">' + self.index_body() + '</div>')
+
+    def render_map(self, origin):
+        nodes = self.map_nodes()
         sources = {row["bloco_id"]: self.block_link(self.map_page, row["bloco_id"]) for row in self.map_rules}
         if self.main_map_flow is None:
             body = map_body(self.map_page, self.map_profile, nodes, sources)
@@ -554,7 +568,11 @@ class ProcessReader:
 
     def render(self):
         origin = ((self.process["nome"], self.index),)
-        self.page(self.index, self.process["nome"], self.index_body())
+        if self.map_page is not None:
+            self.page(self.index, self.process["nome"], self.playbook_body(), scripts=("process-map.js",),
+                      stylesheets=("process-map.css", "playbook.css"))
+        else:
+            self.page(self.index, self.process["nome"], self.index_body())
         self.page(self.overview, "Visão geral", self.overview_body(), origin)
         self.files[self.index.with_name("atividades-simulacao.json")] = json.dumps(list(self.activity_index))
         if self.map_page is not None:
@@ -595,7 +613,7 @@ class ProcessReader:
     def render_bundle(self):
         assets = ("reader.css", "search.js", "process-reading.js")
         if self.map_page is not None:
-            assets += ("process-map.css", "process-map.js")
+            assets += ("process-map.css", "process-map.js", "playbook.css")
         if self.journey_activities:
             assets += ("journey-process-links.js",)
         return self.index, self.render(), assets

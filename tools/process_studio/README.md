@@ -2,6 +2,8 @@
 
 O Process Studio publica a definição formal de processos no mesmo site estático das jornadas, sob o namespace `processes/`. A versão selecionada para publicação de Desenvolver Software é a v0.12. O [Playbook v0.11](https://playbook-dps-09.workspace-cp-0473.chatgpt.site/) serve como referência histórica de interface e navegação.
 
+A abertura reúne o mapa interativo, o índice de macroatividades e os atalhos para Papéis e Glossário. **Visão geral** abre os cards das etapas. **Fluxo e regras** abre o diagrama operacional, e **Documentação** leva ao índice de seções na mesma página.
+
 ## Estado da versão publicada
 
 `process-content/release.json` identifica o processo, a versão vigente e seu estado público. Depois de abrir o pacote cifrado, o workflow aplica esse estado apenas à cópia temporária usada na validação e na publicação. O pacote de origem permanece cifrado e sem alteração. A página apresenta o estado como **Versão vigente**.

@@ -76,6 +76,7 @@ jobs:
             test -s "$process_pages/mapa.html"
             test -s "$process_pages/visao-geral.html"
             grep -q 'Versão vigente' "$process_pages/index.html"
+            grep -q 'class="playbook-home"' "$process_pages/index.html"
             grep -q 'studio-process-link' "$RUNNER_TEMP/journey-site/journeys/antifraude-ownership-demo.html"
           fi
           python tools/journey_player/test_conversation.py "$RUNNER_TEMP/journey-site"

@@ -289,7 +289,7 @@ def rig_markup(station, profile, image):
     return '<span class="scene-joints" aria-hidden="true">' + "".join(parts) + "</span>" if parts else ""
 
 
-def station_markup(route, station, profile, title, target):
+def station_markup(route, station, profile, title, target, display_label=None):
     width, height = profile["world"]["width"], profile["world"]["height"]
     identifier = station["macroatividade_id"]
     anchor = "estacao-" + quote(identifier, safe="")
@@ -304,6 +304,8 @@ def station_markup(route, station, profile, title, target):
     tags = ('<span class="station-rules">' + "".join(
         f'<span data-rule-badge="{row["tipo"]}">{escape(row["titulo"])}</span>' for row in rules
     ) + "</span>") if rules else ""
+    if display_label is None:
+        display_label = f'<b>{escape(identifier)}</b><span class="station-name">{escape(station["label"])}</span>'
     return f"""
 <a class="map-station" id="{anchor}" data-station="{escape(identifier)}"
    href="{destination}"
@@ -311,7 +313,7 @@ def station_markup(route, station, profile, title, target):
    aria-label="{escape(label)}" title="{escape(title)}">
   {scene}
   {tags}
-  <span class="station-label"><b>{escape(identifier)}</b><span class="station-name">{escape(station["label"])}</span></span>
+  <span class="station-label">{display_label}</span>
 </a>"""
 
 
@@ -385,13 +387,14 @@ def main_flow_body(route, layout, nodes, flow, rules, rule_sources, level_links)
 </div>"""
 
 
-def map_body(route, profile, nodes, rule_sources):
+def map_body(route, profile, nodes, rule_sources, *, playbook_sidebar=None, station_labels=None):
     width, height = profile["world"]["width"], profile["world"]["height"]
     stations, descriptions, links, connections, rules = [], [], [], [], []
     for station in profile["stations"]:
         key = station["macroatividade_id"]
         title, description, target = nodes[key]
-        stations.append(station_markup(route, station, profile, title, target))
+        display_label = station_labels[key] if station_labels is not None else None
+        stations.append(station_markup(route, station, profile, title, target, display_label))
         if target is None:
             link = ""
             item = escape(title)
@@ -436,14 +439,22 @@ def map_body(route, profile, nodes, rule_sources):
                 "e linhas tracejadas indicam retornos. As regras descrevem as decisões do processo.")
     if not connections:
         connections.append("<li>Nenhuma conexão definida.</li>")
+    sidebar = playbook_sidebar if playbook_sidebar is not None else f"""
+    <section class="panel">
+      <h2>Macroatividades</h2><ul>{"".join(links)}</ul>
+      <details><summary>Conexões do mapa</summary><ul>{"".join(connections)}</ul></details>
+    </section>
+    {group_panel}
+    {rules_panel}
+    <p class="map-source">{note}</p>"""
     return f"""
 <div class="map-layout">
   <section class="map-panel" aria-label="Mapa de macroatividades">
     <div class="map-controls" data-map-controls hidden>
-      <button class="theme-button" type="button" data-map-action="zoom-in">Ampliar</button>
-      <button class="theme-button" type="button" data-map-action="zoom-out">Reduzir</button>
-      <button class="theme-button" type="button" data-map-action="fit">Ver mapa inteiro</button>
-      <button class="theme-button" type="button" data-map-action="pause" aria-pressed="false">Pausar animações</button>
+      <button class="theme-button" type="button" data-map-action="zoom-in" aria-label="Ampliar" title="Ampliar"><span>Ampliar</span></button>
+      <button class="theme-button" type="button" data-map-action="zoom-out" aria-label="Reduzir" title="Reduzir"><span>Reduzir</span></button>
+      <button class="theme-button" type="button" data-map-action="fit" aria-label="Ver mapa inteiro" title="Ver mapa inteiro"><span>Ver mapa inteiro</span></button>
+      <button class="theme-button" type="button" data-map-action="pause" aria-label="Pausar animações" title="Pausar animações" aria-pressed="false"><span>Pausar animações</span></button>
       <a class="theme-button" data-map-open hidden>Abrir macroatividade</a>
     </div>
     <div class="map-viewport" tabindex="0" role="region" aria-label="Mapa rolável">
@@ -460,12 +471,6 @@ def map_body(route, profile, nodes, rule_sources):
   </section>
   <aside class="map-sidebar" aria-label="Informações do mapa">
     <div class="panel" data-map-selection aria-live="polite" hidden>{"".join(descriptions)}</div>
-    <section class="panel">
-      <h2>Macroatividades</h2><ul>{"".join(links)}</ul>
-      <details><summary>Conexões do mapa</summary><ul>{"".join(connections)}</ul></details>
-    </section>
-    {group_panel}
-    {rules_panel}
-    <p class="map-source">{note}</p>
+    {sidebar}
   </aside>
 </div>"""

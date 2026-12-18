@@ -1,0 +1,85 @@
+"""Landing directory for the illustrated Process Studio map."""
+
+from html import escape
+from urllib.parse import quote
+
+from tools.process_studio.preview import PROCESS_STATES, href, label
+
+
+ICONS = {
+    "D": '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/>',
+    "A": '<path d="M4 4v16h16M8 16v-4m4 4V8m4 8V5"/>',
+    "P": '<path d="m12 3 9 5-9 5-9-5 9-5ZM3 12l9 5 9-5M3 16l9 5 9-5"/>',
+    "S": '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/>',
+    "I": '<path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/>',
+    "V": '<path d="M12 3c3 2 5 2 8 3v6c0 5-5 8-8 9-3-1-8-4-8-9V6c3-1 5-1 8-3Z"/><path d="m9 12 2 2 4-4"/>',
+    "R": '<path d="M9 12c3-6 7-9 12-9 0 5-3 9-9 12l-3-3Zm0 0-4 1-2 4 5-1m4-1-1 4-4 2 1-5"/><circle cx="16" cy="8" r="1.4"/>',
+}
+SHORT_TITLES = {
+    "D": "Descobrir", "A": "Analisar", "P": "Projetar", "S": "Setup",
+    "I": "Implementar", "V": "Validar", "R": "Disponibilizar",
+}
+BOOK = """
+<svg viewBox="0 0 200 110" aria-hidden="true">
+  <defs>
+    <linearGradient id="book-cover" x2="1" y2="1"><stop stop-color="#9a79ff"/><stop offset="1" stop-color="#4026a8"/></linearGradient>
+    <linearGradient id="book-paper"><stop stop-color="#e7efff"/><stop offset=".43" stop-color="#b49df5"/><stop offset=".5" stop-color="#7968ca"/><stop offset=".57" stop-color="#d8d8ff"/><stop offset="1" stop-color="#c1faff"/></linearGradient>
+  </defs>
+  <g transform="rotate(-8 100 60)" stroke-linejoin="round">
+    <path d="M29 48L87 26L170 46V78L103 105L29 74Z" fill="url(#book-cover)" stroke="#b690ff" stroke-width="2"/>
+    <path d="M35 43L99 57L165 42V74L103 99L35 70Z" fill="#8468d9" stroke="#dbc7ff"/>
+    <path id="book-page" d="M35 34Q72 23 102 54Q135 22 165 33L165 65Q137 57 102 86Q68 57 35 63Z" transform="translate(0 10)" fill="url(#book-paper)" stroke="#e6e4ff"/>
+    <use href="#book-page" y="-4"/><use href="#book-page" y="-8"/>
+    <path d="M102 56V87M48 42Q71 39 89 55M48 49Q71 46 89 62M48 56Q71 53 83 63M117 55Q137 39 154 41M117 62Q137 46 154 48M117 69Q137 53 154 55" stroke="#7c65cb" fill="none" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M132 63L147 58V91L139 86L132 97Z" fill="#00d7bf"/>
+  </g>
+  <path fill="#76ffe5" d="M98 3Q98 21 115 22Q98 24 98 41Q96 24 80 22Q96 21 98 3M153 4Q154 13 163 14Q154 15 153 24Q152 15 143 14Q152 13 153 4"/>
+</svg>"""
+
+
+def icon(key):
+    drawing = ICONS.get(key, '<circle cx="12" cy="12" r="6"/>')
+    return f'<svg viewBox="0 0 24 24" aria-hidden="true">{drawing}</svg>'
+
+
+def station_labels(nodes, *, software):
+    return {
+        key: (f'{icon(key)}<span><small>{i:02}</small>'
+              f'<strong>{escape(SHORT_TITLES.get(key, title) if software else title)}</strong></span>')
+        for i, (key, (title, _, _)) in enumerate(nodes.items(), start=1)
+    }
+
+
+def sidebar(reader, nodes):
+    def perspective(target, title, count, art, kind):
+        return (f'<a class="playbook-card {kind}" href="{href(reader.index, target)}">'
+                f'<div class="playbook-art" aria-hidden="true">{art}</div>'
+                f'<strong>{title}</strong><small>{count}<span aria-hidden="true">↗</span></small></a>')
+
+    phases = []
+    for i, (key, (title, _, target)) in enumerate(nodes.items(), start=1):
+        target_url = href(reader.index, target) if target else f"#estacao-{quote(key, safe='')}"
+        phases.append(
+            f'<li><a href="{target_url}">{icon(key)}'
+            f'<small>{i:02}</small><span>{escape(title)}</span><b aria-hidden="true">›</b></a></li>'
+        )
+    portraits = [images[0][0] for images in reader.portraits.values() if images][:3]
+    team = "".join(f'<img src="{href(reader.index, image)}" alt="">' for image in portraits)
+    roles = perspective(reader.role_index, "Papéis e responsabilidades", f"{len(reader.roles)} perfis", team, "playbook-team")
+    glossary = perspective(reader.glossary, "Glossário", f"{len(reader.glossary_terms)} verbetes", BOOK, "playbook-book")
+    version = escape(reader.process["versao_proposta"])
+    state = escape(label(reader.process["estado"], PROCESS_STATES))
+    return f"""
+<div class="playbook-directory">
+  <p class="playbook-meta">{escape(reader.process["nome"])} · v{version}</p>
+  <h1>Explore o playbook</h1>
+  <ol class="playbook-phases">{"".join(phases)}</ol>
+  <h2>Explore por perspectiva</h2>
+  <div class="playbook-perspectives">{roles}{glossary}</div>
+  <div class="playbook-links">
+    <span>{state}</span>
+    <a href="{href(reader.index, reader.overview)}">Visão geral</a>
+    <a href="{href(reader.index, reader.map_page)}">Fluxo e regras</a>
+    <a href="#documentacao">Documentação</a>
+  </div>
+</div>"""

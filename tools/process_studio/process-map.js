@@ -19,7 +19,8 @@
   let pinch = null;
   try { paused = localStorage.getItem(preference) === 'true'; } catch {}
 
-  const availableWidth = () => Math.min(viewport.clientWidth - 16, 520);
+  const home = panel.closest('.playbook-home');
+  const availableWidth = () => Math.max(1, Math.min(viewport.clientWidth - 16, home ? 960 : 520));
   const fitWidth = () => Math.min(availableWidth(), Math.max(1, viewport.clientHeight - 16) * ratio);
   const smooth = () => paused || reduced.matches ? 'instant' : 'smooth';
   const center = () => [
