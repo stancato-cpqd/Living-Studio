@@ -170,5 +170,5 @@
   stroke-linecap: round;
 }
 .playbook-find-controls output { flex: none; color: var(--playbook-accent); font: 600 12px/1.4 var(--font-mono); }
-.map-sidebar:has([data-find-preview]:not([hidden])) :is(.playbook-directory, [data-map-selection]) { display: none; }
+.map-sidebar:has([data-find-preview]:not([hidden])) .playbook-directory { display: none; }
 .map-search-preview { overflow-wrap: anywhere; }

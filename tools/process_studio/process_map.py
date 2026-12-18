@@ -491,8 +491,9 @@ def map_body(route, profile, nodes, rule_sources, *, playbook_sidebar=None, stat
     </div>
   </section>
   <aside class="map-sidebar" aria-label="Informações do mapa">
-    <div class="panel" data-map-selection aria-live="polite" hidden>{back_button}{"".join(descriptions)}</div>
     {'<article class="map-search-preview" data-find-preview hidden></article>' if playbook_sidebar is not None else ''}
+    <div class="panel" data-map-selection aria-live="polite" hidden>{back_button}{"".join(descriptions)}</div>
+    {'<section class="map-sidebar-reader" aria-labelledby="map-reader-title" data-sidebar-reader hidden></section>' if playbook_sidebar is not None else ''}
     {sidebar}
   </aside>
 </div>"""

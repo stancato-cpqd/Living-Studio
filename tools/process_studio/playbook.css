@@ -182,6 +182,7 @@ body:has(.playbook-home) .page-heading { display: none; }
 .playbook-home .map-controls button:focus-visible { outline-offset: -3px; }
 
 .playbook-home .map-sidebar {
+  align-content: start;
   padding: 24px 22px 22px;
   border: 1px solid #bfa0fe44;
   border-bottom: 0;

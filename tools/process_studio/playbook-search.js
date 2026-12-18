@@ -165,6 +165,7 @@
     previous.disabled = index === 0;
     next.disabled = index === ordered.length - 1;
     clearHighlights();
+    home.dispatchEvent(new Event('playbook:reset-reader'));
     if (result.info.estacao) {
       preview.hidden = true;
       home.dispatchEvent(new CustomEvent('playbook:activate', {detail: {...result.info, termos: terms}}));

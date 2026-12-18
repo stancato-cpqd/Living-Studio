@@ -23,6 +23,10 @@
 .map-reader-body .map-layout > * + * { margin-top: 14px; }
 .playbook-home .map-reader-body .map-viewport { height: min(54dvh, 420px); min-height: 220px; }
 .playbook-home .map-reader-body a:not(.card-link) { color: var(--playbook-accent); }
+.map-sidebar:has([data-sidebar-reader]:not([hidden])) > :not([data-sidebar-reader]) { display: none; }
+.map-sidebar-reader .map-library-bar { padding-inline: 0; }
+.map-sidebar-reader .map-library-bar button { color: inherit; background: transparent; cursor: pointer; }
+.map-sidebar-reader .map-reader-body { padding-inline: 0; overflow: visible; }
 [data-reader-back] { margin-inline-end: 12px; }
 .map-role-gallery {
   display: grid;
