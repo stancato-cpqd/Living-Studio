@@ -27,3 +27,7 @@ Não alterar schemas, reducer ou registro confiável para acomodar um enredo. N�
 
 ## Elenco de processos formais
 - Resolva papel formal e versão pelo `assets/v2/process-role-map.json` da raiz do repositório, selecione identidade existente no manifesto v2 e preserve IDs de personagens no roteiro. Em Desenvolver Software v0.12, SEG → `security-specialist`, IMP → `sre`, REV → `architect`, REL → `devops`, DEV → `frontend` ou `backend`. A IA não é papel formal nem substitui autoridade humana. Não converta a associação visual em responsabilidade normativa.
+
+
+## Ciclo de vida dos artefatos do processo formal
+- Para uma história vinculada a uma versão formal, confira ações previstas no catálogo e a origem de cada artefato. Em Desenvolver Software v0.12 a Ideia vem de fora e é consultada; a Iniciativa nasce em D.1. Não invente ações ou eventos de atualização, validação, consulta ou publicação como consequência automática de criar. Narre ações distintas de fato e respeite condições e autoridade. Preserve o contrato do replay e registre divergências de jornadas existentes sem reescrevê-las automaticamente.

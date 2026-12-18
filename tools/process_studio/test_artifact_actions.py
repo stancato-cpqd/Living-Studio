@@ -82,14 +82,54 @@ class ArtifactActionsTests(unittest.TestCase):
             self.assertIn(text, description)
         for key, labels in {
             "ART-001": ["Consultado"],
-            "ART-002": ["Consultado", "Atualizado", "Validado"],
-            "ART-004": ["Criado", "Atualizado"],
+            "ART-002": ["Criado"],
+            "ART-004": ["Criado"],
             "ART-011": ["Criado"],
         }.items():
             item = part.split(f"artefatos/{key}.html", 1)[1].split("</li>", 1)[0]
             for name in labels:
                 self.assertIn(f">{name}</span>", item)
             self.assertEqual(item.count('class="artifact-action '), len(labels))
+
+
+    def test_artifact_lifecycle_and_external_boundary(self):
+        model, _ = read_process(SOURCE)
+        reader = ProcessReader(model)
+        def labels(artifact_id, activity):
+            return [label for label, _ in artifact_actions(
+                reader.artifacts[artifact_id], activity, reader.operations)]
+        for artifact_id, activity, expected in [
+            ("ART-001", "D.1", ["Consultado"]),
+            ("ART-002", "D.1", ["Criado"]),
+            ("ART-002", "D.2", ["Consultado"]),
+            ("ART-002", "D.4", ["Atualizado"]),
+            ("ART-003", "D.2", ["Criado"]),
+            ("ART-005", "D.2", ["Criado"]),
+            ("ART-007", "D.4", ["Criado"]),
+            ("ART-008", "A.2", ["Criado"]),
+            ("ART-010", "A.5", ["Criado"]),
+            ("ART-028", "I.1", ["Criado"]),
+            ("ART-042", "R.1", ["Criado"]),
+            ("ART-048", "R.4", ["Criado"]),
+            ("ART-048", "R.5", ["Atualizado"]),
+            ("ART-040", "V.3", ["Criado", "Atualizado", "Validado"]),
+        ]:
+            self.assertEqual(labels(artifact_id, activity), expected,
+                             (artifact_id, activity))
+        initiative = reader.artifacts["ART-002"]
+        self.assertEqual({i["atividade_id"] for i in initiative["interacoes"]},
+                         {"D.1", "D.2", "D.4"})
+        flow = next(f for f in reader.activities["D.1"]["fluxo_artefatos"]
+                    if f["artefato_id"] == "ART-002")
+        self.assertEqual(flow["papeis_fluxo"], ["saida"])
+        self.assertEqual({i["atividade_id"] for i in reader.artifacts["ART-001"]["interacoes"]},
+                         {"D.1", "F.1"})
+        for artifact in reader.artifacts.values():
+            for interaction in artifact.get("interacoes", []):
+                for occurrence in interaction.get("ocorrencias", []):
+                    self.assertCountEqual(occurrence["operacoes"],
+                                          [op["operacao"] for op in occurrence["por_operacao"]],
+                                          (artifact["id"], interaction["atividade_id"]))
 
 
 if __name__ == "__main__":
