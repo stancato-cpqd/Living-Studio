@@ -13,6 +13,7 @@ from urllib.parse import quote
 
 from tools.process_studio.adapter import ProcessInputError, read_process
 from tools.character_library import LIBRARY, asset_path, process_role_characters
+from tools.process_studio.exports import ProcessExports
 from tools.process_studio.playbook import (
     document_dialog, glossary_dialog, header_for, map_layout, phase_detail, role_dialog, search_dialog, search_navigation,
     sidebar, station_labels,
@@ -119,6 +120,7 @@ class ProcessReader:
         self.glossary = root / "glossario.html"
         self.search = root / "busca.html"
         self.overview = root / "visao-geral.html"
+        self.exports = ProcessExports(root, self.catalog, self.macros)
         self.map_page = root / "mapa.html" if self.macros else None
         self.navigation = (
             ("Índice", self.index), ("Visão geral", self.overview), ("Artefatos", self.artifact_index),
@@ -224,6 +226,8 @@ class ProcessReader:
         return self.section_pages[self.blocks[key]["secao_id"]]
 
     def block_link(self, page, key):
+        if page in (self.exports.markdown, self.exports.view):
+            return "#" + quote(key, safe="")
         return fragment(page, self.block_target(key), key)
 
     def activity_link(self, page, identifier):
@@ -372,7 +376,8 @@ class ProcessReader:
             groups.append((group["titulo"], group["secao_ids"]))
         if ungrouped := [key for key in self.sections if key not in assigned]:
             groups.append(("Outras seções", ungrouped))
-        return self.search_form(self.index) + opening + "".join(
+        exports = '<p>' + linked(self.index, self.exports.view, "Visualizar e baixar documentação") + '</p>'
+        return self.search_form(self.index) + opening + exports + "".join(
             section(title, '<ul class="directory-grid">' + "".join(
                 card(self.index, self.section_pages[key], key, self.sections[key]["titulo"]) for key in keys
             ) + "</ul>") for title, keys in groups if keys
@@ -387,7 +392,8 @@ class ProcessReader:
         )
         toc = section("Atividades nesta seção", f"<ul>{links}</ul>") if links else ""
         if macro_index and self.map_page is not None:
-            toc = '<p>' + linked(route, self.map_page, "Voltar ao mapa") + '</p>' + toc
+            bpmn = linked(route, self.overview, "Ver BPMN de macroatividades")
+            toc = '<p>' + linked(route, self.map_page, "Voltar ao mapa") + ' · ' + bpmn + '</p>' + toc
         return toc + f'<article class="panel document">{body}</article>'
 
     def glossary_definition(self, term):
@@ -620,7 +626,10 @@ class ProcessReader:
         for key, row in self.macro_index.items():
             objectives = " ".join(self.blocks[block].get("texto", "") for block in row.get("objetivo_bloco_ids", []))
             cards.append(card(self.overview, self.section_pages[row["secao_id"]], key, self.macros[key]["nome"], objectives))
-        return '<ul class="directory-grid">' + "".join(cards) + "</ul>"
+        exports = self.exports.figure(self.overview, downloads=True)
+        if not exports:
+            exports = '<p>' + linked(self.overview, self.exports.view, "Visualizar e baixar documentação") + '</p>'
+        return exports + section("Macroatividades", '<ul class="directory-grid">' + "".join(cards) + "</ul>")
 
     def render(self):
         origin = ((self.process["nome"], self.index),)
@@ -642,6 +651,7 @@ class ProcessReader:
             after = ordered[position + 1] if position + 1 < len(ordered) else None
             body = self.document_body(route, row) + self.section_neighbors(route, before, after)
             self.page(route, row["titulo"], body, origin, key)
+        self.exports.write(self)
         self.page(self.artifact_index, "Catálogo de artefatos", self.catalog_body(), origin)
         self.page(self.role_index, "Papéis e responsabilidades", '<ul class="directory-grid">' + "".join(
             card(self.role_index, self.role_pages[key], key, self.roles[key]["nome"]).replace(

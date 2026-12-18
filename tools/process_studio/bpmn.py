@@ -1,0 +1,192 @@
+"""Project declared macroactivity flow to BPMN 2.0 and a matching SVG."""
+
+from collections import Counter
+from dataclasses import dataclass
+from html import escape
+from textwrap import wrap
+from xml.etree import ElementTree as ET
+
+
+BPMN = "http://www.omg.org/spec/BPMN/20100524/MODEL"
+BPMNDI = "http://www.omg.org/spec/BPMN/20100524/DI"
+DC = "http://www.omg.org/spec/DD/20100524/DC"
+DI = "http://www.omg.org/spec/DD/20100524/DI"
+CELL = 318
+WIDTH = 268
+GAP = 36
+MARGIN = 26
+
+
+@dataclass(frozen=True)
+class Node:
+    kind: str
+    name: str
+    column: float
+    row: int
+
+
+class Diagram:
+    def __init__(self, catalog, macros):
+        self.nodes = {}
+        self.flows = []
+        self.names = {f"Activity_{i}": f'{key} · {row["nome"]}'
+                      for i, (key, row) in enumerate(macros.items(), 1)}
+        self.ids = dict(zip(macros, self.names))
+        self.columns = 1
+        self.note = ("BPMN descritivo de macroatividades. A sequência das subatividades e as decisões "
+                     "operacionais exigem modelagem complementar.")
+        principal = catalog.get("fluxo_principal_mapa")
+        if principal:
+            _, _, row, self.columns = self.sequence(principal["etapas"], 0, 0)
+            if principal.get("apoio"):
+                self.note += " As macroatividades de apoio aparecem sem setas."
+            for offset, key in enumerate(principal.get("apoio", [])):
+                self.task(key, 0, row + offset)
+        else:
+            for row, key in enumerate(macros):
+                self.task(key, 0, row)
+            explicit = catalog.get("transicoes_macroatividades", [])
+            outgoing = Counter(source for source, _ in explicit)
+            incoming = Counter(target for _, target in explicit)
+            self.flows = [(self.ids[source], self.ids[target]) for source, target in explicit
+                          if outgoing[source] == incoming[target] == 1]
+            if len(self.flows) != len(explicit):
+                self.note += " Ramificações e junções sem tipo declarado ficam no mapa e nas regras."
+            if not explicit:
+                self.note += " O catálogo fornece a ordem de leitura, sem transições de controle declaradas."
+
+    def task(self, key, column, row):
+        identifier = self.ids[key]
+        self.nodes[identifier] = Node("task", self.names[identifier], column, row)
+        return identifier
+
+    def gateway(self, column, row, direction):
+        identifier = f"Gateway_{len(self.nodes) + 1}"
+        self.nodes[identifier] = Node("parallelGateway", direction, column, row)
+        return identifier
+
+    def sequence(self, steps, column, row):
+        first = last = None
+        columns = 1
+        for step in steps:
+            if "macroatividade_id" in step:
+                start = end = self.task(step["macroatividade_id"], column, row)
+                row += 1
+            elif step["tipo"] == "paralelo":
+                start, end, row, width = self.parallel(step["etapas"], column, row)
+                columns = max(columns, width)
+            else:
+                start, end, row, width = self.sequence(step["etapas"], column, row)
+                columns = max(columns, width)
+            if last is None:
+                first = start
+            else:
+                self.flows.append((last, start))
+            last = end
+        return first, last, row, columns
+
+    def parallel(self, steps, column, row):
+        start = self.gateway(column, row, "Diverging")
+        ends = []
+        next_row = row + 1
+        next_column = column
+        for step in steps:
+            branch_start, branch_end, branch_row, width = self.sequence([step], next_column, row + 1)
+            self.flows.append((start, branch_start))
+            ends.append(branch_end)
+            next_row = max(next_row, branch_row)
+            next_column += width
+        center = (column + next_column - 1) / 2
+        self.nodes[start] = Node("parallelGateway", "Diverging", center, row)
+        end = self.gateway(center, next_row, "Converging")
+        self.flows.extend((branch_end, end) for branch_end in ends)
+        return start, end, next_row + 1, next_column - column
+
+    def render(self, name):
+        lines = {key: wrap(node.name, width=26) for key, node in self.nodes.items() if node.kind == "task"}
+        height = max(52, max(map(len, lines.values())) * 19 + 20)
+        boxes = {}
+        for key, node in self.nodes.items():
+            center = MARGIN + WIDTH // 2 + node.column * CELL
+            y = MARGIN + node.row * (height + GAP)
+            w, h = (WIDTH, height) if node.kind == "task" else (40, 40)
+            boxes[key] = (center - w / 2, y + (height - h) / 2, w, h)
+        edges = self.waypoints(boxes)
+        rightmost_edge = max((x for edge in edges for x, _ in edge), default=0)
+        width = max(self.columns * CELL, rightmost_edge + MARGIN)
+        total_height = max(y + h for _, y, _, h in boxes.values()) + MARGIN
+        return self.xml(name, boxes, edges), self.svg(lines, boxes, edges, width, total_height)
+
+    def waypoints(self, boxes):
+        edges = []
+        gutter = MARGIN + WIDTH
+        for source, target in self.flows:
+            x, y, w, h = boxes[source]
+            a, b, tw, th = boxes[target]
+            rows_apart = self.nodes[target].row - self.nodes[source].row
+            joining = self.nodes[target].kind == "parallelGateway"
+            if rows_apart <= 0 or (rows_apart > 1 and not joining):
+                gutter += 13
+                edges.append(((x + w, y + h * .64), (gutter, y + h * .64),
+                              (gutter, b + th * .36), (a + tw, b + th * .36)))
+            elif joining and rows_apart > 1:
+                # Carry a short branch down outside the longer branch's column.
+                mid = b - GAP // 2
+                edges.append(((x + w / 2, y + h), (x + w / 2, mid), (a + tw / 2, mid), (a + tw / 2, b)))
+            elif x + w / 2 == a + tw / 2:
+                edges.append(((x + w / 2, y + h), (a + tw / 2, b)))
+            else:
+                mid = (y + h + b) / 2
+                edges.append(((x + w / 2, y + h), (x + w / 2, mid), (a + tw / 2, mid), (a + tw / 2, b)))
+        return edges
+
+    def xml(self, name, boxes, edges):
+        definitions = ET.Element("bpmn:definitions", {
+            "xmlns:bpmn": BPMN, "xmlns:bpmndi": BPMNDI, "xmlns:dc": DC, "xmlns:di": DI,
+            "targetNamespace": "urn:living-studio:process-studio",
+        })
+        process = ET.SubElement(definitions, "bpmn:process", id="Process", name=name, isExecutable="false")
+        ET.SubElement(process, "bpmn:documentation").text = self.note
+        diagram = ET.SubElement(definitions, "bpmndi:BPMNDiagram", id="Diagram")
+        plane = ET.SubElement(diagram, "bpmndi:BPMNPlane", id="Plane", bpmnElement="Process")
+        for key, node in self.nodes.items():
+            attribute = {"name": node.name} if node.kind == "task" else {"gatewayDirection": node.name}
+            ET.SubElement(process, f"bpmn:{node.kind}", id=key, **attribute)
+            shape = ET.SubElement(plane, "bpmndi:BPMNShape", id=f"Shape_{key}", bpmnElement=key)
+            ET.SubElement(shape, "dc:Bounds", dict(zip(("x", "y", "width", "height"), map(str, boxes[key]))))
+        for i, ((source, target), points) in enumerate(zip(self.flows, edges), 1):
+            key = f"Flow_{i}"
+            ET.SubElement(process, "bpmn:sequenceFlow", id=key, sourceRef=source, targetRef=target)
+            edge = ET.SubElement(plane, "bpmndi:BPMNEdge", id=f"Edge_{i}", bpmnElement=key)
+            for x, y in points:
+                ET.SubElement(edge, "di:waypoint", x=str(x), y=str(y))
+        ET.indent(definitions)
+        return ET.tostring(definitions, encoding="utf-8", xml_declaration=True)
+
+    def svg(self, lines, boxes, edges, width, height):
+        parts = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
+                 f'viewBox="0 0 {width} {height}" role="img" aria-labelledby="title desc">',
+                 f'<title id="title">BPMN de macroatividades</title><desc id="desc">{escape(self.note)}</desc>',
+                 '<style>svg{background:#f3f7fa;color:#1c3551}'
+                 '.node{fill:#fff;stroke:#426480;stroke-width:1.5}'
+                 'text{fill:currentColor;font:600 15px system-ui,sans-serif}'
+                 '.line{fill:none;stroke:currentColor;stroke-width:1.5}'
+                 '@media(prefers-color-scheme:dark){svg{background:#162538;color:#ecf5fd}'
+                 '.node{fill:#213750;stroke:#a5c4df}}</style>',
+                 '<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" '
+                 'markerHeight="7" orient="auto"><path fill="currentColor" d="M0 0 10 5 0 10Z"/></marker></defs>']
+        for points in edges:
+            coords = " ".join(f"{x},{y}" for x, y in points)
+            parts.append(f'<polyline class="line" points="{coords}" marker-end="url(#arrow)"/>')
+        for key, (x, y, w, h) in boxes.items():
+            cx, cy = x + w / 2, y + h / 2
+            if key in lines:
+                parts.append(f'<rect class="node" x="{x}" y="{y}" width="{w}" height="{h}" rx="10"/>')
+                for i, line in enumerate(lines[key]):
+                    baseline = cy + 5 + (i - (len(lines[key]) - 1) / 2) * 19
+                    parts.append(f'<text x="{cx}" y="{baseline}" text-anchor="middle">{escape(line)}</text>')
+            else:
+                diamond = f"{cx},{y} {x+w},{cy} {cx},{y+h} {x},{cy}"
+                parts.append(f'<polygon class="node" points="{diamond}"/>'
+                             f'<path class="line" d="M{cx-8} {cy}h16 M{cx} {cy-8}v16"/>')
+        return "\n".join((*parts, "</svg>"))
