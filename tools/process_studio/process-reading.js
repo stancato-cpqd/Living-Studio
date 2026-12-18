@@ -3,8 +3,12 @@
   const root = new URL(main.dataset.processRoot, location.href);
   const key = 'living-studio.process-progress:' + root.pathname;
   const checks = [...document.querySelectorAll('[data-process-task]')];
-  const progress = document.querySelector('[data-process-progress]');
-  if (progress) {
+  const progress = [...document.querySelectorAll('[data-process-progress]')];
+  const groups = [...document.querySelectorAll('[data-phase-tasks]')].map(group => ({
+    output: group.querySelector('[data-phase-progress]'),
+    ids: [...group.querySelectorAll('[data-process-task]')].map(box => box.dataset.processTask),
+  }));
+  if (progress.length) {
     fetch(new URL('atividades-simulacao.json', root)).then(response => {
       if (!response.ok) throw Error();
       return response.json();
@@ -16,7 +20,18 @@
       } catch {}
       const refresh = () => {
         checks.forEach(box => { box.checked = done.has(box.dataset.processTask); });
-        progress.textContent = 'Simulação · ' + done.size + '/' + ids.length + ' atividades concluídas';
+        progress.forEach(output => {
+          const suffix = output.closest('.phase-progress') ? '' : ' atividades concluídas';
+          output.textContent = 'Simulação · ' + done.size + '/' + ids.length + suffix;
+        });
+        groups.forEach(({output, ids}) => {
+          output.textContent = ids.filter(id => done.has(id)).length + '/' + ids.length;
+          output.hidden = false;
+        });
+        document.querySelectorAll('[data-progress-meter]').forEach(meter => {
+          meter.max = ids.length || 1;
+          meter.value = done.size;
+        });
       };
       const save = () => {
         try { localStorage.setItem(key, JSON.stringify([...done])); } catch {}
@@ -30,13 +45,15 @@
           save();
         });
       });
-      document.querySelector('[data-reset-process]').addEventListener('click', () => {
-        if (done.size && confirm('Limpar as marcações desta simulação?')) {
-          done.clear();
-          save();
-        }
+      document.querySelectorAll('[data-reset-process]').forEach(button => {
+        button.addEventListener('click', () => {
+          if (done.size && confirm('Limpar as marcações desta simulação?')) {
+            done.clear();
+            save();
+          }
+        });
       });
-      document.querySelector('[data-progress-controls]').hidden = false;
+      document.querySelectorAll('[data-progress-controls]').forEach(controls => { controls.hidden = false; });
       refresh();
     }).catch(() => {});
   }

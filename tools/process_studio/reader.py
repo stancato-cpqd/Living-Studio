@@ -13,7 +13,7 @@ from urllib.parse import quote
 
 from tools.process_studio.adapter import ProcessInputError, read_process
 from tools.character_library import LIBRARY, asset_path, process_role_characters
-from tools.process_studio.playbook import header_for, map_layout, sidebar, station_labels
+from tools.process_studio.playbook import header_for, map_layout, phase_detail, sidebar, station_labels
 from tools.process_studio.process_map import build_map, main_flow_body, map_body, read_portraits
 from tools.process_studio.preview import (
     ARTIFACT_STATES, FLOW_LABELS, PROCESS_STATES, artifact_body, card,
@@ -312,9 +312,9 @@ class ProcessReader:
             pieces.append(text)
         return "".join(pieces)
 
-    def block_html(self, page, identifier):
+    def block_html(self, page, identifier, *, id_prefix=""):
         block = self.blocks[identifier]
-        anchor = escape(identifier)
+        anchor = escape(id_prefix + identifier)
         kind = block["tipo"]
         if kind in ("espaco", "quebra_secao"):
             return f'<span class="empty-block" id="{anchor}"></span>'
@@ -322,7 +322,7 @@ class ProcessReader:
             rows = [
                 "<tr>" + "".join(
                     f'<{tag}{" scope=col" if tag == "th" else ""}>' + "".join(
-                        self.block_html(page, child) for child in cell["bloco_ids"]
+                        self.block_html(page, child, id_prefix=id_prefix) for child in cell["bloco_ids"]
                     ) + f"</{tag}>"
                     for cell in row["celulas"]
                 ) + "</tr>"
@@ -539,8 +539,10 @@ class ProcessReader:
         nodes = self.map_nodes()
         is_software = self.process["id"] == "CPQD-DESENVOLVER-SOFTWARE"
         labels = station_labels(nodes, software=is_software)
+        details = {key: phase_detail(self, key, index, len(nodes))
+                   for index, key in enumerate(nodes, start=1) if key in self.macro_index}
         body = map_body(self.index, map_layout(self.map_profile, prototype=is_software), nodes, {},
-                        playbook_sidebar=sidebar(self, nodes), station_labels=labels)
+                        playbook_sidebar=sidebar(self, nodes), station_labels=labels, playbook_details=details)
         return ('<div class="playbook-home">' + body + '</div>'
                 '<div class="playbook-document" id="documentacao">' + self.index_body() + '</div>')
 

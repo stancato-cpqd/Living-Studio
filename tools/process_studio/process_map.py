@@ -400,7 +400,7 @@ def main_flow_body(route, layout, nodes, flow, rules, rule_sources, level_links)
 </div>"""
 
 
-def map_body(route, profile, nodes, rule_sources, *, playbook_sidebar=None, station_labels=None):
+def map_body(route, profile, nodes, rule_sources, *, playbook_sidebar=None, station_labels=None, playbook_details=None):
     width, height = profile["world"]["width"], profile["world"]["height"]
     stations, descriptions, links, connections, rules = [], [], [], [], []
     for station in profile["stations"]:
@@ -419,9 +419,11 @@ def map_body(route, profile, nodes, rule_sources, *, playbook_sidebar=None, stat
         if cards:
             rules.append(f'<div class="map-rule-group"><h3>{escape(title)}</h3><ul>{cards}</ul></div>')
         selected_rules = f"<ul>{cards}</ul>" if cards else ""
-        descriptions.append(f'<article data-station-detail="{escape(key)}" hidden>'
-                            f'<p class="record-id">{escape(key)}</p><h2>{escape(title)}</h2>'
-                            f'{paragraph(description)}{selected_rules}{link}</article>')
+        detail = playbook_details.get(key) if playbook_details is not None else None
+        if detail is None:
+            detail = (f'<p class="record-id">{escape(key)}</p><h2>{escape(title)}</h2>'
+                      f'{paragraph(description)}{selected_rules}{link}')
+        descriptions.append(f'<article data-station-detail="{escape(key)}" hidden>{detail}</article>')
         links.append(f'<li>{item}</li>')
     for edge in profile["edges"]:
         kinds = []

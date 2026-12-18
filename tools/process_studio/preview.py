@@ -14,7 +14,7 @@ from tools.process_studio.adapter import ProcessInputError, read_process
 
 DESIGN_SYSTEM = Path(__file__).resolve().parents[2] / "design-system"
 STATIC = PurePosixPath("processes", "static")
-PLAYBOOK_ASSETS = {"playbook.css", "process-map.js"}
+PLAYBOOK_ASSETS = {"playbook.css", "process-map.js", "process-reading.js"}
 FLOW_LABELS = {
     "entrada": "Entrada",
     "saida": "Saída",

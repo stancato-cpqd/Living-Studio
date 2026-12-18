@@ -63,6 +63,9 @@ class ReaderTests(unittest.TestCase):
 
     def test_index_lists_all_sections_and_offers_direct_entity_links(self):
         index = self.index.read_text(encoding="utf-8")
+        self.assertIn('data-station-detail="FILA"', index)
+        self.assertIn('data-process-task="ENTRAR"', index)
+        self.assertIn("Registrar solicitação", index)
         self.assertIn('href="secoes/reservas.html"', index)
         self.assertIn('href="secoes/regras.html"', index)
         self.assertNotIn("Regra histórica", index)

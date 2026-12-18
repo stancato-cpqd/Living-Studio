@@ -191,7 +191,111 @@ body:has(.playbook-home) .page-heading { display: none; }
   padding: 0;
 }
 .playbook-home .map-sidebar:has([data-map-selection]:not([hidden])) .playbook-directory { display: none; }
-.playbook-home .playbook-back { margin-bottom: 1rem; }
+.playbook-home .playbook-back {
+  min-height: 36px;
+  margin: -12px 0 6px;
+  padding: 0;
+  color: var(--playbook-accent);
+  background: transparent;
+  border: 0;
+  font-weight: 650;
+}
+.phase-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0 0 24px;
+}
+.phase-heading > span {
+  padding: 6px 9px;
+  border-radius: 9px;
+  background: var(--playbook-accent);
+  color: #100828;
+  font: 750 13px/1.25 var(--font-mono);
+}
+.phase-heading h2 {
+  margin: 0;
+  font: 750 25px/1.15 var(--font-sans);
+  letter-spacing: -.04em;
+}
+.phase-objective, .phase-activity details > :not(summary), .phase-section > :not(summary) {
+  color: #d2c7e3;
+  font-size: 15px;
+  line-height: 1.55;
+}
+.phase-objective p { margin: 0 0 12px; }
+.phase-progress { margin: 10px 0 20px; }
+.phase-progress > div { display: flex; align-items: center; justify-content: space-between; }
+.phase-progress output, .phase-tasks output {
+  color: var(--playbook-accent);
+  font: 600 12px/1.4 var(--font-mono);
+  text-transform: uppercase;
+}
+.phase-progress button { min-height: 36px; color: inherit; background: transparent; border: 0; padding: 0 8px; font-size: 20px; }
+.phase-progress progress {
+  display: block;
+  width: 100%;
+  height: 4px;
+  margin-top: 8px;
+  overflow: hidden;
+  appearance: none;
+  border: 0;
+  border-radius: 4px;
+  background: #ffffff15;
+}
+.phase-progress progress::-webkit-progress-bar { background: #ffffff15; }
+.phase-progress progress::-webkit-progress-value { background: var(--playbook-accent); }
+.phase-progress progress::-moz-progress-bar { background: var(--playbook-accent); }
+.phase-tasks h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 14px;
+  font-size: 17px;
+}
+.phase-tasks h3 span { color: var(--playbook-accent); }
+.phase-tasks output { margin-inline-start: auto; }
+.playbook-home .phase-tasks > ul { padding: 0; margin: 0; list-style: none; }
+.phase-activity {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin: 0 0 9px;
+  padding: 0 14px;
+  border: 1px solid #ffffff1d;
+  border-radius: 10px;
+  background: #120b241c;
+}
+.phase-activity label:not([hidden]) { display: grid; place-items: center; min-width: 20px; height: 50px; }
+.phase-activity input { width: 17px; height: 17px; margin: 0; accent-color: var(--playbook-accent); }
+.playbook-home .phase-activity > details { flex: 1; min-width: 0; margin: 0; }
+.phase-activity summary, .phase-section summary {
+  position: relative;
+  min-height: 50px;
+  padding: 14px 22px 14px 0;
+  cursor: pointer;
+  list-style: none;
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+.phase-activity summary::-webkit-details-marker, .phase-section summary::-webkit-details-marker { display: none; }
+.phase-activity summary::after, .phase-section summary::after {
+  content: "";
+  position: absolute;
+  top: 20px;
+  right: 5px;
+  width: 7px;
+  height: 7px;
+  border: solid #aea0c5;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}
+.phase-activity details[open] summary::after, .phase-section[open] summary::after { transform: translateY(4px) rotate(225deg); }
+.phase-tasks + .phase-section { margin-top: 18px; }
+.phase-section { border-bottom: 1px solid #ffffff14; }
+.phase-section img, .phase-activity img { max-width: 100%; }
+.phase-document a { color: var(--playbook-accent); }
 
 .playbook-home a { color: inherit; }
 .playbook-directory h1 {

@@ -31,6 +31,9 @@ PROTOTYPE_PATHS = (
     ("P", "S", "M301 396V406Q301 420 285 420H220Q200 420 200 436"),
     ("S", "I", "M200 558V601"), ("I", "V", "M200 778V821"), ("V", "R", "M200 998V1041"),
 )
+PHASE_SECTION_ORDER = {
+    "critérios de conclusão": 0, "aplicabilidade": 1, "entradas e saídas": 2, "riscos e controles": 3,
+}
 BOOK = """
 <svg viewBox="0 0 200 110" aria-hidden="true">
   <defs>
@@ -79,6 +82,62 @@ def station_labels(nodes, *, software):
               f'<strong>{escape(SHORT_TITLES.get(key, title) if software else title)}</strong></span>')
         for i, (key, (title, _, _)) in enumerate(nodes.items(), start=1)
     }
+
+
+def phase_detail(reader, key, position, total):
+    macro = reader.macro_index[key]
+    section = reader.sections[macro["secao_id"]]
+    title = escape(reader.macros[key]["nome"])
+    page = reader.index
+
+    def render(block_ids, part):
+        return "".join(reader.block_html(page, block_id, id_prefix=f"playbook-{key}-{part}-") for block_id in block_ids)
+
+    activities = []
+    for number, activity in enumerate(macro.get("subatividades", ()), start=1):
+        identifier = activity["atividade_id"]
+        name = reader.activities[identifier]["nome"]
+        heading = reader.blocks[activity["heading_bloco_id"]]
+        text = reader.annotated_text(page, heading, name)
+        activities.append(
+            f'<li class="phase-activity"><label hidden><input type="checkbox" aria-label="{escape(name)}" '
+            f'data-process-task="{escape(identifier)}"></label>'
+            f'<details><summary>{text}</summary>{render(activity.get("conteudo_bloco_ids", ()), f"task-{number}")}</details></li>'
+        )
+    checklist = ""
+    if activities:
+        checklist = f"""
+<div class="phase-progress" data-progress-controls hidden>
+  <div><output data-process-progress aria-live="polite"></output>
+  <button type="button" data-reset-process class="theme-button" aria-label="Reiniciar simulação" title="Reiniciar simulação">⟲</button></div>
+  <progress data-progress-meter aria-label="Progresso da simulação"></progress>
+</div>
+<section class="phase-tasks" data-phase-tasks>
+  <h3><span aria-hidden="true">☑</span> Atividades <output data-phase-progress aria-label="Atividades concluídas" hidden></output></h3>
+  <ul>{"".join(activities)}</ul>
+</section>"""
+
+    groups = []
+    for block_id in section["bloco_ids"]:
+        block = reader.blocks[block_id]
+        if block.get("estilo") == "Heading2":
+            groups.append((block.get("texto", ""), []))
+        elif groups:
+            groups[-1][1].append(block_id)
+    sections = "".join(
+        f'<details class="phase-section"><summary>{escape(heading)}</summary>{render(block_ids, f"section-{i}")}</details>'
+        for i, (heading, block_ids) in enumerate(sorted(
+            groups, key=lambda group: PHASE_SECTION_ORDER.get(group[0].strip().casefold(), len(PHASE_SECTION_ORDER))
+        ))
+        if block_ids and heading.strip().casefold() not in {"objetivo", "atividades"}
+    )
+    destination = href(page, reader.section_pages[macro["secao_id"]])
+    return f"""
+<header class="phase-heading"><span>{position:02}/{total:02}</span><h2>{title}</h2></header>
+<div class="phase-objective">{render(macro.get("objetivo_bloco_ids", ()), "objective")}</div>
+{checklist}
+{sections}
+<p class="phase-document"><a data-station-open href="{destination}">Abrir seção completa</a></p>"""
 
 
 def header_for(reader):

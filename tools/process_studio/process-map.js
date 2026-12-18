@@ -50,6 +50,7 @@
   }
 
   function reveal(recenter = true) {
+    const previous = current;
     current = stations.get(location.hash.slice(1)) || null;
     const selected = current?.dataset.station;
     for (const node of stations.values()) {
@@ -61,6 +62,7 @@
     }
     for (const card of details) card.hidden = selected !== card.dataset.stationDetail;
     selection.hidden = !current;
+    if (home && previous !== current) home.querySelector('.map-sidebar').scrollTop = 0;
     const destination = details.find(card => !card.hidden)?.querySelector('[data-station-open]');
     open.hidden = !destination;
     if (destination) open.href = destination.href;
