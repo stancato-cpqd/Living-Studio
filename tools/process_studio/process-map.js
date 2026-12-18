@@ -101,7 +101,7 @@
   for (const station of stations.values()) station.addEventListener('click', event => selectStation(event, station));
   if (home) {
     const stationByKey = new Map([...stations.values()].map(station => [station.dataset.station, station]));
-    home.addEventListener('playbook:search-result', ({detail}) => {
+    home.addEventListener('playbook:activate', ({detail}) => {
       const station = stationByKey.get(detail.estacao);
       if (!station) return;
       if (location.hash !== '#' + station.id) history.pushState(null, '', '#' + station.id);

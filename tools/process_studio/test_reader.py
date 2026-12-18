@@ -64,6 +64,8 @@ class ReaderTests(unittest.TestCase):
     def test_index_lists_all_sections_and_offers_direct_entity_links(self):
         index = self.index.read_text(encoding="utf-8")
         self.assertIn('data-map-finder', index)
+        self.assertIn('data-map-role-detail="AT"', index)
+        self.assertIn('data-map-library="playbook-book"', index)
         self.assertIn('data-station-detail="FILA"', index)
         self.assertIn('data-process-task="ENTRAR"', index)
         self.assertIn("Registrar solicitação", index)

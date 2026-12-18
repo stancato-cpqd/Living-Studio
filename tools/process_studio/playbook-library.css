@@ -1,0 +1,114 @@
+.playbook-library {
+  width: min(690px, calc(100vw - 28px));
+  max-height: calc(100dvh - 30px);
+}
+.playbook-role-dialog:has([data-map-role-detail]:not([hidden])) { width: min(640px, calc(100vw - 28px)); }
+.map-library-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 60px;
+  padding: 8px 22px;
+  border-bottom: 1px solid #ffffff20;
+}
+.map-library-bar button { border: 0; padding: 8px 0; }
+.map-library-bar [data-library-close] { font-size: 24px; margin-inline-start: auto; }
+.map-library-bar [data-role-back] { color: var(--playbook-accent); }
+.map-library-body { min-height: 0; overflow: auto; scrollbar-width: thin; }
+.map-role-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr));
+  gap: 12px;
+  padding: 18px;
+}
+.map-role-gallery[hidden] { display: none; }
+.map-role-card {
+  display: grid;
+  align-content: start;
+  gap: 5px;
+  min-width: 0;
+  overflow: hidden;
+  padding-bottom: 12px;
+  border: 1px solid #bfa0fe44;
+  border-radius: 15px;
+  background: linear-gradient(145deg, #482469, #211631);
+  color: inherit;
+  text-decoration: none;
+}
+.map-role-card:hover, .map-role-card:focus-visible { border-color: var(--playbook-accent); }
+.map-role-card-art {
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  aspect-ratio: 5 / 4;
+  min-width: 0;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 20%, #9055cd75, transparent 75%);
+  mask-image: linear-gradient(#000 75%, transparent);
+}
+.map-role-card-art img { width: 100%; min-width: 0; max-height: 100%; object-fit: contain; object-position: bottom; }
+.map-role-card-art img + img { margin-inline-start: -20%; }
+.map-role-card > strong, .map-role-card > small { padding-inline: 11px; }
+.map-role-card > small { color: #d8beef; }
+.map-role-hero {
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-height: clamp(190px, 38vw, 345px);
+  overflow: hidden;
+  isolation: isolate;
+  padding: clamp(16px, 4vw, 30px);
+  background: radial-gradient(ellipse at 70% 30%, #58247a, transparent 72%);
+}
+.map-role-hero > div:first-child { width: 56%; z-index: 1; }
+.map-role-hero small {
+  color: var(--playbook-accent);
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+.map-role-hero h2 { margin: 8px 0; font-size: clamp(23px, 4vw, 34px); line-height: 1.08; letter-spacing: -.04em; }
+.map-role-hero p { margin: 8px 0 0; color: #dcc3f2; font-weight: 700; font-size: clamp(16px, 2.6vw, 22px); }
+.map-role-portrait {
+  position: absolute;
+  inset: 0 0 0 36%;
+  display: flex;
+  align-items: end;
+  mask-image: linear-gradient(#000 74%, transparent);
+}
+.map-role-portrait img { width: 100%; min-width: 0; max-height: 100%; object-fit: contain; object-position: bottom; }
+.map-role-portrait img + img { margin-inline-start: -24%; }
+.map-role-content { padding: 6px 26px 24px; }
+.map-role-content > h2 { margin: 0 0 14px; color: var(--playbook-accent); font-size: 17px; }
+.map-role-phase {
+  display: grid;
+  grid-template-columns: 55px minmax(0, 1fr);
+  gap: 14px;
+  padding: 18px 0;
+  border-top: 1px solid #ffffff26;
+}
+.map-role-phase > svg {
+  width: 34px;
+  margin: 3px auto 0;
+  fill: none;
+  stroke: var(--playbook-accent);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.map-role-phase > div { padding-inline-start: 14px; border-inline-start: 1px solid #ffffff32; }
+.map-role-phase h3 { margin: 0 0 10px; font-size: 18px; }
+.map-role-phase a, .map-glossary-entry a { color: inherit; text-decoration-color: #bfa0fe80; }
+.map-role-phase h3 a, .map-role-phase li > a { display: inline-block; }
+.map-role-phase a:hover, .map-glossary-entry a:hover { color: var(--playbook-accent); }
+.map-role-phase ul { margin: 0; padding: 0; list-style: none; }
+.map-role-phase li { margin: 0; padding: 8px 0; }
+.map-role-phase li + li { border-top: 1px solid #ffffff15; }
+.map-role-phase li p { margin: 3px 0 0; color: #cbbbe0; font-size: 13px; }
+.map-glossary-body { padding: 14px 20px 20px; }
+.map-glossary-entry { padding: 0 0 6px; border-bottom: 1px solid #ffffff20; }
+.map-glossary-entry > summary { min-height: 44px; padding: 10px 0; cursor: pointer; font-weight: 650; }
+.map-glossary-entry > p { margin: 3px 0 10px; }
+.map-glossary-entry > h3 { font-size: 14px; color: var(--playbook-accent); }
+.map-glossary-entry > a { display: inline-block; font-size: 13px; margin-bottom: 6px; }

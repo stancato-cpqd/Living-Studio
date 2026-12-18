@@ -103,7 +103,8 @@ def phase_detail(reader, key, position, total):
             f'<li class="phase-activity" data-search-activity="{escape(identifier)}"><label hidden>'
             f'<input type="checkbox" aria-label="{escape(name)}" '
             f'data-process-task="{escape(identifier)}"></label>'
-            f'<details><summary>{text}</summary>{render(activity.get("conteudo_bloco_ids", ()), f"task-{number}")}</details></li>'
+            f'<details><summary id="playbook-{escape(key)}-task-heading-{escape(heading["id"])}">{text}</summary>'
+            f'{render(activity.get("conteudo_bloco_ids", ()), f"task-{number}")}</details></li>'
         )
     checklist = ""
     if activities:
@@ -166,7 +167,7 @@ def header_for(reader):
 
 def sidebar(reader, nodes):
     def perspective(target, title, count, art, kind):
-        return (f'<a class="playbook-card {kind}" href="{href(reader.index, target)}">'
+        return (f'<a class="playbook-card {kind}" data-map-library-open="{kind}" href="{href(reader.index, target)}">'
                 f'<div class="playbook-art" aria-hidden="true">{art}</div>'
                 f'<strong>{title}</strong><small>{count}<span aria-hidden="true">↗</span></small></a>')
 
@@ -215,4 +216,125 @@ def search_dialog(reader):
     <button type="button" data-map-search-more hidden>Mais resultados</button>
   </div>
   <footer><a href="{href(reader.index, reader.search)}" data-classic-search>Busca clássica</a></footer>
+</dialog>"""
+
+
+def map_link(reader, key, title, *, activity=None, block=None):
+    section = reader.macro_index[key]["secao_id"]
+    target = href(reader.index, reader.section_pages[section])
+    if block:
+        target += "#" + quote(block, safe="")
+    if activity:
+        target += "#" + quote(reader.activity_index[activity][1], safe="")
+    attrs = f' data-map-jump="{escape(key, quote=True)}"'
+    if activity:
+        attrs += f' data-map-activity="{escape(activity, quote=True)}"'
+    if block:
+        attrs += f' data-map-block="{escape(block, quote=True)}"'
+    return f'<a href="{target}"{attrs}>{escape(title)} <span aria-hidden="true">↗</span></a>'
+
+
+def role_dialog(reader):
+    order = {key: i for i, key in enumerate(reader.macros, start=1)}
+
+    def presentation_portraits(key):
+        legacy = reader.role_index.with_name("retratos") / f"{key}.webp"
+        if legacy in reader.files:
+            return f'<img src="{href(reader.index, legacy)}" alt="" loading="lazy">'
+        return reader.role_portrait(reader.index, key)
+
+    cards, profiles = [], []
+    for key, role in sorted(reader.roles.items(), key=lambda pair: pair[1]["nome"].casefold()):
+        name = escape(role["nome"])
+        picture = presentation_portraits(key)
+        operations = reader.role_operations[key]
+        phases = []
+        mapped = set()
+        for macro_key, macro in reader.macro_index.items():
+            context = reader.context_roles.get(macro_key, {}).get(key)
+            activity_ids = [item["atividade_id"] for item in macro.get("subatividades", ())]
+            activity_ids = [activity for activity in activity_ids if activity in operations]
+            if not context and not activity_ids:
+                continue
+            mapped.update(activity_ids)
+            activities = []
+            for activity in activity_ids:
+                summary = " · ".join(f"{operation} — {kind}" for operation, kind in sorted(operations[activity]))
+                link = map_link(reader, macro_key, reader.activities[activity]["nome"], activity=activity)
+                activities.append(f'<li>{link}<p>{escape(summary)}</p></li>')
+            heading = f'{order[macro_key]:02} · {reader.macros[macro_key]["nome"]}'
+            phase_link = map_link(reader, macro_key, heading)
+            description = f'<p>{escape(context)}</p>' if context else ""
+            phases.append(
+                f'<section class="map-role-phase">{icon(macro_key)}<div><h3>{phase_link}</h3>'
+                f'{description}<ul>{"".join(activities)}</ul></div></section>'
+            )
+        contexts = []
+        for activity in sorted(operations.keys() - mapped):
+            item = reader.activities[activity]
+            links = " · ".join(map_link(reader, macro_key, reader.macros[macro_key]["nome"])
+                               for macro_key in item.get("macro_ids", ()) if macro_key in reader.macro_index)
+            reference = f'<p>{links}</p>' if links else ""
+            contexts.append(f'<li>{escape(item["nome"])}{reference}</li>')
+        extras = "".join(contexts)
+        extra_list = f'<h3>Outras participações</h3><ul>{extras}</ul>' if extras else ""
+        count = f'{len(phases)} {"etapa" if len(phases) == 1 else "etapas"}'
+        classic = href(reader.index, reader.role_pages[key])
+        cards.append(
+            f'<a class="map-role-card" data-map-role="{escape(key, quote=True)}" href="{classic}">'
+            f'<span class="map-role-card-art">{picture}</span><strong>{name}</strong><small>{count}</small></a>'
+        )
+        profile = (
+            '<h2>Responsabilidades por etapa</h2>' + "".join(phases)
+            if phases else '<p>Sem participação vinculada às etapas do mapa nesta versão.</p>'
+        )
+        profiles.append(
+            f'<article class="map-role-profile" data-map-role-detail="{escape(key, quote=True)}" hidden>'
+            f'<div class="map-role-hero"><div><small>Papel</small><h2>{name}</h2><p>{count}</p></div>'
+            f'<div class="map-role-portrait">{picture}</div></div>'
+            f'<div class="map-role-content">{profile}{extra_list}<a href="{classic}">Abrir ficha clássica</a></div></article>'
+        )
+    return f"""
+<dialog class="playbook-search playbook-library playbook-role-dialog" aria-label="Papéis e responsabilidades" data-map-library="playbook-team">
+  <header class="map-library-bar"><strong data-library-title>Papéis e responsabilidades</strong>
+    <button type="button" data-role-back hidden>‹ Voltar à galeria</button>
+    <button type="button" data-library-close aria-label="Fechar">×</button></header>
+  <div class="map-library-body">
+    <div class="map-role-gallery" data-role-gallery>{"".join(cards)}</div>
+    {"".join(profiles)}
+  </div>
+  <footer><a href="{href(reader.index, reader.role_index)}">Galeria clássica</a></footer>
+</dialog>"""
+
+
+def glossary_dialog(reader):
+    macros = {row["secao_id"]: key for key, row in reader.macro_index.items()}
+    entries = []
+    for _, row in sorted(reader.glossary_terms.items()):
+        name = row["termo"]
+        occurrences = set()
+        links = []
+        for section, block in sorted(reader.glossary_occurrences[row["id"]]):
+            key = macros.get(section)
+            if not key or key in occurrences:
+                continue
+            occurrences.add(key)
+            links.append(f'<li>{map_link(reader, key, reader.macros[key]["nome"], block=block)}</li>')
+        usages = f'<h3>Onde aparece no mapa</h3><ul>{"".join(links)}</ul>' if links else ""
+        url = href(reader.index, reader.glossary) + "#" + quote(row["id"], safe="")
+        entries.append(
+            f'<details class="map-glossary-entry" data-map-term><summary>{escape(name)}</summary>'
+            f'<p>{escape(reader.glossary_definition(row))}</p>{usages}'
+            f'<a href="{url}">Ver no glossário clássico</a></details>'
+        )
+    return f"""
+<dialog class="playbook-search playbook-library" aria-label="Glossário do processo" data-map-library="playbook-book">
+  <header class="map-library-bar"><strong>Glossário</strong><button type="button" data-library-close aria-label="Fechar">×</button></header>
+  <div class="map-search-form">{icon("D")}<input type="search" data-glossary-filter aria-label="Filtrar verbetes"
+    placeholder="Filtrar verbetes…" autocomplete="off"></div>
+  <div class="map-library-body map-glossary-body">
+    <p class="map-search-status" role="status" data-glossary-count></p>
+    {"".join(entries)}
+  </div>
+  <footer><a href="{href(reader.index, reader.glossary)}">Glossário clássico</a></footer>
 </dialog>"""

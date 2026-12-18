@@ -13,7 +13,9 @@ from urllib.parse import quote
 
 from tools.process_studio.adapter import ProcessInputError, read_process
 from tools.character_library import LIBRARY, asset_path, process_role_characters
-from tools.process_studio.playbook import header_for, map_layout, phase_detail, search_dialog, sidebar, station_labels
+from tools.process_studio.playbook import (
+    glossary_dialog, header_for, map_layout, phase_detail, role_dialog, search_dialog, sidebar, station_labels,
+)
 from tools.process_studio.process_map import build_map, main_flow_body, map_body, read_portraits
 from tools.process_studio.preview import (
     ARTIFACT_STATES, FLOW_LABELS, PROCESS_STATES, artifact_body, card,
@@ -581,7 +583,7 @@ class ProcessReader:
                    for index, key in enumerate(nodes, start=1) if key in self.macro_index}
         body = map_body(self.index, map_layout(self.map_profile, prototype=is_software), nodes, {},
                         playbook_sidebar=sidebar(self, nodes), station_labels=labels, playbook_details=details)
-        return ('<div class="playbook-home">' + body + search_dialog(self) + '</div>'
+        return ('<div class="playbook-home">' + body + search_dialog(self) + role_dialog(self) + glossary_dialog(self) + '</div>'
                 '<div class="playbook-document" id="documentacao">' + self.index_body() + '</div>')
 
     def render_map(self, origin):
@@ -611,8 +613,9 @@ class ProcessReader:
         origin = ((self.process["nome"], self.index),)
         if self.map_page is not None:
             self.page(self.index, self.process["nome"], self.playbook_body(),
-                      scripts=("process-map.js", "playbook-search.js"),
-                      stylesheets=("process-map.css", "playbook.css", "playbook-search.css"), header=header_for(self))
+                      scripts=("process-map.js", "playbook-search.js", "playbook-library.js"),
+                      stylesheets=("process-map.css", "playbook.css", "playbook-search.css", "playbook-library.css"),
+                      header=header_for(self))
         else:
             self.page(self.index, self.process["nome"], self.index_body())
         self.page(self.overview, "Visão geral", self.overview_body(), origin)
@@ -657,6 +660,7 @@ class ProcessReader:
         if self.map_page is not None:
             assets += ("process-map.css", "process-map.js", "playbook.css",
                        "playbook-search.js", "playbook-search.css",
+                       "playbook-library.js", "playbook-library.css",
                        "fonts/inter.woff2", "fonts/jetbrains-mono.woff2",
                        "fonts/inter-OFL.txt", "fonts/jetbrains-mono-OFL.txt")
         if self.journey_activities:

@@ -103,7 +103,7 @@
     if (result.info.estacao) {
       returnFocus = null;
       dialog.close();
-      home.dispatchEvent(new CustomEvent('playbook:search-result', {detail: result.info}));
+      home.dispatchEvent(new CustomEvent('playbook:activate', {detail: result.info}));
     } else {
       selected = {result, opener};
       renderDetail();
