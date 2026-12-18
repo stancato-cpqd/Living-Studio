@@ -19,6 +19,7 @@
   let fitted = false;
   let manualZoom = false;
   let pinch = null;
+  let zoomAnimation;
   try { paused = localStorage.getItem(preference) === 'true'; } catch {}
 
   const availableWidth = () => Math.max(1, Math.min(
@@ -27,7 +28,6 @@
     home ? 540 : 520,
   ));
   const fitWidth = () => Math.min(availableWidth(), Math.max(1, viewport.clientHeight - 16) * ratio);
-  const smooth = () => paused || reduced.matches ? 'instant' : 'smooth';
   const center = () => [
     (viewport.scrollLeft + viewport.clientWidth / 2 - world.offsetLeft) / world.offsetWidth,
     (viewport.scrollTop + viewport.clientHeight / 2 - world.offsetTop) / world.offsetHeight,
@@ -39,17 +39,31 @@
       (node.top + node.height / 2 - surface.top) / surface.height];
   };
 
-  function zoom(target, [x, y], behavior = smooth()) {
+  function zoom(target, [x, y], animate = true) {
+    const start = animate && !paused && !reduced.matches && world.getBoundingClientRect();
+    zoomAnimation?.cancel();
     const width = Math.min(availableWidth() * 2.55, Math.max(fitWidth(), target));
     world.style.width = width + 'px';
     viewport.scrollTo({
       left: world.offsetLeft + x * world.offsetWidth - viewport.clientWidth / 2,
       top: world.offsetTop + y * world.offsetHeight - viewport.clientHeight / 2,
-      behavior,
+      behavior: 'instant',
     });
+    if (!start) return;
+
+    // Lay out the final view once, then animate from the map's previous onscreen bounds.
+    const end = world.getBoundingClientRect();
+    const dx = start.left - end.left;
+    const dy = start.top - end.top;
+    const scale = start.width / end.width;
+    if (dx === 0 && dy === 0 && scale === 1) return;
+    zoomAnimation = world.animate([
+      { transform: `translate(${dx}px, ${dy}px) scale(${scale})`, transformOrigin: 'top left' },
+      { transform: 'none', transformOrigin: 'top left' },
+    ], { duration: 440, easing: 'cubic-bezier(.2, .65, .25, 1)' });
   }
 
-  function reveal(recenter = true) {
+  function reveal(animate = true) {
     const previous = current;
     current = stations.get(location.hash.slice(1)) || null;
     home?.dispatchEvent(new Event('playbook:reset-reader'));
@@ -69,16 +83,15 @@
     if (destination) open.href = destination.href;
     else open.removeAttribute('href');
     if (!current) return;
-    if (recenter) {
-      fitted = false;
-      manualZoom = false;
-      const zoomForStation = Math.min(viewport.clientWidth * .80, viewport.clientHeight * .65, 435);
-      const stationRatio = current.offsetWidth / world.offsetWidth;
-      zoom(Math.max(availableWidth(), zoomForStation / stationRatio), point(current));
-    }
+    fitted = false;
+    manualZoom = false;
+    const zoomForStation = Math.min(viewport.clientWidth * .80, viewport.clientHeight * .65, 435);
+    const stationRatio = current.offsetWidth / world.offsetWidth;
+    zoom(Math.max(availableWidth(), zoomForStation / stationRatio), point(current), animate);
   }
 
   function updatePause() {
+    if (paused || reduced.matches) zoomAnimation?.cancel();
     pause.disabled = reduced.matches;
     pause.setAttribute('aria-pressed', String(paused || reduced.matches));
     panel.dataset.paused = String(paused || reduced.matches);
@@ -137,11 +150,12 @@
       } else if (event.target.closest('[data-map-clear]')) {
         const key = current?.dataset.station;
         history.pushState(null, '', location.pathname + location.search);
-        reveal(false);
+        reveal();
         fitted = false;
         manualZoom = false;
         zoom(availableWidth(), [.5, 0]);
-        [...home.querySelectorAll('[data-map-select]')].find(item => item.dataset.mapSelect === key)?.focus();
+        [...home.querySelectorAll('.playbook-phases [data-map-select]')]
+          .find(item => item.dataset.mapSelect === key)?.focus();
       }
     });
   }
@@ -167,7 +181,7 @@
         break;
       case 'fit':
         fitted = true;
-        zoom(fitWidth(), [.5, .5], 'instant');
+        zoom(fitWidth(), [.5, .5], false);
         panel.scrollIntoView({block: 'nearest', behavior: 'instant'});
         break;
     }
@@ -185,17 +199,17 @@
       if (event.cancelable) event.preventDefault();
       fitted = false;
       manualZoom = true;
-      zoom(pinch.width * distance(event.touches) / pinch.distance, pinch.center, 'instant');
+      zoom(pinch.width * distance(event.touches) / pinch.distance, pinch.center, false);
     }
   }, {passive: false});
   const endPinch = () => { pinch = null; };
   viewport.addEventListener('touchend', endPinch);
   viewport.addEventListener('touchcancel', endPinch);
   addEventListener('resize', () => {
-    if (fitted) zoom(fitWidth(), [.5, .5], 'instant');
-    else if (home && !manualZoom && !current) zoom(availableWidth(), viewport.scrollTop ? center() : [.5, 0], 'instant');
-    else zoom(world.offsetWidth, current ? point(current) : center(), 'instant');
+    if (fitted) zoom(fitWidth(), [.5, .5], false);
+    else if (home && !manualZoom && !current) zoom(availableWidth(), viewport.scrollTop ? center() : [.5, 0], false);
+    else zoom(world.offsetWidth, current ? point(current) : center(), false);
   });
-  zoom(availableWidth(), [.5, 0], 'instant');
-  reveal();
+  zoom(availableWidth(), [.5, 0], false);
+  reveal(false);
 })();
