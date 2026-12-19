@@ -30,3 +30,6 @@ Um pacote pode declarar vínculos no arquivo adjacente `<nome>.process-links.jso
 O build valida o arquivo e os beats mesmo ao gerar somente Jornadas. Quando inclui Processos, valida também o ID e a versão exatos, a âncora da atividade e os artefatos. Uma referência inválida interrompe o build integrado antes de publicar a pasta de saída. O player oferece **Processo nesta cena**, e a seção da atividade e as fichas oferecem links para voltar ao beat correspondente. Jornadas sem arquivo de vínculos preservam seus controles e rotas.
 
 Na Antifraude, as cenas do PRD, do Design Doc e da homologação apontam respectivamente para ART-004, ART-016 e ART-047. A cena de acompanhamento do resultado (B-030) permanece sem vínculo porque o relato de outcome não identifica uma atividade ou artefato operacional específico nesta versão.
+
+### Processo formal vinculado
+As jornadas podem incluir um arquivo lateral de vínculos /2, conforme [contrato](../contracts/PROCESS_DRIVEN_JOURNEYS.md). Compile usando o processo de versão exata e publique o sidecar junto ao pacote. A barra formal é opt-in; o replay e o formato histórico não mudam.

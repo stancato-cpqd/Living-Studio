@@ -20,3 +20,6 @@ Contrato de colaboração `0.2`; kit de referência `v2.5.5`. Entregar proposta 
 4. Preservar decisões e lacunas do processo no handoff, inclusive a escolha de não exibir quadro. Propostas não se tornam fatos confirmados. Se um perfil novo faltar ao registro confiável, marcar cadastro pendente; não alterar o registro só para passar no teste.
 
 Não modificar reducer, schema, player ou workflow existente. Um perfil candidato não é perfil disponível; a Journey Author só compila com referência registrada e testada. As etapas do processo continuam distintas dos estados do quadro.
+
+## Processo formal
+Consuma o plano `formalReference` da Process Designer, mantendo status, níveis e eventos independentes das atividades. Compare os eventos de artefato com as operações e responsabilidades da versão selecionada, e explicite solicitações humanas quando a IA executa ações. Não trate movimentação de ticket como atualização formal de conteúdo. Consulte `contracts/PROCESS_DRIVEN_JOURNEYS.md` e encaminhe lacunas à Journey Author.

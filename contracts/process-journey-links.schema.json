@@ -1,0 +1,160 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "soft-glass.process-links/2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "processId",
+    "processVersion",
+    "journeyId",
+    "scope",
+    "actorRoles",
+    "instances",
+    "scenes",
+    "contextualInstances"
+  ],
+  "properties": {
+    "format": {
+      "const": "soft-glass.process-links/2"
+    },
+    "processId": {
+      "$ref": "#/$defs/id"
+    },
+    "processVersion": {
+      "$ref": "#/$defs/id"
+    },
+    "journeyId": {
+      "$ref": "#/$defs/id"
+    },
+    "scope": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "activityId",
+          "status",
+          "reason"
+        ],
+        "properties": {
+          "activityId": {
+            "$ref": "#/$defs/id"
+          },
+          "status": {
+            "enum": [
+              "represented",
+              "planned",
+              "omitted"
+            ]
+          },
+          "reason": {
+            "$ref": "#/$defs/id"
+          }
+        }
+      }
+    },
+    "actorRoles": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/id"
+      }
+    },
+    "instances": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/id"
+      }
+    },
+    "scenes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "beatId",
+          "activityId",
+          "artifactIds",
+          "roleId",
+          "actions"
+        ],
+        "properties": {
+          "beatId": {
+            "$ref": "#/$defs/id"
+          },
+          "activityId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          },
+          "artifactIds": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "roleId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          },
+          "reason": {
+            "$ref": "#/$defs/id"
+          },
+          "actions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "eventId",
+                "instanceId",
+                "operation"
+              ],
+              "properties": {
+                "eventId": {
+                  "$ref": "#/$defs/id"
+                },
+                "instanceId": {
+                  "$ref": "#/$defs/id"
+                },
+                "operation": {
+                  "enum": [
+                    "C",
+                    "A",
+                    "U",
+                    "V",
+                    "P",
+                    "F"
+                  ]
+                },
+                "reviewReason": {
+                  "$ref": "#/$defs/id"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "contextualInstances": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/id"
+      }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

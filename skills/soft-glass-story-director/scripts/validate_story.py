@@ -43,6 +43,14 @@ def validate(path, handoff_path):
     for event in story["events"]:
         require(event["type"] is None or event["type"] in event_types, "unsupported event type")
         require((event["type"] is None) == (event["status"] == "unsupported"), "unsupported event must remain editorial")
+    formal_fields = {"processActivityId", "formalRoleId", "artifactIds"}
+    formal = any(formal_fields & set(b) for b in story["beats"])
+    if formal:
+        require(all(formal_fields <= set(b) for b in story["beats"]), "incomplete formal beat references")
+        for beat in story["beats"]:
+            require(beat["processActivityId"] is not None or not beat["artifactIds"], "external beat cannot link formal artifacts")
+            if beat.get("kind") == "narration" or beat.get("speakerId") == "ai-agent":
+                require(beat["formalRoleId"] is None, "narrator/AI is not a formal role")
     cursor = -1
     for beat in story["beats"]:
         require(beat["chapterId"] in chapter_ids, "beat refers to unknown chapter")

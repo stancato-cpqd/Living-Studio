@@ -26,7 +26,8 @@
       "properties": {
         "mode": {"enum": ["formal", "illustrative", "none"]},
         "rationale": {"$ref": "#/$defs/claim"},
-        "steps": {"type": "array", "items": {"$ref": "#/$defs/step"}}
+        "steps": {"type": "array", "items": {"$ref": "#/$defs/step"}},
+        "formalReference": {"type": "object", "additionalProperties": false, "required": ["processId", "processVersion", "scope"], "properties": {"processId": {"type": "string", "minLength": 1}, "processVersion": {"type": "string", "minLength": 1}, "scope": {"type": "array", "minItems": 1, "items": {"type": "object", "additionalProperties": false, "required": ["activityId", "status", "reason"], "properties": {"activityId": {"type": "string", "minLength": 1}, "status": {"enum": ["represented", "planned", "omitted"]}, "reason": {"type": "string", "minLength": 1}}}}}}
       }
     },
     "decisions": {"type": "array", "items": {"$ref": "#/$defs/claim"}},
@@ -42,7 +43,8 @@
       "activities": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
       "outputs": {"type": "array", "items": {"type": "string", "minLength": 1}},
       "choices": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["question", "outcomes"], "properties": {"question": {"type": "string", "minLength": 1}, "outcomes": {"type": "array", "minItems": 2, "items": {"type": "string", "minLength": 1}}}}},
-      "source": {"enum": ["user", "source-document", "agent-proposal"]}, "state": {"enum": ["confirmed", "proposed", "to-define", "not-applicable"]}
+      "source": {"enum": ["user", "source-document", "agent-proposal"]}, "state": {"enum": ["confirmed", "proposed", "to-define", "not-applicable"]},
+      "formalActivityId": {"type": "string", "minLength": 1}
     }}
   }
 }

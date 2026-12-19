@@ -7,6 +7,8 @@ from urllib.parse import quote, urlencode
 
 from tools.process_studio.adapter import array_at, invalid, object_at, text_at, unique_keys, reject_constant
 from tools.process_studio.preview import STATIC, href
+from tools.process_studio.playbook import SHORT_TITLES
+from tools.journey_player.process_validation import FORMAT, validate_formal_links
 
 
 def sidecar_path(journey):
@@ -36,7 +38,8 @@ def read_scene_links(source, scenario):
         if beat in seen:
             invalid(path + "/beatId", f"cena duplicada: {beat}")
         seen.add(beat)
-        text_at(row.get("activityId"), path + "/activityId")
+        if data.get("format") != FORMAT or row.get("activityId") is not None:
+            text_at(row.get("activityId"), path + "/activityId")
         artifacts = array_at(row.get("artifactIds"), path + "/artifactIds")
         for j, artifact in enumerate(artifacts):
             text_at(artifact, f"{path}/artifactIds/{j}")
@@ -54,11 +57,23 @@ def resolve_scene_links(source, scenario, reader, journey_route):
     if selected != expected:
         raise ValueError(f"{source}: processo e versão esperados {selected[0]} v{selected[1]}; "
                          f"o build recebeu {expected[0]} v{expected[1]}")
+    formal = data.get("format") == FORMAT
+    findings = []
+    if data.get("format") is not None and not formal:
+        raise ValueError("Formato de vínculos desconhecido")
+    if formal:
+        # Only this existing, explicitly reviewed pilot may publish declared gaps.
+        findings = validate_formal_links(data, scenario, reader,
+            allow_review=scenario["id"] == "jatai-autosservico-cap01-piloto")
+        for finding in findings:
+            print(f"REVISAR {scenario['id']} {finding['eventId']}: {finding['message']} — {finding['reason']}")
     beats = {beat["id"]: beat for beat in scenario.get("beats", [])}
     chapters = {chapter["id"]: chapter["title"] for chapter in scenario.get("chapters", [])}
     resolved = []
     for row in data["scenes"]:
         beat_id, activity = row["beatId"], row["activityId"]
+        if formal and activity is None:
+            continue
         if activity not in reader.activity_index:
             raise ValueError(f"{source}: {beat_id}: atividade sem âncora no processo: {activity}")
         activity_row = reader.activities[activity]
@@ -76,39 +91,109 @@ def resolve_scene_links(source, scenario, reader, journey_route):
         query = urlencode({"cena": beat_id, "skipTour": "1"})
         reader.add_journey_reference(activity, tuple(key for key, _, _ in artifacts), journey_route, query, label)
         resolved.append((beat_id, activity, reader.section_pages[section_id], anchor, activity_row["nome"], artifacts))
+    if formal:
+        labels = SHORT_TITLES if reader.process["id"] == "CPQD-DESENVOLVER-SOFTWARE" else {}
+        return {"rows": resolved, "data": data, "findings": findings,
+                "macros": [(key, row["nome"], labels.get(key, row["nome"])) for key, row in reader.macros.items()],
+                "activityMacros": {a["id"]: m for m, row in reader.macros.items() for a in row["subatividades"]},
+                "flow": reader.main_map_flow, "map": reader.map_page}
     return resolved
 
 
 def decorate_scene_links(page, journey_id, rows):
     route = PurePosixPath("journeys", journey_id + ".html")
+    formal = rows if isinstance(rows, dict) else None
+    if formal:
+        rows = formal["rows"]
     entries = []
+    annotations = {r["beatId"]: r for r in formal["data"]["scenes"]} if formal else {}
     for beat, activity, target, anchor, title, artifacts in rows:
         fragment = quote(anchor, safe="")
         link = f'<a href="{href(route, target)}#{fragment}">{escape(activity + " · " + title)}</a>'
         items = "".join(f'<li><a href="{href(route, path)}">{escape(key + " · " + name)}</a></li>'
                         for key, path, name in artifacts)
-        entries.append(f'<section data-scene-process-beat="{escape(beat)}" hidden><p>{link}</p><ul>{items}</ul></section>')
+        notes = ""
+        if formal:
+            row = annotations[beat]
+            operations = {"C": "Criado", "A": "Atualizado", "U": "Consultado", "V": "Validado", "P": "Publicado", "F": "Concluído"}
+            notes = "".join(f'<p>{escape(a["instanceId"])} · {operations[a["operation"]]}'
+                            + (' <strong>(revisar aderência)</strong>' if a.get("reviewReason") else "") + "</p>"
+                            for a in row["actions"])
+            notes += "".join(f'<p class="formal-review">{escape(f["message"])}. {escape(f["reason"])}</p>'
+                             for f in formal["findings"] if f["beatId"] == beat)
+        entries.append(f'<section data-scene-process-beat="{escape(beat)}" hidden><p>{link}</p><ul>{items}</ul>{notes}</section>')
     dialog = ('<dialog id="sceneProcessLinks" aria-labelledby="sceneProcessTitle"><div class="scene-process-panel">'
               '<h2 id="sceneProcessTitle">Processo nesta cena</h2><p data-scene-process-empty>'
               'Esta cena não tem referências de processo.</p>' + "".join(entries)
               + '<form method="dialog"><button class="studio-process-link">Fechar</button></form></div></dialog>')
     button = ('<button type="button" id="sceneProcessTrigger" class="studio-process-link" '
               'aria-haspopup="dialog" aria-controls="sceneProcessLinks">Processo nesta cena</button>')
+    if formal:
+        macro_titles = {m: (name, label) for m, name, label in formal["macros"]}
+        data = formal["data"]
+        represented = {formal["activityMacros"][r["activityId"]] for r in data["scenes"] if r["activityId"]}
+        labels = {r[0]: r[4] for r in rows}
+        first = {}
+        for row in data["scenes"]:
+            if row["activityId"]:
+                first.setdefault(formal["activityMacros"][row["activityId"]], row["beatId"])
+        def node(key):
+            title, label = macro_titles[key]
+            target = first.get(key)
+            return (f'<button class="formal-macro" data-formal-macro="{escape(key)}" '
+                    f'data-target="{escape(target or "")}" title="{escape(title)}" '
+                    f'aria-label="{escape(title)}" {"disabled" if key not in represented else ""}>'
+                    f'{escape(label)}</button>')
+        def group(item):
+            if "macroatividade_id" in item:
+                return node(item["macroatividade_id"])
+            kind = item.get("tipo")
+            children = "".join(group(child) for child in item.get("etapas", []))
+            if kind == "paralelo":
+                return f'<div class="formal-parallel" role="group" aria-label="Em paralelo">{children}</div>'
+            if kind == "subprocesso":
+                return f'<div class="formal-iteration" role="group" aria-label="Ciclo por incremento">{children}</div>'
+            return children
+        flow = formal["flow"]
+        primary = "".join(group(item) for item in flow["etapas"]) if flow else "".join(node(m) for m in macro_titles)
+        support = "".join(node(key) for key in flow.get("apoio", [])) if flow else ""
+        if support:
+            primary += f'<div class="formal-support" role="group" aria-label="Apoio condicional" title="Apoio condicional">{support}</div>'
+        bar_data = [{"beat": row["beatId"], "macro": formal["activityMacros"].get(row["activityId"]),
+                     "activity": f'{row["activityId"]} · {labels[row["beatId"]]}' if row["activityId"] else "Fora do processo",
+                     "review": any(f["beatId"] == row["beatId"] for f in formal["findings"])}
+                    for row in data["scenes"]]
+        raw = escape(json.dumps(bar_data, ensure_ascii=False), quote=True)
+        map_link = (f'<a class="formal-map-link" href="{href(route, formal["map"])}" title="Abrir mapa completo">Mapa</a>'
+                    if formal["map"] else "")
+        button = ""  # The contextual control lives in the original process bar.
+        template = (f'<template id="formalProcessTemplate"><div class="formal-process" data-context="{raw}">'
+                    f'<div class="formal-macros">{primary}</div><div class="formal-context-row">'
+                    '<button type="button" id="sceneProcessTrigger" class="formal-current studio-process-link" '
+                    'aria-haspopup="dialog" aria-controls="sceneProcessLinks"><span id="formalCurrentActivity">'
+                    'Contexto do processo</span><span aria-hidden="true">⌄</span></button>'
+                    f'<div class="formal-process-head"><span>v{escape(data["processVersion"])}</span>{map_link}</div></div></div></template>')
+        dialog = template + dialog
     script = f'<script defer src="{href(route, STATIC / "journey-process-links.js")}"></script>'
     style = (Path(__file__).resolve().parents[2] / "design-system/journey_process_links.css").read_bytes()
     patches = (
         (b'<div class="top-actions">', b'<div class="top-actions">' + button.encode("utf-8")),
         (b'<dialog id="drawer">', dialog.encode("utf-8") + b'<dialog id="drawer">'),
         (b'</head>', b"<style>" + style + b"</style>" + script.encode("utf-8") + b'</head>'),
-        (b'currentFrame=fi;if(changed)', b'currentFrame=fi;if(changed)document.dispatchEvent(new CustomEvent("living-studio:process-beat",{detail:f.kind==="dialogue"?DATA.beatIds[i]:null}));if(changed)'),
+        (b'currentFrame=fi;if(changed)', b'currentFrame=fi;if(changed){document.dispatchEvent(new CustomEvent("living-studio:process-beat",{detail:f.kind==="dialogue"?DATA.beatIds[i]:null}));document.dispatchEvent(new CustomEvent("living-studio:process-frame",{detail:{index:i,kind:f.kind}}));}if(changed)'),
         (b"$('help').onclick=()=>tour.start();", b"""$('help').onclick=()=>tour.start();
 document.addEventListener("living-studio:process-ready", () => {
   document.getElementById("sceneProcessTrigger").addEventListener("click", () => clock.pause());
+  document.addEventListener("living-studio:process-seek", event => {
+    const target=frames.find(frame=>frame.kind==="dialogue"&&DATA.beatIds[frame.i]===event.detail);
+    if(target){if(tour.active)tour.finish();clock.pause();clock.seek(target.start);}
+  });
   const id=new URLSearchParams(location.search).get("cena");
   const target=frames.find(frame=>frame.kind==="dialogue"&&DATA.beatIds[frame.i]===id);
   if(target){if(tour.active)tour.finish();clock.pause();clock.seek(target.start);}
   const frame=frames[currentFrame];
   document.dispatchEvent(new CustomEvent("living-studio:process-beat",{detail:frame.kind==="dialogue"?DATA.beatIds[frame.i]:null}));
+  document.dispatchEvent(new CustomEvent("living-studio:process-frame",{detail:{index:frame.i,kind:frame.kind}}));
 }, {once:true});"""),
     )
     for marker, replacement in patches:

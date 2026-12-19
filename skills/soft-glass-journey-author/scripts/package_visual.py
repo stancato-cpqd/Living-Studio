@@ -31,13 +31,25 @@ def package(folder, preview, output):
     manifest = json.loads((folder / "visual-manifest.json").read_text(encoding="utf-8"))
     paths = [journey, folder / "visual-manifest.json"]
     paths += [folder / "scenes" / (f"{i['id']}-r{i['revision']}.webp") for i in manifest["images"]]
-    require(set(folder.iterdir()) == {journey, folder / "visual-manifest.json", folder / "scenes"}, "Unexpected package files")
+    expected = {journey, folder / "visual-manifest.json", folder / "scenes"}
+    sidecar = folder / "journey.process-links.json"
+    if sidecar.exists() or sidecar.is_symlink():
+        require(not sidecar.is_symlink(), "Process links symlink forbidden")
+        links = json.loads(read_limited(sidecar, 256 * 1024))
+        require(links.get("format") == "soft-glass.process-links/2" and links.get("journeyId") == ident,
+                "Invalid formal process links identity")
+        require([row["beatId"] for row in links["scenes"]] == compiled["beatIds"], "Formal process links beat mismatch")
+        expected.add(sidecar)
+    require(set(folder.iterdir()) == expected, "Unexpected package files")
     require(set((folder / "scenes").iterdir()) == set(paths[2:]), "Unexpected scene files")
+    image_count = len(paths) - 2
+    if sidecar in expected:
+        paths.append(sidecar)
     output.parent.mkdir(parents=True, exist_ok=True)
     with ZipFile(output, "x", ZIP_DEFLATED) as z:
         for path in sorted(paths):
             z.write(path, ident + "/" + path.relative_to(folder).as_posix())
-    print(json.dumps({"status":"visual-package-validated", "journeyId":ident, "images":len(paths)-2,
+    print(json.dumps({"status":"visual-package-validated", "journeyId":ident, "images":image_count,
                       "zip":str(output), "siteBuild":"not-run", "visualAcceptance":"external"}, ensure_ascii=False))
 
 if __name__ == "__main__":

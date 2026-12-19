@@ -84,3 +84,6 @@ Permitir autoria integral de jornadas por agentes com contratos compartilhados, 
 
 O backlog anterior à migração está preservado no histórico Git deste arquivo (blob 5209affb96426ba4f722beade2b8f723bec1039f). Os critérios originais foram transferidos para as issues #15–#37. Consultar também [checklist das skills](SKILLS_CHECKLIST.md), [contrato de handoff](HANDOFF_SCHEMA.json), [manifesto](CONTRACTS_MANIFEST.json), [contrato de expressões](EXPRESSIONS_CONTRACT.md), [direção de cenas](SCENE_DIRECTION_CONTRACT.md), [skills](../skills/README.md), [publicação de jornadas](../journeys/README.md) e [design system ativo](../design-system/).
 
+
+### F05 — Jornadas orientadas pelo processo (incremento piloto)
+Integração das referências formais, autoria e validação de ações mapeadas, barra contextual opt-in para Jataí. Acompanha [#77](https://github.com/stancato-cpqd/Living-Studio/issues/77), [#17](https://github.com/stancato-cpqd/Living-Studio/issues/17), [#19](https://github.com/stancato-cpqd/Living-Studio/issues/19) e [#22](https://github.com/stancato-cpqd/Living-Studio/issues/22). Painel detalhado, rastreabilidade integral e múltiplas versões no build permanecem evoluções posteriores.

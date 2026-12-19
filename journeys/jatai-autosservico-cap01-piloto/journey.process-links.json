@@ -1,0 +1,332 @@
+{
+  "format": "soft-glass.process-links/2",
+  "processId": "CPQD-DESENVOLVER-SOFTWARE",
+  "processVersion": "0.12",
+  "journeyId": "jatai-autosservico-cap01-piloto",
+  "scope": [
+    {
+      "activityId": "D.1",
+      "status": "represented",
+      "reason": "Compreensão da oportunidade e investigação inicial."
+    },
+    {
+      "activityId": "D.2",
+      "status": "represented",
+      "reason": "Alternativas propostas e registro de acompanhamento."
+    },
+    {
+      "activityId": "D.3",
+      "status": "represented",
+      "reason": "Planejamento e revisão do experimento; execução e resultados ainda não apresentados."
+    },
+    {
+      "activityId": "D.4",
+      "status": "planned",
+      "reason": "Decisão e consolidação ficam para capítulo futuro."
+    }
+  ],
+  "actorRoles": {
+    "produto": "RS",
+    "designer": "UX",
+    "consumidor": "ST"
+  },
+  "instances": {
+    "INI-001": "ART-002",
+    "SOL-001": "ART-003",
+    "SOL-002": "ART-003"
+  },
+  "contextualInstances": {
+    "DOC-01": "Registro de oportunidade complementar; não equivale necessariamente ao PRD formal.",
+    "DOC-02": "Roteiro de entrevistas, documento de trabalho contextual.",
+    "DOC-03": "Síntese de pesquisa, documento de trabalho contextual; não afirmar que representa experimento executado.",
+    "DOC-04": "Plano de experimento: preparação e revisão do plano, não conclusão ou validação da hipótese."
+  },
+  "scenes": [
+    {
+      "beatId": "B-001",
+      "activityId": "D.1",
+      "artifactIds": [],
+      "roleId": "ST",
+      "actions": []
+    },
+    {
+      "beatId": "B-002",
+      "activityId": "D.1",
+      "artifactIds": [],
+      "roleId": "RS",
+      "actions": []
+    },
+    {
+      "beatId": "B-003",
+      "activityId": "D.1",
+      "artifactIds": [],
+      "roleId": "ST",
+      "actions": []
+    },
+    {
+      "beatId": "B-004",
+      "activityId": "D.1",
+      "artifactIds": [],
+      "roleId": "RS",
+      "actions": []
+    },
+    {
+      "beatId": "B-005",
+      "activityId": "D.1",
+      "artifactIds": [],
+      "roleId": null,
+      "actions": []
+    },
+    {
+      "beatId": "B-006",
+      "activityId": "D.1",
+      "artifactIds": [
+        "ART-002"
+      ],
+      "roleId": "RS",
+      "actions": []
+    },
+    {
+      "beatId": "B-007",
+      "activityId": "D.1",
+      "artifactIds": [
+        "ART-002"
+      ],
+      "roleId": null,
+      "actions": [
+        {
+          "eventId": "EV-002",
+          "instanceId": "INI-001",
+          "operation": "C"
+        }
+      ]
+    },
+    {
+      "beatId": "B-008",
+      "activityId": "D.1",
+      "artifactIds": [
+        "ART-002"
+      ],
+      "roleId": "RS",
+      "actions": []
+    },
+    {
+      "beatId": "B-009",
+      "activityId": "D.1",
+      "artifactIds": [
+        "ART-002"
+      ],
+      "roleId": "RS",
+      "actions": []
+    },
+    {
+      "beatId": "B-010",
+      "activityId": "D.1",
+      "artifactIds": [
+        "ART-002"
+      ],
+      "roleId": "RS",
+      "actions": []
+    },
+    {
+      "beatId": "B-011",
+      "activityId": "D.1",
+      "artifactIds": [],
+      "roleId": "UX",
+      "actions": []
+    },
+    {
+      "beatId": "B-012",
+      "activityId": "D.1",
+      "artifactIds": [],
+      "roleId": null,
+      "actions": []
+    },
+    {
+      "beatId": "B-013",
+      "activityId": "D.1",
+      "artifactIds": [],
+      "roleId": "UX",
+      "actions": []
+    },
+    {
+      "beatId": "B-014",
+      "activityId": "D.1",
+      "artifactIds": [
+        "ART-002"
+      ],
+      "roleId": "RS",
+      "actions": []
+    },
+    {
+      "beatId": "B-015",
+      "activityId": "D.1",
+      "artifactIds": [
+        "ART-002"
+      ],
+      "roleId": null,
+      "actions": [
+        {
+          "eventId": "EV-014",
+          "instanceId": "INI-001",
+          "operation": "A",
+          "reviewReason": "A atualização intermediária do ticket no roteiro preexistente ocorre antes de D.4; revisar na próxima revisão narrativa."
+        }
+      ]
+    },
+    {
+      "beatId": "B-016",
+      "activityId": "D.1",
+      "artifactIds": [
+        "ART-002"
+      ],
+      "roleId": "RS",
+      "actions": []
+    },
+    {
+      "beatId": "B-017",
+      "activityId": "D.1",
+      "artifactIds": [],
+      "roleId": "UX",
+      "actions": []
+    },
+    {
+      "beatId": "B-018",
+      "activityId": "D.1",
+      "artifactIds": [],
+      "roleId": "ST",
+      "actions": []
+    },
+    {
+      "beatId": "B-019",
+      "activityId": "D.1",
+      "artifactIds": [],
+      "roleId": "UX",
+      "actions": []
+    },
+    {
+      "beatId": "B-020",
+      "activityId": "D.1",
+      "artifactIds": [],
+      "roleId": "ST",
+      "actions": []
+    },
+    {
+      "beatId": "B-021",
+      "activityId": "D.1",
+      "artifactIds": [],
+      "roleId": "UX",
+      "actions": []
+    },
+    {
+      "beatId": "B-022",
+      "activityId": "D.1",
+      "artifactIds": [],
+      "roleId": "UX",
+      "actions": []
+    },
+    {
+      "beatId": "B-023",
+      "activityId": "D.1",
+      "artifactIds": [],
+      "roleId": null,
+      "actions": []
+    },
+    {
+      "beatId": "B-024",
+      "activityId": "D.1",
+      "artifactIds": [],
+      "roleId": "RS",
+      "actions": []
+    },
+    {
+      "beatId": "B-025",
+      "activityId": "D.1",
+      "artifactIds": [],
+      "roleId": "UX",
+      "actions": []
+    },
+    {
+      "beatId": "B-026",
+      "activityId": "D.2",
+      "artifactIds": [
+        "ART-002"
+      ],
+      "roleId": "RS",
+      "actions": []
+    },
+    {
+      "beatId": "B-027",
+      "activityId": "D.2",
+      "artifactIds": [
+        "ART-003"
+      ],
+      "roleId": "RS",
+      "actions": [
+        {
+          "eventId": "EV-018",
+          "instanceId": "SOL-001",
+          "operation": "C"
+        }
+      ]
+    },
+    {
+      "beatId": "B-028",
+      "activityId": "D.2",
+      "artifactIds": [
+        "ART-003"
+      ],
+      "roleId": "RS",
+      "actions": [
+        {
+          "eventId": "EV-019",
+          "instanceId": "SOL-002",
+          "operation": "C"
+        }
+      ]
+    },
+    {
+      "beatId": "B-029",
+      "activityId": "D.3",
+      "artifactIds": [
+        "ART-006"
+      ],
+      "roleId": "UX",
+      "actions": []
+    },
+    {
+      "beatId": "B-030",
+      "activityId": "D.3",
+      "artifactIds": [
+        "ART-006"
+      ],
+      "roleId": "RS",
+      "actions": []
+    },
+    {
+      "beatId": "B-031",
+      "activityId": "D.2",
+      "artifactIds": [
+        "ART-002"
+      ],
+      "roleId": null,
+      "actions": [
+        {
+          "eventId": "EV-023",
+          "instanceId": "INI-001",
+          "operation": "A",
+          "reviewReason": "A atualização de acompanhamento ocorre antes da consolidação D.4; revisar na próxima revisão narrativa."
+        }
+      ]
+    },
+    {
+      "beatId": "B-032",
+      "activityId": "D.3",
+      "artifactIds": [
+        "ART-006"
+      ],
+      "roleId": "RS",
+      "actions": []
+    }
+  ]
+}

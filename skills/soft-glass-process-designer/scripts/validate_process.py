@@ -35,6 +35,14 @@ def validate(process_path: Path, handoff_path: Path):
     require(len({step["id"] for step in steps}) == len(steps), "duplicate step IDs")
     require(bool(steps) == (process["process"]["mode"] != "none"), "process mode and steps disagree")
 
+    formal = process["process"].get("formalReference")
+    if formal is not None:
+        require(process["process"]["mode"] == "formal", "formalReference requires formal mode")
+        scope = {r["activityId"]: r["status"] for r in formal["scope"]}
+        require(len(scope) == len(formal["scope"]), "duplicate formal scope activity")
+        require(all(s.get("formalActivityId") in scope for s in steps), "step without formal activity in scope")
+        require({s["formalActivityId"] for s in steps} >= {k for k, status in scope.items() if status == "represented"},
+                "represented activity missing from steps")
     claims = list(process["case"].values()) + [process["process"]["rationale"]] + process["decisions"]
     for claim in claims:
         require(not (claim["source"] == "agent-proposal" and claim["state"] == "confirmed"), "agent proposal cannot be confirmed")

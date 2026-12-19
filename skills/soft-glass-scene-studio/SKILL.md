@@ -38,3 +38,6 @@ Environment Discovery e Environment Evolution produzem referências compartilhad
 
 ## Personagens da biblioteca compartilhada
 - Use referências reais de avatar e corpo inteiro de `assets/v2/asset-manifest.json` na raiz do repositório. Quando o roteiro referencia papel formal, valide a identidade escolhida contra o mapa versionado `assets/v2/process-role-map.json`. Segurança e SRE já têm duas referências cada; não recrie identidades, nem gere poses antecipadamente. Para nova cena, anexe os corpos canônicos ao gerador, mantendo continuidade visual.
+
+## Jornadas orientadas pelo processo
+Receba da Story Director a atividade formal e os participantes por beat para orientar a composição, sem obrigar um cenário por atividade nem duplicar a definição do processo no manifesto visual. Preserve o replay e as imagens aprovadas em revisões apenas de vinculação.
