@@ -11,7 +11,7 @@ from tempfile import TemporaryDirectory
 
 from engine.compiler import COMPILER_REVISIONS, prepare_compiler, selected_shared_characters
 from engine.prerendered import apply_visual_package
-from tools.studio_navigation import studio_header, theme_button
+from tools.studio_navigation import studio_header, theme_button, tour_button
 from tools.journey_player.process_links import decorate_scene_links, resolve_scene_links, sidecar_path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -391,13 +391,16 @@ main {{ width:min(760px,100% - 32px); margin:2rem auto; }}
 def apply_process_link(page, process_entry):
     head = b"</head>"
     marker = b'<div class="shell">'
-    pattern = rb'<button id="soundSettings"[^>]*>.*?</button>'
-    page, count = re.subn(pattern, b"", page, count=1, flags=re.S)
-    if count != 1 or page.count(marker) != 1 or page.count(head) != 1:
+    for identifier in (b"soundSettings", b"help"):
+        pattern = rb'<button\b[^>]*\bid="' + identifier + rb'"[^>]*>.*?</button>'
+        page, count = re.subn(pattern, b"", page, flags=re.S)
+        if count != 1:
+            raise ValueError("O player não possui um único botão: " + identifier.decode())
+    if page.count(marker) != 1 or page.count(head) != 1:
         raise ValueError("O player não possui os pontos de integração da navegação global")
     bar = studio_header(PurePosixPath("journeys/player.html"), process_entry=process_entry,
                         journeys_entry=PurePosixPath("index.html"), active="Jornadas",
-                        settings=theme_button("soundSettings")).encode()
+                        settings=theme_button("soundSettings"), help_button=tour_button()).encode()
     styles = (DESIGN_SYSTEM / "studio_navigation.css").read_bytes()
     return page.replace(marker, bar + marker, 1).replace(head, b"<style>" + styles + b"</style>" + head, 1)
 
