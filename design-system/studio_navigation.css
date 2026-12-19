@@ -27,6 +27,9 @@
 html:has(.studio-global-bar) { scroll-padding-top: calc(var(--studio-bar-height) + 8px); }
 @media (max-width: 360px) {
   .studio-global-bar { gap: 4px; font-size: 13px; }
+  /* Preserve the navigation and all interactive controls at 320px. */
+  .studio-global-brand { display: none; }
+  .studio-global-nav, .studio-global-actions { gap: 2px; }
   .studio-global-bar .studio-tab { padding-inline: 6px; }
   .studio-global-bar :is(.studio-settings,.studio-help,.playbook-icon) { width: 36px; }
 }
