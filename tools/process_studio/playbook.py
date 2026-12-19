@@ -5,6 +5,7 @@ from html import escape
 from urllib.parse import quote
 
 from tools.process_studio.artifact_types import artifact_icon
+from tools.process_studio.process_map import rule_card
 from tools.process_studio.preview import PROCESS_STATES, FLOW_LABELS, artifact_actions, asset_href, href, label, ordered_macro_artifacts
 
 
@@ -300,24 +301,69 @@ def sidebar(reader, nodes):
                 f'<span class="playbook-reference-label"><strong>{title}</strong>{detail}</span>'
                 f'<span class="playbook-reference-chevron" aria-hidden="true">›</span></a>')
 
-    shortcuts = "".join(
-        reference(href(reader.index, target), name, symbol)
-        for name, target, symbol in (
-            ("Visão geral", reader.overview, "overview"), ("Fluxo e regras", reader.map_page, "flow")
-        ) if target is not None
-    ) + reference(href(reader.index, reader.glossary), "Glossário", "book",
-                  count=f"{len(reader.glossary_terms)} verbetes", library="playbook-book")
-    shortcuts += reference("#documentacao", "Documentação", "artifact")
+    shortcuts = reference(href(reader.index, reader.glossary), "Glossário", "book",
+                          count=f"{len(reader.glossary_terms)} verbetes", library="playbook-book")
+    shortcuts += reference(href(reader.index, reader.document_index), "Documentação do processo", "artifact",
+                           count="Índice, leitura completa e downloads").replace("<a ", '<a data-document-navigation ', 1)
+    flow = flow_details(reader, nodes)
     return f"""
 <div class="playbook-directory">
   <p class="playbook-meta">{escape(reader.process["nome"])} · v{version} · {state}</p>
   <h1>Explore o playbook</h1>
   <ol class="playbook-phases">{"".join(phases)}</ol>
+  {flow}
   <h2>Explore por perspectiva</h2>
   <div class="playbook-perspectives">{roles}{artifacts}</div>
   <h2 id="playbook-references-title">Referências do processo</h2>
   <nav class="playbook-context-links" aria-labelledby="playbook-references-title">{shortcuts}</nav>
 </div>"""
+
+
+def flow_details(reader, nodes):
+    """Show the formal control flow alongside the illustrated navigation map."""
+    def station(key):
+        title, _, target = nodes[key]
+        return (f'<a data-map-select="{escape(key, quote=True)}" href="{href(reader.index, target)}">{escape(title)}</a>'
+                if target else escape(title))
+
+    def sequence(items):
+        return '<ol>' + ''.join(f'<li>{node(item)}</li>' for item in items) + '</ol>'
+
+    def node(item):
+        if "macroatividade_id" in item:
+            return station(item["macroatividade_id"])
+        children = item["etapas"]
+        title = escape(item["titulo"])
+        if item["tipo"] == "paralelo":
+            return f'<strong>{title}</strong><ul>' + ''.join(f'<li>{node(child)}</li>' for child in children) + '</ul>'
+        return f'<strong>{title}</strong>{sequence(children)}'
+
+    flow = reader.main_map_flow
+    content = ""
+    if flow:
+        content += sequence(flow["etapas"])
+        if flow.get("apoio"):
+            content += '<h3>Apoio, quando necessário</h3><ul>' + ''.join(f'<li>{station(key)}</li>' for key in flow["apoio"]) + '</ul>'
+    else:
+        groups = reader.catalog.get("grupos_paralelos_macroatividades", [])
+        if groups:
+            content += '<h3>Em paralelo</h3><ul>' + ''.join('<li>' + ' e '.join(station(key) for key in group) + '</li>' for group in groups) + '</ul>'
+    rules = ''.join(rule_card(rule, reader.block_link(reader.index, rule["bloco_id"])) for rule in reader.map_rules)
+    if rules:
+        content += '<h3>Regras operacionais</h3><ul>' + rules + '</ul>'
+    if reader.map_profile["explicit_transitions"]:
+        connections = []
+        for edge in reader.map_profile["edges"]:
+            kinds = [name for key, name in (("return", "retorno"), ("conditional", "condicional")) if edge[key]]
+            note = f' ({", ".join(kinds)})' if kinds else ""
+            connections.append(f'<li>{escape(nodes[edge["from"]][0])} → {escape(nodes[edge["to"]][0])}{note}</li>')
+        if connections:
+            content += '<details><summary>Conexões declaradas</summary><ul>' + ''.join(connections) + '</ul></details>'
+    if not content:
+        return ""
+    return ('<details class="playbook-flow"><summary>' + icon("flow") + '<span>Como o processo flui</span></summary>'
+            '<p>O mapa ilustrado organiza a navegação. A sequência operacional, os paralelismos, as condições e os retornos são descritos aqui.</p>'
+            + content + '</details>')
 
 
 def search_dialog(reader):

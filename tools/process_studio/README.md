@@ -2,7 +2,7 @@
 
 O Process Studio publica a definição formal de processos no mesmo site estático das jornadas, sob o namespace `processes/`. A versão selecionada para publicação de Desenvolver Software é a v0.12. O [Playbook v0.11](https://playbook-dps-09.workspace-cp-0473.chatgpt.site/) serve como referência histórica de interface e navegação.
 
-A abertura reproduz o mapa e o painel do protótipo para navegar pelo conteúdo da v0.12. **Visão geral** abre os cards das etapas. **Fluxo e regras** apresenta o diagrama operacional, as regras e as conexões declaradas no JSON. **Documentação** leva ao índice de seções na mesma página.
+A abertura reproduz o mapa e o painel do protótipo para navegar pelo conteúdo da v0.12. O painel do mapa incorpora **Como o processo flui**, com sequência formal, paralelismos, apoio condicional, regras e conexões declaradas no JSON. **Documentação do processo** abre o índice clássico em `indice.html`, com barra global, retorno ao mapa, busca, BPMN, exportações e tema compartilhado. As rotas históricas de visão geral e fluxo continuam disponíveis; não são atalhos da abertura. Consultas contextuais continuam no leitor sobreposto.
 
 ## Estado da versão publicada
 
@@ -61,7 +61,7 @@ Abra `http://127.0.0.1:8765/processes/cpqd-desenvolver-software/0.12/index.html`
 
 ## Exportações do leitor
 
-**Visão geral** mostra o BPMN acima das macroatividades e oferece acesso à documentação. O mesmo SVG aparece na visualização da documentação e no arquivo `documentacao.md`. O arquivo `documentacao.zip` inclui o Markdown, as imagens do documento e o BPMN editável para abrir localmente. Os links para fichas e páginas externas ao documento apontam para a navegação do site.
+O índice clássico mostra o BPMN e oferece acesso à documentação completa e ao fluxo operacional. A rota histórica de visão geral também permanece válida. O mesmo SVG aparece na visualização da documentação e no arquivo `documentacao.md`. O arquivo `documentacao.zip` inclui o Markdown, as imagens do documento e o BPMN editável para abrir localmente. Os links para fichas e páginas externas ao documento apontam para a navegação do site.
 
 O build gera essas saídas na rota `processes/<id>/<versão>/` a partir do conteúdo ativo. A fonte da versão fica no Git em `process-content/`, e `process-content/release.json` registra a versão vigente. A publicação seleciona uma versão por build. Versões anteriores podem ser regeneradas a partir da respectiva revisão da fonte.
 

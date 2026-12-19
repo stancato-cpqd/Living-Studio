@@ -171,7 +171,7 @@
   document.addEventListener('click', event => {
     if (!normalClick(event) || event.defaultPrevented) return;
     const link = event.target.closest('.playbook-home a[href]');
-    if (!link) return;
+    if (!link || link.hasAttribute("data-document-navigation")) return;
     const url = new URL(link.href);
     const inProcess = url.origin === processRoot.origin && url.pathname.startsWith(processRoot.pathname);
     const trigger = event.target.closest('[data-map-library-open]');

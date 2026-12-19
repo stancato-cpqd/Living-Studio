@@ -166,7 +166,7 @@ def card(page, target, identifier, title, description="", context="", *, icon=""
 
 def page_html(
     page, index, process, title, body, ancestors=(), identifier="", states=(),
-    *, navigation=(), stylesheets=(), scripts=(), header=None,
+    *, navigation=(), stylesheets=(), scripts=(), header=None, map_return=False,
 ):
     crumbs = "".join(
         f'<li><a href="{href(page, target)}">{escape(name)}</a></li>'
@@ -186,8 +186,9 @@ def page_html(
     nav = f'<nav class="studio-nav" aria-label="Process Studio">{nav_links}</nav>' if nav_links else ""
     theme = theme_button()
     journeys_entry = next((target for name, target in navigation if name == "Jornadas"), None)
+    back = (f'<a class="studio-tab studio-map-return" href="{href(page, index)}" aria-label="Voltar ao mapa" title="Voltar ao mapa">← <span>Voltar ao mapa</span><small>Mapa</small></a>' if map_return else "")
     topbar = header(nav, theme) if header else studio_header(
-        page, process_entry=index, journeys_entry=journeys_entry, active="Processos", settings=theme,
+        page, process_entry=index, journeys_entry=journeys_entry, active="Processos", settings=theme, actions=back,
     ) + (f'<div class="topbar"><div class="topbar-inner">{nav}</div></div>' if nav else "")
     extra_scripts = "\n".join(f'<script defer src="{asset_href(page, name)}"></script>' for name in scripts)
     styles = "\n".join(

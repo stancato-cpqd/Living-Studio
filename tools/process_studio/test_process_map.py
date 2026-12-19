@@ -69,7 +69,7 @@ class ProcessMapTests(unittest.TestCase):
         self.assertIn('aria-label="FILA · Reservar a publicação"', page)
         self.assertIn('href="secoes/entrega.html"', page)
         self.assertEqual((index.parent / "mapa-assets/FILA.webp").read_bytes(), ILLUSTRATION)
-        self.assertIn('href="mapa.html"', index.read_text(encoding="utf-8"))
+        self.assertIn('href="indice.html"', index.read_text(encoding="utf-8"))
 
     def test_playbook_groups_perspectives_and_references(self):
         index = self.build("directory")
@@ -82,19 +82,26 @@ class ProcessMapTests(unittest.TestCase):
         self.assertNotIn("Glossário", perspectives)
         self.assertIn("artifact-gallery.webp", perspectives)
         references = page.split('<nav class="playbook-context-links"', 1)[1].split("</nav>", 1)[0]
-        for label in ("Visão geral", "Fluxo e regras", "Glossário", "Documentação"):
+        for label in ("Glossário", "Documentação do processo"):
             self.assertIn(label, references)
-        self.assertEqual(references.count('class="playbook-reference-label"'), 4)
+        self.assertEqual(references.count('class="playbook-reference-label"'), 2)
+        self.assertNotIn("Visão geral", references)
+        self.assertNotIn("Fluxo e regras", references)
         self.assertIn('data-map-library-open="playbook-book"', references)
         self.assertIn('href="glossario.html"', references)
-        self.assertIn('href="#documentacao"', references)
+        self.assertIn('href="indice.html"', references)
+        self.assertIn("data-document-navigation", references)
+        classic = (index.parent / "indice.html").read_text(encoding="utf-8")
+        self.assertIn('class="studio-tab studio-map-return" href="index.html"', classic)
+        self.assertIn("Consultar fluxo operacional completo", classic)
+        self.assertNotIn("playbook-home", classic)
         self.assertTrue(any(index.parent.rglob("artifact-gallery.webp")) or
                         any(self.root.rglob("artifact-gallery.webp")))
 
     def test_map_is_generated_without_an_artwork_profile(self):
         index = build_reader(self.source, self.root / "without-artwork")
         page = (index.parent / "mapa.html").read_text(encoding="utf-8")
-        self.assertIn('href="mapa.html"', index.read_text(encoding="utf-8"))
+        self.assertIn('href="indice.html"', index.read_text(encoding="utf-8"))
         self.assertIn('data-from="FILA" data-to="ENTREGA"', page)
         self.assertEqual(page.count('class="scene scene-placeholder"'), 2)
 

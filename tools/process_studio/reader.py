@@ -159,8 +159,9 @@ class ProcessReader:
                     )
         root = PurePosixPath("processes", segment(self.process["id"].lower()), segment(self.process["versao_proposta"]))
         self.index = root / "index.html"
+        self.document_index = root / "indice.html" if self.macros else self.index
         self.section_pages = {key: root / "secoes" / (segment(key) + ".html") for key in self.sections}
-        self.section_pages[self.structure["abertura"]["id"]] = self.index
+        self.section_pages[self.structure["abertura"]["id"]] = self.document_index
         self.activity_anchors = {heading: key for key, (_, heading) in self.activity_index.items()}
         self.journey_activities = defaultdict(list)
         self.journey_artifacts = defaultdict(list)
@@ -174,7 +175,7 @@ class ProcessReader:
         self.exports = ProcessExports(root, self.catalog, self.macros)
         self.map_page = root / "mapa.html" if self.macros else None
         self.navigation = (
-            ("Índice", self.index), ("Visão geral", self.overview), ("Artefatos", self.artifact_index),
+            ("Índice", self.document_index), ("Artefatos", self.artifact_index),
             ("Papéis", self.role_index), ("Glossário", self.glossary), ("Buscar", self.search),
         )
         if journeys_entry is not None:
@@ -187,7 +188,6 @@ class ProcessReader:
                 rules=self.map_rules,
             )
             self.map_title = "Mapa ilustrado do processo" if map_assets else "Mapa do processo"
-            self.navigation = (*self.navigation[:1], ("Fluxo e regras", self.map_page), *self.navigation[1:])
         else:
             map_assets = {}
         self.images = {}
@@ -260,7 +260,7 @@ class ProcessReader:
             route, self.index, self.process, title, body, ancestors, identifier,
             states or (label(self.process["estado"], PROCESS_STATES),),
             navigation=self.navigation, stylesheets=("reader.css", *stylesheets), scripts=("process-reading.js", *scripts),
-            header=header,
+            header=header, map_return=self.map_page is not None and route != self.index,
         )
 
     def search_form(self, page, *, filters=False):
@@ -485,10 +485,11 @@ class ProcessReader:
         activity = self.activity_anchors.get(identifier)
         return body + self.journey_backlinks(page, self.journey_activities.get(activity))
 
-    def index_body(self):
+    def index_body(self, page=None):
+        page = page or self.index
         opening = "".join(
             f'<span id="{escape(key)}"></span>' if self.blocks[key].get("estilo") == "Title"
-            else self.block_html(self.index, key)
+            else self.block_html(page, key)
             for key in self.structure["abertura"]["bloco_ids"]
         )
         assigned = set()
@@ -498,10 +499,14 @@ class ProcessReader:
             groups.append((group["titulo"], group["secao_ids"]))
         if ungrouped := [key for key in self.sections if key not in assigned]:
             groups.append(("Outras seções", ungrouped))
-        exports = '<p>' + linked(self.index, self.exports.view, "Visualizar e baixar documentação") + '</p>'
-        return self.search_form(self.index) + opening + exports + "".join(
+        exports = '<p>' + linked(page, self.exports.view, "Visualizar e baixar documentação") + '</p>'
+        if page == self.document_index and self.map_page is not None:
+            exports += self.exports.figure(page, downloads=True)
+            exports += (f'<p><a href="{href(page, self.exports.archive)}" download>Baixar pacote completo (ZIP)</a> · '
+                        + linked(page, self.map_page, "Consultar fluxo operacional completo") + '</p>')
+        return self.search_form(page) + opening + exports + "".join(
             section(title, '<ul class="directory-grid">' + "".join(
-                card(self.index, self.section_pages[key], key, self.sections[key]["titulo"]) for key in keys
+                card(page, self.section_pages[key], key, self.sections[key]["titulo"]) for key in keys
             ) + "</ul>") for title, keys in groups if keys
         )
 
@@ -515,7 +520,7 @@ class ProcessReader:
         toc = section("Atividades nesta seção", f"<ul>{links}</ul>") if links else ""
         if macro_index and self.map_page is not None:
             bpmn = linked(route, self.overview, "Ver BPMN de macroatividades")
-            toc = '<p>' + linked(route, self.map_page, "Voltar ao mapa") + ' · ' + bpmn + '</p>' + toc
+            toc = '<p>' + linked(route, self.index, "Voltar ao mapa") + ' · ' + bpmn + '</p>' + toc
         return toc + f'<article class="panel document">{body}</article>'
 
     def glossary_definition(self, term):
@@ -780,6 +785,8 @@ class ProcessReader:
                       header=header_for(self))
         else:
             self.page(self.index, self.process["nome"], self.index_body())
+        if self.document_index != self.index:
+            self.page(self.document_index, "Documentação do processo", self.index_body(self.document_index), origin)
         self.page(self.overview, "Visão geral", self.overview_body(), origin)
         if self.map_page is not None:
             self.render_map(origin)

@@ -664,3 +664,22 @@ html[data-sg-theme="light"] .map-definition-tooltip { background: var(--sg-surfa
   border-radius: var(--radius-sm);
 }
 
+
+/* Formal rules are available in the map without replacing its navigation. */
+.playbook-flow {
+  border: 1px solid var(--sg-border);
+  border-radius: var(--radius-control);
+  background: var(--sg-surface);
+  padding: 12px;
+  margin-block: 12px;
+  font-size: .85rem;
+  overflow-wrap: anywhere;
+}
+.playbook-flow > summary { display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600; }
+.playbook-flow > summary::after { content: "›"; margin-left: auto; color: var(--playbook-accent); }
+.playbook-flow[open] > summary::after { transform: rotate(90deg); }
+.playbook-flow > summary svg { width: 22px; height: 22px; fill: none; stroke: var(--playbook-accent); stroke-width: 1.7; }
+.playbook-flow ol, .playbook-flow ul { padding-inline-start: 20px; margin-block: 8px; }
+.playbook-flow li { margin-block: 5px; }
+.playbook-flow h3 { font-size: .9rem; margin-block: 14px 6px; }
+.playbook-flow p { margin-block: 8px; }

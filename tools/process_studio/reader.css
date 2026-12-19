@@ -223,3 +223,14 @@ html[data-sg-theme="dark"] .action-validated { color: #dcc5ff; background: #4432
 html[data-sg-theme="dark"] .action-completed { color: #dfdbea; background: #444052; }
 html[data-sg-theme="dark"] .action-published { color: #f6c8e8; background: #56354b; }
 
+
+/* The formal reader shares the global navigation and theme with the map. */
+.studio-global-bar .studio-map-return {
+  color: var(--sg-primary);
+  gap: 4px;
+}
+.studio-map-return small { display: none; font: inherit; }
+@media (max-width: 480px) {
+  .studio-map-return span { display: none; }
+  .studio-map-return small { display: inline; }
+}
