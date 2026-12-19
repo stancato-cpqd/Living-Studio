@@ -83,7 +83,7 @@ python -m unittest tools.process_studio.test_process_map
 
 O parâmetro opcional `--map-profile` reaproveita as ilustrações e animações do Playbook. O leitor associa o mesmo ID de processo e cada `macroatividade_id` à ilustração WebP relativa e ao SHA-256 do inventário local. Macroatividades sem arte recebem uma estação padrão. A geometria e as conexões do perfil antigo são dispensáveis. Os recortes e efeitos opcionais continuam usando os espaços `rig_artboard` e `effects_artboard`.
 
-O mapa oferece zoom, enquadramento, foco nas estações e pausa de animações. A lista de macroatividades abre as mesmas seções pelo teclado ou com JavaScript desativado. As preferências de movimento reduzido do sistema também se aplicam ao mapa.
+O mapa oferece zoom, enquadramento e foco nas estações. A lista de macroatividades abre as mesmas seções pelo teclado ou com JavaScript desativado. As preferências de movimento reduzido do sistema também se aplicam ao mapa.
 
 Mantenha o perfil, as artes do Playbook e a prévia fora do Git enquanto a distribuição estiver em revisão. A geração ocorre no leitor ativado localmente.
 

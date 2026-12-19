@@ -212,8 +212,6 @@
 @keyframes map-gesture { 0%,12%,86%,100% { transform: none; } 43%,54% { transform: rotate(var(--angle)); } }
 @keyframes map-keys { 0%,26%,51%,75%,100% { transform: none; } 14%,42%,65% { transform: rotate(var(--angle)); } }
 @keyframes map-sketch { 0%,45%,100% { transform: none; } 20%,62% { transform: rotate(var(--angle)); } 34%,79% { transform: rotate(calc(-.55 * var(--angle))); } }
-.map-panel[data-paused="true"] :is(.scene,.map-signal,.scene-effects *,.scene-joint) { animation: none; }
-.map-panel[data-paused="true"] :is(.scene-joints,.scene-effects,.map-signal) { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .map-panel :is(.scene,.map-signal,.scene-effects *,.scene-joint) { animation: none; }
   .map-panel :is(.scene-joints,.scene-effects,.map-signal) { display: none; }

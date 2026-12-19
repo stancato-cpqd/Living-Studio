@@ -89,7 +89,8 @@ try:
             page.locator('.sg-theme-dialog button').click()
             for name in ("Visão geral", "Fluxo e regras", "Documentação"):
                 assert page.locator('.playbook-context-links').get_by_text(name, exact=True).count() == 1
-            assert page.locator('.map-controls [data-map-action="pause"]').is_visible()
+            assert page.locator('.map-controls [data-map-action="pause"]').count() == 0
+            assert page.locator('.map-controls [data-map-action="zoom-in"]').is_visible()
             page.set_viewport_size({"width": 390, "height": 844})
             assert page.locator('.studio-global-bar').evaluate("(e) => e.scrollWidth <= e.clientWidth")
             page.locator('.studio-global-nav').get_by_text("Jornadas", exact=True).click()
