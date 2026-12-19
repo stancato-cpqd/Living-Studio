@@ -26385,6 +26385,7 @@
           "SEC-36-B0092",
           "SEC-36-B0093",
           "SEC-36-B0094",
+          "SEC-36-B0167",
           "SEC-36-B0095",
           "SEC-36-B0096",
           "SEC-36-B0097",
@@ -104298,6 +104299,23 @@
         },
         "id": "SEC-35-REF-RECONCILIACAO",
         "secao_id": "SEC-35"
+      },
+      "SEC-36-B0167": {
+        "tipo": "paragrafo",
+        "estilo": "Normal",
+        "texto": "Jataí — Plataforma de engenharia de software do CPQD que oferece capacidades reutilizáveis para o desenvolvimento de software, como componentes, padrões, templates e automações. Sua adoção deve considerar a aplicabilidade e a governança do processo; o IDP é um meio de acesso às capacidades, não a própria plataforma.",
+        "origem": "revisao_editorial_v0.12_2026-12-19",
+        "trechos": [
+          {
+            "texto": "Jataí",
+            "negrito": true
+          },
+          {
+            "texto": " — Plataforma de engenharia de software do CPQD que oferece capacidades reutilizáveis para o desenvolvimento de software, como componentes, padrões, templates e automações. Sua adoção deve considerar a aplicabilidade e a governança do processo; o IDP é um meio de acesso às capacidades, não a própria plataforma."
+          }
+        ],
+        "id": "SEC-36-B0167",
+        "secao_id": "SEC-36"
       }
     }
   },
@@ -106458,6 +106476,12 @@
         "id": "GLO-090",
         "termo": "Item de desenvolvimento",
         "bloco_id": "SEC-36-B0094",
+        "secao_id": "SEC-36"
+      },
+      {
+        "id": "GLO-162",
+        "termo": "Jataí",
+        "bloco_id": "SEC-36-B0167",
         "secao_id": "SEC-36"
       },
       {
@@ -110426,7 +110450,7 @@
       "diretrizes": 8,
       "riscos": 46,
       "oportunidades": 14,
-      "termos_glossario": 161,
+      "termos_glossario": 162,
       "playbooks": 8,
       "blocos_raiz_arquivados": 152
     },
