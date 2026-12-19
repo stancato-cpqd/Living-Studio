@@ -116,6 +116,8 @@
     if (searchPreview) searchPreview.hidden = true;
     if (location.hash !== '#' + station.id) history.pushState(null, '', '#' + station.id);
     reveal();
+    const heading = details.find(item => !item.hidden)?.querySelector('h2');
+    if (home && heading) heading.dispatchEvent(new Event('process:navigation-highlight', {bubbles: true}));
   };
   for (const station of stations.values()) station.addEventListener('click', event => selectStation(event, station));
   if (home) {
@@ -263,4 +265,5 @@
   zoom(availableWidth(), [.5, 0], false);
   reveal(false);
 })();
+
 

@@ -44,7 +44,7 @@ jobs:
         run: |
           git show 5c8c8b14563a28debb5a5d414252a1e588889fe4:kit/requirements.txt > "$RUNNER_TEMP/requirements-journey.txt"
           python -m pip install -r "$RUNNER_TEMP/requirements-journey.txt"
-      - run: python -m playwright install --with-deps chromium
+      - run: python -m playwright install --with-deps chromium webkit
       - name: Testar Process Studio
         run: python -m unittest discover -s tools/process_studio
       - name: Testar personagens compartilhados no compilador
@@ -149,4 +149,5 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
 

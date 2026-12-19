@@ -2,6 +2,39 @@
   const main = document.querySelector('[data-process-root]');
   const root = new URL(main.dataset.processRoot, location.href);
 
+  // A browser may treat programmatic focus after a tap as :focus-visible
+  // (notably Safari). Keep the destination focused for semantics and scrolling,
+  // but prevent the global keyboard outline from appearing on pointer navigation.
+  // Text entry retains its normal focus indicator, regardless of modality.
+  let pointerNavigation = false;
+  let pointerFocus = null;
+  function clearPointerFocus() {
+    pointerFocus?.removeAttribute('data-process-pointer-focus');
+    pointerFocus = null;
+  }
+  function markPointerFocus(target) {
+    clearPointerFocus();
+    if (!pointerNavigation || !(target instanceof HTMLElement) ||
+        target.matches('input, textarea, select, [contenteditable]:not([contenteditable="false"])')) return;
+    pointerFocus = target;
+    target.setAttribute('data-process-pointer-focus', '');
+  }
+  function usePointer() {
+    pointerNavigation = true;
+    markPointerFocus(document.activeElement);
+  }
+  document.addEventListener('pointerdown', usePointer, {capture: true, passive: true});
+  document.addEventListener('touchstart', usePointer, {capture: true, passive: true});
+  document.addEventListener('click', event => {
+    if (event.detail > 0) usePointer();
+  }, true);
+  document.addEventListener('keydown', () => {
+    pointerNavigation = false;
+    clearPointerFocus();
+  }, true);
+  document.addEventListener('focusin', event => markPointerFocus(event.target), true);
+  document.addEventListener('focusout', clearPointerFocus, true);
+
   // One transient destination cue for the reader, map, roles and glossary.
   // Keep focus/scroll behavior independent (including keyboard focus-visible).
   let illuminated = null;

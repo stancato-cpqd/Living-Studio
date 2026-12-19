@@ -61,6 +61,12 @@
 .document :is(h2, h3, h4) { margin-block-start: var(--space-6); }
 .document :is(h3, h4) { line-height: 1.4; }
 .document :is(h2, h3, h4, p, .structured, .activity-artifacts, .table-scroll)[id], .glossary-group dt { scroll-margin-top: 16px; }
+/* Only focus established during pointer interaction is exempt from the
+   global :focus-visible rule. Keyboard navigation and text entry keep it. */
+html body [data-process-pointer-focus]:focus,
+main[data-process-root] [data-process-pointer-focus]:focus {
+  outline: none;
+}
 /* Contextual arrival cue, separate from the accessible keyboard focus ring.
    Uses the local theme accent (including the interactive playbook override).
    No layout changes, solid border or permanent background. */
@@ -85,7 +91,10 @@
   }
 }
 @media (forced-colors: active) {
-  [data-navigation-highlight] { outline: 2px solid Highlight; outline-offset: 2px; }
+  [data-navigation-highlight],
+  main[data-process-root] [data-process-pointer-focus][data-navigation-highlight]:focus {
+    outline: 2px solid Highlight; outline-offset: 2px;
+  }
 }
 .empty-block { display: block; }
 .document img { display: block; max-width: 100%; height: auto; margin-block: var(--space-4); }

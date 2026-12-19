@@ -1,10 +1,15 @@
 """Browser regression for the transient process navigation cue."""
 from pathlib import Path
 import unittest
+from tempfile import TemporaryDirectory
+from urllib.parse import unquote, urlparse
+
+from tools.process_studio.reader import build_reader
 
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent
+SOURCE = ROOT.parents[1] / "process-content/0.12/process.json"
 HIGHLIGHT = "[data-navigation-highlight]"
 MARK = "process:navigation-highlight"
 
@@ -84,3 +89,95 @@ class NavigationHighlightTests(unittest.TestCase):
             page.locator("#two" + HIGHLIGHT).wait_for()
             self.assertEqual(page.locator(HIGHLIGHT).count(), 1)
             browser.close()
+
+
+    def test_pointer_focus_cannot_restore_old_outline_after_glow(self):
+        """Exercise real mouse/touch and keyboard transitions in both engines."""
+        for engine in ("chromium", "webkit"):
+            with self.subTest(engine=engine), sync_playwright() as playwright:
+                browser = getattr(playwright, engine).launch()
+                page = browser.new_page(viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True)
+                page.route("https://test.invalid/**", lambda route: route.fulfill(
+                    content_type="text/html", body="""
+                    <main data-process-root="./"><div class="playbook-home">
+                      <button id="open">Abrir atividade</button>
+                      <h2 id="phase" tabindex="-1">Validar Item de Desenvolvimento</h2>
+                      <details><summary id="summary">Atividade</summary></details>
+                      <input id="search" aria-label="Buscar">
+                    </div></main>"""))
+                page.goto("https://test.invalid/index.html")
+                for css in ("preview.css", "reader.css", "playbook.css"):
+                    page.add_style_tag(path=str(ROOT / css))
+                # Reproduce the browser's strongest focus behavior even when an
+                # engine would not normally match :focus-visible after a tap.
+                page.add_style_tag(content='[id="phase"]:focus { outline: 2px solid teal; }')
+                page.add_script_tag(path=str(ROOT / "process-reading.js"))
+                page.evaluate("""() => document.querySelector('#open').addEventListener('click', () => {
+                    const heading = document.querySelector('#phase');
+                    heading.focus();
+                    heading.dispatchEvent(new Event('process:navigation-highlight', {bubbles: true}));
+                })""")
+                for theme in ("light", "dark"):
+                    page.evaluate("(theme) => document.documentElement.dataset.sgTheme = theme", theme)
+                    page.locator("#open").tap()
+                    heading = page.locator("#phase")
+                    self.assertTrue(heading.evaluate("(node) => document.activeElement === node"))
+                    self.assertEqual(heading.get_attribute("data-process-pointer-focus"), "")
+                    self.assertEqual(heading.evaluate("(node) => getComputedStyle(node).outlineStyle"), "none")
+                    page.locator(HIGHLIGHT).wait_for(state="detached", timeout=4000)
+                    self.assertEqual(heading.evaluate("(node) => getComputedStyle(node).outlineStyle"), "none")
+                    page.keyboard.press("Tab")
+                    self.assertIsNone(heading.get_attribute("data-process-pointer-focus"))
+                    page.locator("#open").focus()
+                    page.keyboard.press("Enter")
+                    self.assertTrue(heading.evaluate("(node) => document.activeElement === node"))
+                    self.assertIsNone(heading.get_attribute("data-process-pointer-focus"))
+                    self.assertEqual(heading.evaluate("(node) => getComputedStyle(node).outlineStyle"), "solid")
+                    page.locator("#search").tap()
+                    self.assertIsNone(page.locator("#search").get_attribute("data-process-pointer-focus"))
+                browser.close()
+
+    def test_real_playbook_navigation_from_role_to_validation_and_shortcuts(self):
+        """Reproduce the reported mobile screenshot using the published source."""
+        with TemporaryDirectory() as directory:
+            output = Path(directory) / "site"
+            entry = build_reader(SOURCE, output)
+            url = "https://test.invalid/" + entry.relative_to(output).as_posix()
+
+            def serve(route):
+                path = output / unquote(urlparse(route.request.url).path.lstrip("/"))
+                if path.is_file():
+                    route.fulfill(path=str(path))
+                else:
+                    route.fulfill(status=404, body="Not found")
+
+            for engine in ("chromium", "webkit"):
+                with self.subTest(engine=engine), sync_playwright() as playwright:
+                    browser = getattr(playwright, engine).launch()
+                    page = browser.new_page(viewport={"width": 390, "height": 844},
+                                            has_touch=True, is_mobile=True, reduced_motion="reduce")
+                    page.route("https://test.invalid/**", serve)
+                    for theme in ("light", "dark"):
+                        page.goto(url)
+                        page.evaluate("(theme) => document.documentElement.dataset.sgTheme = theme", theme)
+                        role_dialog = page.locator('[data-map-library="playbook-team"]')
+                        phase_link = '[data-map-jump="V"]:not([data-map-activity])'
+                        role = role_dialog.locator("[data-map-role-detail]").filter(
+                            has=page.locator(phase_link)).first.get_attribute("data-map-role-detail")
+                        page.locator('[data-map-library-open="playbook-team"]').tap()
+                        role_dialog.locator(f'[data-role-gallery] [data-map-role="{role}"]').tap()
+                        role_dialog.locator(f'[data-map-role-detail="{role}"] {phase_link}').first.tap()
+                        heading = page.locator('[data-station-detail="V"] .phase-heading h2')
+                        heading.wait_for()
+                        self.assertEqual(heading.get_attribute("data-navigation-highlight"), "")
+                        self.assertEqual(heading.evaluate("(node) => getComputedStyle(node).outlineStyle"), "none")
+                        # Exercise all three actual shortcuts, not artificial highlight events.
+                        phase = page.locator('[data-station-detail="V"]')
+                        for shortcut in ("Atividades", "Papéis e responsabilidades", "Artefatos"):
+                            link = phase.locator(f'[data-phase-shortcut][aria-label="{shortcut}"]')
+                            anchor = link.get_attribute("href")
+                            link.tap()
+                            target = phase.locator('[id="' + anchor[1:] + '"] h3').first
+                            self.assertEqual(target.get_attribute("data-navigation-highlight"), "")
+                            self.assertEqual(target.evaluate("(node) => getComputedStyle(node).outlineStyle"), "none")
+                    browser.close()
