@@ -87,12 +87,31 @@ try:
             assert page.locator('.playbook-home').evaluate("(e) => getComputedStyle(e).colorScheme") == "dark"
             assert light != page.locator('.map-sidebar').evaluate("(e) => getComputedStyle(e).backgroundImage")
             page.locator('.sg-theme-dialog button').click()
-            for name in ("Visão geral", "Fluxo e regras", "Documentação"):
+            for name in ("Glossário", "Documentação do processo"):
                 assert page.locator('.playbook-context-links').get_by_text(name, exact=True).count() == 1
+            assert page.locator('.playbook-context-links a').count() == 2
+            assert page.locator('.playbook-flow').count() == 1
             assert page.locator('.map-controls [data-map-action="pause"]').count() == 0
             assert page.locator('.map-controls [data-map-action="zoom-in"]').is_visible()
             page.set_viewport_size({"width": 390, "height": 844})
             assert page.locator('.studio-global-bar').evaluate("(e) => e.scrollWidth <= e.clientWidth")
+            # Exercise the new standalone reader in both modes and return to the map.
+            page.locator('.playbook-context-links').get_by_text("Documentação do processo", exact=True).click()
+            page.wait_for_url("**/indice.html")
+            assert page.locator("html").get_attribute("data-sg-theme") == "dark"
+            assert page.locator(".playbook-home").count() == 0
+            assert page.locator('.studio-global-bar').evaluate("(e) => e.scrollWidth <= e.clientWidth")
+            assert page.locator('.studio-map-return').is_visible()
+            page.locator("#theme").click()
+            page.locator(".sg-theme-dialog").get_by_text("Claro", exact=True).click()
+            assert page.locator("html").get_attribute("data-sg-theme") == "light"
+            page.locator(".sg-theme-dialog button").click()
+            page.locator(".studio-map-return").click()
+            page.wait_for_url("**/index.html")
+            assert page.locator("html").get_attribute("data-sg-theme") == "light"
+            page.locator("#theme").click()
+            page.locator(".sg-theme-dialog").get_by_text("Escuro", exact=True).click()
+            page.locator(".sg-theme-dialog button").click()
             page.locator('.studio-global-nav').get_by_text("Jornadas", exact=True).click()
             page.wait_for_url("**/journeys/*.html")
             assert page.locator('html').get_attribute('data-sg-theme') == "dark"
