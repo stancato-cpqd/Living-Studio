@@ -117,7 +117,7 @@
       mark.replaceWith(document.createTextNode(mark.textContent));
       parent.normalize();
     }
-    home.querySelectorAll('[data-search-highlight]').forEach(node => node.removeAttribute('data-search-highlight'));
+    home.dispatchEvent(new Event('process:clear-navigation-highlight', {bubbles: true}));
   }
 
   home.addEventListener('playbook:focused', ({detail: {scope, terms}}) => {
@@ -182,6 +182,7 @@
       preview.tabIndex = -1;
       preview.parentElement.scrollTop = 0;
       preview.focus({preventScroll: true});
+      title.dispatchEvent(new Event('process:navigation-highlight', {bubbles: true}));
     }
     if (control) {
       position.tabIndex = -1;
@@ -354,3 +355,4 @@
     returnFocus?.focus({preventScroll: true});
   });
 })();
+

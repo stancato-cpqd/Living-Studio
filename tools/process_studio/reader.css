@@ -61,10 +61,31 @@
 .document :is(h2, h3, h4) { margin-block-start: var(--space-6); }
 .document :is(h3, h4) { line-height: 1.4; }
 .document :is(h2, h3, h4, p, .structured, .activity-artifacts, .table-scroll)[id], .glossary-group dt { scroll-margin-top: 16px; }
-.document [id]:target, .glossary-group dt:target {
-  outline: 2px solid var(--sg-primary);
-  outline-offset: 3px;
-  border-radius: var(--radius-sm);
+/* Contextual arrival cue, separate from the accessible keyboard focus ring.
+   Uses the local theme accent (including the interactive playbook override).
+   No layout changes, solid border or permanent background. */
+:where([data-navigation-highlight]) {
+  border-radius: var(--radius-sm, 8px);
+}
+[data-navigation-highlight] {
+  animation: process-navigation-glow 2.8s ease-out;
+}
+@keyframes process-navigation-glow {
+  0%, 18% {
+    box-shadow: inset 0 0 24px color-mix(in srgb, var(--sg-primary) 20%, transparent),
+                0 0 14px color-mix(in srgb, var(--sg-primary) 24%, transparent);
+  }
+  100% { box-shadow: inset 0 0 24px transparent, 0 0 14px transparent; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-navigation-highlight] {
+    animation: none;
+    box-shadow: inset 0 0 24px color-mix(in srgb, var(--sg-primary) 20%, transparent),
+                0 0 14px color-mix(in srgb, var(--sg-primary) 24%, transparent);
+  }
+}
+@media (forced-colors: active) {
+  [data-navigation-highlight] { outline: 2px solid Highlight; outline-offset: 2px; }
 }
 .empty-block { display: block; }
 .document img { display: block; max-width: 100%; height: auto; margin-block: var(--space-4); }
@@ -192,3 +213,4 @@ html[data-sg-theme="dark"] .action-updated { color: #ffd3a7; background: #593b26
 html[data-sg-theme="dark"] .action-validated { color: #dcc5ff; background: #443263; }
 html[data-sg-theme="dark"] .action-completed { color: #dfdbea; background: #444052; }
 html[data-sg-theme="dark"] .action-published { color: #f6c8e8; background: #56354b; }
+

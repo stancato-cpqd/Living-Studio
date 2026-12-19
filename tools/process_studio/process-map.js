@@ -79,6 +79,7 @@
     const previous = current;
     current = stations.get(location.hash.slice(1)) || null;
     home?.dispatchEvent(new Event('playbook:reset-reader'));
+    home?.dispatchEvent(new Event('process:clear-navigation-highlight', {bubbles: true}));
     const selected = current?.dataset.station;
     for (const node of stations.values()) {
       if (node === current) node.setAttribute('aria-current', 'true');
@@ -169,18 +170,19 @@
         .find(item => item.dataset.searchActivity === detail.atividade);
       if (activity) activity.querySelector('details').open = true;
       const target = block || activity?.querySelector('summary') || card.querySelector('h2');
-      home.querySelectorAll('[data-search-highlight]').forEach(item => item.removeAttribute('data-search-highlight'));
       if (target) {
         const scope = block || activity || card;
         home.dispatchEvent(new CustomEvent('playbook:focused', {detail: {scope, terms: detail.termos}}));
         const occurrence = scope.querySelector('[data-playbook-match]') || target;
-        occurrence.setAttribute('data-search-highlight', '');
         for (let parent = occurrence.parentElement; parent && parent !== card; parent = parent.parentElement) {
           if (parent.tagName === 'DETAILS') parent.open = true;
         }
         if (!target.matches('summary')) target.tabIndex = -1;
         target.focus({preventScroll: true});
         occurrence.scrollIntoView({block: 'nearest'});
+        const cue = target.matches('.phase-flow-anchor') ? target.parentElement.querySelector('h3') :
+          target.querySelector(':scope > h3') || target;
+        (cue || target).dispatchEvent(new Event('process:navigation-highlight', {bubbles: true}));
       }
     });
     home.addEventListener('click', event => {
@@ -188,12 +190,14 @@
       if (shortcut && !event.button && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
         const section = document.getElementById(shortcut.getAttribute('href').slice(1));
         event.preventDefault();
-        section.querySelector('h3').focus({preventScroll: true});
+        const heading = section.querySelector('h3');
+        heading.focus({preventScroll: true});
         const padding = parseFloat(getComputedStyle(sidebar).scrollPaddingTop);
         if (Number.isFinite(padding)) {
           const top = section.getBoundingClientRect().top - sidebar.getBoundingClientRect().top;
           sidebar.scrollBy({top: top - padding, behavior: 'instant'});
         } else section.scrollIntoView({block: 'start', behavior: 'instant'});
+        heading.dispatchEvent(new Event('process:navigation-highlight', {bubbles: true}));
         return;
       }
       const link = event.target.closest('[data-map-select]');
@@ -259,3 +263,4 @@
   zoom(availableWidth(), [.5, 0], false);
   reveal(false);
 })();
+

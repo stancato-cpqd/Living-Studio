@@ -113,11 +113,6 @@
 .map-search-body > button[hidden] { display: none; }
 .map-search-detail-title { margin: 16px 0 8px; }
 .map-search-detail { white-space: pre-line; }
-.playbook-home [data-search-highlight] {
-  outline: 1px solid var(--playbook-accent);
-  outline-offset: 3px;
-  border-radius: 4px;
-}
 
 .playbook-find-bar {
   position: sticky;
@@ -181,3 +176,4 @@ html[data-sg-theme="light"] :is(.map-search-group h2,.map-search-result span,.ma
 html[data-sg-theme="light"] .map-search-form input::placeholder { color: var(--sg-secondary); }
 html[data-sg-theme="light"] .map-search-filters button[aria-pressed="true"] { color: white; }
 html[data-sg-theme="light"] :is(.map-search-result,.map-search-recent):hover { background: #eee8f8; }
+

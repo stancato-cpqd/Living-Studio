@@ -59,6 +59,7 @@
     if (detail) {
       detail.focus({preventScroll: true});
       detail.scrollIntoView({block: 'nearest'});
+      detail.dispatchEvent(new Event('process:navigation-highlight', {bubbles: true}));
     } else back.focus();
   }
 
@@ -121,6 +122,7 @@
         target.tabIndex = -1;
         target.focus({preventScroll: true});
         target.scrollIntoView({block: 'nearest'});
+        target.dispatchEvent(new Event('process:navigation-highlight', {bubbles: true}));
       }
     } catch {
       if (request.signal.aborted) return;
@@ -186,6 +188,7 @@
         if (entry) {
           entry.open = true;
           entry.querySelector('summary').focus();
+          entry.dispatchEvent(new Event('process:navigation-highlight', {bubbles: true}));
         } else filter.focus();
       }
       return;
@@ -246,3 +249,4 @@
     dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
   }
 })();
+
