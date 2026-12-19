@@ -534,4 +534,4 @@ def enabler_dialog(reader):
     return ('<dialog class="playbook-search playbook-library" data-map-library="playbook-enablers" aria-label="Habilitadores">'
             '<header class="map-library-bar"><button type="button" data-enabler-back hidden>‹ Voltar à galeria</button>'
             '<strong data-enabler-title>Habilitadores</strong><button type="button" data-library-close aria-label="Fechar">×</button></header>'
-            f'<div class="map-library-body"><div data-enabler-gallery>{catalog_html(reader, reader.index)}</div>{details}</div></dialog>')
+            f'<div class="map-library-body map-enabler-body"><div data-enabler-gallery>{catalog_html(reader, reader.index)}</div>{details}</div></dialog>')

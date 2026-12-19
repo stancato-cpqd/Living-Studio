@@ -181,9 +181,32 @@ class NavigationHighlightTests(unittest.TestCase):
                         cards.nth(2).tap()
                         enablers = page.locator('[data-map-library="playbook-enablers"]')
                         self.assertTrue(enablers.is_visible())
+                        # Gallery and both profiles must have breathing room from the dialog border.
+                        def assert_insets(content):
+                            geometry = content.evaluate("""el => {
+                                const dialog = el.closest('dialog').getBoundingClientRect();
+                                const section = el.getBoundingClientRect();
+                                const body = el.closest('.map-library-body');
+                                const css = getComputedStyle(body);
+                                return {left: section.left - dialog.left, right: dialog.right - section.right,
+                                        top: parseFloat(css.paddingTop), bottom: parseFloat(css.paddingBottom),
+                                        overflow: body.scrollWidth > body.clientWidth + 1};
+                            }""")
+                            self.assertGreaterEqual(geometry["left"], 22, geometry)
+                            self.assertGreaterEqual(geometry["right"], 22, geometry)
+                            self.assertGreaterEqual(geometry["top"], 18, geometry)
+                            self.assertGreaterEqual(geometry["bottom"], 24, geometry)
+                            self.assertFalse(geometry["overflow"], geometry)
+                        assert_insets(enablers.locator('[data-enabler-gallery]'))
+                        enablers.locator('[data-enabler-gallery] [data-enabler-link="ai-assisted"]').tap()
+                        ai_detail = enablers.locator('[data-enabler-detail="ai-assisted"]')
+                        self.assertTrue(ai_detail.is_visible())
+                        assert_insets(ai_detail)
+                        enablers.locator('[data-enabler-back]').tap()
                         enablers.locator('[data-enabler-gallery] [data-enabler-link="jatai"]').tap()
                         detail = enablers.locator('[data-enabler-detail="jatai"]')
                         self.assertTrue(detail.is_visible())
+                        assert_insets(detail)
                         self.assertEqual(detail.locator('[data-map-activity]').count(), 28)
                         detail.locator('[data-enabler-highlight]').tap()
                         self.assertFalse(enablers.is_visible())

@@ -15,6 +15,11 @@
 .map-library-bar [data-library-close] { font-size: 24px; margin-inline-start: auto; }
 .map-library-bar [data-role-back] { color: var(--playbook-accent); }
 .map-library-body { min-height: 0; overflow: auto; scrollbar-width: thin; }
+/* The scrollable gallery and detail share comfortable insets on every screen. */
+.map-enabler-body { padding: 18px clamp(22px, 3vw, 26px) 26px; overflow-wrap: anywhere; }
+.map-enabler-body .enabler-hero > svg { flex: 0 0 36px; }
+.map-enabler-body .enabler-detail > ul { padding-inline-start: 22px; }
+.map-enabler-body .enabler-detail > ul > li + li { margin-top: 4px; }
 .playbook-reader { width: min(940px, calc(100vw - 28px)); }
 .map-reader-body { padding: 18px clamp(14px, 3vw, 26px); overflow-wrap: anywhere; }
 .map-reader-body > :first-child { margin-top: 0; }
