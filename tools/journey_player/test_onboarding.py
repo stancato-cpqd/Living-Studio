@@ -17,7 +17,8 @@ if not process.exists():
 server = ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, directory=str(site)))
 threading.Thread(target=server.serve_forever, daemon=True).start()
 base = f"http://127.0.0.1:{server.server_port}"
-url = base + "/processes/cpqd-desenvolver-software/"
+versioned = next(process.parent.glob("*/index.html"))
+url = base + "/" + versioned.relative_to(site).as_posix()
 journey = base + "/journeys/antifraude-ownership-demo.html"
 
 
@@ -90,6 +91,7 @@ try:
                     page.close()
             page = browser.new_page()
             page.goto(url + "?skipTour=1")
+            page.locator("#guidedTour").wait_for(state="attached")
             assert page.locator("#guidedTour").is_hidden()
             assert page.evaluate(f"localStorage.getItem('{KEY}')") is None
             page.goto(journey)
