@@ -141,3 +141,8 @@ Mantenha somente Papéis e responsabilidades e Artefatos na seção Explore por 
 ## Habilitadores estratégicos
 
 O adaptador carrega a extensão `enablers.json` opcional da versão do processo e deriva as relações nos dois sentidos, extraindo as orientações IA-assisted dos blocos formais. A navegação Habilitadores em Explore por perspectiva oferece galeria, ficha, destaque no mapa e saltos para atividades; a leitura clássica, busca, glossário, exportação e contexto da jornada reutilizam o modelo. Jataí aparece como seção irmã de IA-assisted apenas quando aplicável. Não criar novo passo no fluxo, não inferir reúso a partir da jornada de evolução da Jataí. Ver `process-content/README.md` e `contracts/PROCESS_DRIVEN_JOURNEYS.md`.
+
+
+## Onboarding compartilhado da plataforma
+
+O tour é uma camada de apresentação, não uma atividade, evento ou beat. Use o motor ativo em `design-system/onboarding.js` e `design-system/onboarding.css`, com adaptadores independentes em `tools/journey_player/journey-onboarding.js` e `tools/process_studio/process-onboarding.js`. Preserve o snapshot do compilador e a chave de conclusão existente das jornadas; o processo possui chave própria. Ao evoluir menus, painéis ou seletores, revise as etapas, alvos e estados de prévia, mantendo ajuda para repetir, dispensa, foco restaurado, navegação por teclado, temas e mobile. O tour não deve criar eventos, alterar o cursor, mudar o JSON formal nem deixar histórico de navegação de demonstração. Use `skipTour` para QA não dedicado; execute também o teste específico do onboarding e as regressões de jornadas.

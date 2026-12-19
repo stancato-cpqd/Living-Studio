@@ -74,3 +74,8 @@ Mantenha somente Papéis e responsabilidades e Artefatos na seção Explore por 
 
 ### Habilitadores estratégicos
 Process Designer mantém o catálogo/relacionamentos da versão formal; Story Director e Journey Author registram `enablerIds` opcional exclusivamente para uso demonstrado no beat. Consulte o contrato de jornadas e `process-content/README.md`; preserve o replay, o escopo IA-assisted/Jataí, a natureza condicional e o modelo de fonte única.
+
+
+## Onboarding compartilhado da plataforma
+
+O tour é uma camada de apresentação, não uma atividade, evento ou beat. Use o motor ativo em `design-system/onboarding.js` e `design-system/onboarding.css`, com adaptadores independentes em `tools/journey_player/journey-onboarding.js` e `tools/process_studio/process-onboarding.js`. Preserve o snapshot do compilador e a chave de conclusão existente das jornadas; o processo possui chave própria. Ao evoluir menus, painéis ou seletores, revise as etapas, alvos e estados de prévia, mantendo ajuda para repetir, dispensa, foco restaurado, navegação por teclado, temas e mobile. O tour não deve criar eventos, alterar o cursor, mudar o JSON formal nem deixar histórico de navegação de demonstração. Use `skipTour` para QA não dedicado; execute também o teste específico do onboarding e as regressões de jornadas.
