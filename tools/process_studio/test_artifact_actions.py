@@ -3,6 +3,7 @@ from pathlib import Path
 import unittest
 
 from tools.process_studio.adapter import read_process
+from tools.process_studio.artifact_types import KINDS, artifact_icon
 from tools.process_studio.preview import artifact_actions
 from tools.process_studio.reader import ProcessReader
 from tools.process_studio.playbook import phase_detail
@@ -91,6 +92,26 @@ class ArtifactActionsTests(unittest.TestCase):
                 self.assertIn(f">{name}</span>", item)
             self.assertEqual(item.count('class="artifact-action '), len(labels))
 
+
+    def test_classification_and_visual_markers(self):
+        model, report = read_process(SOURCE)
+        reader = ProcessReader(model)
+        self.assertEqual(len(reader.artifacts), 48)
+        self.assertTrue(all(a.get("tipo_visual") in KINDS and a["tipo_visual"] != "outro"
+                            for a in reader.artifacts.values()))
+        self.assertIn("sha256_tipos_visuais", report)
+        for key, kind in {"ART-001": "ticket", "ART-002": "ticket",
+                          "ART-004": "documento", "ART-011": "diagrama"}.items():
+            self.assertEqual(reader.artifacts[key]["tipo_visual"], kind)
+        html = reader.flow_html(reader.index, reader.activities["D.1"])
+        self.assertEqual(html.count('class="artifact-kind-icon kind-'), 4)
+        self.assertEqual(html.count('class="artifact-row-content"'), 4)
+        self.assertIn('aria-label="Ticket"', html)
+        self.assertIn('kind-documento', html)
+        self.assertIn('kind-diagrama', html)
+        self.assertIn('kind-outro', artifact_icon({}))
+        self.assertIn('kind-outro', artifact_icon({"tipo_visual": "unknown"}))
+        self.assertEqual(reader.catalog_body().count('class="artifact-kind-icon kind-'), 48)
 
     def test_artifact_lifecycle_and_external_boundary(self):
         model, _ = read_process(SOURCE)

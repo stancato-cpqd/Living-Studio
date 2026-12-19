@@ -11,6 +11,7 @@ from posixpath import relpath
 import unicodedata
 from urllib.parse import quote
 
+from tools.process_studio.artifact_types import artifact_icon
 from tools.process_studio.adapter import ProcessInputError, read_process
 from tools.character_library import LIBRARY, asset_path, process_role_characters
 from tools.process_studio.exports import ProcessExports
@@ -303,8 +304,9 @@ class ProcessReader:
                 for name, tone in artifact_actions(artifact, activity["id"], self.operations)
             )
             rows.append(
-                f'<li>{linked(page, self.artifact_pages[key], artifact["nome"])}'
-                f'<span class="artifact-actions">{badges}</span></li>'
+                f'<li>{artifact_icon(artifact)}<span class="artifact-row-content">'
+                f'{linked(page, self.artifact_pages[key], artifact["nome"])}'
+                f'<span class="artifact-actions">{badges}</span></span></li>'
             )
         if not rows:
             return ""
@@ -551,7 +553,7 @@ class ProcessReader:
         for key, artifact in self.artifacts.items():
             groups[artifact.get("categoria_id")].append(card(
                 self.artifact_index, self.artifact_pages[key], key, artifact["nome"],
-                artifact.get("finalidade", ""), artifact.get("tipo", ""),
+                artifact.get("finalidade", ""), artifact.get("tipo", ""), icon=artifact_icon(artifact),
             ))
         return "".join(
             section(categories.get(category, {}).get("nome", "Artefatos"),

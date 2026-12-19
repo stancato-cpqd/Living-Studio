@@ -117,12 +117,12 @@ def block_content(model, identifiers):
     return "".join(paragraphs)
 
 
-def card(page, target, identifier, title, description="", context=""):
+def card(page, target, identifier, title, description="", context="", *, icon=""):
     return f"""
 <li>
   <a class="card-link" href="{href(page, target)}" id="{escape(identifier)}">
     <span class="record-id">{escape(identifier)}</span>
-    <span class="card-title">{escape(title)}</span>
+    <span class="card-title">{icon}{escape(title)}</span>
     {f'<span class="card-detail">{escape(description)}</span>' if description else ''}
     {f'<span class="card-context">{escape(context)}</span>' if context else ''}
     <span class="card-arrow" aria-hidden="true">→</span>

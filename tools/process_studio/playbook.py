@@ -4,6 +4,7 @@ from tools.studio_navigation import studio_header
 from html import escape
 from urllib.parse import quote
 
+from tools.process_studio.artifact_types import artifact_icon
 from tools.process_studio.preview import PROCESS_STATES, asset_href, href, label
 
 
@@ -196,7 +197,7 @@ def phase_records(reader, key, block_id, mode, anchor):
                 f'<div class="phase-roles">{links}</div>{note}</div>')
     artifacts = [(artifact, row) for artifact, row in reader.artifacts.items() if key in row.get("macro_ids", [])]
     links = "".join(
-        f'<li><a href="{href(reader.index, reader.artifact_pages[artifact])}">{icon("artifact")}'
+        f'<li><a href="{href(reader.index, reader.artifact_pages[artifact])}">{artifact_icon(row)}'
         f'<span>{escape(row["nome"])}</span><span aria-hidden="true">›</span></a></li>'
         for artifact, row in artifacts
     )

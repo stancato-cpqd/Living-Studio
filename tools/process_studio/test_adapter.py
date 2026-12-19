@@ -3,7 +3,7 @@
 from hashlib import sha256
 import unittest
 
-from tools.process_studio.adapter import ProcessInputError, adapt, unique_keys
+from tools.process_studio.adapter import ProcessInputError, adapt, apply_artifact_types, unique_keys
 
 
 def document():
@@ -61,6 +61,15 @@ class AdapterTests(unittest.TestCase):
     def setUp(self):
         self.source = document()
         self.blocks = self.source["estrutura"]["blocos"]
+
+    def test_visual_profile_is_version_bound_and_complete(self):
+        profile = {"processo_id": "emprestimos", "versao": "2.0", "tipos": {"PEDIDO": "ticket"}}
+        apply_artifact_types(self.source, profile)
+        model, _ = adapt(self.source)
+        self.assertEqual(model["catalogo"]["artefatos"][0]["tipo_visual"], "ticket")
+        for altered in ({"versao": "1.0"}, {"tipos": {}}, {"tipos": {"PEDIDO": "invalid"}}):
+            with self.assertRaises(ProcessInputError):
+                apply_artifact_types(self.source, dict(profile, **altered))
 
     def test_keeps_order_and_projects_table_children_without_archived_content(self):
         model, report = adapt(self.source)

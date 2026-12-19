@@ -10,6 +10,9 @@ import sys
 from urllib.parse import urlsplit
 
 
+from tools.process_studio.artifact_types import KINDS
+
+
 SOURCE_SCHEMA = "1.0.0"
 
 REFERENCE_MODES = {
@@ -444,6 +447,10 @@ def adapt(data):
     all_sections = {opening_id: opening, **sections}
     catalog = object_at(data.get("catalogo"), "/catalogo")
     indexes = catalog_indexes(catalog)
+    for key, artifact in indexes["artefatos"].items():
+        kind = artifact.get("tipo_visual", "outro")
+        if not isinstance(kind, str) or kind not in KINDS:
+            invalid(f"/catalogo/artefatos/{key}/tipo_visual", "tipo visual desconhecido")
     validate_macro_transitions(catalog, indexes["macroatividades"])
     validate_parallel_macro_groups(catalog, indexes["macroatividades"])
     validate_contextual_roles(catalog, indexes)
@@ -561,11 +568,34 @@ def reject_constant(value):
     invalid("", f"valor JSON inválido: {value}")
 
 
+def apply_artifact_types(data, profile):
+    """Attach the version-bound catalog extension; reject missing or stale IDs."""
+    profile = object_at(profile, "/tipos_visuais")
+    process = data["processo"]
+    if (profile.get("processo_id"), profile.get("versao")) != (process["id"], process["versao_proposta"]):
+        invalid("/tipos_visuais", "processo ou versão divergente")
+    types = object_at(profile.get("tipos"), "/tipos_visuais/tipos")
+    artifacts = by_id(data["catalogo"]["artefatos"], "/catalogo/artefatos")
+    if set(types) != set(artifacts):
+        invalid("/tipos_visuais/tipos", "classificação deve cobrir exatamente os IDs do catálogo")
+    for key, kind in types.items():
+        if not isinstance(kind, str) or kind not in KINDS:
+            invalid(f"/tipos_visuais/tipos/{key}", "tipo visual desconhecido")
+        artifacts[key]["tipo_visual"] = kind
+
+
 def read_process(source):
     """Read a UTF-8 source file and attach its byte-level provenance to both outputs."""
     raw = source.read_bytes()
     data = json.loads(raw.decode("utf-8-sig"), object_pairs_hook=unique_keys, parse_constant=reject_constant)
+    profile = source.with_name("artifact-types.json")
+    if profile.is_file():
+        types_raw = profile.read_bytes()
+        apply_artifact_types(data, json.loads(types_raw.decode("utf-8-sig"),
+                                              object_pairs_hook=unique_keys, parse_constant=reject_constant))
     model, report = adapt(data)
+    if profile.is_file():
+        model["sha256_tipos_visuais"] = report["sha256_tipos_visuais"] = sha256(types_raw).hexdigest()
     digest = sha256(raw).hexdigest()
     model["sha256_origem"] = report["sha256_origem"] = digest
     return model, report

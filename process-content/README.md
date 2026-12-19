@@ -14,3 +14,5 @@ python tools/build_journey_site.py --process-source process-content/0.12/process
 A compilação de referência ocorre em Linux por causa do compilador histórico de jornadas.
 
 O mapa usa as faixas declaradas no JSON. As setas inferidas representam a sequência de leitura.
+
+A extensão visual `artifact-types.json` ao lado da fonte formal classifica cada ID do catálogo pela natureza predominante. É versionada com o processo; ao incluir ou remover um artefato, atualize o mapa na mesma revisão. O adaptador confere processo, versão, cobertura e enumeração, e inclui o hash da extensão no relatório. A fonte JSON formal e suas operações permanecem inalteradas. Fontes legadas sem extensão mantêm um ícone neutro.
