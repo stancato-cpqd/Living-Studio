@@ -5,7 +5,7 @@ from html import escape
 from urllib.parse import quote
 
 from tools.process_studio.artifact_types import artifact_icon
-from tools.process_studio.preview import PROCESS_STATES, asset_href, href, label
+from tools.process_studio.preview import PROCESS_STATES, FLOW_LABELS, artifact_actions, asset_href, href, label
 
 
 ICONS = {
@@ -37,7 +37,7 @@ PROTOTYPE_PATHS = (
     ("S", "I", "M200 558V601"), ("I", "V", "M200 778V821"), ("V", "R", "M200 998V1041"),
 )
 PHASE_SECTION_ORDER = {
-    "critérios de conclusão": 0, "aplicabilidade": 1, "entradas e saídas": 2, "riscos e controles": 3,
+    "riscos e controles": 0, "diretrizes transversais de engenharia": 1, "documentação relacionada": 2,
 }
 BOOK = """
 <svg viewBox="0 0 200 110" aria-hidden="true">
@@ -89,6 +89,23 @@ def station_labels(nodes, *, software):
     }
 
 
+def phase_role_links(reader, role_ids, activity_id=None):
+    links = []
+    for role in role_ids:
+        name = escape(reader.roles[role]["nome"])
+        portrait = reader.role_portrait(reader.index, role)
+        context = f' data-role-activity="{escape(activity_id, quote=True)}"' if activity_id else ""
+        links.append(f'<a data-map-role="{escape(role, quote=True)}"{context} '
+                     f'href="{href(reader.index, reader.role_pages[role])}">{portrait}<span>{name}</span></a>')
+    return '<div class="phase-roles">' + "".join(links) + '</div>' if links else ""
+
+
+def phase_activity_roles(reader, activity_id):
+    role_ids = [role for role in reader.roles if activity_id in reader.role_operations[role]]
+    links = phase_role_links(reader, role_ids, activity_id)
+    return f'<div class="phase-activity-roles"><h4>Papéis envolvidos</h4>{links}</div>' if links else ""
+
+
 def phase_detail(reader, key, position, total, next_key=None):
     macro = reader.macro_index[key]
     section = reader.sections[macro["secao_id"]]
@@ -104,10 +121,15 @@ def phase_detail(reader, key, position, total, next_key=None):
         identifier = activity["atividade_id"]
         name = reader.activities[identifier]["nome"]
         heading = reader.blocks[activity["heading_bloco_id"]]
+        ordered = reader.activity_block_order(activity.get("conteudo_bloco_ids", ()))
+        before = [block for block in ordered if reader.blocks[block].get("modo") != "fluxo_subatividade"]
+        flows = [block for block in ordered if reader.blocks[block].get("modo") == "fluxo_subatividade"]
+        content = (render(before, f"task-{number}") + phase_activity_roles(reader, identifier)
+                   + render(flows, f"task-{number}"))
         activities.append(
             f'<li class="phase-activity" data-search-activity="{escape(identifier)}">'
             f'<details><summary id="{phase_id}-task-heading-{escape(heading["id"])}">{escape(name)}</summary>'
-            f'{render(reader.activity_block_order(activity.get("conteudo_bloco_ids", ())), f"task-{number}")}</details></li>'
+            f'{content}</details></li>'
         )
     activity_section = ""
     if activities:
@@ -125,13 +147,23 @@ def phase_detail(reader, key, position, total, next_key=None):
             groups.append((block.get("texto", ""), block_id, []))
         elif groups:
             groups[-1][2].append(block_id)
-    sections, highlights = [], []
+    sections, overview, completion, highlights, flow_anchors = [], [], [], [], []
     for i, (heading, heading_id, block_ids) in enumerate(sorted(
         groups, key=lambda group: PHASE_SECTION_ORDER.get(group[0].strip().casefold(), len(PHASE_SECTION_ORDER))
     )):
-        if not block_ids or heading.strip().casefold() in {"objetivo", "atividades"}:
+        heading_key = heading.strip().casefold()
+        if not block_ids or heading_key in {"objetivo", "atividades"}:
             continue
         heading_anchor = f'{phase_id}-section-heading-{escape(heading_id)}'
+        # The legacy information-flow group repeats the per-activity lists.
+        # Preserve its search destinations and semantic source in the complete document.
+        flow_blocks = [block_id for block_id in block_ids if reader.blocks[block_id].get("modo") == "fluxo_macro"]
+        if flow_blocks:
+            flow_anchors.extend([heading_anchor] + [f"{phase_id}-flow-{escape(block_id)}" for block_id in flow_blocks])
+            block_ids = [block_id for block_id in block_ids if block_id not in flow_blocks]
+            if not block_ids:
+                continue
+            heading_anchor = f"{heading_anchor}-notes"
         special = {"responsabilidades_macro", "artefatos_macro"}
         cards = []
         role_first = False
@@ -146,15 +178,32 @@ def phase_detail(reader, key, position, total, next_key=None):
             remaining = [block_id for block_id in block_ids if reader.blocks[block_id].get("modo") not in special]
             notes = ""
             if remaining:
-                label = "Orientações de responsabilidade" if role_first else "Orientações sobre artefatos"
-                notes = (f'<details class="phase-section"><summary>{label}</summary>'
+                note_title = "Orientações de responsabilidade" if role_first else "Orientações sobre artefatos"
+                notes = (f'<details class="phase-section"><summary>{note_title}</summary>'
                          f'{render(remaining, f"section-{i}")}</details>')
             highlights.append((not role_first, f'<section class="phase-records" id="{heading_anchor}">{"".join(cards)}'
                                f'{notes}</section>'))
+        elif heading_key == "critérios de conclusão":
+            completion.append(f'<section class="phase-completion" id="{heading_anchor}">'
+                              f'<h3 tabindex="-1">{icon("activity")} {escape(heading)}</h3>'
+                              f'{render(block_ids, f"section-{i}")}</section>')
         else:
-            sections.append('<details class="phase-section">'
-                            f'<summary id="{heading_anchor}">{escape(heading)}</summary>'
-                            f'{render(block_ids, f"section-{i}")}</details>')
+            markup = ('<details class="phase-section">'
+                      f'<summary id="{heading_anchor}">{escape(heading)}</summary>'
+                      f'{render(block_ids, f"section-{i}")}</details>')
+            if heading_key == "aplicabilidade" or heading_key.startswith(("atividade colaborativa", "atividades colaborativas")):
+                overview.append(markup)
+            else:
+                sections.append(markup)
+    # Older/synthetic definitions may lack an explicit inventory block.
+    if "artefatos_macro" not in shortcuts and flow_anchors:
+        anchor = f"{phase_id}-inventory"
+        shortcuts["artefatos_macro"] = anchor
+        highlights.append((True, f'<section class="phase-records">{phase_records(reader, key, None, "artefatos_macro", anchor)}</section>'))
+    if flow_anchors:
+        aliases = "".join(f'<span class="phase-flow-anchor" id="{anchor}"></span>' for anchor in flow_anchors)
+        highlights = [(kind, markup.replace('<h3 tabindex="-1">', aliases + '<h3 tabindex="-1">', 1)
+                       if kind else markup) for kind, markup in highlights]
     destination = href(page, reader.section_pages[macro["secao_id"]])
     advance = ""
     if next_key is not None:
@@ -173,36 +222,57 @@ def phase_detail(reader, key, position, total, next_key=None):
     )
     navigation = f'<nav class="phase-shortcuts" aria-label="Atalhos da macroatividade">{links}</nav>' if links else ""
     heading = f'<header class="phase-heading"><span>{position:02}/{total:02}</span><h2>{title}</h2></header>'
-    guidance = (f'<section class="phase-guidance"><h3>Orientações da macroatividade</h3>{"".join(sections)}</section>'
+    guidance = (f'<section class="phase-guidance"><h3>Orientações e referências</h3>{"".join(sections)}</section>'
                 if sections else "")
+    overview_markup = f'<section class="phase-overview"><div class="phase-objective">{objective}</div>{"".join(overview)}</section>' if objective or overview else ""
     return f"""
 <div class="phase-navigation">{heading}{navigation}</div>
-{f'<div class="phase-objective">{objective}</div>' if objective else ''}
+{overview_markup}
 {activity_section}
 {"".join(markup for _, markup in sorted(highlights, key=lambda group: group[0]))}
+{"".join(completion)}
 {guidance}
 <footer class="phase-footer"><a data-station-open href="{destination}">Abrir seção completa</a>{advance}</footer>"""
 
 
 def phase_records(reader, key, block_id, mode, anchor):
-    description = reader.blocks[block_id].get("descricao")
+    description = reader.blocks[block_id].get("descricao") if block_id else None
     note = f'<p class="phase-record-note">{escape(description)}</p>' if description else ""
     if mode == "responsabilidades_macro":
-        links = "".join(
-            f'<a data-map-role="{escape(role)}" href="{href(reader.index, reader.role_pages[role])}">'
-            f'{escape(reader.roles[role]["nome"])}</a>'
-            for role in reader.macro_roles(key)
-        )
+        links = phase_role_links(reader, reader.macro_roles(key))
         return (f'<div id="{anchor}"><h3 tabindex="-1">{icon("roles")}Papéis e responsabilidades</h3>'
-                f'<div class="phase-roles">{links}</div>{note}</div>')
-    artifacts = [(artifact, row) for artifact, row in reader.artifacts.items() if key in row.get("macro_ids", [])]
-    links = "".join(
-        f'<li><a href="{href(reader.index, reader.artifact_pages[artifact])}">{artifact_icon(row)}'
-        f'<span>{escape(row["nome"])}</span><span aria-hidden="true">›</span></a></li>'
-        for artifact, row in artifacts
-    )
+                f'{links}{note}</div>')
+    activities = list(reader.macros[key]["subatividades"])
+    contexts = [row for row in reader.catalog.get("contextos_adicionais", []) if key in row.get("macro_ids", [])]
+    linked_ids = {flow["artefato_id"] for activity in activities + contexts for flow in activity.get("fluxo_artefatos", [])}
+    artifacts = [(artifact, row) for artifact, row in reader.artifacts.items()
+                 if key in row.get("macro_ids", []) or artifact in linked_ids]
+    items = []
+    for artifact, row in artifacts:
+        lifecycle = []
+        for activity in activities + contexts:
+            activity_id = activity["id"]
+            interaction = next((item for item in row.get("interacoes", []) if item["atividade_id"] == activity_id), None)
+            if interaction is None:
+                continue
+            title = map_link(reader, key, activity["nome"], activity=activity_id) if activity_id in reader.activity_index else escape(activity["nome"])
+            if activity in contexts:
+                title += ' <small class="phase-context-label">Colaboração</small>'
+            badges = "".join(f'<span class="artifact-action action-{tone}">{escape(name)}</span>'
+                             for name, tone in artifact_actions(row, activity_id, reader.operations))
+            flow = ", ".join(FLOW_LABELS.get(value, value) for value in interaction.get("papeis_fluxo", []))
+            direction = f'<small class="phase-flow-label">Fluxo informacional: {escape(flow)}</small>' if flow else ""
+            lifecycle.append(f'<li><div>{title}</div><div class="artifact-actions">{badges}</div>{direction}</li>')
+        detail = f'<ul class="phase-lifecycle">{"".join(lifecycle)}</ul>' if lifecycle else '<p class="phase-record-note">Vínculo contextual na macroatividade; sem operação local especificada.</p>'
+        link = href(reader.index, reader.artifact_pages[artifact])
+        items.append(f'<li><details class="phase-artifact-detail" data-phase-artifact="{escape(artifact, quote=True)}">'
+                     f'<summary>{artifact_icon(row)}<span>{escape(row["nome"])}</span></summary>'
+                     f'{detail}<a class="phase-artifact-file" href="{link}">Abrir ficha do artefato</a></details></li>')
     return (f'<div id="{anchor}"><h3 tabindex="-1">{icon("artifact")}Artefatos <small>{len(artifacts)}</small></h3>'
-            f'<ul class="phase-artifacts">{links}</ul>{note}</div>')
+            '<p class="phase-record-note">Interações previstas por atividade, conforme aplicabilidade. '
+            'A ordem de leitura não determina uma sequência de execução.</p>'
+            f'<ul class="phase-artifacts">{"".join(items)}</ul>'
+            f'{note if description and not description.startswith("Inventário, interações e condições reconciliadas") else ""}</div>')
 
 
 def header_for(reader):
@@ -324,7 +394,7 @@ def role_dialog(reader):
             for activity in activity_ids:
                 link = map_link(reader, macro_key, reader.activities[activity]["nome"], activity=activity)
                 detail = reader.role_activity_detail(reader.index, key, activity)
-                activities.append(f'<li>{link}{detail}</li>')
+                activities.append(f'<li data-role-activity-detail="{escape(activity, quote=True)}" tabindex="-1">{link}{detail}</li>')
             heading = f'{order[macro_key]:02} · {reader.macros[macro_key]["nome"]}'
             phase_link = map_link(reader, macro_key, heading)
             description = f'<p><strong>Como atua:</strong> {escape(context)}</p>' if context else ""

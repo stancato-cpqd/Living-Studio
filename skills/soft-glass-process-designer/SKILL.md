@@ -53,3 +53,7 @@ Defina o recorte e razões suficientes para distinguir atividades representadas,
 
 ## Rastreabilidade de artefatos na jornada
 Para rastreabilidade, identifique os tipos previstos e operações do catálogo na versão formal e justifique o recorte. Artefato previsto sem instância não é criado; a definição oficial não é um histórico de execução. Consulte `contracts/PROCESS_DRIVEN_JOURNEYS.md`.
+
+### Organização do playbook por macroatividade
+
+Na visão interativa, renderize objetivo e aplicabilidade geral (incluindo colaboração transversal) antes de Atividades. Cada atividade mantém descrição, aplicabilidade específica, apoio AI-Assisted, papéis com responsabilidades contextualizadas derivadas das operações e artefatos com badges previstos. A lista consolidada de Artefatos é única por ID e abre o histórico **previsto** de interações por atividade (inclusive contextos colaborativos); mantém o ícone, link para ficha, ações e papéis informacionais sem inferir fronteiras, ordem obrigatória, conclusão ou execução. A visão interativa não repete `fluxo_macro` como uma lista independente de Entradas e saídas; preserva a semântica no catálogo, os destinos de busca e a documentação completa. Mostre Critérios de conclusão em seção própria, antes de Orientações e referências (riscos, controles, diretrizes e documentação relacionada). Não duplique conteúdo em novas fontes, não mude IDs/versões nem converta ações previstas em eventos observados nas jornadas. Valide todas as macroatividades, links, temas e regressões integradas de jornadas.

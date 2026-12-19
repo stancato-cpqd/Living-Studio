@@ -53,7 +53,13 @@
     for (const other of profiles.values()) other.hidden = other !== profile;
     back.hidden = false;
     roleDialog.querySelector('.map-library-body').scrollTop = 0;
-    back.focus();
+    const activity = link.dataset.roleActivity;
+    const detail = activity && [...profile.querySelectorAll('[data-role-activity-detail]')]
+      .find(item => item.dataset.roleActivityDetail === activity);
+    if (detail) {
+      detail.focus({preventScroll: true});
+      detail.scrollIntoView({block: 'nearest'});
+    } else back.focus();
   }
 
   function filterGlossary() {

@@ -589,3 +589,57 @@ html[data-sg-theme="light"] .playbook-home .station-label {
   background: #fcfbfff2; color: #302d48; border-color: #bfaedb; box-shadow: 0 4px 12px #50378030;
 }
 html[data-sg-theme="light"] .map-definition-tooltip { background: var(--sg-surface); border-color: var(--sg-border); }
+
+/* Macroactivity playbook: applicability before execution, lifecycle by artifact,
+   and completion independent of general guidance. */
+.phase-overview { margin-block-end: 18px; }
+.phase-overview .phase-section { margin-block: 0; }
+.phase-completion {
+  margin-block-start: 18px;
+  padding: 14px;
+  border: 1px solid var(--sg-border);
+  border-inline-start: 3px solid var(--playbook-accent);
+  border-radius: 10px;
+  background: var(--sg-surface);
+  color: var(--sg-text);
+  line-height: 1.55;
+}
+.phase-completion h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; font-size: 1.125rem; }
+.phase-completion h3 svg { width: 18px; flex: none; fill: none; stroke: var(--playbook-accent); stroke-width: 1.6; }
+.phase-completion p { margin-block: 8px; }
+.phase-activity-roles { margin-block: 12px; }
+.phase-activity-roles h4 { margin: 0 0 8px; font-size: 1rem; color: var(--sg-text); }
+.playbook-home .phase-roles a { gap: 6px; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+.phase-roles .role-portrait { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; flex: none; }
+.phase-flow-anchor { display: block; }
+.phase-artifact-detail {
+  border: 1px solid var(--sg-border);
+  border-radius: 10px;
+  min-width: 0;
+}
+.phase-artifact-detail > summary {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center; gap: 10px; min-height: 48px; padding: 8px 13px;
+  cursor: pointer; list-style: none; color: var(--sg-text);
+}
+.phase-artifact-detail > summary::-webkit-details-marker { display: none; }
+.phase-artifact-detail > summary::after {
+  content: ""; width: 7px; height: 7px; border: solid var(--sg-secondary);
+  border-width: 0 1.5px 1.5px 0; transform: rotate(45deg);
+}
+.phase-artifact-detail[open] > summary::after { transform: rotate(225deg); }
+.phase-artifact-detail[open] > summary { border-bottom: 1px solid var(--sg-border); }
+.phase-artifact-detail > summary:hover { color: var(--playbook-accent); }
+.playbook-home .phase-artifacts .phase-lifecycle {
+  display: grid; gap: 10px; margin: 0; padding: 12px 14px; list-style: none;
+}
+.phase-lifecycle li { display: grid; gap: 4px; min-width: 0; border-inline-start: 2px solid var(--sg-border); padding-inline-start: 10px; }
+.playbook-home .phase-artifacts .phase-lifecycle a, .playbook-home .phase-artifacts .phase-artifact-file {
+  display: inline; padding: 0; min-height: 0; border: 0; border-radius: 0;
+  font-size: .9375rem; color: var(--playbook-accent); text-decoration: underline; text-underline-offset: 3px;
+}
+.playbook-home .phase-artifacts .phase-lifecycle a > :last-child { font-size: inherit; }
+.playbook-home .phase-artifacts .phase-artifact-file { display: inline-block; margin: 0 14px 14px; }
+.phase-artifact-detail > .phase-record-note { margin-inline: 14px; }
+.phase-flow-label, .phase-context-label { font-size: .8125rem; color: var(--sg-secondary); }
+.map-role-profile [data-role-activity-detail]:focus { outline: 2px solid var(--playbook-accent); outline-offset: 3px; }

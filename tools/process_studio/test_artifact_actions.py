@@ -153,5 +153,58 @@ class ArtifactActionsTests(unittest.TestCase):
                                           (artifact["id"], interaction["atividade_id"]))
 
 
+
+    def test_playbook_macro_structure_and_consolidated_lifecycle(self):
+        model, _ = read_process(SOURCE)
+        reader = ProcessReader(model)
+        self.assertEqual(len(reader.macro_index), 7)
+        for position, (key, macro) in enumerate(reader.macro_index.items(), 1):
+            with self.subTest(macro=key):
+                html = phase_detail(reader, key, position, 7)
+                overview = html.index('class="phase-overview"')
+                tasks = html.index('class="phase-tasks"')
+                completion = html.index('class="phase-completion"')
+                guidance = html.index('class="phase-guidance"')
+                artifacts = html.index('class="phase-artifacts"')
+                self.assertLess(overview, tasks)
+                self.assertIn("Aplicabilidade", html[overview:tasks])
+                self.assertNotIn(">Entradas e saídas</summary>", html)
+                self.assertLess(tasks, artifacts)
+                self.assertLess(artifacts, completion)
+                self.assertLess(completion, guidance)
+                self.assertIn("Critérios de conclusão", html[completion:guidance])
+                self.assertIn("Orientações e referências", html[guidance:])
+                self.assertIn('class="phase-flow-anchor"', html)
+                expected = {artifact_id for artifact_id, row in reader.artifacts.items()
+                            if key in row.get("macro_ids", [])}
+                self.assertEqual(html.count('data-phase-artifact='), len(expected))
+                for artifact_id in expected:
+                    self.assertEqual(html.count(f'data-phase-artifact="{artifact_id}"'), 1)
+                for activity in macro["subatividades"]:
+                    activity_id = activity["atividade_id"]
+                    part = html.split(f'data-search-activity="{activity_id}"', 1)[1].split("</details></li>", 1)[0]
+                    roles = [role for role in reader.roles if activity_id in reader.role_operations[role]]
+                    if roles:
+                        self.assertIn('class="phase-activity-roles"', part)
+                        self.assertLess(part.index('class="phase-activity-roles"'), part.index('class="activity-artifacts"'))
+                        self.assertEqual(part.count(f'data-role-activity="{activity_id}"'), len(roles))
+                if key in ("A", "P"):
+                    self.assertIn("colaborativ", html[overview:tasks].casefold())
+                    self.assertIn("Decomposição e refinamento colaborativos", html[artifacts:completion])
+        discovery = phase_detail(reader, "D", 1, 7)
+        prd = discovery.split('data-phase-artifact="ART-004"', 1)[1].split("</details>", 1)[0]
+        for activity in ("Compreender o problema", "Explorar alternativas de solução",
+                         "Avaliar hipóteses e viabilidade", "Definir e consolidar a solução"):
+            self.assertIn(activity, prd)
+        self.assertIn("Criado", prd)
+        self.assertIn("Atualizado", prd)
+        self.assertIn("Validado", prd)
+        self.assertIn("Abrir ficha do artefato", prd)
+        analysis = phase_detail(reader, "A", 2, 7)
+        self.assertIn('data-phase-artifact="ART-012"', analysis)
+        self.assertIn('data-phase-artifact="ART-019"', analysis)
+        self.assertIn('data-phase-artifact="ART-034"', analysis)
+
+
 if __name__ == "__main__":
     unittest.main()
