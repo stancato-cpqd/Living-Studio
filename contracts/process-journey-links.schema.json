@@ -98,6 +98,12 @@
               "$ref": "#/$defs/id"
             }
           },
+          "enablerIds": {
+            "description": "Habilitadores efetivamente utilizados neste momento; não confundir com aplicabilidade.",
+            "type": "array",
+            "uniqueItems": true,
+            "items": {"$ref": "#/$defs/id"}
+          },
           "roleId": {
             "type": [
               "string",

@@ -75,7 +75,10 @@
       "activityId": "D.1",
       "artifactIds": [],
       "roleId": null,
-      "actions": []
+      "actions": [],
+      "enablerIds": [
+        "ai-assisted"
+      ]
     },
     {
       "beatId": "B-006",
@@ -99,6 +102,9 @@
           "instanceId": "INI-001",
           "operation": "C"
         }
+      ],
+      "enablerIds": [
+        "ai-assisted"
       ]
     },
     {
@@ -140,7 +146,10 @@
       "activityId": "D.1",
       "artifactIds": [],
       "roleId": null,
-      "actions": []
+      "actions": [],
+      "enablerIds": [
+        "ai-assisted"
+      ]
     },
     {
       "beatId": "B-013",
@@ -172,6 +181,9 @@
           "operation": "A",
           "reviewReason": "A atualização intermediária do ticket no roteiro preexistente ocorre antes de D.4; revisar na próxima revisão narrativa."
         }
+      ],
+      "enablerIds": [
+        "ai-assisted"
       ]
     },
     {
@@ -230,7 +242,10 @@
       "activityId": "D.1",
       "artifactIds": [],
       "roleId": null,
-      "actions": []
+      "actions": [],
+      "enablerIds": [
+        "ai-assisted"
+      ]
     },
     {
       "beatId": "B-024",
@@ -317,6 +332,9 @@
           "operation": "A",
           "reviewReason": "A atualização de acompanhamento ocorre antes da consolidação D.4; revisar na próxima revisão narrativa."
         }
+      ],
+      "enablerIds": [
+        "ai-assisted"
       ]
     },
     {

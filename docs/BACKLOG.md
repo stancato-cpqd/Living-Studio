@@ -87,3 +87,6 @@ O backlog anterior à migração está preservado no histórico Git deste arquiv
 
 ### F05 — Jornadas orientadas pelo processo (incremento piloto)
 Integração das referências formais, autoria e validação de ações mapeadas, barra contextual opt-in para Jataí. Acompanha [#77](https://github.com/stancato-cpqd/Living-Studio/issues/77), [#17](https://github.com/stancato-cpqd/Living-Studio/issues/17), [#19](https://github.com/stancato-cpqd/Living-Studio/issues/19) e [#22](https://github.com/stancato-cpqd/Living-Studio/issues/22). Painel contextual (Atividade, Papéis e Artefatos) e mapa sincronizado implementados no piloto; rastreabilidade por instância, histórico sincronizado e relações explícitas implementadas no piloto ([#41](https://github.com/stancato-cpqd/Living-Studio/issues/41)). Handoffs entre incrementos, transições FLSA e múltiplas versões no build permanecem evoluções posteriores.
+
+### F06 — Habilitadores estratégicos
+Perspectiva IA-assisted e Jataí, orientações contextuais, navegação bidirecional e rastreabilidade explícita nas jornadas. Acompanha [#103](https://github.com/stancato-cpqd/Living-Studio/issues/103).

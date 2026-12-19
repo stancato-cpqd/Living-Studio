@@ -15,8 +15,9 @@ from tools.process_studio.artifact_types import artifact_icon
 from tools.process_studio.adapter import ProcessInputError, read_process
 from tools.character_library import LIBRARY, asset_path, process_role_characters
 from tools.process_studio.exports import ProcessExports
+from tools.process_studio.enablers import catalog_html, detail_html, guidance_html, title_link, AI_PREFIX
 from tools.process_studio.playbook import (
-    document_dialog, glossary_dialog, header_for, map_layout, phase_detail, role_dialog, search_dialog, search_navigation,
+    document_dialog, enabler_dialog, glossary_dialog, header_for, map_layout, phase_detail, role_dialog, search_dialog, search_navigation,
     sidebar, station_labels,
 )
 from tools.process_studio.process_map import build_map, main_flow_body, map_body, read_portraits
@@ -165,6 +166,28 @@ class ProcessReader:
         self.activity_anchors = {heading: key for key, (_, heading) in self.activity_index.items()}
         self.journey_activities = defaultdict(list)
         self.journey_artifacts = defaultdict(list)
+        self.journey_enablers = defaultdict(list)
+        enablers = model.get("habilitadores", {})
+        self.enablers = enablers.get("catalogo", {})
+        self.enabler_guidance = enablers.get("orientacoes", {})
+        self.enabler_inverse = enablers.get("inverso", {})
+        self.enabler_ai_blocks = enablers.get("blocos_ia", {})
+        self.enabler_index = root / "habilitadores" / "index.html"
+        self.enabler_pages = {key: self.enabler_index.parent / (segment(key) + ".html") for key in self.enablers}
+        # Insert new orientations immediately after the original IA block, or before
+        # artifact flow if a future activity has no IA guidance. No source blocks are duplicated.
+        self.enabler_after = {}
+        for macro, record in self.macro_index.items():
+            objectives = record.get("objetivo_bloco_ids", [])
+            if objectives and self.enablers:
+                self.enabler_after[objectives[-1]] = (macro, True)
+            for activity in record["subatividades"]:
+                aid = activity["atividade_id"]
+                narrative, applicability, assisted, flows = self.activity_parts(activity.get("conteudo_bloco_ids", []))
+                candidates = assisted or applicability or narrative or [activity["heading_bloco_id"]]
+                if self.enabler_guidance.get(aid):
+                    self.enabler_after[candidates[-1]] = (aid, False)
+
         self.artifact_index = root / "artefatos" / "index.html"
         self.artifact_pages = {key: self.artifact_index.parent / (segment(key) + ".html") for key in self.artifacts}
         self.role_index = root / "papeis" / "index.html"
@@ -178,6 +201,8 @@ class ProcessReader:
             ("Índice", self.document_index), ("Artefatos", self.artifact_index),
             ("Papéis", self.role_index), ("Glossário", self.glossary), ("Buscar", self.search),
         )
+        if self.enablers:
+            self.navigation += (("Habilitadores", self.enabler_index),)
         if journeys_entry is not None:
             self.navigation += (("Jornadas", journeys_entry),)
         if self.map_page is not None:
@@ -264,7 +289,7 @@ class ProcessReader:
         )
 
     def search_form(self, page, *, filters=False):
-        kinds = ("Seção", "Trecho", "Atividade", "Artefato", "Papel", "Glossário")
+        kinds = ("Seção", "Trecho", "Atividade", "Artefato", "Papel", "Glossário") + (("Habilitador",) if self.enablers else ())
         options = "".join(f"<option>{kind}</option>" for kind in kinds)
         select = (
             '<div class="search-filter"><label for="kind">Tipo de resultado</label>'
@@ -323,7 +348,7 @@ class ProcessReader:
                 flows.append(key)
             elif text.startswith("aplicabilidade:"):
                 applicability.append(key)
-            elif text.startswith(("apoio ai-assisted:", "ai-assisted:")):
+            elif AI_PREFIX.match(text):
                 assisted.append(key)
             else:
                 narrative.append(key)
@@ -351,6 +376,11 @@ class ProcessReader:
             else:
                 flush()
                 output.append(markup)
+            if key in self.enabler_after:
+                flush()
+                target, macro = self.enabler_after[key]
+                output.append(guidance_html(self, page, target, exclude=() if macro else ("ai-assisted",),
+                                            macro=macro, prefix=id_prefix))
         flush()
         return "".join(output)
 
@@ -448,6 +478,10 @@ class ProcessReader:
         block = self.blocks[identifier]
         anchor = escape(id_prefix + identifier)
         kind = block["tipo"]
+        if identifier in self.enabler_ai_blocks:
+            # The authoritative IA block remains searchable and keeps its stable anchor.
+            return (f'<section class="enabler-guidance" id="{anchor}"><h4>{title_link(self, page, "ai-assisted")}</h4>'
+                    f'<p>{escape(AI_PREFIX.sub("", block["texto"].strip()))}</p></section>')
         if kind in ("espaco", "quebra_secao"):
             return f'<span class="empty-block" id="{anchor}"></span>'
         if kind == "tabela":
@@ -504,7 +538,8 @@ class ProcessReader:
             exports += self.exports.figure(page, downloads=True)
             exports += (f'<p><a href="{href(page, self.exports.archive)}" download>Baixar pacote completo (ZIP)</a> · '
                         + linked(page, self.map_page, "Consultar fluxo operacional completo") + '</p>')
-        return self.search_form(page) + opening + exports + "".join(
+        pillars = section("Habilitadores estratégicos", catalog_html(self, page)) if self.enablers else ""
+        return self.search_form(page) + opening + pillars + exports + "".join(
             section(title, '<ul class="directory-grid">' + "".join(
                 card(page, self.section_pages[key], key, self.sections[key]["titulo"]) for key in keys
             ) + "</ul>") for title, keys in groups if keys
@@ -527,6 +562,11 @@ class ProcessReader:
         text = self.blocks[term["bloco_id"]].get("texto", "")
         return text.removeprefix(term["termo"] + " — ")
 
+    def glossary_enabler_link(self, page, term):
+        names = {"AI-Assisted": "ai-assisted", "IA-assisted": "ai-assisted", "Jataí": "jatai"}
+        key = names.get(term["termo"])
+        return f'<p>{title_link(self, page, key)} · Ver aplicação no processo</p>' if key in self.enablers else ""
+
     def glossary_backlinks(self, term):
         items = []
         for section_id, block_id in sorted(self.glossary_occurrences[term["id"]]):
@@ -545,7 +585,7 @@ class ProcessReader:
             entries = "".join(
                 f'<dt id="{escape(row["id"])}"><a class="term-anchor" href="#{quote(row["id"], safe="")}">'
                 f'{escape(row["termo"])}</a></dt><dd>{escape(self.glossary_definition(row))}'
-                f' <a class="source-link" href="{self.block_link(self.glossary, row["bloco_id"])}">Ver na seção</a>{self.glossary_backlinks(row)}</dd>'
+                f' <a class="source-link" href="{self.block_link(self.glossary, row["bloco_id"])}">Ver na seção</a>{self.glossary_enabler_link(self.glossary, row)}{self.glossary_backlinks(row)}</dd>'
                 for row in terms
             )
             panels.append(f'<section class="panel glossary-group" id="letra-{escape(letter)}">'
@@ -706,6 +746,8 @@ class ProcessReader:
             add("Artefato", key, row["nome"], content, self.artifact_pages[key])
         for key, row in self.roles.items():
             add("Papel", key, row["nome"], "", self.role_pages[key])
+        for key, row in self.enablers.items():
+            add("Habilitador", key, row["nome"], " ".join([row["descricao"], row["proposito"], *row["beneficios"]]), self.enabler_pages[key])
         for term in self.semantic.get("glossario", []):
             add("Glossário", term["id"], term["termo"], self.glossary_definition(term), self.glossary, term["id"],
                 tipo="Definição", grupo="Glossário")
@@ -748,8 +790,13 @@ class ProcessReader:
                    for index, key in enumerate(nodes, start=1) if key in self.macro_index}
         body = map_body(self.index, map_layout(self.map_profile, prototype=is_software), nodes, {},
                         playbook_sidebar=sidebar(self, nodes), station_labels=labels, playbook_details=details)
+        if self.enablers:
+            status = ('<div class="enabler-map-status" data-enabler-map-status hidden>'
+                      '<span data-enabler-map-label role="status"></span>'
+                      '<button type="button" class="theme-button" data-enabler-clear>Limpar destaque</button></div>')
+            body = body.replace('<div class="map-viewport"', status + '<div class="map-viewport"', 1)
         return ('<div class="playbook-home">' + search_navigation() + body
-                + search_dialog(self) + role_dialog(self) + glossary_dialog(self) + document_dialog() + '</div>'
+                + search_dialog(self) + role_dialog(self) + enabler_dialog(self) + glossary_dialog(self) + document_dialog() + '</div>'
                 '<div class="playbook-document" id="documentacao">' + self.index_body() + '</div>')
 
     def render_map(self, origin):
@@ -774,7 +821,8 @@ class ProcessReader:
         exports = self.exports.figure(self.overview, downloads=True)
         if not exports:
             exports = '<p>' + linked(self.overview, self.exports.view, "Visualizar e baixar documentação") + '</p>'
-        return exports + section("Macroatividades", '<ul class="directory-grid">' + "".join(cards) + "</ul>")
+        pillars = section("Habilitadores estratégicos", catalog_html(self, self.overview)) if self.enablers else ""
+        return pillars + exports + section("Macroatividades", '<ul class="directory-grid">' + "".join(cards) + "</ul>")
 
     def render(self):
         origin = ((self.process["nome"], self.index),)
@@ -807,6 +855,11 @@ class ProcessReader:
             for key in sorted(self.roles, key=lambda key: fold(self.roles[key]["nome"]))
         ) + "</ul>", origin)
         self.page(self.glossary, "Glossário", self.glossary_body(), origin)
+        if self.enablers:
+            self.page(self.enabler_index, "Habilitadores", catalog_html(self, self.enabler_index), origin)
+            for key, row in self.enablers.items():
+                self.page(self.enabler_pages[key], row["nome"], detail_html(self, self.enabler_pages[key], key),
+                          (*origin, ("Habilitadores", self.enabler_index)))
         for key, artifact in self.artifacts.items():
             self.artifact_page(key, artifact, origin)
         for key, role in self.roles.items():

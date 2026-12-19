@@ -5,6 +5,7 @@ from html import escape
 from urllib.parse import quote
 
 from tools.process_studio.artifact_types import artifact_icon
+from tools.process_studio.enablers import catalog_html, detail_html, enabler_icon
 from tools.process_studio.process_map import rule_card
 from tools.process_studio.preview import PROCESS_STATES, FLOW_LABELS, artifact_actions, asset_href, href, label, ordered_macro_artifacts
 
@@ -301,6 +302,11 @@ def sidebar(reader, nodes):
                 f'<span class="playbook-reference-label"><strong>{title}</strong>{detail}</span>'
                 f'<span class="playbook-reference-chevron" aria-hidden="true">›</span></a>')
 
+    enablers = ""
+    if reader.enablers:
+        enabler_art = ''.join(enabler_icon(row) for row in reader.enablers.values())
+        enablers = perspective(reader.enabler_index, "Habilitadores", f"{len(reader.enablers)} pilares estratégicos",
+                               f'<span class="enabler-pair">{enabler_art}</span>', "playbook-enablers")
     shortcuts = reference(href(reader.index, reader.glossary), "Glossário", "book",
                           count=f"{len(reader.glossary_terms)} verbetes", library="playbook-book")
     shortcuts += reference(href(reader.index, reader.document_index), "Documentação do processo", "artifact",
@@ -313,7 +319,7 @@ def sidebar(reader, nodes):
   <ol class="playbook-phases">{"".join(phases)}</ol>
   {flow}
   <h2>Explore por perspectiva</h2>
-  <div class="playbook-perspectives">{roles}{artifacts}</div>
+  <div class="playbook-perspectives">{roles}{artifacts}{enablers}</div>
   <h2 id="playbook-references-title">Referências do processo</h2>
   <nav class="playbook-context-links" aria-labelledby="playbook-references-title">{shortcuts}</nav>
 </div>"""
@@ -494,7 +500,7 @@ def glossary_dialog(reader):
         usages = f'<h3>Onde aparece no mapa</h3><ul>{"".join(links)}</ul>' if links else ""
         entries.append(
             f'<details class="map-glossary-entry" id="map-term-{escape(row["id"])}" data-map-term>'
-            f'<summary>{escape(name)}</summary><p>{escape(reader.glossary_definition(row))}</p>{usages}</details>'
+            f'<summary>{escape(name)}</summary><p>{escape(reader.glossary_definition(row))}</p>{reader.glossary_enabler_link(reader.index, row)}{usages}</details>'
         )
     return f"""
 <dialog class="playbook-search playbook-library" aria-label="Glossário do processo" data-map-library="playbook-book">
@@ -518,3 +524,14 @@ def document_dialog():
   </header>
   <div class="map-library-body map-reader-body" data-reader-body></div>
 </dialog>"""
+
+def enabler_dialog(reader):
+    if not reader.enablers:
+        return ""
+    details = "".join(
+        f'<article data-enabler-detail="{key}" hidden>{detail_html(reader, reader.index, key, map_links=True)}</article>'
+        for key in reader.enablers)
+    return ('<dialog class="playbook-search playbook-library" data-map-library="playbook-enablers" aria-label="Habilitadores">'
+            '<header class="map-library-bar"><button type="button" data-enabler-back hidden>‹ Voltar à galeria</button>'
+            '<strong data-enabler-title>Habilitadores</strong><button type="button" data-library-close aria-label="Fechar">×</button></header>'
+            f'<div class="map-library-body"><div data-enabler-gallery>{catalog_html(reader, reader.index)}</div>{details}</div></dialog>')

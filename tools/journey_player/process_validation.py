@@ -65,13 +65,15 @@ def validate_formal_links(data, scenario, reader, *, allow_review=False):
         elif beat.get("speaker") and beat["speaker"] != "ai-agent":
             require(bool(row.get("reason")), f"{key}: papel não resolvido sem justificativa")
         if activity is None:
-            require(row.get("reason") and not row["artifactIds"] and not row["actions"],
+            require(row.get("reason") and not row["artifactIds"] and not row["actions"] and not row.get("enablerIds"),
                     f"{key}: contexto externo exige justificativa e não pode indicar ações formais")
         else:
             require(activity in scope and scope[activity] == "represented", f"{key}: atividade fora do escopo representado")
             covered.add(activity)
             allowed = {i["artefato_id"] for i in reader.activities[activity].get("fluxo_artefatos", [])}
             require(set(row["artifactIds"]) <= allowed, f"{key}: artefato fora do fluxo")
+            require(set(row.get("enablerIds", [])) <= set(getattr(reader, "enabler_guidance", {}).get(activity, {})),
+                    f"{key}: habilitador fora das orientações da atividade")
         for action in row["actions"]:
             eid, instance, op = action["eventId"], action["instanceId"], action["operation"]
             require(eid in event_index and cursor < event_index[eid] <= next_cursor and eid not in action_events,

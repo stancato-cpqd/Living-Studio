@@ -234,3 +234,25 @@ html[data-sg-theme="dark"] .action-published { color: #f6c8e8; background: #5635
   .studio-map-return span { display: none; }
   .studio-map-return small { display: inline; }
 }
+
+/* Strategic enablers share the same outline icon language in both themes. */
+.enabler-icon { flex: 0 0 auto; vertical-align: middle; width: 1.35em; height: 1.35em; }
+.enabler-violet { color: #a78bfa; }
+.enabler-amber { color: #fbbf24; }
+html[data-sg-theme="light"] .enabler-violet { color: #6d28d9; }
+html[data-sg-theme="light"] .enabler-amber { color: #925b08; }
+.enabler-heading { display: inline-flex; align-items: center; gap: .55rem; color: var(--sg-text); font-weight: 650; }
+.enabler-guidance { margin-block: 12px; }
+.enabler-guidance h4 { margin: 0 0 5px; font-size: 1rem; }
+.enabler-guidance p, .enabler-card p, .enabler-activity p, .enabler-hero p { margin: 0; overflow-wrap: anywhere; }
+.enabler-count { color: var(--sg-secondary); font-size: .88rem; }
+.enabler-gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px; }
+.enabler-card { padding: 16px; border: 1px solid var(--sg-border); border-radius: 12px; background: var(--sg-surface); display: grid; gap: 9px; }
+.enabler-hero { display: flex; align-items: center; gap: 16px; }
+.enabler-hero > svg { width: 36px; height: 36px; }
+.enabler-hero h2 { margin: 0; }
+.enabler-phase { margin: 12px 0; padding: 12px 0; border-top: 1px solid var(--sg-border); }
+.enabler-phase h4 { margin: 0 0 8px; }
+.enabler-activity { margin: 12px 0 0 12px; }
+.enabler-activity a { font-weight: 600; }
+.enabler-detail { min-width: 0; overflow-wrap: anywhere; }

@@ -45,3 +45,8 @@ Atualizado em 2026-12-12. Escopo: pacotes candidatos de projeto, ainda não inst
 ## Evidência e limites
 
 Os testes locais confirmaram hashes, sintaxe Python, validação positiva/negativa dos handoffs e do pacote de imagens. A Process Designer candidata também passou na verificação de contrato compartilhado e em dois mapas estruturais (atendimento ilustrativo e software sem processo). Uma proposta textual não é submetida ao validador de imagens. O compilador completo e a importação ainda não foram testados; não há comprovação da experiência visual dinâmica. Expressões e poses no palco continuam dependentes de implementação no player. Os arquivos do Drive foram verificados e publicados em forma expandida no GitHub.
+
+### Habilitadores estratégicos
+- Validar catálogo e extensão da versão; preservar os blocos IA-assisted e gerar vínculos inversos a partir das atividades.
+- Validar as duas perspectivas, glossário, documentação e temas; manter ícones outline acessíveis.
+- Validar `enablerIds` opcionais no sidecar /2; distinguir aplicabilidade e uso demonstrado, Jataí produto e plataforma de reúso. Não inventar ações nem ganhos medidos.

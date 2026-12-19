@@ -64,15 +64,15 @@ class ArtifactActionsTests(unittest.TestCase):
             self.assertEqual(html.count(f'id="{identifier}"'), 1)
         part = html.split('id="' + subactivity["conteudo_bloco_ids"][0] + '"', 1)[1]
         self.assertLess(part.index('class="activity-description"'), part.index(">Aplicabilidade<"))
-        self.assertLess(part.index(">AI-Assisted<"), part.index('class="activity-artifacts"'))
+        self.assertLess(part.index(">IA-assisted<"), part.index('class="activity-artifacts"'))
 
     def test_discovery_render_uses_source_operations_and_preserves_links(self):
         model, _ = read_process(SOURCE)
         reader = ProcessReader(model)
         html = phase_detail(reader, "D", 1, 7)
         part = html.split('data-search-activity="D.1"', 1)[1].split("</details></li>", 1)[0]
-        self.assertLess(part.index(">Aplicabilidade<"), part.index(">AI-Assisted<"))
-        self.assertLess(part.index(">AI-Assisted<"), part.index('class="artifact-heading"'))
+        self.assertLess(part.index(">Aplicabilidade<"), part.index(">IA-assisted<"))
+        self.assertLess(part.index(">IA-assisted<"), part.index('class="artifact-heading"'))
         self.assertNotIn("Intermediário", part)
         self.assertNotIn("class=\"structured\"", part)
         self.assertNotIn("Ações previstas, conforme aplicabilidade.", part)

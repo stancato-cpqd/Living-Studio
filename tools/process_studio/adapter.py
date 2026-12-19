@@ -596,6 +596,14 @@ def read_process(source):
     model, report = adapt(data)
     if profile.is_file():
         model["sha256_tipos_visuais"] = report["sha256_tipos_visuais"] = sha256(types_raw).hexdigest()
+    enabler_profile = source.with_name("enablers.json")
+    if enabler_profile.is_file():
+        from tools.process_studio.enablers import index_enablers
+        enabler_raw = enabler_profile.read_bytes()
+        model["habilitadores"] = index_enablers(model, json.loads(
+            enabler_raw.decode("utf-8-sig"), object_pairs_hook=unique_keys, parse_constant=reject_constant))
+        model["sha256_habilitadores"] = report["sha256_habilitadores"] = sha256(enabler_raw).hexdigest()
+        report["habilitadores"] = len(model["habilitadores"]["catalogo"])
     digest = sha256(raw).hexdigest()
     model["sha256_origem"] = report["sha256_origem"] = digest
     return model, report

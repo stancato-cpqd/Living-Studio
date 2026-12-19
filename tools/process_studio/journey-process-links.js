@@ -34,6 +34,9 @@
   if (formal) {
     const buttons = [...formal.querySelectorAll('[data-formal-macro]')];
     const label = formal.querySelector('#formalCurrentActivity');
+    const enablerChips = [...formal.querySelectorAll('[data-formal-enabler]')];
+    const chipGroup = formal.querySelector('[data-formal-enabler-chips]');
+    const enablerNote = dialog.querySelector('[data-formal-enabler-note]');
     const content = dialog.querySelector('[data-formal-context-content]');
     const role = dialog.querySelector('[data-formal-context-role]');
     const observed = dialog.querySelector('[data-formal-observed]');
@@ -142,6 +145,14 @@
     }
     document.addEventListener('living-studio:process-frame', ({detail: {index, kind}}) => {
       active = kind === 'dialogue' ? rows[index] : null;
+      const utilized = new Set(active?.enablerIds || []);
+      for (const chip of enablerChips) chip.hidden = !utilized.has(chip.dataset.formalEnabler);
+      if (chipGroup) chipGroup.hidden = !utilized.size;
+      if (enablerNote) {
+        enablerNote.hidden = !utilized.size;
+        enablerNote.textContent = utilized.size
+          ? 'Uso demonstrado nesta cena: ' + enablerChips.filter(chip => !chip.hidden).map(chip => chip.textContent.trim()).join(', ') : '';
+      }
       const limit = kind === 'summary' ? rows.length : index + (kind === 'dialogue' ? 1 : 0);
       const traversed = rows.slice(0, Math.max(0, limit));
       const visited = new Set(traversed.map(row => row.macro));

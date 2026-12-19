@@ -1,0 +1,87 @@
+"""Regression of the strategic enabler model, both perspectives and journey annotations."""
+import copy
+import json
+from pathlib import Path, PurePosixPath
+import unittest
+
+from tools.process_studio.adapter import read_process
+from tools.process_studio.enablers import index_enablers
+from tools.process_studio.reader import ProcessReader
+from tools.process_studio.playbook import phase_detail
+from tools.journey_player.process_links import resolve_scene_links
+from tools.journey_player.process_validation import validate_formal_links
+
+ROOT = Path(__file__).resolve().parents[2]
+SOURCE = ROOT / "process-content/0.12/process.json"
+PILOT = ROOT / "journeys/jatai-autosservico-cap01-piloto"
+
+
+class EnablerTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.model, cls.report = read_process(SOURCE)
+        cls.profile = json.loads(SOURCE.with_name("enablers.json").read_text())
+
+    def test_inverse_is_derived_from_source_and_preserves_every_ai_block(self):
+        e = self.model["habilitadores"]
+        self.assertEqual(set(e["catalogo"]), {"ai-assisted", "jatai"})
+        self.assertEqual(len(e["blocos_ia"]), 32)
+        self.assertEqual(set(e["inverso"]["ai-assisted"]), {"D", "A", "P", "S", "I", "V", "R"})
+        self.assertEqual(sum(map(len, e["inverso"]["ai-assisted"].values())), 32)
+        self.assertEqual(sum(map(len, e["inverso"]["jatai"].values())), 28)
+        self.assertNotIn("jatai", e["orientacoes"]["D.1"])
+        # Editing a relationship automatically changes the reverse index.
+        p = copy.deepcopy(self.profile)
+        del p["orientacoes"]["D.2"]
+        self.assertNotIn("D.2", index_enablers(self.model, p)["inverso"]["jatai"]["D"])
+
+    def test_invalid_profile_rejected(self):
+        for mutate in (
+            lambda p: p.update(versao="9"),
+            lambda p: p["orientacoes"].update({"D.99": {"jatai": "Orientação"}}),
+            lambda p: p["orientacoes"].update({"D.2": {"unknown": "Orientação"}}),
+            lambda p: p["orientacoes"].update({"D.2": {"jatai": " "}}),
+            lambda p: p["orientacoes"]["D.2"].update({"ai-assisted": "Duplicada"}),
+            lambda p: p["habilitadores"].append(p["habilitadores"][0]),
+        ):
+            p = copy.deepcopy(self.profile)
+            mutate(p)
+            with self.assertRaises(ValueError):
+                index_enablers(self.model, p)
+
+    def test_render_uses_same_content_in_activity_detail_and_document(self):
+        reader = ProcessReader(self.model)
+        phase = phase_detail(reader, "D", 1, 7)
+        first, second = phase.split('data-search-activity="D.1"', 1)[1].split('data-search-activity="D.2"', 1)
+        self.assertIn('data-enabler-link="ai-assisted"', first)
+        self.assertNotIn('data-enabler-link="jatai"', first)
+        second = second.split('data-search-activity="D.3"', 1)[0]
+        self.assertLess(second.index('data-enabler-link="ai-assisted"'), second.index('data-enabler-link="jatai"'))
+        self.assertLess(second.index('data-enabler-link="jatai"'), second.index('class="artifact-heading"'))
+        paths = reader.render()
+        jatai = paths[reader.enabler_pages["jatai"]]
+        guide = reader.enabler_guidance["D.2"]["jatai"]["texto"]
+        self.assertIn(guide, jatai)
+        self.assertIn(guide, second)
+        self.assertIn(guide, paths[reader.section_pages[reader.macro_index["D"]["secao_id"]]])
+        self.assertIn(guide, paths[reader.exports.markdown])
+        self.assertIn('data-map-jump="D" data-map-activity="D.2"', paths[reader.index])
+        self.assertIn('data-enabler-link="jatai"', paths[reader.glossary])
+        self.assertTrue(any(r["tipo"] == "Habilitador" and r["id"] == "jatai" for r in reader.search_rows()))
+
+    def test_pilot_demonstrates_ai_without_inventing_jatai_reuse(self):
+        reader = ProcessReader(self.model)
+        scenario = json.loads((PILOT / "journey.json").read_text())["scenario"]
+        source = PILOT / "journey.process-links.json"
+        result = resolve_scene_links(source, scenario, reader, PurePosixPath("journeys/pilot.html"))
+        self.assertEqual(len(reader.journey_enablers["ai-assisted"]), 6)
+        self.assertFalse(reader.journey_enablers["jatai"])
+        self.assertIn("não comprovam uso nesta cena", result["contexts"])
+        data = json.loads(source.read_text())
+        data["scenes"][0]["enablerIds"] = ["jatai"]
+        with self.assertRaisesRegex(ValueError, "habilitador fora"):
+            validate_formal_links(data, scenario, reader, allow_review=True)
+
+
+if __name__ == "__main__":
+    unittest.main()

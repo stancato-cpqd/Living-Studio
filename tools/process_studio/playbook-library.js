@@ -3,6 +3,63 @@
   const dialogs = new Map([...home.querySelectorAll('[data-map-library]')].map(dialog => [dialog.dataset.mapLibrary, dialog]));
   const roleDialog = dialogs.get('playbook-team');
   const glossary = dialogs.get('playbook-book');
+  const enablers = dialogs.get('playbook-enablers');
+  const enablerGallery = enablers?.querySelector('[data-enabler-gallery]');
+  const enablerBack = enablers?.querySelector('[data-enabler-back]');
+  const enablerTitle = enablers?.querySelector('[data-enabler-title]');
+  const enablerDetails = new Map([...(enablers?.querySelectorAll('[data-enabler-detail]') || [])]
+    .map(item => [item.dataset.enablerDetail, item]));
+  const enablerStatus = home.querySelector('[data-enabler-map-status]');
+  let enablerOrigin;
+  function showEnablers(key = null, origin = null) {
+    if (!enablers) return;
+    if (origin) enablerOrigin = origin;
+    const profile = enablerDetails.get(key);
+    for (const dialog of dialogs.values()) if (dialog !== enablers && dialog.open) dialog.close();
+    if (reader.open) reader.close();
+    if (!enablers.open) enablers.showModal();
+    enablerGallery.hidden = enablerTitle.hidden = Boolean(profile);
+    enablerBack.hidden = !profile;
+    for (const item of enablerDetails.values()) item.hidden = item !== profile;
+    enablers.querySelector('.map-library-body').scrollTop = 0;
+    (profile ? enablerBack : enablerGallery.querySelector('a'))?.focus();
+  }
+  function clearEnablerHighlight() {
+    for (const node of home.querySelectorAll('.enabler-related,.enabler-unrelated,.enabler-activity-unrelated')) {
+      node.classList.remove('enabler-related','enabler-unrelated','enabler-activity-unrelated');
+    }
+    if (enablerStatus) enablerStatus.hidden = true;
+  }
+  enablerBack?.addEventListener('click', () => showEnablers());
+  enablers?.addEventListener('close', () => {
+    if (enablerOrigin?.isConnected && !enablerOrigin.closest('[hidden]')) enablerOrigin.focus({preventScroll:true});
+  });
+  home.querySelector('[data-enabler-clear]')?.addEventListener('click', () => {
+    clearEnablerHighlight();
+    home.querySelector('[data-map-action=fit]')?.focus({preventScroll:true});
+  });
+  home.addEventListener('click', event => {
+    const button = event.target.closest('[data-enabler-highlight]');
+    if (!button) return;
+    const ids = new Set(button.dataset.enablerMacros.split(' '));
+    const activities = new Set(button.dataset.enablerActivities.split(' '));
+    clearEnablerHighlight();
+    for (const station of home.querySelectorAll('.map-world [data-station]')) {
+      station.classList.add(ids.has(station.dataset.station) ? 'enabler-related' : 'enabler-unrelated');
+    }
+    for (const activity of home.querySelectorAll('[data-search-activity]')) {
+      activity.classList.toggle('enabler-activity-unrelated', !activities.has(activity.dataset.searchActivity));
+    }
+    enablerStatus.querySelector('[data-enabler-map-label]').textContent =
+      'Destaque: ' + (enablerDetails.get(button.dataset.enablerHighlight)?.querySelector('h2')?.textContent || '');
+    enablerStatus.hidden = false;
+    enablerOrigin = null;
+    enablers.close();
+    const backToIndex = home.querySelector('[data-map-selection]:not([hidden]) [data-map-clear]');
+    backToIndex?.click();
+    home.querySelector('[data-map-action=fit]')?.click();
+    home.querySelector('[data-enabler-clear]').focus({preventScroll:true});
+  });
   const gallery = roleDialog.querySelector('[data-role-gallery]');
   const galleryTitle = roleDialog.querySelector('[data-library-title]');
   const back = roleDialog.querySelector('[data-role-back]');
@@ -175,6 +232,14 @@
     const url = new URL(link.href);
     const inProcess = url.origin === processRoot.origin && url.pathname.startsWith(processRoot.pathname);
     const trigger = event.target.closest('[data-map-library-open]');
+    const enablerKey = link.dataset.enablerLink || (inProcess && [...enablerDetails.keys()]
+      .find(key => url.pathname === new URL('habilitadores/' + key + '.html', processRoot).pathname));
+    if (enablerDetails.has(enablerKey) || trigger?.dataset.mapLibraryOpen === 'playbook-enablers' ||
+        (enablers && inProcess && url.pathname === new URL('habilitadores/index.html', processRoot).pathname)) {
+      event.preventDefault();
+      showEnablers(enablerKey || null, enablers.contains(link) ? null : link);
+      return;
+    }
     const glossaryLink = inProcess && url.pathname === new URL('glossario.html', processRoot).pathname;
     const dialog = trigger ? dialogs.get(trigger.dataset.mapLibraryOpen) : glossaryLink ? glossary : null;
     if (dialog?.showModal) {
@@ -203,6 +268,7 @@
     const result = event.target.closest('[data-map-jump]');
     if (result) {
       event.preventDefault();
+      if (result.closest('dialog') === enablers) enablerOrigin = null;
       result.closest('dialog')?.close();
       if (reader.open) reader.close();
       if (roleDialog.open) roleDialog.close();

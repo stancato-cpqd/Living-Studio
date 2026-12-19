@@ -16,3 +16,7 @@ A compilação de referência ocorre em Linux por causa do compilador histórico
 O mapa usa as faixas declaradas no JSON. As setas inferidas representam a sequência de leitura.
 
 A extensão visual `artifact-types.json` ao lado da fonte formal classifica cada ID do catálogo pela natureza predominante. É versionada com o processo; ao incluir ou remover um artefato, atualize o mapa na mesma revisão. O adaptador confere processo, versão, cobertura e enumeração, e inclui o hash da extensão no relatório. A fonte JSON formal e suas operações permanecem inalteradas. Fontes legadas sem extensão mantêm um ícone neutro.
+
+## Habilitadores estratégicos
+
+A extensão versionada `enablers.json` é parte da fonte de leitura da versão e contém o catálogo, orientações de macroatividades e orientações complementares de atividades por ID. As orientações existentes IA-assisted por atividade são extraídas diretamente dos blocos ativos de `process.json`, preservando as âncoras. O adaptador verifica ID/versão, fichas, referências e orientações, gera os vínculos inversos em memória e registra o hash da extensão. Não mantenha listas de ocorrências duplicadas. Em 0.12, o escopo é IA-assisted e Jataí; não incluir ferramentas operacionais. Benefícios são qualitativos e indicadores são candidatos, não resultados medidos. A extensão não modifica o estado normativo nem exige adoção indiscriminada.

@@ -1,0 +1,160 @@
+"""Versioned strategic enablers; activity relationships are indexed, never mirrored."""
+from collections import defaultdict
+from html import escape
+import re
+
+from tools.process_studio.preview import href
+
+DRAWINGS = {
+    "sparkles": '<path d="M9 2l1.8 5.2L16 9l-5.2 1.8L9 16l-1.8-5.2L2 9l5.2-1.8ZM19 12v6m-3-3h6M19 2v4m-2-2h4"/>',
+    "bee": '<ellipse cx="12" cy="14" rx="4" ry="6"/><path d="M8 12C1 13 1 4 5 5c3 0 5 4 5 4m6 3c7 1 7-8 3-7-3 0-5 4-5 4M8.3 13h7.4m-7.2 3.5h7M10 8 8 4m6 4 2-4m-4 16v2"/>',
+}
+AI_PREFIX = re.compile(r"^(?:apoio\s+)?(?:ai|ia)-assisted\s*:\s*", re.I)
+
+
+def index_enablers(model, profile):
+    """Validate a revision-bound extension and derive the inverse from activity IDs."""
+    def fail(message):
+        raise ValueError("Habilitadores: " + message)
+
+    process = model["processo"]
+    if not isinstance(profile, dict) or (profile.get("processo_id"), profile.get("versao")) != (
+            process["id"], process["versao_proposta"]):
+        fail("processo ou versão divergente")
+    catalog = {}
+    rows = profile.get("habilitadores")
+    if not isinstance(rows, list) or not rows:
+        fail("catálogo vazio ou inválido")
+    for row in rows:
+        if not isinstance(row, dict):
+            fail("ficha inválida")
+        key = row.get("id")
+        if not isinstance(key, str) or not re.fullmatch(r"[a-z][a-z0-9-]*", key) or key in catalog:
+            fail("ID inválido ou duplicado")
+        for field in ("nome", "descricao", "proposito", "orientacao"):
+            if not isinstance(row.get(field), str) or not row[field].strip():
+                fail(f"{key}: campo {field} ausente")
+        for field in ("capacidades", "beneficios", "indicadores"):
+            if not isinstance(row.get(field), list) or not row[field] or not all(
+                    isinstance(v, str) and v.strip() for v in row[field]):
+                fail(f"{key}: lista {field} inválida")
+        if row.get("icone") not in DRAWINGS:
+            fail(f"{key}: ícone desconhecido")
+        if row.get("tom") not in ("violet", "amber"):
+            fail(f"{key}: tom desconhecido")
+        catalog[key] = row
+    if "ai-assisted" not in catalog:
+        fail("o catálogo deve preservar IA-assisted")
+    macros = {m["macroatividade_id"]: m for m in model["indices_semanticos"].get("macroatividades", [])}
+    activities = {a["atividade_id"]: a for m in macros.values() for a in m["subatividades"]}
+    guidance = profile.get("orientacoes", {})
+    if not isinstance(guidance, dict) or set(guidance) - (macros.keys() | activities.keys()):
+        fail("orientação em atividade ou macroatividade inexistente")
+    result = {}
+    for target, refs in guidance.items():
+        if not isinstance(refs, dict) or not refs or set(refs) - catalog.keys():
+            fail(f"{target}: referência de habilitador inválida")
+        if target in activities and "ai-assisted" in refs:
+            fail(f"{target}: IA-assisted já é extraída dos blocos formais")
+        if not all(isinstance(v, str) and v.strip() for v in refs.values()):
+            fail(f"{target}: orientação vazia")
+        result[target] = {k: {"texto": v} for k, v in refs.items()}
+    blocks = model["estrutura"]["blocos"]
+    ai_blocks = {}
+    for target, activity in activities.items():
+        for block in activity.get("conteudo_bloco_ids", []):
+            text = blocks[block].get("texto", "").strip()
+            if AI_PREFIX.match(text):
+                ai_blocks[block] = target
+                entry = result.setdefault(target, {}).setdefault("ai-assisted", {"texto": "", "blocos": []})
+                entry["blocos"].append(block)
+                entry["texto"] = "\n".join(AI_PREFIX.sub("", blocks[b]["texto"].strip()) for b in entry["blocos"])
+    # Macro links include declared macro guidance and activity relationships.
+    inverse = defaultdict(dict)
+    for macro, row in macros.items():
+        for key in catalog:
+            related = [a["atividade_id"] for a in row["subatividades"]
+                       if key in result.get(a["atividade_id"], {})]
+            if related or key in result.get(macro, {}):
+                inverse[key][macro] = related
+    return {"catalogo": catalog, "orientacoes": result, "inverso": dict(inverse), "blocos_ia": ai_blocks}
+
+
+def enabler_icon(row):
+    return (f'<svg class="enabler-icon enabler-{row["tom"]}" viewBox="0 0 24 24" width="24" height="24" '
+            f'fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" '
+            f'stroke-linejoin="round" aria-hidden="true">{DRAWINGS[row["icone"]]}</svg>')
+
+
+def title_link(reader, page, key):
+    row = reader.enablers[key]
+    return (f'<a class="enabler-heading" data-enabler-link="{key}" href="{href(page, reader.enabler_pages[key])}">'
+            f'{enabler_icon(row)}<span>{escape(row["nome"])}</span></a>')
+
+
+def guidance_html(reader, page, target, *, exclude=(), macro=False, prefix=""):
+    sections = []
+    for key in reader.enablers:
+        if key in exclude:
+            continue
+        entry = reader.enabler_guidance.get(target, {}).get(key)
+        related = reader.enabler_inverse.get(key, {}).get(target, []) if macro else []
+        if not entry and not related:
+            continue
+        content = f'<p>{escape(entry["texto"])}</p>' if entry else ""
+        if related:
+            count = len(related)
+            content += f'<p class="enabler-count">{count} {"atividade relacionada" if count == 1 else "atividades relacionadas"}.</p>'
+        anchor = escape(f"{prefix}enabler-{target}-{key}", quote=True)
+        sections.append(f'<section class="enabler-guidance" id="{anchor}">'
+                        f'<h4>{title_link(reader, page, key)}</h4>{content}</section>')
+    return "".join(sections)
+
+
+def catalog_html(reader, page):
+    return '<div class="enabler-gallery">' + "".join(
+        f'<article class="enabler-card">{title_link(reader, page, key)}'
+        f'<p>{escape(row["descricao"])}</p>'
+        f'<small>{sum(len(v) for v in reader.enabler_inverse.get(key, {}).values())} atividades relacionadas</small></article>'
+        for key, row in reader.enablers.items()
+    ) + '</div>'
+
+
+def detail_html(reader, page, key, *, map_links=False):
+    row = reader.enablers[key]
+    inverse = reader.enabler_inverse.get(key, {})
+    def list_section(title, values):
+        return f'<h3>{title}</h3><ul>' + "".join(f'<li>{escape(v)}</li>' for v in values) + '</ul>'
+    sections = [f'<div class="enabler-hero">{enabler_icon(row)}<div><h2>{escape(row["nome"])}</h2>'
+                f'<p>{escape(row["descricao"])}</p></div></div>',
+                f'<h3>Propósito</h3><p>{escape(row["proposito"])}</p>',
+                list_section("Capacidades", row["capacidades"]),
+                list_section("Contribuição esperada para a produtividade", row["beneficios"]),
+                f'<h3>Orientações de utilização</h3><p>{escape(row["orientacao"])}</p>',
+                '<h3>Aplicação no processo</h3>']
+    if map_links and inverse:
+        macros = " ".join(inverse)
+        activity_ids = " ".join(a for values in inverse.values() for a in values)
+        sections.append(f'<button class="theme-button" type="button" data-enabler-highlight="{key}" '
+                        f'data-enabler-macros="{escape(macros, quote=True)}" data-enabler-activities="{escape(activity_ids, quote=True)}">Destacar no mapa</button>')
+    for macro, activities in inverse.items():
+        target = reader.section_pages[reader.macro_index[macro]["secao_id"]]
+        jump = f' data-map-jump="{escape(macro, quote=True)}"' if map_links else ""
+        sections.append(f'<section class="enabler-phase"><h4><a href="{href(page, target)}"{jump}>'
+                        f'{escape(reader.macros[macro]["nome"])}</a></h4>')
+        entry = reader.enabler_guidance.get(macro, {}).get(key)
+        if entry:
+            sections.append(f'<p>{escape(entry["texto"])}</p>')
+        for activity in activities:
+            _, anchor = reader.activity_index[activity]
+            attrs = f'{jump} data-map-activity="{escape(activity, quote=True)}"' if map_links else ""
+            sections.append(f'<div class="enabler-activity"><a href="{href(page, target)}#{escape(anchor, quote=True)}"{attrs}>'
+                            f'{escape(activity)} · {escape(reader.activities[activity]["nome"])}</a>'
+                            f'<p>{escape(reader.enabler_guidance[activity][key]["texto"])}</p></div>')
+        sections.append('</section>')
+    sections.append(list_section("Indicadores candidatos", row["indicadores"]))
+    sections.append('<p class="enabler-count">Indicadores para avaliação; não representam ganhos medidos.</p>')
+    backlinks = reader.journey_backlinks(page, reader.journey_enablers.get(key))
+    if backlinks:
+        sections.append('<h3>Jornadas com uso demonstrado</h3>' + backlinks)
+    return '<div class="enabler-detail">' + "".join(sections) + '</div>'

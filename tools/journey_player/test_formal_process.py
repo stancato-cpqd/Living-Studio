@@ -25,6 +25,7 @@ def main(site):
             assert page.locator("#journey > .station:visible").count() == 0
             assert page.locator("[data-formal-macro=D]").get_attribute("aria-current") == "step"
             assert page.locator("#formalCurrentActivity").inner_text().startswith("D.1")
+            assert page.locator("[data-formal-enabler=ai-assisted]").is_visible()
             assert page.locator("[data-formal-macro=A]").is_disabled()
             assert page.locator(".formal-parallel [data-formal-macro]").count() == 2
             assert page.locator(".formal-support [data-formal-macro=S]").count() == 1
@@ -66,6 +67,7 @@ def main(site):
                 if beat == "B-031":
                     assert "Percorrido" in map_dialog.locator("[data-map-activity='D.3']").inner_text()
                     assert "D.3 → D.2" in map_dialog.locator("#journeyMapTrail").inner_text()
+                assert page.locator("[data-formal-enabler=ai-assisted]").is_visible() == (beat in ("B-015", "B-031"))
                 assert ("Revisar aderência" in page.locator("#formalCurrentActivity").inner_text()) == (beat in ("B-015", "B-031"))
             assert "D.3" not in map_dialog.locator("#journeyMapTrail").inner_text()
             map_dialog.locator("[data-map-activity='D.3']").click()

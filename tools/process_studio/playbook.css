@@ -683,3 +683,12 @@ html[data-sg-theme="light"] .map-definition-tooltip { background: var(--sg-surfa
 .playbook-flow li { margin-block: 5px; }
 .playbook-flow h3 { font-size: .9rem; margin-block: 14px 6px; }
 .playbook-flow p { margin-block: 8px; }
+
+.playbook-enablers { grid-column: 1 / -1; grid-template-columns: 76px 1fr; grid-template-rows: auto auto; }
+.playbook-enablers .playbook-art { grid-row: 1 / 3; aspect-ratio: auto; height: 100%; background: transparent; }
+.enabler-pair { display: flex; align-items: center; gap: 6px; }
+.playbook-enablers .enabler-icon { width: 25px; height: 25px; stroke: currentColor; }
+.enabler-map-status:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0; }
+.map-station.enabler-related { filter: drop-shadow(0 0 9px var(--sg-primary)); }
+.map-station.enabler-unrelated { opacity: .35; }
+[data-search-activity].enabler-activity-unrelated { opacity: .65; }

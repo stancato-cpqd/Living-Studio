@@ -8,6 +8,7 @@ from urllib.parse import quote, urlencode
 from tools.process_studio.adapter import array_at, invalid, object_at, text_at, unique_keys, reject_constant
 from tools.process_studio.preview import STATIC, href
 from tools.process_studio.playbook import SHORT_TITLES
+from tools.process_studio.enablers import enabler_icon
 from tools.journey_player.process_validation import FORMAT, validate_formal_links
 from tools.journey_player.formal_process_views import activity_contexts, synchronous_map
 from tools.journey_player.artifact_trace import trace_data, trace_markup, trace_dialog
@@ -47,6 +48,13 @@ def read_scene_links(source, scenario):
             text_at(artifact, f"{path}/artifactIds/{j}")
         if len(set(artifacts)) != len(artifacts):
             invalid(path + "/artifactIds", "artefato duplicado na cena")
+        enablers = array_at(row.get("enablerIds", []), path + "/enablerIds")
+        for j, key in enumerate(enablers):
+            text_at(key, f"{path}/enablerIds/{j}")
+        if len(set(enablers)) != len(enablers):
+            invalid(path + "/enablerIds", "habilitador duplicado na cena")
+        if enablers and (data.get("format") != FORMAT or not row.get("activityId")):
+            invalid(path + "/enablerIds", "uso efetivo requer vínculo formal de atividade")
     return data
 
 
@@ -91,6 +99,10 @@ def resolve_scene_links(source, scenario, reader, journey_route):
         chapter = chapters.get(beats[beat_id].get("chapter"), scenario["title"])
         label = f'{scenario["title"]} · {chapter} · {beat_id}'
         query = urlencode({"cena": beat_id, "skipTour": "1"})
+        for key in row.get("enablerIds", []):
+            if key not in reader.enabler_guidance.get(activity, {}):
+                raise ValueError(f"{source}: {beat_id}: habilitador {key} não declarado na atividade {activity}")
+            reader.journey_enablers[key].append((journey_route, query, label))
         reader.add_journey_reference(activity, tuple(key for key, _, _ in artifacts), journey_route, query, label)
         resolved.append((beat_id, activity, reader.section_pages[section_id], anchor, activity_row["nome"], artifacts))
     if formal:
@@ -102,7 +114,8 @@ def resolve_scene_links(source, scenario, reader, journey_route):
                 "contexts": activity_contexts(reader, data, journey_route),
                 "trace": trace_data(reader, data, scenario, findings, journey_route),
                 "mapDialog": synchronous_map(reader, data, journey_route),
-                "roleNames": {key: role["nome"] for key, role in reader.roles.items()}}
+                "roleNames": {key: role["nome"] for key, role in reader.roles.items()},
+                "enablers": {key: (row, reader.enabler_pages[key]) for key, row in reader.enablers.items()}}
     return resolved
 
 
@@ -176,18 +189,24 @@ def decorate_scene_links(page, journey_id, rows):
                      "activity": f'{row["activityId"]} · {labels[row["beatId"]]}' if row["activityId"] else "Fora do processo",
                      "activityId": row["activityId"], "roleId": row.get("roleId"),
                      "roleName": formal["roleNames"].get(row.get("roleId")), "reason": row.get("reason", ""),
-                     "review": any(f["beatId"] == row["beatId"] for f in formal["findings"])}
+                     "enablerIds": row.get("enablerIds", []), "review": any(f["beatId"] == row["beatId"] for f in formal["findings"])}
                     for row in data["scenes"]]
         raw = escape(json.dumps(bar_data, ensure_ascii=False), quote=True)
         map_link = (f'<a class="formal-map-link" href="{href(route, formal["map"])}" title="Abrir mapa completo">Mapa</a>'
                     if formal["map"] else "")
+        used = set(key for row in data["scenes"] for key in row.get("enablerIds", []))
+        chips = "".join(
+            f'<a class="formal-enabler-chip" data-formal-enabler="{key}" hidden href="{href(route, path)}" '
+            f'title="Uso demonstrado nesta cena: {escape(row["nome"])}">{enabler_icon(row)}{escape(row["nome"])}</a>'
+            for key, (row, path) in formal.get("enablers", {}).items() if key in used)
         button = ""  # The contextual control lives in the original process bar.
         template = (f'<template id="formalProcessTemplate"><div class="formal-process" data-context="{raw}">'
                     f'<div class="formal-macros">{primary}</div><div class="formal-context-row">'
                     '<button type="button" id="sceneProcessTrigger" class="formal-current studio-process-link" '
                     'aria-haspopup="dialog" aria-controls="sceneProcessLinks"><span id="formalCurrentActivity">'
                     'Contexto do processo</span><span aria-hidden="true">⌄</span></button>'
-                    f'<div class="formal-process-head"><span>v{escape(data["processVersion"])}</span>{map_link}</div></div></div></template>')
+                    f'<div class="formal-process-head"><span>v{escape(data["processVersion"])}</span>{map_link}</div></div>'
+                    f'<div class="formal-enabler-chips" data-formal-enabler-chips hidden>{chips}</div></div></template>')
         tabs = "".join(
             f'<button type="button" role="tab" id="formal-tab-{tab}" data-formal-tab="{tab}" '
             f'aria-selected="{str(tab == "activity").lower()}" tabindex="{0 if tab == "activity" else -1}">{label}</button>'
@@ -199,6 +218,7 @@ def decorate_scene_links(page, journey_id, rows):
                   '<form method="dialog"><button type="submit" class="journey-dialog-close" aria-label="Fechar painel">×</button></form></header>'
                   '<div class="journey-process-body"><p data-scene-process-empty>Esta cena não tem referências de processo.</p>'
                   '<div data-formal-context-content hidden><div data-formal-context-role class="formal-context-role" hidden></div>'
+                  '<p class="formal-context-note" data-formal-enabler-note hidden></p>'
                   f'<div class="formal-context-tabs" role="tablist" aria-label="Detalhes da atividade">{tabs}</div>'
                   + formal["contexts"] +
                   '<section class="formal-observed" data-formal-observed hidden><h3>Neste momento da jornada</h3>'

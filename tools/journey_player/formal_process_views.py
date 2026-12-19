@@ -47,6 +47,8 @@ def activity_contexts(reader, data, route):
             if ids:
                 # Source blocks start with these labels already, so do not repeat them.
                 activity_body += f'<div class="formal-context-part" data-context-part="{part}">{render(ids, part)}</div>'
+        if reader.enabler_guidance.get(key):
+            activity_body += '<p class="formal-context-note">As orientações de habilitadores acima indicam aplicabilidade na atividade; não comprovam uso nesta cena.</p>'
         reason = scope_by_activity.get(key, {}).get("reason")
         if reason:
             activity_body += f'<div class="formal-context-part"><strong>Recorte da jornada</strong><p>{escape(reason)}</p></div>'

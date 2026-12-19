@@ -213,3 +213,14 @@ html[data-sg-theme=dark] .artifact-trace-view .action-published { color:#f6c8e8;
   .trace-context .trace-record-copy { flex:1 1 calc(100% - 38px); }
   .trace-context .trace-status { padding-left:28px; }
 }
+
+.formal-enabler-chips:not([hidden]) { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 4px; }
+.formal-enabler-chip:not([hidden]), .enabler-heading { display: inline-flex; align-items: center; gap: .4rem; color: var(--sg-text); font-weight: 600; text-decoration: none; }
+.formal-enabler-chip { padding: 4px 8px; border-radius: 8px; border: 1px solid var(--sg-border); font-size: .8rem; }
+.enabler-icon { flex: 0 0 auto; width: 1.3em; height: 1.3em; vertical-align: middle; }
+.enabler-violet { color: #a78bfa; }
+.enabler-amber { color: #fbbf24; }
+html[data-sg-theme="light"] .enabler-violet { color: #6d28d9; }
+html[data-sg-theme="light"] .enabler-amber { color: #925b08; }
+.enabler-guidance { margin-block: 10px; }
+.enabler-guidance h4 { margin: 0 0 5px; font-size: 1rem; }

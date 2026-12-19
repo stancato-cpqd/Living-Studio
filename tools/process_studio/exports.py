@@ -90,12 +90,20 @@ class ProcessExports:
         keys = reader.section_order()
         parts = ["# " + markdown_text(process["nome"]), markdown_text(status)]
         parts.extend(block_markdown(reader, self.markdown, key, opening=True) for key in opening)
+        if reader.enablers:
+            parts.append("## Habilitadores estratégicos")
+            for row in reader.enablers.values():
+                parts.append("### " + markdown_text(row["nome"]))
+                parts.append(markdown_text(row["proposito"]))
         body = [f'<p>{escape(status)}</p>']
         for key in opening:
             if reader.blocks[key].get("estilo") == "Title":
                 body.append(f'<span id="{escape(key, quote=True)}"></span>')
             else:
                 body.append(reader.block_html(self.view, key))
+        if reader.enablers:
+            from tools.process_studio.enablers import catalog_html
+            body.append(section("Habilitadores estratégicos", catalog_html(reader, self.view)))
         files = reader.files
         if self.diagram is not None:
             files[self.bpmn], files[self.image] = self.diagram.render(process["nome"])
@@ -107,7 +115,15 @@ class ProcessExports:
             row = reader.sections[key]
             title = row["titulo"]
             parts.append("## " + markdown_text(title))
-            parts.extend(block_markdown(reader, self.markdown, block) for block in reader.section_block_order(row))
+            for block in reader.section_block_order(row):
+                parts.append(block_markdown(reader, self.markdown, block))
+                if block in reader.enabler_after:
+                    target, macro = reader.enabler_after[block]
+                    for enabler, entry in reader.enabler_guidance.get(target, {}).items():
+                        if not macro and enabler == "ai-assisted":
+                            continue  # already present in the source paragraph above
+                        parts.append("**" + markdown_text(reader.enablers[enabler]["nome"]) + "** — "
+                                     + markdown_text(entry["texto"]))
             body.append(f"<h2>{escape(title)}</h2>")
             body.append(reader.render_blocks(self.view, reader.section_block_order(row)))
         body.append('</article>')
