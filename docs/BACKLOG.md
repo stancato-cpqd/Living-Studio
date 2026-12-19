@@ -90,3 +90,6 @@ Integração das referências formais, autoria e validação de ações mapeadas
 
 ### F06 — Habilitadores estratégicos
 Perspectiva IA-assisted e Jataí, orientações contextuais, navegação bidirecional e rastreabilidade explícita nas jornadas. Acompanha [#103](https://github.com/stancato-cpqd/Living-Studio/issues/103).
+
+### F07 — Onboarding compartilhado
+Motor de orientação da plataforma e etapas específicas no Process Studio e Journey Studio, preservando contratos e acessibilidade. Acompanha [#104](https://github.com/stancato-cpqd/Living-Studio/issues/104) e [#34](https://github.com/stancato-cpqd/Living-Studio/issues/34).

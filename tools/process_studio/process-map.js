@@ -75,9 +75,9 @@
     ], { duration: 440, easing: 'cubic-bezier(.2, .65, .25, 1)' });
   }
 
-  function reveal(animate = true) {
+  function reveal(animate = true, previewStation = undefined) {
     const previous = current;
-    current = stations.get(location.hash.slice(1)) || null;
+    current = previewStation === undefined ? stations.get(location.hash.slice(1)) || null : previewStation;
     home?.dispatchEvent(new Event('playbook:reset-reader'));
     home?.dispatchEvent(new Event('process:clear-navigation-highlight', {bubbles: true}));
     const selected = current?.dataset.station;
@@ -160,6 +160,36 @@
       }
     });
     const stationByKey = new Map([...stations.values()].map(station => [station.dataset.station, station]));
+    // Temporary tutorial navigation does not add history entries or change the URL.
+    let tourSnapshot;
+    home.addEventListener('playbook:tour-preview', ({detail}) => {
+      if (detail.mode === 'start') {
+        tourSnapshot = {current, fitted, manualZoom, width:world.offsetWidth, center:center(),
+          sidebarHidden:sidebar.hidden, sidebarScroll:sidebar.scrollTop,
+          scroll:[viewport.scrollLeft, viewport.scrollTop]};
+        return;
+      }
+      if (!tourSnapshot) return;
+      if (detail.mode === 'preview') {
+        setSidebar(true);
+        const station = stationByKey.get(detail.station) || null;
+        if (station === current) return;
+        reveal(false, station);
+        if (!station) {
+          fitted = false; manualZoom = false;
+          zoom(availableWidth(), [.5, 0], false);
+        }
+      } else if (detail.mode === 'finish') {
+        const saved = tourSnapshot;
+        tourSnapshot = null;
+        if (current !== saved.current) reveal(false, saved.current);
+        setSidebar(!saved.sidebarHidden);
+        fitted = saved.fitted; manualZoom = saved.manualZoom;
+        zoom(saved.width, saved.center, false);
+        viewport.scrollTo({left:saved.scroll[0], top:saved.scroll[1], behavior:'instant'});
+        sidebar.scrollTop = saved.sidebarScroll;
+      }
+    });
     home.addEventListener('playbook:activate', ({detail}) => {
       const station = stationByKey.get(detail.estacao);
       if (!station) return;

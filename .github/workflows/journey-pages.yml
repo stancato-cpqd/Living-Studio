@@ -94,6 +94,7 @@ jobs:
           fi
           python tools/journey_player/test_conversation.py "$RUNNER_TEMP/journey-site"
           python tools/journey_player/test_theme.py "$RUNNER_TEMP/journey-site"
+          python tools/journey_player/test_onboarding.py "$RUNNER_TEMP/journey-site"
           python tools/journey_player/test_journey_selector.py "$RUNNER_TEMP/journey-site"
       - name: Testar pacote de imagens completas (opt-in)
         run: |

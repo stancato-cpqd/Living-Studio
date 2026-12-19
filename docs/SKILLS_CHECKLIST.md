@@ -50,3 +50,8 @@ Os testes locais confirmaram hashes, sintaxe Python, validação positiva/negati
 - Validar catálogo e extensão da versão; preservar os blocos IA-assisted e gerar vínculos inversos a partir das atividades.
 - Validar as duas perspectivas, glossário, documentação e temas; manter ícones outline acessíveis.
 - Validar `enablerIds` opcionais no sidecar /2; distinguir aplicabilidade e uso demonstrado, Jataí produto e plataforma de reúso. Não inventar ações nem ganhos medidos.
+
+
+## Onboarding compartilhado da plataforma
+
+O tour é uma camada de apresentação, não uma atividade, evento ou beat. Use o motor ativo em `design-system/onboarding.js` e `design-system/onboarding.css`, com adaptadores independentes em `tools/journey_player/journey-onboarding.js` e `tools/process_studio/process-onboarding.js`. Preserve o snapshot do compilador e a chave de conclusão existente das jornadas; o processo possui chave própria. Ao evoluir menus, painéis ou seletores, revise as etapas, alvos e estados de prévia, mantendo ajuda para repetir, dispensa, foco restaurado, navegação por teclado, temas e mobile. O tour não deve criar eventos, alterar o cursor, mudar o JSON formal nem deixar histórico de navegação de demonstração. Use `skipTour` para QA não dedicado; execute também o teste específico do onboarding e as regressões de jornadas.

@@ -692,3 +692,7 @@ html[data-sg-theme="light"] .map-definition-tooltip { background: var(--sg-surfa
 .map-station.enabler-related { filter: drop-shadow(0 0 9px var(--sg-primary)); }
 .map-station.enabler-unrelated { opacity: .35; }
 [data-search-activity].enabler-activity-unrelated { opacity: .65; }
+
+/* Tutorial help follows the search action and uses the same compact target. */
+button[data-process-tour] { cursor:pointer; background:transparent; font:inherit; }
+button[data-process-tour][hidden] { display:none; }

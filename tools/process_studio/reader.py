@@ -828,8 +828,8 @@ class ProcessReader:
         origin = ((self.process["nome"], self.index),)
         if self.map_page is not None:
             self.page(self.index, self.process["nome"], self.playbook_body(),
-                      scripts=("process-map.js", "playbook-search.js", "playbook-library.js", "playbook-terms.js"),
-                      stylesheets=("process-map.css", "playbook.css", "playbook-search.css", "playbook-library.css"),
+                      scripts=("process-map.js", "playbook-search.js", "playbook-library.js", "playbook-terms.js", "onboarding.js", "process-onboarding.js"),
+                      stylesheets=("process-map.css", "playbook.css", "playbook-search.css", "playbook-library.css", "onboarding.css"),
                       header=header_for(self))
         else:
             self.page(self.index, self.process["nome"], self.index_body())
@@ -882,7 +882,7 @@ class ProcessReader:
         if self.map_page is not None:
             assets += ("process-map.css", "process-map.js", "playbook.css",
                        "playbook-search.js", "playbook-search.css",
-                       "playbook-library.js", "playbook-library.css", "playbook-terms.js",
+                       "playbook-library.js", "playbook-library.css", "playbook-terms.js", "process-onboarding.js",
                        "fonts/inter.woff2", "fonts/jetbrains-mono.woff2",
                        "fonts/inter-OFL.txt", "fonts/jetbrains-mono-OFL.txt")
             if self.role_characters:

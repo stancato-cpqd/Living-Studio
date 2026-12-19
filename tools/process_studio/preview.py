@@ -349,7 +349,7 @@ def write_process_files(output, files, extra_assets=()):
     static = output / STATIC
     static.parent.mkdir()
     static.mkdir()
-    for asset in ("tokens.css", "themes.css", "theme.js", "studio_navigation.css"):
+    for asset in ("tokens.css", "themes.css", "theme.js", "studio_navigation.css", "onboarding.js", "onboarding.css"):
         copyfile(DESIGN_SYSTEM / asset, static / asset)
     for asset in ("preview.css", *extra_assets):
         target = static / asset

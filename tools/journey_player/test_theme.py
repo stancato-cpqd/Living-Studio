@@ -38,6 +38,7 @@ try:
     with sync_playwright() as p:
         browser = p.chromium.launch()
         page = browser.new_page(color_scheme="light")
+        page.add_init_script("try { localStorage.setItem('living-studio.onboarding.process.v1', 'seen'); } catch {}")
         page.goto(base + "/?skipTour=1")
         page.wait_for_url("**/journeys/*.html?skipTour=1")
         page.click("#soundSettings")

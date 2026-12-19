@@ -170,9 +170,16 @@ def apply_player_presentation(page, scenario):
     head = b"</head>"
     if page.count(mount) != 1 or page.count(head) != 1:
         raise ValueError("O player do contrato não possui os pontos de integração esperados")
+    # Replace only the legacy tour in the published HTML; snapshots stay immutable.
+    legacy_tour = rb"/\* Guided onboarding: presentation-only; never seeks or applies business events\. \*/.*?root\.SGOnboarding=\{mount,steps\};\}\)\(globalThis\);"
+    shared_tour = (DESIGN_SYSTEM / "onboarding.js").read_bytes() + b"\n" + (PLAYER_PRESENTATION / "journey-onboarding.js").read_bytes()
+    page, count = re.subn(legacy_tour, lambda _: shared_tour, page, flags=re.S)
+    if count != 1:
+        raise ValueError("Ponto de integração do onboarding versionado ausente")
     styles = (PLAYER_PRESENTATION / "conversation.css").read_bytes() + b"\n" + (DESIGN_SYSTEM / "themes.css").read_bytes() + b"\n" + (DESIGN_SYSTEM / "player.css").read_bytes()
     styles += b"\n" + (PLAYER_PRESENTATION / "scene_jira.css").read_bytes()
     styles += b"\n" + (DESIGN_SYSTEM / "journey_selector.css").read_bytes()
+    styles += b"\n" + (DESIGN_SYSTEM / "onboarding.css").read_bytes()
     script = (PLAYER_PRESENTATION / "conversation.js").read_bytes()
     script += b"\n" + (PLAYER_PRESENTATION / "scene_jira.js").read_bytes()
     script += b"\n" + (PLAYER_PRESENTATION / "timeline_changes.js").read_bytes()

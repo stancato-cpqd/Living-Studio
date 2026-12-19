@@ -161,6 +161,7 @@ class NavigationHighlightTests(unittest.TestCase):
                     browser = getattr(playwright, engine).launch()
                     page = browser.new_page(viewport={"width": 390, "height": 844},
                                             has_touch=True, is_mobile=True, reduced_motion="reduce")
+                    page.add_init_script("try { localStorage.setItem('living-studio.onboarding.process.v1', 'seen'); } catch {}")
                     page.route("https://test.invalid/**", serve)
                     for theme in ("light", "dark"):
                         page.goto(url)
