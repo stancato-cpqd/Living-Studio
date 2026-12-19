@@ -14,17 +14,13 @@
   const sidebar = home?.querySelector('.map-sidebar');
   const sidebarToggle = toolbar.querySelector('[data-sidebar-toggle]');
   const indexButton = toolbar.querySelector('[data-map-action="index"]');
-  const pause = toolbar.querySelector('[data-map-action="pause"]');
   const open = toolbar.querySelector('[data-map-open]');
   const ratio = world.offsetWidth / world.offsetHeight;
-  const preference = 'living-studio.process-map-paused';
-  let paused = false;
   let current = null;
   let fitted = false;
   let manualZoom = false;
   let pinch = null;
   let zoomAnimation;
-  try { paused = localStorage.getItem(preference) === 'true'; } catch {}
 
   const availableWidth = () => Math.max(1, Math.min(
     viewport.clientWidth - 16,
@@ -44,7 +40,7 @@
   };
 
   function zoom(target, [x, y], animate = true) {
-    const start = animate && !paused && !reduced.matches && world.getBoundingClientRect();
+    const start = animate && !reduced.matches && world.getBoundingClientRect();
     zoomAnimation?.cancel();
     const width = Math.min(availableWidth() * 2.55, Math.max(fitWidth(), target));
     world.style.width = width + 'px';
@@ -108,23 +104,10 @@
     zoom(Math.max(availableWidth(), zoomForStation / stationRatio), point(current), animate);
   }
 
-  function updatePause() {
-    if (paused || reduced.matches) zoomAnimation?.cancel();
-    pause.disabled = reduced.matches;
-    pause.setAttribute('aria-pressed', String(paused || reduced.matches));
-    if (home) pause.textContent = paused || reduced.matches ? '▶' : 'Ⅱ';
-    panel.dataset.paused = String(paused || reduced.matches);
-  }
-
   toolbar.hidden = false;
-  pause.hidden = false;
-  pause.addEventListener('click', () => {
-    paused = !paused;
-    try { localStorage.setItem(preference, String(paused)); } catch {}
-    updatePause();
+  reduced.addEventListener('change', () => {
+    if (reduced.matches) zoomAnimation?.cancel();
   });
-  updatePause();
-  reduced.addEventListener('change', updatePause);
   const selectStation = (event, station) => {
     if (!station || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();

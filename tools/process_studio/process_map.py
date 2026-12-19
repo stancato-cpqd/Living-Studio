@@ -456,10 +456,6 @@ def map_body(route, profile, nodes, rule_sources, *, playbook_sidebar=None, stat
         connections.append("<li>Nenhuma conexão definida.</li>")
     back_button = ('<button class="theme-button playbook-back" data-map-clear type="button">‹ Voltar ao índice</button>'
                    if playbook_sidebar is not None else "")
-    pause_button = (
-        '<button class="theme-button" type="button" data-map-action="pause" aria-pressed="false">Pausar animações</button>'
-        if playbook_sidebar is None else '<button class="theme-button" type="button" data-map-action="pause" aria-pressed="false" aria-label="Pausar animações" title="Pausar animações">Ⅱ</button>'
-    )
     playbook_controls = """
       <button class="theme-button map-sidebar-toggle" type="button" aria-controls="playbook-map-sidebar"
               aria-expanded="true" aria-label="Recolher painel" title="Recolher painel" data-sidebar-toggle>
@@ -484,7 +480,7 @@ def map_body(route, profile, nodes, rule_sources, *, playbook_sidebar=None, stat
       <button class="theme-button" type="button" data-map-action="zoom-in" aria-label="Ampliar" title="Ampliar"><span>Ampliar</span></button>
       <button class="theme-button" type="button" data-map-action="zoom-out" aria-label="Reduzir" title="Reduzir"><span>Reduzir</span></button>
       <button class="theme-button" type="button" data-map-action="fit" aria-label="Ver mapa inteiro" title="Ver mapa inteiro"><span>Ver mapa inteiro</span></button>
-      {pause_button}
+
       {playbook_controls}
       <a class="theme-button" data-map-open hidden>Abrir macroatividade</a>
     </div>
