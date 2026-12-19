@@ -491,40 +491,45 @@ body:has(.playbook-home) .page-heading { display: none; }
 .playbook-perspectives { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .playbook-card {
   display: grid;
-  align-content: start;
+  grid-template-rows: auto 1fr auto;
+  min-width: 0;
   overflow: hidden;
-  border: 1px solid #bfa0fe44;
-  border-radius: 16px;
+  border: 1px solid var(--sg-border);
+  border-radius: 15px;
+  color: var(--sg-text);
   text-decoration: none;
-  background: linear-gradient(150deg, #512581, #271643);
+  background: var(--sg-surface);
 }
-
-.playbook-card:hover { border-color: #ddd0ff; }
-.playbook-card strong { padding: 8px 12px 10px; font-size: 16px; line-height: 1.25; letter-spacing: -.02em; }
-.playbook-card small { display: flex; justify-content: space-between; padding: 0 12px 13px; }
-.playbook-art {
+.playbook-card:hover { border-color: var(--playbook-accent); }
+.playbook-card:focus-visible, .playbook-context-links a:focus-visible {
+  outline: 2px solid var(--playbook-accent);
+  outline-offset: -3px;
+}
+.playbook-card strong {
+  padding: 10px 11px 8px;
+  font-size: clamp(.875rem, 3.6vw, 1rem);
+  line-height: 1.25;
+  letter-spacing: -.02em;
+  overflow-wrap: anywhere;
+}
+.playbook-card small {
   display: flex;
-  justify-content: center;
   align-items: center;
-  position: relative;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 0 11px 12px;
+  flex-wrap: wrap;
+}
+.playbook-card small span { margin-inline-start: auto; font: 400 1.25rem/1 var(--font-sans); }
+.playbook-art {
+  display: grid;
+  place-items: center;
   aspect-ratio: 20 / 11;
   overflow: hidden;
   background: radial-gradient(ellipse at 50% 15%, #8550d98c, transparent 75%);
 }
-.playbook-team .playbook-art img { width: 100%; height: 100%; object-fit: cover; }
-.playbook-art svg { width: 100%; height: 100%; }
-.playbook-team .playbook-art svg { width: 48px; height: 48px; stroke: var(--playbook-accent); fill: none; }
-.playbook-book { background: radial-gradient(ellipse at 45% 28%, #6440b3, transparent 58%), linear-gradient(140deg, #292457, #161435); }
-.playbook-artifacts {
-  grid-column: 1 / -1;
-  grid-template-columns: 88px minmax(0, 1fr);
-  grid-template-rows: auto auto;
-  align-content: center;
-  background: linear-gradient(145deg, #352853, #1c1936);
-}
-.playbook-artifacts:focus-visible { outline: 2px solid var(--playbook-accent); outline-offset: -3px; }
-.playbook-artifacts .playbook-art { grid-row: 1 / -1; aspect-ratio: auto; }
-.playbook-artifacts .playbook-art svg { width: 40px; height: 40px; stroke: var(--playbook-accent); fill: none; }
+.playbook-art img { width: 100%; height: 100%; object-fit: cover; }
+.playbook-art svg { width: 48px; height: 48px; stroke: var(--playbook-accent); fill: none; }
 .playbook-document { width: min(94%, 75rem); margin: 2rem auto 0; }
 
 @media (max-width: 839px) {
@@ -538,15 +543,28 @@ body:has(.playbook-home) .page-heading { display: none; }
 
 
 .playbook-context-links {
-  display: flex; flex-wrap: wrap; gap: 8px; margin-block: 16px 0;
-}
-.playbook-context-links a {
-  display: inline-flex; align-items: center; min-height: 44px; padding: 8px 12px;
-  border: 1px solid var(--sg-border); border-radius: 9px; text-decoration: none;
+  display: grid;
+  overflow: hidden;
+  border: 1px solid var(--sg-border);
+  border-radius: 15px;
   background: var(--sg-surface);
 }
-.playbook-context-links a:hover { border-color: var(--playbook-accent); }
-
+.playbook-context-links a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 11px 14px;
+  color: var(--sg-text);
+  text-decoration: none;
+}
+.playbook-context-links a + a { border-top: 1px solid var(--sg-border); }
+.playbook-context-links a:hover { background: color-mix(in srgb, var(--playbook-accent) 8%, var(--sg-surface)); }
+.playbook-context-links svg { width: 22px; height: 22px; flex: none; fill: none; stroke: var(--playbook-accent); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.playbook-reference-label { display: grid; gap: 3px; min-width: 0; flex: 1; }
+.playbook-reference-label strong { font-weight: 550; }
+.playbook-reference-label small { color: var(--sg-secondary); font-size: .78rem; }
+.playbook-reference-chevron { color: var(--playbook-accent); font-size: 1.25rem; line-height: 1; }
 /* Keep the illustrated dark art direction, while the light palette covers all UI surfaces. */
 html[data-sg-theme="light"] .playbook-home {
   --playbook-accent: #346e65;
@@ -581,9 +599,6 @@ html[data-sg-theme="light"] :is(.phase-heading > span,.playbook-home .phase-next
 html[data-sg-theme="light"] .playbook-home .phase-roles a { background: #e4f3f1; color: #245b52; border-color: #9ccbc4; }
 html[data-sg-theme="light"] .playbook-home .phase-roles a:nth-child(3n + 2) { background: #eee8fa; color: #593c8e; border-color: #c7b9e4; }
 html[data-sg-theme="light"] .playbook-home .phase-roles a:nth-child(3n) { background: #e7f3ec; color: #276348; border-color: #a8d3bd; }
-html[data-sg-theme="light"] :is(.playbook-card,.playbook-book,.playbook-artifacts) {
-  background: linear-gradient(145deg,#f1e8ff,#fcfbff); border-color: var(--sg-border);
-}
 html[data-sg-theme="light"] .playbook-art { background: radial-gradient(ellipse at 50% 15%, #d5baf5, transparent 80%); }
 html[data-sg-theme="light"] .playbook-home .station-label {
   background: #fcfbfff2; color: #302d48; border-color: #bfaedb; box-shadow: 0 4px 12px #50378030;

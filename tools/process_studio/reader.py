@@ -827,6 +827,8 @@ class ProcessReader:
                        "fonts/inter-OFL.txt", "fonts/jetbrains-mono-OFL.txt")
             if self.role_characters:
                 assets += ("role-team.webp",)
+            if self.artifacts:
+                assets += ("artifact-gallery.webp",)
         if self.journey_activities:
             assets += ("journey-process-links.js", "journey-artifact-trace.js")
         return self.index, self.render(), assets
