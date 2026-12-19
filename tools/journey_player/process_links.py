@@ -10,6 +10,7 @@ from tools.process_studio.preview import STATIC, href
 from tools.process_studio.playbook import SHORT_TITLES
 from tools.journey_player.process_validation import FORMAT, validate_formal_links
 from tools.journey_player.formal_process_views import activity_contexts, synchronous_map
+from tools.journey_player.artifact_trace import trace_data, trace_markup, trace_dialog
 
 
 def sidecar_path(journey):
@@ -99,6 +100,7 @@ def resolve_scene_links(source, scenario, reader, journey_route):
                 "activityMacros": {a["id"]: m for m, row in reader.macros.items() for a in row["subatividades"]},
                 "flow": reader.main_map_flow, "map": reader.map_page,
                 "contexts": activity_contexts(reader, data, journey_route),
+                "trace": trace_data(reader, data, scenario, findings, journey_route),
                 "mapDialog": synchronous_map(reader, data, journey_route),
                 "roleNames": {key: role["nome"] for key, role in reader.roles.items()}}
     return resolved
@@ -128,6 +130,8 @@ def decorate_scene_links(page, journey_id, rows):
         if formal:
             references = f'<p class="formal-context-note">Referências deste momento</p><ul>{items}</ul>' if items else ""
             observed = f'<div class="formal-observed-actions">{notes}</div>' if notes else '<p>Nenhuma operação formal observada neste momento.</p>'
+            if notes:
+                observed = f'<div data-trace-observed hidden>{observed}</div><p data-trace-pending>As ações deste momento ainda não ocorreram.</p>'
             entries.append(f'<section data-scene-process-beat="{escape(beat)}" hidden>{references}{observed}</section>')
         else:
             entries.append(f'<section data-scene-process-beat="{escape(beat)}" hidden><p>{link}</p><ul>{items}</ul>{notes}</section>')
@@ -198,8 +202,14 @@ def decorate_scene_links(page, journey_id, rows):
                   f'<div class="formal-context-tabs" role="tablist" aria-label="Detalhes da atividade">{tabs}</div>'
                   + formal["contexts"] +
                   '<section class="formal-observed" data-formal-observed hidden><h3>Neste momento da jornada</h3>'
-                  + "".join(entries) + '</section></div></div></dialog>' + formal["mapDialog"])
+                  + "".join(entries) + '</section></div></div></dialog>' + formal["mapDialog"] + trace_dialog())
     script = f'<script defer src="{href(route, STATIC / "journey-process-links.js")}"></script>'
+    if formal:
+        script = f'<script defer src="{href(route, STATIC / "journey-artifact-trace.js")}"></script>' + script
+        marker = b'<section class="metrics-panel panel studio-secondary"'
+        if page.count(marker) != 1:
+            raise ValueError("Ponto de integração da visão de artefatos ausente")
+        page = page.replace(marker, trace_markup(formal["trace"]).encode() + marker, 1)
     style = (Path(__file__).resolve().parents[2] / "design-system/journey_process_links.css").read_bytes()
     patches = (
         (b'<div class="top-actions">', b'<div class="top-actions">' + button.encode("utf-8")),
@@ -226,4 +236,30 @@ document.addEventListener("living-studio:process-ready", () => {
         if page.count(marker) != 1:
             raise ValueError(f"{journey_id}: ponto de integração de cena ausente ou ambíguo")
         page = page.replace(marker, replacement, 1)
+    if formal:
+        # The engine commits actions part-way through a dialogue; frame index alone is not evidence.
+        marker = b"const pct=100*time/duration;"
+        if page.count(marker) != 1:
+            raise ValueError("Ponto de integração do cursor de artefatos ausente")
+        page = page.replace(marker, b"""if(window.lastTraceCursor!==committedBeat){window.lastTraceCursor=committedBeat;document.dispatchEvent(new CustomEvent('living-studio:trace-cursor',{detail:committedBeat}));}""" + marker, 1)
+        # Keep the native document counter available to legacy player only.
+        marker = b"$('artifactCount').textContent=ac;$('artifactCount').hidden=!ac;$('openArtifacts').title="
+        start = page.index(marker)
+        end = page.index(b"if(window.lastTraceCursor", start)
+        page = page[:start] + page[end:]
+        marker = b'  const id=new URLSearchParams(location.search).get("cena");'
+        page = page.replace(marker, b"""
+  $('openArtifacts').onclick=()=>showStudioView('artifacts');
+  document.addEventListener('living-studio:trace-legacy',()=>{clock.pause();showArtifacts();});
+  document.addEventListener('living-studio:trace-record',event=>{
+    clock.pause();const {id,kind}=event.detail;
+    if(kind==='artifact')showArtifact(id);else if(kind==='solution')showLinked('solution',id);else showIssue(id);
+  });
+  document.addEventListener('living-studio:trace-seek',event=>{
+    const target=frames.find(frame=>frame.kind==='dialogue'&&DATA.beatIds[frame.i]===event.detail);
+    if(target){if(tour.active)tour.finish();clock.pause();showStudioView('scene');clock.seek(target.start+target.plan.commit);}
+  });
+""" + marker, 1)
+        marker = b'  const frame=frames[currentFrame];'
+        page = page.replace(marker, b"  document.dispatchEvent(new CustomEvent('living-studio:trace-cursor',{detail:committedBeat}));\n" + marker, 1)
     return page

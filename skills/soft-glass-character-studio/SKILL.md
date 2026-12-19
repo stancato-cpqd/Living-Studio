@@ -32,3 +32,6 @@ Reutilize o mapa de papéis da versão formal ao resolver identidades. O elenco 
 
 ## Visualização contextual do processo na jornada
 No painel Papéis, reutilize retratos da biblioteca oficial vinculados à versão. O papel associado ao beat é destaque contextual, não comprovação de execução nem aprovação. Consulte `contracts/PROCESS_DRIVEN_JOURNEYS.md`.
+
+## Rastreabilidade de artefatos na jornada
+Mantenha ator humano, papel formal e agente de IA distintos para autoria rastreável. O personagem/locutor visível não comprova execução, revisão ou autoridade; use o ator declarado no evento e a solicitação humana correspondente. Consulte `contracts/PROCESS_DRIVEN_JOURNEYS.md`.

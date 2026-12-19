@@ -828,7 +828,7 @@ class ProcessReader:
             if self.role_characters:
                 assets += ("role-team.webp",)
         if self.journey_activities:
-            assets += ("journey-process-links.js",)
+            assets += ("journey-process-links.js", "journey-artifact-trace.js")
         return self.index, self.render(), assets
 
 

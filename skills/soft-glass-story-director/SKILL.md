@@ -37,3 +37,6 @@ Ao receber `process.formalReference`, use `processActivityId`, `formalRoleId` e 
 
 ## Visualização contextual do processo na jornada
 O painel contextual e o mapa acompanham o cursor real; vincule cada beat à atividade realmente representada, inclusive retornos, e explicite limites do recorte (por exemplo, planejar um experimento não é executar ou validar resultado). Não escreva cópias de descrições formais no roteiro. Consulte `contracts/PROCESS_DRIVEN_JOURNEYS.md`.
+
+## Rastreabilidade de artefatos na jornada
+Use IDs estáveis nas instâncias e vínculos explícitos nos eventos validados; cada ação observada pertence ao intervalo real de cursor do beat e ao ator do evento (não ao locutor). Separe solicitação e execução delegada, preserve decisão explícita e classifique documentos auxiliares com motivo. Não escreva uma linha do tempo manual nem eventos fictícios para preencher o processo. Consulte `contracts/PROCESS_DRIVEN_JOURNEYS.md`.

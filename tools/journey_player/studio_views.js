@@ -7,7 +7,9 @@ function showStudioView(view) {
   $('journey').hidden = scene.hidden = view !== 'scene';
   document.querySelector('.board-panel').hidden = view !== 'flow';
   document.querySelector('.metrics-panel').hidden = view !== 'metrics';
-  for (const [name, id] of Object.entries({scene:'home', flow:'openFlow', metrics:'openMetrics'})) {
+  const trace = $('artifactTraceView');
+  if (trace) trace.hidden = view !== 'artifacts';
+  for (const [name, id] of Object.entries({scene:'home', flow:'openFlow', metrics:'openMetrics', ...(trace ? {artifacts:'openArtifacts'} : {})})) {
     const button = $(id);
     button.classList.toggle('active', view === name);
     if (view === name) button.setAttribute('aria-current', 'page');

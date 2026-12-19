@@ -55,6 +55,7 @@ def activity_contexts(reader, data, route):
                      ("".join(role_rows) or "<p>Sem responsabilidades operacionais declaradas nesta atividade.</p>"))
         artifact_body = ('<p class="formal-context-note">Ações previstas pelo processo, sujeitas à aplicabilidade e às condições.</p>'
                          + (reader.flow_html(route, activity, heading=False) or "<p>Sem artefatos declarados.</p>"))
+        artifact_body += f'<section class="trace-context" data-trace-context="{attr(key)}"></section>'
         tabs = ""
         for tab, body in (("activity", activity_body), ("roles", role_body), ("artifacts", artifact_body)):
             tabs += (f'<section role="tabpanel" data-formal-tab-panel="{tab}" '

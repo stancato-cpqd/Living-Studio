@@ -44,3 +44,6 @@ Receba da Story Director a atividade formal e os participantes por beat para ori
 
 ## Visualização contextual do processo na jornada
 O painel do processo e o mapa são interfaces independentes do visual da cena; não desenhe badges, mapas ou descrições formais nos assets. Preserve enquadramento e replay, inclusive quando a jornada retorna à mesma atividade. Consulte `contracts/PROCESS_DRIVEN_JOURNEYS.md`.
+
+## Rastreabilidade de artefatos na jornada
+O histórico dos artefatos é gerado pelo player a partir dos eventos e do cursor aplicado. Não incorpore vida do artefato, estado do Jira ou aprovação como texto fixo em imagens; mantenha cenas e replay compatíveis e reconheça o momento do commit. Consulte `contracts/PROCESS_DRIVEN_JOURNEYS.md`.

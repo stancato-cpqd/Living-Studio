@@ -101,6 +101,7 @@ jobs:
           python tools/journey_player/test_prerendered.py "$RUNNER_TEMP/journey-site"
           python tools/journey_player/test_jatai.py "$RUNNER_TEMP/journey-site"
           python tools/journey_player/test_formal_process.py "$RUNNER_TEMP/journey-site"
+          python tools/journey_player/test_artifact_trace.py "$RUNNER_TEMP/journey-site"
           python tools/journey_player/test_scene_jira.py "$RUNNER_TEMP/journey-site"
           python tools/journey_player/test_narrator.py "$RUNNER_TEMP/journey-site"
       - name: Testar Character Studio e referências publicadas

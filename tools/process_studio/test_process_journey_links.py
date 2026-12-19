@@ -32,6 +32,29 @@ class FormalLinksTests(unittest.TestCase):
         self.assertEqual(len(result["rows"]), 32)
         self.assertEqual(len(result["macros"]), 7)
 
+    def test_trace_is_derived_from_replay_and_scope(self):
+        result = resolve_scene_links(sidecar_path(PILOT), self.scenario, self.reader, PurePosixPath("journeys/pilot.html"))
+        trace = result["trace"]
+        records = {r["id"]: r for r in trace["records"]}
+        self.assertEqual(set(records), set(self.data["instances"]) | set(self.data["contextualInstances"]))
+        ini = records["INI-001"]
+        self.assertEqual([e["id"] for e in ini["events"] if e["formal"]], ["EV-002", "EV-014", "EV-023"])
+        self.assertEqual([e["id"] for e in ini["events"] if e["review"]], ["EV-014", "EV-023"])
+        self.assertEqual(ini["events"][0]["label"], "Solicitação humana")
+        creation = ini["events"][1]
+        self.assertEqual(creation["beat"], "B-007")
+        self.assertEqual(creation["index"], 6)
+        self.assertIn("Agente de IA", creation["actor"])
+        self.assertIn("produto", creation["requestedBy"])
+        self.assertIn("DOC-04", ini["events"][-1]["related"])
+        review = records["DOC-04"]["events"][-1]
+        self.assertEqual(review["label"], "Documento revisado")
+        self.assertFalse(review["formal"])
+        self.assertEqual(review["detail"], "Aprovado")
+        self.assertEqual(records["DOC-04"]["type"], None)
+        self.assertTrue(any(a["status"] == "planned" for t in trace["expected"] for a in t["activities"]))
+        self.assertTrue(all(e["beat"] == self.scenario["beats"][e["index"]]["id"] for r in records.values() for e in r["events"]))
+
     def test_wrong_version_activity_role_artifact_and_cursor_are_rejected(self):
         for field, mutate in [
             ("version", lambda d: d.update(processVersion="0.13")),

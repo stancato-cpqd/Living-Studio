@@ -33,3 +33,5 @@ Na Antifraude, as cenas do PRD, do Design Doc e da homologação apontam respect
 
 ### Processo formal vinculado
 As jornadas podem incluir um arquivo lateral de vínculos /2, conforme [contrato](../contracts/PROCESS_DRIVEN_JOURNEYS.md). Compile usando o processo de versão exata e publique o sidecar junto ao pacote. A barra formal é opt-in; o replay e o formato histórico não mudam.
+
+Na apresentação /2, o destino Artefatos e a aba contextual exibem histórico por instância sincronizado com o commit do replay. Preserve os IDs e referências entre eventos; a visão não requer novo schema de replay.

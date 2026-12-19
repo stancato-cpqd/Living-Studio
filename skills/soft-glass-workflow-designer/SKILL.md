@@ -26,3 +26,6 @@ Consuma o plano `formalReference` da Process Designer, mantendo status, níveis 
 
 ## Visualização contextual do processo na jornada
 O painel Artefatos distingue operações previstas pelo processo das ações observadas no beat. Não invente eventos para preencher operações previstas; preserve o recorte e o estado real do replay. Consulte `contracts/PROCESS_DRIVEN_JOURNEYS.md`.
+
+## Rastreabilidade de artefatos na jornada
+Conserve eventos e relações explícitas por ID (pai, iniciativa, documentos vinculados); movimento, atribuição e evidência são registros complementares, não atualização formal automática. Não represente handoff ou transição FLSA sem evento/evidência estruturada. Consulte `contracts/PROCESS_DRIVEN_JOURNEYS.md`.

@@ -50,3 +50,6 @@ Se o processo já estiver cadastrado, não redesenhe o processo. Leia a versão 
 
 ## Visualização contextual do processo na jornada
 Defina o recorte e razões suficientes para distinguir atividades representadas, planejadas, omitidas e não selecionadas. O mapa da jornada reutiliza a topologia publicada da versão formal; não desenhe um fluxo alternativo nem marque passagem narrativa como conclusão. O painel contextual lê informações oficiais diretamente da fonte. Consulte `contracts/PROCESS_DRIVEN_JOURNEYS.md`.
+
+## Rastreabilidade de artefatos na jornada
+Para rastreabilidade, identifique os tipos previstos e operações do catálogo na versão formal e justifique o recorte. Artefato previsto sem instância não é criado; a definição oficial não é um histórico de execução. Consulte `contracts/PROCESS_DRIVEN_JOURNEYS.md`.

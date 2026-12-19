@@ -76,3 +76,6 @@ Antes da entrevista, quando o domínio indicar um processo cadastrado, consulte 
 
 ## Visualização contextual do processo na jornada
 Valide no player as três abas do painel contextual, operações previstas versus observadas, e mapa sincronizado com reprodução e seek (também retornos e reinício). O mapa abre pausado, atividades representadas levam ao primeiro beat e atividades planejadas/omitidas/fora do recorte não são navegáveis. Teste em desktop e mobile, temas claro/escuro, e preserve jornadas legadas. Consulte `contracts/PROCESS_DRIVEN_JOURNEYS.md`.
+
+## Rastreabilidade de artefatos na jornada
+Valide a existência de IDs estáveis por instância e a classificação formal/contextual de cada evento de artefato. Teste a aba Artefatos e a visão consolidada, o histórico individual, links para cena e visualizador, seek antes/depois do commit, retornos, resumo e reinício. Não declare operações futuras como observadas; preserve os avisos de aderência e as jornadas legadas. Consulte `contracts/PROCESS_DRIVEN_JOURNEYS.md`.

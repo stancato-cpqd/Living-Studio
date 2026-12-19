@@ -45,6 +45,8 @@ def main(site):
             assert ctx.locator("[data-formal-role][open]").count() == 1
             page.locator("[data-formal-tab=artifacts]").click()
             assert page.locator("[data-scene-process-beat=B-007]").is_visible()
+            assert page.locator("[data-scene-process-beat=B-007] [data-trace-pending]").is_visible()
+            page.evaluate("""() => {const f=SGSceneQA.frames.find(f=>f.kind==='dialogue'&&DATA.beatIds[f.i]==='B-007'); SGSceneQA.seek(f.start+f.plan.commit);}""")
             assert "INI-001 · Criado" in page.locator("[data-scene-process-beat=B-007]").inner_text()
             assert "Iniciativa" in ctx.inner_text() and "Criado" in ctx.inner_text()
             page.locator("#sceneProcessLinks .journey-dialog-close").click()
