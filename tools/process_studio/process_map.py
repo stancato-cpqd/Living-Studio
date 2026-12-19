@@ -334,11 +334,13 @@ def rule_card(rule, source):
             f'<a href="{source}">Ver referência no processo</a></li>')
 
 
-def main_flow_body(route, layout, nodes, flow, rules, rule_sources, level_links):
+def main_flow_body(route, layout, nodes, flow, rules, rule_sources, level_links, *, station_renderer=None):
     """Render a sequence with local fork/join branches and nested subprocesses."""
     stations = {row["macroatividade_id"]: row for row in layout["stations"]}
 
     def render_station(key):
+        if station_renderer is not None:
+            return station_renderer(key)
         station = stations[key]
         title, _, target = nodes[key]
         art = ""

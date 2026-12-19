@@ -23,3 +23,6 @@ Não modificar reducer, schema, player ou workflow existente. Um perfil candidat
 
 ## Processo formal
 Consuma o plano `formalReference` da Process Designer, mantendo status, níveis e eventos independentes das atividades. Compare os eventos de artefato com as operações e responsabilidades da versão selecionada, e explicite solicitações humanas quando a IA executa ações. Não trate movimentação de ticket como atualização formal de conteúdo. Consulte `contracts/PROCESS_DRIVEN_JOURNEYS.md` e encaminhe lacunas à Journey Author.
+
+## Visualização contextual do processo na jornada
+O painel Artefatos distingue operações previstas pelo processo das ações observadas no beat. Não invente eventos para preencher operações previstas; preserve o recorte e o estado real do replay. Consulte `contracts/PROCESS_DRIVEN_JOURNEYS.md`.

@@ -41,3 +41,6 @@ Environment Discovery e Environment Evolution produzem referências compartilhad
 
 ## Jornadas orientadas pelo processo
 Receba da Story Director a atividade formal e os participantes por beat para orientar a composição, sem obrigar um cenário por atividade nem duplicar a definição do processo no manifesto visual. Preserve o replay e as imagens aprovadas em revisões apenas de vinculação.
+
+## Visualização contextual do processo na jornada
+O painel do processo e o mapa são interfaces independentes do visual da cena; não desenhe badges, mapas ou descrições formais nos assets. Preserve enquadramento e replay, inclusive quando a jornada retorna à mesma atividade. Consulte `contracts/PROCESS_DRIVEN_JOURNEYS.md`.

@@ -29,3 +29,6 @@ Reutilize a identidade visual do catálogo em jornadas e em outros contextos da 
 
 ## Jornadas orientadas pelo processo
 Reutilize o mapa de papéis da versão formal ao resolver identidades. O elenco não define as responsabilidades; preserve o papel formal e a identidade visual separadamente. Não promova a IA a papel formal.
+
+## Visualização contextual do processo na jornada
+No painel Papéis, reutilize retratos da biblioteca oficial vinculados à versão. O papel associado ao beat é destaque contextual, não comprovação de execução nem aprovação. Consulte `contracts/PROCESS_DRIVEN_JOURNEYS.md`.

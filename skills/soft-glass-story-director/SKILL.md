@@ -34,3 +34,6 @@ Não alterar schemas, reducer ou registro confiável para acomodar um enredo. N�
 
 ## Beats orientados por processo formal
 Ao receber `process.formalReference`, use `processActivityId`, `formalRoleId` e `artifactIds` em cada beat editorial; use null para contexto externo ou IA/narrador conforme o campo e explique lacunas. O capítulo não determina a atividade: preserve mudanças, paralelos e retornos entre beats. Planeje instâncias concretas, ações evidenciadas por eventos e responsáveis, separando documentos contextuais e ações previstas. Encaminhe à Journey Author o sidecar /2 (IDs finais após conversão, eventos no intervalo do cursor, escopo e justificativas) conforme `contracts/PROCESS_DRIVEN_JOURNEYS.md`. Para novas jornadas, não declare exceções para forçar publicação; revise a narrativa quando houver divergência. Não associe uma aprovação de plano à validação de resultados.
+
+## Visualização contextual do processo na jornada
+O painel contextual e o mapa acompanham o cursor real; vincule cada beat à atividade realmente representada, inclusive retornos, e explicite limites do recorte (por exemplo, planejar um experimento não é executar ou validar resultado). Não escreva cópias de descrições formais no roteiro. Consulte `contracts/PROCESS_DRIVEN_JOURNEYS.md`.

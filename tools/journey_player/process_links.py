@@ -9,6 +9,7 @@ from tools.process_studio.adapter import array_at, invalid, object_at, text_at, 
 from tools.process_studio.preview import STATIC, href
 from tools.process_studio.playbook import SHORT_TITLES
 from tools.journey_player.process_validation import FORMAT, validate_formal_links
+from tools.journey_player.formal_process_views import activity_contexts, synchronous_map
 
 
 def sidecar_path(journey):
@@ -96,7 +97,10 @@ def resolve_scene_links(source, scenario, reader, journey_route):
         return {"rows": resolved, "data": data, "findings": findings,
                 "macros": [(key, row["nome"], labels.get(key, row["nome"])) for key, row in reader.macros.items()],
                 "activityMacros": {a["id"]: m for m, row in reader.macros.items() for a in row["subatividades"]},
-                "flow": reader.main_map_flow, "map": reader.map_page}
+                "flow": reader.main_map_flow, "map": reader.map_page,
+                "contexts": activity_contexts(reader, data, journey_route),
+                "mapDialog": synchronous_map(reader, data, journey_route),
+                "roleNames": {key: role["nome"] for key, role in reader.roles.items()}}
     return resolved
 
 
@@ -121,7 +125,12 @@ def decorate_scene_links(page, journey_id, rows):
                             for a in row["actions"])
             notes += "".join(f'<p class="formal-review">{escape(f["message"])}. {escape(f["reason"])}</p>'
                              for f in formal["findings"] if f["beatId"] == beat)
-        entries.append(f'<section data-scene-process-beat="{escape(beat)}" hidden><p>{link}</p><ul>{items}</ul>{notes}</section>')
+        if formal:
+            references = f'<p class="formal-context-note">Referências deste momento</p><ul>{items}</ul>' if items else ""
+            observed = f'<div class="formal-observed-actions">{notes}</div>' if notes else '<p>Nenhuma operação formal observada neste momento.</p>'
+            entries.append(f'<section data-scene-process-beat="{escape(beat)}" hidden>{references}{observed}</section>')
+        else:
+            entries.append(f'<section data-scene-process-beat="{escape(beat)}" hidden><p>{link}</p><ul>{items}</ul>{notes}</section>')
     dialog = ('<dialog id="sceneProcessLinks" aria-labelledby="sceneProcessTitle"><div class="scene-process-panel">'
               '<h2 id="sceneProcessTitle">Processo nesta cena</h2><p data-scene-process-empty>'
               'Esta cena não tem referências de processo.</p>' + "".join(entries)
@@ -161,6 +170,8 @@ def decorate_scene_links(page, journey_id, rows):
             primary += f'<div class="formal-support" role="group" aria-label="Apoio condicional" title="Apoio condicional">{support}</div>'
         bar_data = [{"beat": row["beatId"], "macro": formal["activityMacros"].get(row["activityId"]),
                      "activity": f'{row["activityId"]} · {labels[row["beatId"]]}' if row["activityId"] else "Fora do processo",
+                     "activityId": row["activityId"], "roleId": row.get("roleId"),
+                     "roleName": formal["roleNames"].get(row.get("roleId")), "reason": row.get("reason", ""),
                      "review": any(f["beatId"] == row["beatId"] for f in formal["findings"])}
                     for row in data["scenes"]]
         raw = escape(json.dumps(bar_data, ensure_ascii=False), quote=True)
@@ -173,7 +184,21 @@ def decorate_scene_links(page, journey_id, rows):
                     'aria-haspopup="dialog" aria-controls="sceneProcessLinks"><span id="formalCurrentActivity">'
                     'Contexto do processo</span><span aria-hidden="true">⌄</span></button>'
                     f'<div class="formal-process-head"><span>v{escape(data["processVersion"])}</span>{map_link}</div></div></div></template>')
-        dialog = template + dialog
+        tabs = "".join(
+            f'<button type="button" role="tab" id="formal-tab-{tab}" data-formal-tab="{tab}" '
+            f'aria-selected="{str(tab == "activity").lower()}" tabindex="{0 if tab == "activity" else -1}">{label}</button>'
+            for tab, label in (("activity", "Atividade"), ("roles", "Papéis"), ("artifacts", "Artefatos"))
+        )
+        dialog = (template + '<dialog id="sceneProcessLinks" class="journey-process-dialog journey-context-dialog" aria-labelledby="sceneProcessTitle">'
+                  '<header class="journey-process-header"><div><h2 id="sceneProcessTitle">Processo nesta cena</h2>'
+                  f'<p>Versão {escape(data["processVersion"])}</p></div>'
+                  '<form method="dialog"><button type="submit" class="journey-dialog-close" aria-label="Fechar painel">×</button></form></header>'
+                  '<div class="journey-process-body"><p data-scene-process-empty>Esta cena não tem referências de processo.</p>'
+                  '<div data-formal-context-content hidden><div data-formal-context-role class="formal-context-role" hidden></div>'
+                  f'<div class="formal-context-tabs" role="tablist" aria-label="Detalhes da atividade">{tabs}</div>'
+                  + formal["contexts"] +
+                  '<section class="formal-observed" data-formal-observed hidden><h3>Neste momento da jornada</h3>'
+                  + "".join(entries) + '</section></div></div></dialog>' + formal["mapDialog"])
     script = f'<script defer src="{href(route, STATIC / "journey-process-links.js")}"></script>'
     style = (Path(__file__).resolve().parents[2] / "design-system/journey_process_links.css").read_bytes()
     patches = (
@@ -184,6 +209,7 @@ def decorate_scene_links(page, journey_id, rows):
         (b"$('help').onclick=()=>tour.start();", b"""$('help').onclick=()=>tour.start();
 document.addEventListener("living-studio:process-ready", () => {
   document.getElementById("sceneProcessTrigger").addEventListener("click", () => clock.pause());
+  document.addEventListener("living-studio:process-pause", () => clock.pause());
   document.addEventListener("living-studio:process-seek", event => {
     const target=frames.find(frame=>frame.kind==="dialogue"&&DATA.beatIds[frame.i]===event.detail);
     if(target){if(tour.active)tour.finish();clock.pause();clock.seek(target.start);}

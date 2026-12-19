@@ -47,3 +47,6 @@ A classificação visual é independente de `tipo`, da fonte oficial e dos badge
 
 ## Process-Driven Journeys
 Se o processo já estiver cadastrado, não redesenhe o processo. Leia a versão exata do JSON formal, seu catálogo, regras, operações, responsabilidades e aplicabilidade. Use `process.formalReference` (processId, processVersion, scope com activityId/status/reason) e `formalActivityId` nos steps editoriais, sem renomear IDs. Selecione o recorte para o caso (representada, planejada, omitida com justificativa); não confunda ausência narrativa com não aplicabilidade, nem imponha ordem linear. Condições, paralelismo, reuso de setup e iterações são parte da análise. Entregue o plano e os IDs à Story Director e à Journey Author; consulte `contracts/PROCESS_DRIVEN_JOURNEYS.md`. A validação local do mapa é editorial; a validação formal final usa o JSON versionado e o sidecar /2 no build ativo.
+
+## Visualização contextual do processo na jornada
+Defina o recorte e razões suficientes para distinguir atividades representadas, planejadas, omitidas e não selecionadas. O mapa da jornada reutiliza a topologia publicada da versão formal; não desenhe um fluxo alternativo nem marque passagem narrativa como conclusão. O painel contextual lê informações oficiais diretamente da fonte. Consulte `contracts/PROCESS_DRIVEN_JOURNEYS.md`.

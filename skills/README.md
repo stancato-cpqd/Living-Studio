@@ -49,3 +49,5 @@ Para processos formais, a biblioteca ativa v2 e o [mapa de papéis versionado](.
 
 ## Jornadas orientadas pelo processo
 O modo formal utiliza o [contrato de vínculo /2](../contracts/PROCESS_DRIVEN_JOURNEYS.md) a partir do catálogo versionado ativo. Process Designer seleciona o recorte; Story Director vincula beats; Journey Author valida e publica o arquivo lateral sem modificar o replay. Jornadas ilustrativas e livres continuam independentes. O piloto Jataí preserva divergências preexistentes explicitamente sinalizadas.
+
+O player formal deriva o painel contextual (Atividade, Papéis, Artefatos) e o mapa sincronizado da versão oficial. O roteiro fornece somente vínculos, recorte e evidências; não replica o processo nem equipara passagem narrativa a conclusão.
