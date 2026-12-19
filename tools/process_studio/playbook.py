@@ -5,7 +5,7 @@ from html import escape
 from urllib.parse import quote
 
 from tools.process_studio.artifact_types import artifact_icon
-from tools.process_studio.preview import PROCESS_STATES, FLOW_LABELS, artifact_actions, asset_href, href, label
+from tools.process_studio.preview import PROCESS_STATES, FLOW_LABELS, artifact_actions, asset_href, href, label, ordered_macro_artifacts
 
 
 ICONS = {
@@ -244,9 +244,7 @@ def phase_records(reader, key, block_id, mode, anchor):
                 f'{links}{note}</div>')
     activities = list(reader.macros[key]["subatividades"])
     contexts = [row for row in reader.catalog.get("contextos_adicionais", []) if key in row.get("macro_ids", [])]
-    linked_ids = {flow["artefato_id"] for activity in activities + contexts for flow in activity.get("fluxo_artefatos", [])}
-    artifacts = [(artifact, row) for artifact, row in reader.artifacts.items()
-                 if key in row.get("macro_ids", []) or artifact in linked_ids]
+    artifacts = ordered_macro_artifacts(reader.macros[key], reader.artifacts, contexts, reader.operations)
     items = []
     for artifact, row in artifacts:
         lifecycle = []

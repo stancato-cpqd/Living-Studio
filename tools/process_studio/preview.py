@@ -53,6 +53,40 @@ def artifact_actions(artifact, activity_id, operations=None):
     return badges or [("Ação não especificada", "unspecified")]
 
 
+# Presentation precedence only. Preserve every declared badge and the original
+# flow order when two artifacts share the same earliest operation.
+ARTIFACT_ACTION_ORDER = {
+    "consulted": 0, "created": 1, "updated": 2, "validated": 3,
+    "published": 4, "completed": 4, "unspecified": 5,
+}
+
+
+def ordered_activity_artifacts(activity, artifacts, operations=None):
+    """Return a stable display order, not a new execution or flow policy."""
+    def priority(flow):
+        badges = artifact_actions(artifacts[flow["artefato_id"]], activity["id"], operations)
+        return min(ARTIFACT_ACTION_ORDER.get(tone, 5) for _, tone in badges)
+
+    return sorted(activity.get("fluxo_artefatos", []), key=priority)
+
+
+def ordered_macro_artifacts(macro, artifacts, contexts=(), operations=None):
+    """First appearance in activity display order; then collaborative and inventory-only links."""
+    first_seen = {}
+    macro_id = macro["id"]
+    activities = list(macro["subatividades"])
+    activities.extend(context for context in contexts if macro_id in context.get("macro_ids", []))
+    for activity in activities:
+        for flow in ordered_activity_artifacts(activity, artifacts, operations):
+            artifact_id = flow["artefato_id"]
+            first_seen.setdefault(artifact_id, artifacts[artifact_id])
+    # Preserve declared macro links with no local or collaborative interaction.
+    for artifact_id, artifact in artifacts.items():
+        if macro_id in artifact.get("macro_ids", []):
+            first_seen.setdefault(artifact_id, artifact)
+    return list(first_seen.items())
+
+
 PROCESS_STATES = {
     "minuta_process_as_code_em_validacao": "Minuta em validação",
     "processo_vigente": "Versão vigente",
@@ -268,11 +302,12 @@ def preview_pages(model, macro_id, activity_id):
     artifacts = {row["id"]: row for row in catalog.get("artefatos", [])}
     roles = {row["id"]: row["nome"] for row in catalog.get("papeis", [])}
     links = []
-    for flow in activity.get("fluxo_artefatos", []):
+    operations = {row["id"]: row for row in catalog.get("operacoes", [])}
+    for flow in ordered_activity_artifacts(activity, artifacts, operations):
         artifact_id = flow["artefato_id"]
         artifact = artifacts[artifact_id]
         artifact_page = root / "artefatos" / (segment(artifact_id) + ".html")
-        context = " · ".join(name for name, _ in artifact_actions(artifact, activity["id"], {row["id"]: row for row in catalog.get("operacoes", [])}))
+        context = " · ".join(name for name, _ in artifact_actions(artifact, activity["id"], operations))
         links.append(card(activity_page, artifact_page, artifact_id, artifact["nome"], context=context))
         state = label(artifact.get("status_ficha", ""), ARTIFACT_STATES)
         pages[artifact_page] = page_html(

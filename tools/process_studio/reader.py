@@ -22,7 +22,7 @@ from tools.process_studio.playbook import (
 from tools.process_studio.process_map import build_map, main_flow_body, map_body, read_portraits
 from tools.process_studio.preview import (
     ARTIFACT_STATES, PROCESS_STATES, artifact_body, card, artifact_actions,
-    href, label, page_html, paragraph, section, segment, write_preview,
+    href, label, ordered_activity_artifacts, ordered_macro_artifacts, page_html, paragraph, section, segment, write_preview,
 )
 
 
@@ -296,7 +296,7 @@ class ProcessReader:
 
     def flow_html(self, page, activity, *, heading=True):
         rows = []
-        for flow in activity.get("fluxo_artefatos", []):
+        for flow in ordered_activity_artifacts(activity, self.artifacts, self.operations):
             key = flow["artefato_id"]
             artifact = self.artifacts[key]
             badges = "".join(
@@ -394,7 +394,7 @@ class ProcessReader:
         if mode == "artefatos_macro":
             return '<ul class="flow-list">' + "".join(
                 f'<li>{linked(page, self.artifact_pages[key], key + " · " + item["nome"])}</li>'
-                for key, item in self.artifacts.items() if macro_id in item.get("macro_ids", [])
+                for key, item in ordered_macro_artifacts(macro, self.artifacts, self.catalog.get("contextos_adicionais", []), self.operations)
             ) + "</ul>"
         if mode == "responsabilidades_macro":
             return '<ul class="flow-list">' + "".join(

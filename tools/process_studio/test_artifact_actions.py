@@ -1,10 +1,12 @@
 """Regression coverage for operation badges and the published process catalog."""
 from pathlib import Path
+import copy
+import re
 import unittest
 
 from tools.process_studio.adapter import read_process
 from tools.process_studio.artifact_types import KINDS, artifact_icon
-from tools.process_studio.preview import artifact_actions
+from tools.process_studio.preview import artifact_actions, ordered_activity_artifacts, ordered_macro_artifacts
 from tools.process_studio.reader import ProcessReader
 from tools.process_studio.playbook import phase_detail
 
@@ -204,6 +206,79 @@ class ArtifactActionsTests(unittest.TestCase):
         self.assertIn('data-phase-artifact="ART-012"', analysis)
         self.assertIn('data-phase-artifact="ART-019"', analysis)
         self.assertIn('data-phase-artifact="ART-034"', analysis)
+
+
+
+    def test_stable_order_multi_action_legacy_and_collaborative_links(self):
+        def artifact(identifier, codes, activity="M.1", macro_ids=()):
+            return {"id": identifier, "macro_ids": list(macro_ids), "interacoes": [
+                {"atividade_id": activity, "ocorrencias": [{"operacoes": codes}]},
+            ]}
+        artifacts = {
+            "unknown": artifact("unknown", ["X"]),
+            "inventory": artifact("inventory", [], "elsewhere", ("M",)),
+            "publish": artifact("publish", ["P"]),
+            "complete": artifact("complete", ["F"]),
+            "validate": artifact("validate", ["V"]),
+            "first-create": artifact("first-create", ["C"]),
+            "multi": artifact("multi", ["A", "U", "C"]),
+            "second-create": artifact("second-create", ["C", "V"]),
+            "update": artifact("update", ["A"]),
+            "collab": artifact("collab", ["U"], "M.X"),
+            "other-context": artifact("other-context", ["U"], "N.X"),
+            "next": artifact("next", ["U"], "M.2"),
+        }
+        def activity(identifier, ids, macro_ids=()):
+            return {"id": identifier, "macro_ids": list(macro_ids),
+                    "fluxo_artefatos": [{"artefato_id": item} for item in ids]}
+        first = activity("M.1", ["unknown", "publish", "complete", "validate",
+                                  "first-create", "multi", "second-create", "update"])
+        second = activity("M.2", ["multi", "next"])
+        contexts = [activity("M.X", ["collab", "multi"], ("M",)),
+                    activity("N.X", ["other-context"], ("N",))]
+        macro = {"id": "M", "subatividades": [first, second]}
+        original = copy.deepcopy((macro, artifacts, contexts))
+        expected = ["multi", "first-create", "second-create", "update", "validate", "publish", "complete", "unknown"]
+        ordered = ordered_activity_artifacts(first, artifacts)
+        self.assertEqual([row["artefato_id"] for row in ordered], expected)
+        self.assertEqual([tone for _, tone in artifact_actions(artifacts["multi"], "M.1")],
+                         ["consulted", "created", "updated"])
+        ordered_macro = ordered_macro_artifacts(macro, artifacts, contexts)
+        self.assertEqual([identifier for identifier, _ in ordered_macro],
+                         expected + ["next", "collab", "inventory"])
+        self.assertEqual((macro, artifacts, contexts), original)
+
+    def test_didactic_order_in_every_published_activity_and_macro(self):
+        model, _ = read_process(SOURCE)
+        reader = ProcessReader(model)
+        precedence = {"consulted": 0, "created": 1, "updated": 2, "validated": 3,
+                      "published": 4, "completed": 4, "unspecified": 5}
+        for position, (key, macro) in enumerate(reader.macros.items(), 1):
+            with self.subTest(macro=key):
+                expected_macro = []
+                contexts = [item for item in reader.catalog.get("contextos_adicionais", [])
+                            if key in item.get("macro_ids", [])]
+                for activity in macro["subatividades"] + contexts:
+                    source_ids = [flow["artefato_id"] for flow in activity.get("fluxo_artefatos", [])]
+                    expected = sorted(source_ids, key=lambda identifier: min(
+                        precedence.get(tone, 5) for _, tone in artifact_actions(
+                            reader.artifacts[identifier], activity["id"], reader.operations)))
+                    html = reader.flow_html(reader.index, activity)
+                    rendered = re.findall(r'artefatos/([^"/]+)\.html', html)
+                    self.assertEqual(rendered, expected, activity["id"])
+                    self.assertCountEqual(rendered, source_ids)
+                    expected_macro.extend(identifier for identifier in expected if identifier not in expected_macro)
+                expected_macro.extend(identifier for identifier, item in reader.artifacts.items()
+                                      if key in item.get("macro_ids", []) and identifier not in expected_macro)
+                phase = phase_detail(reader, key, position, 7)
+                self.assertEqual(re.findall(r'data-phase-artifact="([^"]+)"', phase), expected_macro)
+                classic = reader.reference_html(reader.index, {"modo": "artefatos_macro",
+                                                  "referencia_catalogo": {"macroatividade_id": key}})
+                self.assertEqual(re.findall(r'artefatos/([^"/]+)\.html', classic), expected_macro)
+        discovery = phase_detail(reader, "D", 1, 7)
+        self.assertEqual(re.findall(r'data-phase-artifact="([^"]+)"', discovery),
+                         ["ART-001", "ART-002", "ART-004", "ART-011", "ART-003",
+                          "ART-005", "ART-012", "ART-015", "ART-006", "ART-007"])
 
 
 if __name__ == "__main__":
