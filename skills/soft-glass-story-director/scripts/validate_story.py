@@ -53,6 +53,7 @@ def validate(path, handoff_path):
                 require(beat["formalRoleId"] is None, "narrator/AI is not a formal role")
     cursor = -1
     for beat in story["beats"]:
+        require(not beat.get("enablerIds") or bool(beat.get("processActivityId")), "external beat cannot link strategic enablers")
         require(beat["chapterId"] in chapter_ids, "beat refers to unknown chapter")
         next_cursor = -1 if beat["throughEvent"] is None else event_ids.index(beat["throughEvent"]) if beat["throughEvent"] in event_ids else -2
         require(next_cursor >= cursor, "unknown or regressing throughEvent")

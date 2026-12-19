@@ -69,6 +69,25 @@ class EnablerTests(unittest.TestCase):
         self.assertIn('data-enabler-link="jatai"', paths[reader.glossary])
         self.assertTrue(any(r["tipo"] == "Habilitador" and r["id"] == "jatai" for r in reader.search_rows()))
 
+    def test_story_outline_accepts_optional_enablers_without_breaking_legacy(self):
+        from jsonschema import Draft202012Validator
+        path = ROOT / "skills/soft-glass-story-director/references/STORY_OUTLINE_SCHEMA.json"
+        schema = json.loads(path.read_text())
+        validator = Draft202012Validator(schema)
+        outline = {
+            "format": "soft-glass.story-outline/1", "journeyId": "pilot", "arc": "Piloto",
+            "chapters": [{"id": "cap1", "title": "Capítulo", "purpose": "Exemplo", "processStepId": "D"}],
+            "events": [], "beats": [{"id": "beat1", "chapterId": "cap1", "sceneId": None,
+                "speakerId": "leader", "text": "Uma hipótese", "throughEvent": None, "purpose": "Explorar",
+                "processActivityId": "D.2", "formalRoleId": "leader", "artifactIds": []}],
+            "artifacts": [], "indicators": [], "decisions": [], "gaps": [],
+        }
+        validator.validate(outline)
+        outline["beats"][0]["enablerIds"] = ["ai-assisted", "jatai"]
+        validator.validate(outline)
+        outline["beats"][0]["enablerIds"] = ["jatai", "jatai"]
+        self.assertFalse(validator.is_valid(outline))
+
     def test_pilot_demonstrates_ai_without_inventing_jatai_reuse(self):
         reader = ProcessReader(self.model)
         scenario = json.loads((PILOT / "journey.json").read_text())["scenario"]
