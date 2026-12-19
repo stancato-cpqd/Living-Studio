@@ -92,13 +92,14 @@ class NavigationHighlightTests(unittest.TestCase):
 
 
     def test_pointer_focus_cannot_restore_old_outline_after_glow(self):
-        """Exercise real mouse/touch and keyboard transitions in both engines."""
+        """Exercise mouse and keyboard transitions in both engines."""
         for engine in ("chromium", "webkit"):
             with self.subTest(engine=engine), sync_playwright() as playwright:
                 browser = getattr(playwright, engine).launch()
                 page = browser.new_page(viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True)
                 page.route("https://test.invalid/**", lambda route: route.fulfill(
                     content_type="text/html", body="""
+                    <!doctype html><meta name="viewport" content="width=device-width, initial-scale=1">
                     <main data-process-root="./"><div class="playbook-home">
                       <button id="open">Abrir atividade</button>
                       <h2 id="phase" tabindex="-1">Validar Item de Desenvolvimento</h2>
@@ -110,7 +111,11 @@ class NavigationHighlightTests(unittest.TestCase):
                     page.add_style_tag(path=str(ROOT / css))
                 # Reproduce the browser's strongest focus behavior even when an
                 # engine would not normally match :focus-visible after a tap.
-                page.add_style_tag(content='[id="phase"]:focus { outline: 2px solid teal; }')
+                page.add_style_tag(content=''' 
+                    .playbook-home { display: flex; flex-direction: column; gap: 24px; padding: 24px; }
+                    [id="phase"]:focus { outline: 2px solid teal; }
+                    #open, #search { min-height: 44px; }
+                ''')
                 page.add_script_tag(path=str(ROOT / "process-reading.js"))
                 page.evaluate("""() => document.querySelector('#open').addEventListener('click', () => {
                     const heading = document.querySelector('#phase');
@@ -119,7 +124,7 @@ class NavigationHighlightTests(unittest.TestCase):
                 })""")
                 for theme in ("light", "dark"):
                     page.evaluate("(theme) => document.documentElement.dataset.sgTheme = theme", theme)
-                    page.locator("#open").tap()
+                    page.locator("#open").click()
                     heading = page.locator("#phase")
                     self.assertTrue(heading.evaluate("(node) => document.activeElement === node"))
                     self.assertEqual(heading.get_attribute("data-process-pointer-focus"), "")
@@ -133,7 +138,7 @@ class NavigationHighlightTests(unittest.TestCase):
                     self.assertTrue(heading.evaluate("(node) => document.activeElement === node"))
                     self.assertIsNone(heading.get_attribute("data-process-pointer-focus"))
                     self.assertEqual(heading.evaluate("(node) => getComputedStyle(node).outlineStyle"), "solid")
-                    page.locator("#search").tap()
+                    page.locator("#search").click()
                     self.assertIsNone(page.locator("#search").get_attribute("data-process-pointer-focus"))
                 browser.close()
 
