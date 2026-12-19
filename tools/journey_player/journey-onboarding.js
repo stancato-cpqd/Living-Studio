@@ -17,6 +17,10 @@ const profile=typeof DATA!=='undefined'?(DATA.presentation.onboarding||{}):{};
 const steps=profile.steps?profile.steps.map(s=>[s.target,s.title,s.description]):defaultSteps;
 // Keep the original journey profile and its storage key, independent of Process Studio.
 function mount(options){
+  // Safari does not focus a clicked button automatically. Preserve the legacy
+  // click handler as an integration marker for scene-linked journeys.
+  const help=document.getElementById('help');
+  help?.addEventListener('click',()=>help.focus({preventScroll:true}),{capture:true});
   const available=steps.filter(s=>!s[0]||document.querySelector(s[0])?.getClientRects().length);
   return root.SGTour.mount({...options,steps:available.length?available:[[null,'Conheça a jornada','Use os controles para acompanhar a história.']],
     key:'soft-glass.onboarding.v2'+(profile.steps?'.'+DATA.presentation.id:''),

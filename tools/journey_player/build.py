@@ -149,7 +149,6 @@ def apply_studio_views(page):
         (b"try{const v=localStorage.getItem('sg.audio.volume');if(v!==null)sound.setVolume(+v);}catch{};", b''),
         (b"const sound=new SGSound.SoundSystem({onError:()=>{ $('soundSettings').title='Configura\xc3\xa7\xc3\xb5es \xc2\xb7 \xc3\xa1udio indispon\xc3\xadvel'; }});",
          b'const sound=new SGSound.SoundSystem();'),
-        (b"$('help').onclick=()=>tour.start();", b"$('help').onclick=()=>{$('help').focus({preventScroll:true});tour.start();};"),
         (b"$('soundSettings').onclick=showSound;", b"$('soundSettings').onclick=()=>{if(clock.playing)clock.pause();SGTheme.open();};"),
         (b'paintSound();clock.draw();', b'clock.draw();'),
     ):
