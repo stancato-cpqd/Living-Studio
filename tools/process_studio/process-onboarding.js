@@ -25,5 +25,5 @@
     autoStart:!location.hash,
     onStart:() => send({mode:'start'}),
     onFinish:() => send({mode:'finish'})});
-  help.addEventListener('click', () => tour.start());
+  help.addEventListener('click', () => { help.focus({preventScroll:true}); tour.start(); });
 })();
