@@ -20,7 +20,7 @@ O tour ensina a operar a plataforma, não o processo. É independente do Narrati
 - Avançar, voltar, pular, fechar e concluir. Escape encerra; Tab permanece nos controles do tour. O restante da interface fica inerte enquanto o tour estiver aberto.
 - Ao fechar, restaurar a posição de rolagem e o foco quando possível. Manter o Player pausado; não alterar o cursor do motor.
 - Salvar conclusão ou dispensa na chave local `soft-glass.onboarding.v2` (com sufixo do perfil customizado quando aplicável). Se a origem do navegador não permitir armazenamento, não interromper o Player; o tour pode reaparecer numa nova visita. Não é uma preferência sincronizada entre dispositivos.
-- Ícone Ajuda reabre o tour sempre que solicitado. O parâmetro `skipTour` na URL permite desativar somente a abertura inicial (útil em automação de QA).
+- O ícone Ajuda da barra global (`studio-help`), imediatamente antes de Configurações, reabre o tour do módulo atual sempre que solicitado. Não há botão duplicado na barra contextual das jornadas. O build mantém os seletores históricos de cada adaptador. O parâmetro `skipTour` na URL permite desativar somente a abertura inicial (útil em automação de QA).
 - Não depende de áudio, rede, timers narrativos ou novos campos JSON. O tour apenas demonstra a navegação: não busca cenas, não aplica eventos de negócio nem altera o conteúdo formal.
 
 ## Arquivos

@@ -1,6 +1,6 @@
 """Landing directory for the illustrated Process Studio map."""
 
-from tools.studio_navigation import studio_header
+from tools.studio_navigation import studio_header, tour_button
 from html import escape
 from urllib.parse import quote
 
@@ -264,13 +264,8 @@ def header_for(reader):
         search = (f'<a class="playbook-icon" data-map-search href="{href(reader.index, reader.search)}" '
                   f'aria-label="Buscar no processo" title="Buscar (Ctrl ou ⌘ + K)">{icon("D")}</a>')
         journeys = next((target for name, target in reader.navigation if name == "Jornadas"), None)
-        help_button = ('<button type="button" class="playbook-icon" data-process-tour hidden '
-                       'aria-label="Conhecer o Process Studio" title="Rever tutorial">'
-                       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '
-                       'aria-hidden="true"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" '
-                       'd="M9.1 9a3 3 0 1 1 5 2.2c-1.5 1.2-2.1 1.6-2.1 3M12 17h.01"/></svg></button>')
         return studio_header(reader.index, process_entry=reader.index, journeys_entry=journeys,
-                             active="Processos", settings=theme, actions=search + help_button)
+                             active="Processos", settings=theme, actions=search, help_button=tour_button(process=True))
     return header
 
 

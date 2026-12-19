@@ -19,6 +19,12 @@ for path in [*source.glob("*.journey.json"), *source.glob("*/journey.json")]:
 
 
 def verify_header(page, scenario):
+    help_button = page.locator("#help")
+    assert help_button.count() == 1
+    assert page.locator(".studio-global-actions > .studio-help + #soundSettings").count() == 1
+    assert page.locator(".rail #help").count() == 0
+    assert help_button.is_visible()
+    assert page.locator(".studio-global-bar").evaluate("(e) => e.scrollWidth <= e.clientWidth")
     heading = page.locator(".top h1")
     assert heading.count() == 1
     assert heading.inner_text() == scenario["title"]

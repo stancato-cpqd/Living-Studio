@@ -59,6 +59,9 @@ def verify(page, scheme):
     page.reload()
     layer.wait_for(state="hidden")
     help_button = page.locator("[data-process-tour]")
+    assert help_button.count() == 1
+    assert page.locator(".studio-global-actions > .studio-help[data-process-tour] + .studio-settings").count() == 1
+    assert page.locator(".studio-global-bar").evaluate("el => el.scrollWidth <= el.clientWidth")
     help_button.click()
     assert layer.is_visible()
     page.keyboard.press("Shift+Tab")
@@ -88,6 +91,19 @@ try:
                                             color_scheme=scheme, reduced_motion="reduce",
                                             has_touch=width < 500, is_mobile=width < 500)
                     verify(page, scheme)
+                    process_icon = page.locator("[data-process-tour] svg").evaluate("el => el.outerHTML")
+                    page.goto(journey + "?skipTour=1")
+                    help_button = page.locator("#help")
+                    assert help_button.count() == 1
+                    assert page.locator(".studio-global-actions > .studio-help + #soundSettings").count() == 1
+                    assert page.locator(".rail #help").count() == 0
+                    assert page.locator(".studio-global-bar").evaluate("el => el.scrollWidth <= el.clientWidth")
+                    assert help_button.locator("svg").evaluate("el => el.outerHTML") == process_icon
+                    help_button.click()
+                    assert page.locator("#guidedTour").is_visible()
+                    page.keyboard.press("Escape")
+                    assert page.locator("#guidedTour").is_hidden()
+                    assert help_button.evaluate("el => el === document.activeElement")
                     page.close()
             page = browser.new_page()
             page.goto(url + "?skipTour=1")

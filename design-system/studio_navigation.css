@@ -12,7 +12,7 @@
 .studio-global-brand { font-weight: 800; letter-spacing: -.04em; }
 .studio-global-nav, .studio-global-actions { display: flex; align-items: center; gap: 4px; }
 .studio-global-actions { margin-inline-start: auto; }
-.studio-global-bar :is(.studio-tab, .studio-settings, .playbook-icon) {
+.studio-global-bar :is(.studio-tab, .studio-settings, .studio-help, .playbook-icon) {
   display: inline-flex; align-items: center; justify-content: center;
   min-height: 40px; padding: 0 10px; border: 0; border-radius: 8px;
   background: transparent; color: inherit; text-decoration: none; white-space: nowrap;
@@ -20,14 +20,15 @@
 .studio-global-bar .studio-tab[aria-current="page"] {
   color: var(--sg-primary); background: color-mix(in srgb, var(--sg-primary) 12%, var(--sg-surface));
 }
-.studio-global-bar :is(.studio-tab, .studio-settings, .playbook-icon):hover { background: var(--sg-canvas); }
-.studio-global-bar :is(.studio-settings,.playbook-icon) { width: 40px; padding: 0; cursor: pointer; }
+.studio-global-bar :is(.studio-tab, .studio-settings, .studio-help, .playbook-icon):hover { background: var(--sg-canvas); }
+.studio-global-bar :is(.studio-settings,.studio-help,.playbook-icon) { width: 40px; padding: 0; cursor: pointer; }
+.studio-global-bar .studio-help[hidden] { display: none; }
 .studio-global-bar :focus-visible { outline: 2px solid var(--sg-primary); outline-offset: -2px; }
 html:has(.studio-global-bar) { scroll-padding-top: calc(var(--studio-bar-height) + 8px); }
 @media (max-width: 360px) {
   .studio-global-bar { gap: 4px; font-size: 13px; }
   .studio-global-bar .studio-tab { padding-inline: 6px; }
-  .studio-global-bar :is(.studio-settings,.playbook-icon) { width: 36px; }
+  .studio-global-bar :is(.studio-settings,.studio-help,.playbook-icon) { width: 36px; }
 }
 /* Player rail begins below the shared bar. */
 @media (min-width: 701px) {

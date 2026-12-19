@@ -10,7 +10,16 @@ def theme_button(identifier="theme"):
             f'aria-haspopup="dialog" aria-label="Configurações" title="Configurações">{GEAR}</button>')
 
 
-def studio_header(page, *, process_entry=None, journeys_entry=None, active, settings, actions=""):
+HELP = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M9.1 9a3 3 0 1 1 5 2.2c-1.5 1.2-2.1 1.6-2.1 3M12 17h.01"/></svg>'
+
+
+def tour_button(*, process=False):
+    target = 'data-process-tour hidden' if process else 'id="help"'
+    return (f'<button type="button" {target} class="studio-help" '
+            f'aria-label="Ajuda" title="Rever tutorial">{HELP}</button>')
+
+
+def studio_header(page, *, process_entry=None, journeys_entry=None, active, settings, actions="", help_button=""):
     def item(label, target):
         current = ' aria-current="page"' if label == active else ""
         if target is None:
@@ -23,4 +32,4 @@ def studio_header(page, *, process_entry=None, journeys_entry=None, active, sett
             '<span class="studio-global-brand">CPQD</span>'
             '<nav aria-label="Navegação global" class="studio-global-nav">'
             + item("Processos", process_entry) + item("Jornadas", journeys_entry)
-            + f'</nav><div class="studio-global-actions">{actions}{settings}</div></header>')
+            + f'</nav><div class="studio-global-actions">{actions}{help_button}{settings}</div></header>')
