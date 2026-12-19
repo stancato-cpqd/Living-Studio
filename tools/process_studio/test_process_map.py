@@ -71,6 +71,26 @@ class ProcessMapTests(unittest.TestCase):
         self.assertEqual((index.parent / "mapa-assets/FILA.webp").read_bytes(), ILLUSTRATION)
         self.assertIn('href="mapa.html"', index.read_text(encoding="utf-8"))
 
+    def test_playbook_groups_perspectives_and_references(self):
+        index = self.build("directory")
+        page = index.read_text(encoding="utf-8")
+        perspectives = page.split('<div class="playbook-perspectives">', 1)[1].split(
+            '<h2 id="playbook-references-title">', 1)[0]
+        self.assertEqual(perspectives.count('class="playbook-card '), 2)
+        self.assertIn("Papéis e responsabilidades", perspectives)
+        self.assertIn("Artefatos", perspectives)
+        self.assertNotIn("Glossário", perspectives)
+        self.assertIn("artifact-gallery.webp", perspectives)
+        references = page.split('<nav class="playbook-context-links"', 1)[1].split("</nav>", 1)[0]
+        for label in ("Visão geral", "Fluxo e regras", "Glossário", "Documentação"):
+            self.assertIn(label, references)
+        self.assertEqual(references.count('class="playbook-reference-label"'), 4)
+        self.assertIn('data-map-library-open="playbook-book"', references)
+        self.assertIn('href="glossario.html"', references)
+        self.assertIn('href="#documentacao"', references)
+        self.assertTrue(any(index.parent.rglob("artifact-gallery.webp")) or
+                        any(self.root.rglob("artifact-gallery.webp")))
+
     def test_map_is_generated_without_an_artwork_profile(self):
         index = build_reader(self.source, self.root / "without-artwork")
         page = (index.parent / "mapa.html").read_text(encoding="utf-8")

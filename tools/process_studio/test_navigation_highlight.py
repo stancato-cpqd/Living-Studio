@@ -165,6 +165,23 @@ class NavigationHighlightTests(unittest.TestCase):
                     for theme in ("light", "dark"):
                         page.goto(url)
                         page.evaluate("(theme) => document.documentElement.dataset.sgTheme = theme", theme)
+                        cards = page.locator(".playbook-perspectives .playbook-card")
+                        self.assertEqual(cards.count(), 2)
+                        cards.first.scroll_into_view_if_needed()
+                        page.wait_for_function("""() => {
+                            const images = [...document.querySelectorAll('.playbook-perspectives img')];
+                            return images.length === 2 && images.every(img => img.complete && img.naturalWidth > 0);
+                        }""")
+                        first, second = cards.nth(0).bounding_box(), cards.nth(1).bounding_box()
+                        self.assertAlmostEqual(first["width"], second["width"], delta=1)
+                        self.assertAlmostEqual(first["height"], second["height"], delta=1)
+                        self.assertAlmostEqual(first["y"], second["y"], delta=1)
+                        references = page.locator(".playbook-context-links a")
+                        self.assertEqual(references.count(), 4)
+                        references.filter(has_text="Glossário").tap()
+                        glossary = page.locator('[data-map-library="playbook-book"]')
+                        self.assertTrue(glossary.is_visible())
+                        glossary.locator("[data-library-close]").tap()
                         role_dialog = page.locator('[data-map-library="playbook-team"]')
                         phase_link = '[data-map-jump="V"]:not([data-map-activity])'
                         role = role_dialog.locator("[data-map-role-detail]").filter(

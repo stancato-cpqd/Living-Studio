@@ -18,6 +18,9 @@ ICONS = {
     "R": '<path d="M9 12c3-6 7-9 12-9 0 5-3 9-9 12l-3-3Zm0 0-4 1-2 4 5-1m4-1-1 4-4 2 1-5"/><circle cx="16" cy="8" r="1.4"/>',
     "roles": '<circle cx="9" cy="7" r="3"/><path d="M3 20v-3a6 6 0 0 1 12 0v3M16 4a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v2"/>',
     "artifact": '<path d="M6 3h8l4 4v14H6ZM14 3v5h4M9 12h6m-6 4h6"/>',
+    "overview": '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 9v12"/>',
+    "flow": '<rect x="9" y="2" width="6" height="5" rx="1"/><rect x="2" y="16" width="6" height="5" rx="1"/><rect x="16" y="16" width="6" height="5" rx="1"/><path d="M12 7v5M5 16v-4h14v4"/>',
+    "book": '<path d="M12 6c-3-3-7-3-10-2v15c3-1 7-1 10 2 3-3 7-3 10-2V4c-3-1-7-1-10 2Zm0 0v15"/>',
     "activity": '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m8 12 3 3 5-6"/>',
 }
 SHORT_TITLES = {
@@ -39,25 +42,6 @@ PROTOTYPE_PATHS = (
 PHASE_SECTION_ORDER = {
     "riscos e controles": 0, "diretrizes transversais de engenharia": 1, "documentação relacionada": 2,
 }
-BOOK = """
-<svg viewBox="0 0 200 110" aria-hidden="true">
-  <defs>
-    <linearGradient id="book-cover" x2="1" y2="1"><stop stop-color="#9a79ff"/><stop offset="1" stop-color="#4026a8"/></linearGradient>
-    <linearGradient id="book-paper"><stop stop-color="#e7efff"/><stop offset=".43" stop-color="#b49df5"/><stop offset=".5" stop-color="#7968ca"/><stop offset=".57" stop-color="#d8d8ff"/><stop offset="1" stop-color="#c1faff"/></linearGradient>
-  </defs>
-  <g transform="rotate(-8 100 60)" stroke-linejoin="round">
-    <path d="M29 48L87 26L170 46V78L103 105L29 74Z" fill="url(#book-cover)" stroke="#b690ff" stroke-width="2"/>
-    <path d="M35 43L99 57L165 42V74L103 99L35 70Z" fill="#8468d9" stroke="#dbc7ff"/>
-    <path id="book-page" d="M35 34Q72 23 102 54Q135 22 165 33L165 65Q137 57 102 86Q68 57 35 63Z" transform="translate(0 10)" fill="url(#book-paper)" stroke="#e6e4ff"/>
-    <use href="#book-page" y="-4"/><use href="#book-page" y="-8"/>
-    <path d="M102 56V87M48 42Q71 39 89 55M48 49Q71 46 89 62M48 56Q71 53 83 63M117 55Q137 39 154 41M117 62Q137 46 154 48M117 69Q137 53 154 55" stroke="#7c65cb" fill="none" stroke-width="2.2" stroke-linecap="round"/>
-    <path d="M132 63L147 58V91L139 86L132 97Z" fill="#00d7bf"/>
-  </g>
-  <path fill="#76ffe5" d="M98 3Q98 21 115 22Q98 24 98 41Q96 24 80 22Q96 21 98 3M153 4Q154 13 163 14Q154 15 153 24Q152 15 143 14Q152 13 153 4"/>
-  <circle fill="#76ffe5" cx="46" cy="28" r="3"/><circle fill="#76ffe5" cx="125" cy="20" r="2"/>
-</svg>"""
-
-
 def icon(key):
     drawing = ICONS.get(key, '<circle cx="12" cy="12" r="6"/>')
     return f'<svg viewBox="0 0 24 24" aria-hidden="true">{drawing}</svg>'
@@ -288,7 +272,7 @@ def sidebar(reader, nodes):
         trigger = f' data-map-library-open="{kind}"' if library else ""
         return (f'<a class="playbook-card {kind}"{trigger} href="{href(reader.index, target)}">'
                 f'<div class="playbook-art" aria-hidden="true">{art}</div>'
-                f'<strong>{title}</strong><small>{count}<span aria-hidden="true">↗</span></small></a>')
+                f'<strong>{title}</strong><small>{count}<span aria-hidden="true">›</span></small></a>')
 
     phases = []
     for i, (key, (title, _, target)) in enumerate(nodes.items(), start=1):
@@ -301,27 +285,38 @@ def sidebar(reader, nodes):
     if reader.role_characters:
         team = f'<img src="{asset_href(reader.index, "role-team.webp")}" alt="" loading="lazy">'
     roles = perspective(reader.role_index, "Papéis e responsabilidades", f"{len(reader.roles)} perfis", team, "playbook-team")
-    glossary = perspective(reader.glossary, "Glossário", f"{len(reader.glossary_terms)} verbetes", BOOK, "playbook-book")
     artifact_count = len(reader.artifacts)
     artifacts = perspective(
         reader.artifact_index, "Artefatos", f"{artifact_count} {'artefato' if artifact_count == 1 else 'artefatos'}",
-        icon("artifact"), "playbook-artifacts", library=False,
+        f'<img src="{asset_href(reader.index, "artifact-gallery.webp")}" alt="" loading="lazy">',
+        "playbook-artifacts", library=False,
     ) if artifact_count else ""
     version = escape(reader.process["versao_proposta"])
     state = escape(label(reader.process["estado"], PROCESS_STATES))
+    def reference(url, title, symbol, *, count="", library=None):
+        trigger = f' data-map-library-open="{library}"' if library else ""
+        detail = f'<small>{count}</small>' if count else ""
+        return (f'<a href="{url}"{trigger}>{icon(symbol)}'
+                f'<span class="playbook-reference-label"><strong>{title}</strong>{detail}</span>'
+                f'<span class="playbook-reference-chevron" aria-hidden="true">›</span></a>')
+
     shortcuts = "".join(
-        f'<a href="{href(reader.index, target)}">{name}</a>'
-        for name, target in (("Visão geral", reader.overview), ("Fluxo e regras", reader.map_page))
-        if target is not None
-    ) + '<a href="#documentacao">Documentação</a>'
+        reference(href(reader.index, target), name, symbol)
+        for name, target, symbol in (
+            ("Visão geral", reader.overview, "overview"), ("Fluxo e regras", reader.map_page, "flow")
+        ) if target is not None
+    ) + reference(href(reader.index, reader.glossary), "Glossário", "book",
+                  count=f"{len(reader.glossary_terms)} verbetes", library="playbook-book")
+    shortcuts += reference("#documentacao", "Documentação", "artifact")
     return f"""
 <div class="playbook-directory">
   <p class="playbook-meta">{escape(reader.process["nome"])} · v{version} · {state}</p>
   <h1>Explore o playbook</h1>
   <ol class="playbook-phases">{"".join(phases)}</ol>
   <h2>Explore por perspectiva</h2>
-  <div class="playbook-perspectives">{roles}{glossary}{artifacts}</div>
-  <nav class="playbook-context-links" aria-label="Outros recursos do processo">{shortcuts}</nav>
+  <div class="playbook-perspectives">{roles}{artifacts}</div>
+  <h2 id="playbook-references-title">Referências do processo</h2>
+  <nav class="playbook-context-links" aria-labelledby="playbook-references-title">{shortcuts}</nav>
 </div>"""
 
 
