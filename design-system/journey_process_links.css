@@ -214,9 +214,16 @@ html[data-sg-theme=dark] .artifact-trace-view .action-published { color:#f6c8e8;
   .trace-context .trace-status { padding-left:28px; }
 }
 
-.formal-enabler-chips:not([hidden]) { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 4px; }
+.formal-enabler-chips:not([hidden]) { display: flex; flex: none; align-items: center; gap: 4px; white-space: nowrap; }
 .formal-enabler-chip:not([hidden]), .enabler-heading { display: inline-flex; align-items: center; gap: .4rem; color: var(--sg-text); font-weight: 600; text-decoration: none; }
-.formal-enabler-chip { padding: 4px 8px; border-radius: 8px; border: 1px solid var(--sg-border); font-size: .8rem; }
+.formal-enabler-chip { box-sizing: border-box; min-height: 28px; padding: 2px 6px; border-radius: 8px; border: 1px solid var(--sg-border); font-size: 12px; line-height: 1; }
+.formal-enabler-chip:focus-visible { outline: 2px solid var(--sg-primary); outline-offset: 2px; }
+/* Enablers share the existing context row: never shrink or resize the cinematic stage. */
+@media (max-width: 600px) {
+  .formal-enabler-name { display: none; }
+  .formal-enabler-chip { width: 28px; padding: 2px; justify-content: center; }
+  .formal-context-row .formal-current #formalCurrentActivity { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+}
 .enabler-icon { flex: 0 0 auto; width: 1.3em; height: 1.3em; vertical-align: middle; }
 .enabler-violet { color: #a78bfa; }
 .enabler-amber { color: #fbbf24; }

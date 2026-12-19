@@ -197,7 +197,8 @@ def decorate_scene_links(page, journey_id, rows):
         used = set(key for row in data["scenes"] for key in row.get("enablerIds", []))
         chips = "".join(
             f'<a class="formal-enabler-chip" data-formal-enabler="{key}" hidden href="{href(route, path)}" '
-            f'title="Uso demonstrado nesta cena: {escape(row["nome"])}">{enabler_icon(row)}{escape(row["nome"])}</a>'
+            f'title="Uso demonstrado nesta cena: {escape(row["nome"])}" aria-label="Uso demonstrado nesta cena: {escape(row["nome"])}">'
+            f'{enabler_icon(row)}<span class="formal-enabler-name">{escape(row["nome"])}</span></a>'
             for key, (row, path) in formal.get("enablers", {}).items() if key in used)
         button = ""  # The contextual control lives in the original process bar.
         template = (f'<template id="formalProcessTemplate"><div class="formal-process" data-context="{raw}">'
@@ -205,8 +206,8 @@ def decorate_scene_links(page, journey_id, rows):
                     '<button type="button" id="sceneProcessTrigger" class="formal-current studio-process-link" '
                     'aria-haspopup="dialog" aria-controls="sceneProcessLinks"><span id="formalCurrentActivity">'
                     'Contexto do processo</span><span aria-hidden="true">⌄</span></button>'
-                    f'<div class="formal-process-head"><span>v{escape(data["processVersion"])}</span>{map_link}</div></div>'
-                    f'<div class="formal-enabler-chips" data-formal-enabler-chips hidden>{chips}</div></div></template>')
+                    f'<div class="formal-enabler-chips" data-formal-enabler-chips hidden>{chips}</div>'
+                    f'<div class="formal-process-head"><span>v{escape(data["processVersion"])}</span>{map_link}</div></div></div></template>')
         tabs = "".join(
             f'<button type="button" role="tab" id="formal-tab-{tab}" data-formal-tab="{tab}" '
             f'aria-selected="{str(tab == "activity").lower()}" tabindex="{0 if tab == "activity" else -1}">{label}</button>'

@@ -26,6 +26,20 @@ def main(site):
             assert page.locator("[data-formal-macro=D]").get_attribute("aria-current") == "step"
             assert page.locator("#formalCurrentActivity").inner_text().startswith("D.1")
             assert page.locator("[data-formal-enabler=ai-assisted]").is_visible()
+            # A visible enabler must never steal height from the cinematic scene.
+            group = page.locator("[data-formal-enabler-chips]")
+            assert group.evaluate("el => el.parentElement.classList.contains('formal-context-row')")
+            assert page.locator("[data-formal-enabler=ai-assisted]").get_attribute("aria-label")
+            geometry = group.evaluate("""el => {
+                const stage = document.getElementById('stage');
+                const bar = document.getElementById('journey');
+                const before = [stage.clientHeight, bar.clientHeight];
+                el.hidden = true;
+                const without = [stage.clientHeight, bar.clientHeight];
+                el.hidden = false;
+                return {before, without};
+            }""")
+            assert geometry["before"] == geometry["without"], geometry
             assert page.locator("[data-formal-macro=A]").is_disabled()
             assert page.locator(".formal-parallel [data-formal-macro]").count() == 2
             assert page.locator(".formal-support [data-formal-macro=S]").count() == 1
