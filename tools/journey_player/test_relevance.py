@@ -1,6 +1,7 @@
 """Exercise every disclosure, with bounded browser actions and progress by station."""
 from pathlib import Path
 import faulthandler
+import re
 import sys
 import unicodedata
 
@@ -80,12 +81,13 @@ def verify(site):
                                     aid = group.evaluate("(e) => e.closest('[data-search-activity]').dataset.searchActivity")
                                     term = unicodedata.normalize("NFD", role.lower())
                                     term = "".join(c for c in term if not unicodedata.combining(c))
-                                    assert term, (station, role)
+                                    terms = re.findall(r"[^\W_]+", term)
+                                    assert terms, (station, role)
                                     page.locator(".playbook-home").evaluate(
                                         """(home, d) => home.dispatchEvent(new CustomEvent('playbook:activate',
-                                        {detail:{estacao:d.station, atividade:d.aid, termos:[d.term]}}))""",
-                                        {"station": station, "aid": aid, "term": term})
-                                    assert group.evaluate("(e) => e.open"), (station, aid, role)
+                                        {detail:{estacao:d.station, atividade:d.aid, termos:d.terms}}))""",
+                                        {"station": station, "aid": aid, "terms": terms})
+                                    assert group.evaluate("(e) => e.open"), (station, aid, role, errors)
                                     panel.evaluate("""p => {
                                         for (const g of p.querySelectorAll("details.phase-relevance")) g.open = false;
                                         for (const a of p.querySelectorAll(".phase-activity > details")) a.open = false;

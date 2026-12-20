@@ -218,11 +218,31 @@
       if (target) {
         const scope = block || activity || card;
         home.dispatchEvent(new CustomEvent('playbook:focused', {detail: {scope, terms: detail.termos}}));
-        // A search may match both primary and secondary relationships. Reveal
-        // every matching secondary group before scrolling to the first occurrence.
-        for (const match of scope.querySelectorAll('[data-playbook-match]')) {
-          const group = match.closest('details.phase-relevance');
-          if (group) group.open = true;
+        // Match the hidden group's text directly. A term can cross markup
+        // boundaries or occur inside a collapsed native details, so expansion
+        // must not depend solely on the highlight renderer's individual nodes.
+        const normalize = text => text.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('pt-BR');
+        const terms = (detail.termos || []).filter(t => typeof t === 'string')
+          .map(t => normalize(t).trim()).filter(Boolean);
+        const matches = (text, term) => {
+          for (let at = text.indexOf(term); at !== -1; at = text.indexOf(term, at + term.length)) {
+            if (term.length >= 3 || (!/[\p{L}\p{N}]/u.test(text[at - 1] || '') &&
+                !/[\p{L}\p{N}]/u.test(text[at + term.length] || ''))) return true;
+          }
+          return false;
+        };
+        const groups = new Set([...scope.querySelectorAll('details.phase-relevance')]);
+        // Block-level search results may themselves be inside a disclosure.
+        const parentGroup = scope.closest('details.phase-relevance');
+        if (parentGroup) groups.add(parentGroup);
+        for (const group of groups) {
+          const content = group.querySelector(':scope > :not(summary)');
+          if (content && (content.querySelector('[data-playbook-match]') ||
+              terms.some(term => matches(normalize(content.textContent), term)))) {
+            for (let parent = group; parent && parent !== card; parent = parent.parentElement) {
+              if (parent.tagName === 'DETAILS') parent.open = true;
+            }
+          }
         }
         const occurrence = scope.querySelector('[data-playbook-match]') || target;
         for (let parent = occurrence.parentElement; parent && parent !== card; parent = parent.parentElement) {
