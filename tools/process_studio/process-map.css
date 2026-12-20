@@ -154,9 +154,15 @@
   gap: 5px;
   align-items: baseline;
   padding: 3px 7px;
-  border: 1px solid #d2c9ff99;
-  border-radius: var(--radius-pill);
-  background: #160f2bf2;
+  /* A soft optical field behind the legend, not a shaped button. Keep the
+     transparent border in the box model to preserve the existing text layout. */
+  --station-fog: rgb(18 12 38 / .96);
+  --station-halo: rgb(18 12 38 / .38);
+  border: 1px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  isolation: isolate;
   color: #f8f2ff;
   font: 600 clamp(9px, 1.8vw, 14px)/1.25 var(--font-sans);
 }
@@ -166,9 +172,29 @@
   .station-name { display: none; }
   .station-label { padding: 1px 5px; font-size: 10px; }
 }
-.map-station[aria-current] .station-label, .map-station:hover .station-label {
-  border-color: #57ffd6;
-  box-shadow: 0 0 11px #43ffca70;
+.station-label::before {
+  content: "";
+  position: absolute;
+  inset: -48% -22%;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, var(--station-fog) 0 62%, var(--station-halo) 80%, transparent 100%);
+}
+/* Feather both the fill and the backdrop blur. The gradient above is the
+   fallback when backdrop-filter/masking is unavailable. */
+@supports (backdrop-filter: blur(1px)) and (mask-image: radial-gradient(black, transparent)) {
+  .station-label::before {
+    backdrop-filter: blur(8px);
+    mask-image: radial-gradient(ellipse at center, #000 0 58%, #000b 76%, transparent 100%);
+  }
+}
+.map-station:hover .station-label, .map-station[aria-current] .station-label,
+.map-station:focus-visible .station-label {
+  --station-halo: rgb(80 255 214 / .35);
+}
+@media (forced-colors: active) {
+  .station-label { background: Canvas; color: CanvasText; border-color: CanvasText; }
+  .station-label::before { display: none; }
 }
 .scene-effects, .scene-joints, .scene-joint { position: absolute; inset: 0; width: 100%; height: 100%; }
 .scene-effects {
@@ -268,9 +294,16 @@ html[data-sg-theme="light"] .map-viewport {
 html[data-sg-theme="light"] .map-connections { stroke: #327d71; filter: none; }
 html[data-sg-theme="light"] .map-edge--return > path:first-child { stroke: #a4672e; }
 html[data-sg-theme="light"] .map-edge .map-signal { stroke: #5a3d95; }
-html[data-sg-theme="light"] .map-parallel-band span,
-html[data-sg-theme="light"] .station-label {
+html[data-sg-theme="light"] .map-parallel-band span {
   background: #fcfbfff2; color: #302d48; border-color: #bfaedb;
+}
+html[data-sg-theme="light"] .station-label {
+  --station-fog: rgb(252 250 255 / .96);
+  --station-halo: rgb(252 250 255 / .38);
+  color: #302d48;
+}
+html[data-sg-theme="light"] .map-station:is(:hover,[aria-current],:focus-visible) .station-label {
+  --station-halo: rgb(65 145 133 / .34);
 }
 html[data-sg-theme="light"] .station-label b { color: #346e65; }
 html[data-sg-theme="light"] .map-station::after { background: #fcfbff; border-color: #327d71; }
@@ -286,7 +319,8 @@ html[data-sg-theme="light"] .map-station:focus-visible { outline-color: #7951cb;
 
 /* Secondary relations are progressively disclosed; the panel always exposes the full relation. */
 .map-edge--contextual:not(.is-visible), .map-edge.is-suppressed { display:none; }
-.map-station.is-related .station-label { border-color:var(--sg-primary); }
+.map-station.is-related .station-label { --station-halo: rgb(80 255 214 / .22); }
+html[data-sg-theme="light"] .map-station.is-related .station-label { --station-halo: rgb(65 145 133 / .22); }
 .execution-relations a { text-decoration:underline; text-underline-offset:3px; }
 @media (max-width: 600px) {
   .map-edge--contextual.is-visible { display:none; }

@@ -469,8 +469,6 @@ body:has(.playbook-home) .page-heading { display: none; }
   gap: 2cqw;
   padding: 1cqw 3cqw;
   font: 700 clamp(11px, 3.65cqw, 24px)/1.1 var(--font-sans);
-  background: #100e22e8;
-  box-shadow: 0 4px 12px #0008, inset 0 1px 6px #eee3;
 }
 .playbook-home .map-station .scene:has(img) { aspect-ratio: auto; }
 .playbook-home .map-station .scene img { height: auto; }
@@ -478,7 +476,6 @@ body:has(.playbook-home) .page-heading { display: none; }
 .playbook-home .station-label > span {
   min-width: 0;
   padding-inline-start: 2cqw;
-  border-inline-start: 1px solid #d3bed065;
 }
 .playbook-home .station-label small {
   display: block;
@@ -499,7 +496,6 @@ body:has(.playbook-home) .page-heading { display: none; }
   width: 108%;
   max-width: none;
   padding: max(2px, 3cqw) 3cqw;
-  border-radius: clamp(8px, 13cqw, 20px);
   font: 700 clamp(10px, 12.5cqw, 22px)/1.18 var(--font-sans);
   white-space: normal;
 }
@@ -639,9 +635,6 @@ html[data-sg-theme="light"] .playbook-home .phase-roles a { background: #e4f3f1;
 html[data-sg-theme="light"] .playbook-home .phase-roles a:nth-child(3n + 2) { background: #eee8fa; color: #593c8e; border-color: #c7b9e4; }
 html[data-sg-theme="light"] .playbook-home .phase-roles a:nth-child(3n) { background: #e7f3ec; color: #276348; border-color: #a8d3bd; }
 html[data-sg-theme="light"] .playbook-art { background: radial-gradient(ellipse at 50% 15%, #d5baf5, transparent 80%); }
-html[data-sg-theme="light"] .playbook-home .station-label {
-  background: #fcfbfff2; color: #302d48; border-color: #bfaedb; box-shadow: 0 4px 12px #50378030;
-}
 html[data-sg-theme="light"] .map-definition-tooltip { background: var(--sg-surface); border-color: var(--sg-border); }
 
 /* Macroactivity playbook: applicability before execution, lifecycle by artifact,
