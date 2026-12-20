@@ -256,9 +256,9 @@ class Diagram:
             coords = " ".join(f"{x},{y}" for x, y in points)
             parts.append(f'<polyline class="line" points="{coords}" marker-end="url(#arrow)"/>')
             condition = self.conditions.get(pair)
-            if condition:
+            if condition and len(condition) <= 12:
                 x,y=points[0]; a,b=points[1]
-                label = condition if len(condition) <= 12 else "Após correção"
+                label = condition
                 if x == a:
                     parts.append(f'<text x="{x-8}" y="{(y+b)/2}" text-anchor="end" style="font-size:11px">{escape(label)}</text>')
                 else:
@@ -280,6 +280,8 @@ class Diagram:
                              f'<path class="line" d="M{cx-8} {cy}h16 M{cx} {cy-8}v16"/>')
                 if self.nodes[key].kind == "exclusiveGateway":
                     parts[-1] = f'<polygon class="node" points="{diamond}"/><path class="line" d="M{cx-7} {cy-7}l14 14 M{cx+7} {cy-7}l-14 14"/>'
-                    for i,line in enumerate(lines[key]):
-                        parts.append(f'<text x="{cx+27}" y="{cy-7+i*13}" style="font-size:11px">{escape(line)}</text>')
+                    gateway_lines = wrap(self.nodes[key].name, width=19)
+                    for i,line in enumerate(gateway_lines):
+                        baseline = cy + 4 + (i-(len(gateway_lines)-1)/2)*14
+                        parts.append(f'<text x="{cx-27}" y="{baseline}" text-anchor="end" style="font-size:11px">{escape(line)}</text>')
         return "\n".join((*parts, "</svg>"))
