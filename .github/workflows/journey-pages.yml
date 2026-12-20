@@ -33,68 +33,111 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      PYTHONUNBUFFERED: '1'
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - name: Extrair dependências fixadas do compilador
+        run: git show 5c8c8b14563a28debb5a5d414252a1e588889fe4:kit/requirements.txt > "$RUNNER_TEMP/requirements-journey.txt"
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
+          cache: pip
+          cache-dependency-path: ${{ runner.temp }}/requirements-journey.txt
       - name: Instalar dependências do contrato 1.0
+        timeout-minutes: 5
+        run: python -m pip install -r "$RUNNER_TEMP/requirements-journey.txt"
+      - name: Preparar Chromium e WebKit
+        timeout-minutes: 5
         run: |
-          git show 5c8c8b14563a28debb5a5d414252a1e588889fe4:kit/requirements.txt > "$RUNNER_TEMP/requirements-journey.txt"
-          python -m pip install -r "$RUNNER_TEMP/requirements-journey.txt"
-      - run: python -m playwright install --with-deps chromium webkit
-      - name: Testar Process Studio
+          python -m playwright install --with-deps chromium webkit
+          echo "CHROMIUM_PATH=$(python -c 'from playwright.sync_api import sync_playwright; p = sync_playwright().start(); print(p.chromium.executable_path); p.stop()')" >> "$GITHUB_ENV"
+      - name: Testar Process Studio (contratos e navegação)
+        timeout-minutes: 5
         run: python -m unittest discover -s tools/process_studio
       - name: Testar personagens compartilhados no compilador
+        timeout-minutes: 2
         run: python tools/journey_player/test_shared_cast.py
-      - name: Compilar catálogo e jornadas
+      - name: Compilar jornada comercial de referência
+        timeout-minutes: 3
         run: |
-          export CHROMIUM_PATH="$(python -c 'from playwright.sync_api import sync_playwright; p = sync_playwright().start(); print(p.chromium.executable_path); p.stop()')"
           mkdir "$RUNNER_TEMP/journey-smoke"
           git show 5c8c8b14563a28debb5a5d414252a1e588889fe4:kit/library/samples/commercial.journey.json > "$RUNNER_TEMP/journey-smoke/commercial.journey.json"
           python tools/build_journey_site.py --source "$RUNNER_TEMP/journey-smoke" --output "$RUNNER_TEMP/journey-smoke-site"
           test -s "$RUNNER_TEMP/journey-smoke-site/journeys/commercial-demo.html"
+      - name: Compilar catálogo, jornadas e versões do processo
+        timeout-minutes: 5
+        run: |
           process_args=()
           if [[ "$GITHUB_EVENT_NAME" == 'pull_request' || ( "$GITHUB_REF" == 'refs/heads/main' && "${{ vars.JOURNEY_PAGES_ENABLED }}" == 'true' ) ]]; then
             process_args=(--registry process-content/releases.json)
-            process_version=$(python -c 'import json;print(json.load(open("process-content/releases.json"))["currentVersion"])')
           fi
           python tools/build_journey_site.py --output "$RUNNER_TEMP/journey-site" "${process_args[@]}"
-          if [[ ${#process_args[@]} -gt 0 ]]; then
-            process_id=$(python -c 'import json;print(json.load(open("process-content/releases.json"))["processId"].lower())')
-            process_root="$RUNNER_TEMP/journey-site/processes/$process_id"
-            python tools/journey_player/test_versions.py "$RUNNER_TEMP/journey-site"
-            python tools/journey_player/test_relevance.py "$RUNNER_TEMP/journey-site"
-            process_pages="$process_root/$process_version"
-            grep -Fq "content=\"0; url=$process_version/index.html\"" "$process_root/index.html"
-            python -m tools.process_studio.check_publication "$RUNNER_TEMP/journey-site" "${{ github.event.before || github.event.pull_request.base.sha }}"
-            test -s "$process_pages/mapa.html"
-            test -s "$process_pages/visao-geral.html"
-            test -s "$process_pages/documentacao.md"
-            test -s "$process_pages/documentacao.html"
-            test -s "$process_pages/documentacao.zip"
-            test -s "$process_pages/processo.bpmn"
-            test -s "$process_pages/processo-bpmn.svg"
-            grep -q 'Versão vigente' "$process_pages/index.html"
-            grep -q 'class="playbook-home"' "$process_pages/index.html"
-            grep -q 'studio-process-link' "$RUNNER_TEMP/journey-site/journeys/antifraude-ownership-demo.html"
-          fi
-          python tools/journey_player/test_conversation.py "$RUNNER_TEMP/journey-site"
-          python tools/journey_player/test_theme.py "$RUNNER_TEMP/journey-site"
-          python tools/journey_player/test_onboarding.py "$RUNNER_TEMP/journey-site"
-          python tools/journey_player/test_journey_selector.py "$RUNNER_TEMP/journey-site"
-      - name: Testar pacote de imagens completas (opt-in)
+      - name: Verificar artefatos e integridade da publicação
+        if: github.event_name == 'pull_request' || (github.ref == 'refs/heads/main' && vars.JOURNEY_PAGES_ENABLED == 'true')
+        timeout-minutes: 2
+        env:
+          BASE_SHA: ${{ github.event.before || github.event.pull_request.base.sha }}
         run: |
-          export CHROMIUM_PATH="$(python -c 'from playwright.sync_api import sync_playwright; p = sync_playwright().start(); print(p.chromium.executable_path); p.stop()')"
-          python tools/journey_player/test_prerendered.py "$RUNNER_TEMP/journey-site"
-          python tools/journey_player/test_jatai.py "$RUNNER_TEMP/journey-site"
-          python tools/journey_player/test_formal_process.py "$RUNNER_TEMP/journey-site"
-          python tools/journey_player/test_artifact_trace.py "$RUNNER_TEMP/journey-site"
-          python tools/journey_player/test_scene_jira.py "$RUNNER_TEMP/journey-site"
-          python tools/journey_player/test_narrator.py "$RUNNER_TEMP/journey-site"
+          process_version=$(python -c 'import json;print(json.load(open("process-content/releases.json"))["currentVersion"])')
+          process_id=$(python -c 'import json;print(json.load(open("process-content/releases.json"))["processId"].lower())')
+          process_root="$RUNNER_TEMP/journey-site/processes/$process_id"
+          process_pages="$process_root/$process_version"
+          grep -Fq "content=\"0; url=$process_version/index.html\"" "$process_root/index.html"
+          python -m tools.process_studio.check_publication "$RUNNER_TEMP/journey-site" "$BASE_SHA"
+          test -s "$process_pages/mapa.html"
+          test -s "$process_pages/visao-geral.html"
+          test -s "$process_pages/documentacao.md"
+          test -s "$process_pages/documentacao.html"
+          test -s "$process_pages/documentacao.zip"
+          test -s "$process_pages/processo.bpmn"
+          test -s "$process_pages/processo-bpmn.svg"
+          grep -q 'Versão vigente' "$process_pages/index.html"
+          grep -q 'class="playbook-home"' "$process_pages/index.html"
+          grep -q 'studio-process-link' "$RUNNER_TEMP/journey-site/journeys/antifraude-ownership-demo.html"
+      - name: Validar versões, mapa, temas e jornadas (Chromium e WebKit)
+        if: github.event_name == 'pull_request' || (github.ref == 'refs/heads/main' && vars.JOURNEY_PAGES_ENABLED == 'true')
+        timeout-minutes: 4
+        run: python tools/journey_player/test_versions.py "$RUNNER_TEMP/journey-site"
+      - name: Validar relevância de artefatos e papéis (todos os grupos)
+        if: github.event_name == 'pull_request' || (github.ref == 'refs/heads/main' && vars.JOURNEY_PAGES_ENABLED == 'true')
+        timeout-minutes: 5
+        run: python tools/journey_player/test_relevance.py "$RUNNER_TEMP/journey-site"
+      - name: Validar conversa
+        timeout-minutes: 4
+        run: python tools/journey_player/test_conversation.py "$RUNNER_TEMP/journey-site"
+      - name: Validar temas de todas as jornadas
+        timeout-minutes: 4
+        run: python tools/journey_player/test_theme.py "$RUNNER_TEMP/journey-site"
+      - name: Validar onboarding
+        timeout-minutes: 4
+        run: python tools/journey_player/test_onboarding.py "$RUNNER_TEMP/journey-site"
+      - name: Validar seletor de jornadas
+        timeout-minutes: 4
+        run: python tools/journey_player/test_journey_selector.py "$RUNNER_TEMP/journey-site"
+      - name: Validar imagens pré-renderizadas
+        timeout-minutes: 4
+        run: python tools/journey_player/test_prerendered.py "$RUNNER_TEMP/journey-site"
+      - name: Validar jornada Jataí
+        timeout-minutes: 4
+        run: python tools/journey_player/test_jatai.py "$RUNNER_TEMP/journey-site"
+      - name: Validar vínculos com processo formal
+        timeout-minutes: 4
+        run: python tools/journey_player/test_formal_process.py "$RUNNER_TEMP/journey-site"
+      - name: Validar rastreabilidade de artefatos
+        timeout-minutes: 4
+        run: python tools/journey_player/test_artifact_trace.py "$RUNNER_TEMP/journey-site"
+      - name: Validar representação Jira
+        timeout-minutes: 4
+        run: python tools/journey_player/test_scene_jira.py "$RUNNER_TEMP/journey-site"
+      - name: Validar narrador
+        timeout-minutes: 4
+        run: python tools/journey_player/test_narrator.py "$RUNNER_TEMP/journey-site"
       - name: Testar Character Studio e referências publicadas
+        timeout-minutes: 3
         run: |
           python skills/soft-glass-character-studio/scripts/validate_shared.py --check
           python skills/soft-glass-character-studio/scripts/check_composition.py --references
@@ -113,6 +156,7 @@ jobs:
           name: character-studio-candidate
           path: ${{ runner.temp }}/character-skill/skill.zip
       - name: Testar contrato visual candidato e auditor
+        timeout-minutes: 3
         run: python tools/test_visual_composition.py
       # Gate de comparação da baseline apenas para o PR inicial da composição.
       # Não comparar futuras alterações visuais intencionais com a publicação anterior.
@@ -121,13 +165,16 @@ jobs:
         run: |
           python tools/visual_baseline_audit.py "$RUNNER_TEMP/journey-site" --compare-live --output "$RUNNER_TEMP/visual-audit"
           python -c 'import json, pathlib, os; r=json.loads((pathlib.Path(os.environ["RUNNER_TEMP"])/"visual-audit/report.json").read_text()); print(json.dumps({k: {"match":v["match"], "images":v["live"]["images"], "beatCount":len(v["live"]["beats"])} for k,v in r.items()}, indent=2))'
-      - if: github.ref == 'refs/heads/main' && vars.JOURNEY_PAGES_ENABLED == 'true'
+      - name: Preparar artefato de publicação (somente após todos os testes)
+        if: github.ref == 'refs/heads/main' && vars.JOURNEY_PAGES_ENABLED == 'true'
+        timeout-minutes: 5
         uses: actions/upload-pages-artifact@v3
         with:
           path: ${{ runner.temp }}/journey-site
 
   deploy:
     needs: build
+    timeout-minutes: 5
     if: github.ref == 'refs/heads/main' && vars.JOURNEY_PAGES_ENABLED == 'true'
     runs-on: ubuntu-latest
     permissions:

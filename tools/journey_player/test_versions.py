@@ -1,5 +1,6 @@
 """Check every published journey and release in both themes."""
 from pathlib import Path
+import faulthandler
 from io import BytesIO
 from PIL import Image
 import sys
@@ -169,8 +170,13 @@ def verify(site):
                         assert_feather_pixels(page, theme)
                         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
                 page.close()
+                print("webkit", theme, width, len(versions), flush=True)
         browser.close()
 
 
 if __name__=="__main__":
-    verify(Path(sys.argv[1]))
+    faulthandler.dump_traceback_later(60, repeat=True)
+    try:
+        verify(Path(sys.argv[1]))
+    finally:
+        faulthandler.cancel_dump_traceback_later()
