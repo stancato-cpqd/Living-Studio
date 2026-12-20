@@ -33,7 +33,7 @@
     while (walker.nextNode()) nodes.push(walker.currentNode);
     for (const node of nodes) {
       const parent = node.parentElement;
-      if (parent.closest(selector + ', svg, script, style, [aria-hidden="true"]')) continue;
+      if (parent.closest(selector + ', svg, script, style, [aria-hidden="true"], .phase-artifact-file, .phase-lifecycle-link')) continue;
       const matches = [...node.data.matchAll(pattern)];
       if (!matches.length) continue;
       const replacement = document.createDocumentFragment();
@@ -44,7 +44,7 @@
         const span = document.createElement('span');
         span.dataset.mapDefinition = '';
         span.textContent = match[0];
-        if (!parent.closest('a, button')) span.tabIndex = 0;
+        if (!parent.closest('a, button, summary')) span.tabIndex = 0;
         definitions.set(span, term);
         replacement.append(node.data.slice(end, match.index), span);
         end = match.index + match[0].length;

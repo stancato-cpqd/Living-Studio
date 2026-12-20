@@ -140,6 +140,7 @@ body:has(.playbook-home) .page-heading { display: none; }
 .map-sidebar-toggle[aria-expanded="false"] svg path { opacity: .4; }
 
 .playbook-home .map-sidebar {
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   padding: 24px 22px 22px;
   font-size: 1rem;
@@ -155,6 +156,7 @@ body:has(.playbook-home) .page-heading { display: none; }
 }
 
 .playbook-home [data-map-selection] {
+  min-width: 0;
   background: transparent;
   color: inherit;
   border: 0;
@@ -372,20 +374,14 @@ body:has(.playbook-home) .page-heading { display: none; }
   border-color: #416b63;
   color: #94f4cc;
 }
-.phase-artifacts { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.phase-artifacts a {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 10px;
-  min-height: 48px;
-  padding: 8px 13px;
-  border: 1px solid #ffffff24;
-  border-radius: 10px;
-  text-decoration: none;
+.playbook-home .phase-records .phase-artifacts {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px;
+  margin: 0; padding: 0; list-style: none;
 }
-.phase-roles a:hover, .phase-artifacts a:hover { border-color: var(--playbook-accent); }
-.phase-artifacts a > :last-child { color: var(--sg-secondary); font-size: 20px; }
+.playbook-home .phase-records .phase-artifacts > li {
+  min-width: 0; margin: 0; padding: 0;
+}
+.phase-roles a:hover { border-color: var(--playbook-accent); }
 .phase-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
 .playbook-home [data-station-open] { color: var(--playbook-accent); }
 .playbook-home .phase-next {
@@ -623,7 +619,7 @@ html[data-sg-theme="light"] .playbook-home .map-controls :is(button,a) {
 html[data-sg-theme="light"] .playbook-home .map-controls button:hover,
 html[data-sg-theme="light"] .playbook-phases a:hover { background: #eae4f5; }
 html[data-sg-theme="light"] .playbook-home .table-scroll th { background: #eae4f5; }
-html[data-sg-theme="light"] .playbook-home :is(.phase-activity,.phase-section,.phase-records,.phase-guidance,.phase-footer,.phase-artifacts a,.playbook-phases li) { border-color: var(--sg-border); }
+html[data-sg-theme="light"] .playbook-home :is(.phase-activity,.phase-section,.phase-records,.phase-guidance,.phase-footer,.playbook-phases li) { border-color: var(--sg-border); }
 html[data-sg-theme="light"] .phase-activity { background: var(--sg-surface); }
 html[data-sg-theme="light"] :is(.phase-objective,.phase-activity details > :not(summary),.phase-section > :not(summary),.playbook-phases b) { color: var(--sg-secondary); }
 html[data-sg-theme="light"] :is(.phase-heading > span,.playbook-home .phase-next) { color: white; }
@@ -655,36 +651,63 @@ html[data-sg-theme="light"] .map-definition-tooltip { background: var(--sg-surfa
 .playbook-home .phase-roles a { gap: 6px; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
 .phase-roles .role-portrait { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; flex: none; }
 .phase-flow-anchor { display: block; }
-.phase-artifact-detail {
+.playbook-home .phase-records .phase-artifact-detail {
+  margin: 0; min-width: 0;
   border: 1px solid var(--sg-border);
   border-radius: 10px;
-  min-width: 0;
 }
 .phase-artifact-detail > summary {
   display: grid; grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center; gap: 10px; min-height: 48px; padding: 8px 13px;
+  align-items: center; gap: 10px; min-height: 48px; padding: 10px 12px;
   cursor: pointer; list-style: none; color: var(--sg-text);
+  font-size: .9375rem; font-weight: 550; line-height: 1.4;
 }
+.phase-artifact-detail > summary > span { min-width: 0; overflow-wrap: anywhere; }
 .phase-artifact-detail > summary::-webkit-details-marker { display: none; }
 .phase-artifact-detail > summary::after {
-  content: ""; width: 7px; height: 7px; border: solid var(--sg-secondary);
+  content: ""; width: 8px; height: 8px; border: solid var(--sg-secondary);
   border-width: 0 1.5px 1.5px 0; transform: rotate(45deg);
 }
 .phase-artifact-detail[open] > summary::after { transform: rotate(225deg); }
+.phase-artifact-detail[open] { background: var(--sg-surface); }
 .phase-artifact-detail[open] > summary { border-bottom: 1px solid var(--sg-border); }
 .phase-artifact-detail > summary:hover { color: var(--playbook-accent); }
-.playbook-home .phase-artifacts .phase-lifecycle {
-  display: grid; gap: 10px; margin: 0; padding: 12px 14px; list-style: none;
+.phase-artifact-body { min-width: 0; padding: 12px; }
+.playbook-home .phase-records .phase-artifacts .phase-lifecycle {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px;
+  margin: 0; padding: 0; list-style: none;
 }
-.phase-lifecycle li { display: grid; gap: 4px; min-width: 0; border-inline-start: 2px solid var(--sg-border); padding-inline-start: 10px; }
-.playbook-home .phase-artifacts .phase-lifecycle a, .playbook-home .phase-artifacts .phase-artifact-file {
-  display: inline; padding: 0; min-height: 0; border: 0; border-radius: 0;
-  font-size: .9375rem; color: var(--playbook-accent); text-decoration: underline; text-underline-offset: 3px;
+.playbook-home .phase-records .phase-lifecycle > li {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px;
+  min-width: 0; margin: 0; border-inline-start: 2px solid var(--sg-border);
+  padding-inline-start: 10px;
 }
-.playbook-home .phase-artifacts .phase-lifecycle a > :last-child { font-size: inherit; }
-.playbook-home .phase-artifacts .phase-artifact-file { display: inline-block; margin: 0 14px 14px; }
-.phase-artifact-detail > .phase-record-note { margin-inline: 14px; }
-.phase-flow-label, .phase-context-label { font-size: .8125rem; color: var(--sg-secondary); }
+.phase-lifecycle-title { min-width: 0; font-size: .875rem; font-weight: 600; overflow-wrap: anywhere; }
+.playbook-home .phase-lifecycle .artifact-actions {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 5px;
+  min-width: 0;
+}
+.phase-lifecycle .artifact-action {
+  flex: 0 1 auto; max-width: 100%; white-space: normal; overflow-wrap: anywhere;
+}
+.playbook-home .phase-artifacts :is(.phase-lifecycle-link, .phase-artifact-file) {
+  display: inline-flex; align-items: center; gap: 6px;
+  max-width: 100%; min-width: 0; color: var(--playbook-accent);
+  font-size: .875rem; font-weight: 600; line-height: 1.4; text-decoration: none;
+}
+.phase-artifacts :is(.phase-lifecycle-link, .phase-artifact-file) > span {
+  min-width: 0; overflow-wrap: anywhere;
+}
+.phase-artifacts :is(.phase-lifecycle-link, .phase-artifact-file) > svg {
+  width: 14px; height: 14px; flex: none; stroke: currentColor;
+}
+.playbook-home .phase-artifacts :is(.phase-lifecycle-link, .phase-artifact-file):hover { text-decoration: underline; }
+.playbook-home .phase-artifacts .phase-artifact-file {
+  min-height: 44px; margin-block-start: 10px; padding-inline: 10px;
+  border: 1px solid var(--sg-border); border-radius: 7px;
+}
+.phase-artifact-body > .phase-record-note { margin: 0; }
+.phase-flow-label, .phase-context-label { font-size: .8125rem; color: var(--sg-secondary); overflow-wrap: anywhere; }
 /* Keyboard focus remains distinct from the transient navigation cue. */
 .map-role-profile [data-role-activity-detail]:focus-visible {
   outline: 2px solid var(--playbook-accent);
@@ -726,13 +749,13 @@ html[data-sg-theme="light"] .map-definition-tooltip { background: var(--sg-surfa
 /* Progressive disclosure is local to each relationship list, not a card/button. */
 .playbook-home .phase-relevance { margin: 5px 0 10px; min-width: 0; }
 .playbook-home .phase-relevance > summary {
-  display: flex; align-items: center; gap: 8px; width: fit-content;
+  display: flex; align-items: center; gap: 8px; width: fit-content; max-width: 100%;
   min-height: 44px; padding: 6px 0; cursor: pointer; list-style: none;
   color: var(--sg-secondary); font-size: .875rem; font-weight: 550;
 }
 .phase-relevance > summary::-webkit-details-marker { display: none; }
 .phase-relevance > summary::before {
-  content: ""; width: 7px; height: 7px; flex: none;
+  content: ""; width: 7px; height: 7px; flex: none; margin-inline-start: 3px;
   border: solid currentColor; border-width: 0 1.5px 1.5px 0;
   transform: rotate(45deg); transition: transform .16s ease;
 }

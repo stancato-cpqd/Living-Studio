@@ -21,6 +21,7 @@ ICONS = {
     "R": '<path d="M9 12c3-6 7-9 12-9 0 5-3 9-9 12l-3-3Zm0 0-4 1-2 4 5-1m4-1-1 4-4 2 1-5"/><circle cx="16" cy="8" r="1.4"/>',
     "roles": '<circle cx="9" cy="7" r="3"/><path d="M3 20v-3a6 6 0 0 1 12 0v3M16 4a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v2"/>',
     "artifact": '<path d="M6 3h8l4 4v14H6ZM14 3v5h4M9 12h6m-6 4h6"/>',
+    "arrow-right": '<path d="M5 12h14m-6-6 6 6-6 6"/>',
     "overview": '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 9v12"/>',
     "flow": '<rect x="9" y="2" width="6" height="5" rx="1"/><rect x="2" y="16" width="6" height="5" rx="1"/><rect x="16" y="16" width="6" height="5" rx="1"/><path d="M12 7v5M5 16v-4h14v4"/>',
     "book": '<path d="M12 6c-3-3-7-3-10-2v15c3-1 7-1 10 2 3-3 7-3 10-2V4c-3-1-7-1-10 2Zm0 0v15"/>',
@@ -228,19 +229,20 @@ def phase_records(reader, key, block_id, mode, anchor):
             interaction = next((item for item in row.get("interacoes", []) if item["atividade_id"] == activity_id), None)
             if interaction is None:
                 continue
-            title = map_link(reader, key, activity["nome"], activity=activity_id) if activity_id in reader.activity_index else escape(activity["nome"])
+            title = map_link(reader, key, activity["nome"], activity=activity_id, compact=True) if activity_id in reader.activity_index else escape(activity["nome"])
             if activity in contexts:
                 title += ' <small class="phase-context-label">Colaboração</small>'
             badges = "".join(f'<span class="artifact-action action-{tone}">{escape(name)}</span>'
                              for name, tone in artifact_actions(row, activity_id, reader.operations))
             flow = ", ".join(FLOW_LABELS.get(value, value) for value in interaction.get("papeis_fluxo", []))
             direction = f'<small class="phase-flow-label">Fluxo informacional: {escape(flow)}</small>' if flow else ""
-            lifecycle.append(f'<li><div>{title}</div><div class="artifact-actions">{badges}</div>{direction}</li>')
+            lifecycle.append(f'<li><div class="phase-lifecycle-title">{title}</div><div class="artifact-actions">{badges}</div>{direction}</li>')
         detail = f'<ul class="phase-lifecycle">{"".join(lifecycle)}</ul>' if lifecycle else '<p class="phase-record-note">Vínculo contextual na macroatividade; sem operação local especificada.</p>'
         link = href(reader.index, reader.artifact_pages[artifact])
         items.append((artifact, f'<li><details class="phase-artifact-detail" data-phase-artifact="{escape(artifact, quote=True)}">'
                      f'<summary>{artifact_icon(row)}<span>{escape(row["nome"])}</span></summary>'
-                     f'{detail}<a class="phase-artifact-file" href="{link}">Abrir ficha do artefato</a></details></li>'))
+                     f'<div class="phase-artifact-body">{detail}<a class="phase-artifact-file" href="{link}">'
+                     f'<span>Abrir ficha do artefato</span>{icon("arrow-right")}</a></div></details></li>'))
     def wrap(rows):
         return '<ul class="phase-artifacts">' + "".join(rows) + '</ul>'
     inventory = disclosure(reader, key, "artifacts", items, wrap)
@@ -403,7 +405,7 @@ def search_navigation():
 </nav>"""
 
 
-def map_link(reader, key, title, *, activity=None, block=None):
+def map_link(reader, key, title, *, activity=None, block=None, compact=False):
     section = reader.macro_index[key]["secao_id"]
     target = href(reader.index, reader.section_pages[section])
     if block:
@@ -415,6 +417,8 @@ def map_link(reader, key, title, *, activity=None, block=None):
         attrs += f' data-map-activity="{escape(activity, quote=True)}"'
     if block:
         attrs += f' data-map-block="{escape(block, quote=True)}"'
+    if compact:
+        return f'<a href="{target}"{attrs} class="phase-lifecycle-link"><span>{escape(title)}</span>{icon("arrow-right")}</a>'
     return f'<a href="{target}"{attrs}>{escape(title)} <span aria-hidden="true">↗</span></a>'
 
 
