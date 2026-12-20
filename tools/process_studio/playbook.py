@@ -8,7 +8,7 @@ from tools.process_studio.artifact_types import artifact_icon
 from tools.process_studio.relevance import disclosure
 from tools.process_studio.enablers import catalog_html, detail_html, enabler_icon
 from tools.process_studio.process_map import rule_card
-from tools.process_studio.preview import PROCESS_STATES, FLOW_LABELS, artifact_actions, asset_href, href, label, ordered_macro_artifacts
+from tools.process_studio.preview import PROCESS_STATES, artifact_actions, asset_href, href, label, ordered_macro_artifacts
 
 
 ICONS = {
@@ -234,9 +234,9 @@ def phase_records(reader, key, block_id, mode, anchor):
                 title += ' <small class="phase-context-label">Colaboração</small>'
             badges = "".join(f'<span class="artifact-action action-{tone}">{escape(name)}</span>'
                              for name, tone in artifact_actions(row, activity_id, reader.operations))
-            flow = ", ".join(FLOW_LABELS.get(value, value) for value in interaction.get("papeis_fluxo", []))
-            direction = f'<small class="phase-flow-label">Fluxo informacional: {escape(flow)}</small>' if flow else ""
-            lifecycle.append(f'<li><div class="phase-lifecycle-title">{title}</div><div class="artifact-actions">{badges}</div>{direction}</li>')
+            # Ações previstas são a informação principal deste inventário.
+            # papeis_fluxo continua na fonte formal e não é exibido aqui.
+            lifecycle.append(f'<li><div class="phase-lifecycle-title">{title}</div><div class="artifact-actions">{badges}</div></li>')
         detail = f'<ul class="phase-lifecycle">{"".join(lifecycle)}</ul>' if lifecycle else '<p class="phase-record-note">Vínculo contextual na macroatividade; sem operação local especificada.</p>'
         link = href(reader.index, reader.artifact_pages[artifact])
         items.append((artifact, f'<li><details class="phase-artifact-detail" data-phase-artifact="{escape(artifact, quote=True)}">'

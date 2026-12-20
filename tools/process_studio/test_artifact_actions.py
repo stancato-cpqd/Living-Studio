@@ -173,6 +173,8 @@ class ArtifactActionsTests(unittest.TestCase):
                 self.assertNotIn(">Entradas e saídas</summary>", html)
                 self.assertLess(tasks, artifacts)
                 self.assertLess(artifacts, completion)
+                self.assertNotIn("Fluxo informacional:", html[artifacts:completion])
+                self.assertNotIn("phase-flow-label", html[artifacts:completion])
                 self.assertLess(completion, guidance)
                 self.assertIn("Critérios de conclusão", html[completion:guidance])
                 self.assertIn("Orientações e referências", html[guidance:])
@@ -193,6 +195,8 @@ class ArtifactActionsTests(unittest.TestCase):
                 if key in ("A", "P"):
                     self.assertIn("colaborativ", html[overview:tasks].casefold())
                     self.assertIn("Decomposição e refinamento colaborativos", html[artifacts:completion])
+        setup_artifact = reader.artifacts["ART-023"]
+        self.assertTrue(any(interaction.get("papeis_fluxo") for interaction in setup_artifact["interacoes"]))
         discovery = phase_detail(reader, "D", 1, 7)
         prd = discovery.split('data-phase-artifact="ART-004"', 1)[1].split("</details>", 1)[0]
         for activity in ("Compreender o problema", "Explorar alternativas de solução",

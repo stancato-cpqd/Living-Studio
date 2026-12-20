@@ -20,10 +20,10 @@ FIXTURE = """
 <ul class="phase-lifecycle">
 <li><div class="phase-lifecycle-title"><a class="phase-lifecycle-link" href="#activity"><span>Configurar esteira de CI/CD</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></a></div>
 <div class="artifact-actions"><span class="artifact-action action-created">Criado</span><span class="artifact-action action-updated">Atualizado</span><span class="artifact-action action-validated">Validado</span></div>
-<small class="phase-flow-label">Fluxo informacional: Saída</small></li>
+</li>
 <li><div class="phase-lifecycle-title"><a class="phase-lifecycle-link" href="#quality"><span>Configurar ferramentas de qualidade e segurança</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></a></div>
 <div class="artifact-actions"><span class="artifact-action action-consulted">Consultado</span><span class="artifact-action action-updated">Atualizado</span></div>
-<small class="phase-flow-label">Fluxo informacional: Entrada, Saída</small></li>
+</li>
 </ul>
 <a class="phase-artifact-file" href="#artifact"><span>Abrir ficha do artefato</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></a>
 </div></details></li></ul>
