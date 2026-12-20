@@ -31,7 +31,7 @@ def assert_diffuse_labels(page, theme):
       const nums = value => value.match(/(?:[0-9]*[.])?[0-9]+/g).map(Number);
       const [r, g, b, a] = nums(style.getPropertyValue("--station-fog"));
       const foreground = nums(style.color).slice(0, 3);
-      const worst = foreground[0] > 128 ? 36 : 225; // contrasting end of the themed map canvas
+      const worst = foreground[0] > 128 ? 36 : 24; // light labels must also cross dark artwork
       const background = [r,g,b].map(c => c*a + worst*(1-a));
       const luminance = rgb => rgb.map(c => c/255).map(c => c <= .04045 ? c/12.92 : ((c+.055)/1.055)**2.4)
         .reduce((sum,c,i) => sum+c*[.2126,.7152,.0722][i], 0);
@@ -47,11 +47,11 @@ def assert_diffuse_labels(page, theme):
         assert label["shadow"] == "none" and label["opacity"] == "1", label
         assert label["radial"] and label["contrast"] >= 4.5, label
         assert (label["fog"] > 128) == (theme == "light"), label
-        assert 0 < label["alpha"] < .5, label
+        assert (.60 <= label["alpha"] <= .75 if theme == "light" else 0 < label["alpha"] < .5), label
         assert label["mask"] in ("none", None) and label["blur"] in ("none", None), label
 
 
-def assert_feather_pixels(page):
+def assert_feather_pixels(page, theme):
     # An isolated high-contrast striped backdrop gives a pixel-level optical
     # regression independent of art, text, map scroll and animation.
     bounds = page.evaluate("""() => {
@@ -78,7 +78,12 @@ def assert_feather_pixels(page):
         x1, x2, y = 116, 124, 48
         before = abs(baseline.getpixel((x1,y))[0]-baseline.getpixel((x2,y))[0])
         after = abs(with_fog.getpixel((x1,y))[0]-with_fog.getpixel((x2,y))[0])
-        assert .45 <= after/before <= .9, (before, after)
+        low, high = (.22, .42) if theme == "light" else (.45, .9)
+        assert low <= after/before <= high, (theme, before, after)
+        # A dark stripe well away from the center must also remain light
+        # enough under the pale label to support dark lettering.
+        if theme == "light":
+            assert min(with_fog.getpixel((68, 48))) >= 160, with_fog.getpixel((68, 48))
         # The actual rendered pixels at all four paint-box edges must be
         # indistinguishable from the unobstructed backdrop.
         l,t,r,b = bounds
@@ -119,7 +124,7 @@ def verify(site):
                     assert_diffuse_labels(page, theme)
                     if page.locator(".execution-group").count():
                         assert_execution_labels(page)
-                        assert_feather_pixels(page)
+                        assert_feather_pixels(page, theme)
                         # Typed graph: the overview keeps only aggregated enablement;
                         # station focus exposes the individual semantic relationships.
                         assert page.locator('.map-edge[data-from="S"][data-to="execucao"]').count() == 1
@@ -158,7 +163,7 @@ def verify(site):
                     assert_diffuse_labels(page, theme)
                     if page.locator(".map-world--execution").count():
                         assert_execution_labels(page)
-                        assert_feather_pixels(page)
+                        assert_feather_pixels(page, theme)
                         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
                 page.close()
         browser.close()
