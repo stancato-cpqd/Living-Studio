@@ -457,6 +457,8 @@ def adapt(data):
     validate_map_rules(catalog, indexes["macroatividades"])
     semantic = object_at(data.get("indices_semanticos", {}), "/indices_semanticos")
     validate_main_map_flow(catalog, indexes["macroatividades"], semantic)
+    from tools.process_studio.execution_graph import validate_execution_graph
+    validate_execution_graph(catalog, indexes["macroatividades"])
     glossary = by_id(semantic.get("glossario", []), "/indices_semanticos/glossario")
     resources = object_at(data.get("recursos", {}), "/recursos")
     images = image_index(resources)

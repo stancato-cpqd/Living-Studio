@@ -85,8 +85,20 @@
       if (node === current) node.setAttribute('aria-current', 'true');
       else node.removeAttribute('aria-current');
     }
+    const detail = details.find(card => card.dataset.stationDetail === selected);
+    const related = new Set([...detail?.querySelectorAll('[data-relation-other]') || []].map(row => row.dataset.relationOther));
+    for (const node of stations.values()) {
+      node.classList.toggle('is-related', related.has(node.dataset.station));
+    }
+    const hasContext = edges.some(edge => edge.classList.contains('map-edge--contextual') &&
+      (selected === edge.dataset.from || selected === edge.dataset.to));
     for (const edge of edges) {
-      edge.classList.toggle('is-active', selected === edge.dataset.from || selected === edge.dataset.to);
+      const direct = selected === edge.dataset.from || selected === edge.dataset.to;
+      const aggregate = Boolean(selected && edge.dataset.members?.split(' ').includes(selected));
+      const contextual = edge.classList.contains('map-edge--contextual');
+      edge.classList.toggle('is-active', direct || aggregate);
+      edge.classList.toggle('is-visible', contextual && direct);
+      edge.classList.toggle('is-suppressed', !contextual && aggregate && hasContext && edge.classList.contains('map-edge--conditional'));
     }
     for (const card of details) card.hidden = selected !== card.dataset.stationDetail;
     selection.hidden = !current;

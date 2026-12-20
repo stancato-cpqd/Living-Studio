@@ -808,7 +808,12 @@ class ProcessReader:
         following = dict(zip(indexed, indexed[1:]))
         details = {key: phase_detail(self, key, index, len(nodes), following.get(key))
                    for index, key in enumerate(nodes, start=1) if key in self.macro_index}
-        body = map_body(self.index, map_layout(self.map_profile, layout=layout), nodes, {},
+        if self.catalog.get("grafo_execucao"):
+            from tools.process_studio.execution_graph import layout_execution
+            map_projection = layout_execution(self.map_profile, self.catalog, self.presentation.get("projecao_grafo", {}))
+        else:
+            map_projection = map_layout(self.map_profile, layout=layout)
+        body = map_body(self.index, map_projection, nodes, {},
                         playbook_sidebar=sidebar(self, nodes), station_labels=labels, playbook_details=details)
         if self.enablers:
             status = ('<div class="enabler-map-status" data-enabler-map-status hidden>'
@@ -822,7 +827,12 @@ class ProcessReader:
     def render_map(self, origin):
         nodes = self.map_nodes()
         sources = {row["bloco_id"]: self.block_link(self.map_page, row["bloco_id"]) for row in self.map_rules}
-        if self.main_map_flow is None:
+        if self.catalog.get("grafo_execucao"):
+            from tools.process_studio.execution_graph import layout_execution
+            projection = layout_execution(self.map_profile, self.catalog, self.presentation.get("projecao_grafo", {}))
+            body = map_body(self.map_page, projection, nodes, sources)
+            scripts = ("process-map.js",)
+        elif self.main_map_flow is None:
             body = map_body(self.map_page, self.map_profile, nodes, sources)
             scripts = ("process-map.js",)
         else:

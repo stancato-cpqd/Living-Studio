@@ -31,3 +31,11 @@ Tipos previstos, ícones, operações e atividades vêm da versão oficial; não
 ## Habilitadores estratégicos (extensão opcional /2)
 
 A versão formal pode disponibilizar `enablers.json`; a IA-assisted por atividade é extraída dos blocos existentes e a Jataí é definida quando aplicável. O campo opcional `scenes[].enablerIds` no sidecar /2 contém somente IDs de uso efetivamente demonstrado na cena. São anotações editoriais, não eventos ou operações do reducer. O validador exige atividade vinculada, IDs únicos e declarados naquela atividade. Ausência do campo é compatível com jornadas antigas. Não inferir uso a partir do título da jornada, do personagem IA ou da mera aplicabilidade. A barra contextual mostra os ícones dos habilitadores anotados e a ficha formal apresenta as orientações; a ficha do habilitador deriva vínculos reversos apenas de cenas anotadas. A aprovação humana continua obrigatória quando prevista.
+
+## Natureza, escopo e conexões (revisões que declaram grafo de execução)
+
+O processo formal pode declarar `natureza` e `escopo_execucao` por macroatividade, `grafo_execucao.relacoes` tipadas e grupos com IDs estáveis. A apresentação agrega relações reais por grupo; a agregação não é uma atividade, execução ou beat. Preserve o vínculo exato de versões anteriores sem migração automática.
+
+Para Desenvolver Software 26.12.13, entendimento do problema e decisão são essenciais, mas INI/SOL/PRD, experimentos e épico não são universais. Setup é capacidade compartilhada acionada por lacuna; demonstrar reutilização sem criar ações ou progresso fictício. QA define estratégia, qualquer executor competente e autorizado pode validar conforme ela; cliente pode participar de V.4 quando aplicável. A release consolida itens selecionados no escopo da candidata, com evidências e autorização de GF, execução técnica de PL/automação autorizada e eventual correção/revalidação. Item validado não dispara release. Encerrar épico após entrega integral do escopo acordado, não após implantação, que é interface externa. Não transformar exceções em bypass de controles.
+
+Em jornadas, conectar beats somente aos IDs reais da versão vinculada, não a agrupamentos ou setas do mapa. Não atribuir REL na sucessora; preservar REL na 0.12. Registre vínculo de instâncias, candidata, decisão e evidência somente quando efetivamente demonstrados.

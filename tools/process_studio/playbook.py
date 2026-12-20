@@ -342,7 +342,15 @@ def flow_details(reader, nodes):
     rules = ''.join(rule_card(rule, reader.block_link(reader.index, rule["bloco_id"])) for rule in reader.map_rules)
     if rules:
         content += '<h3>Regras operacionais</h3><ul>' + rules + '</ul>'
-    if reader.map_profile["explicit_transitions"]:
+    graph = reader.catalog.get("grafo_execucao")
+    if graph:
+        content += '<p>Linhas contínuas representam sequência ou consolidação de candidata; pontilhadas representam habilitação condicional. A consolidação não dispara uma release por item nem aguarda todos os épicos. Selecione uma estação para ver as relações individuais.</p>'
+        connections = [
+            f'<li>{station(r["origem"])} → {station(r["destino"])} <strong>({escape(r["tipo"])})</strong> — {escape(r["condicao"])}</li>'
+            for r in graph["relacoes"]
+        ]
+        content += '<details><summary>Relações semânticas</summary><ul>' + ''.join(connections) + '</ul></details>'
+    elif reader.map_profile["explicit_transitions"]:
         connections = []
         for edge in reader.map_profile["edges"]:
             kinds = [name for key, name in (("return", "retorno"), ("conditional", "condicional")) if edge[key]]

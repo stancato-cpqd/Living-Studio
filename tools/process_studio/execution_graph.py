@@ -1,0 +1,206 @@
+"""Optional typed execution graph, separate from a version's presentation projection."""
+
+KINDS = {'sequencia', 'retorno', 'acionamento', 'habilitacao', 'consolidacao'}
+SCOPES = {'solucao','entrega_ou_item','capacidade_compartilhada','item','versao_software'}
+
+
+def groups(flow):
+    """Collect stable group IDs and recursively resolve their real member stations."""
+    seen = {}
+    def visit(node):
+        if 'macroatividade_id' in node:
+            return [node['macroatividade_id']]
+        key = node.get('id')
+        if not isinstance(key, str) or not key or key in seen:
+            raise ValueError('Agrupamento sem ID único')
+        seen[key] = None
+        members = [member for child in node['etapas'] for member in visit(child)]
+        seen[key] = {'members': members, 'title': node['titulo'], 'kind': node['tipo']}
+        return members
+    for node in flow['etapas']:
+        visit(node)
+    return seen
+
+
+def validate_execution_graph(catalog, macros):
+    graph = catalog.get('grafo_execucao')
+    if graph is None:
+        return
+    if graph.get('schema_version') != 1:
+        raise ValueError('Versão do grafo de execução desconhecida')
+    flow = catalog['fluxo_principal_mapa']
+    grouped = groups(flow)
+    if set(grouped) & macros.keys():
+        raise ValueError('ID de grupo conflita com estação')
+    support = set(flow['apoio'])
+    for key, macro in macros.items():
+        if macro.get('natureza') != ('habilitacao' if key in support else 'fluxo_principal'):
+            raise ValueError(f'Natureza incompatível com o fluxo: {key}')
+        if macro.get('escopo_execucao') not in SCOPES:
+            raise ValueError(f'Escopo desconhecido: {key}')
+    seen = set()
+    for r in graph['relacoes']:
+        if not isinstance(r.get('id'), str) or not r['id'] or r['id'] in seen or r.get('tipo') not in KINDS:
+            raise ValueError('Relação sem ID único ou tipo conhecido')
+        seen.add(r['id'])
+        if r.get('origem') not in macros or r.get('destino') not in macros or not r.get('condicao'):
+            raise ValueError('Relação sem estações ou condição válidas')
+        if r['tipo'] in {'sequencia','consolidacao'} and ({r['origem'],r['destino']} & support):
+            raise ValueError('Habilitação não pode ser passagem compulsória')
+        if r['tipo'] == 'habilitacao' and r['origem'] not in support:
+            raise ValueError('Habilitação deve partir de uma capacidade')
+        if r['tipo'] == 'acionamento' and r['destino'] not in support:
+            raise ValueError('Acionamento precisa apontar para habilitação')
+
+
+    # A formal record's participants must cover every declared operation.
+    roles={p['id'] for p in catalog['papeis']}
+    for artifact in catalog['artefatos']:
+        participants={r['papel_id'] for r in artifact['papeis']} | set(artifact.get('consumidores_ou_participantes_contextuais',[]))
+        if not participants <= roles:
+            raise ValueError(f"Papel desconhecido na ficha {artifact['id']}")
+        for interaction in artifact['interacoes']:
+            for occurrence in interaction['ocorrencias']:
+                declared=set(occurrence['papel_ids'])
+                actual={r['papel_id'] for op in occurrence['por_operacao'] for r in op['responsabilidades']}
+                if declared != actual or not actual <= participants:
+                    raise ValueError(f"Papéis divergentes na operação de {artifact['id']}")
+                if set(occurrence['operacoes']) != {op['operacao'] for op in occurrence['por_operacao']}:
+                    raise ValueError(f"Operações divergentes na ficha {artifact['id']}")
+
+
+def projection(catalog, profile):
+    """Resolve presentation aggregation against authoritative relationships."""
+    group_index = groups(catalog['fluxo_principal_mapa'])
+    macros = {m['id'] for m in catalog['macroatividades']}
+    relations = {r['id']: r for r in catalog['grafo_execucao']['relacoes']}
+    used = set()
+    result = []
+    def members(key):
+        if key in group_index: return set(group_index[key]['members'])
+        if key in macros: return {key}
+        raise ValueError(f'Extremo de agregação desconhecido: {key}')
+    for a in profile.get('agregacoes', []):
+        source, target = members(a['origem']), members(a['destino'])
+        ids = a['relacoes']
+        if not ids or used.intersection(ids) or len(set(ids)) != len(ids):
+            raise ValueError('Agregação vazia ou duplicada')
+        for key in ids:
+            if key not in relations:
+                raise ValueError(f'Relação desconhecida: {key}')
+            r = relations[key]
+            if r['origem'] not in source or r['destino'] not in target or r['tipo'] != a['tipo']:
+                raise ValueError(f'Agregação incompatível com relação real: {key}')
+        if len({relations[key]['condicao'] for key in ids}) != 1:
+            raise ValueError('Agregação mistura condições distintas')
+        used.update(ids)
+        result.append({**a, 'members': sorted(source|target)})
+    return group_index, result, used
+
+
+def layout_execution(profile, catalog, presentation):
+    """Lay out the declared sequence and lateral capabilities without ID-specific logic.
+
+    Secondary relations are shown as accessible contextual records, not crossing lines.
+    """
+    flow = catalog['fluxo_principal_mapa']
+    gs, aggregates, covered = projection(catalog, presentation)
+    rows = []
+    def visit(node):
+        if 'macroatividade_id' in node:
+            rows.append([node['macroatividade_id']])
+        elif node['tipo'] == 'paralelo' and all('macroatividade_id' in n for n in node['etapas']):
+            rows.append([n['macroatividade_id'] for n in node['etapas']])
+        else:
+            for child in node['etapas']: visit(child)
+    for node in flow['etapas']: visit(node)
+    by_id = {n['macroatividade_id']:n for n in profile['stations']}
+    width = max(420, 195 * max(map(len,rows)) + 40)
+    station_width = 150
+    support_targets = {member for a in aggregates if a['tipo']=='habilitacao'
+                       for member in gs.get(a['destino'], {'members':[a['destino']]})['members']}
+    # Targeted single stations reserve the right-side lane for the shared capability.
+    if flow['apoio'] and not support_targets:
+        support_targets = {k for row in rows for k in row}
+    primary_x = 112 if flow['apoio'] else width//2
+    for i,row in enumerate(rows):
+        y=220+235*i
+        for j,key in enumerate(row):
+            x=primary_x if len(row)==1 and (i>1 or key in support_targets) else (width//2 if len(row)==1 else width//2+(2*j-len(row)+1)*95)
+            by_id[key]={**by_id[key],'x':x,'y':y,'width':station_width,'rules':()}
+    bounds={}
+    for key, group in gs.items():
+        nodes=[by_id[k] for k in group['members']]
+        bounds[key]={'x':min(n['x']-station_width/2 for n in nodes)-14,
+                     'y':min(n['y']-station_width*.95 for n in nodes)-35,
+                     'right':max(n['x']+station_width/2 for n in nodes)+14,
+                     'bottom':max(n['y'] for n in nodes)+20,
+                     'title':group['title'], 'kind':group['kind'], 'wide': len({n['x'] for n in nodes}) > 1}
+    for i,key in enumerate(flow['apoio']):
+        agg=next((a for a in aggregates if a['origem']==key),None)
+        target=bounds.get(agg['destino']) if agg else None
+        y=(target['y']+target['bottom'])/2+station_width*.4 if target else 220+235*i
+        if i:
+            y=max(y, last_support_y+190)
+        last_support_y=y
+        by_id[key]={**by_id[key],'x':width-104,'y':y,'width':station_width,'rules':()}
+    height=max(max(n['y'] for n in by_id.values())+45,max((b['bottom'] for b in bounds.values()),default=0)+26)
+    def station_edge(a,b):
+        x,y=a['x'],a['y']+5
+        tx,ty=b['x'],b['y']-station_width*.95
+        mid=(y+ty)/2
+        return f'M{x} {y} V{mid} H{tx} V{ty}'
+    def endpoint(key):
+        if key in bounds: return bounds[key]
+        n=by_id[key]
+        return {'x':n['x']-station_width/2,'right':n['x']+station_width/2,'y':n['y']-station_width*.95,'bottom':n['y']}
+    edges=[]
+    for r in catalog['grafo_execucao']['relacoes']:
+        if r['tipo']=='sequencia' and r['id'] not in covered:
+            a,b=r['origem'],r['destino']
+            edges.append({'from':a,'to':b,'path':station_edge(by_id[a],by_id[b]),'return':False,'conditional':False})
+    for a in aggregates:
+        source,target=endpoint(a['origem']),endpoint(a['destino'])
+        if a['tipo']=='habilitacao':
+            y=(source['y']+source['bottom'])/2
+            ty=max(target['y']+8,min(target['bottom']-8,y))
+            sx,tx=source['x'],target['right']
+            mid=(sx+tx)/2
+            path=f'M{sx} {y} H{mid} V{ty} H{tx}'
+        else:
+            sx=(source['x']+source['right'])/2;tx=(target['x']+target['right'])/2
+            y,ty=source['bottom'],target['y']; mid=(y+ty)/2
+            path=f'M{sx} {y} V{mid} H{tx} V{ty}'
+        edge={'from':a['origem'],'to':a['destino'],'path':path,'return':False,
+          'conditional':a['tipo']=='habilitacao','members':a['members'],'kind':a['tipo']}
+        if a.get('rotulo') and a['tipo']!='habilitacao':
+            edge['label']={'text':a['rotulo'],'x':max(sx,tx)+9,'y':mid-3}
+        edges.append(edge)
+    # Individual lateral enablement routes share a corridor; show only in focus.
+    contextual=[]
+    for relation in catalog['grafo_execucao']['relacoes']:
+        if relation['tipo'] not in {'habilitacao','acionamento'}: continue
+        source,target=relation['origem'],relation['destino']
+        a,b=by_id[source],by_id[target]
+        # Use the list fallback when both stations occupy the same lane or the path would intersect artwork.
+        if abs(a['x']-b['x']) < station_width+24: continue
+        direction=1 if b['x']>a['x'] else -1
+        sx,tx=a['x']+direction*station_width/2,b['x']-direction*station_width/2
+        sy,ty=a['y']-station_width*.46,b['y']-station_width*.46
+        mid=(sx+tx)/2
+        blocked=False
+        for k,n in by_id.items():
+            if k in {source,target}:continue
+            lo,hi=n['x']-station_width/2,n['x']+station_width/2
+            top,bottom=n['y']-station_width*.95,n['y']
+            if (lo<mid<hi and min(sy,ty)<bottom and max(sy,ty)>top
+                or top<sy<bottom and min(sx,mid)<hi and max(sx,mid)>lo
+                or top<ty<bottom and min(mid,tx)<hi and max(mid,tx)>lo):
+                blocked=True
+        if blocked:continue
+        contextual.append({'from':source,'to':target,'path':f'M{sx} {sy} H{mid} V{ty} H{tx}',
+                         'return':False,'conditional':True,'contextual':True,'kind':relation['tipo']})
+    return {**profile,'stations':list(by_id.values()),'world':{'width':width,'height':height},
+            'edges':edges,'groups':[b for b in bounds.values() if b['kind'] != 'paralelo'],'parallel_rows':(),'has_rules':False,
+            'context_relations':catalog['grafo_execucao']['relacoes'], 'context_edges':contextual,
+            'group_titles':{key:g['title'] for key,g in gs.items()}}

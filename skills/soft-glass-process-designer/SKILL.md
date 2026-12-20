@@ -88,3 +88,6 @@ O tour é uma camada de apresentação, não uma atividade, evento ou beat. Use 
 ## Versão formal do processo
 
 Consulte process-content/releases.json. Preserve processId e processVersion no handoff formal e no vínculo da jornada. Resolva fontes na pasta da versão. Registre lacunas sem usar a vigente como substituta de um vínculo existente. Preserve IDs estáveis. Ao criar revisão siga process-content/README.md, registre predecessora, CalVer e changelog.json. Revise o histórico gerado e os impactos antes da promoção.
+
+### Processos com grafo de execução versionado
+Consulte o contrato `PROCESS_DRIVEN_JOURNEYS.md` e a fonte da revisão exata. Separe sequência, retorno, habilitação, acionamento e consolidação; agregações de apresentação não são atividades nem beats. Preserve jornadas legadas sem recatalogar papéis. Para Desenvolver Software 26.12.13, entendimento e decisão são essenciais com Discovery proporcional; Setup compartilhado é acionado apenas por lacuna; QA define a estratégia e execução de validação pode ser atribuída a profissional competente/autorizado (cliente em V.4 quando pertinente); GF autoriza a release de itens selecionados, distinta de validação de item e implantação. Épico fechado por entrega integral do software, não implantação. Não invente tickets, evidências, novas releases, conclusão ou reexecução de Setup para preencher uma narrativa.

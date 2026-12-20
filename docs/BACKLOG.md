@@ -96,3 +96,6 @@ Motor de orientação da plataforma e etapas específicas no Process Studio e Jo
 
 ### F08 — Histórico multiversão
 [Registro, CalVer, comparação e vínculos exatos](https://github.com/stancato-cpqd/Living-Studio/issues/107).
+
+### F09 — Revisão 26.12.13 do Desenvolver Software
+[Discovery proporcional, habilitação técnica, escopo de release e grafo versionado](https://github.com/stancato-cpqd/Living-Studio/issues/108).

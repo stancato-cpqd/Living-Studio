@@ -1,0 +1,13 @@
+{
+  "summary": "Discovery proporcional, Setup como habilitação e Release em escopo de versão.",
+  "motivation": "Reduzir formalização desnecessária e distinguir validação, entrega e implantação.",
+  "impacts": [
+    "Discovery essencial no entendimento e decisão; registros formais condicionais.",
+    "GF coordena e decide a disponibilização; QA define estratégia.",
+    "Épico encerra por entrega integral de software, não implantação."
+  ],
+  "transition": [
+    "Jornadas 0.12 permanecem vinculadas à versão original.",
+    "Revisar políticas e workflows Jira antes de adoção normativa."
+  ]
+}

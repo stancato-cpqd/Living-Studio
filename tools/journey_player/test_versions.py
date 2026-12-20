@@ -32,6 +32,22 @@ def verify(site):
                         nav.locator("summary").click()
                         assert nav.locator("details a").count()==len(versions)
                         nav.locator("summary").click()
+                    if page.locator(".execution-group").count():
+                        # Typed graph: the overview keeps only aggregated enablement;
+                        # station focus exposes the individual semantic relationships.
+                        assert page.locator('.map-edge[data-from="S"][data-to="execucao"]').count() == 1
+                        assert page.locator('.map-edge[data-from="execucao"][data-to="versao"]').count() == 1
+                        station_ids = page.locator(".map-station").evaluate_all(
+                            "(nodes) => nodes.map(n => n.dataset.station)")
+                        for station in station_ids:
+                            page.locator(f'.playbook-phases [data-map-select="{station}"]').click()
+                            panel = page.locator(f'[data-station-detail="{station}"]')
+                            assert panel.is_visible(), (station, width, theme)
+                            assert panel.locator(".execution-relations").count() == 1
+                            assert page.locator(f'.map-station[data-station="{station}"]').get_attribute("aria-current") == "true"
+                            page.locator("[data-map-clear]").click()
+                        assert not page.locator(".map-station[aria-current]").count()
+                        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1"), (file,width)
                     nav.get_by_text("Histórico de versões").click()
                     page.wait_for_url("**/historico.html#*")
                     assert page.locator(".release-card").count()==len(versions)

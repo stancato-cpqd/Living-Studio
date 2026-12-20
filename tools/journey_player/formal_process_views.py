@@ -49,6 +49,11 @@ def activity_contexts(reader, data, route):
                 activity_body += f'<div class="formal-context-part" data-context-part="{part}">{render(ids, part)}</div>'
         if reader.enabler_guidance.get(key):
             activity_body += '<p class="formal-context-note">As orientações de habilitadores acima indicam aplicabilidade na atividade; não comprovam uso nesta cena.</p>'
+        graph = reader.catalog.get("grafo_execucao")
+        if graph:
+            links = [r for r in graph["relacoes"] if macro in (r["origem"], r["destino"])]
+            rows = ''.join(f'<li>{escape(r["tipo"].capitalize())}: {escape(reader.macros[r["origem"]]["nome"])} → {escape(reader.macros[r["destino"]]["nome"])}. {escape(r["condicao"])}</li>' for r in links)
+            activity_body += '<div class="formal-context-part"><strong>Relações previstas no processo</strong><p>Possibilidades condicionais da versão vinculada; não comprovam que esta cena executou uma relação.</p><ul>' + rows + '</ul></div>'
         reason = scope_by_activity.get(key, {}).get("reason")
         if reason:
             activity_body += f'<div class="formal-context-part"><strong>Recorte da jornada</strong><p>{escape(reason)}</p></div>'
@@ -124,8 +129,15 @@ def synchronous_map(reader, data, route):
     sources = {rule["bloco_id"]: reader.block_link(route, rule["bloco_id"]) for rule in reader.map_rules}
     level_links = {level["id"]: href(route, reader.section_pages[level["secao_id"]])
                    for level in reader.semantic.get("flight_levels", [])}
-    flow = main_flow_body(route, reader.map_profile, nodes, reader.main_map_flow,
+    graph = reader.catalog.get("grafo_execucao")
+    flow_profile = reader.map_profile
+    if graph:
+        # No untyped navigation edges interpreted as execution in a version-bound journey.
+        flow_profile = {**flow_profile, "edges":[]}
+    flow = main_flow_body(route, flow_profile, nodes, reader.main_map_flow,
                           reader.map_rules, sources, level_links, station_renderer=journey_station)
+    if graph:
+        flow = ('<p class="formal-context-note">Agrupamentos representam escopos, não beats. Habilitação técnica é condicional; a candidata consolida somente itens selecionados. Item validado pode aguardar uma release futura.</p>' + flow)
     return (
         '<dialog id="journeyProcessMap" class="journey-process-dialog journey-map-dialog" aria-labelledby="journeyMapTitle">'
         '<header class="journey-process-header"><div><h2 id="journeyMapTitle">Mapa do processo</h2>'

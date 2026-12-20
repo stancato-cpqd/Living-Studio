@@ -323,9 +323,13 @@ def edge_markup(edge, index):
     if edge["conditional"]:
         kind += " map-edge--conditional"
     marker_start = ' marker-start="url(#map-arrow)"' if edge.get("bidirectional") else ""
-    return (f'<g class="map-edge{kind}" data-from="{escape(edge["from"])}" data-to="{escape(edge["to"])}">'
+    if edge.get("contextual"): kind += " map-edge--contextual"
+    members = f' data-members="{escape(" ".join(edge["members"]))}"' if edge.get("members") else ""
+    label = edge.get("label")
+    annotation = (f'<text class="map-edge-label" x="{label["x"]}" y="{label["y"]}">{escape(label["text"])}</text>' if label else '')
+    return (f'<g class="map-edge{kind}" data-from="{escape(edge["from"])}" data-to="{escape(edge["to"])}"{members}>'
             f'<path d="{path}"{marker_start} marker-end="url(#map-arrow)"/>'
-            f'<path d="{path}" class="map-signal" pathLength="100" style="--delay:{-index * .31:.3f}s"/></g>')
+            f'<path d="{path}" class="map-signal" pathLength="100" style="--delay:{-index * .31:.3f}s"/>{annotation}</g>')
 
 
 def rule_card(rule, source):
@@ -425,6 +429,12 @@ def map_body(route, profile, nodes, rule_sources, *, playbook_sidebar=None, stat
         if detail is None:
             detail = (f'<p class="record-id">{escape(key)}</p><h2>{escape(title)}</h2>'
                       f'{paragraph(description)}{selected_rules}{link}')
+        relations = [r for r in profile.get("context_relations", ()) if key in (r["origem"], r["destino"])]
+        if relations:
+            def station_link(k):
+                return f'<a data-map-select="{escape(k)}" href="#estacao-{escape(k)}">{escape(nodes[k][0])}</a>'
+            rows = "".join(f'<li data-relation-other="{escape(r["destino"] if r["origem"] == key else r["origem"])}"><strong>{escape(r["tipo"].capitalize())}:</strong> {station_link(r["origem"])} → {station_link(r["destino"])}. {escape(r["condicao"])}</li>' for r in relations)
+            detail += f'<section class="execution-relations"><h3>Conexões no contexto</h3><ul>{rows}</ul></section>'
         descriptions.append(f'<article data-station-detail="{escape(key)}" hidden>{detail}</article>')
         links.append(f'<li>{item}</li>')
     for edge in profile["edges"]:
@@ -434,8 +444,11 @@ def map_body(route, profile, nodes, rule_sources, *, playbook_sidebar=None, stat
         if edge["conditional"]:
             kinds.append("condicional")
         label = f" ({' e '.join(kinds)})" if kinds else ""
-        connections.append(f'<li>{escape(nodes[edge["from"]][0])} → {escape(nodes[edge["to"]][0])}{label}</li>')
+        connections.append(f'<li>{escape(nodes.get(edge["from"], (profile.get("group_titles", {}).get(edge["from"],edge["from"]),))[0])} → {escape(nodes.get(edge["to"], (profile.get("group_titles", {}).get(edge["to"],edge["to"]),))[0])}{label}</li>')
     bands, groups = [], []
+    for group in profile.get("groups", ()):
+        x, y = group["x"], group["y"]
+        bands.append(f'<div class="execution-group" data-wide="{str(group["wide"]).lower()}" style="left:{100*x/width:.5f}%;top:{100*y/height:.5f}%;width:{100*(group["right"]-x)/width:.5f}%;height:{100*(group["bottom"]-y)/height:.5f}%"><span>{escape(group["title"])}</span></div>')
     for group in profile["parallel_rows"]:
         y = group["y"]
         bands.append(f'<div class="map-parallel-band" aria-hidden="true" '
@@ -454,6 +467,8 @@ def map_body(route, profile, nodes, rule_sources, *, playbook_sidebar=None, stat
         introduction = "As setas mostram as relações declaradas no JSON." if explicit else note
         note = (f"{introduction} Linhas pontilhadas indicam caminhos condicionais "
                 "e linhas tracejadas indicam retornos. As regras descrevem as decisões do processo.")
+    if profile.get("context_relations"):
+        note = "Linhas contínuas: sequência ou consolidação de candidata. Linhas pontilhadas: habilitação condicional. Selecione uma estação para ver as relações individuais e retornos."
     if not connections:
         connections.append("<li>Nenhuma conexão definida.</li>")
     back_button = ('<button class="theme-button playbook-back" data-map-clear type="button">‹ Voltar ao índice</button>'
@@ -489,12 +504,12 @@ def map_body(route, profile, nodes, rule_sources, *, playbook_sidebar=None, stat
     <div class="map-viewport" tabindex="0" role="region" aria-label="Mapa rolável">
       <div class="map-stage">
         <div class="map-world" style="--width:{width}px;--ratio:{width} / {height}">
+          {"".join(bands)}
           <svg class="map-connections" width="100%" height="100%" viewBox="0 0 {width} {height}" aria-hidden="true">
             <defs><marker id="map-arrow" markerWidth="6" markerHeight="6" refX="4" refY="3" orient="auto-start-reverse">
               <path d="M0 0L4 3L0 6"/></marker></defs>
-            {"".join(edge_markup(edge, i) for i, edge in enumerate(profile["edges"]))}
+            {"".join(edge_markup(edge, i) for i, edge in enumerate([*profile["edges"], *profile.get("context_edges", ())]))}
           </svg>
-          {"".join(bands)}
           {"".join(stations)}
         </div>
       </div>
