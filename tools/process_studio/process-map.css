@@ -298,17 +298,19 @@ html[data-sg-theme="light"] .map-parallel-band span {
   background: #fcfbfff2; color: #302d48; border-color: #bfaedb;
 }
 html[data-sg-theme="light"] .station-label {
-  /* Dark lettering crosses the dark purple illustrated platforms in this
-     theme. Maintain a compact, brighter core under the entire name, not
-     just behind its center. Dark theme keeps its original gentle fade. */
-  --station-fog: rgb(252 250 255 / .72);
-  --station-halo: rgb(252 250 255 / .20);
-  --station-core-stop: 58%;
-  --station-halo-stop: 80%;
-  text-shadow: 0 0 3px rgb(252 250 255 / .88);
+  /* Preserve the approved translucent background. Contrast belongs to
+     each glyph, not to a larger or more opaque patch behind the label. */
+  --station-fog: rgb(252 250 255 / .42);
+  --station-halo: rgb(252 250 255 / .10);
   color: #211a32;
+  text-shadow: 0 0 2px rgb(255 255 255 / .8);
+  -webkit-text-stroke: .12em #fff;
+  paint-order: stroke fill;
 }
-html[data-sg-theme="light"] .playbook-home .station-label svg { stroke: #214c46; }
+html[data-sg-theme="light"] .playbook-home .station-label svg {
+  stroke: #214c46;
+  filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff);
+}
 html[data-sg-theme="light"] .map-station:is(:hover,[aria-current],:focus-visible) .station-label {
   --station-halo: rgb(65 145 133 / .18);
 }
@@ -334,3 +336,11 @@ html[data-sg-theme="light"] .map-station.is-related .station-label { --station-h
   .map-edge.is-suppressed { display:initial; }
 }
 .map-edge-label { stroke:none; fill:var(--sg-text); font-size:9px; filter:none; }
+
+@media (forced-colors: active) {
+  html[data-sg-theme="light"] .station-label {
+    -webkit-text-stroke: 0;
+    text-shadow: none;
+  }
+  html[data-sg-theme="light"] .playbook-home .station-label svg { filter: none; }
+}

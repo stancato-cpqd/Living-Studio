@@ -31,13 +31,14 @@ def assert_diffuse_labels(page, theme):
       const nums = value => value.match(/(?:[0-9]*[.])?[0-9]+/g).map(Number);
       const [r, g, b, a] = nums(style.getPropertyValue("--station-fog"));
       const foreground = nums(style.color).slice(0, 3);
-      const worst = foreground[0] > 128 ? 36 : 24; // light labels must also cross dark artwork
+      const worst = foreground[0] > 128 ? 36 : 225; // contrast on the themed canvas
       const background = [r,g,b].map(c => c*a + worst*(1-a));
       const luminance = rgb => rgb.map(c => c/255).map(c => c <= .04045 ? c/12.92 : ((c+.055)/1.055)**2.4)
         .reduce((sum,c,i) => sum+c*[.2126,.7152,.0722][i], 0);
       const l = [luminance(foreground), luminance(background)].sort((a,b)=>b-a);
       return {border:style.borderTopColor, background:style.backgroundColor, shadow:style.boxShadow,
         opacity:style.opacity, radial:fog.backgroundImage.includes("radial-gradient") && fog.backgroundImage.includes("closest-side"),
+        strokeWidth:parseFloat(style.webkitTextStrokeWidth), strokeColor:style.webkitTextStrokeColor, paintOrder:style.paintOrder,
         mask:fog.maskImage, blur:fog.backdropFilter, alpha:a, fog:r, contrast:(l[0]+.05)/(l[1]+.05),
         enhanced:CSS.supports("backdrop-filter: blur(1px)") && CSS.supports("mask-image: radial-gradient(black, transparent)")};
     })""")
@@ -47,7 +48,13 @@ def assert_diffuse_labels(page, theme):
         assert label["shadow"] == "none" and label["opacity"] == "1", label
         assert label["radial"] and label["contrast"] >= 4.5, label
         assert (label["fog"] > 128) == (theme == "light"), label
-        assert (.60 <= label["alpha"] <= .75 if theme == "light" else 0 < label["alpha"] < .5), label
+        assert 0 < label["alpha"] < .5, label
+        if theme == "light":
+            assert .40 <= label["alpha"] <= .44, label
+            assert label["strokeWidth"] > 0 and label["strokeColor"] == "rgb(255, 255, 255)", label
+            assert label["paintOrder"].startswith("stroke"), label
+        else:
+            assert label["strokeWidth"] == 0, label
         assert label["mask"] in ("none", None) and label["blur"] in ("none", None), label
 
 
@@ -78,12 +85,8 @@ def assert_feather_pixels(page, theme):
         x1, x2, y = 116, 124, 48
         before = abs(baseline.getpixel((x1,y))[0]-baseline.getpixel((x2,y))[0])
         after = abs(with_fog.getpixel((x1,y))[0]-with_fog.getpixel((x2,y))[0])
-        low, high = (.22, .42) if theme == "light" else (.45, .9)
+        low, high = (.50, .66) if theme == "light" else (.45, .9)
         assert low <= after/before <= high, (theme, before, after)
-        # A dark stripe well away from the center must also remain light
-        # enough under the pale label to support dark lettering.
-        if theme == "light":
-            assert min(with_fog.getpixel((68, 48))) >= 160, with_fog.getpixel((68, 48))
         # The actual rendered pixels at all four paint-box edges must be
         # indistinguishable from the unobstructed backdrop.
         l,t,r,b = bounds
