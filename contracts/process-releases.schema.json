@@ -1,0 +1,89 @@
+{
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "processId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "currentVersion": {
+      "type": "string",
+      "minLength": 1
+    },
+    "versioning": {
+      "enum": [
+        "calver",
+        "custom"
+      ]
+    },
+    "versions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "string",
+            "minLength": 1
+          },
+          "publicationStatus": {
+            "enum": [
+              "draft",
+              "review",
+              "published"
+            ]
+          },
+          "previousVersion": {
+            "type": "string",
+            "minLength": 1
+          },
+          "legacy": {
+            "type": "boolean"
+          },
+          "publishedAt": {
+            "type": "string",
+            "minLength": 1
+          },
+          "required": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "presentation.json",
+                "role-map.json",
+                "enablers.json",
+                "artifact-types.json"
+              ]
+            }
+          }
+        },
+        "required": [
+          "version",
+          "publicationStatus"
+        ],
+        "additionalProperties": false,
+        "if": {
+          "properties": {
+            "publicationStatus": {
+              "const": "published"
+            }
+          }
+        },
+        "then": {
+          "required": [
+            "publishedAt"
+          ]
+        }
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "processId",
+    "currentVersion",
+    "versioning",
+    "versions"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

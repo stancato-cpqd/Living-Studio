@@ -1,0 +1,81 @@
+"""Exercise a synthetic successor exclusively in a temporary directory."""
+from pathlib import Path
+import json
+import shutil
+import tempfile
+import unittest
+
+from tools.process_studio.releases import Registry, published
+from tools.journey_player.process_links import resolve_scene_links, sidecar_path
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def fixture(root):
+    shutil.copytree(ROOT / "process-content",root)
+    path = root / "releases.json"
+    data = json.loads(path.read_text())
+    initial = next(x for x in data["versions"] if x["version"]=="0.12")
+    v = "27.1.0"
+    data["currentVersion"] = v
+    data["versions"] = [initial,dict(version=v,previousVersion="0.12",publicationStatus="published",
+                                     publishedAt="2027-01-03"),dict(version="27.2.0",publicationStatus="review")]
+    path.write_text(json.dumps(data))
+    shutil.copytree(root/"0.12",root/v,dirs_exist_ok=True)
+    for file in (root/v).glob("*.json"):
+        obj = json.loads(file.read_text())
+        if file.name == "process.json":
+            obj["processo"]["versao_proposta"] = v
+            obj["catalogo"]["artefatos"][1]["nome"] = "Iniciativa de teste"
+        elif file.name == "presentation.json":
+            obj["reviews"] = {}
+        elif file.name == "role-map.json":
+            obj["processVersion"] = v
+        elif file.name == "map.json":
+            obj["processo"]["versao"] = v
+        elif file.name == "changelog.json":
+            obj["summary"] = "Revisão temporária"
+        else:
+            obj["versao"] = v
+        file.write_text(json.dumps(obj,ensure_ascii=False))
+    return path
+
+
+class Releases(unittest.TestCase):
+    def test_numeric_order_and_invalid_registry(self):
+        data = dict(currentVersion="27.1.2",versioning="calver",versions=[])
+        for v in ["27.1.2","27.1.10"]:
+            row = dict(version=v,publicationStatus="published",publishedAt="2027-01-01")
+            if data["versions"]:
+                row["previousVersion"] = "27.1.2"
+            data["versions"].append(row)
+        self.assertEqual(list(published(data)),["27.1.10","27.1.2"])
+        for bad in ["27.13.0","27.01.1","27.1.2"]:
+            with self.assertRaises(ValueError):
+                published(dict(data,versions=[*data["versions"],dict(row,version=bad)]))
+        row["previousVersion"] = row["version"]
+        with self.assertRaises(ValueError):
+            published(data)
+
+    def test_versioned_history_and_references(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = fixture(Path(tmp)/"content")
+            reg = Registry(path)
+            self.assertEqual(set(reg.readers),{"27.1.0","0.12"})
+            from pathlib import PurePosixPath
+            for p in [ROOT/"journeys/desenvolver-software.journey.json",
+                      ROOT/"journeys/jatai-autosservico-cap01-piloto/journey.json"]:
+                scenario = json.loads(p.read_text())["scenario"]
+                resolve_scene_links(sidecar_path(p),scenario,reg,PurePosixPath("journeys",scenario["id"]+".html"))
+            self.assertEqual(list(reg.linked.values()),["0.12"]*2)
+            self.assertFalse(reg.readers["27.1.0"].journey_activities)
+            files,_ = reg.render()
+            history = files[reg.index.with_name("historico.html")]
+            for expected in ("Revisão temporária","Iniciativa de teste","Revisar ART-002","0.12/index.html"):
+                self.assertIn(expected,history)
+            self.assertNotIn("27.2.0",history)
+            self.assertNotIn("Iniciativa de teste",files[reg.readers["0.12"].search.with_name("indice-busca.json")])
+            data = json.loads(path.read_text())
+            data["currentVersion"] = "0.12"
+            path.write_text(json.dumps(data))
+            self.assertEqual(Registry(path).index,reg.readers["0.12"].index)

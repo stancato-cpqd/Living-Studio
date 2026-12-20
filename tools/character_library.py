@@ -21,9 +21,9 @@ def asset_path(library, relative):
     return path
 
 
-def process_role_characters(process, roles, library=LIBRARY):
+def process_role_characters(process, roles, library=LIBRARY, mapping=None):
     """Resolve only the exact process/version, and reject stale or incomplete mappings."""
-    mapping = json.loads((library / "process-role-map.json").read_text(encoding="utf-8"))
+    mapping = mapping or json.loads((library / "process-role-map.json").read_text(encoding="utf-8"))
     if (mapping["processId"], mapping["processVersion"]) != (process["id"], process["versao_proposta"]):
         return {}
     version, characters = read_catalog(library)

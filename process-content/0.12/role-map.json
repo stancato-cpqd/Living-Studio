@@ -1,0 +1,47 @@
+{
+  "libraryVersion": "2.0",
+  "processId": "CPQD-DESENVOLVER-SOFTWARE",
+  "processVersion": "0.12",
+  "roles": {
+    "RS": [
+      "product-lead"
+    ],
+    "AN": [
+      "business-analyst"
+    ],
+    "UX": [
+      "product-designer"
+    ],
+    "AR": [
+      "architect"
+    ],
+    "DEV": [
+      "frontend",
+      "backend"
+    ],
+    "QA": [
+      "qa"
+    ],
+    "SEG": [
+      "security-specialist"
+    ],
+    "ST": [
+      "client"
+    ],
+    "PL": [
+      "devops"
+    ],
+    "GF": [
+      "facilitator"
+    ],
+    "REL": [
+      "devops"
+    ],
+    "REV": [
+      "architect"
+    ],
+    "IMP": [
+      "sre"
+    ]
+  }
+}

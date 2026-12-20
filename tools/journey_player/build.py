@@ -317,12 +317,14 @@ def journey_cards(cards, current_id=None):
     """One card template for the selector and the no-JS entry fallback."""
     items = []
     prefix = "../" if current_id is not None else ""
-    for title, description, journey_id, cover_url, theme, source_title, source_description in sorted(
+    for title, description, journey_id, cover_url, theme, source_title, source_description, *edition in sorted(
         cards, key=lambda card: card[0].casefold()
     ):
         image = f'<img class="journey-cover" src="{prefix}{cover_url}" alt="" decoding="async" loading="lazy">' if cover_url else ""
         subtitle = f"<p>{escape(description)}</p>" if description else ""
         badge = '<span class="journey-experimental">Experimental</span>' if journey_id in EXPERIMENTAL_JOURNEYS else ""
+        if edition and edition[0]:
+            badge += f'<span class="process-edition">Processo v{escape(edition[0])}</span>'
         current = journey_id == current_id
         status = '<span class="journey-current">✓ Jornada atual</span>' if current else '<span class="journey-card-action">Abrir jornada <span aria-hidden="true">→</span></span>'
         current_attr = ' aria-current="page"' if current else ""
@@ -441,7 +443,8 @@ def build_journeys(source, output, *, process_entry=None, process_reader=None):
                     extension, image = cover
                     cover_url = f"covers/{journey_id}.{extension}"
                     covers[cover_url] = image
-                cards.append((title, description, journey_id, cover_url, theme, scenario["title"], scenario.get("description") or ""))
+                version = getattr(process_reader, "linked", {}).get(journey_id)
+                cards.append((title, description, journey_id, cover_url, theme, scenario["title"], scenario.get("description") or "", version))
             except (OSError, ValueError, subprocess.CalledProcessError) as exc:
                 raise SystemExit(f"{path}: {exc}") from exc
 
@@ -452,6 +455,8 @@ def build_journeys(source, output, *, process_entry=None, process_reader=None):
         page = apply_process_link(page, process_entry)
         if scene_links[journey_id]:
             page = decorate_scene_links(page, journey_id, scene_links[journey_id])
+            if hasattr(process_reader, "decorate"):
+                page = process_reader.decorate(page, journey_id)
         (output / "journeys" / f"{journey_id}.html").write_bytes(page)
     if covers:
         (output / "covers").mkdir()

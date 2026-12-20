@@ -1,17 +1,17 @@
 # Process Studio
 
-O Process Studio publica a definição formal de processos no mesmo site estático das jornadas, sob o namespace `processes/`. A versão selecionada para publicação de Desenvolver Software é a v0.12. O [Playbook v0.11](https://playbook-dps-09.workspace-cp-0473.chatgpt.site/) serve como referência histórica de interface e navegação.
+O Process Studio publica a definição formal de processos no mesmo site estático das jornadas, sob o namespace `processes/`. O registro de versões define a revisão vigente. O [Playbook v0.11](https://playbook-dps-09.workspace-cp-0473.chatgpt.site/) serve como referência histórica de interface e navegação.
 
 A abertura reproduz o mapa e o painel do protótipo para navegar pelo conteúdo da v0.12. O painel do mapa incorpora **Como o processo flui**, com sequência formal, paralelismos, apoio condicional, regras e conexões declaradas no JSON. **Documentação do processo** abre o índice clássico em `indice.html`, com barra global, retorno ao mapa, busca, BPMN, exportações e tema compartilhado. As rotas históricas de visão geral e fluxo continuam disponíveis; não são atalhos da abertura. Consultas contextuais continuam no leitor sobreposto.
 
 ## Estado da versão publicada
 
-`process-content/release.json` identifica o processo, a versão vigente e seu estado público. O build lê o JSON versionado e aplica o registro ao modelo em memória. A página apresenta o estado como **Versão vigente**.
+`process-content/releases.json` identifica o processo, a versão vigente e seu estado público. O build lê o JSON versionado e aplica o registro ao modelo em memória. A página apresenta o estado como **Versão vigente**.
 
-Para reproduzir a publicação localmente, informe a fonte, o perfil e o registro ao build:
+Para reproduzir a publicação localmente, informe o registro ao build:
 
 ```sh
-python tools/build_journey_site.py --process-source process-content/0.12/process.json --map-profile process-content/0.12/map.json --process-release process-content/release.json --output /tmp/living-studio
+python tools/build_journey_site.py --registry process-content/releases.json --output /tmp/living-studio
 ```
 
 O adaptador preserva o estado editorial da fonte. Use o registro de publicação para reproduzir o estado oficial na prévia.
@@ -63,7 +63,7 @@ Abra `http://127.0.0.1:8765/processes/cpqd-desenvolver-software/0.12/index.html`
 
 O índice clássico mostra o BPMN e oferece acesso à documentação completa e ao fluxo operacional. A rota histórica de visão geral também permanece válida. O mesmo SVG aparece na visualização da documentação e no arquivo `documentacao.md`. O arquivo `documentacao.zip` inclui o Markdown, as imagens do documento e o BPMN editável para abrir localmente. Os links para fichas e páginas externas ao documento apontam para a navegação do site.
 
-O build gera essas saídas na rota `processes/<id>/<versão>/` a partir do conteúdo ativo. A fonte da versão fica no Git em `process-content/`, e `process-content/release.json` registra a versão vigente. A publicação seleciona uma versão por build. Versões anteriores podem ser regeneradas a partir da respectiva revisão da fonte.
+O build gera essas saídas na rota `processes/<id>/<versão>/` a partir do conteúdo ativo. A fonte da versão fica no Git em `process-content/`, e `process-content/releases.json` registra a versão vigente. Cada publicação inclui todas as versões autorizadas.
 
 O `processo.bpmn` inclui geometria BPMN DI e usa `isExecutable="false"`. Se `fluxo_principal_mapa` estiver declarado, usa a sequência e os paralelos desse recorte. Macroatividades de apoio aparecem isoladas. Na ausência desse campo, usa transições explícitas com saída e entrada inequívocas. A ordem de leitura, as relações entre artefatos e regras textuais não estabelecem fluxo de controle. Um BPMN operacional exige a modelagem da sequência entre subatividades, dos eventos, das condições e das responsabilidades de execução.
 
@@ -116,7 +116,7 @@ O mapa editorial da skill Process Designer continua ligado ao roteiro e ao hando
 
 ## Identidade visual dos papéis
 
-O leitor usa `assets/v2/process-role-map.json` somente para o processo e revisão exatos, valida a cobertura integral dos papéis e os IDs do manifesto. Cada avatar compartilhado é exportado uma vez por personagem na galeria; papéis com múltiplas opções mostram todos os avatares. Retratos do perfil local permanecem como fallback para outros processos/versões e suas URLs anteriores são preservadas. O mapeamento não altera o JSON formal nem a autoridade dos papéis.
+O leitor usa `process-content/<versão>/role-map.json` somente para o processo e revisão exatos, valida a cobertura integral dos papéis e os IDs do manifesto. Cada avatar compartilhado é exportado uma vez por personagem na galeria; papéis com múltiplas opções mostram todos os avatares. Retratos do perfil local permanecem como fallback para outros processos/versões e suas URLs anteriores são preservadas. O mapeamento não altera o JSON formal nem a autoridade dos papéis.
 
 ### Ações de artefatos por etapa
 

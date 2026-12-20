@@ -604,6 +604,10 @@ def read_process(source):
             enabler_raw.decode("utf-8-sig"), object_pairs_hook=unique_keys, parse_constant=reject_constant))
         model["sha256_habilitadores"] = report["sha256_habilitadores"] = sha256(enabler_raw).hexdigest()
         report["habilitadores"] = len(model["habilitadores"]["catalogo"])
+    for name in ("presentation", "role-map"):
+        file = source.with_name(name + ".json")
+        if file.exists():
+            model[name] = json.loads(file.read_text(), object_pairs_hook=unique_keys, parse_constant=reject_constant)
     digest = sha256(raw).hexdigest()
     model["sha256_origem"] = report["sha256_origem"] = digest
     return model, report

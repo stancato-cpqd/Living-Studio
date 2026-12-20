@@ -26,7 +26,7 @@ Não alterar schemas, reducer ou registro confiável para acomodar um enredo. N�
 - Use `kind: narration` no beat editorial, sem `speakerId`; diálogo usa `kind: dialogue` (ou omitido) e exige `speakerId`. Preservar propósito, capítulo, cena e cursor. Narração contextualiza, explica conceitos, passagem de tempo ou síntese; não repete o diálogo nem inventa ator/evento. Pode acompanhar eventos atribuídos a atores reais. Manter até 240 caracteres; dividir trechos longos. Não converter em aviso ou personagem.
 
 ## Elenco de processos formais
-- Resolva papel formal e versão pelo `assets/v2/process-role-map.json` da raiz do repositório, selecione identidade existente no manifesto v2 e preserve IDs de personagens no roteiro. Em Desenvolver Software v0.12, SEG → `security-specialist`, IMP → `sre`, REV → `architect`, REL → `devops`, DEV → `frontend` ou `backend`. A IA não é papel formal nem substitui autoridade humana. Não converta a associação visual em responsabilidade normativa.
+- Resolva papel formal e versão pelo `process-content/<versão>/role-map.json` da raiz do repositório, selecione identidade existente no manifesto v2 e preserve IDs de personagens no roteiro. Em Desenvolver Software v0.12, SEG → `security-specialist`, IMP → `sre`, REV → `architect`, REL → `devops`, DEV → `frontend` ou `backend`. A IA não é papel formal nem substitui autoridade humana. Não converta a associação visual em responsabilidade normativa.
 
 
 ## Ciclo de vida dos artefatos do processo formal
@@ -58,3 +58,7 @@ Na visão interativa, renderize objetivo e aplicabilidade geral (incluindo colab
 - Process Studio: Habilitadores integra Explore por perspectiva; ficha de cada habilitador mostra propósito, capacidades, benefícios esperados, orientações, indicadores candidatos e vínculos agrupados na ordem do processo. Atividade ↔ habilitador funciona nos dois sentidos, também no leitor formal, busca e glossário. Ícones outline: sparkles violeta e abelha âmbar; hierarquia e contraste equivalentes nos temas claro/escuro. No mapa, destaque somente relacionamentos derivados.
 - Jornada vinculada ao processo: use `enablerIds` opcional no lado editorial e no beat do sidecar /2 somente quando o uso for demonstrado na narrativa. Valide que o ID está declarado na atividade daquela versão. A ficha da atividade mostra aplicabilidade; a barra mostra uso efetivo demonstrado no momento (não conclusão). Jataí como produto em evolução não é evidência de reúso da plataforma. Não adicione eventos fictícios nem altere o replay existente para preencher o campo. Consulte `contracts/PROCESS_DRIVEN_JOURNEYS.md`.
 - Teste navegação em ambos os sentidos, seção ausente quando não aplicável, busca, links da documentação formal, os dois temas e mobile; valide sidecars e todas as jornadas no build integrado.
+
+## Versão formal do processo
+
+Consulte process-content/releases.json. Preserve processId e processVersion no handoff formal e no vínculo da jornada. Resolva fontes na pasta da versão. Registre lacunas sem usar a vigente como substituta de um vínculo existente. Confira cada beat, autoridade, operação e habilitador. Nunca transfira exceções do piloto para uma nova versão ou jornada.

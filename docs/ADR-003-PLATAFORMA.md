@@ -44,3 +44,7 @@ A base de referência é `6c08df3` (PR #76). O [ADR 002](ADR-002-KIT-LEGADO.md) 
 - Jornadas compilam pelos mesmos contratos e mantêm suas URLs, reprodução, configurações e apresentação desktop/mobile. Nenhum conteúdo existente precisa de migração.
 - A documentação orienta a integração de JSON versionado e vínculos opcionais. A implementação do schema, a interface de Processos e as skills de autoria formal aguardam o contrato.
 - Evidências de build, regressão e CI ficam vinculadas à issue e ao PR. O PR permanece aberto para revisão antes do merge.
+
+## Revisões de processo (#107)
+
+O build --registry cria um leitor por revisão publicada, compila cada jornada uma vez e registra referências reversas antes de renderizar o conjunto. A entrada global abre currentVersion. Links contextuais preservam processId e processVersion. Versões históricas compartilham apresentação e preservam conteúdo. Veja [publicação](../process-content/README.md).

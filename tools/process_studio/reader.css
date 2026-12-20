@@ -256,3 +256,15 @@ html[data-sg-theme="light"] .enabler-amber { color: #925b08; }
 .enabler-activity { margin: 12px 0 0 12px; }
 .enabler-activity a { font-weight: 600; }
 .enabler-detail { min-width: 0; overflow-wrap: anywhere; }
+
+.release-nav, .release-nav details[open], .release-card {
+  display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px;
+  font-size:14px; line-height:1.5; margin-block:8px 16px; overflow-wrap:anywhere;
+}
+.release-nav summary, .release-card summary {cursor:pointer; font-weight:600}
+.release-nav a, .release-card a {color:var(--sg-primary); text-underline-offset:3px}
+.release-nav summary {border:1px solid currentColor; border-radius:16px; padding:4px 12px}
+.release-nav details a {display:block; padding:8px}
+.release-card {display:block; padding:clamp(12px,3vw,24px); border:1px solid var(--sg-border); border-radius:16px}
+.release-card details {padding:12px 0; border-top:1px solid var(--sg-border)}
+.release-card p {white-space:pre-wrap; overflow-wrap:anywhere}

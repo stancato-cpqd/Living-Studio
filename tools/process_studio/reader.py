@@ -128,6 +128,8 @@ def contextual_role_descriptions(catalog, macro_index, blocks, roles):
 
 class ProcessReader:
     def __init__(self, model, map_profile=None, *, journeys_entry=None):
+        self.registry = None
+        self.presentation = model.get("presentation", {})
         self.process = model["processo"]
         self.structure = model["estrutura"]
         self.catalog = model["catalogo"]
@@ -224,7 +226,7 @@ class ProcessReader:
             self.files[route] = art
         # Prefer approved shared identities for the exact process revision.
         # Keep legacy profile URLs available for backward compatibility.
-        self.role_characters = process_role_characters(self.process, self.roles)
+        self.role_characters = process_role_characters(self.process, self.roles, mapping=model.get("role-map"))
         for key, characters in self.role_characters.items():
             self.portraits[key] = []
             for character in characters:
@@ -278,9 +280,14 @@ class ProcessReader:
                         for path, query, label in references)
         return f'<details class="journey-backlinks"><summary>Cenas relacionadas na Jornada</summary><ul>{links}</ul></details>'
 
+    def version_menu(self, route):
+        return self.registry.menu(self, route) if self.registry else ""
+
     def page(self, route, title, body, ancestors=(), identifier="", states=(), scripts=(), stylesheets=(), header=None):
         if route in self.files:
             raise ProcessInputError(f"Rota repetida: {route}")
+        if route != self.index:
+            body = self.version_menu(route) + body
         self.files[route] = page_html(
             route, self.index, self.process, title, body, ancestors, identifier,
             states or (label(self.process["estado"], PROCESS_STATES),),
@@ -563,7 +570,7 @@ class ProcessReader:
         return text.removeprefix(term["termo"] + " — ")
 
     def glossary_enabler_link(self, page, term):
-        names = {"AI-Assisted": "ai-assisted", "IA-assisted": "ai-assisted", "Jataí": "jatai"}
+        names = self.presentation.get("glossaryLinks", {})
         key = names.get(term["termo"])
         return f'<p>{title_link(self, page, key)} · Ver aplicação no processo</p>' if key in self.enablers else ""
 
@@ -782,13 +789,26 @@ class ProcessReader:
 
     def playbook_body(self):
         nodes = self.map_nodes()
-        is_software = self.process["id"] == "CPQD-DESENVOLVER-SOFTWARE"
-        labels = station_labels(nodes, software=is_software)
+        layout = self.presentation
+        if layout:
+            from tools.process_studio.process_map import path_data, number
+            for row in layout["coordinates"].values():
+                for value in row:
+                    number(value, "coordinates", positive=True)
+            for value in layout["world"].values():
+                number(value, "world", positive=True)
+            for start, end, path, both in layout["paths"]:
+                path_data(path, "paths")
+                if start not in self.macros or end not in self.macros:
+                    layout = {}
+            if any(self.catalog.get(k) != v for k,v in self.presentation["topology"].items()):
+                layout = {}
+        labels = station_labels(nodes, titles=self.presentation.get("shortTitles", {}))
         indexed = [key for key in nodes if key in self.macro_index]
         following = dict(zip(indexed, indexed[1:]))
         details = {key: phase_detail(self, key, index, len(nodes), following.get(key))
                    for index, key in enumerate(nodes, start=1) if key in self.macro_index}
-        body = map_body(self.index, map_layout(self.map_profile, prototype=is_software), nodes, {},
+        body = map_body(self.index, map_layout(self.map_profile, layout=layout), nodes, {},
                         playbook_sidebar=sidebar(self, nodes), station_labels=labels, playbook_details=details)
         if self.enablers:
             status = ('<div class="enabler-map-status" data-enabler-map-status hidden>'
@@ -835,6 +855,8 @@ class ProcessReader:
             self.page(self.index, self.process["nome"], self.index_body())
         if self.document_index != self.index:
             self.page(self.document_index, "Documentação do processo", self.index_body(self.document_index), origin)
+        if self.registry:
+            self.registry.history(self)
         self.page(self.overview, "Visão geral", self.overview_body(), origin)
         if self.map_page is not None:
             self.render_map(origin)

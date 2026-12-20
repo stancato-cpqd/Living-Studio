@@ -43,7 +43,22 @@ def write_process_redirect(output, entry):
     )
 
 
-def build(source, output, *, process_source=None, map_profile=None, process_release=None):
+def build(source, output, *, process_source=None, map_profile=None, process_release=None, registry=None):
+    if registry:
+        from tools.process_studio.releases import Registry
+        if process_source or process_release or map_profile or output.exists():
+            raise ValueError("Use o registro isoladamente com uma pasta nova")
+        readers = Registry(registry)
+        output.parent.mkdir(parents=True, exist_ok=True)
+        with TemporaryDirectory(dir=output.parent) as temp:
+            staged = Path(temp) / "site"
+            count = write_journey_site(source, staged, readers)
+            files, assets = readers.render()
+            write_process_files(staged, files, extra_assets=assets)
+            write_process_redirect(staged, readers.index)
+            staged.rename(output)
+        print(f"{count} jornadas, {len(readers.readers)} versões.")
+        return
     if process_source is None:
         if map_profile is not None:
             raise ValueError("--map-profile requer --process-source")
@@ -80,6 +95,7 @@ if __name__ == "__main__":
     parser.add_argument("--process-source", type=Path, help="JSON local para habilitar o Process Studio")
     parser.add_argument("--map-profile", type=Path, help="perfil local opcional do mapa")
     parser.add_argument("--process-release", type=Path, help="registro opcional de publicação do processo")
+    parser.add_argument("--registry", type=Path)
     args = parser.parse_args()
     if not args.source.is_dir():
         parser.error(f"Pasta de jornadas inexistente: {args.source}")
@@ -89,6 +105,6 @@ if __name__ == "__main__":
         parser.error("--map-profile requer --process-source")
     try:
         build(args.source, args.output, process_source=args.process_source, map_profile=args.map_profile,
-              process_release=args.process_release)
+              process_release=args.process_release, registry=args.registry)
     except (OSError, ValueError, RecursionError) as exc:
         parser.exit(1, f"Build indisponível: {exc}\n")

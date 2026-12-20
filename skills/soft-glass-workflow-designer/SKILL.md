@@ -29,3 +29,7 @@ O painel Artefatos distingue operações previstas pelo processo das ações obs
 
 ## Rastreabilidade de artefatos na jornada
 Conserve eventos e relações explícitas por ID (pai, iniciativa, documentos vinculados); movimento, atribuição e evidência são registros complementares, não atualização formal automática. Não represente handoff ou transição FLSA sem evento/evidência estruturada. Consulte `contracts/PROCESS_DRIVEN_JOURNEYS.md`.
+
+## Versão formal do processo
+
+Consulte process-content/releases.json. Preserve processId e processVersion no handoff formal e no vínculo da jornada. Resolva fontes na pasta da versão. Registre lacunas sem usar a vigente como substituta de um vínculo existente. Confira transições, paralelismos e decisões na versão indicada. Sinalize incompatibilidades sem modificar o roteiro.

@@ -37,7 +37,7 @@ Environment Discovery e Environment Evolution produzem referências compartilhad
 - Narração não exige participante ou âncora de falante. Preserve os personagens reais visíveis e as ações dos eventos; reserve faixa inferior sem rostos/rótulos. Reutilize a imagem anterior se a composição servir. Não desenhe narrador, texto, balão ou legenda no raster. Valide a faixa no desktop e mobile.
 
 ## Personagens da biblioteca compartilhada
-- Use referências reais de avatar e corpo inteiro de `assets/v2/asset-manifest.json` na raiz do repositório. Quando o roteiro referencia papel formal, valide a identidade escolhida contra o mapa versionado `assets/v2/process-role-map.json`. Segurança e SRE já têm duas referências cada; não recrie identidades, nem gere poses antecipadamente. Para nova cena, anexe os corpos canônicos ao gerador, mantendo continuidade visual.
+- Use referências reais de avatar e corpo inteiro de `assets/v2/asset-manifest.json` na raiz do repositório. Quando o roteiro referencia papel formal, valide a identidade escolhida contra o mapa versionado `process-content/<versão>/role-map.json`. Segurança e SRE já têm duas referências cada; não recrie identidades, nem gere poses antecipadamente. Para nova cena, anexe os corpos canônicos ao gerador, mantendo continuidade visual.
 
 ## Jornadas orientadas pelo processo
 Receba da Story Director a atividade formal e os participantes por beat para orientar a composição, sem obrigar um cenário por atividade nem duplicar a definição do processo no manifesto visual. Preserve o replay e as imagens aprovadas em revisões apenas de vinculação.
@@ -47,3 +47,7 @@ O painel do processo e o mapa são interfaces independentes do visual da cena; n
 
 ## Rastreabilidade de artefatos na jornada
 O histórico dos artefatos é gerado pelo player a partir dos eventos e do cursor aplicado. Não incorpore vida do artefato, estado do Jira ou aprovação como texto fixo em imagens; mantenha cenas e replay compatíveis e reconheça o momento do commit. Consulte `contracts/PROCESS_DRIVEN_JOURNEYS.md`.
+
+## Versão formal do processo
+
+Consulte process-content/releases.json. Preserve processId e processVersion no handoff formal e no vínculo da jornada. Resolva fontes na pasta da versão. Registre lacunas sem usar a vigente como substituta de um vínculo existente. Respeite a identidade visual da versão recebida no handoff. Valide a cena na jornada correspondente após a montagem.

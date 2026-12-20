@@ -58,29 +58,17 @@ jobs:
           test -s "$RUNNER_TEMP/journey-smoke-site/journeys/commercial-demo.html"
           process_args=()
           if [[ "$GITHUB_EVENT_NAME" == 'pull_request' || ( "$GITHUB_REF" == 'refs/heads/main' && "${{ vars.JOURNEY_PAGES_ENABLED }}" == 'true' ) ]]; then
-            process_release=process-content/release.json
-            process_version=$(python - "$process_release" <<'PY'
-          import json
-          from pathlib import Path
-          import sys
-
-          from tools.process_studio.preview import segment
-
-          release = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
-          print(segment(release["process_version"]))
-          PY
-            )
-            process_args=(
-              --process-source "process-content/$process_version/process.json"
-              --map-profile "process-content/$process_version/map.json"
-              --process-release "$process_release"
-            )
+            process_args=(--registry process-content/releases.json)
+            process_version=$(python -c 'import json;print(json.load(open("process-content/releases.json"))["currentVersion"])')
           fi
           python tools/build_journey_site.py --output "$RUNNER_TEMP/journey-site" "${process_args[@]}"
           if [[ ${#process_args[@]} -gt 0 ]]; then
-            process_root="$RUNNER_TEMP/journey-site/processes/cpqd-desenvolver-software"
+            process_id=$(python -c 'import json;print(json.load(open("process-content/releases.json"))["processId"].lower())')
+            process_root="$RUNNER_TEMP/journey-site/processes/$process_id"
+            python tools/journey_player/test_versions.py "$RUNNER_TEMP/journey-site"
             process_pages="$process_root/$process_version"
             grep -Fq "content=\"0; url=$process_version/index.html\"" "$process_root/index.html"
+            python -m tools.process_studio.check_publication "$RUNNER_TEMP/journey-site" "${{ github.event.before || github.event.pull_request.base.sha }}"
             test -s "$process_pages/mapa.html"
             test -s "$process_pages/visao-geral.html"
             test -s "$process_pages/documentacao.md"

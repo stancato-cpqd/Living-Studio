@@ -1,0 +1,145 @@
+"""Resolve publication and journey references without changing editorial sources."""
+from datetime import date
+from html import escape
+import json
+from pathlib import PurePosixPath, Path
+import re
+
+from jsonschema import Draft202012Validator
+from tools.process_studio.adapter import read_process, unique_keys, reject_constant
+from tools.process_studio.preview import href, segment
+from tools.process_studio.reader import ProcessReader
+
+
+def load(path, schema=None):
+    data = json.loads(path.read_text(encoding="utf8"), object_pairs_hook=unique_keys,
+                      parse_constant=reject_constant)
+    if schema:
+        contract = Path(__file__).resolve().parents[2] / "contracts" / (schema + ".schema.json")
+        for error in Draft202012Validator(load(contract)).iter_errors(data):
+            raise ValueError(f"{path} {error.json_path}: {error.message}")
+    return data
+
+
+def published(data):
+    rows = {}
+    for row in data["versions"]:
+        v = segment(row["version"])
+        if v in rows:
+            raise ValueError("Versão repetida: " + v)
+        if data["versioning"] == "calver" and not row.get("legacy"):
+            if not re.fullmatch(r"[0-9]{2}\.(?:[1-9]|1[0-2])\.(?:0|[1-9][0-9]*)", v):
+                raise ValueError("CalVer inválido: " + v)
+        rows[v] = row
+    live = {v:r for v,r in rows.items() if r["publicationStatus"] == "published"}
+    if data["currentVersion"] not in live:
+        raise ValueError("Versão vigente não publicada")
+    for v, row in live.items():
+        date.fromisoformat(row["publishedAt"])
+        seen = set()
+        while v:
+            if v in seen or v not in live:
+                raise ValueError("Predecessora inválida: " + v)
+            seen.add(v)
+            v = live[v].get("previousVersion")
+    if sum("previousVersion" not in r for r in live.values()) != 1:
+        raise ValueError("Esperada uma única versão inicial")
+    return dict(sorted(live.items(), key=lambda pair: (
+        not pair[1].get("legacy"), tuple(map(int,pair[0].split(".")))
+        if data["versioning"] == "calver" and not pair[1].get("legacy") else (pair[1]["publishedAt"],)
+    ), reverse=True))
+
+
+class Registry:
+    def __init__(self, path):
+        data = load(path, "process-releases")
+        self.current = data["currentVersion"]
+        self.identity = segment(data["processId"])
+        self.rows = published(data)
+        self.readers, self.notes, self.linked, self.references = {}, {}, {}, {}
+        for v, row in self.rows.items():
+            root = path.parent / v
+            if not root.resolve().is_relative_to(path.parent.resolve()):
+                raise ValueError("Pasta fora do registro")
+            model, _ = read_process(root / "process.json")
+            process = model["processo"]
+            profile = root / "map.json"
+            ref = load(profile)["processo"]
+            expected = self.identity, v
+            if (process["id"], process["versao_proposta"]) != expected or (ref["id"], ref["versao"]) != expected:
+                raise ValueError(f"Fonte ou mapa divergente em {v}")
+            for file in row.get("required", ()):
+                if not (root / file).is_file():
+                    raise ValueError(f"{v}: falta {file}")
+            process["estado"] = "processo_vigente" if v == self.current else "historical"
+            reader = ProcessReader(model, profile, journeys_entry=PurePosixPath("index.html"))
+            if reader.roles and (not model.get("role-map") or not reader.role_characters):
+                raise ValueError(f"{v}: mapa de personagens ausente ou incompatível")
+            if not row.get("legacy") and reader.presentation.get("reviews"):
+                raise ValueError("Não transportar exceções do piloto")
+            reader.registry = self
+            self.readers[v] = reader
+            self.notes[v] = load(root / "changelog.json", "process-changelog")
+        self.index = self.readers[self.current].index
+
+    def resolve(self, data, scenario, route):
+        v = data["processVersion"]
+        if data["processId"] != self.identity or v not in self.readers:
+            raise ValueError(f"{scenario['id']}: processo ou versão indisponível {v}")
+        self.linked[scenario["id"]] = v
+        self.references[scenario["id"]] = data, scenario, route
+        return self.readers[v]
+
+    def decorate(self, page, key):
+        v = self.linked[key]
+        route = self.references[key][2]
+        url = href(route, self.readers[v].index)
+        info = f'<a class="edition-link" href="{url}">Processo v{escape(v)}</a>'
+        if v != self.current:
+            info += f' Versão histórica · <a href="{href(route,self.index)}">Vigente v{escape(self.current)}</a>'
+        page = page.replace(b'<h2 id="sceneProcessTitle">Processo nesta cena</h2>',
+                            ('<h2 id="sceneProcessTitle">Processo nesta cena</h2><div>'+info+'</div>').encode())
+        return page.replace('>Processo nesta cena</button>'.encode(),
+                            f'>Processo nesta cena · v{escape(v)}</button>'.encode())
+
+    def menu(self, reader, page):
+        v = reader.process["versao_proposta"]
+        target = reader.index.with_name("historico.html")
+        links = ''.join(f'<a data-document-navigation href="{href(page,r.index)}">v{x} · {"Vigente" if x==self.current else "Histórica"}</a>'
+                        for x,r in self.readers.items())
+        switch = f'<details><summary>v{v}</summary>{links}</details>' if len(self.rows)>1 else ''
+        back = f'<a data-document-navigation href="{href(page,self.index)}">Ir para a vigente v{self.current}</a>' if self.current!=v else ''
+        return (f'<nav class="release-nav" aria-label="Versões">{switch}{back}'
+                f'<a data-document-navigation href="{href(page,target)}#v-{v}">Histórico de versões</a></nav>')
+
+    def history(self, reader):
+        from tools.process_studio.changes import comparison
+        page = reader.index.with_name("historico.html")
+        cards = []
+        for v, other in self.readers.items():
+            row, notes = self.rows[v], self.notes[v]
+            status = "Vigente" if v == self.current else "Histórica"
+            previous = row.get("previousVersion")
+            links = [f'<a href="{href(page,route)}">{escape(scenario["title"])}</a>'
+                     for data,scenario,route in self.references.values() if data["processVersion"]==v]
+            body = ''.join(f'<p>{escape(t)}</p>' for t in [notes["summary"], notes["motivation"],
+                                                          *notes["impacts"], *notes["transition"]] if t)
+            if links:
+                body += '<p>Jornadas vinculadas · '+ ' · '.join(links)+'</p>'
+            if previous:
+                body += comparison(self, previous, v, page)
+            cards.append(f'<article class="release-card" id="v-{v}"><h2>v{v} · {status}</h2>'
+                         f'<p>{date.fromisoformat(row["publishedAt"]):%d/%m/%Y} · '
+                         f'<a href="{href(page,other.index)}">Mapa</a> · '
+                         f'<a href="{href(page,other.document_index)}">Documentação</a></p>{body}</article>')
+        reader.page(page, "Histórico de versões", ''.join(cards), ((reader.process["nome"],reader.index),))
+
+    def render(self):
+        files, assets = {}, set()
+        for reader in self.readers.values():
+            _, bundle, static = reader.render_bundle()
+            if files.keys() & bundle.keys():
+                raise ValueError("Rotas duplicadas no registro")
+            files.update(bundle)
+            assets.update(static)
+        return files, sorted(assets)

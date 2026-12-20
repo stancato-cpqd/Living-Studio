@@ -24,7 +24,7 @@ Reutilize a identidade visual do catálogo em jornadas e em outros contextos da 
 - Não criar identidade, avatar, pose, expressão ou voz para o narrador. Ele não pertence ao elenco; preserve as fichas dos participantes reais e suas ações.
 
 ## Identidades compartilhadas com Process Studio
-- No repositório, consulte primeiro `assets/v2/asset-manifest.json` e `assets/v2/process-role-map.json` (raiz do projeto). São a fonte ativa de IDs e associações exatas por processo/versão; os 28 assets históricos continuam intactos para verificação. Segurança (`security-specialist`) e SRE (`sre`) são identidades já aprovadas nessa biblioteca.
+- No repositório, consulte primeiro `assets/v2/asset-manifest.json` e `process-content/<versão>/role-map.json` (raiz do projeto). São a fonte ativa de IDs e associações exatas por processo/versão; os 28 assets históricos continuam intactos para verificação. Segurança (`security-specialist`) e SRE (`sre`) são identidades já aprovadas nessa biblioteca.
 - Ao reutilizar retratos de papéis, conferir a referência original e escolher um único sujeito por personagem. Produzir exclusivamente avatar e corpo inteiro com transparência, preservar identidade e revisar em fundos claros/escuros. A associação é visual, não modifica a responsabilidade formal. Registrar somente após aceite e evidência no catálogo de destino.
 
 ## Jornadas orientadas pelo processo
@@ -35,3 +35,7 @@ No painel Papéis, reutilize retratos da biblioteca oficial vinculados à versã
 
 ## Rastreabilidade de artefatos na jornada
 Mantenha ator humano, papel formal e agente de IA distintos para autoria rastreável. O personagem/locutor visível não comprova execução, revisão ou autoridade; use o ator declarado no evento e a solicitação humana correspondente. Consulte `contracts/PROCESS_DRIVEN_JOURNEYS.md`.
+
+## Versão formal do processo
+
+Consulte process-content/releases.json. Preserve processId e processVersion no handoff formal e no vínculo da jornada. Resolva fontes na pasta da versão. Registre lacunas sem usar a vigente como substituta de um vínculo existente. Confira os personagens no role-map.json da versão e no manifesto da biblioteca declarada. Informe lacunas sem inventar equivalências.

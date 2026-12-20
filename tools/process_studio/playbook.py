@@ -25,22 +25,6 @@ ICONS = {
     "book": '<path d="M12 6c-3-3-7-3-10-2v15c3-1 7-1 10 2 3-3 7-3 10-2V4c-3-1-7-1-10 2Zm0 0v15"/>',
     "activity": '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m8 12 3 3 5-6"/>',
 }
-SHORT_TITLES = {
-    "D": "Descobrir", "A": "Analisar", "P": "Projetar", "S": "Setup",
-    "I": "Implementar", "V": "Validar", "R": "Disponibilizar",
-}
-PROTOTYPE_COORDS = {
-    "D": (200, 222, 222), "A": (99, 396, 157), "P": (301, 396, 157),
-    "S": (200, 558, 176), "I": (200, 778, 190), "V": (200, 998, 190), "R": (200, 1218, 190),
-}
-PROTOTYPE_PATHS = (
-    ("D", "A", "M200 222V233 Q200 246 186 246H113 Q99 246 99 260"),
-    ("D", "P", "M200 222V233 Q200 246 214 246H287 Q301 246 301 260"),
-    ("A", "P", "M181 349H219"),
-    ("A", "S", "M99 396V406Q99 420 115 420H180Q200 420 200 436"),
-    ("P", "S", "M301 396V406Q301 420 285 420H220Q200 420 200 436"),
-    ("S", "I", "M200 558V601"), ("I", "V", "M200 778V821"), ("V", "R", "M200 998V1041"),
-)
 PHASE_SECTION_ORDER = {
     "riscos e controles": 0, "diretrizes transversais de engenharia": 1, "documentação relacionada": 2,
 }
@@ -49,28 +33,28 @@ def icon(key):
     return f'<svg viewBox="0 0 24 24" aria-hidden="true">{drawing}</svg>'
 
 
-def map_layout(profile, *, prototype):
+def map_layout(profile, *, layout):
     """Arrange the entrance independently from the operational flow."""
     stations = profile["stations"]
-    use_prototype = prototype and {row["macroatividade_id"] for row in stations} == PROTOTYPE_COORDS.keys()
+    use_prototype = layout and {row["macroatividade_id"] for row in stations} == layout["coordinates"].keys()
     entrance = []
     for station in stations:
         key = station["macroatividade_id"]
-        x, y, width = PROTOTYPE_COORDS[key] if use_prototype else (station["x"], station["y"], station["width"])
+        x, y, width = layout["coordinates"][key] if use_prototype else (station["x"], station["y"], station["width"])
         entrance.append({**station, "x": x, "y": y, "width": width, "rules": ()})
     edges = (
         [{"from": start, "to": end, "path": path, "return": False, "conditional": False,
-          "bidirectional": (start, end) == ("A", "P")} for start, end, path in PROTOTYPE_PATHS]
+          "bidirectional": both} for start, end, path, both in layout["paths"]]
         if use_prototype else [edge for edge in profile["edges"] if not edge["return"] and not edge["conditional"]]
     )
-    world = {"width": 400, "height": 1252} if use_prototype else profile["world"]
+    world = layout["world"] if use_prototype else profile["world"]
     return {**profile, "stations": entrance, "edges": edges, "world": world, "parallel_rows": (), "has_rules": False}
 
 
-def station_labels(nodes, *, software):
+def station_labels(nodes, *, titles):
     return {
         key: (f'{icon(key)}<span><small>{i:02}</small>'
-              f'<strong>{escape(SHORT_TITLES.get(key, title) if software else title)}</strong></span>')
+              f'<strong>{escape(titles.get(key, title))}</strong></span>')
         for i, (key, (title, _, _)) in enumerate(nodes.items(), start=1)
     }
 
@@ -315,6 +299,7 @@ def sidebar(reader, nodes):
     return f"""
 <div class="playbook-directory">
   <p class="playbook-meta">{escape(reader.process["nome"])} · v{version} · {state}</p>
+  {reader.version_menu(reader.index)}
   <h1>Explore o playbook</h1>
   <ol class="playbook-phases">{"".join(phases)}</ol>
   {flow}

@@ -41,9 +41,8 @@ def validate_formal_links(data, scenario, reader, *, allow_review=False):
     require(set(data["actorRoles"].values()) <= set(reader.roles), "papel de ator inexistente")
     require(set(data["instances"].values()) <= set(reader.artifacts), "artefato de instância inexistente")
     actor_cast = scenario.get("actorAvatars", {})
-    role_map = json.loads((ROOT / "assets/v2/process-role-map.json").read_text())
-    cast_map = role_map["roles"] if (role_map["processId"], role_map["processVersion"]) == (
-        data["processId"], data["processVersion"]) else {}
+    cast_map = {key: [x["id"] for x in values] for key, values in reader.role_characters.items()}
+    reviews = reader.presentation.get("reviews", {}).get(scenario["id"], [])
     for actor, role in data["actorRoles"].items():
         if cast_map and actor in actor_cast:
             require(actor_cast[actor] in cast_map.get(role, []), f"{actor}: personagem incompatível com papel {role}")
@@ -110,10 +109,8 @@ def validate_formal_links(data, scenario, reader, *, allow_review=False):
             elif not compatible or (e["type"] in HUMAN_DECISIONS and not any(r["tipo"] in AUTHORITY for r in compatible)):
                 problem = f"papel {formal_role} sem responsabilidade/autoridade compatível para {op}"
             if problem:
-                require(allow_review and scenario["id"] == "jatai-autosservico-cap01-piloto" and
-                        (eid, activity, artifact_id, op) in {("EV-014", "D.1", "ART-002", "A"),
-                                                             ("EV-023", "D.2", "ART-002", "A")}
-                        and action.get("reviewReason"), f"{eid}: {problem}")
+                require(allow_review and [eid, activity, artifact_id, op] in reviews
+                         and action.get("reviewReason"), f"{eid}: {problem}")
                 findings.append({"eventId": eid, "beatId": key, "message": problem, "reason": action["reviewReason"]})
             else:
                 require(not action.get("reviewReason"), f"{eid}: justificativa de revisão sem divergência")
@@ -122,10 +119,11 @@ def validate_formal_links(data, scenario, reader, *, allow_review=False):
     for e in events:
         # Ground CPQD's canonical record kinds, rather than allowing a known
         # initiative/solution to be relabelled as contextual or another artifact.
-        if data["processId"] == "CPQD-DESENVOLVER-SOFTWARE":
-            kind = e["payload"].get("kind")
-            expected = {"initiative": "ART-002", "epic": "ART-007", "story": "ART-008"}.get(kind) if e["type"] == "issue.create" else (
-                "ART-003" if e["type"] == "solution.propose" else None)
+        kinds = reader.presentation.get("recordKinds", {})
+        if kinds:
+            kind = e["payload"].get("kind") if e["type"] == "issue.create" else (
+                "solution" if e["type"] == "solution.propose" else None)
+            expected = kinds.get(kind)
             if expected:
                 require(data["instances"].get(e["payload"]["id"]) == expected,
                         f"{e['id']}: tipo de registro canônico exige {expected}")

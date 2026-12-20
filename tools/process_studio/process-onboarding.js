@@ -12,7 +12,7 @@
     [first ? '[data-station-detail="' + CSS.escape(first.dataset.mapSelect) + '"] .phase-heading' : null, 'Explore as atividades', 'Ao selecionar uma macroatividade, consulte o objetivo, as atividades, seus papéis e artefatos, além dos critérios de conclusão e das orientações.', station],
     ['.playbook-card.playbook-team', 'Conheça os papéis', 'Explore as responsabilidades de cada perfil e encontre as atividades das quais ele participa.', index],
     ['.playbook-card.playbook-artifacts', 'Acompanhe os artefatos', 'Consulte suas fichas, tipos e operações previstas: criação, consulta, atualização, validação e publicação.', index],
-    ['.playbook-card.playbook-enablers', 'Descubra os habilitadores', 'Explore como IA-Assisted e Jataí apoiam as atividades e ajudam a aumentar a produtividade e a qualidade.', index],
+    ['.playbook-card.playbook-enablers', 'Descubra os habilitadores', 'Explore como os habilitadores apoiam as atividades e ajudam a aumentar a produtividade e a qualidade.', index],
     ['.playbook-context-links', 'Consulte as referências', 'O glossário explica os termos do processo. A documentação formal abre o índice completo, com BPMN e arquivos para download.', index],
     ['[data-map-search]', 'Encontre o que precisa', 'Busque atividades, papéis, artefatos, habilitadores ou termos e navegue diretamente até o resultado.', index],
     ['.studio-global-nav a[href]:not([aria-current])', 'Veja o processo na prática', 'Nas Jornadas, acompanhe simulações que mostram como o processo funciona em situações reais.', index],

@@ -2,13 +2,13 @@
 
 O JSON formal de Desenvolver Software v0.12 está em [0.12/process.json](0.12/process.json). A mesma pasta contém o [perfil do mapa](0.12/map.json) e suas artes. O GitHub Actions lê esses arquivos no checkout para gerar o site, o Markdown e o BPMN.
 
-`release.json` registra a versão vigente para publicação. O build confere o ID e a versão do JSON e aplica o estado oficial em memória.
+`releases.json` registra a versão vigente para publicação. O build confere o ID e a versão do JSON e aplica o estado oficial em memória.
 
-Para atualizar o conteúdo, edite `process.json`, valide o JSON, gere uma prévia e abra um PR com a alteração. Preserve os IDs para manter links e progresso. Para publicar outra versão, registre a fonte, o perfil do mapa e as artes em sua pasta de versão e atualize `release.json` na mesma revisão. O GitHub Actions seleciona a pasta pela versão registrada e o [endereço fixo de Desenvolver Software](https://stancato-cpqd.github.io/Living-Studio/processes/cpqd-desenvolver-software/) abre a versão vigente a cada publicação.
+Crie uma pasta por revisão e preserve IDs equivalentes. A URL fixa abre a vigente.
 
 ```sh
 python -m tools.process_studio.adapter process-content/0.12/process.json
-python tools/build_journey_site.py --process-source process-content/0.12/process.json --map-profile process-content/0.12/map.json --process-release process-content/release.json --output /tmp/living-studio
+python tools/build_journey_site.py --registry process-content/releases.json --output /tmp/living-studio
 ```
 
 A compilação de referência ocorre em Linux por causa do compilador histórico de jornadas.
@@ -20,3 +20,13 @@ A extensão visual `artifact-types.json` ao lado da fonte formal classifica cada
 ## Habilitadores estratégicos
 
 A extensão versionada `enablers.json` é parte da fonte de leitura da versão e contém o catálogo, orientações de macroatividades e orientações complementares de atividades por ID. As orientações existentes IA-assisted por atividade são extraídas diretamente dos blocos ativos de `process.json`, preservando as âncoras. O adaptador verifica ID/versão, fichas, referências e orientações, gera os vínculos inversos em memória e registra o hash da extensão. Não mantenha listas de ocorrências duplicadas. Em 0.12, o escopo é IA-assisted e Jataí; não incluir ferramentas operacionais. Benefícios são qualitativos e indicadores são candidatos, não resultados medidos. A extensão não modifica o estado normativo nem exige adoção indiscriminada.
+
+## Publicação multiversão
+
+releases.json segue contracts/process-releases.schema.json. A 0.12 é legada. Use AA.M.N, mês sem zero inicial e revisão mensal desde zero. A primeira transição pode manter o sequencial de dezembro. Cadastre previousVersion apontando para a predecessora publicada. Apenas published autoriza gerar páginas. Draft e review ficam fora do site. Mantenha minutas restritas fora do repositório público.
+
+1. Revise identidade e versão de process.json, map.json, role-map.json, artifact-types.json e enablers.json. Declare em required as extensões obrigatórias. Confira imagens, hashes e IDs.
+2. Em presentation.json configure títulos curtos, geometria, associações do glossário e tipos de registros. A assinatura topology identifica o fluxo compatível com o desenho. Se mudar, revise o desenho antes de atualizar a assinatura. O motor usa disposição automática em caso de divergência. Limpe reviews ao criar sucessoras.
+3. Preencha changelog.json conforme contracts/process-changelog.schema.json com resumo, motivação, impactos e orientações de transição. A comparação usa IDs e textos ativos. IDs alterados aparecem como remoção e inclusão. Impactos potenciais exigem revisão humana.
+4. Simule a promoção em cópia temporária. Execute o build acima, os testes de tools/process_studio e tools/journey_player/test_versions.py sobre o site. Confira histórico, documentação, temas e jornadas.
+5. Após aprovação, marque publicationStatus como published, registre publishedAt em data ISO e ajuste currentVersion. Para reverter, altere somente currentVersion. O CI compara pastas publicadas com a revisão anterior. O antigo --process-release aceita registros singulares para prévia local.

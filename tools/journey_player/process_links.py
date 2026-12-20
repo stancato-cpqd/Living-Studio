@@ -7,7 +7,6 @@ from urllib.parse import quote, urlencode
 
 from tools.process_studio.adapter import array_at, invalid, object_at, text_at, unique_keys, reject_constant
 from tools.process_studio.preview import STATIC, href
-from tools.process_studio.playbook import SHORT_TITLES
 from tools.process_studio.enablers import enabler_icon
 from tools.journey_player.process_validation import FORMAT, validate_formal_links
 from tools.journey_player.formal_process_views import activity_contexts, synchronous_map
@@ -62,6 +61,8 @@ def resolve_scene_links(source, scenario, reader, journey_route):
     data = read_scene_links(source, scenario)
     if data is None or reader is None:
         return []
+    if hasattr(reader, "resolve"):
+        reader = reader.resolve(data, scenario, journey_route)
     expected = (reader.process["id"], reader.process["versao_proposta"])
     selected = (data["processId"], data["processVersion"])
     if selected != expected:
@@ -74,7 +75,7 @@ def resolve_scene_links(source, scenario, reader, journey_route):
     if formal:
         # Only this existing, explicitly reviewed pilot may publish declared gaps.
         findings = validate_formal_links(data, scenario, reader,
-            allow_review=scenario["id"] == "jatai-autosservico-cap01-piloto")
+            allow_review=bool(reader.presentation.get("reviews")))
         for finding in findings:
             print(f"REVISAR {scenario['id']} {finding['eventId']}: {finding['message']} — {finding['reason']}")
     beats = {beat["id"]: beat for beat in scenario.get("beats", [])}
@@ -106,8 +107,8 @@ def resolve_scene_links(source, scenario, reader, journey_route):
         reader.add_journey_reference(activity, tuple(key for key, _, _ in artifacts), journey_route, query, label)
         resolved.append((beat_id, activity, reader.section_pages[section_id], anchor, activity_row["nome"], artifacts))
     if formal:
-        labels = SHORT_TITLES if reader.process["id"] == "CPQD-DESENVOLVER-SOFTWARE" else {}
-        return {"rows": resolved, "data": data, "findings": findings,
+        labels = reader.presentation.get("shortTitles", {})
+        return {"entry": reader.index, "rows": resolved, "data": data, "findings": findings,
                 "macros": [(key, row["nome"], labels.get(key, row["nome"])) for key, row in reader.macros.items()],
                 "activityMacros": {a["id"]: m for m, row in reader.macros.items() for a in row["subatividades"]},
                 "flow": reader.main_map_flow, "map": reader.map_page,
@@ -207,7 +208,7 @@ def decorate_scene_links(page, journey_id, rows):
                     'aria-haspopup="dialog" aria-controls="sceneProcessLinks"><span id="formalCurrentActivity">'
                     'Contexto do processo</span><span aria-hidden="true">⌄</span></button>'
                     f'<div class="formal-enabler-chips" data-formal-enabler-chips hidden>{chips}</div>'
-                    f'<div class="formal-process-head"><span>v{escape(data["processVersion"])}</span>{map_link}</div></div></div></template>')
+                    f'<div class="formal-process-head"><a class="edition-link" href="{href(route, formal["entry"])}">v{escape(data["processVersion"])}</a>{map_link}</div></div></div></template>')
         tabs = "".join(
             f'<button type="button" role="tab" id="formal-tab-{tab}" data-formal-tab="{tab}" '
             f'aria-selected="{str(tab == "activity").lower()}" tabindex="{0 if tab == "activity" else -1}">{label}</button>'
