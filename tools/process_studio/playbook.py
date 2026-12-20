@@ -29,9 +29,11 @@ ICONS = {
 PHASE_SECTION_ORDER = {
     "riscos e controles": 0, "diretrizes transversais de engenharia": 1, "documentação relacionada": 2,
 }
-def icon(key):
+def icon(key, *, size=None):
     drawing = ICONS.get(key, '<circle cx="12" cy="12" r="6"/>')
-    return f'<svg viewBox="0 0 24 24" aria-hidden="true">{drawing}</svg>'
+    # Keep a safe intrinsic size for the search icon even before CSS loads.
+    attrs = f' width="{size}" height="{size}" fill="none" stroke="currentColor" stroke-width="1.8"' if size else ""
+    return f'<svg viewBox="0 0 24 24" aria-hidden="true"{attrs}>{drawing}</svg>'
 
 
 def map_layout(profile, *, layout):
@@ -109,7 +111,7 @@ def phase_detail(reader, key, position, total, next_key=None):
         shortcuts["activities"] = f"{phase_id}-activities"
         activity_section = f"""
 <section class="phase-tasks" id="{shortcuts["activities"]}">
-  <h3 tabindex="-1">Atividades</h3>
+  <h3 tabindex="-1">{icon("activity")}Atividades</h3>
   <ul>{"".join(activities)}</ul>
 </section>"""
 
@@ -375,7 +377,7 @@ def search_dialog(reader):
     return f"""
 <dialog class="playbook-search" aria-label="Buscar no mapa" data-map-finder>
   <form class="map-search-form" role="search">
-    {icon("D")}
+    {icon("D", size=20)}
     <input type="search" name="q" aria-label="Buscar no processo" placeholder="Buscar no processo…" autocomplete="off">
     <button type="button" data-search-close aria-label="Fechar busca">×</button>
   </form>

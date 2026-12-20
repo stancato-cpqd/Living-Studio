@@ -85,3 +85,7 @@ Consulte process-content/releases.json e o role-map.json da versão. Exemplos da
 ### Relevância editorial por atividade e macroatividade
 
 Consulte/atualize `process-content/relevance/<versão>.json` para a revisão exata do processo. Classifique cada vínculo de papel e artefato como principal ou secundário pelo propósito local, não por RACI, operação ou frequência. Priorize atores diretamente envolvidos e insumos/resultados definidores; preserve todos os demais no grupo “Outros” com contador e expansão local acessível. Nenhuma lista não vazia pode ficar sem principal. Não altere fontes formais publicadas, nem replique a classificação em beats ou sidecars de jornadas; relevância visual não muda responsabilidade, aplicabilidade ou rastreabilidade. Preserve a ordem em cada grupo, busca com expansão automática de ocorrências, leitura formal e galerias completas. Valide cobertura, ambos os temas, desktop/mobile, teclado e todas as jornadas.
+
+### Consistência dos títulos e busca global
+
+Na visão do mapa, Atividades, Papéis e Artefatos usam ícones lineares do mesmo tamanho e acento nos títulos das macroatividades. A busca global mantém tamanho intrínseco da lupa, layout flexível, filtros roláveis e área de resultados contida na janela nos dois temas. Preserve a versão dos assets no HTML; valide dimensões calculadas, abertura, filtros, fechamento e ícones nas versões publicadas em Chromium e WebKit (desktop/mobile). Não altere o JSON formal ou os roteiros para corrigir apresentação.

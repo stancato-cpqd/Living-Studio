@@ -1,7 +1,9 @@
 .playbook-search {
   box-sizing: border-box;
   width: min(730px, calc(100vw - 28px));
+  max-height: min(812px, calc(100vh - 28px));
   max-height: min(812px, calc(100dvh - 28px));
+  margin: auto;
   padding: 0;
   overflow: hidden;
   border: 1px solid #9174b7b0;
@@ -15,12 +17,16 @@
 .map-search-form {
   display: flex;
   align-items: center;
+  flex: none;
+  min-width: 0;
   gap: 12px;
   padding: 14px 18px;
   border-bottom: 1px solid #ffffff13;
 }
 .map-search-form svg {
   width: 20px;
+  height: 20px;
+  max-width: 20px;
   fill: none;
   stroke: var(--playbook-accent);
   stroke-width: 1.8;
@@ -28,7 +34,9 @@
   flex: none;
 }
 .map-search-form input {
-  width: 100%;
+  flex: 1 1 0;
+  width: 0;
+  box-sizing: border-box;
   min-width: 0;
   min-height: 42px;
   padding: 0;
@@ -43,13 +51,16 @@
   font: inherit;
   cursor: pointer;
 }
-.map-search-form button { width: 34px; height: 34px; border: 0; font-size: 22px; }
+.map-search-form button { flex: none; width: 34px; height: 34px; border: 0; font-size: 22px; }
+.map-search-form input:focus-visible { outline-offset: 2px; border-radius: 4px; }
 .map-search-form input::placeholder { color: #ada2c1; }
 .map-search-filters {
   display: flex;
   gap: 6px;
   flex: none;
-  overflow: auto;
+  overflow-x: auto;
+  overflow-y: hidden;
+  min-width: 0;
   padding: 12px 14px;
   border-bottom: 1px solid #ffffff15;
   scrollbar-width: thin;
@@ -64,7 +75,7 @@
   color: #100b23;
   background: var(--playbook-accent);
 }
-.map-search-body { min-height: 0; overflow: auto; padding: 12px 18px 18px; }
+.map-search-body { min-height: 0; min-width: 0; overflow: auto; padding: 12px 18px 18px; }
 .map-search-status, .map-search-result small, .map-search-group h2 small {
   color: var(--playbook-accent);
   font: 600 12px/1.4 var(--font-mono);

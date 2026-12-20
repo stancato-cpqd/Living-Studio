@@ -97,6 +97,39 @@ def assert_feather_pixels(page, theme):
         probe.evaluate("(node) => node.remove()")
 
 
+def assert_search_and_activity_icons(page):
+    # All headings, including hidden macroactivities, must use the same icon treatment.
+    headings = page.locator(".phase-tasks > h3")
+    assert headings.count() > 0
+    assert headings.locator("svg").count() == headings.count()
+    assert headings.locator("svg").evaluate_all("""icons => icons.every(icon => {
+      const s = getComputedStyle(icon); return s.width === "18px" && s.fill === "none" && s.stroke !== "none";
+    })""")
+    page.locator("[data-map-search]").click()
+    dialog = page.locator("[data-map-finder]")
+    assert dialog.is_visible()
+    geometry = dialog.evaluate("""node => {
+      const form = node.querySelector(".map-search-form");
+      const svg = form.querySelector("svg"), input = form.querySelector("input");
+      const b = node.getBoundingClientRect(), i = svg.getBoundingClientRect();
+      const s = getComputedStyle(svg), f = getComputedStyle(form);
+      return {width:b.width, viewport:innerWidth, iconWidth:i.width, iconHeight:i.height,
+        fill:s.fill, stroke:s.stroke, display:f.display, inputWidth:input.getBoundingClientRect().width,
+        radius:parseFloat(getComputedStyle(node).borderRadius),
+        filters:getComputedStyle(node.querySelector(".map-search-filters")).display};
+    }""")
+    assert 0 < geometry["width"] <= geometry["viewport"], geometry
+    assert geometry["iconWidth"] == geometry["iconHeight"] == 20, geometry
+    assert geometry["fill"] == "none" and geometry["stroke"] != "none", geometry
+    assert geometry["display"] == geometry["filters"] == "flex", geometry
+    assert geometry["inputWidth"] > 80 and geometry["radius"] >= 20, geometry
+    artifact_filter = dialog.get_by_role("button", name="Artefato", exact=True)
+    artifact_filter.click()
+    assert artifact_filter.get_attribute("aria-pressed") == "true"
+    dialog.locator("[data-search-close]").click()
+    assert not dialog.is_visible()
+
+
 def verify(site):
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
@@ -125,6 +158,7 @@ def verify(site):
                         nav.locator("summary").click()
                         assert nav.locator("details a").count()==len(versions)
                         nav.locator("summary").click()
+                    assert_search_and_activity_icons(page)
                     assert_diffuse_labels(page, theme)
                     if page.locator(".execution-group").count():
                         assert_execution_labels(page)
@@ -164,6 +198,7 @@ def verify(site):
                                         color_scheme=theme, reduced_motion="reduce")
                 for file in versions:
                     page.goto(file.with_name("index.html").resolve().as_uri()+"?skipTour=1")
+                    assert_search_and_activity_icons(page)
                     assert_diffuse_labels(page, theme)
                     if page.locator(".map-world--execution").count():
                         assert_execution_labels(page)
