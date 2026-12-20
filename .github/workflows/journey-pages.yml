@@ -41,15 +41,15 @@ jobs:
         with:
           fetch-depth: 0
       - name: Extrair dependências fixadas do compilador
-        run: git show 5c8c8b14563a28debb5a5d414252a1e588889fe4:kit/requirements.txt > "$RUNNER_TEMP/requirements-journey.txt"
+        run: git show 5c8c8b14563a28debb5a5d414252a1e588889fe4:kit/requirements.txt > ".ci-requirements-journey.txt"
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
           cache: pip
-          cache-dependency-path: ${{ runner.temp }}/requirements-journey.txt
+          cache-dependency-path: .ci-requirements-journey.txt
       - name: Instalar dependências do contrato 1.0
         timeout-minutes: 5
-        run: python -m pip install -r "$RUNNER_TEMP/requirements-journey.txt"
+        run: python -m pip install -r ".ci-requirements-journey.txt"
       - name: Preparar Chromium e WebKit
         timeout-minutes: 5
         run: |
@@ -186,5 +186,6 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
 
 
