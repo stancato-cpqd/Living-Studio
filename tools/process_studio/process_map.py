@@ -503,7 +503,7 @@ def map_body(route, profile, nodes, rule_sources, *, playbook_sidebar=None, stat
     </div>
     <div class="map-viewport" tabindex="0" role="region" aria-label="Mapa rolável">
       <div class="map-stage">
-        <div class="map-world" style="--width:{width}px;--ratio:{width} / {height}">
+        <div class="map-world{' map-world--execution' if profile.get('context_relations') else ''}" style="--width:{width}px;--ratio:{width} / {height}">
           {"".join(bands)}
           <svg class="map-connections" width="100%" height="100%" viewBox="0 0 {width} {height}" aria-hidden="true">
             <defs><marker id="map-arrow" markerWidth="6" markerHeight="6" refX="4" refY="3" orient="auto-start-reverse">

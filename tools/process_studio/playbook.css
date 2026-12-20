@@ -486,6 +486,45 @@ body:has(.playbook-home) .page-heading { display: none; }
 }
 .playbook-home .station-label strong { display: block; overflow: hidden; text-overflow: ellipsis; }
 
+/* Typed execution maps have narrower individual stations than the legacy map.
+   Size their labels from the station itself, never from the whole canvas. */
+.playbook-home .map-world--execution .map-station { container-type: inline-size; }
+.playbook-home .map-world--execution .station-label {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  justify-items: center;
+  gap: 1px 4cqw;
+  box-sizing: border-box;
+  width: 108%;
+  max-width: none;
+  padding: max(2px, 3cqw) 3cqw;
+  border-radius: clamp(8px, 13cqw, 20px);
+  font: 700 clamp(10px, 12.5cqw, 22px)/1.18 var(--font-sans);
+  white-space: normal;
+}
+.playbook-home .map-world--execution .station-label > span { display: contents; }
+.playbook-home .map-world--execution .station-label svg {
+  grid-column: 1; grid-row: 1; justify-self: end;
+  width: clamp(9px, 13cqw, 24px);
+}
+.playbook-home .map-world--execution .station-label small {
+  grid-column: 2; grid-row: 1; justify-self: start;
+  font-size: clamp(8px, 10cqw, 15px);
+}
+.playbook-home .map-world--execution .station-label strong {
+  grid-column: 1 / -1; grid-row: 2;
+  width: 100%; min-width: 0;
+  text-align: center;
+  overflow: visible;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+}
+/* At extreme whole-map zoom, keep the names present rather than ellipsized. */
+@container (max-width: 54px) {
+  .playbook-home .map-world--execution .station-label { font-size: clamp(7px, 13cqw, 10px); }
+}
+
 .playbook-phases b { color: #ddc9f2; font-size: 1.25rem; font-weight: 400; }
 .playbook-directory h2 { margin: 20px 0 12px; font-size: 1.125rem; line-height: 1.25; letter-spacing: -.03em; }
 .playbook-perspectives { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }

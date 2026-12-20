@@ -22,10 +22,11 @@
   let pinch = null;
   let zoomAnimation;
 
+  const executionMap = world.classList.contains('map-world--execution');
   const availableWidth = () => Math.max(1, Math.min(
     viewport.clientWidth - 16,
-    home ? Math.max(310, viewport.clientHeight * .697) : 520,
-    home ? 540 : 520,
+    home ? Math.max(310, viewport.clientHeight * (executionMap ? .90 : .697)) : 520,
+    home ? (executionMap ? 680 : 540) : 520,
   ));
   const fitWidth = () => Math.min(availableWidth(), Math.max(1, viewport.clientHeight - 16) * ratio);
   const center = () => [

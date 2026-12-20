@@ -74,7 +74,7 @@ class ExecutionGraphTests(unittest.TestCase):
                 self.assertRegex(edge["path"], rf"^M{axis} [0-9.]+ V[0-9.]+$")
         self.assertTrue({("D","A"),("D","P"),("A","I"),("P","I")} <= {
             (r["origem"],r["destino"]) for r in layout["context_relations"]})
-        self.assertGreaterEqual(by_id["S"]["x"]-75, next(g["right"] for g in layout["groups"] if g["title"]=="Execução incremental por item")+32)
+        self.assertGreaterEqual(by_id["S"]["x"]-by_id["S"]["width"]/2, next(g["right"] for g in layout["groups"] if g["title"]=="Execução incremental por item")+32)
         for group in layout["groups"]:
             self.assertGreaterEqual(group["x"],0)
             self.assertLessEqual(group["right"],layout["world"]["width"])

@@ -4,6 +4,24 @@ import sys
 from playwright.sync_api import sync_playwright
 
 
+def assert_execution_labels(page):
+    # Test actual browser text geometry, not just presence of the DOM elements.
+    page.evaluate("document.fonts.ready")
+    layout = page.locator(".map-world--execution .station-label strong").evaluate_all("""names => names.map(name => {
+      const range = document.createRange(); range.selectNodeContents(name);
+      const rect = range.getBoundingClientRect(), style = getComputedStyle(name);
+      return {name: name.textContent, width: name.clientWidth, textWidth: rect.width,
+              height: rect.height, lineHeight: parseFloat(style.lineHeight),
+              font: parseFloat(style.fontSize), overflow: style.textOverflow};
+    })""")
+    assert layout
+    for entry in layout:
+        assert entry["overflow"] != "ellipsis", entry
+        assert entry["font"] >= 10, entry
+        assert entry["textWidth"] <= entry["width"] + 1, entry
+        assert entry["height"] <= entry["lineHeight"] * 1.18, entry
+
+
 def verify(site):
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
@@ -33,6 +51,7 @@ def verify(site):
                         assert nav.locator("details a").count()==len(versions)
                         nav.locator("summary").click()
                     if page.locator(".execution-group").count():
+                        assert_execution_labels(page)
                         # Typed graph: the overview keeps only aggregated enablement;
                         # station focus exposes the individual semantic relationships.
                         assert page.locator('.map-edge[data-from="S"][data-to="execucao"]').count() == 1
@@ -55,6 +74,19 @@ def verify(site):
                 assert not errors, errors
                 context.close()
                 print(theme,width,len(journeys),len(versions),flush=True)
+        browser.close()
+        # Safari uses WebKit: verify the reported regression specifically there.
+        browser = pw.webkit.launch()
+        for theme in ("light", "dark"):
+            for width in (320, 390, 1440):
+                page = browser.new_page(viewport={"width":width, "height":880},
+                                        color_scheme=theme, reduced_motion="reduce")
+                for file in versions:
+                    page.goto(file.with_name("index.html").resolve().as_uri()+"?skipTour=1")
+                    if page.locator(".map-world--execution").count():
+                        assert_execution_labels(page)
+                        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
+                page.close()
         browser.close()
 
 

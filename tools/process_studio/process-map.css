@@ -276,13 +276,13 @@ html[data-sg-theme="light"] .station-label b { color: #346e65; }
 html[data-sg-theme="light"] .map-station::after { background: #fcfbff; border-color: #327d71; }
 html[data-sg-theme="light"] .map-station:focus-visible { outline-color: #7951cb; }
 
-.execution-group { position:absolute; border:1px solid var(--sg-border); border-radius:14px; pointer-events:none; background:color-mix(in srgb,var(--sg-surface) 20%,transparent); }
-.execution-group span { position:absolute; left:50%; top:0; translate:-50% -50%; border:1px solid var(--sg-border); padding:3px 8px; border-radius:8px; background:var(--sg-surface); color:var(--sg-text); font-size:clamp(9px,2.7cqw,14px); line-height:1.1; text-align:center; white-space:normal; width:max-content; max-width:100%; }
+.execution-group { position:absolute; border:1px solid color-mix(in srgb,var(--sg-border) 55%,transparent); border-radius:14px; pointer-events:none; background:color-mix(in srgb,var(--sg-surface) 7%,transparent); }
+.execution-group span { position:absolute; left:50%; top:0; translate:-50% -50%; padding:2px 4px; border-radius:4px; background:var(--sg-surface); color:var(--sg-secondary); font-size:clamp(8px,2.1cqw,12px); line-height:1.1; text-align:center; white-space:normal; width:max-content; max-width:100%; }
 .execution-relations { margin-top:16px; border-top:1px solid var(--sg-border); padding-top:12px; }
 .execution-relations li { margin-bottom:8px; }
 .execution-group span { left:8px; translate:0 -50%; max-width:calc(100% - 16px); text-align:left; }
 .execution-group[data-wide="true"] span { left:8px; translate:0 -50%; max-width:calc(50% - 16px); text-align:left; }
-.execution-group[data-wide="false"] span { left:calc(100% + 6px); top:8px; translate:0 0; width:112px; max-width:70%; }
+.execution-group[data-wide="false"] span { left:auto; right:calc(100% + 6px); top:8px; translate:0 0; width:max-content; max-width:75%; text-align:right; }
 
 /* Secondary relations are progressively disclosed; the panel always exposes the full relation. */
 .map-edge--contextual:not(.is-visible), .map-edge.is-suppressed { display:none; }

@@ -117,7 +117,7 @@ def layout_execution(profile, catalog, presentation):
     by_id = {n['macroatividade_id']:n for n in profile['stations']}
     # Reserve a symmetric canvas around the main axis, with a lateral support
     # lane. A capacity must never move the primary sequence off its center.
-    station_width = 150
+    station_width = 164
     main_width = max(420, 195 * max(map(len,rows)) + 40)
     width = max(main_width, 2 * (main_width // 2 + 116)) if flow['apoio'] else main_width
     primary_x = width//2
