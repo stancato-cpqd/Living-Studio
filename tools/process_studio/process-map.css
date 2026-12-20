@@ -281,7 +281,7 @@ html[data-sg-theme="light"] .map-station:focus-visible { outline-color: #7951cb;
 .execution-relations { margin-top:16px; border-top:1px solid var(--sg-border); padding-top:12px; }
 .execution-relations li { margin-bottom:8px; }
 .execution-group span { left:8px; translate:0 -50%; max-width:calc(100% - 16px); text-align:left; }
-.execution-group[data-wide="true"] span { left:50%; translate:-50% -50%; text-align:center; }
+.execution-group[data-wide="true"] span { left:8px; translate:0 -50%; max-width:calc(50% - 16px); text-align:left; }
 .execution-group[data-wide="false"] span { left:calc(100% + 6px); top:8px; translate:0 0; width:112px; max-width:70%; }
 
 /* Secondary relations are progressively disclosed; the panel always exposes the full relation. */

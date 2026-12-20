@@ -61,7 +61,20 @@ class ExecutionGraphTests(unittest.TestCase):
             (e["from"], e["to"]) for e in layout["context_edges"]})
         self.assertIn(("R", "A"), {(r["origem"],r["destino"]) for r in layout["context_relations"]})
         by_id = {s["macroatividade_id"]:s for s in layout["stations"]}
+        axis = layout["world"]["width"] / 2
+        self.assertEqual({by_id[k]["x"] for k in ("D","I","V","R")}, {axis})
+        self.assertEqual((by_id["A"]["x"] + by_id["P"]["x"]) / 2, axis)
         self.assertGreater(by_id["S"]["x"],by_id["I"]["x"])
+        self.assertEqual(overview, {
+            ("solucao","entrega"), ("entrega","execucao"), ("I","V"),
+            ("S","execucao"), ("execucao","versao"),
+        })
+        for edge in layout["edges"]:
+            if (edge["from"],edge["to"]) in {("solucao","entrega"), ("entrega","execucao"), ("execucao","versao")}:
+                self.assertRegex(edge["path"], rf"^M{axis} [0-9.]+ V[0-9.]+$")
+        self.assertTrue({("D","A"),("D","P"),("A","I"),("P","I")} <= {
+            (r["origem"],r["destino"]) for r in layout["context_relations"]})
+        self.assertGreaterEqual(by_id["S"]["x"]-75, next(g["right"] for g in layout["groups"] if g["title"]=="Execução incremental por item")+32)
         for group in layout["groups"]:
             self.assertGreaterEqual(group["x"],0)
             self.assertLessEqual(group["right"],layout["world"]["width"])

@@ -115,18 +115,16 @@ def layout_execution(profile, catalog, presentation):
             for child in node['etapas']: visit(child)
     for node in flow['etapas']: visit(node)
     by_id = {n['macroatividade_id']:n for n in profile['stations']}
-    width = max(420, 195 * max(map(len,rows)) + 40)
+    # Reserve a symmetric canvas around the main axis, with a lateral support
+    # lane. A capacity must never move the primary sequence off its center.
     station_width = 150
-    support_targets = {member for a in aggregates if a['tipo']=='habilitacao'
-                       for member in gs.get(a['destino'], {'members':[a['destino']]})['members']}
-    # Targeted single stations reserve the right-side lane for the shared capability.
-    if flow['apoio'] and not support_targets:
-        support_targets = {k for row in rows for k in row}
-    primary_x = 112 if flow['apoio'] else width//2
+    main_width = max(420, 195 * max(map(len,rows)) + 40)
+    width = max(main_width, 2 * (main_width // 2 + 116)) if flow['apoio'] else main_width
+    primary_x = width//2
     for i,row in enumerate(rows):
         y=220+235*i
         for j,key in enumerate(row):
-            x=primary_x if len(row)==1 and (i>1 or key in support_targets) else (width//2 if len(row)==1 else width//2+(2*j-len(row)+1)*95)
+            x=primary_x+(2*j-len(row)+1)*95
             by_id[key]={**by_id[key],'x':x,'y':y,'width':station_width,'rules':()}
     bounds={}
     for key, group in gs.items():
@@ -155,11 +153,26 @@ def layout_execution(profile, catalog, presentation):
         n=by_id[key]
         return {'x':n['x']-station_width/2,'right':n['x']+station_width/2,'y':n['y']-station_width*.95,'bottom':n['y']}
     edges=[]
+    # Cross-group sequence edges are a visual projection only: all original
+    # conditions remain distinct in the selected stations' contextual lists.
+    # The outer visible group owns a station; parallel subgroups are not drawn.
+    owner = {}
+    for group, data in gs.items():
+        if data['kind'] != 'paralelo':
+            for member in data['members']:
+                owner.setdefault(member, group)
+    derived = {}
     for r in catalog['grafo_execucao']['relacoes']:
         if r['tipo']=='sequencia' and r['id'] not in covered:
             a,b=r['origem'],r['destino']
-            edges.append({'from':a,'to':b,'path':station_edge(by_id[a],by_id[b]),'return':False,'conditional':False})
-    for a in aggregates:
+            source,target=owner.get(a,a),owner.get(b,b)
+            if source == target or (source == a and target == b):
+                edges.append({'from':a,'to':b,'path':station_edge(by_id[a],by_id[b]),'return':False,'conditional':False})
+            else:
+                entry=derived.setdefault((source,target),{'origem':source,'destino':target,
+                    'tipo':'sequencia','members':set()})
+                entry['members'].update((a,b))
+    for a in [*aggregates, *({**d,'members':sorted(d['members'])} for d in derived.values())]:
         source,target=endpoint(a['origem']),endpoint(a['destino'])
         if a['tipo']=='habilitacao':
             y=(source['y']+source['bottom'])/2
@@ -170,7 +183,7 @@ def layout_execution(profile, catalog, presentation):
         else:
             sx=(source['x']+source['right'])/2;tx=(target['x']+target['right'])/2
             y,ty=source['bottom'],target['y']; mid=(y+ty)/2
-            path=f'M{sx} {y} V{mid} H{tx} V{ty}'
+            path=f'M{sx} {y} V{ty}' if sx==tx else f'M{sx} {y} V{mid} H{tx} V{ty}'
         edge={'from':a['origem'],'to':a['destino'],'path':path,'return':False,
           'conditional':a['tipo']=='habilitacao','members':a['members'],'kind':a['tipo']}
         if a.get('rotulo') and a['tipo']!='habilitacao':
