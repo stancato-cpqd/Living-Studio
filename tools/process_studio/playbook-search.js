@@ -122,7 +122,10 @@
 
   home.addEventListener('playbook:focused', ({detail: {scope, terms}}) => {
     clearHighlights();
-    if (!terms?.length) return;
+    // indexOf("", offset) returns the same offset (or the string length);
+    // an empty term would otherwise loop forever on the main thread.
+    const searchable = (terms || []).filter(term => typeof term === "string" && term.trim().length);
+    if (!searchable.length) return;
     const walker = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT);
     const nodes = [];
     for (let node = walker.nextNode(); node; node = walker.nextNode()) nodes.push(node);
@@ -131,7 +134,7 @@
       const text = node.textContent;
       const normalized = fold(text);
       const ranges = [];
-      for (const term of terms) {
+      for (const term of searchable) {
         for (let start = normalized.indexOf(term); start !== -1; start = normalized.indexOf(term, start + term.length)) {
           if (term.length < 3 && (/[\p{L}\p{N}]/u.test(normalized[start - 1] || '') ||
               /[\p{L}\p{N}]/u.test(normalized[start + term.length] || ''))) continue;

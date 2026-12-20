@@ -1,7 +1,6 @@
 """Exercise every disclosure, with bounded browser actions and progress by station."""
 from pathlib import Path
 import faulthandler
-import os
 import sys
 import unicodedata
 
@@ -12,7 +11,9 @@ def verify(site):
     versions = sorted(site.glob("processes/*/*/index.html"))
     assert versions
     with sync_playwright() as pw:
-        browser = pw.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"))
+        # Match the known-good headless shell used by test_versions; the full
+        # Chrome binary needed by the compiler is not needed for this test.
+        browser = pw.chromium.launch(timeout=15000)
         try:
             for theme in ("light", "dark"):
                 for width in (390, 1440):
@@ -26,11 +27,17 @@ def verify(site):
                             print(f"Relevância: {version.parent.name} {theme} {width}px", flush=True)
                             page.goto(version.resolve().as_uri() + "?skipTour=1",
                                       wait_until="load", timeout=15000)
+                            print("  Página carregada", flush=True)
                             assert page.locator("html").get_attribute("data-sg-theme") == theme
                             station_ids = page.locator(".map-station").evaluate_all(
                                 "(nodes) => nodes.map(n => n.dataset.station)")
                             assert station_ids
+                            # An empty normalized search must never spin the main thread.
+                            page.locator(".playbook-home").evaluate("""home =>
+                                home.dispatchEvent(new CustomEvent('playbook:focused',
+                                {detail:{scope:home, terms:['']}}))""")
                             for station in station_ids:
+                                print(f"  Abrindo estação {station}", flush=True)
                                 page.locator(f'.playbook-phases [data-map-select="{station}"]').click()
                                 panel = page.locator(f'[data-station-detail="{station}"]')
                                 assert panel.is_visible()
@@ -38,7 +45,9 @@ def verify(site):
                                 # avoids re-querying a large document for every nested operation.
                                 groups = panel.locator("details.phase-relevance").element_handles()
                                 assert groups
+                                print(f"  {station}: {len(groups)} grupos encontrados", flush=True)
                                 for index, group in enumerate(groups):
+                                    print(f"    {station} grupo {index+1}/{len(groups)}", flush=True)
                                     summary = group.query_selector(":scope > summary")
                                     content = group.query_selector(":scope > :not(summary)")
                                     assert summary and content
@@ -63,12 +72,15 @@ def verify(site):
                                     assert not group.evaluate("g => g.open"), context
                                     assert not content.is_visible(), context
                                 # Deep contextual activation must reveal a secondary match.
+                                print(f"  {station}: busca contextual", flush=True)
                                 group = panel.locator('.phase-activity details.phase-relevance[data-relevance=roles]').first
                                 if group.count():
-                                    role = group.locator("a").first.inner_text()
+                                    role = group.locator("a > span").first.text_content().strip()
+                                    assert role, (station, "nome de papel vazio")
                                     aid = group.evaluate("(e) => e.closest('[data-search-activity]').dataset.searchActivity")
                                     term = unicodedata.normalize("NFD", role.lower())
                                     term = "".join(c for c in term if not unicodedata.combining(c))
+                                    assert term, (station, role)
                                     page.locator(".playbook-home").evaluate(
                                         """(home, d) => home.dispatchEvent(new CustomEvent('playbook:activate',
                                         {detail:{estacao:d.station, atividade:d.aid, termos:[d.term]}}))""",
@@ -80,7 +92,7 @@ def verify(site):
                                     }""")
                                 # Reset by the actual UI control, without attempting to scroll
                                 # a very long expanded panel back to its top.
-                                page.locator("[data-map-clear]").evaluate("e => e.click()")
+                                page.locator("[data-map-clear]").click()
                                 print(f"  {station}: {len(groups)} grupos verificados", flush=True)
                             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
                         assert not errors, errors
