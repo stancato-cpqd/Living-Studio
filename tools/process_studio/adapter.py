@@ -610,6 +610,15 @@ def read_process(source):
         file = source.with_name(name + ".json")
         if file.exists():
             model[name] = json.loads(file.read_text(), object_pairs_hook=unique_keys, parse_constant=reject_constant)
+    # Published source folders are immutable. Editorial reader corrections live beside them,
+    # scoped by exact revision and expected original text, not by global substring filters.
+    editorial = source.parent.parent / "editorial" / (source.parent.name + ".json")
+    if editorial.is_file():
+        from tools.process_studio.editorial import apply_editorial
+        editorial_raw = editorial.read_bytes()
+        report["correcoes_editoriais"] = apply_editorial(model, json.loads(
+            editorial_raw.decode("utf-8-sig"), object_pairs_hook=unique_keys, parse_constant=reject_constant))
+        model["sha256_editorial"] = report["sha256_editorial"] = sha256(editorial_raw).hexdigest()
     digest = sha256(raw).hexdigest()
     model["sha256_origem"] = report["sha256_origem"] = digest
     return model, report

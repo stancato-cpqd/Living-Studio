@@ -30,6 +30,20 @@ def check(site, base=""):
                      "processo.bpmn","indice-busca.json","mapa.html","documentacao.html","processo-bpmn.svg"):
             if not (root/v/name).stat().st_size:
                 raise ValueError(f"Saída vazia: {v}/{name}")
+        # Check rendered reader outputs, not the archival source or changelog.
+        editorial = path.parent / "editorial" / f"{v}.json"
+        if editorial.is_file():
+            profile = load(editorial)
+            from html import escape
+            notes = {entry["expected"] for group in ("descriptions", "paragraphs", "templateReferences")
+                     for entry in profile[group]}
+            for page in (root/v).rglob("*"):
+                if page.name == "historico.html" or page.suffix not in (".html", ".md", ".json"):
+                    continue
+                rendered = page.read_text(encoding="utf8")
+                for note in notes:
+                    if note in rendered or escape(note) in rendered:
+                        raise ValueError(f"Nota editorial publicada: {page}")
         label = "Versão vigente" if v==data["currentVersion"] else "Versão histórica"
         if label not in (root/v/"index.html").read_text():
             raise ValueError("Estado de publicação incorreto")
