@@ -156,13 +156,14 @@
   padding: 3px 7px;
   /* A soft optical field behind the legend, not a shaped button. Keep the
      transparent border in the box model to preserve the existing text layout. */
-  --station-fog: rgb(18 12 38 / .96);
-  --station-halo: rgb(18 12 38 / .38);
+  --station-fog: rgb(18 12 38 / .48);
+  --station-halo: rgb(18 12 38 / .12);
   border: 1px solid transparent;
   border-radius: 0;
   background: transparent;
   box-shadow: none;
   isolation: isolate;
+  text-shadow: 0 1px 3px rgb(18 12 38 / .7);
   color: #f8f2ff;
   font: 600 clamp(9px, 1.8vw, 14px)/1.25 var(--font-sans);
 }
@@ -175,22 +176,19 @@
 .station-label::before {
   content: "";
   position: absolute;
-  inset: -48% -22%;
+  inset: -16% -10%;
   z-index: -1;
   pointer-events: none;
-  background: radial-gradient(ellipse at center, var(--station-fog) 0 62%, var(--station-halo) 80%, transparent 100%);
-}
-/* Feather both the fill and the backdrop blur. The gradient above is the
-   fallback when backdrop-filter/masking is unavailable. */
-@supports (backdrop-filter: blur(1px)) and (mask-image: radial-gradient(black, transparent)) {
-  .station-label::before {
-    backdrop-filter: blur(8px);
-    mask-image: radial-gradient(ellipse at center, #000 0 58%, #000b 76%, transparent 100%);
-  }
+  /* closest-side reaches zero alpha at EVERY side before the rectangular
+     paint box ends. No backdrop filter: Safari can expose its clipped blur
+     bounds and wipe out the dotted canvas and the artwork beneath. */
+  background: radial-gradient(ellipse closest-side at center,
+    var(--station-fog) 0%, var(--station-fog) 16%,
+    var(--station-halo) 56%, transparent 94%);
 }
 .map-station:hover .station-label, .map-station[aria-current] .station-label,
 .map-station:focus-visible .station-label {
-  --station-halo: rgb(80 255 214 / .35);
+  --station-halo: rgb(80 255 214 / .20);
 }
 @media (forced-colors: active) {
   .station-label { background: Canvas; color: CanvasText; border-color: CanvasText; }
@@ -298,12 +296,13 @@ html[data-sg-theme="light"] .map-parallel-band span {
   background: #fcfbfff2; color: #302d48; border-color: #bfaedb;
 }
 html[data-sg-theme="light"] .station-label {
-  --station-fog: rgb(252 250 255 / .96);
-  --station-halo: rgb(252 250 255 / .38);
+  --station-fog: rgb(252 250 255 / .42);
+  --station-halo: rgb(252 250 255 / .10);
+  text-shadow: 0 1px 3px rgb(252 250 255 / .8);
   color: #302d48;
 }
 html[data-sg-theme="light"] .map-station:is(:hover,[aria-current],:focus-visible) .station-label {
-  --station-halo: rgb(65 145 133 / .34);
+  --station-halo: rgb(65 145 133 / .18);
 }
 html[data-sg-theme="light"] .station-label b { color: #346e65; }
 html[data-sg-theme="light"] .map-station::after { background: #fcfbff; border-color: #327d71; }
@@ -319,8 +318,8 @@ html[data-sg-theme="light"] .map-station:focus-visible { outline-color: #7951cb;
 
 /* Secondary relations are progressively disclosed; the panel always exposes the full relation. */
 .map-edge--contextual:not(.is-visible), .map-edge.is-suppressed { display:none; }
-.map-station.is-related .station-label { --station-halo: rgb(80 255 214 / .22); }
-html[data-sg-theme="light"] .map-station.is-related .station-label { --station-halo: rgb(65 145 133 / .22); }
+.map-station.is-related .station-label { --station-halo: rgb(80 255 214 / .12); }
+html[data-sg-theme="light"] .map-station.is-related .station-label { --station-halo: rgb(65 145 133 / .11); }
 .execution-relations a { text-decoration:underline; text-underline-offset:3px; }
 @media (max-width: 600px) {
   .map-edge--contextual.is-visible { display:none; }

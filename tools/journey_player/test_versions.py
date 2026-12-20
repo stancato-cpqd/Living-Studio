@@ -1,5 +1,7 @@
 """Check every published journey and release in both themes."""
 from pathlib import Path
+from io import BytesIO
+from PIL import Image
 import sys
 from playwright.sync_api import sync_playwright
 
@@ -29,14 +31,14 @@ def assert_diffuse_labels(page, theme):
       const nums = value => value.match(/(?:[0-9]*[.])?[0-9]+/g).map(Number);
       const [r, g, b, a] = nums(style.getPropertyValue("--station-fog"));
       const foreground = nums(style.color).slice(0, 3);
-      const worst = foreground[0] > 128 ? 255 : 0;
+      const worst = foreground[0] > 128 ? 36 : 225; // contrasting end of the themed map canvas
       const background = [r,g,b].map(c => c*a + worst*(1-a));
       const luminance = rgb => rgb.map(c => c/255).map(c => c <= .04045 ? c/12.92 : ((c+.055)/1.055)**2.4)
         .reduce((sum,c,i) => sum+c*[.2126,.7152,.0722][i], 0);
       const l = [luminance(foreground), luminance(background)].sort((a,b)=>b-a);
       return {border:style.borderTopColor, background:style.backgroundColor, shadow:style.boxShadow,
-        opacity:style.opacity, radial:fog.backgroundImage.includes("radial-gradient"),
-        mask:fog.maskImage, blur:fog.backdropFilter, fog:r, contrast:(l[0]+.05)/(l[1]+.05),
+        opacity:style.opacity, radial:fog.backgroundImage.includes("radial-gradient") && fog.backgroundImage.includes("closest-side"),
+        mask:fog.maskImage, blur:fog.backdropFilter, alpha:a, fog:r, contrast:(l[0]+.05)/(l[1]+.05),
         enhanced:CSS.supports("backdrop-filter: blur(1px)") && CSS.supports("mask-image: radial-gradient(black, transparent)")};
     })""")
     assert labels
@@ -45,8 +47,45 @@ def assert_diffuse_labels(page, theme):
         assert label["shadow"] == "none" and label["opacity"] == "1", label
         assert label["radial"] and label["contrast"] >= 4.5, label
         assert (label["fog"] > 128) == (theme == "light"), label
-        if label["enhanced"]:
-            assert "radial-gradient" in label["mask"] and "blur" in label["blur"], label
+        assert 0 < label["alpha"] < .5, label
+        assert label["mask"] in ("none", None) and label["blur"] in ("none", None), label
+
+
+def assert_feather_pixels(page):
+    # An isolated high-contrast striped backdrop gives a pixel-level optical
+    # regression independent of art, text, map scroll and animation.
+    bounds = page.evaluate("""() => {
+      const probe = document.createElement("div");
+      probe.id = "fog-pixel-probe";
+      probe.style.cssText = "position:fixed;left:4px;top:100px;width:240px;height:96px;z-index:2147483647;background:repeating-linear-gradient(90deg,#203040 0 8px,#c6d2de 8px 16px);pointer-events:none";
+      probe.innerHTML = '<span class="station-label" style="display:block;box-sizing:border-box;width:180px;height:40px;max-width:none;top:28px;bottom:auto;padding:0"></span>';
+      document.body.append(probe);
+      const box = probe.getBoundingClientRect(), label = probe.firstElementChild,
+        rect = label.getBoundingClientRect(), fog = getComputedStyle(label, "::before");
+      const left = rect.left-box.left+label.clientLeft+parseFloat(fog.left);
+      const top = rect.top-box.top+label.clientTop+parseFloat(fog.top);
+      return [left,top,left+parseFloat(fog.width),top+parseFloat(fog.height)];
+    }""")
+    probe = page.locator("#fog-pixel-probe")
+    try:
+        with_fog = Image.open(BytesIO(probe.screenshot(animations="disabled"))).convert("RGB")
+        hiding = page.add_style_tag(content="#fog-pixel-probe .station-label::before { visibility:hidden !important; }")
+        try:
+            baseline = Image.open(BytesIO(probe.screenshot(animations="disabled"))).convert("RGB")
+        finally:
+            hiding.evaluate("(node) => node.remove()")
+        # White/dark stripes must remain visibly distinct through the center.
+        x1, x2, y = 116, 124, 48
+        before = abs(baseline.getpixel((x1,y))[0]-baseline.getpixel((x2,y))[0])
+        after = abs(with_fog.getpixel((x1,y))[0]-with_fog.getpixel((x2,y))[0])
+        assert .45 <= after/before <= .9, (before, after)
+        # The actual rendered pixels at all four paint-box edges must be
+        # indistinguishable from the unobstructed backdrop.
+        l,t,r,b = bounds
+        for point in [(round(l)+1,48),(round(r)-2,48),(120,round(t)+1),(120,round(b)-2)]:
+            assert max(abs(a-b) for a,b in zip(with_fog.getpixel(point),baseline.getpixel(point))) <= 3, point
+    finally:
+        probe.evaluate("(node) => node.remove()")
 
 
 def verify(site):
@@ -80,6 +119,7 @@ def verify(site):
                     assert_diffuse_labels(page, theme)
                     if page.locator(".execution-group").count():
                         assert_execution_labels(page)
+                        assert_feather_pixels(page)
                         # Typed graph: the overview keeps only aggregated enablement;
                         # station focus exposes the individual semantic relationships.
                         assert page.locator('.map-edge[data-from="S"][data-to="execucao"]').count() == 1
@@ -118,6 +158,7 @@ def verify(site):
                     assert_diffuse_labels(page, theme)
                     if page.locator(".map-world--execution").count():
                         assert_execution_labels(page)
+                        assert_feather_pixels(page)
                         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
                 page.close()
         browser.close()
