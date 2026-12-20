@@ -5,6 +5,7 @@ from html import escape
 from urllib.parse import quote
 
 from tools.process_studio.artifact_types import artifact_icon
+from tools.process_studio.relevance import disclosure
 from tools.process_studio.enablers import catalog_html, detail_html, enabler_icon
 from tools.process_studio.process_map import rule_card
 from tools.process_studio.preview import PROCESS_STATES, FLOW_LABELS, artifact_actions, asset_href, href, label, ordered_macro_artifacts
@@ -59,15 +60,17 @@ def station_labels(nodes, *, titles):
     }
 
 
-def phase_role_links(reader, role_ids, activity_id=None):
+def phase_role_links(reader, role_ids, activity_id=None, macro_id=None):
     links = []
     for role in role_ids:
         name = escape(reader.roles[role]["nome"])
         portrait = reader.role_portrait(reader.index, role)
         context = f' data-role-activity="{escape(activity_id, quote=True)}"' if activity_id else ""
-        links.append(f'<a data-map-role="{escape(role, quote=True)}"{context} '
-                     f'href="{href(reader.index, reader.role_pages[role])}">{portrait}<span>{name}</span></a>')
-    return '<div class="phase-roles">' + "".join(links) + '</div>' if links else ""
+        links.append((role, f'<a data-map-role="{escape(role, quote=True)}"{context} '
+                     f'href="{href(reader.index, reader.role_pages[role])}">{portrait}<span>{name}</span></a>'))
+    def wrap(items):
+        return '<div class="phase-roles">' + "".join(items) + '</div>' if items else ""
+    return disclosure(reader, activity_id or macro_id, "roles", links, wrap)
 
 
 def phase_activity_roles(reader, activity_id):
@@ -209,7 +212,7 @@ def phase_records(reader, key, block_id, mode, anchor):
     description = reader.blocks[block_id].get("descricao") if block_id else None
     note = f'<p class="phase-record-note">{escape(description)}</p>' if description else ""
     if mode == "responsabilidades_macro":
-        links = phase_role_links(reader, reader.macro_roles(key))
+        links = phase_role_links(reader, reader.macro_roles(key), macro_id=key)
         return (f'<div id="{anchor}"><h3 tabindex="-1">{icon("roles")}Papéis e responsabilidades</h3>'
                 f'{links}{note}</div>')
     activities = list(reader.macros[key]["subatividades"])
@@ -233,13 +236,16 @@ def phase_records(reader, key, block_id, mode, anchor):
             lifecycle.append(f'<li><div>{title}</div><div class="artifact-actions">{badges}</div>{direction}</li>')
         detail = f'<ul class="phase-lifecycle">{"".join(lifecycle)}</ul>' if lifecycle else '<p class="phase-record-note">Vínculo contextual na macroatividade; sem operação local especificada.</p>'
         link = href(reader.index, reader.artifact_pages[artifact])
-        items.append(f'<li><details class="phase-artifact-detail" data-phase-artifact="{escape(artifact, quote=True)}">'
+        items.append((artifact, f'<li><details class="phase-artifact-detail" data-phase-artifact="{escape(artifact, quote=True)}">'
                      f'<summary>{artifact_icon(row)}<span>{escape(row["nome"])}</span></summary>'
-                     f'{detail}<a class="phase-artifact-file" href="{link}">Abrir ficha do artefato</a></details></li>')
+                     f'{detail}<a class="phase-artifact-file" href="{link}">Abrir ficha do artefato</a></details></li>'))
+    def wrap(rows):
+        return '<ul class="phase-artifacts">' + "".join(rows) + '</ul>'
+    inventory = disclosure(reader, key, "artifacts", items, wrap)
     return (f'<div id="{anchor}"><h3 tabindex="-1">{icon("artifact")}Artefatos <small>{len(artifacts)}</small></h3>'
             '<p class="phase-record-note">Interações previstas por atividade, conforme aplicabilidade. '
             'A ordem de leitura não determina uma sequência de execução.</p>'
-            f'<ul class="phase-artifacts">{"".join(items)}</ul>'
+            f'{inventory}'
             f'{note if description and not description.startswith("Inventário, interações e condições reconciliadas") else ""}</div>')
 
 

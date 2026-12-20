@@ -267,6 +267,8 @@ class ProcessReader:
                                     (artifact["id"], context), set()
                                 ).add(responsibility)
 
+        self.relevance = {}
+
     def add_journey_reference(self, activity, artifacts, journey, query, label):
         entry = (journey, query, label)
         self.journey_activities[activity].append(entry)
@@ -335,15 +337,20 @@ class ProcessReader:
                 f'<span class="artifact-action action-{tone}">{escape(name)}</span>'
                 for name, tone in artifact_actions(artifact, activity["id"], self.operations)
             )
-            rows.append(
+            rows.append((key,
                 f'<li>{artifact_icon(artifact)}<span class="artifact-row-content">'
                 f'{linked(page, self.artifact_pages[key], artifact["nome"])}'
                 f'<span class="artifact-actions">{badges}</span></span></li>'
-            )
+            ))
         if not rows:
             return ""
         title = '<h4 class="artifact-heading">Artefatos</h4>' if heading else ""
-        return title + '<ul class="flow-list artifact-flow">' + "".join(rows) + "</ul>"
+        def wrap(items):
+            return '<ul class="flow-list artifact-flow">' + "".join(items) + "</ul>"
+        if page == self.index:
+            from tools.process_studio.relevance import disclosure
+            return title + disclosure(self, activity["id"], "artifacts", rows, wrap)
+        return title + wrap([markup for _, markup in rows])
 
     def activity_parts(self, block_ids):
         """Separate narrative, applicability, AI guidance and artifact references."""

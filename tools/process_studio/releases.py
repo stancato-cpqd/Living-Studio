@@ -77,6 +77,10 @@ class Registry:
                 raise ValueError(f"{v}: mapa de personagens ausente ou incompatível")
             if not row.get("legacy") and reader.presentation.get("reviews"):
                 raise ValueError("Não transportar exceções do piloto")
+            relevance = path.parent / "relevance" / f"{v}.json"
+            if relevance.is_file():
+                from tools.process_studio.relevance import validate_relevance
+                reader.relevance = validate_relevance(reader, load(relevance))
             reader.registry = self
             self.readers[v] = reader
             self.notes[v] = load(root / "changelog.json", "process-changelog")

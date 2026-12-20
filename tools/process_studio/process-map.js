@@ -218,6 +218,12 @@
       if (target) {
         const scope = block || activity || card;
         home.dispatchEvent(new CustomEvent('playbook:focused', {detail: {scope, terms: detail.termos}}));
+        // A search may match both primary and secondary relationships. Reveal
+        // every matching secondary group before scrolling to the first occurrence.
+        for (const match of scope.querySelectorAll('[data-playbook-match]')) {
+          const group = match.closest('details.phase-relevance');
+          if (group) group.open = true;
+        }
         const occurrence = scope.querySelector('[data-playbook-match]') || target;
         for (let parent = occurrence.parentElement; parent && parent !== card; parent = parent.parentElement) {
           if (parent.tagName === 'DETAILS') parent.open = true;

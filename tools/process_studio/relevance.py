@@ -1,0 +1,57 @@
+"""Editorial display priority, independent from formal process responsibilities."""
+from html import escape
+
+from tools.process_studio.preview import ordered_activity_artifacts, ordered_macro_artifacts
+
+
+def validate_relevance(reader, profile):
+    expected = {}
+    for key, macro in reader.macros.items():
+        contexts = [row for row in reader.catalog.get("contextos_adicionais", [])
+                    if key in row.get("macro_ids", [])]
+        expected[key] = {
+            "roles": reader.macro_roles(key),
+            "artifacts": [k for k, _ in ordered_macro_artifacts(macro, reader.artifacts, contexts, reader.operations)],
+        }
+        for activity in macro["subatividades"]:
+            identifier = activity["id"]
+            expected[identifier] = {
+                "roles": [k for k in reader.roles if identifier in reader.role_operations[k]],
+                "artifacts": [row["artefato_id"] for row in ordered_activity_artifacts(
+                    activity, reader.artifacts, reader.operations)],
+            }
+    if (profile.get("schemaVersion"), profile.get("processId"), profile.get("processVersion")) != (
+        1, reader.process["id"], reader.process["versao_proposta"]
+    ):
+        raise ValueError("Classificação de relevância incompatível com a revisão")
+    contexts = profile["contexts"]
+    if set(contexts) != set(expected):
+        raise ValueError("Classificação de relevância: contextos incompletos ou desconhecidos")
+    for key, kinds in expected.items():
+        if set(contexts[key]) != set(kinds):
+            raise ValueError(f"{key}: categorias de relevância inválidas")
+        for kind, ids in kinds.items():
+            groups = contexts[key][kind]
+            if set(groups) != {"primary", "secondary"}:
+                raise ValueError(f"{key}/{kind}: grupos inválidos")
+            primary, secondary = groups["primary"], groups["secondary"]
+            if (not isinstance(primary, list) or not isinstance(secondary, list) or
+                len(primary + secondary) != len(ids) or set(primary + secondary) != set(ids) or
+                (ids and not primary)):
+                raise ValueError(f"{key}/{kind}: classificação incompleta, duplicada ou desconhecida")
+    return contexts
+
+
+def disclosure(reader, context, kind, rows, wrap):
+    """Retain original ordering inside each group; legacy views remain complete."""
+    classification = reader.relevance.get(context, {}).get(kind)
+    if not classification or not classification["secondary"]:
+        return wrap([markup for _, markup in rows])
+    secondary = set(classification["secondary"])
+    main = [markup for key, markup in rows if key not in secondary]
+    others = [markup for key, markup in rows if key in secondary]
+    title = "Outros papéis" if kind == "roles" else "Outros artefatos"
+    return (wrap(main) + f'<details class="phase-relevance" data-relevance="{escape(kind)}">'
+            f'<summary><span class="relevance-closed">{title} ({len(others)})</span>'
+            '<span class="relevance-open">Recolher</span></summary>'
+            f'{wrap(others)}</details>')

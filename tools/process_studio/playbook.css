@@ -726,3 +726,27 @@ html[data-sg-theme="light"] .map-definition-tooltip { background: var(--sg-surfa
 [data-search-activity].enabler-activity-unrelated { opacity: .65; }
 
 /* Tutorial help follows the search action and uses the same compact target. */
+
+/* Progressive disclosure is local to each relationship list, not a card/button. */
+.playbook-home .phase-relevance { margin: 5px 0 10px; min-width: 0; }
+.playbook-home .phase-relevance > summary {
+  display: flex; align-items: center; gap: 8px; width: fit-content;
+  min-height: 44px; padding: 6px 0; cursor: pointer; list-style: none;
+  color: var(--sg-secondary); font-size: .875rem; font-weight: 550;
+}
+.phase-relevance > summary::-webkit-details-marker { display: none; }
+.phase-relevance > summary::before {
+  content: ""; width: 7px; height: 7px; flex: none;
+  border: solid currentColor; border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg); transition: transform .16s ease;
+}
+.phase-relevance[open] > summary::before { transform: rotate(225deg); }
+.phase-relevance > summary:hover { color: var(--sg-text); }
+.phase-relevance > summary:focus-visible { outline: 2px solid var(--playbook-accent); outline-offset: 3px; }
+.phase-relevance:not([open]) .relevance-open, .phase-relevance[open] .relevance-closed { display: none; }
+.phase-relevance[open] > :not(summary) { animation: reveal-relevance .18s ease-out; }
+@keyframes reveal-relevance { from { opacity: 0; transform: translateY(-3px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .phase-relevance > summary::before { transition: none; }
+  .phase-relevance[open] > :not(summary) { animation: none; }
+}

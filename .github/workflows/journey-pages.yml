@@ -66,6 +66,7 @@ jobs:
             process_id=$(python -c 'import json;print(json.load(open("process-content/releases.json"))["processId"].lower())')
             process_root="$RUNNER_TEMP/journey-site/processes/$process_id"
             python tools/journey_player/test_versions.py "$RUNNER_TEMP/journey-site"
+            python tools/journey_player/test_relevance.py "$RUNNER_TEMP/journey-site"
             process_pages="$process_root/$process_version"
             grep -Fq "content=\"0; url=$process_version/index.html\"" "$process_root/index.html"
             python -m tools.process_studio.check_publication "$RUNNER_TEMP/journey-site" "${{ github.event.before || github.event.pull_request.base.sha }}"
