@@ -23,7 +23,6 @@ body:has(.playbook-home) .page-heading { display: none; }
 
 .playbook-home {
   --playbook-accent: #50ffd6;
-  --phase-shortcuts-fade: 24px;
   --sg-canvas: #1a132b;
   --sg-surface: #241a36;
   --sg-text: #f7f5fb;
@@ -191,92 +190,8 @@ body:has(.playbook-home) .page-heading { display: none; }
   font: 750 1.75rem/1.15 var(--font-sans);
   letter-spacing: -.04em;
 }
-.phase-shortcuts {
-  position: relative;
-  isolation: isolate;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 0 0 var(--phase-shortcuts-fade);
-  padding-block: 6px;
-}
-.phase-shortcuts::before {
-  content: "";
-  position: absolute;
-  inset: 0 -10px calc(-1 * var(--phase-shortcuts-fade));
-  z-index: -1;
-  border-radius: var(--radius-panel);
-  background: linear-gradient(
-    var(--sg-surface) calc(100% - var(--phase-shortcuts-fade)),
-    transparent
-  );
-  pointer-events: none;
-}
-.phase-shortcuts a {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding-inline: 13px;
-  border: 1px solid var(--sg-border);
-  border-radius: 9px;
-  font-size: .9rem;
-  font-weight: 650;
-  text-decoration: none;
-}
-.phase-shortcuts a:hover { border-color: var(--playbook-accent); }
-.phase-shortcuts svg {
-  width: 18px;
-  height: 18px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.7;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.playbook-home .phase-shortcuts a:focus-visible { outline-offset: 2px; }
 @media (min-width: 840px) {
-  .playbook-home .map-sidebar {
-    --map-sidebar-inline: 22px;
-    padding-inline: var(--map-sidebar-inline);
-  }
-  .playbook-home .map-sidebar:has([data-map-selection]:not([hidden])) {
-    padding-block-start: 0;
-    scroll-padding-block-start: 140px;
-  }
-  .playbook-home [data-map-selection] {
-    padding-block-start: 24px;
-  }
-  .phase-navigation {
-    position: sticky;
-    top: 0;
-    z-index: 1;
-    margin: 0 calc(-1 * var(--map-sidebar-inline)) var(--phase-shortcuts-fade);
-    padding-inline: var(--map-sidebar-inline);
-    background: var(--sg-surface);
-  }
-  .phase-navigation::after {
-    content: "";
-    position: absolute;
-    inset-inline: 0;
-    pointer-events: none;
-  }
-  .phase-navigation::after {
-    top: 100%;
-    height: var(--phase-shortcuts-fade);
-    background: linear-gradient(var(--sg-surface), transparent);
-  }
-  .phase-navigation .phase-heading {
-    margin: 0;
-    padding-block: 8px;
-  }
-  .phase-navigation .phase-shortcuts::before {
-    content: none;
-  }
-  .phase-navigation .phase-shortcuts {
-    margin-block-end: 0;
-    padding-block: 4px 6px;
-  }
+  .playbook-home .map-sidebar { padding-inline: 22px; }
 }
 .phase-objective, .phase-activity details > :not(summary), .phase-section > :not(summary) {
   color: #d2c7e3;
@@ -634,12 +549,9 @@ html[data-sg-theme="light"] .map-definition-tooltip { background: var(--sg-surfa
 .phase-overview { margin-block-end: 18px; }
 .phase-overview .phase-section { margin-block: 0; }
 .phase-completion {
-  margin-block-start: 18px;
-  padding: 14px;
-  border: 1px solid var(--sg-border);
-  border-inline-start: 3px solid var(--playbook-accent);
-  border-radius: 10px;
-  background: var(--sg-surface);
+  margin-block: 18px;
+  padding-block: 14px;
+  border-block: 1px solid var(--sg-border);
   color: var(--sg-text);
   line-height: 1.55;
 }

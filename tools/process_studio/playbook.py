@@ -6,7 +6,7 @@ from urllib.parse import quote
 
 from tools.process_studio.artifact_types import artifact_icon
 from tools.process_studio.relevance import disclosure
-from tools.process_studio.enablers import catalog_html, detail_html, enabler_icon
+from tools.process_studio.enablers import catalog_html, detail_html, enabler_icon, guidance_html, guidance_group
 from tools.process_studio.process_map import rule_card
 from tools.process_studio.preview import PROCESS_STATES, artifact_actions, asset_href, href, label, ordered_macro_artifacts
 
@@ -25,6 +25,7 @@ ICONS = {
     "overview": '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 9v12"/>',
     "flow": '<rect x="9" y="2" width="6" height="5" rx="1"/><rect x="2" y="16" width="6" height="5" rx="1"/><rect x="16" y="16" width="6" height="5" rx="1"/><path d="M12 7v5M5 16v-4h14v4"/>',
     "book": '<path d="M12 6c-3-3-7-3-10-2v15c3-1 7-1 10 2 3-3 7-3 10-2V4c-3-1-7-1-10 2Zm0 0v15"/>',
+    "checklist": '<path d="m3 6 2 2 4-4m-6 10 2 2 4-4m3-5h9m-9 8h9m-18 4h18"/>',
     "activity": '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m8 12 3 3 5-6"/>',
 }
 PHASE_SECTION_ORDER = {
@@ -161,7 +162,7 @@ def phase_detail(reader, key, position, total, next_key=None):
                                f'{notes}</section>'))
         elif heading_key == "critérios de conclusão":
             completion.append(f'<section class="phase-completion" id="{heading_anchor}">'
-                              f'<h3 tabindex="-1">{icon("activity")} {escape(heading)}</h3>'
+                              f'<h3 tabindex="-1">{icon("checklist")} {escape(heading)}</h3>'
                               f'{render(block_ids, f"section-{i}")}</section>')
         else:
             markup = ('<details class="phase-section">'
@@ -187,26 +188,18 @@ def phase_detail(reader, key, position, total, next_key=None):
         advance = (f'<a class="phase-next" data-map-select="{escape(next_key)}" href="{following}">'
                    'Próxima fase <span aria-hidden="true">→</span></a>')
     objective = render(macro.get("objetivo_bloco_ids", ()), "objective")
-    links = "".join(
-        f'<a class="theme-button" data-phase-shortcut href="#{shortcuts[mode]}" aria-label="{label}">'
-        f'{icon(icon_key)}<span>{text}</span></a>'
-        for mode, label, text, icon_key in (
-            ("activities", "Atividades", "Atividades", "activity"),
-            ("responsabilidades_macro", "Papéis e responsabilidades", "Papéis", "roles"),
-            ("artefatos_macro", "Artefatos", "Artefatos", "artifact"),
-        ) if mode in shortcuts
-    )
-    navigation = f'<nav class="phase-shortcuts" aria-label="Atalhos da macroatividade">{links}</nav>' if links else ""
     heading = f'<header class="phase-heading"><span>{position:02}/{total:02}</span><h2>{title}</h2></header>'
     guidance = (f'<section class="phase-guidance"><h3>Orientações e referências</h3>{"".join(sections)}</section>'
                 if sections else "")
+    enablers = guidance_group(guidance_html(reader, page, key, macro=True, prefix=f"playbook-{key}-objective-"), level=3)
     overview_markup = f'<section class="phase-overview"><div class="phase-objective">{objective}</div>{"".join(overview)}</section>' if objective or overview else ""
     return f"""
-<div class="phase-navigation">{heading}{navigation}</div>
+{heading}
 {overview_markup}
+{"".join(completion)}
+{enablers}
 {activity_section}
 {"".join(markup for _, markup in sorted(highlights, key=lambda group: group[0]))}
-{"".join(completion)}
 {guidance}
 <footer class="phase-footer"><a data-station-open href="{destination}">Abrir seção completa</a>{advance}</footer>"""
 

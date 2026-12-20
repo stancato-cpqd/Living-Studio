@@ -15,7 +15,7 @@ from tools.process_studio.artifact_types import artifact_icon
 from tools.process_studio.adapter import ProcessInputError, read_process
 from tools.character_library import LIBRARY, asset_path, process_role_characters
 from tools.process_studio.exports import ProcessExports
-from tools.process_studio.enablers import catalog_html, detail_html, guidance_html, title_link, AI_PREFIX
+from tools.process_studio.enablers import catalog_html, detail_html, guidance_html, guidance_group, title_link, AI_PREFIX
 from tools.process_studio.playbook import (
     document_dialog, enabler_dialog, glossary_dialog, header_for, map_layout, phase_detail, role_dialog, search_dialog, search_navigation,
     sidebar, station_labels,
@@ -376,7 +376,7 @@ class ProcessReader:
 
     def render_blocks(self, page, block_ids, *, id_prefix=""):
         """Present consecutive execution paragraphs as a real list, preserving anchors."""
-        output, items = [], []
+        output, items, enabler_items = [], [], []
 
         def flush():
             if items:
@@ -385,7 +385,10 @@ class ProcessReader:
 
         for key in block_ids:
             markup = self.block_html(page, key, id_prefix=id_prefix)
-            if key in self.activity_detail_ids:
+            if key in self.enabler_ai_blocks:
+                flush()
+                enabler_items.append(markup)
+            elif key in self.activity_detail_ids:
                 items.append(f"<li>{markup}</li>")
             else:
                 flush()
@@ -393,8 +396,13 @@ class ProcessReader:
             if key in self.enabler_after:
                 flush()
                 target, macro = self.enabler_after[key]
-                output.append(guidance_html(self, page, target, exclude=() if macro else ("ai-assisted",),
-                                            macro=macro, prefix=id_prefix))
+                if not (macro and page == self.index):
+                    content = guidance_html(self, page, target, exclude=() if macro else ("ai-assisted",),
+                                            macro=macro, prefix=id_prefix)
+                    output.append(guidance_group("".join(enabler_items) + content, level=3 if macro else 4))
+                    enabler_items.clear()
+        if enabler_items:
+            output.append(guidance_group("".join(enabler_items)))
         flush()
         return "".join(output)
 

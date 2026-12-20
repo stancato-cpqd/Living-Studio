@@ -172,9 +172,11 @@ class ArtifactActionsTests(unittest.TestCase):
                 self.assertIn("Aplicabilidade", html[overview:tasks])
                 self.assertNotIn(">Entradas e saídas</summary>", html)
                 self.assertLess(tasks, artifacts)
-                self.assertLess(artifacts, completion)
-                self.assertNotIn("Fluxo informacional:", html[artifacts:completion])
-                self.assertNotIn("phase-flow-label", html[artifacts:completion])
+                self.assertLess(overview, completion)
+                self.assertLess(completion, tasks)
+                self.assertNotIn("data-phase-shortcut", html)
+                self.assertNotIn("Fluxo informacional:", html[artifacts:guidance])
+                self.assertNotIn("phase-flow-label", html[artifacts:guidance])
                 self.assertLess(completion, guidance)
                 self.assertIn("Critérios de conclusão", html[completion:guidance])
                 self.assertIn("Orientações e referências", html[guidance:])
@@ -194,7 +196,7 @@ class ArtifactActionsTests(unittest.TestCase):
                         self.assertEqual(part.count(f'data-role-activity="{activity_id}"'), len(roles))
                 if key in ("A", "P"):
                     self.assertIn("colaborativ", html[overview:tasks].casefold())
-                    self.assertIn("Decomposição e refinamento colaborativos", html[artifacts:completion])
+                    self.assertIn("Decomposição e refinamento colaborativos", html[artifacts:guidance])
         setup_artifact = reader.artifacts["ART-023"]
         self.assertTrue(any(interaction.get("papeis_fluxo") for interaction in setup_artifact["interacoes"]))
         discovery = phase_detail(reader, "D", 1, 7)

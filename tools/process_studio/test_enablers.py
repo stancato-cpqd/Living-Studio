@@ -53,9 +53,11 @@ class EnablerTests(unittest.TestCase):
         reader = ProcessReader(self.model)
         phase = phase_detail(reader, "D", 1, 7)
         first, second = phase.split('data-search-activity="D.1"', 1)[1].split('data-search-activity="D.2"', 1)
+        self.assertEqual(first.count('class="enabler-group"'), 1)
         self.assertIn('data-enabler-link="ai-assisted"', first)
         self.assertNotIn('data-enabler-link="jatai"', first)
         second = second.split('data-search-activity="D.3"', 1)[0]
+        self.assertEqual(second.count('class="enabler-group"'), 1)
         self.assertLess(second.index('data-enabler-link="ai-assisted"'), second.index('data-enabler-link="jatai"'))
         self.assertLess(second.index('data-enabler-link="jatai"'), second.index('class="artifact-heading"'))
         paths = reader.render()

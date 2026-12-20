@@ -257,20 +257,6 @@
       }
     });
     home.addEventListener('click', event => {
-      const shortcut = event.target.closest('[data-phase-shortcut]');
-      if (shortcut && !event.button && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
-        const section = document.getElementById(shortcut.getAttribute('href').slice(1));
-        event.preventDefault();
-        const heading = section.querySelector('h3');
-        heading.focus({preventScroll: true});
-        const padding = parseFloat(getComputedStyle(sidebar).scrollPaddingTop);
-        if (Number.isFinite(padding)) {
-          const top = section.getBoundingClientRect().top - sidebar.getBoundingClientRect().top;
-          sidebar.scrollBy({top: top - padding, behavior: 'instant'});
-        } else section.scrollIntoView({block: 'start', behavior: 'instant'});
-        heading.dispatchEvent(new Event('process:navigation-highlight', {bubbles: true}));
-        return;
-      }
       const link = event.target.closest('[data-map-select]');
       if (link) {
         selectStation(event, stationByKey.get(link.dataset.mapSelect));

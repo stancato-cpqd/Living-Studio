@@ -94,7 +94,7 @@ class ReaderTests(unittest.TestCase):
         self.assertIn('<a class="playbook-card playbook-artifacts" href="artefatos/index.html">', index)
         self.assertIn('<strong>Artefatos</strong><small>1 artefato<', index)
         self.assertIn('data-station-detail="FILA"', index)
-        self.assertIn('data-phase-shortcut href="#playbook-FILA-activities"', index)
+        self.assertNotIn('data-phase-shortcut', index)
         self.assertNotIn('data-process-task', index)
         self.assertNotIn('Fluxo informacional e condições aprovados para', index)
         self.assertIn("Registrar solicitação", index)

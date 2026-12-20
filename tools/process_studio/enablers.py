@@ -111,6 +111,16 @@ def guidance_html(reader, page, target, *, exclude=(), macro=False, prefix=""):
     return "".join(sections)
 
 
+def guidance_group(content, *, level=4):
+    """Expose only applicable guidance under one accessible heading."""
+    if not content:
+        return ""
+    if level == 4:
+        content = content.replace("<h4>", "<h5>").replace("</h4>", "</h5>")
+    return (f'<section class="enabler-group"><h{level} class="enabler-group-heading">Habilitadores</h{level}>'
+            f'{content}</section>')
+
+
 def catalog_html(reader, page):
     return '<div class="enabler-gallery">' + "".join(
         f'<article class="enabler-card">{title_link(reader, page, key)}'

@@ -256,13 +256,8 @@ class NavigationHighlightTests(unittest.TestCase):
                         heading.wait_for()
                         self.assertEqual(heading.get_attribute("data-navigation-highlight"), "")
                         self.assertEqual(heading.evaluate("(node) => getComputedStyle(node).outlineStyle"), "none")
-                        # Exercise all three actual shortcuts, not artificial highlight events.
+                        # The panel now prioritizes reading; retain existing navigation above.
                         phase = page.locator('[data-station-detail="V"]')
-                        for shortcut in ("Atividades", "Papéis e responsabilidades", "Artefatos"):
-                            link = phase.locator(f'[data-phase-shortcut][aria-label="{shortcut}"]')
-                            anchor = link.get_attribute("href")
-                            link.tap()
-                            target = phase.locator('[id="' + anchor[1:] + '"] h3').first
-                            self.assertEqual(target.get_attribute("data-navigation-highlight"), "")
-                            self.assertEqual(target.evaluate("(node) => getComputedStyle(node).outlineStyle"), "none")
+                        self.assertEqual(phase.locator('[data-phase-shortcut]').count(), 0)
+                        self.assertTrue(phase.locator('.phase-heading').is_visible())
                     browser.close()

@@ -242,8 +242,11 @@ html[data-sg-theme="dark"] .action-published { color: #f6c8e8; background: #5635
 html[data-sg-theme="light"] .enabler-violet { color: #6d28d9; }
 html[data-sg-theme="light"] .enabler-amber { color: #925b08; }
 .enabler-heading { display: inline-flex; align-items: center; gap: .55rem; color: var(--sg-text); font-weight: 650; }
-.enabler-guidance { margin-block: 12px; }
-.enabler-guidance h4 { margin: 0 0 5px; font-size: 1rem; }
+.enabler-group { margin-block: 16px; min-width: 0; }
+.enabler-group-heading { font-size: 1rem; color: var(--sg-text); margin: 0 0 10px; }
+.enabler-guidance { margin-block: 12px; padding-inline-start: 12px; border-inline-start: 2px solid var(--sg-border); min-width: 0; }
+.enabler-guidance .enabler-heading { max-width: 100%; overflow-wrap: anywhere; }
+.enabler-guidance :is(h4,h5) { margin: 0 0 5px; font-size: 1rem; }
 .enabler-guidance p, .enabler-card p, .enabler-activity p, .enabler-hero p { margin: 0; overflow-wrap: anywhere; }
 .enabler-count { color: var(--sg-secondary); font-size: .88rem; }
 .enabler-gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px; }

@@ -130,6 +130,47 @@ def assert_search_and_activity_icons(page):
     assert not dialog.is_visible()
 
 
+def assert_macro_hierarchy(page):
+    # Check every station, including legacy revisions. The real controls
+    # expand activities; the grouped guidance and source order must stay intact.
+    stations = page.locator(".map-station").evaluate_all("(nodes) => nodes.map(n => n.dataset.station)")
+    assert stations
+    for station in stations:
+        page.locator(f'.playbook-phases [data-map-select="{station}"]').click()
+        panel = page.locator(f'[data-station-detail="{station}"]')
+        assert panel.is_visible()
+        assert not panel.locator("[data-phase-shortcut]").count()
+        assert panel.evaluate("""node => {
+          const within = selector => node.querySelector(selector);
+          const before = (a,b) => !a || !b || !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+          const overview = within('.phase-overview'), completion = within('.phase-completion');
+          const tasks = within('.phase-tasks'), group = within(':scope > .enabler-group');
+          return before(overview,completion) && before(completion,group) &&
+                 before(completion,tasks) && before(group,tasks);
+        }"""), station
+        # Exercise a genuine expansion, then inspect all remaining groups in a
+        # single browser round-trip to keep the release matrix fast.
+        first = panel.locator(".phase-activity > details > summary").first
+        if first.count():
+            first.click()
+        assert panel.evaluate("""node => {
+          const activities = [...node.querySelectorAll('.phase-activity > details')];
+          for (const details of activities) details.open = true;
+          const valid = activities.every(details => {
+            const entries = [...details.querySelectorAll('.enabler-guidance')];
+            const groups = details.querySelectorAll('.enabler-group');
+            const group = groups[0], roles = details.querySelector('.phase-activity-roles');
+            return groups.length <= 1 && entries.every(e => group && group.contains(e)) &&
+                   (!group || !roles || !!(group.compareDocumentPosition(roles) & Node.DOCUMENT_POSITION_FOLLOWING)) &&
+                   details.scrollWidth <= details.clientWidth + 1;
+          });
+          for (const details of activities) details.open = false;
+          return valid;
+        }"""), station
+        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
+        page.locator("[data-map-clear]").click()
+
+
 def verify(site):
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
@@ -159,6 +200,7 @@ def verify(site):
                         assert nav.locator("details a").count()==len(versions)
                         nav.locator("summary").click()
                     assert_search_and_activity_icons(page)
+                    assert_macro_hierarchy(page)
                     assert_diffuse_labels(page, theme)
                     if page.locator(".execution-group").count():
                         assert_execution_labels(page)
@@ -199,6 +241,7 @@ def verify(site):
                 for file in versions:
                     page.goto(file.with_name("index.html").resolve().as_uri()+"?skipTour=1")
                     assert_search_and_activity_icons(page)
+                    assert_macro_hierarchy(page)
                     assert_diffuse_labels(page, theme)
                     if page.locator(".map-world--execution").count():
                         assert_execution_labels(page)
