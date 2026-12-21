@@ -2,15 +2,18 @@
 import copy
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from urllib.parse import unquote, urlsplit
 from zipfile import ZipFile
 from io import BytesIO
 import json
+import re
 import unittest
 import os
 
 from tools.process_studio.releases import Registry
 from tools.process_studio.adapter import read_process
 from tools.process_studio.guides import load_guides
+from tools.process_studio.playbook import phase_detail
 from tools.process_studio.preview import write_preview
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -49,6 +52,27 @@ class GuidesTests(unittest.TestCase):
             self.assertNotIn("playbook-guides", self.files[old.index])
         with ZipFile(BytesIO(self.files[r.exports.archive])) as z:
             self.assertIn("guias/bdd/index.md", z.namelist())
+
+    def test_phase_guides_include_subactivities_and_keep_documentation_searchable(self):
+        r = self.reader
+        for key, macro in r.macros.items():
+            with self.subTest(macro=key):
+                panel = phase_detail(r, key, 1, len(r.macros))
+                self.assertNotIn("Documentação relacionada", panel)
+                local = [r.guide_links[activity["id"]] for activity in macro["subatividades"]]
+                summary = list(dict.fromkeys(r.guide_links[key] + [guide for ids in local for guide in ids]))
+                actual = [re.findall(r'href="guias/([^/]+)/index\.html"', group)
+                          for group in re.findall(r'<section class="guide-links">(.*?)</section>', panel)]
+                self.assertEqual(actual, [ids for ids in [*local, summary] if ids])
+
+        rows = json.loads(self.files[r.search.with_name("indice-busca.json")])
+        reference = next(row for row in rows if row["mapa"].get("titulo") == "Documentação relacionada"
+                         and row["texto"] == "Guia de Docs as Code")
+        self.assertNotIn("estacao", reference["mapa"])
+        self.assertIn(f'id="{reference["id"]}"', self.files[r.block_target(reference["id"])])
+
+        historical = self.registry.readers["26.12.13"]
+        self.assertIn("Documentação relacionada", phase_detail(historical, "D", 1, len(historical.macros)))
 
     def test_invalid_guide_catalog_and_unsafe_markdown(self):
         src = REGISTRY.parent / "26.12.14/process.json"
@@ -89,6 +113,14 @@ class GuidesTests(unittest.TestCase):
         with TemporaryDirectory() as tmp:
             tmp = Path(tmp) / "site"
             write_preview(tmp, self.files, self.assets)
+
+            def serve(route):
+                path = tmp / unquote(urlsplit(route.request.url).path.lstrip("/"))
+                if path.is_file():
+                    route.fulfill(path=str(path))
+                else:
+                    route.fulfill(status=404)
+
             with sync_playwright() as pw:
                 for engine in ("chromium", "webkit"):
                     browser = getattr(pw, engine).launch()
@@ -132,6 +164,29 @@ class GuidesTests(unittest.TestCase):
                             self.assertEqual(page.locator(".guide-card").count(), 19)
                             page.get_by_text("BDD e Gherkin",exact=True).first.click()
                             page.wait_for_url("**/guias/bdd/index.html")
+
+                            page.route("https://test.invalid/**", serve)
+                            map_url = f"https://test.invalid/{self.reader.index}?skipTour=1"
+                            page.goto(map_url + "#estacao-D")
+                            phase = page.locator('[data-station-detail="D"]')
+                            task = phase.locator('[data-search-activity="D.1"]')
+                            task.locator("summary").first.press("Enter")
+                            local_guide = task.locator(".guide-links a").first
+                            local_guide.wait_for()
+                            target = local_guide.get_attribute("href")
+                            phase.locator(f':scope > .guide-links a[href="{target}"]').press("Enter")
+                            page.wait_for_url(f"**/{target}")
+
+                            page.goto(map_url)
+                            page.locator("[data-map-search]").press("Enter")
+                            finder = page.locator("[data-map-finder]")
+                            finder.get_by_role("button", name="Trecho", exact=True).click()
+                            finder.locator('input[name="q"]').fill("documentação relacionada")
+                            finder.locator(".map-search-result").first.press("Enter")
+                            source = page.get_by_role("link", name="Abrir conteúdo")
+                            anchor = source.get_attribute("href").split("#")[-1]
+                            source.press("Enter")
+                            page.locator(f'[data-reader-body] [id="{anchor}"]').wait_for()
                             self.assertFalse(errors, errors)
                             context.close()
                             print("Guias",engine,theme,width,flush=True)

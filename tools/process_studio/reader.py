@@ -19,7 +19,7 @@ from tools.process_studio.guides import catalog_html as guides_catalog, detail_h
 from tools.process_studio.enablers import catalog_html, detail_html, guidance_html, guidance_group, title_link, AI_PREFIX
 from tools.process_studio.playbook import (
     document_dialog, enabler_dialog, glossary_dialog, header_for, map_layout, phase_detail, phase_navigation, role_dialog, search_dialog, search_navigation,
-    sidebar, station_labels,
+    sidebar, station_labels, RELATED_DOCUMENTATION,
 )
 from tools.process_studio.process_map import build_map, main_flow_body, map_body, read_portraits
 from tools.process_studio.preview import (
@@ -778,7 +778,10 @@ class ProcessReader:
                 normalized_text = fold(block["texto"]).lstrip()
                 if normalized_text.startswith(("apoio ai-assisted", "apoio de ia", "ia:")) or "inteligencia artificial" in fold(title):
                     fields["ia"] = True
-                if "estacao" in fields:
+                if self.guides and section_topics.get(key, "").strip().casefold() == RELATED_DOCUMENTATION:
+                    # The complete document keeps these references and their original anchors.
+                    fields = {"titulo": section_topics[key], "tipo": "Trecho"}
+                elif "estacao" in fields:
                     fields["bloco"] = key
                     if activity := activity_blocks.get(key):
                         fields.update(atividade=activity, tipo="Atividade", titulo=self.activities[activity]["nome"])

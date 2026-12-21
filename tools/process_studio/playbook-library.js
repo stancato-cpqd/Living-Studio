@@ -281,16 +281,18 @@
     }
     const phase = inProcess && phasePaths.get(url.pathname);
     if (phase) {
-      event.preventDefault();
       const block = decodeURIComponent(url.hash.slice(1));
       const destination = block ? [...phase.querySelectorAll('[id]')].find(node => node.id.endsWith('-' + block)) : null;
-      const activity = destination?.closest('[data-search-activity]')?.dataset.searchActivity;
-      link.closest('dialog')?.close();
-      home.dispatchEvent(new CustomEvent('playbook:activate', {detail: {
-        estacao: phase.dataset.stationDetail, atividade: activity, bloco: block,
-      }}));
-      if (link.matches('[data-station-open]')) phase.querySelectorAll('details').forEach(item => { item.open = true; });
-      return;
+      if (!block || destination) {
+        event.preventDefault();
+        const activity = destination?.closest('[data-search-activity]')?.dataset.searchActivity;
+        link.closest('dialog')?.close();
+        home.dispatchEvent(new CustomEvent('playbook:activate', {detail: {
+          estacao: phase.dataset.stationDetail, atividade: activity, bloco: block,
+        }}));
+        if (link.matches('[data-station-open]')) phase.querySelectorAll('details').forEach(item => { item.open = true; });
+        return;
+      }
     }
     if (inProcess && (url.pathname !== location.pathname || (url.hash && !url.hash.startsWith('#estacao-')))) {
       event.preventDefault();

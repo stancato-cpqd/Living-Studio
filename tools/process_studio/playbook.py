@@ -5,7 +5,7 @@ from html import escape
 from urllib.parse import quote
 
 from tools.process_studio.artifact_types import artifact_icon
-from tools.process_studio.guides import context_html as guide_context
+from tools.process_studio.guides import context_html as guide_context, links_html as guide_links
 from tools.process_studio.relevance import disclosure
 from tools.process_studio.enablers import catalog_html, detail_html, enabler_icon, guidance_html, guidance_group
 from tools.process_studio.preview import PROCESS_STATES, artifact_actions, asset_href, href, label, ordered_macro_artifacts
@@ -29,8 +29,9 @@ ICONS = {
     "checklist": '<path d="m3 6 2 2 4-4m-6 10 2 2 4-4m3-5h9m-9 8h9m-18 4h18"/>',
     "activity": '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m8 12 3 3 5-6"/>',
 }
+RELATED_DOCUMENTATION = "documentação relacionada"
 PHASE_SECTION_ORDER = {
-    "riscos e controles": 0, "diretrizes transversais de engenharia": 1, "documentação relacionada": 2,
+    "riscos e controles": 0, "diretrizes transversais de engenharia": 1, RELATED_DOCUMENTATION: 2,
 }
 def icon(key, *, size=None):
     drawing = ICONS.get(key, '<circle cx="12" cy="12" r="6"/>')
@@ -146,9 +147,11 @@ def phase_detail(reader, key, position, total):
         return reader.render_blocks(page, block_ids, id_prefix=f"playbook-{key}-{part}-")
 
     activities, shortcuts = [], {}
+    guide_ids = dict.fromkeys(reader.guide_links.get(key, ()))
     phase_id = f"playbook-{escape(key)}"
     for number, activity in enumerate(macro.get("subatividades", ()), start=1):
         identifier = activity["atividade_id"]
+        guide_ids.update(dict.fromkeys(reader.guide_links.get(identifier, ())))
         name = reader.activities[identifier]["nome"]
         heading = reader.blocks[activity["heading_bloco_id"]]
         ordered = reader.activity_block_order(activity.get("conteudo_bloco_ids", ()))
@@ -182,7 +185,8 @@ def phase_detail(reader, key, position, total):
         groups, key=lambda group: PHASE_SECTION_ORDER.get(group[0].strip().casefold(), len(PHASE_SECTION_ORDER))
     )):
         heading_key = heading.strip().casefold()
-        if not block_ids or heading_key in {"objetivo", "atividades"}:
+        if (not block_ids or heading_key in {"objetivo", "atividades"}
+                or (reader.guides and heading_key == RELATED_DOCUMENTATION)):
             continue
         heading_anchor = f'{phase_id}-section-heading-{escape(heading_id)}'
         # The legacy information-flow group repeats the per-activity lists.
@@ -249,7 +253,7 @@ def phase_detail(reader, key, position, total):
 {activity_section}
 {"".join(markup for _, markup in sorted(highlights, key=lambda group: group[0]))}
 {guidance}
-{guide_context(reader, page, key)}
+{guide_links(reader, page, guide_ids)}
 <a hidden data-station-open href="{destination}"></a>"""
 
 
