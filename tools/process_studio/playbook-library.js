@@ -92,6 +92,24 @@
     entry.querySelector('summary').textContent + ' ' + entry.querySelector('p').textContent
   ));
   let currentRole;
+  let roleOrigin;
+  const roleBody = roleDialog.querySelector('.map-library-body');
+
+  function rememberRoleOrigin(link) {
+    if (roleDialog.contains(link)) return;
+    const sidebar = link.closest('.map-sidebar');
+    roleOrigin = {link, sidebar, scroll: sidebar?.scrollTop, x: window.scrollX, y: window.scrollY};
+  }
+
+  roleDialog.addEventListener('close', () => {
+    if (roleDialog.open) return;
+    const origin = roleOrigin;
+    roleOrigin = null;
+    if (!origin?.link.isConnected || origin.link.closest('[hidden]') || !origin.link.getClientRects().length) return;
+    origin.link.focus({preventScroll: true});
+    if (origin.sidebar) origin.sidebar.scrollTop = origin.scroll;
+    window.scrollTo({left: origin.x, top: origin.y, behavior: 'auto'});
+  });
 
   function showGallery(restoreFocus = false) {
     for (const profile of profiles.values()) profile.hidden = true;
@@ -104,20 +122,40 @@
   }
 
   function showRole(link, profile) {
+    rememberRoleOrigin(link);
     currentRole = link;
-    if (!roleDialog.open) roleDialog.showModal();
     gallery.hidden = galleryTitle.hidden = true;
     for (const other of profiles.values()) other.hidden = other !== profile;
     back.hidden = false;
-    roleDialog.querySelector('.map-library-body').scrollTop = 0;
+    const phases = [...profile.querySelectorAll('[data-role-macro-detail]')];
+    const activities = [...profile.querySelectorAll('[data-role-activity-detail]')];
+    for (const item of [...phases, ...activities]) {
+      item.open = false;
+      item.removeAttribute('data-role-current');
+      item.querySelector(':scope > summary .map-role-current').hidden = true;
+    }
+    const macro = link.dataset.roleMacro || link.closest('[data-station-detail]')?.dataset.stationDetail;
     const activity = link.dataset.roleActivity;
-    const detail = activity && [...profile.querySelectorAll('[data-role-activity-detail]')]
-      .find(item => item.dataset.roleActivityDetail === activity);
-    if (detail) {
-      detail.focus({preventScroll: true});
-      detail.scrollIntoView({block: 'nearest'});
-      detail.dispatchEvent(new Event('process:navigation-highlight', {bubbles: true}));
-    } else back.focus();
+    const phase = phases.find(item => item.dataset.roleMacroDetail === macro);
+    const detail = activity && (activities.find(item => item.dataset.roleActivityDetail === activity &&
+      (!phase || phase.contains(item))) || activities.find(item => item.dataset.roleActivityDetail === activity));
+    const parent = detail?.closest('[data-role-macro-detail]') || phase;
+    if (parent) parent.open = true;
+    if (detail) detail.open = true;
+    const target = detail || parent;
+    if (target) {
+      target.setAttribute('data-role-current', '');
+      target.querySelector(':scope > summary .map-role-current').hidden = false;
+    }
+    if (!roleDialog.open) roleDialog.showModal();
+    roleBody.scrollTop = 0;
+    if (target) {
+      const heading = target.querySelector(':scope > summary');
+      heading.focus({preventScroll: true});
+      // Scroll only the dialog body, not the underlying process or the whole expanded card.
+      roleBody.scrollTop += heading.getBoundingClientRect().top - roleBody.getBoundingClientRect().top - 12;
+      heading.dispatchEvent(new Event('process:navigation-highlight', {bubbles: true}));
+    } else back.focus({preventScroll: true});
   }
 
   function filterGlossary() {
@@ -244,7 +282,7 @@
     const dialog = trigger ? dialogs.get(trigger.dataset.mapLibraryOpen) : glossaryLink ? glossary : null;
     if (dialog?.showModal) {
       event.preventDefault();
-      if (dialog === roleDialog) showGallery();
+      if (dialog === roleDialog) { rememberRoleOrigin(link); showGallery(); }
       if (!dialog.open) dialog.showModal();
       if (dialog === glossary) {
         if (url.hash) filter.value = '';
@@ -269,6 +307,7 @@
     if (result) {
       event.preventDefault();
       if (result.closest('dialog') === enablers) enablerOrigin = null;
+      if (result.closest('dialog') === roleDialog) roleOrigin = null;
       result.closest('dialog')?.close();
       if (reader.open) reader.close();
       if (roleDialog.open) roleDialog.close();

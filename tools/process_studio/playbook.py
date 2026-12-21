@@ -78,6 +78,8 @@ def phase_role_links(reader, role_ids, activity_id=None, macro_id=None):
         name = escape(reader.roles[role]["nome"])
         portrait = reader.role_portrait(reader.index, role)
         context = f' data-role-activity="{escape(activity_id, quote=True)}"' if activity_id else ""
+        if macro_id:
+            context += f' data-role-macro="{escape(macro_id, quote=True)}"'
         links.append((role, f'<a data-map-role="{escape(role, quote=True)}"{context} '
                      f'href="{href(reader.index, reader.role_pages[role])}">{portrait}<span>{name}</span></a>'))
     def wrap(items):
@@ -85,9 +87,9 @@ def phase_role_links(reader, role_ids, activity_id=None, macro_id=None):
     return disclosure(reader, activity_id or macro_id, "roles", links, wrap)
 
 
-def phase_activity_roles(reader, activity_id):
+def phase_activity_roles(reader, activity_id, macro_id=None):
     role_ids = [role for role in reader.roles if activity_id in reader.role_operations[role]]
-    links = phase_role_links(reader, role_ids, activity_id)
+    links = phase_role_links(reader, role_ids, activity_id, macro_id)
     return f'<div class="phase-activity-roles"><h4>{icon("roles")}Papéis envolvidos</h4>{links}</div>' if links else ""
 
 
@@ -213,7 +215,7 @@ def phase_detail(reader, key, position, total):
         content = (description
                    + phase_subsection("Aplicabilidade", "filter", applies)
                    + phase_subsection("Orientações", "checklist", orientation)
-                   + phase_activity_roles(reader, identifier) + artifacts + enablers
+                   + phase_activity_roles(reader, identifier, key) + artifacts + enablers
                    + phase_guides(reader, page, reader.guide_links.get(identifier, ())))
         activities.append(
             f'<li class="phase-activity" data-search-activity="{escape(identifier)}">'
@@ -492,7 +494,7 @@ def search_navigation():
 </nav>"""
 
 
-def map_link(reader, key, title, *, activity=None, block=None, compact=False):
+def map_link(reader, key, title, *, activity=None, block=None, compact=False, icon_only=False):
     section = reader.macro_index[key]["secao_id"]
     target = href(reader.index, reader.section_pages[section])
     if block:
@@ -504,6 +506,10 @@ def map_link(reader, key, title, *, activity=None, block=None, compact=False):
         attrs += f' data-map-activity="{escape(activity, quote=True)}"'
     if block:
         attrs += f' data-map-block="{escape(block, quote=True)}"'
+    if icon_only:
+        return (f'<a href="{target}"{attrs} class="map-role-jump" '
+                f'aria-label="Abrir no mapa: {escape(title, quote=True)}" title="Abrir no mapa">'
+                '<span aria-hidden="true">↗</span></a>')
     if compact:
         return f'<a href="{target}"{attrs} class="phase-lifecycle-link"><span>{escape(title)}</span>{icon("arrow-right")}</a>'
     return f'<a href="{target}"{attrs}>{escape(title)} <span aria-hidden="true">↗</span></a>'
@@ -529,15 +535,25 @@ def role_dialog(reader):
             mapped.update(activity_ids)
             activities = []
             for activity in activity_ids:
-                link = map_link(reader, macro_key, reader.activities[activity]["nome"], activity=activity)
+                title = reader.activities[activity]["nome"]
+                link = map_link(reader, macro_key, title, activity=activity, icon_only=True)
                 detail = reader.role_activity_detail(reader.index, key, activity)
-                activities.append(f'<li data-role-activity-detail="{escape(activity, quote=True)}" tabindex="-1">{link}{detail}</li>')
+                activities.append(
+                    f'<li><details class="map-role-activity" data-role-activity-detail="{escape(activity, quote=True)}">'
+                    f'<summary tabindex="0"><span class="map-role-chevron" aria-hidden="true"></span>'
+                    f'<span class="map-role-heading">{escape(title)}'
+                    '<small class="map-role-current" hidden>Atividade atual</small></span>'
+                    f'{link}</summary><div class="map-role-activity-body">{detail}</div></details></li>'
+                )
             heading = f'{order[macro_key]:02} · {reader.macros[macro_key]["nome"]}'
-            phase_link = map_link(reader, macro_key, heading)
-            description = f'<p><strong>Como atua:</strong> {escape(context)}</p>' if context else ""
+            phase_link = map_link(reader, macro_key, heading, icon_only=True)
+            description = f'<p class="map-role-description"><strong>Como atua:</strong> {escape(context)}</p>' if context else ""
             phases.append(
-                f'<section class="map-role-phase">{icon(macro_key)}<div><h3>{phase_link}</h3>'
-                f'{description}<ul>{"".join(activities)}</ul></div></section>'
+                f'<details class="map-role-phase" data-role-macro-detail="{escape(macro_key, quote=True)}">'
+                f'<summary tabindex="0">{icon(macro_key)}<span class="map-role-heading">{escape(heading)}'
+                '<small class="map-role-current" hidden>Macroatividade atual</small></span>'
+                f'{phase_link}<span class="map-role-chevron" aria-hidden="true"></span></summary>'
+                f'<div class="map-role-phase-body">{description}<ul class="map-role-activities">{"".join(activities)}</ul></div></details>'
             )
         contexts = []
         for activity in sorted(operations.keys() - mapped):
@@ -549,14 +565,14 @@ def role_dialog(reader):
             contexts.append(f'<li>{escape(item["nome"])}{reference}{detail}</li>')
         extras = "".join(contexts)
         extra_list = f'<h3>Outras participações</h3><ul>{extras}</ul>' if extras else ""
-        count = f'{len(phases)} {"etapa" if len(phases) == 1 else "etapas"}'
+        count = f'{len(phases)} {"macroatividade" if len(phases) == 1 else "macroatividades"}'
         classic = href(reader.index, reader.role_pages[key])
         cards.append(
             f'<a class="map-role-card" data-map-role="{escape(key, quote=True)}" href="{classic}">'
             f'{avatars}<strong>{name}</strong><small>{count}</small></a>'
         )
         profile = (
-            '<h2>Responsabilidades por etapa</h2>' + "".join(phases)
+            '<h2>Responsabilidades por macroatividade</h2>' + "".join(phases)
             if phases else '<p>Sem participação vinculada às etapas do mapa nesta versão.</p>'
         )
         profiles.append(

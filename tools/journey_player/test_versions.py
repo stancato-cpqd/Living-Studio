@@ -247,6 +247,65 @@ def assert_macro_hierarchy(page):
         assert abs(viewport.bounding_box()["height"] - initial_map["height"]) <= 1
 
 
+def assert_role_hierarchy(page):
+    """Validate the common profile model for all roles, and real contextual navigation."""
+    dialog = page.locator('[data-map-library="playbook-team"]')
+    assert dialog.evaluate("""node => {
+      const profiles = [...node.querySelectorAll('[data-map-role-detail]')];
+      return profiles.length > 0 && [...document.querySelectorAll('[data-role-macro][data-map-role]')].every(link => {
+        const profile = profiles.find(p => p.dataset.mapRoleDetail === link.dataset.mapRole);
+        const macro = [...(profile?.querySelectorAll('[data-role-macro-detail]') || [])]
+          .find(p => p.dataset.roleMacroDetail === link.dataset.roleMacro);
+        return macro?.tagName === 'DETAILS' && (!link.dataset.roleActivity ||
+          [...macro.querySelectorAll('[data-role-activity-detail]')].some(activity =>
+            activity.tagName === 'DETAILS' && activity.dataset.roleActivityDetail === link.dataset.roleActivity));
+      });
+    }""")
+    page.locator('[data-map-library-open="playbook-team"]').click()
+    dialog.locator('[data-role-gallery] [data-map-role]').first.click()
+    assert dialog.locator('[data-role-macro-detail][open]').count() == 0
+    dialog.locator('[data-role-back]').click()
+    assert dialog.locator('[data-role-gallery]').is_visible()
+    dialog.locator('[data-library-close]').click()
+    # Select a later station with both activity and macro links.
+    station = page.locator('[data-station-detail]').evaluate_all("""nodes => [...nodes].reverse()
+      .find(n => n.querySelector('[data-role-activity]') && n.querySelector('[data-role-macro]:not([data-role-activity])'))
+      .dataset.stationDetail""")
+    page.locator(f'.playbook-phases [data-map-select="{station}"]').click()
+    panel = page.locator(f'[data-station-detail="{station}"]')
+    for selector in ('[data-role-macro]:not([data-role-activity])', '[data-role-activity]'):
+        link = panel.locator(selector).last
+        link.evaluate("""node => {
+          for (let parent = node.parentElement; parent; parent = parent.parentElement)
+            if (parent.tagName === 'DETAILS') parent.open = true;
+        }""")
+        link.scroll_into_view_if_needed()
+        role = link.get_attribute("data-map-role")
+        activity = link.get_attribute("data-role-activity")
+        profile = dialog.locator(f'[data-map-role-detail="{role}"]')
+        link.click()
+        assert profile.is_visible()
+        active = profile.locator(f'[data-role-macro-detail="{station}"]')
+        assert active.evaluate("node => node.open")
+        assert profile.locator('[data-role-macro-detail][open]').count() == 1
+        assert profile.locator('[data-role-activity-detail][open]').count() == (1 if activity else 0)
+        target = active.locator(f'[data-role-activity-detail="{activity}"]') if activity else active
+        assert target.get_attribute("data-role-current") == ""
+        heading = target.locator(':scope > summary')
+        assert heading.locator('.map-role-current').is_visible()
+        assert heading.evaluate("""node => {
+          const body = node.closest('.map-library-body');
+          const a = node.getBoundingClientRect(), b = body.getBoundingClientRect();
+          return a.top >= b.top - 1 && a.bottom <= b.bottom + 1 && body.scrollWidth <= body.clientWidth + 1;
+        }""")
+        assert heading.evaluate("node => document.activeElement === node")
+        dialog.locator('[data-library-close]').click()
+        page.wait_for_function("""() => document.activeElement?.matches('[data-role-macro][data-map-role]')""")
+        assert link.evaluate("node => document.activeElement === node")
+        assert panel.is_visible()
+    page.locator('[data-map-clear]').click()
+
+
 def assert_release_picker(page, version_count):
     picker = page.locator(".playbook-panel-header .release-picker")
     trigger = picker.locator("summary")
@@ -330,6 +389,7 @@ def verify(site):
                         assert_release_picker(page, len(versions))
                     assert_search_and_activity_icons(page)
                     assert_macro_hierarchy(page)
+                    assert_role_hierarchy(page)
                     assert_diffuse_labels(page, theme)
                     if page.locator(".execution-group").count():
                         assert_execution_labels(page)
@@ -378,6 +438,7 @@ def verify(site):
                     page.goto(file.with_name("index.html").resolve().as_uri()+"?skipTour=1")
                     assert_search_and_activity_icons(page)
                     assert_macro_hierarchy(page)
+                    assert_role_hierarchy(page)
                     assert_diffuse_labels(page, theme)
                     if page.locator(".map-world--execution").count():
                         assert_execution_labels(page)
