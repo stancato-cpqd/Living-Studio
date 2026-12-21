@@ -116,3 +116,8 @@ Consulte/atualize `process-content/relevance/<versão>.json` para a revisão exa
 
 ## Guias e técnicas do processo
 Preserve a versão formal exata. Consulte o catálogo `guides.json` quando existente; a aplicabilidade vem dos IDs `guias` nas atividades. Guias são material didático opcional, não novos passos, responsabilidades, eventos ou provas de execução. Encaminhe autoria/revisão à skill Guide Author. Em sidecars de jornada /2, `guideIds` opcionais só podem referenciar guias da atividade e versão selecionadas; não os adicione às jornadas históricas automaticamente. Verifique navegação, links, temas e mobile em mudanças que afetem apresentação.
+
+
+### Leitura focada e seletor de versão no Playbook
+
+O índice mantém o mapa em destaque; ao selecionar uma macroatividade, expanda o painel para cerca de 75% no desktop (sobreposição discreta de 10 px) e reencaixe a estação visível durante a transição sincronizada de 440 ms. No mobile, reduza a altura do mapa e preserve toda a largura de leitura; ao voltar ao índice, restaure o enquadramento e tamanho inicial. Respeite movimento reduzido, retorno, links diretos, busca, teclado, onboarding e recolhimento manual. Mantenha nome do processo e seletor compacto de versão no topo do painel em ambos os estados, sem repetir versão/estado; Histórico de versões é a última opção do seletor e mantém a rota original. Derive vigência do registro publicado, preserve as versões históricas e os vínculos das jornadas. Valide Chromium/WebKit, clareza nos dois temas, desktop/mobile, todas as versões e jornadas, sem alterar fontes formais ou replay.

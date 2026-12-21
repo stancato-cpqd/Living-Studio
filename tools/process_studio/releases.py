@@ -106,12 +106,12 @@ class Registry:
         return page.replace('>Processo nesta cena</button>'.encode(),
                             f'>Processo nesta cena · v{escape(v)}</button>'.encode())
 
-    def menu(self, reader, page):
+    def menu(self, reader, page, *, compact=False):
         version = reader.process["versao_proposta"]
         current_status = "Vigente" if version == self.current else "Histórica"
         target = reader.index.with_name("historico.html")
         switch = ""
-        if len(self.readers) > 1:
+        if compact or len(self.readers) > 1:
             options = []
             for edition, other in self.readers.items():
                 status = "Vigente" if edition == self.current else "Histórica"
@@ -123,13 +123,20 @@ class Registry:
                     f'<span class="release-status">{status}</span></span> '
                     f'<span class="release-description">{description}</span></a></li>'
                 )
+            if compact:
+                options.append(
+                    f'<li class="release-history"><a data-document-navigation href="{href(page, target)}#v-{escape(version)}">'
+                    f'Histórico de versões <span aria-hidden="true">›</span></a></li>'
+                )
             switch = (
                 '<details class="release-picker">'
                 f'<summary aria-label="Versão em exibição: v{escape(version)}, {current_status}">'
                 f'<span class="release-label"><strong>v{escape(version)}</strong> '
-                f'<span class="release-status">{current_status}</span></span></summary>'
+                f'<span class="release-status" data-release-state="{current_status}">{current_status}</span></span></summary>'
                 f'<ul class="release-options">{"".join(options)}</ul></details>'
             )
+        if compact:
+            return f'<nav class="release-nav release-nav--compact" aria-label="Versões">{switch}</nav>'
         back = f'<a data-document-navigation href="{href(page, self.index)}">Ir para a vigente v{escape(self.current)}</a>' if self.current != version else ''
         return (f'<nav class="release-nav" aria-label="Versões">{switch}{back}'
                 f'<a data-document-navigation href="{href(page, target)}#v-{escape(version)}">Histórico de versões</a></nav>')

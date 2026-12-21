@@ -406,7 +406,7 @@ def main_flow_body(route, layout, nodes, flow, rules, rule_sources, level_links,
 </div>"""
 
 
-def map_body(route, profile, nodes, rule_sources, *, playbook_sidebar=None, station_labels=None, playbook_details=None):
+def map_body(route, profile, nodes, rule_sources, *, playbook_sidebar=None, station_labels=None, playbook_details=None, playbook_header=""):
     width, height = profile["world"]["width"], profile["world"]["height"]
     stations, descriptions, links, connections, rules = [], [], [], [], []
     for station in profile["stations"]:
@@ -516,6 +516,7 @@ def map_body(route, profile, nodes, rule_sources, *, playbook_sidebar=None, stat
     </div>
   </section>
   <aside class="map-sidebar"{sidebar_id} aria-label="Informações do mapa">
+    {playbook_header}
     {'<article class="map-search-preview" data-find-preview hidden></article>' if playbook_sidebar is not None else ''}
     <div class="panel" data-map-selection aria-live="polite" hidden>{back_button}{"".join(descriptions)}</div>
     {'<section class="map-sidebar-reader" aria-labelledby="map-reader-title" data-sidebar-reader hidden></section>' if playbook_sidebar is not None else ''}

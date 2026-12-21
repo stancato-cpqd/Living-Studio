@@ -19,7 +19,7 @@ from tools.process_studio.guides import catalog_html as guides_catalog, detail_h
 from tools.process_studio.enablers import catalog_html, detail_html, guidance_html, guidance_group, title_link, AI_PREFIX
 from tools.process_studio.playbook import (
     document_dialog, enabler_dialog, glossary_dialog, header_for, map_layout, phase_detail, phase_navigation, role_dialog, search_dialog, search_navigation,
-    sidebar, station_labels, RELATED_DOCUMENTATION,
+    sidebar, sidebar_header, station_labels, RELATED_DOCUMENTATION,
 )
 from tools.process_studio.process_map import build_map, main_flow_body, map_body, read_portraits
 from tools.process_studio.preview import (
@@ -305,8 +305,8 @@ class ProcessReader:
                         for path, query, label in references)
         return f'<details class="journey-backlinks"><summary>Cenas relacionadas na Jornada</summary><ul>{links}</ul></details>'
 
-    def version_menu(self, route):
-        return self.registry.menu(self, route) if self.registry else ""
+    def version_menu(self, route, *, compact=False):
+        return self.registry.menu(self, route, compact=compact) if self.registry else ""
 
     def page(self, route, title, body, ancestors=(), identifier="", states=(), scripts=(), stylesheets=(), header=None):
         if route in self.files:
@@ -866,7 +866,8 @@ class ProcessReader:
                    + phase_navigation(key, indexed, nodes, relations)
                    for index, key in enumerate(nodes, start=1) if key in self.macro_index}
         body = map_body(self.index, map_projection, nodes, {},
-                        playbook_sidebar=sidebar(self, nodes), station_labels=labels, playbook_details=details)
+                        playbook_sidebar=sidebar(self, nodes), station_labels=labels, playbook_details=details,
+                        playbook_header=sidebar_header(self))
         if self.enablers:
             status = ('<div class="enabler-map-status" data-enabler-map-status hidden>'
                       '<span data-enabler-map-label role="status"></span>'

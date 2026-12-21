@@ -43,7 +43,11 @@
   function zoom(target, [x, y], animate = true) {
     const start = animate && !reduced.matches && world.getBoundingClientRect();
     zoomAnimation?.cancel();
-    const width = Math.min(availableWidth() * 2.55, Math.max(fitWidth(), target));
+    const stationLimit = current && sidebar && !sidebar.hidden
+      ? Math.min(viewport.clientWidth * .80, viewport.clientHeight * .65, 435)
+        / (current.offsetWidth / world.offsetWidth) * 1.5
+      : 0;
+    const width = Math.min(Math.max(availableWidth() * 2.55, stationLimit), Math.max(fitWidth(), target));
     world.style.width = width + 'px';
     const worldWidth = world.offsetWidth;
     const worldHeight = world.offsetHeight;
@@ -86,6 +90,12 @@
     }
   }
 
+  function focusStation(animate = true) {
+    const zoomForStation = Math.min(viewport.clientWidth * .80, viewport.clientHeight * .65, 435);
+    const stationRatio = current.offsetWidth / world.offsetWidth;
+    zoom(Math.max(availableWidth(), zoomForStation / stationRatio), point(current), animate);
+  }
+
   function reveal(animate = true, previewStation = undefined) {
     const previous = current;
     selection.querySelectorAll('[data-phase-toggle][aria-expanded="true"]')
@@ -125,9 +135,7 @@
     if (!current) return;
     fitted = false;
     manualZoom = false;
-    const zoomForStation = Math.min(viewport.clientWidth * .80, viewport.clientHeight * .65, 435);
-    const stationRatio = current.offsetWidth / world.offsetWidth;
-    zoom(Math.max(availableWidth(), zoomForStation / stationRatio), point(current), animate);
+    focusStation(animate);
   }
 
   toolbar.hidden = false;
@@ -141,6 +149,9 @@
     if (searchPreview) searchPreview.hidden = true;
     if (location.hash !== '#' + station.id) history.pushState(null, '', '#' + station.id);
     reveal();
+    if (home && matchMedia('(max-width: 839px)').matches && sidebar.contains(event.target)) {
+      panel.scrollIntoView({block: 'start', behavior: 'instant'});
+    }
     const heading = details.find(item => !item.hidden)?.querySelector('h2');
     if (home && heading) heading.dispatchEvent(new Event('process:navigation-highlight', {bubbles: true}));
   };
@@ -170,6 +181,7 @@
       const phaseLink = [...home.querySelectorAll('.playbook-phases [data-map-select]')]
         .find(item => item.dataset.mapSelect === station?.dataset.station);
       (sidebar.hidden ? viewport : phaseLink)?.focus({preventScroll: true});
+      if (matchMedia('(max-width: 839px)').matches) panel.scrollIntoView({block: 'start', behavior: 'instant'});
     }
 
     sidebarToggle.addEventListener('click', () => setSidebar(sidebar.hidden));
@@ -352,6 +364,20 @@
   });
   zoom(availableWidth(), [.5, 0], false);
   reveal(false);
+  // Keep the station centered as the playbook track (or mobile map height)
+  // animates. This also covers back/forward, onboarding and deep links.
+  if (home && typeof ResizeObserver !== 'undefined') {
+    let lastWidth = viewport.clientWidth, lastHeight = viewport.clientHeight;
+    new ResizeObserver(() => {
+      if (lastWidth === viewport.clientWidth && lastHeight === viewport.clientHeight) return;
+      lastWidth = viewport.clientWidth;
+      lastHeight = viewport.clientHeight;
+      if (fitted) zoom(fitWidth(), [.5, .5], false);
+      else if (!manualZoom && current) focusStation(false);
+      else if (!manualZoom) zoom(availableWidth(), [.5, 0], false);
+      else zoom(world.offsetWidth, center(), false);
+    }).observe(viewport);
+  }
 })();
 
 

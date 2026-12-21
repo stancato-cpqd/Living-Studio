@@ -368,6 +368,16 @@ def header_for(reader):
     return header
 
 
+def sidebar_header(reader):
+    name = escape(reader.process["nome"])
+    menu = reader.version_menu(reader.index, compact=True)
+    if not menu:
+        version = escape(reader.process["versao_proposta"])
+        state = escape(label(reader.process["estado"], PROCESS_STATES))
+        menu = f'<span class="release-label"><strong>v{version}</strong> <span class="release-status">{state}</span></span>'
+    return f'<header class="playbook-panel-header"><p class="playbook-meta">{name}</p>{menu}</header>'
+
+
 def sidebar(reader, nodes):
     def perspective(target, title, count, art, kind, *, library=True):
         trigger = f' data-map-library-open="{kind}"' if library else ""
@@ -392,8 +402,6 @@ def sidebar(reader, nodes):
         f'<img src="{asset_href(reader.index, "artifact-gallery.webp")}" alt="" loading="lazy">',
         "playbook-artifacts", library=False,
     ) if artifact_count else ""
-    version = escape(reader.process["versao_proposta"])
-    state = escape(label(reader.process["estado"], PROCESS_STATES))
     def reference(url, title, symbol, *, count="", library=None, kind="", art=None, document=False):
         trigger = f' data-map-library-open="{library}"' if library else ""
         if document:
@@ -428,8 +436,6 @@ def sidebar(reader, nodes):
                            count="Índice, leitura completa e downloads", document=True)
     return f"""
 <div class="playbook-directory">
-  <p class="playbook-meta">{escape(reader.process["nome"])} · v{version} · {state}</p>
-  {reader.version_menu(reader.index)}
   <h1>Explore o playbook</h1>
   <ol class="playbook-phases">{"".join(phases)}</ol>
   <h2>Explore por perspectiva</h2>

@@ -130,3 +130,8 @@ Consulte/atualize `process-content/relevance/<versão>.json` para a revisão exa
 
 ## Guias e técnicas do processo
 Preserve a versão formal exata. Consulte o catálogo `guides.json` quando existente; a aplicabilidade vem dos IDs `guias` nas atividades. Guias são material didático opcional, não novos passos, responsabilidades, eventos ou provas de execução. Encaminhe autoria/revisão à skill Guide Author. Em sidecars de jornada /2, `guideIds` opcionais só podem referenciar guias da atividade e versão selecionadas; não os adicione às jornadas históricas automaticamente. Verifique navegação, links, temas e mobile em mudanças que afetem apresentação.
+
+
+### Regresso ao mapa formal
+
+Links diretos para macroatividades do Process Studio abrem a leitura focada da versão exata, com painel expandido no desktop, mapa compacto no mobile e seletor de edição persistente. O retorno ao índice restaura a visão geral; escolher histórico ou outra versão é navegação explícita e nunca migra o vínculo da jornada. Preserve a reprodução e o contrato de autoria; valide todas as jornadas, temas e tamanhos no build integrado.

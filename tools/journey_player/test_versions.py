@@ -135,10 +135,24 @@ def assert_macro_hierarchy(page):
     # expand activities; the grouped guidance and source order must stay intact.
     stations = page.locator(".map-station").evaluate_all("(nodes) => nodes.map(n => n.dataset.station)")
     assert stations
+    sidebar = page.locator(".map-sidebar")
+    header = page.locator(".playbook-panel-header")
+    viewport = page.locator(".map-viewport")
+    initial = sidebar.bounding_box()
+    initial_map = viewport.bounding_box()
+    width = page.viewport_size["width"]
     for station in stations:
         page.locator(f'.playbook-phases [data-map-select="{station}"]').click()
         panel = page.locator(f'[data-station-detail="{station}"]')
         assert panel.is_visible()
+        assert header.is_visible()
+        focused = sidebar.bounding_box()
+        if width >= 840:
+            assert focused["width"] > initial["width"] + width * .20, (initial, focused)
+            assert focused["width"] >= width * .70
+        else:
+            assert viewport.bounding_box()["height"] < initial_map["height"]
+            assert focused["width"] >= width * .95
         assert not panel.locator("[data-phase-shortcut]").count()
         toggle = panel.locator("[data-phase-toggle]")
         options = panel.locator(".phase-options")
@@ -200,10 +214,12 @@ def assert_macro_hierarchy(page):
         }"""), station
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
         page.locator("[data-map-clear]").click()
+        assert abs(sidebar.bounding_box()["width"] - initial["width"]) <= 1
+        assert abs(viewport.bounding_box()["height"] - initial_map["height"]) <= 1
 
 
 def assert_release_picker(page, version_count):
-    picker = page.locator(".playbook-directory .release-picker")
+    picker = page.locator(".playbook-panel-header .release-picker")
     trigger = picker.locator("summary")
     options = picker.locator(".release-options")
     heading = page.locator(".playbook-directory h1")
@@ -217,12 +233,14 @@ def assert_release_picker(page, version_count):
     assert heading.bounding_box() == heading_before
     assert trigger.bounding_box() == trigger_before
     assert options.bounding_box()["y"] >= trigger_before["y"] + trigger_before["height"]
-    assert options.get_by_role("link").count() == version_count
+    version_links = options.locator("li:not(.release-history) a")
+    assert version_links.count() == version_count
+    assert options.locator("li:last-child").get_by_role("link", name="Histórico de versões").count() == 1
     assert options.locator("[data-map-definition]").count() == 0
     selected = options.locator('[aria-current="true"]')
     assert selected.count() == 1
     assert selected.locator(".release-label").inner_text() == trigger.inner_text()
-    assert options.get_by_role("link").evaluate_all("""links => links.every(link => {
+    assert version_links.evaluate_all("""links => links.every(link => {
       const label = link.querySelector('.release-label');
       const description = link.querySelector('.release-description');
       const bounds = link.getBoundingClientRect();
@@ -235,6 +253,24 @@ def assert_release_picker(page, version_count):
     page.keyboard.press("Escape")
     assert not options.is_visible()
     assert trigger.evaluate("node => node === document.activeElement")
+
+
+def assert_focused_motion(page, file, width):
+    page.goto(file.with_name("index.html").resolve().as_uri()+"?skipTour=1")
+    sidebar = page.locator(".map-sidebar")
+    viewport = page.locator(".map-viewport")
+    initial = sidebar.bounding_box()["width"] if width >= 840 else viewport.bounding_box()["height"]
+    page.locator(".playbook-phases [data-map-select]").first.click()
+    page.wait_for_function("""({initial,width}) => {
+      const focused = document.querySelector(width >= 840 ? '.map-sidebar' : '.map-viewport').getBoundingClientRect();
+      return width >= 840 ? focused.width > initial + width * .20 : focused.height < initial * .68;
+    }""", arg={"initial":initial,"width":width})
+    assert page.locator(".playbook-panel-header .release-picker").is_visible()
+    page.locator("[data-map-clear]").click()
+    page.wait_for_function("""({initial,width}) => {
+      const restored = document.querySelector(width >= 840 ? '.map-sidebar' : '.map-viewport').getBoundingClientRect();
+      return Math.abs((width >= 840 ? restored.width : restored.height) - initial) <= 1;
+    }""", arg={"initial":initial,"width":width})
 
 
 def verify(site):
@@ -258,7 +294,7 @@ def verify(site):
                     assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1"), (file,width)
                 for file in versions:
                     page.goto(file.with_name("index.html").resolve().as_uri()+"?skipTour=1")
-                    nav = page.locator(".playbook-directory .release-nav")
+                    nav = page.locator(".playbook-panel-header .release-nav")
                     assert nav.is_visible()
                     assert page.locator("html").get_attribute("data-sg-theme")==theme
                     if len(versions)>1:
@@ -289,6 +325,7 @@ def verify(site):
                             page.locator("[data-map-clear]").click()
                         assert not page.locator(".map-station[aria-current]").count()
                         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1"), (file,width)
+                    nav.locator("summary").click()
                     nav.get_by_text("Histórico de versões").click()
                     page.wait_for_url("**/historico.html#*")
                     assert page.locator(".release-card").count()==len(versions)
@@ -296,6 +333,11 @@ def verify(site):
                 assert not errors, errors
                 context.close()
                 print(theme,width,len(journeys),len(versions),flush=True)
+        for theme in ("light", "dark"):
+            for width in (390, 1440):
+                page = browser.new_page(viewport={"width":width,"height":880}, color_scheme=theme, reduced_motion="no-preference")
+                assert_focused_motion(page, versions[-1], width)
+                page.close()
         browser.close()
         # Safari uses WebKit: verify the reported regression specifically there.
         browser = pw.webkit.launch()
