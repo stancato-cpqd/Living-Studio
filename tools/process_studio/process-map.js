@@ -177,7 +177,7 @@
     home.addEventListener('keydown', event => {
       if (event.key !== 'Escape' || event.defaultPrevented || event.target.closest('dialog')) return;
       const expanded = selection.querySelector('[data-phase-toggle][aria-expanded="true"]');
-      if (expanded && panel.contains(event.target)) {
+      if (expanded && selection.contains(event.target)) {
         event.preventDefault();
         toggleActivities(expanded, false);
         expanded.focus();
