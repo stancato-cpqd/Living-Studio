@@ -397,7 +397,7 @@ class ProcessReader:
         narrative, applicability, assisted, flows = self.activity_parts(ids)
         return narrative + applicability + assisted + flows if flows else ids
 
-    def render_blocks(self, page, block_ids, *, id_prefix=""):
+    def render_blocks(self, page, block_ids, *, id_prefix="", include_enablers=True):
         """Present consecutive execution paragraphs as a real list, preserving anchors."""
         output, items, enabler_items = [], [], []
 
@@ -416,7 +416,7 @@ class ProcessReader:
             else:
                 flush()
                 output.append(markup)
-            if key in self.enabler_after:
+            if include_enablers and key in self.enabler_after:
                 flush()
                 target, macro = self.enabler_after[key]
                 if not (macro and page == self.index):

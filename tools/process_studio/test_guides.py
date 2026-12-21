@@ -171,10 +171,12 @@ class GuidesTests(unittest.TestCase):
                             phase = page.locator('[data-station-detail="D"]')
                             task = phase.locator('[data-search-activity="D.1"]')
                             task.locator("summary").first.press("Enter")
+                            task.locator(".guide-links summary").press("Enter")
                             local_guide = task.locator(".guide-links a").first
                             local_guide.wait_for()
                             target = local_guide.get_attribute("href")
-                            phase.locator(f':scope > .guide-links a[href="{target}"]').press("Enter")
+                            phase.locator(".phase-resources > .guide-links summary").press("Enter")
+                            phase.locator(f'.phase-resources > .guide-links a[href="{target}"]').press("Enter")
                             page.wait_for_url(f"**/{target}")
 
                             page.goto(map_url)

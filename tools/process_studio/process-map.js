@@ -239,6 +239,12 @@
       const target = block || activity?.querySelector('summary') || card.querySelector('h2');
       if (target) {
         const scope = block || activity || card;
+        // A direct reference to a newly collapsible section must reveal it.
+        if (target.matches('details')) target.open = true;
+        if (target.matches('.phase-records')) {
+          const disclosure = target.querySelector(':scope > details');
+          if (disclosure) disclosure.open = true;
+        }
         home.dispatchEvent(new CustomEvent('playbook:focused', {detail: {scope, terms: detail.termos}}));
         // Match the hidden group's text directly. A term can cross markup
         // boundaries or occur inside a collapsed native details, so expansion
@@ -273,7 +279,7 @@
         if (!target.matches('summary')) target.tabIndex = -1;
         target.focus({preventScroll: true});
         occurrence.scrollIntoView({block: 'nearest'});
-        const cue = target.matches('.phase-flow-anchor') ? target.parentElement.querySelector('h3') :
+        const cue = target.matches('.phase-flow-anchor') ? target.parentElement.querySelector('summary, h3') :
           target.querySelector(':scope > h3') || target;
         (cue || target).dispatchEvent(new Event('process:navigation-highlight', {bubbles: true}));
       }

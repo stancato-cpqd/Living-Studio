@@ -163,11 +163,18 @@ def assert_macro_hierarchy(page):
         assert panel.evaluate("""node => {
           const within = selector => node.querySelector(selector);
           const before = (a,b) => !a || !b || !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
-          const overview = within('.phase-overview'), completion = within('.phase-completion');
-          const tasks = within('.phase-tasks'), group = within(':scope > .enabler-group');
-          return before(overview,completion) && before(completion,group) &&
-                 before(completion,tasks) && before(group,tasks);
+          const objective = within('.phase-objective'), completion = within('.phase-completion');
+          const tasks = within('.phase-tasks'), resources = within('.phase-resources');
+          return !within('.phase-overview') && before(objective,completion) &&
+                 before(completion,tasks) && before(tasks,resources) &&
+                 (!completion || (completion.tagName === 'DETAILS' && !completion.open));
         }"""), station
+        completion = panel.locator(".phase-completion")
+        if completion.count():
+            completion.locator("summary").press("Enter")
+            assert completion.evaluate("e => e.open && e.scrollWidth <= e.clientWidth + 1")
+            completion.locator("summary").press("Space")
+            assert not completion.evaluate("e => e.open")
         # Exercise a genuine expansion, then inspect all remaining groups in a
         # single browser round-trip to keep the release matrix fast.
         first = panel.locator(".phase-activity > details > summary").first
@@ -180,8 +187,12 @@ def assert_macro_hierarchy(page):
             const entries = [...details.querySelectorAll('.enabler-guidance')];
             const groups = details.querySelectorAll('.enabler-group');
             const group = groups[0], roles = details.querySelector('.phase-activity-roles');
+            const artifacts = details.querySelector('.activity-artifacts');
+            for (const menu of details.querySelectorAll('.phase-subsection[open], .phase-subsection'))
+              if (menu.tagName === 'DETAILS') menu.open = true;
             return groups.length <= 1 && entries.every(e => group && group.contains(e)) &&
-                   (!group || !roles || !!(group.compareDocumentPosition(roles) & Node.DOCUMENT_POSITION_FOLLOWING)) &&
+                   (!group || !roles || !!(roles.compareDocumentPosition(group) & Node.DOCUMENT_POSITION_FOLLOWING)) &&
+                   (!artifacts || getComputedStyle(artifacts).borderTopWidth === '0px') &&
                    details.scrollWidth <= details.clientWidth + 1;
           });
           for (const details of activities) details.open = false;

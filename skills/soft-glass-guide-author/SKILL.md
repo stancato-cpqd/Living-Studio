@@ -13,3 +13,7 @@ description: Cria e revisa guias didáticos versionados do Process Studio sem al
 6. Registre mudanças no changelog e required do registro, valide o adaptador e os testes de guias, busca, links, exportação, histórico, temas desktop/mobile e jornadas existentes. Não declare aceite visual sem evidência.
 
 - No índice do mapa, Habilitadores e Guias e técnicas compartilham lista compacta com divisor e superfície neutra, sem cards ou gradientes; mantenha o guia em página própria. Não reintroduza o atalho Como o processo flui: o guia FLSA (quando disponível) e a documentação preservam a leitura de fluxo, regras e relações formais derivadas do JSON. Valide nos dois temas e desktop/mobile.
+
+### Projeção contextual no mapa
+
+Guias e técnicas ficam em menu recolhível no mesmo nível visual de Aplicabilidade, Orientações, Papéis envolvidos, Artefatos e Habilitadores dentro da atividade. Na macroatividade, consolide os vínculos próprios e das subatividades sem duplicatas no grupo Recursos da macroatividade. Preserve links, versão, busca e documentação formal. Não exiba seção vazia.

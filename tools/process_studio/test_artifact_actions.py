@@ -72,7 +72,7 @@ class ArtifactActionsTests(unittest.TestCase):
         html = phase_detail(reader, "D", 1, 7)
         part = html.split('data-search-activity="D.1"', 1)[1].split("</details></li>", 1)[0]
         self.assertLess(part.index(">Aplicabilidade<"), part.index(">IA-assisted<"))
-        self.assertLess(part.index(">IA-assisted<"), part.index('class="artifact-heading"'))
+        self.assertLess(part.index('class="artifact-heading"'), part.index(">IA-assisted<"))
         self.assertNotIn("Intermediário", part)
         self.assertNotIn("class=\"structured\"", part)
         self.assertNotIn("Ações previstas, conforme aplicabilidade.", part)
@@ -80,7 +80,7 @@ class ArtifactActionsTests(unittest.TestCase):
         description = part.split('<ul class="activity-description">', 1)[1].split("</ul>", 1)[0]
         self.assertEqual(description.count("<li>"), 3)
         self.assertLess(part.index("Contextualizar a necessidade"), part.index('<ul class="activity-description">'))
-        self.assertLess(part.index("</ul>"), part.index(">Aplicabilidade<"))
+        self.assertLess(part.index(">Aplicabilidade<"), part.index('<ul class="activity-description">'))
         for text in ("Identificar usuários", "Analisar evidências", "Definir resultados esperados"):
             self.assertIn(text, description)
         for key, labels in {
@@ -163,9 +163,9 @@ class ArtifactActionsTests(unittest.TestCase):
         for position, (key, macro) in enumerate(reader.macro_index.items(), 1):
             with self.subTest(macro=key):
                 html = phase_detail(reader, key, position, 7)
-                overview = html.index('class="phase-overview"')
+                overview = html.index('class="phase-objective"')
                 tasks = html.index('class="phase-tasks"')
-                completion = html.index('class="phase-completion"')
+                completion = html.index('class="phase-completion phase-section"')
                 guidance = html.index('class="phase-guidance"')
                 artifacts = html.index('class="phase-artifacts"')
                 self.assertLess(overview, tasks)
@@ -179,7 +179,7 @@ class ArtifactActionsTests(unittest.TestCase):
                 self.assertNotIn("phase-flow-label", html[artifacts:guidance])
                 self.assertLess(completion, guidance)
                 self.assertIn("Critérios de conclusão", html[completion:guidance])
-                self.assertIn("Orientações e referências", html[guidance:])
+                self.assertIn("Recursos da macroatividade", html[tasks:guidance])
                 self.assertIn('class="phase-flow-anchor"', html)
                 expected = {artifact_id for artifact_id, row in reader.artifacts.items()
                             if key in row.get("macro_ids", [])}

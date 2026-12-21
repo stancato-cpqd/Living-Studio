@@ -59,6 +59,8 @@ def verify(site):
                                         const panel = g.closest('[data-station-detail]');
                                         for (const a of panel.querySelectorAll('.phase-activity > details'))
                                             a.open = activity?.firstElementChild === a;
+                                        for (let parent = g.parentElement; parent && parent !== panel; parent = parent.parentElement)
+                                            if (parent.tagName === 'DETAILS') parent.open = true;
                                         g.querySelector(':scope > summary').focus({preventScroll: true});
                                     }""")
                                     context = (version.parent.name, theme, width, station, index)

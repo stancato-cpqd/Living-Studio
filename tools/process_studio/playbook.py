@@ -2,6 +2,7 @@
 
 from tools.studio_navigation import studio_header, tour_button
 from html import escape
+import re
 from urllib.parse import quote
 
 from tools.process_studio.artifact_types import artifact_icon
@@ -27,6 +28,10 @@ ICONS = {
     "guide": '<path d="M5 3h14v18H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm0 14h14M9 3v9l3-2 3 2V3"/>',
     "book": '<path d="M12 6c-3-3-7-3-10-2v15c3-1 7-1 10 2 3-3 7-3 10-2V4c-3-1-7-1-10 2Zm0 0v15"/>',
     "checklist": '<path d="m3 6 2 2 4-4m-6 10 2 2 4-4m3-5h9m-9 8h9m-18 4h18"/>',
+    "filter": '<path d="M4 4h16l-6 7v6l-4 3v-9Z"/>',
+    "blocks": '<rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/>',
+    "shield": '<path d="M12 3 20 6v6c0 5-4 8-8 9-4-1-8-4-8-9V6Z"/><path d="m9 12 2 2 4-4"/>',
+    "layers": '<path d="m12 3 9 5-9 5-9-5ZM3 12l9 5 9-5M3 16l9 5 9-5"/>',
     "activity": '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m8 12 3 3 5-6"/>',
 }
 RELATED_DOCUMENTATION = "documentação relacionada"
@@ -82,7 +87,43 @@ def phase_role_links(reader, role_ids, activity_id=None, macro_id=None):
 def phase_activity_roles(reader, activity_id):
     role_ids = [role for role in reader.roles if activity_id in reader.role_operations[role]]
     links = phase_role_links(reader, role_ids, activity_id)
-    return f'<div class="phase-activity-roles"><h4>Papéis envolvidos</h4>{links}</div>' if links else ""
+    return f'<div class="phase-activity-roles"><h4>{icon("roles")}Papéis envolvidos</h4>{links}</div>' if links else ""
+
+
+def phase_subsection(title, symbol, content, *, css="phase-subsection", collapsible=False, count=None, anchor=""):
+    """One visual level; preserve content anchors and native disclosure semantics."""
+    if not content:
+        return ""
+    label = f'{icon(symbol)}<span>{escape(title)}</span>'
+    if count is not None:
+        label += f'<small class="phase-count">{count}</small>'
+    identifier = f' id="{anchor}"' if anchor else ""
+    if collapsible:
+        return (f'<details class="{css}"{identifier}><summary>{label}</summary>'
+                f'<div class="phase-subsection-body">{content}</div></details>')
+    return (f'<section class="{css}"{identifier}><h4>{label}</h4>'
+            f'<div class="phase-subsection-body">{content}</div></section>')
+
+
+def phase_guides(reader, page, ids):
+    # Preserve the existing guide section contract for links and tests.
+    markup = guide_links(reader, page, ids)
+    if not markup:
+        return ""
+    items = re.sub(r'^<section class="guide-links"><h3>.*?</h3>(.*)</section>$', r'\1', markup)
+    return ('<section class="guide-links">' +
+            phase_subsection("Guias e técnicas", "guide", items, collapsible=True, count=len(ids)) +
+            '</section>')
+
+
+def phase_enablers(content, *, is_macro=False):
+    if not content:
+        return ""
+    if not is_macro:
+        content = content.replace("<h4>", "<h5>").replace("</h4>", "</h5>")
+    return ('<section class="enabler-group">' +
+            phase_subsection("Habilitadores", "blocks", content, collapsible=True) +
+            '</section>')
 
 
 def phase_navigation(key, order, nodes, relations):
@@ -154,14 +195,28 @@ def phase_detail(reader, key, position, total):
         guide_ids.update(dict.fromkeys(reader.guide_links.get(identifier, ())))
         name = reader.activities[identifier]["nome"]
         heading = reader.blocks[activity["heading_bloco_id"]]
-        ordered = reader.activity_block_order(activity.get("conteudo_bloco_ids", ()))
-        before = [block for block in ordered if reader.blocks[block].get("modo") != "fluxo_subatividade"]
-        flows = [block for block in ordered if reader.blocks[block].get("modo") == "fluxo_subatividade"]
-        content = (render(before, f"task-{number}") + phase_activity_roles(reader, identifier)
-                   + render(flows, f"task-{number}") + guide_context(reader, page, identifier, level=4))
+        narrative, applicability, assisted, flows = reader.activity_parts(activity.get("conteudo_bloco_ids", ()))
+        prefix = f"playbook-{key}-task-{number}-"
+        def local(ids):
+            return reader.render_blocks(page, ids, id_prefix=prefix, include_enablers=False)
+        description = local(narrative[:1])
+        orientation = local(narrative[1:])
+        applies = local(applicability)
+        # The label is rendered once, as the subsection heading; keep the source paragraph ID.
+        applies = re.sub(r'(<p id="[^"]+">)(?:<strong>Aplicabilidade:?</strong>|Aplicabilidade:)\s*:?\s*',
+                         r'\1', applies, flags=re.IGNORECASE)
+        artifacts = local(flows).replace('<h4 class="artifact-heading">', f'<h4 class="artifact-heading">{icon("artifact")}')
+        ai = "".join(reader.block_html(page, aid, id_prefix=prefix) for aid in assisted)
+        enablers = phase_enablers(ai + guidance_html(reader, page, identifier,
+                                   exclude=("ai-assisted",) if assisted else (), prefix=prefix))
+        content = (description
+                   + phase_subsection("Aplicabilidade", "filter", applies)
+                   + phase_subsection("Orientações", "checklist", orientation)
+                   + phase_activity_roles(reader, identifier) + artifacts + enablers
+                   + phase_guides(reader, page, reader.guide_links.get(identifier, ())))
         activities.append(
             f'<li class="phase-activity" data-search-activity="{escape(identifier)}">'
-            f'<details><summary id="{phase_id}-task-heading-{escape(heading["id"])}">{escape(name)}</summary>'
+            f'<details><summary id="{phase_id}-task-heading-{escape(heading["id"])}"><span class="phase-step-number">{number}.</span><span>{escape(name)}</span></summary>'
             f'{content}</details></li>'
         )
     activity_section = ""
@@ -218,13 +273,16 @@ def phase_detail(reader, key, position, total):
             highlights.append((not role_first, f'<section class="phase-records" id="{heading_anchor}">{"".join(cards)}'
                                f'{notes}</section>'))
         elif heading_key == "critérios de conclusão":
-            completion.append(f'<section class="phase-completion" id="{heading_anchor}">'
-                              f'<h3 tabindex="-1">{icon("checklist")} {escape(heading)}</h3>'
-                              f'{render(block_ids, f"section-{i}")}</section>')
+            count = sum(bool(reader.blocks[bid].get("texto", "").strip()) for bid in block_ids)
+            completion.append(phase_subsection(heading, "checklist", render(block_ids, f"section-{i}"),
+                              css="phase-completion phase-section", collapsible=True,
+                              count=f"{count} {'critério' if count == 1 else 'critérios'}" if count else None, anchor=heading_anchor))
         else:
-            markup = ('<details class="phase-section">'
-                      f'<summary id="{heading_anchor}">{escape(heading)}</summary>'
-                      f'{render(block_ids, f"section-{i}")}</details>')
+            symbol = ("filter" if heading_key == "aplicabilidade" else
+                      "shield" if heading_key == "riscos e controles" else
+                      "checklist" if heading_key == "diretrizes transversais de engenharia" else "book")
+            markup = phase_subsection(heading, symbol, render(block_ids, f"section-{i}"),
+                                      css="phase-section", collapsible=True, anchor=heading_anchor)
             if heading_key == "aplicabilidade" or heading_key.startswith(("atividade colaborativa", "atividades colaborativas")):
                 overview.append(markup)
             else:
@@ -236,24 +294,24 @@ def phase_detail(reader, key, position, total):
         highlights.append((True, f'<section class="phase-records">{phase_records(reader, key, None, "artefatos_macro", anchor)}</section>'))
     if flow_anchors:
         aliases = "".join(f'<span class="phase-flow-anchor" id="{anchor}"></span>' for anchor in flow_anchors)
-        highlights = [(kind, markup.replace('<h3 tabindex="-1">', aliases + '<h3 tabindex="-1">', 1)
+        highlights = [(kind, markup.replace('</summary>', '</summary>' + aliases, 1)
                        if kind else markup) for kind, markup in highlights]
     destination = href(page, reader.section_pages[macro["secao_id"]])
     objective = render(macro.get("objetivo_bloco_ids", ()), "objective")
     heading = f'<header class="phase-heading"><span>{position:02}/{total:02}</span><h2>{title}</h2></header>'
-    guidance = (f'<section class="phase-guidance"><h3>Orientações e referências</h3>{"".join(sections)}</section>'
-                if sections else "")
-    enablers = guidance_group(guidance_html(reader, page, key, macro=True, prefix=f"playbook-{key}-objective-"), level=3)
-    overview_markup = f'<section class="phase-overview"><div class="phase-objective">{objective}</div>{"".join(overview)}</section>' if objective or overview else ""
+    guidance = f'<section class="phase-guidance">{"".join(sections)}</section>' if sections else ""
+    enablers = phase_enablers(guidance_html(reader, page, key, macro=True, prefix=f"playbook-{key}-objective-"), is_macro=True)
+    overview_markup = f'<div class="phase-objective">{objective}</div>{"".join(overview)}'
+    resources = ("".join(markup for _, markup in sorted(highlights, key=lambda group: group[0]))
+                 + enablers + phase_guides(reader, page, guide_ids) + guidance)
+    resources_markup = (f'<section class="phase-resources"><h3>{icon("layers")}Recursos da macroatividade</h3>'
+                        f'{resources}</section>') if resources else ""
     return f"""
 {heading}
 {overview_markup}
 {"".join(completion)}
-{enablers}
 {activity_section}
-{"".join(markup for _, markup in sorted(highlights, key=lambda group: group[0]))}
-{guidance}
-{guide_links(reader, page, guide_ids)}
+{resources_markup}
 <a hidden data-station-open href="{destination}"></a>"""
 
 
@@ -262,8 +320,8 @@ def phase_records(reader, key, block_id, mode, anchor):
     note = f'<p class="phase-record-note">{escape(description)}</p>' if description else ""
     if mode == "responsabilidades_macro":
         links = phase_role_links(reader, reader.macro_roles(key), macro_id=key)
-        return (f'<div id="{anchor}"><h3 tabindex="-1">{icon("roles")}Papéis e responsabilidades</h3>'
-                f'{links}{note}</div>')
+        return phase_subsection("Papéis e responsabilidades", "roles", links + note,
+                                css="phase-section", collapsible=True, anchor=anchor)
     activities = list(reader.macros[key]["subatividades"])
     contexts = [row for row in reader.catalog.get("contextos_adicionais", []) if key in row.get("macro_ids", [])]
     artifacts = ordered_macro_artifacts(reader.macros[key], reader.artifacts, contexts, reader.operations)
@@ -292,11 +350,12 @@ def phase_records(reader, key, block_id, mode, anchor):
     def wrap(rows):
         return '<ul class="phase-artifacts">' + "".join(rows) + '</ul>'
     inventory = disclosure(reader, key, "artifacts", items, wrap)
-    return (f'<div id="{anchor}"><h3 tabindex="-1">{icon("artifact")}Artefatos <small>{len(artifacts)}</small></h3>'
-            '<p class="phase-record-note">Interações previstas por atividade, conforme aplicabilidade. '
-            'A ordem de leitura não determina uma sequência de execução.</p>'
-            f'{inventory}'
-            f'{note if description and not description.startswith("Inventário, interações e condições reconciliadas") else ""}</div>')
+    content = ('<p class="phase-record-note">Interações previstas por atividade, conforme aplicabilidade. '
+               'A ordem de leitura não determina uma sequência de execução.</p>' + inventory
+               + (note if description and not description.startswith("Inventário, interações e condições reconciliadas") else ""))
+    return phase_subsection("Artefatos", "artifact", content, css="phase-section", collapsible=True,
+                            count=len(artifacts), anchor=anchor)
+
 
 
 def header_for(reader):

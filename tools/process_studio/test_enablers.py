@@ -59,7 +59,7 @@ class EnablerTests(unittest.TestCase):
         second = second.split('data-search-activity="D.3"', 1)[0]
         self.assertEqual(second.count('class="enabler-group"'), 1)
         self.assertLess(second.index('data-enabler-link="ai-assisted"'), second.index('data-enabler-link="jatai"'))
-        self.assertLess(second.index('data-enabler-link="jatai"'), second.index('class="artifact-heading"'))
+        self.assertLess(second.index('class="artifact-heading"'), second.index('data-enabler-link="jatai"'))
         paths = reader.render()
         jatai = paths[reader.enabler_pages["jatai"]]
         guide = reader.enabler_guidance["D.2"]["jatai"]["texto"]

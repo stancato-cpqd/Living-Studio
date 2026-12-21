@@ -689,3 +689,61 @@ html[data-sg-theme="light"] .map-definition-tooltip { background: var(--sg-surfa
 .playbook-home .guide-links { margin-block: 14px; }
 .playbook-home .guide-links ul { margin: 6px 0 0; padding-inline-start: 20px; }
 .playbook-home .guide-links li { margin-block: 6px; }
+
+/* One hierarchy in the map panel: title/description, disclosures, activities,
+   then resources. The document reader keeps its own layout. */
+.playbook-home .phase-activity > details > summary {
+  display: flex; gap: 9px; align-items: flex-start;
+}
+.phase-step-number { flex: none; color: var(--playbook-accent); font-weight: 750; }
+.playbook-home .phase-activity > details > summary > :last-child { min-width: 0; overflow-wrap: anywhere; }
+.playbook-home .phase-tasks, .playbook-home .phase-resources {
+  margin-block-start: 18px; padding-block-start: 18px; border-top: 1px solid var(--sg-border);
+}
+.playbook-home .phase-resources > h3 {
+  display: flex; gap: 9px; align-items: center; font-size: 1.125rem; margin: 0 0 12px;
+}
+.playbook-home .phase-resources :is(.phase-records,.phase-guidance) {
+  border: 0; margin: 0; padding: 0;
+}
+.playbook-home .phase-section, .playbook-home .phase-completion {
+  border: 0; margin: 0; padding: 0;
+}
+.playbook-home :is(.phase-section,.phase-subsection) > summary {
+  display: flex; align-items: center; gap: 8px; position: relative;
+  min-height: 44px; padding: 10px 23px 10px 0; cursor: pointer; list-style: none;
+  color: var(--sg-text); font-weight: 650; line-height: 1.4; overflow-wrap: anywhere;
+}
+.playbook-home .phase-section > summary { font-size: 1.125rem; }
+.playbook-home .phase-subsection > summary::-webkit-details-marker { display:none; }
+.playbook-home .phase-subsection > summary::after {
+  content: ""; position: absolute; top: 17px; right: 5px; width: 7px; height: 7px;
+  border: solid var(--sg-secondary); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg);
+}
+.playbook-home .phase-subsection[open] > summary::after { transform: translateY(4px) rotate(225deg); }
+.playbook-home :is(.phase-section,.phase-subsection) > summary:focus-visible {
+  outline: 2px solid var(--playbook-accent); outline-offset: 2px; border-radius: 5px;
+}
+.playbook-home :is(.phase-section,.phase-subsection) > summary > span { min-width: 0; }
+.playbook-home .phase-count { margin-inline-start:auto; font-size: .8125rem; color: var(--sg-secondary); flex: none; }
+.playbook-home :is(.phase-section,.phase-subsection) > summary > svg,
+.playbook-home .phase-resources > h3 > svg,
+.playbook-home .phase-activity :is(.phase-subsection,.phase-activity-roles,.activity-artifacts) > h4 > svg {
+  width: 18px; height: 18px; flex: none; fill: none; stroke: var(--playbook-accent);
+  stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
+}
+.playbook-home .phase-subsection-body { min-width: 0; padding-inline-start: 26px; overflow-wrap: anywhere; }
+.playbook-home .phase-subsection-body > p:first-child { margin-top: 0; }
+.playbook-home .phase-activity > details > :is(.phase-subsection,.phase-activity-roles,.activity-artifacts,.enabler-group,.guide-links) {
+  margin: 12px 0; padding: 0; border: 0; min-width: 0;
+}
+.playbook-home .phase-activity :is(.phase-subsection,.phase-activity-roles,.activity-artifacts) > h4 {
+  display: flex; gap: 8px; align-items: center; margin: 0 0 6px;
+  font: 650 1rem/1.4 var(--font-sans); color: var(--sg-text);
+}
+.playbook-home .phase-activity :is(.phase-activity-roles,.activity-artifacts) > :not(h4) { margin-inline-start: 26px; }
+.playbook-home .phase-activity .phase-subsection > summary { font-size: 1rem; }
+.playbook-home .phase-activity .enabler-guidance { border: 0; padding: 0; }
+.playbook-home .phase-activity .guide-links li { margin-block: 4px; }
+.playbook-home .phase-resources > :is(.enabler-group,.guide-links) { margin: 0; }
+.playbook-home .phase-resources .phase-subsection > summary { font-size: 1.125rem; }
