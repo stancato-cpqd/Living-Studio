@@ -18,7 +18,7 @@ from tools.process_studio.exports import ProcessExports
 from tools.process_studio.guides import catalog_html as guides_catalog, detail_html as guide_detail, context_html as guide_context, links_html as guide_links_html
 from tools.process_studio.enablers import catalog_html, detail_html, guidance_html, guidance_group, title_link, AI_PREFIX
 from tools.process_studio.playbook import (
-    document_dialog, enabler_dialog, glossary_dialog, header_for, map_layout, phase_detail, role_dialog, search_dialog, search_navigation,
+    document_dialog, enabler_dialog, glossary_dialog, header_for, map_layout, phase_detail, phase_navigation, role_dialog, search_dialog, search_navigation,
     sidebar, station_labels,
 )
 from tools.process_studio.process_map import build_map, main_flow_body, map_body, read_portraits
@@ -859,7 +859,8 @@ class ProcessReader:
         else:
             map_projection = map_layout(self.map_profile, layout=layout)
         relations = map_projection.get("context_relations", ())
-        details = {key: phase_detail(self, key, index, len(nodes), indexed, nodes, relations)
+        details = {key: phase_detail(self, key, index, len(nodes))
+                   + phase_navigation(key, indexed, nodes, relations)
                    for index, key in enumerate(nodes, start=1) if key in self.macro_index}
         body = map_body(self.index, map_projection, nodes, {},
                         playbook_sidebar=sidebar(self, nodes), station_labels=labels, playbook_details=details)

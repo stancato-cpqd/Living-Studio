@@ -136,7 +136,7 @@ def phase_navigation(key, order, nodes, relations):
             f'<ul>{"".join(rows)}</ul></div></nav>')
 
 
-def phase_detail(reader, key, position, total, order, nodes, relations):
+def phase_detail(reader, key, position, total):
     macro = reader.macro_index[key]
     section = reader.sections[macro["secao_id"]]
     title = escape(reader.macros[key]["nome"])
@@ -250,8 +250,7 @@ def phase_detail(reader, key, position, total, order, nodes, relations):
 {"".join(markup for _, markup in sorted(highlights, key=lambda group: group[0]))}
 {guidance}
 {guide_context(reader, page, key)}
-<a hidden data-station-open href="{destination}"></a>
-{phase_navigation(key, order, nodes, relations)}"""
+<a hidden data-station-open href="{destination}"></a>"""
 
 
 def phase_records(reader, key, block_id, mode, anchor):
