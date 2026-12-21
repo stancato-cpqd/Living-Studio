@@ -89,3 +89,6 @@ Consulte/atualize `process-content/relevance/<versão>.json` para a revisão exa
 ### Consistência dos títulos e busca global
 
 Na visão do mapa, Atividades, Papéis e Artefatos usam ícones lineares do mesmo tamanho e acento nos títulos das macroatividades. A busca global mantém tamanho intrínseco da lupa, layout flexível, filtros roláveis e área de resultados contida na janela nos dois temas. Preserve a versão dos assets no HTML; valide dimensões calculadas, abertura, filtros, fechamento e ícones nas versões publicadas em Chromium e WebKit (desktop/mobile). Não altere o JSON formal ou os roteiros para corrigir apresentação.
+
+## Guide Author
+[Skill candidata de guias e técnicas](soft-glass-guide-author/SKILL.md): autoria e revisão de Markdown versionado, metadados, evidências de origem e referências opcionais ao processo; não transfere regras normativas ao conteúdo didático.

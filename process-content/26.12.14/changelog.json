@@ -1,0 +1,12 @@
+{
+  "summary": "Catálogo de Guias e Técnicas, FLSA atualizado e referências contextuais.",
+  "motivation": "Separar semântica formal de conhecimento didático versionado, recuperando material anterior.",
+  "impacts": [
+    "Guias e técnicas complementam o processo; nenhuma nova obrigação normativa.",
+    "Catálogo, páginas, busca, macroatividades, atividades, papéis e artefatos com referências."
+  ],
+  "transition": [
+    "Jornadas existentes e versões anteriores permanecem intactas.",
+    "Guias de Discovery novos são propostas didáticas, não material histórico recuperado."
+  ]
+}

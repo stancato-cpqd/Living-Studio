@@ -65,3 +65,8 @@ Consulte/atualize `process-content/relevance/<versão>.json` para a revisão exa
 - Em regressões do mapa, manter cobertura de todas as versões, jornadas, atividades e grupos aplicáveis, temas e tamanhos já testados. Usar foco sem rolagem e apenas uma atividade aberta por vez em testes de relevância; registrar progresso e diagnóstico de bloqueio. A CI separa compilação, verificação de publicação e cada suíte com timeout; só publica após sucesso integral.
 
 - [ ] Na revisão do painel de macroatividade, verificar a ordem objetivo → aplicabilidade → critérios de conclusão → habilitadores → atividades → papéis → artefatos → orientações; não mostrar atalhos redundantes. Nas atividades, agrupar habilitadores aplicáveis sem duplicar conteúdo nem inventar critérios locais; validar âncoras, temas e larguras, em todas as revisões e jornadas.
+
+### Guias e técnicas
+- Validar guides.json e referências de cada revisão, renderização Markdown segura, assets locais e busca.
+- Verificar FLSA gerado do grafo/BPMN vigente, referências contextuais e inversas, Markdown/ZIP, temas e dispositivos.
+- Preservar versões e jornadas anteriores; validar guideIds opcionais no sidecar /2 e evitar criar eventos ou obrigações.

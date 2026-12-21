@@ -99,3 +99,6 @@ Motor de orientação da plataforma e etapas específicas no Process Studio e Jo
 
 ### F09 — Revisão 26.12.13 do Desenvolver Software
 [Discovery proporcional, habilitação técnica, escopo de release e grafo versionado](https://github.com/stancato-cpqd/Living-Studio/issues/108).
+
+### F10 — Guias e técnicas versionados
+Catálogo, Markdown e ativos, vínculo contextual, busca e piloto FLSA. Acompanha [#110](https://github.com/stancato-cpqd/Living-Studio/issues/110).

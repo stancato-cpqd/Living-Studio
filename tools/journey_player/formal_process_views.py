@@ -2,6 +2,7 @@
 from html import escape
 
 from tools.process_studio.preview import href
+from tools.process_studio.guides import context_html
 from tools.process_studio.process_map import main_flow_body
 
 
@@ -54,6 +55,7 @@ def activity_contexts(reader, data, route):
             links = [r for r in graph["relacoes"] if macro in (r["origem"], r["destino"])]
             rows = ''.join(f'<li>{escape(r["tipo"].capitalize())}: {escape(reader.macros[r["origem"]]["nome"])} → {escape(reader.macros[r["destino"]]["nome"])}. {escape(r["condicao"])}</li>' for r in links)
             activity_body += '<div class="formal-context-part"><strong>Relações previstas no processo</strong><p>Possibilidades condicionais da versão vinculada; não comprovam que esta cena executou uma relação.</p><ul>' + rows + '</ul></div>'
+        activity_body += context_html(reader, route, key, level=4)
         reason = scope_by_activity.get(key, {}).get("reason")
         if reason:
             activity_body += f'<div class="formal-context-part"><strong>Recorte da jornada</strong><p>{escape(reason)}</p></div>'

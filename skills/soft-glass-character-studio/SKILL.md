@@ -41,3 +41,6 @@ Mantenha ator humano, papel formal e agente de IA distintos para autoria rastre�
 Consulte process-content/releases.json. Preserve processId e processVersion no handoff formal e no vínculo da jornada. Resolva fontes na pasta da versão. Registre lacunas sem usar a vigente como substituta de um vínculo existente. Confira os personagens no role-map.json da versão e no manifesto da biblioteca declarada. Informe lacunas sem inventar equivalências.
 
 Na revisão 26.12.13 de Desenvolver Software, REL foi retirado do catálogo e as responsabilidades de coordenação/autorização de release pertencem ao Gestor de Fluxo (GF), com execução por PL ou profissional autorizado. Use a associação de personagem da revisão exata; preserve REL e respectivos personagens para jornadas 0.12.
+
+## Guias e técnicas do processo
+Preserve a versão formal exata. Consulte o catálogo `guides.json` quando existente; a aplicabilidade vem dos IDs `guias` nas atividades. Guias são material didático opcional, não novos passos, responsabilidades, eventos ou provas de execução. Encaminhe autoria/revisão à skill Guide Author. Em sidecars de jornada /2, `guideIds` opcionais só podem referenciar guias da atividade e versão selecionadas; não os adicione às jornadas históricas automaticamente. Verifique navegação, links, temas e mobile em mudanças que afetem apresentação.

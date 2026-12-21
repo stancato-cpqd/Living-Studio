@@ -127,10 +127,16 @@ class ProcessExports:
             body.append(f"<h2>{escape(title)}</h2>")
             body.append(reader.render_blocks(self.view, reader.section_block_order(row)))
         body.append('</article>')
+        if reader.guides:
+            parts.append("## Guias e técnicas (complementares)")
+            parts.extend(f"- [{markdown_text(row['title'])}]({href(self.markdown, reader.guide_pages[key].with_name('index.md'))})"
+                         for key, row in reader.guides.items())
+            body.append(section("Guias e técnicas", f'<a href="{href(self.view, reader.guide_index)}">Explorar catálogo de guias</a>'))
         files[self.markdown] = "\n\n".join(parts) + "\n"
         attachments = [self.markdown, *(path for path, _ in reader.images.values())]
         if self.diagram is not None:
             attachments.extend((self.image, self.bpmn))
+        attachments.extend(path for path in files if path.is_relative_to(reader.guide_index.parent) and path.suffix != ".html")
         archive = BytesIO()
         with ZipFile(archive, "w") as bundle:
             for path in attachments:

@@ -47,6 +47,11 @@ def read_scene_links(source, scenario):
             text_at(artifact, f"{path}/artifactIds/{j}")
         if len(set(artifacts)) != len(artifacts):
             invalid(path + "/artifactIds", "artefato duplicado na cena")
+        guides = array_at(row.get("guideIds", []), path + "/guideIds")
+        if any(not isinstance(key, str) or not key for key in guides) or len(set(guides)) != len(guides):
+            invalid(path + "/guideIds", "IDs inválidos ou duplicados")
+        if guides and (data.get("format") != FORMAT or not row.get("activityId")):
+            invalid(path + "/guideIds", "referência requer vínculo formal de atividade")
         enablers = array_at(row.get("enablerIds", []), path + "/enablerIds")
         for j, key in enumerate(enablers):
             text_at(key, f"{path}/enablerIds/{j}")
@@ -100,6 +105,9 @@ def resolve_scene_links(source, scenario, reader, journey_route):
         chapter = chapters.get(beats[beat_id].get("chapter"), scenario["title"])
         label = f'{scenario["title"]} · {chapter} · {beat_id}'
         query = urlencode({"cena": beat_id, "skipTour": "1"})
+        for key in row.get("guideIds", []):
+            if key not in reader.guide_links.get(activity, ()):
+                raise ValueError(f"{source}: {beat_id}: guia {key} não associado à atividade {activity} na versão vinculada")
         for key in row.get("enablerIds", []):
             if key not in reader.enabler_guidance.get(activity, {}):
                 raise ValueError(f"{source}: {beat_id}: habilitador {key} não declarado na atividade {activity}")
@@ -116,6 +124,7 @@ def resolve_scene_links(source, scenario, reader, journey_route):
                 "trace": trace_data(reader, data, scenario, findings, journey_route),
                 "mapDialog": synchronous_map(reader, data, journey_route),
                 "roleNames": {key: role["nome"] for key, role in reader.roles.items()},
+                "guides": {key: (row, reader.guide_pages[key]) for key, row in reader.guides.items()},
                 "enablers": {key: (row, reader.enabler_pages[key]) for key, row in reader.enablers.items()}}
     return resolved
 
@@ -136,6 +145,7 @@ def decorate_scene_links(page, journey_id, rows):
         if formal:
             row = annotations[beat]
             operations = {"C": "Criado", "A": "Atualizado", "U": "Consultado", "V": "Validado", "P": "Publicado", "F": "Concluído"}
+            items += "".join(f'<li><a href="{href(route, formal["guides"][key][1])}">{escape(formal["guides"][key][0]["title"])}</a> · Guia</li>' for key in row.get("guideIds", []))
             notes = "".join(f'<p>{escape(a["instanceId"])} · {operations[a["operation"]]}'
                             + (' <strong>(revisar aderência)</strong>' if a.get("reviewReason") else "") + "</p>"
                             for a in row["actions"])

@@ -37,6 +37,8 @@ def records(r, page):
                                 ("Habilitador",r.enablers,r.enabler_pages)):
         for key, item in rows.items():
             put(kind,key,item["nome"],{k:v for k,v in item.items() if k!="tipo_visual"},href(page,routes[key]))
+    for key, row in r.guides.items():
+        put("Guia", key, row["title"], {k:v for k,v in row.items() if k != "html"} | {"contextos": r.guide_inverse[key]}, href(page, r.guide_pages[key]))
     for term in r.semantic.get("glossario",[]):
         put("Glossário",term["id"],term["termo"],r.glossary_definition(term),href(page,r.glossary)+"#"+quote(term["id"]))
     for k,v in r.catalog.items():

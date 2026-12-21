@@ -52,7 +52,8 @@
                 "presentation.json",
                 "role-map.json",
                 "enablers.json",
-                "artifact-types.json"
+                "artifact-types.json",
+                "guides.json"
               ]
             }
           }

@@ -5,6 +5,7 @@ from html import escape
 from urllib.parse import quote
 
 from tools.process_studio.artifact_types import artifact_icon
+from tools.process_studio.guides import context_html as guide_context
 from tools.process_studio.relevance import disclosure
 from tools.process_studio.enablers import catalog_html, detail_html, enabler_icon, guidance_html, guidance_group
 from tools.process_studio.process_map import rule_card
@@ -102,7 +103,7 @@ def phase_detail(reader, key, position, total, next_key=None):
         before = [block for block in ordered if reader.blocks[block].get("modo") != "fluxo_subatividade"]
         flows = [block for block in ordered if reader.blocks[block].get("modo") == "fluxo_subatividade"]
         content = (render(before, f"task-{number}") + phase_activity_roles(reader, identifier)
-                   + render(flows, f"task-{number}"))
+                   + render(flows, f"task-{number}") + guide_context(reader, page, identifier, level=4))
         activities.append(
             f'<li class="phase-activity" data-search-activity="{escape(identifier)}">'
             f'<details><summary id="{phase_id}-task-heading-{escape(heading["id"])}">{escape(name)}</summary>'
@@ -201,6 +202,7 @@ def phase_detail(reader, key, position, total, next_key=None):
 {activity_section}
 {"".join(markup for _, markup in sorted(highlights, key=lambda group: group[0]))}
 {guidance}
+{guide_context(reader, page, key)}
 <footer class="phase-footer"><a data-station-open href="{destination}">Abrir seção completa</a>{advance}</footer>"""
 
 
@@ -298,6 +300,8 @@ def sidebar(reader, nodes):
                           count=f"{len(reader.glossary_terms)} verbetes", library="playbook-book")
     shortcuts += reference(href(reader.index, reader.document_index), "Documentação do processo", "artifact",
                            count="Índice, leitura completa e downloads").replace("<a ", '<a data-document-navigation ', 1)
+    guides = perspective(reader.guide_index, "Guias e técnicas", f"{len(reader.guides)} guias",
+                         icon("book"), "playbook-guides", library=False) if reader.guides else ""
     flow = flow_details(reader, nodes)
     return f"""
 <div class="playbook-directory">
@@ -307,7 +311,7 @@ def sidebar(reader, nodes):
   <ol class="playbook-phases">{"".join(phases)}</ol>
   {flow}
   <h2>Explore por perspectiva</h2>
-  <div class="playbook-perspectives">{roles}{artifacts}{enablers}</div>
+  <div class="playbook-perspectives">{roles}{artifacts}{enablers}{guides}</div>
   <h2 id="playbook-references-title">Referências do processo</h2>
   <nav class="playbook-context-links" aria-labelledby="playbook-references-title">{shortcuts}</nav>
 </div>"""
@@ -347,7 +351,9 @@ def flow_details(reader, nodes):
         content += '<h3>Regras operacionais</h3><ul>' + rules + '</ul>'
     graph = reader.catalog.get("grafo_execucao")
     if graph:
-        content += '<p>Linhas contínuas representam sequência ou consolidação de candidata; pontilhadas representam habilitação condicional. A consolidação não dispara uma release por item nem aguarda todos os épicos. Selecione uma estação para ver as relações individuais.</p>'
+        content += '<p>Linhas contínuas representam sequência ou consolidação; pontilhadas representam habilitação condicional. Selecione uma estação para ver as relações individuais.</p>'
+        if graph.get("politica"):
+            content += '<ul>' + ''.join(f'<li>{escape(text)}</li>' for text in graph["politica"].values()) + '</ul>'
         connections = [
             f'<li>{station(r["origem"])} → {station(r["destino"])} <strong>({escape(r["tipo"])})</strong> — {escape(r["condicao"])}</li>'
             for r in graph["relacoes"]
@@ -361,6 +367,9 @@ def flow_details(reader, nodes):
             connections.append(f'<li>{escape(nodes[edge["from"]][0])} → {escape(nodes[edge["to"]][0])}{note}</li>')
         if connections:
             content += '<details><summary>Conexões declaradas</summary><ul>' + ''.join(connections) + '</ul></details>'
+    for guide, row in reader.guides.items():
+        if row.get("showFlow"):
+            content += f'<p><a class="theme-button" href="{href(reader.index, reader.guide_pages[guide])}">Explorar o guia completo</a></p>'
     if not content:
         return ""
     return ('<details class="playbook-flow"><summary>' + icon("flow") + '<span>Como o processo flui</span></summary>'

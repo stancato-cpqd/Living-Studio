@@ -15,6 +15,7 @@ from tools.process_studio.artifact_types import artifact_icon
 from tools.process_studio.adapter import ProcessInputError, read_process
 from tools.character_library import LIBRARY, asset_path, process_role_characters
 from tools.process_studio.exports import ProcessExports
+from tools.process_studio.guides import catalog_html as guides_catalog, detail_html as guide_detail, context_html as guide_context, links_html as guide_links_html
 from tools.process_studio.enablers import catalog_html, detail_html, guidance_html, guidance_group, title_link, AI_PREFIX
 from tools.process_studio.playbook import (
     document_dialog, enabler_dialog, glossary_dialog, header_for, map_layout, phase_detail, role_dialog, search_dialog, search_navigation,
@@ -190,6 +191,22 @@ class ProcessReader:
                 if self.enabler_guidance.get(aid):
                     self.enabler_after[candidates[-1]] = (aid, False)
 
+        guide_model = model.get("guides", {})
+        self.guides = guide_model.get("guides", {})
+        self.guide_categories = guide_model.get("categories", {})
+        self.guide_links = guide_model.get("links", {})
+        self.guide_inverse = guide_model.get("inverse", {})
+        self.guide_index = root / "guias" / "index.html"
+        self.guide_pages = {key: self.guide_index.parent / key / "index.html" for key in self.guides}
+        self.guide_after = {}
+        for macro, record in self.macro_index.items():
+            if self.guide_links.get(macro) and record.get("objetivo_bloco_ids"):
+                self.guide_after[record["objetivo_bloco_ids"][-1]] = macro
+            for activity in record["subatividades"]:
+                aid = activity["atividade_id"]
+                if self.guide_links.get(aid):
+                    ids = self.activity_block_order(activity.get("conteudo_bloco_ids", ()))
+                    self.guide_after[ids[-1] if ids else activity["heading_bloco_id"]] = aid
         self.artifact_index = root / "artefatos" / "index.html"
         self.artifact_pages = {key: self.artifact_index.parent / (segment(key) + ".html") for key in self.artifacts}
         self.role_index = root / "papeis" / "index.html"
@@ -205,6 +222,8 @@ class ProcessReader:
         )
         if self.enablers:
             self.navigation += (("Habilitadores", self.enabler_index),)
+        if self.guides:
+            self.navigation += (("Guias e técnicas", self.guide_index),)
         if journeys_entry is not None:
             self.navigation += (("Jornadas", journeys_entry),)
         if self.map_page is not None:
@@ -219,6 +238,10 @@ class ProcessReader:
             map_assets = {}
         self.images = {}
         self.files = {root / "mapa-assets" / f"{key}.webp": content for key, content in map_assets.items()}
+        for name, data in guide_model.get("files", {}).items():
+            self.files[self.guide_index.parent / name] = base64.b64decode(data)
+        for key, row in self.guides.items():
+            self.files[self.guide_pages[key].with_name("index.md")] = row["markdown"]
         self.portraits = {}
         for key, art in read_portraits(map_profile, self.roles).items():
             route = self.role_index.parent / "retratos" / f"{key}.webp"
@@ -298,7 +321,7 @@ class ProcessReader:
         )
 
     def search_form(self, page, *, filters=False):
-        kinds = ("Seção", "Trecho", "Atividade", "Artefato", "Papel", "Glossário") + (("Habilitador",) if self.enablers else ())
+        kinds = ("Seção", "Trecho", "Atividade", "Artefato", "Papel", "Glossário") + (("Habilitador",) if self.enablers else ()) + (("Guia",) if self.guides else ())
         options = "".join(f"<option>{kind}</option>" for kind in kinds)
         select = (
             '<div class="search-filter"><label for="kind">Tipo de resultado</label>'
@@ -308,7 +331,7 @@ class ProcessReader:
         return f"""
 <form class="search-form" action="{href(page, self.search)}" role="search">
   <div class="search-field"><label for="query">Buscar no processo</label>
-  <input id="query" name="q" type="search" placeholder="Atividade, artefato, papel ou termo"></div>
+  <input id="query" name="q" type="search" placeholder="Atividade, artefato, papel, guia ou termo"></div>
   {select}
   <button class="theme-button" type="submit">Buscar</button>
 </form>"""
@@ -401,6 +424,10 @@ class ProcessReader:
                                             macro=macro, prefix=id_prefix)
                     output.append(guidance_group("".join(enabler_items) + content, level=3 if macro else 4))
                     enabler_items.clear()
+            if key in self.guide_after and page != self.index and not id_prefix:
+                flush()
+                ctx = self.guide_after[key]
+                output.append(guide_context(self, page, ctx, level=3 if ctx in self.macros else 4))
         if enabler_items:
             output.append(guidance_group("".join(enabler_items)))
         flush()
@@ -561,7 +588,8 @@ class ProcessReader:
             exports += (f'<p><a href="{href(page, self.exports.archive)}" download>Baixar pacote completo (ZIP)</a> · '
                         + linked(page, self.map_page, "Consultar fluxo operacional completo") + '</p>')
         pillars = section("Habilitadores estratégicos", catalog_html(self, page)) if self.enablers else ""
-        return self.search_form(page) + opening + pillars + exports + "".join(
+        guides = section("Guias e técnicas", linked(page, self.guide_index, "Explorar catálogo de guias")) if self.guides else ""
+        return self.search_form(page) + opening + pillars + guides + exports + "".join(
             section(title, '<ul class="directory-grid">' + "".join(
                 card(page, self.section_pages[key], key, self.sections[key]["titulo"]) for key in keys
             ) + "</ul>") for title, keys in groups if keys
@@ -645,6 +673,7 @@ class ProcessReader:
         body += self.journey_backlinks(route, self.journey_artifacts.get(key))
         body += section("Atividades relacionadas", f"<ul>{activities}</ul>" if activities else "")
         body += section("Artefatos relacionados", f"<ul>{related}</ul>" if related else "")
+        body += guide_links_html(self, route, [g for g, row in self.guides.items() if key in row.get("artifactIds", [])])
         states = tuple(value for value in (
             artifact.get("tipo"), label(artifact.get("status_ficha", ""), ARTIFACT_STATES),
         ) if value)
@@ -701,6 +730,7 @@ class ProcessReader:
             + section("Responsabilidades por atividade", f"<ul>{responsibilities}</ul>" if responsibilities else "")
             + section("Contribuições em artefatos", f"<ul>{contributions}</ul>" if contributions else "")
         )
+        body += guide_links_html(self, route, [g for g, row in self.guides.items() if key in row.get("roleIds", [])])
         body = body or "<p>Sem vínculos no catálogo desta versão.</p>"
         self.page(route, role["nome"], self.role_portrait(route, key) + body,
                   (*origin, ("Papéis", self.role_index)), key)
@@ -770,6 +800,9 @@ class ProcessReader:
             add("Papel", key, row["nome"], "", self.role_pages[key])
         for key, row in self.enablers.items():
             add("Habilitador", key, row["nome"], " ".join([row["descricao"], row["proposito"], *row["beneficios"]]), self.enabler_pages[key])
+        for key, row in self.guides.items():
+            add("Guia", key, row["title"], " ".join([row["summary"], self.guide_categories[row["category"]]["title"],
+                *row.get("keywords", []), row["markdown"]]), self.guide_pages[key])
         for term in self.semantic.get("glossario", []):
             add("Glossário", term["id"], term["termo"], self.glossary_definition(term), self.glossary, term["id"],
                 tipo="Definição", grupo="Glossário")
@@ -907,6 +940,12 @@ class ProcessReader:
             for key, row in self.enablers.items():
                 self.page(self.enabler_pages[key], row["nome"], detail_html(self, self.enabler_pages[key], key),
                           (*origin, ("Habilitadores", self.enabler_index)))
+        if self.guides:
+            self.page(self.guide_index, "Guias e técnicas", guides_catalog(self, self.guide_index), origin)
+            for key, row in self.guides.items():
+                route = self.guide_pages[key]
+                self.page(route, row["title"], guide_detail(self, route, key),
+                          (*origin, ("Guias e técnicas", self.guide_index)))
         for key, artifact in self.artifacts.items():
             self.artifact_page(key, artifact, origin)
         for key, role in self.roles.items():

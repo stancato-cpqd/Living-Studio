@@ -30,6 +30,12 @@ def check(site, base=""):
                      "processo.bpmn","indice-busca.json","mapa.html","documentacao.html","processo-bpmn.svg"):
             if not (root/v/name).stat().st_size:
                 raise ValueError(f"Saída vazia: {v}/{name}")
+        guide_profile = path.parent / v / "guides.json"
+        if guide_profile.is_file():
+            guides = load(guide_profile)["guides"]
+            for name in ["guias/index.html", *(f"guias/{g['id']}/{suffix}" for g in guides for suffix in ("index.html", "index.md"))]:
+                if not (root/v/name).stat().st_size:
+                    raise ValueError(f"Guia não publicado: {v}/{name}")
         # Check rendered reader outputs, not the archival source or changelog.
         editorial = path.parent / "editorial" / f"{v}.json"
         if editorial.is_file():

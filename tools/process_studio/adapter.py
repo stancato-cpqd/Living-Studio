@@ -606,6 +606,17 @@ def read_process(source):
             enabler_raw.decode("utf-8-sig"), object_pairs_hook=unique_keys, parse_constant=reject_constant))
         model["sha256_habilitadores"] = report["sha256_habilitadores"] = sha256(enabler_raw).hexdigest()
         report["habilitadores"] = len(model["habilitadores"]["catalogo"])
+    guide_profile = source.with_name("guides.json")
+    if guide_profile.is_file():
+        from tools.process_studio.guides import load_guides
+        guide_raw = guide_profile.read_bytes()
+        model["guides"] = load_guides(model, source, json.loads(
+            guide_raw.decode("utf-8-sig"), object_pairs_hook=unique_keys, parse_constant=reject_constant))
+        report["guias"] = len(model["guides"]["guides"])
+        report["sha256_guias"] = sha256(guide_raw).hexdigest()
+    elif any(row.get("guias") for macro in model["catalogo"]["macroatividades"]
+             for row in [macro, *macro["subatividades"]]):
+        invalid("/catalogo", "referências a guias sem guides.json")
     for name in ("presentation", "role-map"):
         file = source.with_name(name + ".json")
         if file.exists():

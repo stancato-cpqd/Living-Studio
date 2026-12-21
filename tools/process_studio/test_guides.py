@@ -1,0 +1,111 @@
+"""Structural + browser regressions for the versioned guide catalog."""
+import copy
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from zipfile import ZipFile
+from io import BytesIO
+import json
+import unittest
+import os
+
+from tools.process_studio.releases import Registry
+from tools.process_studio.adapter import read_process
+from tools.process_studio.guides import load_guides
+from tools.process_studio.preview import write_preview
+
+ROOT = Path(__file__).resolve().parents[2]
+REGISTRY = ROOT / "process-content/releases.json"
+
+
+class GuidesTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.registry = Registry(REGISTRY)
+        cls.reader = cls.registry.readers["26.12.14"]
+        cls.files, cls.assets = cls.registry.render()
+
+    def test_catalog_and_bidirectional_links(self):
+        r = self.reader
+        self.assertEqual(len(r.guides), 19)
+        self.assertIn("bdd", r.guide_links["A.5"])
+        self.assertIn("V.1", r.guide_inverse["bdd"])
+        self.assertIn("Guia", self.files[r.search])
+        rows = json.loads(self.files[r.search.with_name("indice-busca.json")])
+        self.assertEqual(len([row for row in rows if row["tipo"] == "Guia"]), len(r.guides))
+        self.assertIn("Gherkin", self.files[r.guide_pages["bdd"]])
+        self.assertIn("Explorar o guia completo", self.files[r.index])
+        self.assertIn("Visão de coordenação", self.files[r.guide_pages["flsa"]])
+        self.assertIn("processo-bpmn.svg", self.files[r.guide_pages["flsa"]])
+        for key, guide in r.guides.items():
+            self.assertIn(guide["title"], self.files[r.guide_pages[key]])
+            self.assertIn(r.guide_pages[key].with_name("index.md"), self.files)
+        for v in ("0.12", "26.12.13"):
+            old = self.registry.readers[v]
+            self.assertFalse(old.guides)
+            self.assertNotIn("playbook-guides", self.files[old.index])
+        with ZipFile(BytesIO(self.files[r.exports.archive])) as z:
+            self.assertIn("guias/bdd/index.md", z.namelist())
+
+    def test_invalid_guide_catalog_and_unsafe_markdown(self):
+        src = REGISTRY.parent / "26.12.14/process.json"
+        model, _ = read_process(src)
+        profile = json.loads(src.with_name("guides.json").read_text())
+        for field, value in (("processVersion", "0.12"), ("processId", "WRONG")):
+            bad = copy.deepcopy(profile)
+            bad[field] = value
+            with self.assertRaises(ValueError):
+                load_guides(model, src, bad)
+        for field, value in (("category", "missing"), ("roleIds", ["BAD"]), ("artifactIds", ["BAD"])):
+            bad = copy.deepcopy(profile)
+            bad["guides"][0][field] = value
+            with self.assertRaises(ValueError):
+                load_guides(model, src, bad)
+        with TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            fake_src = tmp / "process.json"
+            g = copy.deepcopy(profile)
+            g["guides"] = [next(row for row in g["guides"] if row["id"] == "flsa")]
+            m = copy.deepcopy(model)
+            for macro in m["catalogo"]["macroatividades"]:
+                for row in [macro, *macro["subatividades"]]:
+                    row["guias"] = [x for x in row.get("guias", []) if x == "flsa"]
+            file = tmp / g["guides"][0]["content"]
+            file.parent.mkdir(parents=True)
+            file.write_text("## Teste\n\n<script>alert(1)</script>\n")
+            safe = load_guides(m, fake_src, copy.deepcopy(g))
+            self.assertNotIn("<script>", safe["guides"]["flsa"]["html"])
+            for content in ["[inválido](http://example.org)", "![imagem](../secret.png)", "# Título duplicado"]:
+                file.write_text(content)
+                with self.assertRaises(ValueError):
+                    load_guides(m, fake_src, copy.deepcopy(g))
+
+    @unittest.skipIf(os.getenv("GUIDES_SKIP_BROWSER") == "1", "explicit local browser unavailable")
+    def test_themes_and_responsive_guide_pages(self):
+        from playwright.sync_api import sync_playwright
+        with TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            write_preview(tmp, self.files, self.assets)
+            with sync_playwright() as pw:
+                for engine in ("chromium", "webkit"):
+                    browser = getattr(pw, engine).launch()
+                    for theme in ("light", "dark"):
+                        for width in (320, 390, 1440):
+                            context = browser.new_context(viewport={"width":width,"height":900}, color_scheme=theme,
+                                                          reduced_motion="reduce")
+                            page = context.new_page()
+                            errors = []
+                            page.on("pageerror", lambda err: errors.append(str(err)))
+                            for path in [self.reader.guide_index, *self.reader.guide_pages.values()]:
+                                page.goto((tmp / path).resolve().as_uri())
+                                self.assertEqual(page.locator("html").get_attribute("data-sg-theme"), theme)
+                                self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth+1"), (engine,theme,width,path))
+                            page.goto((tmp / self.reader.index).resolve().as_uri()+"?skipTour=1")
+                            page.locator(".playbook-guides").click()
+                            self.assertTrue(page.url.endswith("/guias/index.html"))
+                            self.assertEqual(page.locator(".guide-card").count(), 19)
+                            page.get_by_text("BDD e Gherkin",exact=True).first.click()
+                            self.assertTrue(page.url.endswith("/guias/bdd/index.html"))
+                            self.assertFalse(errors, errors)
+                            context.close()
+                            print("Guias",engine,theme,width,flush=True)
+                    browser.close()

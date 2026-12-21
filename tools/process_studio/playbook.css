@@ -681,3 +681,9 @@ html[data-sg-theme="light"] .map-definition-tooltip { background: var(--sg-surfa
   .phase-relevance > summary::before { transition: none; }
   .phase-relevance[open] > :not(summary) { animation: none; }
 }
+
+.playbook-guides .playbook-art { display: grid; place-items: center; }
+.playbook-guides .playbook-art svg { width: 46px; height: 46px; fill: none; stroke: currentColor; stroke-width: 1.5; }
+.playbook-home .guide-links { margin-block: 14px; }
+.playbook-home .guide-links ul { margin: 6px 0 0; padding-inline-start: 20px; }
+.playbook-home .guide-links li { margin-block: 6px; }

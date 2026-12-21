@@ -271,3 +271,26 @@ html[data-sg-theme="light"] .enabler-amber { color: #925b08; }
 .release-card {display:block; padding:clamp(12px,3vw,24px); border:1px solid var(--sg-border); border-radius:16px}
 .release-card details {padding:12px 0; border-top:1px solid var(--sg-border)}
 .release-card p {white-space:pre-wrap; overflow-wrap:anywhere}
+
+/* Guide pages use the same design tokens and navigation as the formal reader. */
+.guide-card { display: grid; align-content: start; gap: var(--space-2); overflow-wrap: anywhere; }
+.guide-card span { color: var(--sg-secondary); font-size: var(--type-label-size); }
+.guide-summary { color: var(--sg-secondary); font-size: 1.1rem; }
+.guide-document { overflow-wrap: anywhere; }
+.guide-document pre { overflow: auto; max-width: 100%; padding: var(--space-3); border: 1px solid var(--sg-border); border-radius: var(--radius-control); }
+.guide-document table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; }
+.guide-document :is(td,th) { padding: var(--space-2); border: 1px solid var(--sg-border); vertical-align: top; }
+.guide-links { margin-block: var(--space-3); }
+.guide-links ul { padding-inline-start: 1.4rem; }
+.guide-links a { overflow-wrap: anywhere; }
+.guide-flow, .guide-support { display: grid; gap: var(--space-3); margin-block: var(--space-3); }
+.guide-flow-group { border: 1px solid var(--sg-border); padding: var(--space-3); border-radius: var(--radius-control); }
+.guide-flow-group h3 { margin: 0 0 var(--space-2); font-size: 1rem; }
+.guide-flow-group > div { display: grid; gap: var(--space-2); min-width: 0; }
+.guide-parallel > div { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.guide-station { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2); border: 1px solid var(--sg-border); border-radius: var(--radius-control); min-width: 0; overflow-wrap: anywhere; }
+.guide-station img { width: 68px; height: 56px; object-fit: contain; flex: none; }
+@media (max-width: 560px) {
+  .guide-parallel .guide-station { flex-direction: column; text-align: center; }
+  .guide-parallel .guide-station img { width: 56px; height: 46px; }
+}
