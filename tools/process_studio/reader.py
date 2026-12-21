@@ -853,14 +853,14 @@ class ProcessReader:
                 layout = {}
         labels = station_labels(nodes, titles=self.presentation.get("shortTitles", {}))
         indexed = [key for key in nodes if key in self.macro_index]
-        following = dict(zip(indexed, indexed[1:]))
-        details = {key: phase_detail(self, key, index, len(nodes), following.get(key))
-                   for index, key in enumerate(nodes, start=1) if key in self.macro_index}
         if self.catalog.get("grafo_execucao"):
             from tools.process_studio.execution_graph import layout_execution
             map_projection = layout_execution(self.map_profile, self.catalog, self.presentation.get("projecao_grafo", {}))
         else:
             map_projection = map_layout(self.map_profile, layout=layout)
+        relations = map_projection.get("context_relations", ())
+        details = {key: phase_detail(self, key, index, len(nodes), indexed, nodes, relations)
+                   for index, key in enumerate(nodes, start=1) if key in self.macro_index}
         body = map_body(self.index, map_projection, nodes, {},
                         playbook_sidebar=sidebar(self, nodes), station_labels=labels, playbook_details=details)
         if self.enablers:

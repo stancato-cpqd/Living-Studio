@@ -76,8 +76,17 @@
     ], { duration: 440, easing: 'cubic-bezier(.2, .65, .25, 1)' });
   }
 
+  function toggleActivities(button, expanded) {
+    button.setAttribute('aria-expanded', String(expanded));
+    const options = document.getElementById(button.getAttribute('aria-controls'));
+    options.hidden = !expanded;
+    if (expanded) button.closest('.phase-controls').scrollIntoView({block: 'start'});
+  }
+
   function reveal(animate = true, previewStation = undefined) {
     const previous = current;
+    selection.querySelectorAll('[data-phase-toggle][aria-expanded="true"]')
+      .forEach(button => toggleActivities(button, false));
     current = previewStation === undefined ? stations.get(location.hash.slice(1)) || null : previewStation;
     home?.dispatchEvent(new Event('playbook:reset-reader'));
     home?.dispatchEvent(new Event('process:clear-navigation-highlight', {bubbles: true}));
@@ -167,6 +176,13 @@
     });
     home.addEventListener('keydown', event => {
       if (event.key !== 'Escape' || event.defaultPrevented || event.target.closest('dialog')) return;
+      const expanded = selection.querySelector('[data-phase-toggle][aria-expanded="true"]');
+      if (expanded && panel.contains(event.target)) {
+        event.preventDefault();
+        toggleActivities(expanded, false);
+        expanded.focus();
+        return;
+      }
       if (current && panel.contains(event.target)) {
         event.preventDefault();
         returnToIndex();
@@ -257,6 +273,11 @@
       }
     });
     home.addEventListener('click', event => {
+      const toggle = event.target.closest('[data-phase-toggle]');
+      if (toggle) {
+        toggleActivities(toggle, toggle.getAttribute('aria-expanded') !== 'true');
+        return;
+      }
       const link = event.target.closest('[data-map-select]');
       if (link) {
         selectStation(event, stationByKey.get(link.dataset.mapSelect));

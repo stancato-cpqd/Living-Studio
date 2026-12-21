@@ -140,6 +140,16 @@ def assert_macro_hierarchy(page):
         panel = page.locator(f'[data-station-detail="{station}"]')
         assert panel.is_visible()
         assert not panel.locator("[data-phase-shortcut]").count()
+        toggle = panel.locator("[data-phase-toggle]")
+        options = panel.locator(".phase-options")
+        assert options.is_hidden() and toggle.get_attribute("aria-expanded") == "false"
+        assert not panel.get_by_text("Abrir seção completa", exact=True).count()
+        toggle.click()
+        assert options.is_visible() and options.locator("li").count() == len(stations)
+        assert options.locator('[aria-current="step"]').count() == 1
+        assert options.evaluate("node => node.scrollWidth <= node.clientWidth + 1")
+        page.keyboard.press("Escape")
+        assert options.is_hidden() and toggle.evaluate("node => node === document.activeElement")
         assert panel.evaluate("""node => {
           const within = selector => node.querySelector(selector);
           const before = (a,b) => !a || !b || !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);

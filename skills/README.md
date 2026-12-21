@@ -92,3 +92,7 @@ Na visão do mapa, Atividades, Papéis e Artefatos usam ícones lineares do mesm
 
 ## Guide Author
 [Skill candidata de guias e técnicas](soft-glass-guide-author/SKILL.md): autoria e revisão de Markdown versionado, metadados, evidências de origem e referências opcionais ao processo; não transfere regras normativas ao conteúdo didático.
+
+### Navegação entre macroatividades
+
+No painel do mapa, use a ordem do catálogo para Atividade anterior e Próxima atividade. A ordem de leitura não implica dependência de execução. O seletor inicia recolhido, inclusive ao retornar a uma estação. Liste todas as macroatividades, marque a atual e preserve sentido, tipo e condição de cada relação do grafo, incluindo retornos e habilitações. Sem relação direta, use o objetivo da macroatividade. Mantenha a rota documental disponível para referências internas sem repetir o link no rodapé. Verifique extremos, Escape, retorno de foco, temas e larguras.
