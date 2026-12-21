@@ -80,7 +80,10 @@
     button.setAttribute('aria-expanded', String(expanded));
     const options = document.getElementById(button.getAttribute('aria-controls'));
     options.hidden = !expanded;
-    if (expanded) button.closest('.phase-controls').scrollIntoView({block: 'start'});
+    if (expanded) {
+      button.focus({preventScroll: true});
+      button.closest('.phase-controls').scrollIntoView({block: 'start'});
+    }
   }
 
   function reveal(animate = true, previewStation = undefined) {
@@ -174,15 +177,18 @@
     home.addEventListener('playbook:content', ({detail}) => {
       if (detail.matches('[data-find-preview]')) setSidebar(true);
     });
-    home.addEventListener('keydown', event => {
-      if (event.key !== 'Escape' || event.defaultPrevented || event.target.closest('dialog')) return;
+    // Close the disclosure before document-level glossary and map shortcuts.
+    window.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || !selection.contains(event.target)) return;
       const expanded = selection.querySelector('[data-phase-toggle][aria-expanded="true"]');
-      if (expanded && selection.contains(event.target)) {
+      if (expanded) {
         event.preventDefault();
         toggleActivities(expanded, false);
         expanded.focus();
-        return;
       }
+    }, true);
+    home.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || event.defaultPrevented || event.target.closest('dialog')) return;
       if (current && panel.contains(event.target)) {
         event.preventDefault();
         returnToIndex();
