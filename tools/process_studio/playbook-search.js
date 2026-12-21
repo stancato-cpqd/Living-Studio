@@ -179,6 +179,7 @@
       highlight(text, result.text || 'Consulte a ficha para ver mais informações.', terms);
       const link = element('a', 'map-search-back', 'Abrir conteúdo');
       link.href = result.row.href;
+      if (result.kind === "Guia") link.dataset.documentNavigation = "";
       preview.replaceChildren(element('p', 'map-search-status', result.kind), title, text, link);
       home.dispatchEvent(new CustomEvent('playbook:content', {detail: preview}));
       preview.hidden = false;

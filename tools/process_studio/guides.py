@@ -92,7 +92,7 @@ def load_guides(model, source, data):
 
 
 def links_html(reader, page, ids, *, level=3):
-    items = "".join(f'<li><a href="{href(page, reader.guide_pages[key])}">{escape(reader.guides[key]["title"])}</a></li>' for key in ids)
+    items = "".join(f'<li><a data-document-navigation href="{href(page, reader.guide_pages[key])}">{escape(reader.guides[key]["title"])}</a></li>' for key in ids)
     return f'<section class="guide-links"><h{level}>Guias e técnicas</h{level}><ul>{items}</ul></section>' if items else ""
 
 

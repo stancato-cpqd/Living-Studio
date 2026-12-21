@@ -301,7 +301,7 @@ def sidebar(reader, nodes):
     shortcuts += reference(href(reader.index, reader.document_index), "Documentação do processo", "artifact",
                            count="Índice, leitura completa e downloads").replace("<a ", '<a data-document-navigation ', 1)
     guides = perspective(reader.guide_index, "Guias e técnicas", f"{len(reader.guides)} guias",
-                         icon("book"), "playbook-guides", library=False) if reader.guides else ""
+                         icon("book"), "playbook-guides", library=False).replace("<a ", "<a data-document-navigation ", 1) if reader.guides else ""
     flow = flow_details(reader, nodes)
     return f"""
 <div class="playbook-directory">
@@ -369,7 +369,7 @@ def flow_details(reader, nodes):
             content += '<details><summary>Conexões declaradas</summary><ul>' + ''.join(connections) + '</ul></details>'
     for guide, row in reader.guides.items():
         if row.get("showFlow"):
-            content += f'<p><a class="theme-button" href="{href(reader.index, reader.guide_pages[guide])}">Explorar o guia completo</a></p>'
+            content += f'<p><a data-document-navigation class="theme-button" href="{href(reader.index, reader.guide_pages[guide])}">Explorar o guia completo</a></p>'
     if not content:
         return ""
     return ('<details class="playbook-flow"><summary>' + icon("flow") + '<span>Como o processo flui</span></summary>'
