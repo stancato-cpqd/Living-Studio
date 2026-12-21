@@ -8,7 +8,6 @@ from tools.process_studio.artifact_types import artifact_icon
 from tools.process_studio.guides import context_html as guide_context
 from tools.process_studio.relevance import disclosure
 from tools.process_studio.enablers import catalog_html, detail_html, enabler_icon, guidance_html, guidance_group
-from tools.process_studio.process_map import rule_card
 from tools.process_studio.preview import PROCESS_STATES, artifact_actions, asset_href, href, label, ordered_macro_artifacts
 
 
@@ -25,6 +24,7 @@ ICONS = {
     "arrow-right": '<path d="M5 12h14m-6-6 6 6-6 6"/>',
     "overview": '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 9v12"/>',
     "flow": '<rect x="9" y="2" width="6" height="5" rx="1"/><rect x="2" y="16" width="6" height="5" rx="1"/><rect x="16" y="16" width="6" height="5" rx="1"/><path d="M12 7v5M5 16v-4h14v4"/>',
+    "guide": '<path d="M5 3h14v18H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm0 14h14M9 3v9l3-2 3 2V3"/>',
     "book": '<path d="M12 6c-3-3-7-3-10-2v15c3-1 7-1 10 2 3-3 7-3 10-2V4c-3-1-7-1-10 2Zm0 0v15"/>',
     "checklist": '<path d="m3 6 2 2 4-4m-6 10 2 2 4-4m3-5h9m-9 8h9m-18 4h18"/>',
     "activity": '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m8 12 3 3 5-6"/>',
@@ -284,97 +284,47 @@ def sidebar(reader, nodes):
     ) if artifact_count else ""
     version = escape(reader.process["versao_proposta"])
     state = escape(label(reader.process["estado"], PROCESS_STATES))
-    def reference(url, title, symbol, *, count="", library=None):
+    def reference(url, title, symbol, *, count="", library=None, kind="", art=None, document=False):
         trigger = f' data-map-library-open="{library}"' if library else ""
+        if document:
+            trigger += ' data-document-navigation'
+        if kind:
+            trigger += f' class="{kind}"'
         detail = f'<small>{count}</small>' if count else ""
-        return (f'<a href="{url}"{trigger}>{icon(symbol)}'
+        glyph = icon(symbol) if art is None else art
+        return (f'<a href="{url}"{trigger}>{glyph}'
                 f'<span class="playbook-reference-label"><strong>{title}</strong>{detail}</span>'
                 f'<span class="playbook-reference-chevron" aria-hidden="true">›</span></a>')
 
-    enablers = ""
+    support = ""
     if reader.enablers:
         enabler_art = ''.join(enabler_icon(row) for row in reader.enablers.values())
-        enablers = perspective(reader.enabler_index, "Habilitadores", f"{len(reader.enablers)} pilares estratégicos",
-                               f'<span class="enabler-pair">{enabler_art}</span>', "playbook-enablers")
+        support += reference(href(reader.index, reader.enabler_index), "Habilitadores", None,
+                             count=f"{len(reader.enablers)} pilares estratégicos",
+                             library="playbook-enablers", kind="playbook-enablers",
+                             art=f'<span class="playbook-support-icon enabler-pair" aria-hidden="true">{enabler_art}</span>')
+    if reader.guides:
+        support += reference(href(reader.index, reader.guide_index), "Guias e técnicas", "guide",
+                             count=f"{len(reader.guides)} guias", kind="playbook-guides", document=True,
+                             art=f'<span class="playbook-support-icon" aria-hidden="true">{icon("guide")}</span>')
+    support = f'<nav class="playbook-support-links" aria-label="Habilitadores e guias">{support}</nav>' if support else ""
     shortcuts = reference(href(reader.index, reader.glossary), "Glossário", "book",
                           count=f"{len(reader.glossary_terms)} verbetes", library="playbook-book")
     shortcuts += reference(href(reader.index, reader.document_index), "Documentação do processo", "artifact",
-                           count="Índice, leitura completa e downloads").replace("<a ", '<a data-document-navigation ', 1)
-    guides = perspective(reader.guide_index, "Guias e técnicas", f"{len(reader.guides)} guias",
-                         icon("book"), "playbook-guides", library=False).replace("<a ", "<a data-document-navigation ", 1) if reader.guides else ""
-    flow = flow_details(reader, nodes)
+                           count="Índice, leitura completa e downloads", document=True)
     return f"""
 <div class="playbook-directory">
   <p class="playbook-meta">{escape(reader.process["nome"])} · v{version} · {state}</p>
   {reader.version_menu(reader.index)}
   <h1>Explore o playbook</h1>
   <ol class="playbook-phases">{"".join(phases)}</ol>
-  {flow}
   <h2>Explore por perspectiva</h2>
-  <div class="playbook-perspectives">{roles}{artifacts}{enablers}{guides}</div>
+  <div class="playbook-perspectives">{roles}{artifacts}</div>
+  {support}
   <h2 id="playbook-references-title">Referências do processo</h2>
   <nav class="playbook-context-links" aria-labelledby="playbook-references-title">{shortcuts}</nav>
 </div>"""
 
-
-def flow_details(reader, nodes):
-    """Show the formal control flow alongside the illustrated navigation map."""
-    def station(key):
-        title, _, target = nodes[key]
-        return (f'<a data-map-select="{escape(key, quote=True)}" href="{href(reader.index, target)}">{escape(title)}</a>'
-                if target else escape(title))
-
-    def sequence(items):
-        return '<ol>' + ''.join(f'<li>{node(item)}</li>' for item in items) + '</ol>'
-
-    def node(item):
-        if "macroatividade_id" in item:
-            return station(item["macroatividade_id"])
-        children = item["etapas"]
-        title = escape(item["titulo"])
-        if item["tipo"] == "paralelo":
-            return f'<strong>{title}</strong><ul>' + ''.join(f'<li>{node(child)}</li>' for child in children) + '</ul>'
-        return f'<strong>{title}</strong>{sequence(children)}'
-
-    flow = reader.main_map_flow
-    content = ""
-    if flow:
-        content += sequence(flow["etapas"])
-        if flow.get("apoio"):
-            content += '<h3>Apoio, quando necessário</h3><ul>' + ''.join(f'<li>{station(key)}</li>' for key in flow["apoio"]) + '</ul>'
-    else:
-        groups = reader.catalog.get("grupos_paralelos_macroatividades", [])
-        if groups:
-            content += '<h3>Em paralelo</h3><ul>' + ''.join('<li>' + ' e '.join(station(key) for key in group) + '</li>' for group in groups) + '</ul>'
-    rules = ''.join(rule_card(rule, reader.block_link(reader.index, rule["bloco_id"])) for rule in reader.map_rules)
-    if rules:
-        content += '<h3>Regras operacionais</h3><ul>' + rules + '</ul>'
-    graph = reader.catalog.get("grafo_execucao")
-    if graph:
-        content += '<p>Linhas contínuas representam sequência ou consolidação; pontilhadas representam habilitação condicional. Selecione uma estação para ver as relações individuais.</p>'
-        if graph.get("politica"):
-            content += '<ul>' + ''.join(f'<li>{escape(text)}</li>' for text in graph["politica"].values()) + '</ul>'
-        connections = [
-            f'<li>{station(r["origem"])} → {station(r["destino"])} <strong>({escape(r["tipo"])})</strong> — {escape(r["condicao"])}</li>'
-            for r in graph["relacoes"]
-        ]
-        content += '<details><summary>Relações semânticas</summary><ul>' + ''.join(connections) + '</ul></details>'
-    elif reader.map_profile["explicit_transitions"]:
-        connections = []
-        for edge in reader.map_profile["edges"]:
-            kinds = [name for key, name in (("return", "retorno"), ("conditional", "condicional")) if edge[key]]
-            note = f' ({", ".join(kinds)})' if kinds else ""
-            connections.append(f'<li>{escape(nodes[edge["from"]][0])} → {escape(nodes[edge["to"]][0])}{note}</li>')
-        if connections:
-            content += '<details><summary>Conexões declaradas</summary><ul>' + ''.join(connections) + '</ul></details>'
-    for guide, row in reader.guides.items():
-        if row.get("showFlow"):
-            content += f'<p><a data-document-navigation class="theme-button" href="{href(reader.index, reader.guide_pages[guide])}">Explorar o guia completo</a></p>'
-    if not content:
-        return ""
-    return ('<details class="playbook-flow"><summary>' + icon("flow") + '<span>Como o processo flui</span></summary>'
-            '<p>O mapa ilustrado organiza a navegação. A sequência operacional, os paralelismos, as condições e os retornos são descritos aqui.</p>'
-            + content + '</details>')
 
 
 def search_dialog(reader):

@@ -70,3 +70,5 @@ Consulte/atualize `process-content/relevance/<versão>.json` para a revisão exa
 - Validar guides.json e referências de cada revisão, renderização Markdown segura, assets locais e busca.
 - Verificar FLSA gerado do grafo/BPMN vigente, referências contextuais e inversas, Markdown/ZIP, temas e dispositivos.
 - Preservar versões e jornadas anteriores; validar guideIds opcionais no sidecar /2 e evitar criar eventos ou obrigações.
+
+- No índice do mapa, Habilitadores e Guias e técnicas compartilham lista compacta com divisor e superfície neutra, sem cards ou gradientes; mantenha o guia em página própria. Não reintroduza o atalho Como o processo flui: o guia FLSA (quando disponível) e a documentação preservam a leitura de fluxo, regras e relações formais derivadas do JSON. Valide nos dois temas e desktop/mobile.

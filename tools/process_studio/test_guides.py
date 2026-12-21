@@ -33,7 +33,11 @@ class GuidesTests(unittest.TestCase):
         rows = json.loads(self.files[r.search.with_name("indice-busca.json")])
         self.assertEqual(len([row for row in rows if row["tipo"] == "Guia"]), len(r.guides))
         self.assertIn("Gherkin", self.files[r.guide_pages["bdd"]])
-        self.assertIn("Explorar o guia completo", self.files[r.index])
+        self.assertNotIn('class="playbook-flow"', self.files[r.index])
+        self.assertIn('class="playbook-support-links"', self.files[r.index])
+        self.assertIn("Condicional e reutilizável", self.files[r.guide_pages["flsa"]])
+        self.assertIn("Retorno e reteste", self.files[r.guide_pages["flsa"]])
+        self.assertIn("Relações semânticas", self.files[r.guide_pages["flsa"]])
         self.assertIn("Visão de coordenação", self.files[r.guide_pages["flsa"]])
         self.assertIn("processo-bpmn.svg", self.files[r.guide_pages["flsa"]])
         for key, guide in r.guides.items():
@@ -100,7 +104,30 @@ class GuidesTests(unittest.TestCase):
                                 self.assertEqual(page.locator("html").get_attribute("data-sg-theme"), theme)
                                 self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth+1"), (engine,theme,width,path))
                             page.goto((tmp / self.reader.index).resolve().as_uri()+"?skipTour=1")
-                            page.locator(".playbook-guides").click()
+                            support = page.locator(".playbook-support-links")
+                            self.assertEqual(page.locator(".playbook-perspectives .playbook-card").count(), 2)
+                            self.assertEqual(page.locator(".playbook-flow").count(), 0)
+                            self.assertEqual(support.locator("a").count(), 2)
+                            support.scroll_into_view_if_needed()
+                            page.mouse.move(0, 0)
+                            self.assertTrue(support.evaluate("""el => {
+                                const rows = [...el.querySelectorAll('a')];
+                                const [a,b] = rows.map(row => row.getBoundingClientRect());
+                                const css = getComputedStyle(el);
+                                const refs = getComputedStyle(document.querySelector('.playbook-context-links'));
+                                return Math.abs(a.bottom - b.top) < 1 &&
+                                    Math.abs(a.width-b.width) < 1 && Math.abs(a.left-b.left) < 1 &&
+                                    css.backgroundColor === refs.backgroundColor &&
+                                    css.borderRadius === refs.borderRadius &&
+                                    rows.every(row => getComputedStyle(row).backgroundImage === 'none' &&
+                                        getComputedStyle(row).backgroundColor === 'rgba(0, 0, 0, 0)' &&
+                                        getComputedStyle(row.firstElementChild).backgroundImage === 'none' &&
+                                        row.scrollWidth <= row.clientWidth + 1);
+                            }"""), (engine, theme, width))
+                            support.locator(".playbook-enablers").click()
+                            self.assertTrue(page.locator('[data-map-library="playbook-enablers"]').is_visible())
+                            page.locator('[data-map-library="playbook-enablers"] [data-library-close]').click()
+                            support.locator(".playbook-guides").click()
                             page.wait_for_url("**/guias/index.html")
                             self.assertEqual(page.locator(".guide-card").count(), 19)
                             page.get_by_text("BDD e Gherkin",exact=True).first.click()

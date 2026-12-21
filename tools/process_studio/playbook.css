@@ -443,7 +443,7 @@ body:has(.playbook-home) .page-heading { display: none; }
   background: var(--sg-surface);
 }
 .playbook-card:hover { border-color: var(--playbook-accent); }
-.playbook-card:focus-visible, .playbook-context-links a:focus-visible {
+.playbook-card:focus-visible, :is(.playbook-context-links, .playbook-support-links) a:focus-visible {
   outline: 2px solid var(--playbook-accent);
   outline-offset: -3px;
 }
@@ -484,14 +484,14 @@ body:has(.playbook-home) .page-heading { display: none; }
 }
 
 
-.playbook-context-links {
+:is(.playbook-context-links, .playbook-support-links) {
   display: grid;
   overflow: hidden;
   border: 1px solid var(--sg-border);
   border-radius: 15px;
   background: var(--sg-surface);
 }
-.playbook-context-links a {
+:is(.playbook-context-links, .playbook-support-links) a {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -500,9 +500,9 @@ body:has(.playbook-home) .page-heading { display: none; }
   color: var(--sg-text);
   text-decoration: none;
 }
-.playbook-context-links a + a { border-top: 1px solid var(--sg-border); }
-.playbook-context-links a:hover { background: color-mix(in srgb, var(--playbook-accent) 8%, var(--sg-surface)); }
-.playbook-context-links svg { width: 22px; height: 22px; flex: none; fill: none; stroke: var(--playbook-accent); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+:is(.playbook-context-links, .playbook-support-links) a + a { border-top: 1px solid var(--sg-border); }
+:is(.playbook-context-links, .playbook-support-links) a:hover { background: color-mix(in srgb, var(--playbook-accent) 8%, var(--sg-surface)); }
+:is(.playbook-context-links, .playbook-support-links) svg { width: 22px; height: 22px; flex: none; fill: none; stroke: var(--playbook-accent); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .playbook-reference-label { display: grid; gap: 3px; min-width: 0; flex: 1; }
 .playbook-reference-label strong { font-weight: 550; }
 .playbook-reference-label small { color: var(--sg-secondary); font-size: .78rem; }
@@ -628,29 +628,14 @@ html[data-sg-theme="light"] .map-definition-tooltip { background: var(--sg-surfa
 }
 
 
-/* Formal rules are available in the map without replacing its navigation. */
-.playbook-flow {
-  border: 1px solid var(--sg-border);
-  border-radius: var(--radius-control);
-  background: var(--sg-surface);
-  padding: 12px;
-  margin-block: 12px;
-  font-size: .85rem;
-  overflow-wrap: anywhere;
+/* Compact sibling links share the references list styling and a neutral icon slot. */
+.playbook-support-links { margin-top: 12px; }
+.playbook-support-icon {
+  width: 50px; flex: none; display: flex; align-items: center; justify-content: center;
+  flex-wrap: wrap; gap: 4px; background: none;
 }
-.playbook-flow > summary { display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600; }
-.playbook-flow > summary::after { content: "›"; margin-left: auto; color: var(--playbook-accent); }
-.playbook-flow[open] > summary::after { transform: rotate(90deg); }
-.playbook-flow > summary svg { width: 22px; height: 22px; fill: none; stroke: var(--playbook-accent); stroke-width: 1.7; }
-.playbook-flow ol, .playbook-flow ul { padding-inline-start: 20px; margin-block: 8px; }
-.playbook-flow li { margin-block: 5px; }
-.playbook-flow h3 { font-size: .9rem; margin-block: 14px 6px; }
-.playbook-flow p { margin-block: 8px; }
+.playbook-support-icon .enabler-icon { width: 22px; height: 22px; stroke: currentColor; }
 
-.playbook-enablers { grid-column: 1 / -1; grid-template-columns: 76px 1fr; grid-template-rows: auto auto; }
-.playbook-enablers .playbook-art { grid-row: 1 / 3; aspect-ratio: auto; height: 100%; background: transparent; }
-.enabler-pair { display: flex; align-items: center; gap: 6px; }
-.playbook-enablers .enabler-icon { width: 25px; height: 25px; stroke: currentColor; }
 .enabler-map-status:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0; }
 .map-station.enabler-related { filter: drop-shadow(0 0 9px var(--sg-primary)); }
 .map-station.enabler-unrelated { opacity: .35; }
@@ -682,8 +667,6 @@ html[data-sg-theme="light"] .map-definition-tooltip { background: var(--sg-surfa
   .phase-relevance[open] > :not(summary) { animation: none; }
 }
 
-.playbook-guides .playbook-art { display: grid; place-items: center; }
-.playbook-guides .playbook-art svg { width: 46px; height: 46px; fill: none; stroke: currentColor; stroke-width: 1.5; }
 .playbook-home .guide-links { margin-block: 14px; }
 .playbook-home .guide-links ul { margin: 6px 0 0; padding-inline-start: 20px; }
 .playbook-home .guide-links li { margin-block: 6px; }

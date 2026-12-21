@@ -9,6 +9,7 @@ from urllib.parse import urlsplit
 from jsonschema import Draft202012Validator
 from markdown_it import MarkdownIt
 from tools.process_studio.preview import href, section
+from tools.process_studio.process_map import rule_card
 
 
 def _index(rows, label):
@@ -144,6 +145,24 @@ def detail_html(reader, page, key):
                        + (f'<h3>Apoio, quando necessário</h3><div class="guide-support">{support}</div>' if support else ""))
     if guide.get("showFlow"):
         flow += reader.exports.figure(page)
+        # Keep the formal rules and semantic connections formerly shown in the map
+        # directory available here, projected from the same versioned source.
+        graph = reader.catalog.get("grafo_execucao", {})
+        rules = "".join(rule_card(rule, reader.block_link(page, rule["bloco_id"])) for rule in reader.map_rules)
+        policies = "".join(f'<li>{escape(text)}</li>' for text in graph.get("politica", {}).values())
+        def station_link(key):
+            return f'<a href="{href(page, reader.section_pages[reader.macro_index[key]["secao_id"]])}">{escape(reader.macros[key]["nome"])}</a>'
+        relations = "".join(
+            f'<li>{station_link(row["origem"])} → {station_link(row["destino"])} '
+            f'<strong>({escape(row["tipo"])})</strong> — {escape(row["condicao"])}</li>'
+            for row in graph.get("relacoes", []))
+        operational = (f'<h3>Regras operacionais</h3><ul>{rules}</ul>' if rules else "")
+        operational += f'<ul>{policies}</ul>' if policies else ""
+        operational += f'<details><summary>Relações semânticas</summary><ul>{relations}</ul></details>' if relations else ""
+        if reader.map_page:
+            operational += f'<p><a href="{href(page, reader.map_page)}">Consultar fluxo operacional completo</a></p>'
+        if operational:
+            flow += section("Regras e relações do processo", operational)
     sources = "<ul>" + "".join(f"<li>{escape(s)}</li>" for s in guide["sources"]) + "</ul>"
     body = (f'<article class="panel document guide-document"><p class="guide-summary">{escape(guide["summary"])}</p>'
             f'</article>{flow}<article class="panel document guide-document">{guide["html"]}</article>')

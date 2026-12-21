@@ -97,7 +97,8 @@ try:
             for name in ("Glossário", "Documentação do processo"):
                 assert page.locator('.playbook-context-links').get_by_text(name, exact=True).count() == 1
             assert page.locator('.playbook-context-links a').count() == 2
-            assert page.locator('.playbook-flow').count() == 1
+            assert page.locator('.playbook-flow').count() == 0
+            assert page.locator('.playbook-support-links a').count() == 2
             assert page.locator('.map-controls [data-map-action="pause"]').count() == 0
             assert page.locator('.map-controls [data-map-action="zoom-in"]').is_visible()
             page.set_viewport_size({"width": 390, "height": 844})
