@@ -140,6 +140,26 @@ def assert_macro_hierarchy(page):
         panel = page.locator(f'[data-station-detail="{station}"]')
         assert panel.is_visible()
         assert not panel.locator("[data-phase-shortcut]").count()
+        toggle = panel.locator("[data-phase-toggle]")
+        options = panel.locator(".phase-options")
+        assert options.is_hidden() and toggle.get_attribute("aria-expanded") == "false"
+        assert not panel.get_by_text("Abrir seção completa", exact=True).count()
+        toggle.click()
+        assert options.is_visible() and options.locator("li").count() == len(stations)
+        assert options.locator('[aria-current="step"]').count() == 1
+        assert options.evaluate("node => node.scrollWidth <= node.clientWidth + 1")
+        page.keyboard.press("Escape")
+        assert options.is_hidden() and toggle.evaluate("node => node === document.activeElement")
+        if station == stations[0]:
+            toggle.click()
+            option = options.locator(".phase-option").last
+            destination = option.get_attribute("data-map-select")
+            option.click()
+            target = page.locator(f'[data-station-detail="{destination}"]')
+            assert target.is_visible() and target.locator(".phase-options").is_hidden()
+            page.go_back()
+            panel.wait_for(state="visible")
+            assert options.is_hidden()
         assert panel.evaluate("""node => {
           const within = selector => node.querySelector(selector);
           const before = (a,b) => !a || !b || !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
@@ -248,7 +268,8 @@ def verify(site):
                             page.locator(f'.playbook-phases [data-map-select="{station}"]').click()
                             panel = page.locator(f'[data-station-detail="{station}"]')
                             assert panel.is_visible(), (station, width, theme)
-                            assert panel.locator(".execution-relations").count() == 1
+                            assert panel.locator(".phase-options [data-relation-other]").count() > 0
+                            assert not panel.locator(".execution-relations").count()
                             assert page.locator(f'.map-station[data-station="{station}"]').get_attribute("aria-current") == "true"
                             selected_label = page.locator(f'.map-station[data-station="{station}"] .station-label')
                             active_halo = selected_label.evaluate(

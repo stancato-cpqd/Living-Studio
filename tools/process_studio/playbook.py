@@ -84,7 +84,59 @@ def phase_activity_roles(reader, activity_id):
     return f'<div class="phase-activity-roles"><h4>Papéis envolvidos</h4>{links}</div>' if links else ""
 
 
-def phase_detail(reader, key, position, total, next_key=None):
+def phase_navigation(key, order, nodes, relations):
+    """Reading order is independent of execution dependencies and returns."""
+    index = order.index(key)
+    by_station = {other: [] for other in order}
+    for relation in relations:
+        start, end = relation["origem"], relation["destino"]
+        if key not in (start, end):
+            continue
+        other = end if start == key else start
+        direction = "Saída" if start == key else "Entrada"
+        if start == end:
+            direction = "Retorno"
+        by_station[other].append(
+            f'<span data-relation-other="{escape(other)}"><b>{direction} · '
+            f'{escape(relation["tipo"])}</b> — {escape(relation["condicao"])}</span>')
+
+    def link(other, content, style):
+        return (f'<a class="{style}" href="#estacao-{quote(other, safe="")}" '
+                f'data-map-select="{escape(other)}">{content}</a>')
+
+    def step(offset, label, style, arrow):
+        if not 0 <= index + offset < len(order):
+            return ""
+        other = order[index + offset]
+        caption = f'<span><small>{label}</small>{escape(nodes[other][0])}</span>'
+        glyph = f'<span aria-hidden="true">{arrow}</span>'
+        return link(other, glyph + caption if offset < 0 else caption + glyph, style)
+
+    previous = step(-1, "Atividade anterior", "phase-previous", "←")
+    following = step(1, "Próxima atividade", "phase-next", "→")
+    rows = []
+    for other in order:
+        title, description, _ = nodes[other]
+        context = "".join(by_station[other]) or escape(description)
+        current = ' <small>Atual</small>' if other == key else ''
+        content = (f'{icon(other, size=20)}<span><strong>{escape(title)}</strong>{current}'
+                   f'<span class="phase-context">{context}</span></span>')
+        row = (f'<span aria-current="step">{content}</span>' if other == key
+               else link(other, content, "phase-option"))
+        rows.append(f'<li>{row}</li>')
+    menu_id = f"phase-options-{escape(key)}"
+    label = "" if following else "Todas as atividades"
+    return (f'<nav class="phase-footer" aria-label="Navegar pelo processo">'
+            f'<div class="phase-controls">{previous}<div class="phase-split">{following}'
+            f'<button type="button" aria-controls="{menu_id}" aria-expanded="false" '
+            f'aria-label="Todas as atividades e conexões" data-phase-toggle>{label}'
+            '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+            'stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div></div>'
+            f'<div id="{menu_id}" class="phase-options" hidden><strong>Navegar pelo processo</strong>'
+            f'<ul>{"".join(rows)}</ul></div></nav>')
+
+
+def phase_detail(reader, key, position, total):
     macro = reader.macro_index[key]
     section = reader.sections[macro["secao_id"]]
     title = escape(reader.macros[key]["nome"])
@@ -183,11 +235,6 @@ def phase_detail(reader, key, position, total, next_key=None):
         highlights = [(kind, markup.replace('<h3 tabindex="-1">', aliases + '<h3 tabindex="-1">', 1)
                        if kind else markup) for kind, markup in highlights]
     destination = href(page, reader.section_pages[macro["secao_id"]])
-    advance = ""
-    if next_key is not None:
-        following = href(page, reader.section_pages[reader.macro_index[next_key]["secao_id"]])
-        advance = (f'<a class="phase-next" data-map-select="{escape(next_key)}" href="{following}">'
-                   'Próxima fase <span aria-hidden="true">→</span></a>')
     objective = render(macro.get("objetivo_bloco_ids", ()), "objective")
     heading = f'<header class="phase-heading"><span>{position:02}/{total:02}</span><h2>{title}</h2></header>'
     guidance = (f'<section class="phase-guidance"><h3>Orientações e referências</h3>{"".join(sections)}</section>'
@@ -203,7 +250,7 @@ def phase_detail(reader, key, position, total, next_key=None):
 {"".join(markup for _, markup in sorted(highlights, key=lambda group: group[0]))}
 {guidance}
 {guide_context(reader, page, key)}
-<footer class="phase-footer"><a data-station-open href="{destination}">Abrir seção completa</a>{advance}</footer>"""
+<a hidden data-station-open href="{destination}"></a>"""
 
 
 def phase_records(reader, key, block_id, mode, anchor):

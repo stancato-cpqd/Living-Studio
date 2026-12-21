@@ -430,7 +430,7 @@ def map_body(route, profile, nodes, rule_sources, *, playbook_sidebar=None, stat
             detail = (f'<p class="record-id">{escape(key)}</p><h2>{escape(title)}</h2>'
                       f'{paragraph(description)}{selected_rules}{link}')
         relations = [r for r in profile.get("context_relations", ()) if key in (r["origem"], r["destino"])]
-        if relations:
+        if relations and playbook_details is None:
             def station_link(k):
                 return f'<a data-map-select="{escape(k)}" href="#estacao-{escape(k)}">{escape(nodes[k][0])}</a>'
             rows = "".join(f'<li data-relation-other="{escape(r["destino"] if r["origem"] == key else r["origem"])}"><strong>{escape(r["tipo"].capitalize())}:</strong> {station_link(r["origem"])} → {station_link(r["destino"])}. {escape(r["condicao"])}</li>' for r in relations)

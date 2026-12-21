@@ -76,8 +76,20 @@
     ], { duration: 440, easing: 'cubic-bezier(.2, .65, .25, 1)' });
   }
 
+  function toggleActivities(button, expanded) {
+    button.setAttribute('aria-expanded', String(expanded));
+    const options = document.getElementById(button.getAttribute('aria-controls'));
+    options.hidden = !expanded;
+    if (expanded) {
+      button.focus({preventScroll: true});
+      button.closest('.phase-controls').scrollIntoView({block: 'start'});
+    }
+  }
+
   function reveal(animate = true, previewStation = undefined) {
     const previous = current;
+    selection.querySelectorAll('[data-phase-toggle][aria-expanded="true"]')
+      .forEach(button => toggleActivities(button, false));
     current = previewStation === undefined ? stations.get(location.hash.slice(1)) || null : previewStation;
     home?.dispatchEvent(new Event('playbook:reset-reader'));
     home?.dispatchEvent(new Event('process:clear-navigation-highlight', {bubbles: true}));
@@ -165,6 +177,16 @@
     home.addEventListener('playbook:content', ({detail}) => {
       if (detail.matches('[data-find-preview]')) setSidebar(true);
     });
+    // Close the disclosure before document-level glossary and map shortcuts.
+    window.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || !selection.contains(event.target)) return;
+      const expanded = selection.querySelector('[data-phase-toggle][aria-expanded="true"]');
+      if (expanded) {
+        event.preventDefault();
+        toggleActivities(expanded, false);
+        expanded.focus();
+      }
+    }, true);
     home.addEventListener('keydown', event => {
       if (event.key !== 'Escape' || event.defaultPrevented || event.target.closest('dialog')) return;
       if (current && panel.contains(event.target)) {
@@ -257,6 +279,11 @@
       }
     });
     home.addEventListener('click', event => {
+      const toggle = event.target.closest('[data-phase-toggle]');
+      if (toggle) {
+        toggleActivities(toggle, toggle.getAttribute('aria-expanded') !== 'true');
+        return;
+      }
       const link = event.target.closest('[data-map-select]');
       if (link) {
         selectStation(event, stationByKey.get(link.dataset.mapSelect));
