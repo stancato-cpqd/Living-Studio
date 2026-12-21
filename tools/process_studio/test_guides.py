@@ -83,7 +83,7 @@ class GuidesTests(unittest.TestCase):
     def test_themes_and_responsive_guide_pages(self):
         from playwright.sync_api import sync_playwright
         with TemporaryDirectory() as tmp:
-            tmp = Path(tmp)
+            tmp = Path(tmp) / "site"
             write_preview(tmp, self.files, self.assets)
             with sync_playwright() as pw:
                 for engine in ("chromium", "webkit"):
