@@ -197,7 +197,18 @@ def assert_macro_hierarchy(page):
             owner.open = wasOpen;
             return valid;
           });
-          return nestedValid && !within('.phase-overview') && before(objective,completion) &&
+          const collaborations = [...node.querySelectorAll('.phase-collaboration')];
+          const applicability = [...node.querySelectorAll('details.phase-section')].find(
+            detail => detail.querySelector(':scope > summary')?.textContent.trim() === 'Aplicabilidade');
+          const collaborationsValid = collaborations.every(context =>
+            objective.contains(context) && !context.closest('details') &&
+            context.getBoundingClientRect().height > 0 &&
+            context.scrollWidth <= context.clientWidth + 1 &&
+            !!context.querySelector('a[data-map-jump]') && before(context, applicability));
+          return nestedValid && collaborationsValid &&
+                 (!['A','P'].includes(node.dataset.stationDetail) || collaborations.length > 0) &&
+                 (!resources || (resources.tagName === 'DIV' && !resources.querySelector(':scope > h3'))) &&
+                 !within('.phase-overview') && before(objective,completion) &&
                  before(completion,tasks) && before(tasks,resources) &&
                  (!completion || (completion.tagName === 'DETAILS' && !completion.open));
         }"""), station

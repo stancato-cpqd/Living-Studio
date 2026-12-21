@@ -28,6 +28,7 @@ ICONS = {
     "guide": '<path d="M5 3h14v18H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm0 14h14M9 3v9l3-2 3 2V3"/>',
     "book": '<path d="M12 6c-3-3-7-3-10-2v15c3-1 7-1 10 2 3-3 7-3 10-2V4c-3-1-7-1-10 2Zm0 0v15"/>',
     "checklist": '<path d="m3 6 2 2 4-4m-6 10 2 2 4-4m3-5h9m-9 8h9m-18 4h18"/>',
+    "collaboration": '<circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="9" r="2"/><path d="M6 7v10m0-2c0-4 4-6 10-6"/>',
     "filter": '<path d="M4 4h16l-6 7v6l-4 3v-9Z"/>',
     "blocks": '<rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/>',
     "shield": '<path d="M12 3 20 6v6c0 5-4 8-8 9-4-1-8-4-8-9V6Z"/><path d="m9 12 2 2 4-4"/>',
@@ -235,7 +236,7 @@ def phase_detail(reader, key, position, total):
             groups.append((block.get("texto", ""), block_id, []))
         elif groups:
             groups[-1][2].append(block_id)
-    sections, overview, completion, highlights, flow_anchors = [], [], [], [], []
+    sections, overview, collaboration, completion, highlights, flow_anchors = [], [], [], [], [], []
     for i, (heading, heading_id, block_ids) in enumerate(sorted(
         groups, key=lambda group: PHASE_SECTION_ORDER.get(group[0].strip().casefold(), len(PHASE_SECTION_ORDER))
     )):
@@ -278,13 +279,26 @@ def phase_detail(reader, key, position, total):
             completion.append(phase_subsection(heading, "checklist", render(block_ids, f"section-{i}"),
                               css="phase-completion phase-section", collapsible=True,
                               count=f"{count} {'critério' if count == 1 else 'critérios'}" if count else None, anchor=heading_anchor))
+        elif heading_key.startswith(("atividade colaborativa", "atividades colaborativas")):
+            # Keep collaborative context in the description, with the original heading
+            # and block anchors; resolve the related macro from the version's catalog.
+            heading_text = escape(heading)
+            for other in reader.macro_index:
+                name = reader.macros[other]["nome"]
+                if other != key and heading_key.endswith(name.casefold()):
+                    heading_text = escape(heading.strip()[:-len(name)]) + map_link(reader, other, name)
+                    break
+            collaboration.append(
+                f'<div class="phase-collaboration" id="{heading_anchor}">'
+                f'<p class="phase-collaboration-label">{icon("collaboration")}<span>{heading_text}</span></p>'
+                f'{render(block_ids, f"section-{i}")}</div>')
         else:
             symbol = ("filter" if heading_key == "aplicabilidade" else
                       "shield" if heading_key == "riscos e controles" else
                       "checklist" if heading_key == "diretrizes transversais de engenharia" else "book")
             markup = phase_subsection(heading, symbol, render(block_ids, f"section-{i}"),
                                       css="phase-section", collapsible=True, anchor=heading_anchor)
-            if heading_key == "aplicabilidade" or heading_key.startswith(("atividade colaborativa", "atividades colaborativas")):
+            if heading_key == "aplicabilidade":
                 overview.append(markup)
             else:
                 sections.append(markup)
@@ -302,11 +316,11 @@ def phase_detail(reader, key, position, total):
     heading = f'<header class="phase-heading"><span>{position:02}/{total:02}</span><h2>{title}</h2></header>'
     guidance = f'<section class="phase-guidance">{"".join(sections)}</section>' if sections else ""
     enablers = phase_enablers(guidance_html(reader, page, key, macro=True, prefix=f"playbook-{key}-objective-"), is_macro=True)
-    overview_markup = f'<div class="phase-objective">{objective}</div>{"".join(overview)}'
+    overview_markup = f'<div class="phase-objective">{objective}{"".join(collaboration)}</div>{"".join(overview)}'
     resources = ("".join(markup for _, markup in sorted(highlights, key=lambda group: group[0]))
                  + enablers + phase_guides(reader, page, guide_ids) + guidance)
-    resources_markup = (f'<section class="phase-resources"><h3>{icon("layers")}Recursos da macroatividade</h3>'
-                        f'{resources}</section>') if resources else ""
+    # Layout-only wrapper: the resource disclosures are peers, not a titled group.
+    resources_markup = f'<div class="phase-resources">{resources}</div>' if resources else ""
     return f"""
 {heading}
 {overview_markup}

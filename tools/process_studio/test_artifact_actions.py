@@ -179,7 +179,8 @@ class ArtifactActionsTests(unittest.TestCase):
                 self.assertNotIn("phase-flow-label", html[artifacts:guidance])
                 self.assertLess(completion, guidance)
                 self.assertIn("Critérios de conclusão", html[completion:guidance])
-                self.assertIn("Recursos da macroatividade", html[tasks:guidance])
+                self.assertNotIn("Recursos da macroatividade", html)
+                self.assertIn('<div class="phase-resources">', html[tasks:guidance])
                 self.assertIn('class="phase-flow-anchor"', html)
                 expected = {artifact_id for artifact_id, row in reader.artifacts.items()
                             if key in row.get("macro_ids", [])}
@@ -195,7 +196,11 @@ class ArtifactActionsTests(unittest.TestCase):
                         self.assertLess(part.index('class="phase-activity-roles"'), part.index('class="activity-artifacts"'))
                         self.assertEqual(part.count(f'data-role-activity="{activity_id}"'), len(roles))
                 if key in ("A", "P"):
-                    self.assertIn("colaborativ", html[overview:tasks].casefold())
+                    context = html[overview:completion]
+                    self.assertIn('class="phase-collaboration"', context)
+                    self.assertNotRegex(context, r'<summary>[^<]*(?:<[^>]+>)*[^<]*[Cc]olaborativ')
+                    self.assertIn(f'data-map-jump="{ "P" if key == "A" else "A" }"', context)
+                    self.assertLess(context.index('class="phase-collaboration"'), context.index("Aplicabilidade"))
                     self.assertIn("Decomposição e refinamento colaborativos", html[artifacts:guidance])
         setup_artifact = reader.artifacts["ART-023"]
         self.assertTrue(any(interaction.get("papeis_fluxo") for interaction in setup_artifact["interacoes"]))

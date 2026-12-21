@@ -765,9 +765,17 @@ html[data-sg-theme="light"] .map-definition-tooltip { background: var(--sg-surfa
 .playbook-home .phase-tasks, .playbook-home .phase-resources {
   margin-block-start: 18px; padding-block-start: 18px; border-top: 1px solid var(--sg-border);
 }
-.playbook-home .phase-resources > h3 {
-  display: flex; gap: 9px; align-items: center; font-size: 1.125rem; margin: 0 0 12px;
+.playbook-home .phase-collaboration { margin-block: 12px; min-width: 0; overflow-wrap: anywhere; }
+.playbook-home .phase-collaboration-label {
+  display: flex; align-items: flex-start; gap: 8px; color: var(--sg-secondary);
+  font-size: .9375rem; margin-block: 0 6px;
 }
+.playbook-home .phase-collaboration-label > svg {
+  width: 18px; height: 18px; flex: none; margin-block-start: 3px;
+  fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
+}
+.playbook-home .phase-collaboration-label > span { min-width: 0; }
+.playbook-home .phase-collaboration-label a { color: var(--playbook-accent); text-decoration: underline; text-underline-offset: 2px; }
 .playbook-home .phase-resources :is(.phase-records,.phase-guidance) {
   border: 0; margin: 0; padding: 0;
 }
@@ -792,7 +800,6 @@ html[data-sg-theme="light"] .map-definition-tooltip { background: var(--sg-surfa
 .playbook-home :is(.phase-section,.phase-subsection) > summary > span { min-width: 0; }
 .playbook-home .phase-count { margin-inline-start:auto; font-size: .8125rem; color: var(--sg-secondary); flex: none; }
 .playbook-home :is(.phase-section,.phase-subsection) > summary > svg,
-.playbook-home .phase-resources > h3 > svg,
 .playbook-home .phase-activity :is(.phase-subsection,.phase-activity-roles,.activity-artifacts) > h4 > svg {
   width: 18px; height: 18px; flex: none; fill: none; stroke: var(--playbook-accent);
   stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
