@@ -35,6 +35,15 @@
   document.addEventListener('focusin', event => markPointerFocus(event.target), true);
   document.addEventListener('focusout', clearPointerFocus, true);
 
+  const releasePicker = main.querySelector('.release-picker');
+  function closeReleasePickerOutside(event) {
+    if (releasePicker?.open && !releasePicker.contains(event.target)) releasePicker.open = false;
+  }
+  if (releasePicker) {
+    document.addEventListener('click', closeReleasePickerOutside);
+    document.addEventListener('focusin', closeReleasePickerOutside);
+  }
+
   // One transient destination cue for the reader, map, roles and glossary.
   // Keep focus/scroll behavior independent (including keyboard focus-visible).
   let illuminated = null;
@@ -111,6 +120,12 @@
   }
   document.addEventListener('keydown', event => {
     if (event.defaultPrevented) return;
+    if (event.key === 'Escape' && releasePicker?.open) {
+      event.preventDefault();
+      releasePicker.open = false;
+      releasePicker.querySelector('summary').focus({preventScroll: true});
+      return;
+    }
     if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === 'k') {
       const search = document.querySelector('a[href$="busca.html"]');
       if (!search) return;

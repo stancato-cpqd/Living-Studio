@@ -175,10 +175,17 @@ def assert_release_picker(page, version_count):
     picker = page.locator(".playbook-directory .release-picker")
     trigger = picker.locator("summary")
     options = picker.locator(".release-options")
+    heading = page.locator(".playbook-directory h1")
     assert not options.is_visible()
     assert trigger.bounding_box()["height"] >= 44
+    trigger.focus()
+    heading_before = heading.bounding_box()
+    trigger_before = trigger.bounding_box()
     trigger.press("Enter")
     assert options.is_visible()
+    assert heading.bounding_box() == heading_before
+    assert trigger.bounding_box() == trigger_before
+    assert options.bounding_box()["y"] >= trigger_before["y"] + trigger_before["height"]
     assert options.get_by_role("link").count() == version_count
     assert options.locator("[data-map-definition]").count() == 0
     selected = options.locator('[aria-current="true"]')
@@ -194,8 +201,9 @@ def assert_release_picker(page, version_count):
     })""")
     page.keyboard.press("Tab")
     assert options.get_by_role("link").first.evaluate("node => node === document.activeElement")
-    trigger.press("Space")
+    page.keyboard.press("Escape")
     assert not options.is_visible()
+    assert trigger.evaluate("node => node === document.activeElement")
 
 
 def verify(site):
