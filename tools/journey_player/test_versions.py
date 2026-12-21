@@ -171,6 +171,33 @@ def assert_macro_hierarchy(page):
         page.locator("[data-map-clear]").click()
 
 
+def assert_release_picker(page, version_count):
+    picker = page.locator(".playbook-directory .release-picker")
+    trigger = picker.locator("summary")
+    options = picker.locator(".release-options")
+    assert not options.is_visible()
+    assert trigger.bounding_box()["height"] >= 44
+    trigger.press("Enter")
+    assert options.is_visible()
+    assert options.get_by_role("link").count() == version_count
+    assert options.locator("[data-map-definition]").count() == 0
+    selected = options.locator('[aria-current="true"]')
+    assert selected.count() == 1
+    assert selected.locator(".release-label").inner_text() == trigger.inner_text()
+    assert options.get_by_role("link").evaluate_all("""links => links.every(link => {
+      const label = link.querySelector('.release-label');
+      const description = link.querySelector('.release-description');
+      const bounds = link.getBoundingClientRect();
+      return description.textContent.trim() && description.getBoundingClientRect().top >= label.getBoundingClientRect().bottom
+        && bounds.left >= 0 && bounds.right <= innerWidth + 1 && bounds.height >= 44
+        && link.scrollWidth <= link.clientWidth + 1;
+    })""")
+    page.keyboard.press("Tab")
+    assert options.get_by_role("link").first.evaluate("node => node === document.activeElement")
+    trigger.press("Space")
+    assert not options.is_visible()
+
+
 def verify(site):
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
@@ -196,9 +223,7 @@ def verify(site):
                     assert nav.is_visible()
                     assert page.locator("html").get_attribute("data-sg-theme")==theme
                     if len(versions)>1:
-                        nav.locator("summary").click()
-                        assert nav.locator("details a").count()==len(versions)
-                        nav.locator("summary").click()
+                        assert_release_picker(page, len(versions))
                     assert_search_and_activity_icons(page)
                     assert_macro_hierarchy(page)
                     assert_diffuse_labels(page, theme)

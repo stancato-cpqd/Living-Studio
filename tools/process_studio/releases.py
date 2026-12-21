@@ -107,14 +107,32 @@ class Registry:
                             f'>Processo nesta cena · v{escape(v)}</button>'.encode())
 
     def menu(self, reader, page):
-        v = reader.process["versao_proposta"]
+        version = reader.process["versao_proposta"]
+        current_status = "Vigente" if version == self.current else "Histórica"
         target = reader.index.with_name("historico.html")
-        links = ''.join(f'<a data-document-navigation href="{href(page,r.index)}">v{x} · {"Vigente" if x==self.current else "Histórica"}</a>'
-                        for x,r in self.readers.items())
-        switch = f'<details><summary>v{v}</summary>{links}</details>' if len(self.rows)>1 else ''
-        back = f'<a data-document-navigation href="{href(page,self.index)}">Ir para a vigente v{self.current}</a>' if self.current!=v else ''
+        switch = ""
+        if len(self.readers) > 1:
+            options = []
+            for edition, other in self.readers.items():
+                status = "Vigente" if edition == self.current else "Histórica"
+                selected = ' aria-current="true"' if edition == version else ''
+                description = escape(self.notes[edition]["summary"])
+                options.append(
+                    f'<li><a data-document-navigation href="{href(page, other.index)}"{selected}>'
+                    f'<span class="release-label"><strong>v{escape(edition)}</strong> '
+                    f'<span class="release-status">{status}</span></span> '
+                    f'<span class="release-description">{description}</span></a></li>'
+                )
+            switch = (
+                '<details class="release-picker">'
+                f'<summary aria-label="Versão em exibição: v{escape(version)}, {current_status}">'
+                f'<span class="release-label"><strong>v{escape(version)}</strong> '
+                f'<span class="release-status">{current_status}</span></span></summary>'
+                f'<ul class="release-options">{"".join(options)}</ul></details>'
+            )
+        back = f'<a data-document-navigation href="{href(page, self.index)}">Ir para a vigente v{escape(self.current)}</a>' if self.current != version else ''
         return (f'<nav class="release-nav" aria-label="Versões">{switch}{back}'
-                f'<a data-document-navigation href="{href(page,target)}#v-{v}">Histórico de versões</a></nav>')
+                f'<a data-document-navigation href="{href(page, target)}#v-{escape(version)}">Histórico de versões</a></nav>')
 
     def history(self, reader):
         from tools.process_studio.changes import comparison

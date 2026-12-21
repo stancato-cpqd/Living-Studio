@@ -33,7 +33,7 @@
     while (walker.nextNode()) nodes.push(walker.currentNode);
     for (const node of nodes) {
       const parent = node.parentElement;
-      if (parent.closest(selector + ', svg, script, style, [aria-hidden="true"], .phase-artifact-file, .phase-lifecycle-link')) continue;
+      if (parent.closest(selector + ', svg, script, style, [aria-hidden="true"], .phase-artifact-file, .phase-lifecycle-link, .release-options')) continue;
       const matches = [...node.data.matchAll(pattern)];
       if (!matches.length) continue;
       const replacement = document.createDocumentFragment();
