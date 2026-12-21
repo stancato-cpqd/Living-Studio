@@ -13,12 +13,14 @@ from tools.process_studio.apply_release import apply_publication_state
 from tools.process_studio.preview import href, write_process_files
 from tools.process_studio.adapter import read_process
 from tools.process_studio.reader import ProcessReader
+from tools.studio_navigation import FAVICON, favicon_link
 
 
 def write_journey_site(source, output, process_reader=None):
     process_entry = process_reader.index if process_reader is not None else None
     cards = build_journeys(source, output, process_entry=process_entry, process_reader=process_reader)
     write_entry(output, cards, process_entry=process_entry)
+    (output / FAVICON).write_bytes((ROOT / "design-system" / FAVICON).read_bytes())
     (output / ".nojekyll").touch()
     return len(cards)
 
@@ -32,6 +34,7 @@ def write_process_redirect(output, entry):
 <head>
   <meta charset="utf-8">
   <title>Versão vigente do processo</title>
+  {favicon_link(route)}
   <meta http-equiv="refresh" content="0; url={target}">
 </head>
 <body>

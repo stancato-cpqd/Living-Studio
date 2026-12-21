@@ -11,7 +11,7 @@ from tempfile import TemporaryDirectory
 
 from engine.compiler import COMPILER_REVISIONS, prepare_compiler, selected_shared_characters
 from engine.prerendered import apply_visual_package
-from tools.studio_navigation import studio_header, theme_button, tour_button
+from tools.studio_navigation import favicon_link, studio_header, theme_button, tour_button
 from tools.journey_player.process_links import decorate_scene_links, resolve_scene_links, sidecar_path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -378,6 +378,7 @@ def write_entry(output, cards, *, process_entry=None):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Living Studio</title>
+{favicon_link(PurePosixPath("index.html"))}
 <style>{theme_css}\n{card_css}
 * {{ box-sizing:border-box; }}
 body {{ margin:0; background:var(--sg-canvas); color:var(--sg-text); font:1rem/1.5 system-ui,sans-serif; }}
@@ -457,7 +458,8 @@ def build_journeys(source, output, *, process_entry=None, process_reader=None):
             page = decorate_scene_links(page, journey_id, scene_links[journey_id])
             if hasattr(process_reader, "decorate"):
                 page = process_reader.decorate(page, journey_id)
-        (output / "journeys" / f"{journey_id}.html").write_bytes(page)
+        route = PurePosixPath("journeys", f"{journey_id}.html")
+        (output / route).write_bytes(page.replace(b"</head>", favicon_link(route).encode() + b"</head>", 1))
     if covers:
         (output / "covers").mkdir()
         for cover_url, image in covers.items():

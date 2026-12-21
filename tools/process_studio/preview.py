@@ -4,7 +4,7 @@ import argparse
 from functools import cache
 from hashlib import sha256
 from html import escape
-from tools.studio_navigation import studio_header, theme_button
+from tools.studio_navigation import FAVICON, favicon_link, studio_header, theme_button
 from pathlib import Path, PurePosixPath
 from posixpath import relpath
 import re
@@ -203,6 +203,7 @@ def page_html(
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>{escape(title)} · Living Studio</title>
+{favicon_link(page)}
 {styles}
 <script src="{href(page, STATIC / 'theme.js')}"></script>
 {extra_scripts}
@@ -367,6 +368,7 @@ def write_process_files(output, files, extra_assets=()):
 
 def write_preview(output, files, extra_assets=()):
     output.mkdir(parents=True, exist_ok=False)
+    copyfile(DESIGN_SYSTEM / FAVICON, output / FAVICON)
     write_process_files(output, files, extra_assets=extra_assets)
 
 

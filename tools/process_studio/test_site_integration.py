@@ -36,6 +36,9 @@ class SiteIntegrationTests(unittest.TestCase):
         self.assertFalse((output / "processes").exists())
         self.assertIn("Nenhuma jornada publicada.", (output / "index.html").read_text(encoding="utf-8"))
         self.assertTrue((output / ".nojekyll").is_file())
+        self.assertTrue((output / "favicon.png").is_file())
+        self.assertIn('rel="icon" type="image/png" sizes="32x32" href="favicon.png"',
+                      (output / "index.html").read_text(encoding="utf-8"))
 
     def test_combined_build_links_both_modules_under_the_same_site(self):
         output = self.root / "combined"
@@ -47,6 +50,8 @@ class SiteIntegrationTests(unittest.TestCase):
             'href="../../../../index.html">Jornadas</a>',
             (output / "processes/emprestimos/2.0/secoes/reservas.html").read_text(encoding="utf-8"),
         )
+        self.assertIn('href="../../../../favicon.png"',
+                      (output / "processes/emprestimos/2.0/secoes/reservas.html").read_text(encoding="utf-8"))
         self.assertTrue((output / "journeys").is_dir())
         self.assertFalse((output / "processes/emprestimos/index.html").exists())
         self.assertEqual(sorted(p.name for p in output.rglob("*.json")), ["indice-busca.json"])
