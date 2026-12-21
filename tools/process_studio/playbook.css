@@ -812,3 +812,9 @@ html[data-sg-theme="light"] .map-definition-tooltip { background: var(--sg-surfa
 .playbook-home .phase-activity .guide-links li { margin-block: 4px; }
 .playbook-home .phase-resources > :is(.enabler-group,.guide-links) { margin: 0; }
 .playbook-home .phase-resources .phase-subsection > summary { font-size: 1.125rem; }
+
+/* Contextual guidance belongs to its resource disclosure, not to the top level. */
+.playbook-home .phase-records .phase-record-notes { margin-block: 6px 0; min-width: 0; }
+.playbook-home .phase-records .phase-record-notes > summary { font-size: .9375rem; font-weight: 550; }
+.playbook-home .phase-records .phase-record-notes > summary > svg { width: 16px; height: 16px; color: var(--sg-secondary); stroke: currentColor; }
+.playbook-home .phase-records .phase-record-notes .phase-subsection-body { padding-inline-start: 24px; }

@@ -200,6 +200,8 @@ class ArtifactActionsTests(unittest.TestCase):
         setup_artifact = reader.artifacts["ART-023"]
         self.assertTrue(any(interaction.get("papeis_fluxo") for interaction in setup_artifact["interacoes"]))
         discovery = phase_detail(reader, "D", 1, 7)
+        self.assertIn('class="phase-subsection phase-record-notes"', discovery)
+        self.assertNotIn('<details class="phase-section"><summary>Orientações de responsabilidade</summary>', discovery)
         prd = discovery.split('data-phase-artifact="ART-004"', 1)[1].split("</details>", 1)[0]
         for activity in ("Compreender o problema", "Explorar alternativas de solução",
                          "Avaliar hipóteses e viabilidade", "Definir e consolidar a solução"):

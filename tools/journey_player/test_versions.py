@@ -179,7 +179,25 @@ def assert_macro_hierarchy(page):
           const before = (a,b) => !a || !b || !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
           const objective = within('.phase-objective'), completion = within('.phase-completion');
           const tasks = within('.phase-tasks'), resources = within('.phase-resources');
-          return !within('.phase-overview') && before(objective,completion) &&
+          const nestedNotes = [...node.querySelectorAll('.phase-record-notes')];
+          const nestedValid = nestedNotes.every(note => {
+            const owner = note.parentElement?.parentElement;
+            if (!owner?.matches('.phase-records > details.phase-section') || note.open) return false;
+            const title = note.querySelector(':scope > summary').textContent;
+            const parentTitle = owner.querySelector(':scope > summary').textContent;
+            if (!(title.includes('responsabilidade') ? parentTitle.includes('Papéis e responsabilidades') :
+                 parentTitle.includes('Artefatos'))) return false;
+            const wasOpen = owner.open;
+            owner.open = true;
+            note.open = true;
+            const valid = note.scrollWidth <= note.clientWidth + 1 &&
+              parseFloat(getComputedStyle(note.querySelector(':scope > summary')).fontSize) <
+              parseFloat(getComputedStyle(owner.querySelector(':scope > summary')).fontSize);
+            note.open = false;
+            owner.open = wasOpen;
+            return valid;
+          });
+          return nestedValid && !within('.phase-overview') && before(objective,completion) &&
                  before(completion,tasks) && before(tasks,resources) &&
                  (!completion || (completion.tagName === 'DETAILS' && !completion.open));
         }"""), station

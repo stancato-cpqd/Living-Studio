@@ -254,24 +254,25 @@ def phase_detail(reader, key, position, total):
                 continue
             heading_anchor = f"{heading_anchor}-notes"
         special = {"responsabilidades_macro", "artefatos_macro"}
-        cards = []
-        role_first = False
-        for block_id in block_ids:
-            mode = reader.blocks[block_id].get("modo")
-            if mode in special:
+        record_ids = [block_id for block_id in block_ids if reader.blocks[block_id].get("modo") in special]
+        if record_ids:
+            remaining = [block_id for block_id in block_ids if block_id not in record_ids]
+            role_first = any(reader.blocks[block_id]["modo"] == "responsabilidades_macro" for block_id in record_ids)
+            # Attach the original contextual guidance to its parent inventory rather
+            # than presenting it as an independent resource. Preserve all block IDs.
+            owner_mode = "responsabilidades_macro" if role_first else "artefatos_macro"
+            owner_id = next(block_id for block_id in record_ids if reader.blocks[block_id]["modo"] == owner_mode)
+            note_title = "Orientações de responsabilidade" if role_first else "Orientações sobre artefatos"
+            notes = phase_subsection(note_title, "checklist", render(remaining, f"section-{i}"),
+                                     css="phase-subsection phase-record-notes", collapsible=True)
+            cards = []
+            for block_id in record_ids:
+                mode = reader.blocks[block_id]["modo"]
                 anchor = f"{phase_id}-record-{escape(block_id)}"
                 shortcuts.setdefault(mode, anchor)
-                cards.append(phase_records(reader, key, block_id, mode, anchor))
-                role_first = role_first or mode == "responsabilidades_macro"
-        if cards:
-            remaining = [block_id for block_id in block_ids if reader.blocks[block_id].get("modo") not in special]
-            notes = ""
-            if remaining:
-                note_title = "Orientações de responsabilidade" if role_first else "Orientações sobre artefatos"
-                notes = (f'<details class="phase-section"><summary>{note_title}</summary>'
-                         f'{render(remaining, f"section-{i}")}</details>')
-            highlights.append((not role_first, f'<section class="phase-records" id="{heading_anchor}">{"".join(cards)}'
-                               f'{notes}</section>'))
+                cards.append(phase_records(reader, key, block_id, mode, anchor,
+                                           notes=notes if block_id == owner_id else ""))
+            highlights.append((not role_first, f'<section class="phase-records" id="{heading_anchor}">{"".join(cards)}</section>'))
         elif heading_key == "critérios de conclusão":
             count = sum(bool(reader.blocks[bid].get("texto", "").strip()) for bid in block_ids)
             completion.append(phase_subsection(heading, "checklist", render(block_ids, f"section-{i}"),
@@ -315,12 +316,12 @@ def phase_detail(reader, key, position, total):
 <a hidden data-station-open href="{destination}"></a>"""
 
 
-def phase_records(reader, key, block_id, mode, anchor):
+def phase_records(reader, key, block_id, mode, anchor, *, notes=""):
     description = reader.blocks[block_id].get("descricao") if block_id else None
     note = f'<p class="phase-record-note">{escape(description)}</p>' if description else ""
     if mode == "responsabilidades_macro":
         links = phase_role_links(reader, reader.macro_roles(key), macro_id=key)
-        return phase_subsection("Papéis e responsabilidades", "roles", links + note,
+        return phase_subsection("Papéis e responsabilidades", "roles", links + note + notes,
                                 css="phase-section", collapsible=True, anchor=anchor)
     activities = list(reader.macros[key]["subatividades"])
     contexts = [row for row in reader.catalog.get("contextos_adicionais", []) if key in row.get("macro_ids", [])]
@@ -352,7 +353,7 @@ def phase_records(reader, key, block_id, mode, anchor):
     inventory = disclosure(reader, key, "artifacts", items, wrap)
     content = ('<p class="phase-record-note">Interações previstas por atividade, conforme aplicabilidade. '
                'A ordem de leitura não determina uma sequência de execução.</p>' + inventory
-               + (note if description and not description.startswith("Inventário, interações e condições reconciliadas") else ""))
+               + (note if description and not description.startswith("Inventário, interações e condições reconciliadas") else "") + notes)
     return phase_subsection("Artefatos", "artifact", content, css="phase-section", collapsible=True,
                             count=len(artifacts), anchor=anchor)
 
