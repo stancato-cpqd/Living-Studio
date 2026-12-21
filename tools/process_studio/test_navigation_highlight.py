@@ -150,7 +150,9 @@ class NavigationHighlightTests(unittest.TestCase):
                     browser = getattr(playwright, engine).launch()
                     page = browser.new_page(viewport={"width": 390, "height": 844},
                                             has_touch=True, is_mobile=True)
-                    page.set_content("""
+                    page.route("https://test.invalid/**", lambda route: route.fulfill(
+                        content_type="text/html", body="""
+                      <!doctype html><meta name="viewport" content="width=device-width, initial-scale=1">
                       <main class="playbook-home">
                         <button id="origin">Abrir papel</button>
                         <div class="map-role-content">
@@ -159,11 +161,16 @@ class NavigationHighlightTests(unittest.TestCase):
                         </div>
                         <details hidden data-map-term id="map-term-item"><summary>Item de Desenvolvimento</summary>
                           <p>Definição contextual.</p></details>
-                      </main>""")
+                      </main>"""))
+                    page.goto("https://test.invalid/glossary-focus.html")
                     page.add_style_tag(content="""
                       body { padding: 16px; font-size: 16px; }
-                      #heading { margin-top: 32px; }
+                      .playbook-home { display: flex; flex-direction: column; gap: 24px; }
+                      #origin { align-self: flex-start; min-height: 44px; }
+                      #heading { min-height: 44px; }
                       #description { margin-top: 80px; }
+                      #description [data-map-definition] { cursor: pointer; }
+                      #map-definition-tooltip { position: fixed; inset: auto; margin: 0; max-width: 250px; }
                     """)
                     page.add_script_tag(path=str(ROOT / "playbook-terms.js"))
                     page.evaluate("""() => document.querySelector('#origin').addEventListener('click', () => {

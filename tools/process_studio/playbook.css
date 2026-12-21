@@ -354,6 +354,7 @@ html[data-sg-theme="light"] .phase-split { color: white; }
   text-decoration: underline dotted;
   text-underline-offset: .21em;
 }
+.playbook-home [data-map-definition][tabindex] { cursor: pointer; }
 .playbook-home [aria-describedby="map-definition-tooltip"] { color: var(--playbook-accent); }
 .map-definition-tooltip {
   position: fixed;
