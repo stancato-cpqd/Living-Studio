@@ -1,6 +1,14 @@
 """Shared global navigation for the integrated static site."""
 from html import escape
+from pathlib import PurePosixPath
 from posixpath import relpath
+
+FAVICON = PurePosixPath("favicon.png")
+
+
+def favicon_link(page):
+    url = relpath(FAVICON, page.parent)
+    return f'<link rel="icon" type="image/png" sizes="32x32" href="{url}">'
 
 GEAR = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m10 2-1 3-2 1-3-1-2 3 2 2v4l-2 2 2 3 3-1 2 1 1 3h4l1-3 2-1 3 1 2-3-2-2v-4l2-2-2-3-3 1-2-1-1-3z"/></svg>'
 
