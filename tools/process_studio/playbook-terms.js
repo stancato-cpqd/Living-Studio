@@ -67,6 +67,24 @@
   let trigger;
   let owner;
   let timer;
+  let tabIntent = false;
+  let keyboardOwner;
+  let touchTerm;
+
+  // Safari may consider focus() after a tap or keyboard activation focus-visible.
+  // Only an actual Tab traversal opts in to the keyboard focus tooltip.
+  document.addEventListener('keydown', event => {
+    tabIntent = event.isTrusted && event.key === 'Tab';
+  }, true);
+  document.addEventListener('keyup', event => {
+    if (event.key === 'Tab') tabIntent = false;
+  }, true);
+  document.addEventListener('pointerdown', event => {
+    tabIntent = false;
+    keyboardOwner = null;
+    touchTerm = event.pointerType === 'touch' && event.target instanceof Element
+      ? event.target.closest('[data-map-definition][tabindex]') : null;
+  }, true);
 
   function hide() {
     clearTimeout(timer);
@@ -106,8 +124,10 @@
     return node.matches(selector) ? node : node.matches('a, summary, button') ? node.querySelector(selector) : null;
   }
 
-  home.addEventListener('pointerover', event => {
-    if (event.pointerType === 'touch') return;
+  // A pointerover can be synthesized when a dialog opens under a stationary
+  // pointer. Require actual mouse/pen movement instead of a layout transition.
+  home.addEventListener('pointermove', event => {
+    if (!event.isTrusted || !['mouse', 'pen'].includes(event.pointerType)) return;
     if (tooltip.contains(event.target)) {
       clearTimeout(timer);
       return;
@@ -123,24 +143,37 @@
     timer = setTimeout(() => {
       const active = document.activeElement;
       const focused = focusTerm(active);
-      if (focused && active.matches(':focus-visible') && home.contains(focused)) show(focused, active);
+      if (focused && keyboardOwner === active && home.contains(focused)) show(focused, active);
       else hide();
     }, 180);
   });
   home.addEventListener('focusin', event => {
+    const intentional = tabIntent;
+    tabIntent = false;
     const term = focusTerm(event.target);
-    if (term && event.target.matches(':focus-visible')) show(term, event.target);
+    keyboardOwner = intentional && term ? event.target : null;
+    if (keyboardOwner) show(term, keyboardOwner);
     else if (term !== trigger) hide();
   });
   home.addEventListener('click', event => {
-    if (event.pointerType !== 'touch') return;
     const term = event.target.closest('[data-map-definition][tabindex]');
-    if (term) show(term);
+    const explicitTouch = event.pointerType === 'touch' || term && term === touchTerm;
+    touchTerm = null;
+    if (event.isTrusted && explicitTouch && term) show(term);
   });
-  home.addEventListener('focusout', () => hide());
+  home.addEventListener('focusout', () => {
+    keyboardOwner = null;
+    hide();
+  });
+  home.addEventListener('process:navigation-highlight', () => {
+    keyboardOwner = null;
+    tabIntent = false;
+    hide();
+  });
   document.addEventListener('keydown', event => {
     if (event.key !== 'Escape' || !trigger) return;
     event.preventDefault();
+    keyboardOwner = null;
     hide();
   }, true);
   home.addEventListener('scroll', event => {

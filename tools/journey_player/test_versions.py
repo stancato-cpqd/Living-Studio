@@ -299,6 +299,7 @@ def assert_role_hierarchy(page):
           return a.top >= b.top - 1 && a.bottom <= b.bottom + 1 && body.scrollWidth <= body.clientWidth + 1;
         }""")
         assert heading.evaluate("node => document.activeElement === node")
+        assert page.locator("#map-definition-tooltip").count() == 0, "Glossário abriu durante navegação automática"
         dialog.locator('[data-library-close]').click()
         page.wait_for_function("""() => document.activeElement?.matches('[data-role-macro][data-map-role]')""")
         assert link.evaluate("node => document.activeElement === node")

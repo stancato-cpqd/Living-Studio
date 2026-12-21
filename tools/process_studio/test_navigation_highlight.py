@@ -142,6 +142,71 @@ class NavigationHighlightTests(unittest.TestCase):
                     self.assertIsNone(page.locator("#search").get_attribute("data-process-pointer-focus"))
                 browser.close()
 
+    def test_contextual_glossary_requires_intentional_interaction(self):
+        """A navigation focus must not turn into a glossary consultation, including Safari."""
+        with sync_playwright() as playwright:
+            for engine in ("chromium", "webkit"):
+                with self.subTest(engine=engine):
+                    browser = getattr(playwright, engine).launch()
+                    page = browser.new_page(viewport={"width": 390, "height": 844},
+                                            has_touch=True, is_mobile=True)
+                    page.set_content("""
+                      <main class="playbook-home">
+                        <button id="origin">Abrir papel</button>
+                        <div class="map-role-content">
+                          <details open><summary tabindex="0" id="heading">Implementar Item de Desenvolvimento</summary>
+                            <p id="description">Item de Desenvolvimento</p></details>
+                        </div>
+                        <details hidden data-map-term id="map-term-item"><summary>Item de Desenvolvimento</summary>
+                          <p>Definição contextual.</p></details>
+                      </main>""")
+                    page.add_style_tag(content="""
+                      body { padding: 16px; font-size: 16px; }
+                      #heading { margin-top: 32px; }
+                      #description { margin-top: 80px; }
+                    """)
+                    page.add_script_tag(path=str(ROOT / "playbook-terms.js"))
+                    page.evaluate("""() => document.querySelector('#origin').addEventListener('click', () => {
+                      const heading = document.querySelector('#heading');
+                      heading.focus();
+                      heading.dispatchEvent(new Event('process:navigation-highlight', {bubbles: true}));
+                    })""")
+                    tooltip = page.locator('#map-definition-tooltip')
+                    origin = page.locator('#origin')
+                    heading = page.locator('#heading')
+                    term = page.locator('#description [data-map-definition]')
+                    # Keyboard activation also establishes focus-visible, but isn't a Tab traversal.
+                    origin.focus()
+                    origin.press('Enter')
+                    self.assertTrue(heading.evaluate('node => node === document.activeElement'))
+                    self.assertEqual(tooltip.count(), 0)
+                    origin.tap()
+                    self.assertTrue(heading.evaluate('node => node === document.activeElement'))
+                    self.assertEqual(tooltip.count(), 0)
+                    # Direct focus and stationary-pointer boundary events don't open glossary.
+                    origin.focus()
+                    heading.focus()
+                    self.assertEqual(tooltip.count(), 0)
+                    heading.locator('[data-map-definition]').dispatch_event(
+                        'pointerover', {'pointerType': 'mouse'})
+                    self.assertEqual(tooltip.count(), 0)
+                    # Explicit Tab traversal, escape dismissal, pointer hover and touch still work.
+                    origin.focus()
+                    page.keyboard.press('Tab')
+                    self.assertTrue(heading.evaluate('node => node === document.activeElement'))
+                    self.assertTrue(tooltip.is_visible())
+                    page.keyboard.press('Escape')
+                    self.assertEqual(tooltip.count(), 0)
+                    term.hover()
+                    self.assertTrue(tooltip.is_visible())
+                    page.keyboard.press('Escape')
+                    term.tap()
+                    self.assertTrue(tooltip.is_visible())
+                    origin.focus()
+                    heading.focus()
+                    self.assertEqual(tooltip.count(), 0)
+                    browser.close()
+
     def test_real_playbook_navigation_from_role_to_validation_and_shortcuts(self):
         """Reproduce the reported mobile screenshot using the published source."""
         with TemporaryDirectory() as directory:
