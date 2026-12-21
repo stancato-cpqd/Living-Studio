@@ -354,7 +354,11 @@ def sidebar(reader, nodes):
         support += reference(href(reader.index, reader.guide_index), "Guias e técnicas", "guide",
                              count=f"{len(reader.guides)} guias", kind="playbook-guides", document=True,
                              art=f'<span class="playbook-support-icon" aria-hidden="true">{icon("guide")}</span>')
-    support = f'<nav class="playbook-support-links" aria-label="Habilitadores e guias">{support}</nav>' if support else ""
+    if support:
+        support = (
+            '<h2 id="playbook-resources-title">Explore os recursos</h2>'
+            f'<nav class="playbook-support-links" aria-labelledby="playbook-resources-title">{support}</nav>'
+        )
     shortcuts = reference(href(reader.index, reader.glossary), "Glossário", "book",
                           count=f"{len(reader.glossary_terms)} verbetes", library="playbook-book")
     shortcuts += reference(href(reader.index, reader.document_index), "Documentação do processo", "artifact",

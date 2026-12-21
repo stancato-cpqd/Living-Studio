@@ -649,7 +649,6 @@ html[data-sg-theme="light"] .map-definition-tooltip { background: var(--sg-surfa
 
 
 /* Compact sibling links share the references list styling and a neutral icon slot. */
-.playbook-support-links { margin-top: 12px; }
 .playbook-support-icon {
   width: 50px; flex: none; display: flex; align-items: center; justify-content: center;
   flex-wrap: wrap; gap: 4px; background: none;
