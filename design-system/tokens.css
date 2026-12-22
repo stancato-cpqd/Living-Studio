@@ -57,6 +57,11 @@
   --layout-margin: 20px;
   --layout-chat: minmax(260px, 26%);
   --layout-drawer: 480px;
+  --layout-dialog-compact: 480px;
+  --layout-dialog-intermediate: 850px;
+  --layout-dialog-expanded: 1100px;
+  --layout-dialog-gutter: 28px;
+  --motion-dialog-resize: 320ms;
   --layout-max-width: 1680px;
   --layout-stage-ratio: 2.05 / 1;
   --type-display-size: 32px; --type-display-line: 40px; --type-display-weight: 700;

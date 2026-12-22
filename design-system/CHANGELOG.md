@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-22 — Escala de diálogos
+- Tokens de largura compacta, intermediária e expandida e duração de redimensionamento; Process Studio adota a escala nas galerias, fichas, busca, glossário e leitor contextual. Jornadas preservam seus diálogos e contratos.
+
 ## 0.4.0 — 2026-12-16
 - Faixa cinematográfica de narração opt-in (contrato 1.2), sem avatar, com histórico e controles de fala compartilhados.
 - Sem alterações nos diálogos das versões anteriores.

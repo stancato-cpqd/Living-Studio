@@ -1,8 +1,23 @@
 .playbook-library {
-  width: min(690px, calc(100vw - 28px));
   max-height: calc(100dvh - 30px);
 }
-.playbook-role-dialog:has([data-map-role-detail]:not([hidden])) { width: min(640px, calc(100vw - 28px)); }
+/* Related gallery/detail screens grow from the center, without changing modal
+   ownership, keyboard focus, contextual scrolling or the underlying map. */
+.playbook-library:is(.playbook-role-dialog, [data-map-library="playbook-enablers"]):is([open]) {
+  transition: width var(--motion-dialog-resize) cubic-bezier(.2, .65, .25, 1);
+}
+.playbook-role-dialog:has([data-map-role-detail]:not([hidden])),
+.playbook-library[data-map-library="playbook-enablers"]:has([data-enabler-detail]:not([hidden])) {
+  --playbook-dialog-width: calc(var(--layout-dialog-expanded) - 50px);
+}
+.playbook-library[data-map-library="playbook-book"] {
+  --playbook-dialog-width: calc(var(--layout-dialog-intermediate) - 30px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .playbook-library:is(.playbook-role-dialog, [data-map-library="playbook-enablers"]):is([open]) {
+    transition: none;
+  }
+}
 .map-library-bar {
   flex: none;
   display: flex;
@@ -15,13 +30,13 @@
 .map-library-bar button { border: 0; padding: 8px 0; }
 .map-library-bar [data-library-close] { font-size: 24px; margin-inline-start: auto; }
 .map-library-bar [data-role-back] { color: var(--playbook-accent); }
-.map-library-body { min-height: 0; overflow: auto; scrollbar-width: thin; overscroll-behavior: contain; }
+.map-library-body { min-height: 0; min-width: 0; overflow: auto; scrollbar-width: thin; overscroll-behavior: contain; }
 /* The scrollable gallery and detail share comfortable insets on every screen. */
 .map-enabler-body { padding: 18px clamp(22px, 3vw, 26px) 26px; overflow-wrap: anywhere; }
 .map-enabler-body .enabler-hero > svg { flex: 0 0 36px; }
 .map-enabler-body .enabler-detail > ul { padding-inline-start: 22px; }
 .map-enabler-body .enabler-detail > ul > li + li { margin-top: 4px; }
-.playbook-reader { width: min(940px, calc(100vw - 28px)); }
+.playbook-reader { --playbook-dialog-width: var(--layout-dialog-expanded); }
 .map-reader-body { padding: 18px clamp(14px, 3vw, 26px); overflow-wrap: anywhere; }
 .map-reader-body > :first-child { margin-top: 0; }
 .map-reader-body img { max-width: 100%; }
@@ -95,11 +110,11 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 12px;
-  padding: 18px 26px;
+  padding: 18px clamp(18px, 3vw, 36px);
 }
 .map-role-hero h2 { margin: 0; font-size: clamp(21px, 4vw, 28px); line-height: 1.15; letter-spacing: -.025em; }
 .map-role-hero p { margin: 4px 0 0; color: #dcc3f2; font-size: 14px; }
-.map-role-content { padding: 6px 26px 24px; }
+.map-role-content { padding: 6px clamp(18px, 3vw, 36px) 24px; overflow-wrap: anywhere; }
 .map-role-content > h2 { margin: 0 0 14px; color: var(--playbook-accent); font-size: 17px; }
 /* Three levels: macroactivity, activity, responsibilities. Native disclosures retain keyboard support. */
 .map-role-phase {
@@ -156,7 +171,7 @@
   .map-role-phase > summary { gap: 7px; }
   .map-role-phase > summary > svg { width: 22px; height: 22px; }
 }
-.map-glossary-body { padding: 14px 20px 20px; }
+.map-glossary-body { padding: 14px clamp(20px, 3vw, 28px) 20px; overflow-wrap: anywhere; }
 .map-glossary-entry { padding: 0 0 6px; border-bottom: 1px solid #ffffff20; }
 .map-glossary-entry > summary { min-height: 44px; padding: 10px 0; cursor: pointer; font-weight: 650; }
 .map-glossary-entry > p { margin: 3px 0 10px; }

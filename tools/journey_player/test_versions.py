@@ -108,6 +108,7 @@ def assert_search_and_activity_icons(page):
     page.locator("[data-map-search]").click()
     dialog = page.locator("[data-map-finder]")
     assert dialog.is_visible()
+    assert_dialog_geometry(dialog, 850)
     geometry = dialog.evaluate("""node => {
       const form = node.querySelector(".map-search-form");
       const svg = form.querySelector("svg"), input = form.querySelector("input");
@@ -247,6 +248,48 @@ def assert_macro_hierarchy(page):
         assert abs(viewport.bounding_box()["height"] - initial_map["height"]) <= 1
 
 
+def assert_dialog_geometry(dialog, maximum, *, wait=False):
+    """Modal is centered, responsive and doesn't create horizontal page/reader overflow."""
+    expected = min(maximum, dialog.page.viewport_size["width"] - 28)
+    if wait:
+        dialog.page.wait_for_function("""({selector,expected}) => {
+          const modal = document.querySelector(selector);
+          return modal.open && Math.abs(modal.getBoundingClientRect().width - expected) <= 1;
+        }""", arg={"selector": f'[data-map-library="{dialog.get_attribute("data-map-library")}"]' if dialog.get_attribute("data-map-library") else '[data-map-reader]', "expected": expected})
+    geometry = dialog.evaluate("""node => {
+      const r = node.getBoundingClientRect(), body = node.querySelector('.map-library-body, .map-search-body');
+      return {width:r.width, left:r.left, right:innerWidth-r.right,
+              overflow:body ? body.scrollWidth > body.clientWidth + 1 : false,
+              pageOverflow:document.documentElement.scrollWidth > innerWidth + 1};
+    }""")
+    assert abs(geometry["width"] - expected) <= 2, geometry
+    assert min(geometry["left"], geometry["right"]) >= 12, geometry
+    assert abs(geometry["left"] - geometry["right"]) <= 2, geometry
+    assert not geometry["overflow"] and not geometry["pageOverflow"], geometry
+
+
+def assert_other_dialog_sizes(page):
+    enablers = page.locator('[data-map-library="playbook-enablers"]')
+    if enablers.count():
+        page.locator('[data-map-library-open="playbook-enablers"]').click()
+        assert_dialog_geometry(enablers, 850)
+        enablers.locator('[data-enabler-gallery] [data-enabler-link]').first.click()
+        assert_dialog_geometry(enablers, 1050)
+        enablers.locator('[data-enabler-back]').click()
+        assert_dialog_geometry(enablers, 850)
+        enablers.locator('[data-library-close]').click()
+    glossary = page.locator('[data-map-library="playbook-book"]')
+    page.locator('[data-map-library-open="playbook-book"]').click()
+    assert_dialog_geometry(glossary, 820)
+    glossary.locator('[data-library-close]').click()
+    # The catalog uses the contextual reader. file:// may prevent fetching a
+    # document, so the real content path is also exercised in the HTTP UI suite.
+    reader = page.locator('[data-map-reader]')
+    page.locator('.playbook-artifacts').click()
+    assert_dialog_geometry(reader, 1100)
+    reader.locator('[data-library-close]').click()
+
+
 def assert_role_hierarchy(page):
     """Validate the common profile model for all roles, and real contextual navigation."""
     dialog = page.locator('[data-map-library="playbook-team"]')
@@ -262,10 +305,13 @@ def assert_role_hierarchy(page):
       });
     }""")
     page.locator('[data-map-library-open="playbook-team"]').click()
+    assert_dialog_geometry(dialog, 850)
     dialog.locator('[data-role-gallery] [data-map-role]').first.click()
+    assert_dialog_geometry(dialog, 1050)
     assert dialog.locator('[data-role-macro-detail][open]').count() == 0
     dialog.locator('[data-role-back]').click()
     assert dialog.locator('[data-role-gallery]').is_visible()
+    assert_dialog_geometry(dialog, 850)
     dialog.locator('[data-library-close]').click()
     # Select a later station with both activity and macro links.
     station = page.locator('[data-station-detail]').evaluate_all("""nodes => [...nodes].reverse()
@@ -285,6 +331,7 @@ def assert_role_hierarchy(page):
         profile = dialog.locator(f'[data-map-role-detail="{role}"]')
         link.click()
         assert profile.is_visible()
+        assert_dialog_geometry(dialog, 1050)
         active = profile.locator(f'[data-role-macro-detail="{station}"]')
         assert active.evaluate("node => node.open")
         assert profile.locator('[data-role-macro-detail][open]').count() == 1
@@ -365,6 +412,38 @@ def assert_focused_motion(page, file, width):
     }""", arg={"initial":initial,"width":width})
 
 
+def assert_dialog_motion(page, file, width):
+    page.goto(file.with_name("index.html").resolve().as_uri()+"?skipTour=1")
+    notice = page.locator(".release-notice-close")
+    if notice.is_visible():
+        notice.click()
+    for key, select, back in (
+        ("playbook-team", "[data-role-gallery] [data-map-role]", "[data-role-back]"),
+        ("playbook-enablers", "[data-enabler-gallery] [data-enabler-link]", "[data-enabler-back]"),
+    ):
+        dialog = page.locator(f'[data-map-library="{key}"]')
+        if not dialog.count():
+            continue
+        page.locator(f'[data-map-library-open="{key}"]').click()
+        assert_dialog_geometry(dialog, 850)
+        dialog.evaluate("""node => {
+          node.dataset.widthTransitions = '0';
+          node.addEventListener('transitionend', event => {
+            if (event.target === node && event.propertyName === 'width')
+              node.dataset.widthTransitions = String(Number(node.dataset.widthTransitions) + 1);
+          });
+        }""")
+        dialog.locator(select).first.click()
+        assert_dialog_geometry(dialog, 1050, wait=True)
+        if width >= 1100:
+            page.wait_for_function("""key => Number(document.querySelector('[data-map-library="' + key + '"]').dataset.widthTransitions) >= 1""", arg=key)
+        dialog.locator(back).click()
+        assert_dialog_geometry(dialog, 850, wait=True)
+        if width >= 1100:
+            page.wait_for_function("""key => Number(document.querySelector('[data-map-library="' + key + '"]').dataset.widthTransitions) >= 2""", arg=key)
+        dialog.locator('[data-library-close]').click()
+
+
 def verify(site, engine='both', selected_theme=None):
     themes = (selected_theme,) if selected_theme else ('light', 'dark')
     with sync_playwright() as pw:
@@ -399,6 +478,7 @@ def verify(site, engine='both', selected_theme=None):
                         assert_search_and_activity_icons(page)
                         assert_macro_hierarchy(page)
                         assert_role_hierarchy(page)
+                        assert_other_dialog_sizes(page)
                         assert_diffuse_labels(page, theme)
                         if page.locator(".execution-group").count():
                             assert_execution_labels(page)
@@ -435,6 +515,7 @@ def verify(site, engine='both', selected_theme=None):
                 for width in (390, 1440):
                     page = browser.new_page(viewport={"width":width,"height":880}, color_scheme=theme, reduced_motion="no-preference")
                     assert_focused_motion(page, versions[-1], width)
+                    assert_dialog_motion(page, versions[-1], width)
                     page.close()
             browser.close()
             # Safari uses WebKit: verify the reported regression specifically there.
@@ -453,6 +534,7 @@ def verify(site, engine='both', selected_theme=None):
                         assert_search_and_activity_icons(page)
                         assert_macro_hierarchy(page)
                         assert_role_hierarchy(page)
+                        assert_other_dialog_sizes(page)
                         assert_diffuse_labels(page, theme)
                         if page.locator(".map-world--execution").count():
                             assert_execution_labels(page)
@@ -460,6 +542,10 @@ def verify(site, engine='both', selected_theme=None):
                             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
                     page.close()
                     print("webkit", theme, width, len(versions), flush=True)
+                for width in (390, 1440):
+                    page = browser.new_page(viewport={"width":width,"height":880}, color_scheme=theme, reduced_motion="no-preference")
+                    assert_dialog_motion(page, versions[-1], width)
+                    page.close()
             browser.close()
 
 

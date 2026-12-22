@@ -1,6 +1,9 @@
 .playbook-search {
   box-sizing: border-box;
-  width: min(730px, calc(100vw - 28px));
+  /* Use the shared dialog scale; only rich reading surfaces opt into larger sizes. */
+  --playbook-dialog-width: var(--layout-dialog-intermediate);
+  width: min(var(--playbook-dialog-width), calc(100vw - var(--layout-dialog-gutter)));
+  max-width: calc(100vw - var(--layout-dialog-gutter));
   max-height: min(812px, calc(100vh - 28px));
   max-height: min(812px, calc(100dvh - 28px));
   margin: auto;

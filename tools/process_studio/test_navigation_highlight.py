@@ -251,6 +251,17 @@ class NavigationHighlightTests(unittest.TestCase):
                         self.assertAlmostEqual(first["width"], second["width"], delta=1)
                         self.assertAlmostEqual(first["height"], second["height"], delta=1)
                         self.assertAlmostEqual(first["y"], second["y"], delta=1)
+                        # Real reader document is fetched and opened at the mobile cap.
+                        cards.nth(1).tap()
+                        reader = page.locator('[data-map-reader]')
+                        self.assertTrue(reader.is_visible())
+                        page.wait_for_function("""() => {
+                          const title = document.querySelector('#map-reader-title');
+                          return title?.textContent.toLocaleLowerCase('pt-BR').includes('artefatos') &&
+                            document.querySelector('[data-reader-body]')?.textContent.trim().length > 20;
+                        }""")
+                        self.assertAlmostEqual(reader.bounding_box()["width"], 362, delta=2)
+                        reader.locator('[data-library-close]').tap()
                         # Enabler gallery and reverse activity link, including filtered map.
                         enabler_link.tap()
                         enablers = page.locator('[data-map-library="playbook-enablers"]')
