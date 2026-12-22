@@ -118,6 +118,7 @@ def run(group, site):
         journey("relevance", site)
     elif group == "release":
         journey("release_notice", site)
+        journey("site_update", site)
     elif group == "journey-a":
         for name in ("conversation", "theme", "onboarding", "journey_selector"):
             journey(name, site)
