@@ -124,6 +124,79 @@ class ArtifactConditionTests(unittest.TestCase):
         self.assertIn("A.X", revised.role_operations["GF"])
         self.assertNotIn("data-responsibility", self.reader.role_activity_detail(self.reader.index, "AN", "D.1"))
 
+    def test_macro_role_badge_shows_expected_contribution_in_tooltip(self):
+        from html import escape
+        import re
+        revised = self.registry.readers["26.12.16"]
+        for reader in (revised, self.reader):
+            html = phase_detail(reader, "D", 1, 7)
+            expected = reader.context_roles["D"]["RS"]
+            self.assertIn("Orientações de responsabilidade", html)
+            self.assertIn(f'data-role-contribution="{escape(expected, quote=True)}"', html)
+            for tag in re.findall(r'<a [^>]*data-role-activity="[^"]*"[^>]*>', html):
+                self.assertNotIn("data-role-contribution=", tag)
+        if os.getenv("ARTIFACT_SKIP_BROWSER") == "1":
+            self.skipTest("explicit local browser unavailable")
+        from playwright.sync_api import sync_playwright
+        html = phase_detail(revised, "D", 1, 7)
+        expected = revised.context_roles["D"]["RS"]
+        with sync_playwright() as pw:
+            for engine in ("chromium", "webkit"):
+                browser = getattr(pw, engine).launch()
+                for theme in ("light", "dark"):
+                    for width in (390, 1440):
+                        with self.subTest(engine=engine, theme=theme, width=width):
+                            page = browser.new_page(viewport={"width": width, "height": 820},
+                                                    color_scheme=theme, has_touch=width == 390)
+                            errors = []
+                            page.on("pageerror", lambda error: errors.append(str(error)))
+                            page.set_content('<main style="padding:16px"><button id="before" type="button">Antes</button>'
+                                             + html + "</main>")
+                            page.evaluate("(theme)=>document.documentElement.dataset.sgTheme=theme", theme)
+                            for css in (ROOT / "design-system/tokens.css", ROOT / "design-system/themes.css",
+                                        ASSETS / "reader.css", ASSETS / "playbook.css",
+                                        ASSETS / "artifact-conditions.css"):
+                                page.add_style_tag(path=str(css))
+                            page.add_script_tag(path=str(ASSETS / "artifact-conditions.js"))
+                            roles_section = page.locator(".phase-records details.phase-section").filter(
+                                has=page.locator("summary", has_text="Papéis e responsabilidades")
+                            )
+                            roles_section.locator(":scope > summary").click()
+                            badge = roles_section.locator('[data-role-macro="D"][data-map-role="RS"]:not([data-role-activity])')
+                            self.assertEqual(badge.inner_text().strip(), "Responsável pela solução")
+                            if width == 1440:
+                                badge.hover()
+                                tip = page.get_by_role("tooltip")
+                                self.assertTrue(tip.is_visible())
+                                self.assertEqual(tip.inner_text().strip(), expected)
+                                self.assertTrue(tip.evaluate(
+                                    "e=>{const r=e.getBoundingClientRect();"
+                                    "return r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight}"))
+                                page.keyboard.press("Escape")
+                                self.assertFalse(tip.is_visible())
+                                page.mouse.move(4, 4)
+                                badge.hover()
+                                self.assertTrue(tip.is_visible())
+                                page.mouse.move(4, 4)
+                                tip.wait_for(state="hidden")
+                                badge.focus()
+                                self.assertFalse(tip.is_visible())
+                                if engine == "chromium":
+                                    # Playwright WebKit follows macOS default keyboard nav, skipping plain links on Tab.
+                                    page.locator("#before").focus()
+                                    for _ in range(40):
+                                        page.keyboard.press("Tab")
+                                        if badge.evaluate("e => e === document.activeElement"):
+                                            break
+                                    self.assertTrue(badge.evaluate("e => e === document.activeElement"))
+                                    self.assertTrue(tip.is_visible())
+                                    self.assertEqual(tip.inner_text().strip(), expected)
+                                    page.keyboard.press("Escape")
+                                    self.assertFalse(tip.is_visible())
+                            self.assertFalse(errors, errors)
+                            page.close()
+                browser.close()
+
     @unittest.skipIf(os.getenv("ARTIFACT_SKIP_BROWSER") == "1", "explicit local browser unavailable")
     def test_responsibility_badge_details_only_in_tooltip(self):
         from playwright.sync_api import sync_playwright

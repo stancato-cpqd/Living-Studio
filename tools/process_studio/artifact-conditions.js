@@ -85,77 +85,165 @@
     if(!panel.open) panel.showModal();
   },true);
 
-  let tooltip, activeBadge;
-  const badgeSelector = '[data-responsibility]';
+  let tooltip, activeBadge, hideTimer;
+  let tabIntent = false;
+  let keyboardBadge = null;
+  let suppressPoint = null;
+  const responsibilitySelector = '[data-responsibility]';
+  const contributionSelector = '[data-role-contribution]';
+  const badgeSelector = responsibilitySelector + ', ' + contributionSelector;
+  function clearHideTimer() {
+    clearTimeout(hideTimer);
+    hideTimer = null;
+  }
   function dismissResponsibility() {
+    clearHideTimer();
     if (!activeBadge) return;
     activeBadge.removeAttribute('aria-describedby');
-    tooltip.hidePopover();
+    if (tooltip?.matches(':popover-open')) tooltip.hidePopover();
     activeBadge = null;
+    keyboardBadge = null;
   }
-  function showResponsibility(badge) {
-    if (badge === activeBadge) return;
+  function positionResponsibility() {
+    if (!activeBadge || !tooltip) return;
+    const anchor = activeBadge.getBoundingClientRect();
+    const {width, height} = tooltip.getBoundingClientRect();
+    const top = anchor.bottom + height + 10 <= innerHeight
+      ? anchor.bottom + 4 : anchor.top - height - 4;
+    tooltip.style.left = Math.max(8, Math.min(anchor.left, innerWidth - width - 8)) + 'px';
+    tooltip.style.top = Math.max(8, Math.min(top, innerHeight - height - 8)) + 'px';
+  }
+  function showResponsibility(badge, {keyboard = false} = {}) {
+    clearHideTimer();
+    if (badge === activeBadge) {
+      if (keyboard) keyboardBadge = badge;
+      return;
+    }
     dismissResponsibility();
     if (!tooltip) {
       tooltip = document.createElement('div');
       tooltip.id = 'responsibility-tooltip';
       tooltip.setAttribute('popover', 'manual');
       tooltip.setAttribute('role', 'tooltip');
-      document.body.append(tooltip);
     }
-    const details = JSON.parse(badge.dataset.responsibility);
     tooltip.replaceChildren();
-    for (const detail of details) {
-      const row = document.createElement('div');
-      const operation = document.createElement('strong');
-      operation.textContent = detail.operation;
-      row.append(operation);
-      for (const value of [detail.description, detail.condition,
-          detail.context && 'Contexto da operação · ' + detail.context]) {
-        if (!value) continue;
-        const text = document.createElement('p');
-        text.textContent = value;
-        row.append(text);
+    if (badge.hasAttribute('data-responsibility')) {
+      let details;
+      try { details = JSON.parse(badge.dataset.responsibility); } catch { return; }
+      if (!Array.isArray(details) || !details.length) return;
+      for (const detail of details) {
+        const row = document.createElement('div');
+        const operation = document.createElement('strong');
+        operation.textContent = detail.operation;
+        row.append(operation);
+        for (const value of [detail.description, detail.condition,
+            detail.context && 'Contexto da operação · ' + detail.context]) {
+          if (!value) continue;
+          const text = document.createElement('p');
+          text.textContent = value;
+          row.append(text);
+        }
+        tooltip.append(row);
       }
-      tooltip.append(row);
+    } else {
+      const contribution = badge.dataset.roleContribution?.trim();
+      if (!contribution) return;
+      const text = document.createElement('p');
+      text.textContent = contribution;
+      tooltip.append(text);
     }
+    const host = badge.closest('dialog') || document.body;
+    if (tooltip.parentElement !== host) host.append(tooltip);
     activeBadge = badge;
+    keyboardBadge = keyboard ? badge : null;
     tooltip.showPopover();
-    const anchor = badge.getBoundingClientRect();
-    const {width, height} = tooltip.getBoundingClientRect();
-    tooltip.style.left = Math.max(8, Math.min(anchor.left, innerWidth - width - 8)) + 'px';
-    tooltip.style.top = Math.max(8, anchor.bottom + height + 8 <= innerHeight
-      ? anchor.bottom - 1 : anchor.top - height + 1) + 'px';
+    positionResponsibility();
     badge.setAttribute('aria-describedby', tooltip.id);
   }
-  document.addEventListener('pointerover', event => {
-    const badge = event.target.closest?.(badgeSelector);
-    if (badge && event.pointerType === 'mouse') showResponsibility(badge);
-  });
-  document.addEventListener('pointerout', event => {
-    if (!activeBadge || event.pointerType !== 'mouse') return;
-    if ((activeBadge.contains(event.target) || tooltip.contains(event.target)) &&
-        !activeBadge.contains(event.relatedTarget) && !tooltip.contains(event.relatedTarget) &&
-        activeBadge !== document.activeElement) dismissResponsibility();
-  });
-  document.addEventListener('focusin', event => {
-    const badge = event.target.closest?.(badgeSelector);
-    if (badge?.matches(':focus-visible')) showResponsibility(badge);
-    else if (badge !== activeBadge) dismissResponsibility();
-  });
-  document.addEventListener('click', event => {
+  function handlePointerHover(event) {
+    if (event.pointerType !== 'mouse') return;
+    if (suppressPoint) {
+      if (event.clientX === suppressPoint[0] && event.clientY === suppressPoint[1]) return;
+      suppressPoint = null;
+    }
+    if (tooltip?.contains(event.target)) {
+      clearHideTimer();
+      return;
+    }
     const badge = event.target.closest?.(badgeSelector);
     if (badge) showResponsibility(badge);
+  }
+  document.addEventListener('pointerover', handlePointerHover);
+  document.addEventListener('pointermove', handlePointerHover);
+  document.addEventListener('pointerdown', event => {
+    tabIntent = false;
+    suppressPoint = [event.clientX, event.clientY];
+    if (!event.target.closest?.(responsibilitySelector) && !tooltip?.contains(event.target)) {
+      dismissResponsibility();
+    }
+  }, true);
+  document.addEventListener('pointerout', event => {
+    if (!activeBadge || event.pointerType !== 'mouse') return;
+    if ((activeBadge.contains(event.target) || tooltip?.contains(event.target)) &&
+        !activeBadge.contains(event.relatedTarget) && !tooltip?.contains(event.relatedTarget)) {
+      if (activeBadge === keyboardBadge && activeBadge === document.activeElement) return;
+      clearHideTimer();
+      hideTimer = setTimeout(() => {
+        if (activeBadge && !(activeBadge === keyboardBadge && activeBadge === document.activeElement)) {
+          dismissResponsibility();
+        }
+      }, 120);
+    }
+  });
+  document.addEventListener('focusin', event => {
+    const intentionalTab = tabIntent;
+    tabIntent = false;
+    const badge = event.target.closest?.(badgeSelector);
+    if (!badge) {
+      if (activeBadge) dismissResponsibility();
+      return;
+    }
+    if (badge.hasAttribute('data-responsibility')) {
+      if (badge.matches(':focus-visible')) showResponsibility(badge, {keyboard: true});
+      else if (badge !== activeBadge) dismissResponsibility();
+    } else if (intentionalTab) {
+      showResponsibility(badge, {keyboard: true});
+    } else if (badge !== activeBadge) {
+      dismissResponsibility();
+    }
+  });
+  document.addEventListener('focusout', event => {
+    if (activeBadge && activeBadge === keyboardBadge &&
+        !activeBadge.contains(event.relatedTarget) && !tooltip?.contains(event.relatedTarget)) {
+      dismissResponsibility();
+    }
+  });
+  document.addEventListener('click', event => {
+    const badge = event.target.closest?.(responsibilitySelector);
+    if (badge) showResponsibility(badge, {keyboard: badge === document.activeElement});
     else if (!tooltip?.contains(event.target)) dismissResponsibility();
   });
   document.addEventListener('keydown', event => {
+    tabIntent = event.isTrusted && event.key === 'Tab';
     if (event.key !== 'Escape' || !activeBadge) return;
     event.preventDefault();
     event.stopPropagation();
     dismissResponsibility();
   }, true);
+  document.addEventListener('keyup', event => {
+    if (event.key === 'Tab') tabIntent = false;
+  }, true);
+  document.addEventListener('close', dismissResponsibility, true);
+  document.addEventListener('toggle', event => {
+    if (!event.target.open && activeBadge && event.target.contains(activeBadge)) {
+      dismissResponsibility();
+    }
+  }, true);
+  document.addEventListener('process:navigation-highlight', dismissResponsibility, true);
   window.addEventListener('resize', dismissResponsibility);
   window.addEventListener('scroll', event => {
-    if (event.target !== tooltip) dismissResponsibility();
+    if (event.target === tooltip || !activeBadge) return;
+    if (activeBadge === keyboardBadge && activeBadge === document.activeElement) positionResponsibility();
+    else dismissResponsibility();
   }, true);
 })();

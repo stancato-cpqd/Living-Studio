@@ -44,8 +44,10 @@
   color: var(--sg-text, CanvasText);
   box-shadow: 0 8px 28px #0003;
   font-size: .85rem;
+  line-height: 1.45;
 }
 #responsibility-tooltip p { margin: .25rem 0 0; }
+#responsibility-tooltip > p:first-child { margin-top: 0; }
 #responsibility-tooltip > div + div { margin-top: .55rem; }
 .artifact-action.artifact-action-alternative {
   display: inline-flex; align-items: center; justify-content: center;
