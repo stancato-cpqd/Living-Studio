@@ -32,7 +32,8 @@ jobs:
         id: plan
         env:
           GH_TOKEN: ${{ github.token }}
-          EVENT_BASE: ${{ github.event.before || github.event.pull_request.base.sha }}
+          # A PR synchronization also carries "before", which is the previous PR head.
+          EVENT_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
           base="$EVENT_BASE"
           full=()
