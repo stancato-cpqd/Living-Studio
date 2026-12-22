@@ -145,3 +145,7 @@ O glossário contextual não reage ao foco programático de chegada, retorno ou 
 ### Operações previstas e condições
 
 Leia a versão formal exata, inclusive por_operacao. Artefatos criados previstos são principais ainda que condicionais; a condição deve ser respeitada no roteiro e não prova execução. Renderize operações previstas condicionais com o badge de ramificação e acesso à condição da fonte; preserve badges de eventos observados sem essa simbologia. Não replique condições nos beats nem migre automaticamente jornadas históricas.
+
+### Consulta de versões históricas
+
+Preserve a versão exata de cada jornada e suas referências. O alerta de versão anterior pertence à navegação do Process Studio, deriva do catálogo oficial e oferece mudança explícita para a vigente; nunca altera o sidecar, o roteiro ou o replay. Em regressões de integração, valide links históricos, ambos os temas e desktop/mobile, inclusive o acesso direto por URL, dispensa e navegação para a vigente.

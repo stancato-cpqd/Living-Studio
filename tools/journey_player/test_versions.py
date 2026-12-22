@@ -346,6 +346,9 @@ def assert_release_picker(page, version_count):
 
 def assert_focused_motion(page, file, width):
     page.goto(file.with_name("index.html").resolve().as_uri()+"?skipTour=1")
+    notice = page.locator(".release-notice-close")
+    if notice.is_visible():
+        notice.click()
     sidebar = page.locator(".map-sidebar")
     viewport = page.locator(".map-viewport")
     initial = sidebar.bounding_box()["width"] if width >= 840 else viewport.bounding_box()["height"]
@@ -383,6 +386,9 @@ def verify(site):
                     assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1"), (file,width)
                 for file in versions:
                     page.goto(file.with_name("index.html").resolve().as_uri()+"?skipTour=1")
+                    notice = page.locator(".release-notice-close")
+                    if notice.is_visible():
+                        notice.click()
                     nav = page.locator(".playbook-panel-header .release-nav")
                     assert nav.is_visible()
                     assert page.locator("html").get_attribute("data-sg-theme")==theme
@@ -437,6 +443,9 @@ def verify(site):
                                         color_scheme=theme, reduced_motion="reduce")
                 for file in versions:
                     page.goto(file.with_name("index.html").resolve().as_uri()+"?skipTour=1")
+                    notice = page.locator(".release-notice-close")
+                    if notice.is_visible():
+                        notice.click()
                     assert_search_and_activity_icons(page)
                     assert_macro_hierarchy(page)
                     assert_role_hierarchy(page)

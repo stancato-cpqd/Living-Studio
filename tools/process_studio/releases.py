@@ -1,8 +1,10 @@
 """Resolve publication and journey references without changing editorial sources."""
 from datetime import date
 from html import escape
+from html.parser import HTMLParser
 import json
 from pathlib import PurePosixPath, Path
+from urllib.parse import quote
 import re
 
 from jsonschema import Draft202012Validator
@@ -48,6 +50,56 @@ def published(data):
         not pair[1].get("legacy"), tuple(map(int,pair[0].split(".")))
         if data["versioning"] == "calver" and not pair[1].get("legacy") else (pair[1]["publishedAt"],)
     ), reverse=True))
+
+
+
+class PageAnchors(HTMLParser):
+    """Read actual generated destination IDs, not guesses about future routes."""
+
+    def __init__(self, html):
+        super().__init__()
+        self.ids = set()
+        self.feed(html)
+
+    def handle_starttag(self, tag, attrs):
+        values = dict(attrs)
+        if values.get("id"):
+            self.ids.add(values["id"])
+
+
+def historical_notice(registry, reader, page, anchors):
+    current = registry.readers[registry.current]
+    candidate = current.index.parent / page.relative_to(reader.index.parent)
+    destination = candidate if candidate in anchors else current.index
+    fallback = href(page, current.index)
+    target = href(page, destination)
+    fragments = {}
+    if candidate in anchors:
+        # Preserve only fragments that actually exist in the published successor.
+        fragments = {key: target + "#" + quote(key, safe="") for key in anchors[candidate]}
+    # Formal activity headings can move between sections or acquire new block IDs.
+    for activity, (section, heading) in reader.activity_index.items():
+        if reader.section_pages[section] != page:
+            continue
+        fragments.pop(heading, None)
+        if activity in current.activity_index:
+            new_section, new_heading = current.activity_index[activity]
+            new_page = current.section_pages[new_section]
+            if new_heading in anchors.get(new_page, ()):
+                fragments[heading] = href(page, new_page) + "#" + quote(new_heading, safe="")
+    mapping = escape(json.dumps(fragments, ensure_ascii=False, sort_keys=True), quote=True)
+    version = escape(reader.process["versao_proposta"])
+    return (
+        f'<aside class="release-notice" aria-label="Versão anterior" data-release-notice '
+        f'data-release-index="{fallback}" data-release-target="{target}" '
+        f'data-release-fragments="{mapping}" data-release-family="{href(page, current.index.parent.parent / "index.html")}">'
+        '<svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8">'
+        '<path d="M12 3 2 20h20L12 3Z" stroke-linejoin="round"/><path d="M12 9v5m0 3v1" stroke-linecap="round"/></svg>'
+        '<div class="release-notice-copy"><strong>Você está consultando uma versão anterior</strong>'
+        f'<span>v{version} · Versão vigente: v{escape(registry.current)}</span></div>'
+        f'<a class="release-notice-action" data-document-navigation href="{target}">Acessar versão vigente <span aria-hidden="true">→</span></a>'
+        '<button type="button" class="release-notice-close" aria-label="Dispensar aviso de versão anterior">×</button></aside>'
+    )
 
 
 class Registry:
@@ -118,9 +170,9 @@ class Registry:
                 selected = ' aria-current="true"' if edition == version else ''
                 description = escape(self.notes[edition]["summary"])
                 options.append(
-                    f'<li><a data-document-navigation href="{href(page, other.index)}"{selected}>'
+                    f'<li><a data-document-navigation data-release-switch href="{href(page, other.index)}"{selected}>'
                     f'<span class="release-label"><strong>v{escape(edition)}</strong> '
-                    f'<span class="release-status">{status}</span></span> '
+                    f'<span class="release-status" data-release-state="{status}">{status}</span></span> '
                     f'<span class="release-description">{description}</span></a></li>'
                 )
             if compact:
@@ -171,4 +223,17 @@ class Registry:
                 raise ValueError("Rotas duplicadas no registro")
             files.update(bundle)
             assets.update(static)
+        anchors = {path: PageAnchors(html).ids for path, html in files.items()
+                   if path.suffix == ".html" and isinstance(html, str)}
+        for version, reader in self.readers.items():
+            if version == self.current:
+                continue
+            for page in anchors:
+                if not page.is_relative_to(reader.index.parent):
+                    continue
+                html = files[page]
+                if '<div class="shell">' not in html:
+                    continue
+                notice = historical_notice(self, reader, page, anchors)
+                files[page] = html.replace('<div class="shell">', notice + '<div class="shell">', 1)
         return files, sorted(assets)

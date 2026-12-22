@@ -2,6 +2,50 @@
   const main = document.querySelector('[data-process-root]');
   const root = new URL(main.dataset.processRoot, location.href);
 
+  // A direct visit starts a new consultation. Same-version document navigation
+  // keeps the dismissal; switching versions through the catalogue is intentional.
+  const notice = document.querySelector('[data-release-notice]');
+  if (notice) {
+    const family = new URL('.', new URL(notice.dataset.releaseFamily, location.href));
+    const directory = new URL('.', root);
+    let referrer;
+    try { referrer = new URL(document.referrer); } catch {}
+    const fromFamily = referrer?.origin === family.origin &&
+      referrer.pathname.startsWith(family.pathname);
+    const fromEdition = fromFamily && referrer.pathname.startsWith(directory.pathname);
+    const storageKey = 'living-studio.release-notice:' + directory.pathname;
+    let suppressed = false;
+    try {
+      suppressed = fromEdition ? sessionStorage.getItem(storageKey) === 'dismissed' : Boolean(fromFamily);
+      sessionStorage.setItem(storageKey, suppressed ? 'dismissed' : 'visible');
+    } catch { suppressed = Boolean(fromFamily && !fromEdition); }
+    notice.hidden = suppressed;
+    const action = notice.querySelector('.release-notice-action');
+    const fragments = JSON.parse(notice.dataset.releaseFragments);
+    function updateTarget() {
+      let fragment;
+      try { fragment = decodeURIComponent(location.hash.slice(1)); } catch {}
+      action.href = !location.hash ? notice.dataset.releaseTarget :
+        (fragment && Object.hasOwn(fragments, fragment) ? fragments[fragment] : notice.dataset.releaseIndex);
+    }
+    updateTarget();
+    window.addEventListener('hashchange', updateTarget);
+    // The map uses pushState rather than a hashchange for station selection.
+    action.addEventListener('click', updateTarget);
+    action.addEventListener('focus', updateTarget);
+    action.addEventListener('pointerenter', updateTarget);
+    const sizeNotice = () => document.documentElement.style.setProperty(
+      '--release-notice-height', notice.offsetHeight + 'px');
+    sizeNotice();
+    new ResizeObserver(sizeNotice).observe(notice);
+    notice.querySelector('button').addEventListener('click', () => {
+      notice.hidden = true;
+      sizeNotice();
+      try { sessionStorage.setItem(storageKey, 'dismissed'); } catch {}
+      (main.querySelector('.release-picker > summary') || main).focus({preventScroll: true});
+    });
+  }
+
   // A browser may treat programmatic focus after a tap as :focus-visible
   // (notably Safari). Keep the destination focused for semantics and scrolling,
   // but prevent the global keyboard outline from appearing on pointer navigation.

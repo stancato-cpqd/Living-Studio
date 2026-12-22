@@ -102,3 +102,6 @@ Motor de orientação da plataforma e etapas específicas no Process Studio e Jo
 
 ### F10 — Guias e técnicas versionados
 Catálogo, Markdown e ativos, vínculo contextual, busca e piloto FLSA. Acompanha [#110](https://github.com/stancato-cpqd/Living-Studio/issues/110).
+
+### F11 — Alerta de consulta histórica
+Proteção contra acesso inadvertido por URL histórica, com navegação explícita para a versão vigente. Acompanha [#117](https://github.com/stancato-cpqd/Living-Studio/issues/117).

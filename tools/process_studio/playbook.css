@@ -826,3 +826,12 @@ html[data-sg-theme="light"] .map-definition-tooltip { background: var(--sg-surfa
 .playbook-home .phase-records .phase-record-notes > summary { font-size: .9375rem; font-weight: 550; }
 .playbook-home .phase-records .phase-record-notes > summary > svg { width: 16px; height: 16px; color: var(--sg-secondary); stroke: currentColor; }
 .playbook-home .phase-records .phase-record-notes .phase-subsection-body { padding-inline-start: 24px; }
+
+.playbook-panel-header .release-status[data-release-state="Vigente"]::before { background: currentColor; }
+.playbook-panel-header .release-picker:has(> summary [data-release-state="Histórica"]) > summary {
+  border-color: var(--release-warning-border);
+}
+@media (min-width: 840px) {
+  .playbook-home .map-layout { min-height: calc(100svh - var(--studio-bar-height) - var(--playbook-find-height) - var(--release-notice-height)); }
+  .playbook-home .map-viewport { height: calc(100svh - var(--studio-bar-height) - var(--playbook-find-height) - var(--release-notice-height)); }
+}

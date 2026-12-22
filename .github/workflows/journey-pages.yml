@@ -105,6 +105,10 @@ jobs:
         # Matriz completa: 3 versões, 5 jornadas, 2 temas e 2 navegadores.
         timeout-minutes: 7
         run: python tools/journey_player/test_versions.py "$RUNNER_TEMP/journey-site"
+      - name: Validar alerta de versão histórica (Chromium e WebKit)
+        if: github.event_name == 'pull_request' || (github.ref == 'refs/heads/main' && vars.JOURNEY_PAGES_ENABLED == 'true')
+        timeout-minutes: 5
+        run: python tools/journey_player/test_release_notice.py "$RUNNER_TEMP/journey-site"
       - name: Validar relevância de artefatos e papéis (todos os grupos)
         if: github.event_name == 'pull_request' || (github.ref == 'refs/heads/main' && vars.JOURNEY_PAGES_ENABLED == 'true')
         timeout-minutes: 5

@@ -5,7 +5,7 @@ import shutil
 import tempfile
 import unittest
 
-from tools.process_studio.releases import Registry, published
+from tools.process_studio.releases import Registry, published, PageAnchors, historical_notice
 from tools.journey_player.process_links import resolve_scene_links, sidecar_path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -70,6 +70,19 @@ class Releases(unittest.TestCase):
             self.assertEqual(list(reg.linked.values()),["0.12"]*2)
             self.assertFalse(reg.readers["27.1.0"].journey_activities)
             files,_ = reg.render()
+            old = reg.readers["0.12"]
+            current = reg.readers["27.1.0"]
+            self.assertNotIn("data-release-notice", files[current.index])
+            for route in (old.index, *old.artifact_pages.values(), *old.role_pages.values(),
+                          *old.section_pages.values()):
+                self.assertIn("data-release-notice", files[route])
+                self.assertIn('data-release-state="Histórica"', files[route])
+            route = next(iter(old.artifact_pages.values()))
+            self.assertIn(f'data-release-target="../../27.1.0/artefatos/{route.name}"', files[route])
+            anchors = {current.index: PageAnchors(files[current.index]).ids}
+            absent = historical_notice(reg, old, route, anchors)
+            self.assertIn('data-release-target="../../27.1.0/index.html"', absent)
+            self.assertIn('data-release-fragments="{}"', absent)
             history = files[reg.index.with_name("historico.html")]
             for expected in ("Revisão temporária","Iniciativa de teste","Revisar ART-002","0.12/index.html"):
                 self.assertIn(expected,history)

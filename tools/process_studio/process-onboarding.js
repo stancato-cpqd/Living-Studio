@@ -23,7 +23,7 @@
   if (!first) steps.splice(2,1);
   help.hidden = false;
   const tour = SGTour.mount({steps, key:'living-studio.onboarding.process.v1', label:'CONHEÇA O PROCESSO',
-    autoStart:!location.hash,
+    autoStart:!location.hash && !document.querySelector("[data-release-notice]:not([hidden])"),
     onStart:() => send({mode:'start'}),
     onFinish:() => send({mode:'finish'})});
   help.addEventListener('click', () => { help.focus({preventScroll:true}); tour.start(); });
