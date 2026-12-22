@@ -1,4 +1,5 @@
 """Integrated tours: independent completion, real navigation and keyboard/theme regression."""
+import json
 import os
 import sys
 import threading
@@ -17,7 +18,10 @@ if not process.exists():
 server = ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, directory=str(site)))
 threading.Thread(target=server.serve_forever, daemon=True).start()
 base = f"http://127.0.0.1:{server.server_port}"
-versioned = next(process.parent.glob("*/index.html"))
+registry = Path(__file__).resolve().parents[2] / "process-content" / "releases.json"
+current = json.loads(registry.read_text(encoding="utf-8"))["currentVersion"]
+versioned = process.parent / current / "index.html"
+assert versioned.is_file(), f"Versão vigente ausente no build: {current}"
 url = base + "/" + versioned.relative_to(site).as_posix()
 journey = base + "/journeys/antifraude-ownership-demo.html"
 

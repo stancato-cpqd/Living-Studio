@@ -1,0 +1,15 @@
+{
+  "title": "Papéis, artefatos e responsabilidades",
+  "summary": "Listas regulares mais diretas e responsabilidades explícitas por atividade.",
+  "motivation": "Reduzir consultas indiretas e separar as regras de exceção das interações regulares.",
+  "impacts": [
+    "Os vínculos regulares consolidados passam de 59 para 41 papéis e de 169 para 117 artefatos, somados por macroatividade.",
+    "Consultas redundantes removidas dos fluxos regulares em ambos os sentidos.",
+    "As 22 operações alternativas anteriores e a consulta de defeitos em R.4 têm gatilho, evidência e retorno consultáveis.",
+    "Badges por responsabilidade com detalhe no tooltip."
+  ],
+  "transition": [
+    "Preservar a versão exata vinculada às jornadas existentes.",
+    "Consultar as orientações da atividade para regras de Discovery simplificado, Setup, correção, reteste e candidata a release."
+  ]
+}

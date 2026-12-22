@@ -108,6 +108,58 @@ class ArtifactConditionTests(unittest.TestCase):
         self.assertIn("Quando for necessário iniciar o PRD preliminar", artifact)
         self.assertIn("artifact-conditions.js", artifact)
 
+    def test_new_version_preserves_alternatives_outside_regular_flows(self):
+        from collections import Counter
+        previous = Counter((key.split("/")[0], key.split("/")[1], code)
+                           for key, values in self.reader.operation_flows["operations"].items()
+                           for code, flow in values.items() if flow == "alternativo")
+        revised = self.registry.readers["26.12.16"]
+        expected = previous + Counter({("ART-040", "R.4", "U"): 1})
+        self.assertEqual(Counter((row["artefato_id"], row["atividade_id"], row["operacao"])
+                                 for row in revised.catalog["excecoes_operacionais"]), expected)
+        self.assertNotIn("ART-040", revised.relevance["D.1"]["artifacts"]["secondary"])
+        self.assertNotIn("ART-040", revised.relevance["D.1"]["artifacts"]["primary"])
+        self.assertIn("Defeito", revised.exception_details(revised.index, "D.1"))
+        self.assertNotIn("GF", revised.macro_roles("P"))
+        self.assertIn("A.X", revised.role_operations["GF"])
+        self.assertNotIn("data-responsibility", self.reader.role_activity_detail(self.reader.index, "AN", "D.1"))
+
+    @unittest.skipIf(os.getenv("ARTIFACT_SKIP_BROWSER") == "1", "explicit local browser unavailable")
+    def test_responsibility_badge_details_only_in_tooltip(self):
+        from playwright.sync_api import sync_playwright
+        reader = self.registry.readers["26.12.16"]
+        html = reader.role_activity_detail(reader.index, "AN", "D.1")
+        with sync_playwright() as pw:
+            for engine in ("chromium", "webkit"):
+                browser = getattr(pw, engine).launch()
+                for theme in ("light", "dark"):
+                    for width in (390, 1440):
+                        with self.subTest(engine=engine, theme=theme, width=width):
+                            page = browser.new_page(viewport={"width": width, "height": 820},
+                                                    color_scheme=theme, has_touch=width == 390)
+                            page.set_content("<main>" + html + "</main>")
+                            page.evaluate("(theme)=>document.documentElement.dataset.sgTheme=theme", theme)
+                            page.add_style_tag(path=str(ASSETS / "artifact-conditions.css"))
+                            page.add_script_tag(path=str(ASSETS / "artifact-conditions.js"))
+                            badge = page.get_by_role("button", name="Colabora · Iniciativa", exact=True)
+                            self.assertEqual(badge.inner_text(), "Colabora")
+                            self.assertNotIn("Ajuda a descrever", page.locator("main").inner_text())
+                            if width == 390:
+                                badge.tap()
+                            else:
+                                badge.focus()
+                                page.keyboard.press("Enter")
+                            tip = page.get_by_role("tooltip")
+                            self.assertTrue(tip.is_visible())
+                            self.assertIn("Ajuda a descrever o problema", tip.inner_text())
+                            self.assertNotIn("Criar a Iniciativa", tip.inner_text())
+                            self.assertTrue(tip.evaluate(
+                                "e=>{const r=e.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth}"))
+                            page.keyboard.press("Escape")
+                            self.assertFalse(tip.is_visible())
+                            page.close()
+                browser.close()
+
     @unittest.skipIf(os.getenv("ARTIFACT_SKIP_BROWSER") == "1", "explicit local browser unavailable")
     def test_condition_controls_themes_keyboard_and_touch(self):
         from playwright.sync_api import sync_playwright
