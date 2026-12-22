@@ -149,3 +149,7 @@ Leia a versão formal exata, inclusive por_operacao. Artefatos criados previstos
 ### Consulta de versões históricas
 
 Preserve a versão exata de cada jornada e suas referências. O alerta de versão anterior pertence à navegação do Process Studio, deriva do catálogo oficial e oferece mudança explícita para a vigente; nunca altera o sidecar, o roteiro ou o replay. Em regressões de integração, valide links históricos, ambos os temas e desktop/mobile, inclusive o acesso direto por URL, dispensa e navegação para a vigente.
+
+## Política de CI e publicação
+
+Use a política única em [docs/CI.md](../../docs/CI.md) (na CI, `python tools/ci_pipeline.py plan`). O perfil é escolhido automaticamente por impacto, nunca por mensagem de commit ou pela vontade de pular testes. Preserve contratos, ambos os temas, desktop/mobile e o smoke de todas as jornadas e versões. Execute os grupos direcionados indicados pelo plano; diante de impacto desconhecido, motor, contrato, design system, versão nova ou alteração de CI, execute a regressão completa. A regressão completa também é noturna. Não confunda validação seletiva com aceite integral e informe o perfil e resultados efetivos. A publicação depende de todos os grupos selecionados aprovados; não recompile o artefato testado.

@@ -83,3 +83,6 @@ Todo artefato com ação Criar prevista deve ser principal na atividade e na mac
 
 ### Aviso de versão histórica
 - [ ] Validar entrada externa/direta, dispensa sem timeout, navegação interna, seleção de versão deliberada, preservação da rota/fragmento e fallback para o índice; ambos os temas e dispositivos, sem alterar vínculos de jornadas.
+
+### Validação de CI
+- [ ] Conferir o perfil e os grupos selecionados conforme [CI.md](CI.md), smoke de todas as jornadas/versões, resultados dos grupos e gate de publicação. Regressão completa em mudanças críticas e noturnas.

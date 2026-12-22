@@ -365,103 +365,113 @@ def assert_focused_motion(page, file, width):
     }""", arg={"initial":initial,"width":width})
 
 
-def verify(site):
+def verify(site, engine='both', selected_theme=None):
+    themes = (selected_theme,) if selected_theme else ('light', 'dark')
     with sync_playwright() as pw:
-        browser = pw.chromium.launch()
         journeys = sorted((site/"journeys").glob("*.html"))
         versions = sorted((site/"processes").glob("*/*/historico.html"))
         assert journeys and versions
-        for theme in ("light","dark"):
-            for width in (320,768,1440):
-                context = browser.new_context(viewport={"width":width,"height":880},
-                                              color_scheme=theme,reduced_motion="reduce")
-                page = context.new_page()
-                errors = []
-                page.on("pageerror",lambda exc: errors.append(str(exc)))
-                for file in journeys:
-                    page.goto(file.resolve().as_uri()+"?skipTour=1")
-                    page.wait_for_selector("#journey")
-                    assert page.locator("html").get_attribute("data-sg-theme")==theme
-                    assert page.locator(".journey-card").count()==len(journeys)
-                    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1"), (file,width)
-                for file in versions:
-                    page.goto(file.with_name("index.html").resolve().as_uri()+"?skipTour=1")
-                    notice = page.locator(".release-notice-close")
-                    if notice.is_visible():
-                        notice.click()
-                    nav = page.locator(".playbook-panel-header .release-nav")
-                    assert nav.is_visible()
-                    assert page.locator("html").get_attribute("data-sg-theme")==theme
-                    if len(versions)>1:
-                        assert_release_picker(page, len(versions))
-                    assert_search_and_activity_icons(page)
-                    assert_macro_hierarchy(page)
-                    assert_role_hierarchy(page)
-                    assert_diffuse_labels(page, theme)
-                    if page.locator(".execution-group").count():
-                        assert_execution_labels(page)
-                        assert_feather_pixels(page, theme)
-                        # Typed graph: the overview keeps only aggregated enablement;
-                        # station focus exposes the individual semantic relationships.
-                        assert page.locator('.map-edge[data-from="S"][data-to="execucao"]').count() == 1
-                        assert page.locator('.map-edge[data-from="execucao"][data-to="versao"]').count() == 1
-                        station_ids = page.locator(".map-station").evaluate_all(
-                            "(nodes) => nodes.map(n => n.dataset.station)")
-                        for station in station_ids:
-                            page.locator(f'.playbook-phases [data-map-select="{station}"]').click()
-                            panel = page.locator(f'[data-station-detail="{station}"]')
-                            assert panel.is_visible(), (station, width, theme)
-                            assert panel.locator(".phase-options [data-relation-other]").count() > 0
-                            assert not panel.locator(".execution-relations").count()
-                            assert page.locator(f'.map-station[data-station="{station}"]').get_attribute("aria-current") == "true"
-                            selected_label = page.locator(f'.map-station[data-station="{station}"] .station-label')
-                            active_halo = selected_label.evaluate(
-                                "(node) => getComputedStyle(node).getPropertyValue('--station-halo')")
-                            assert ("80 255 214" if theme == "dark" else "65 145 133") in active_halo, active_halo
-                            page.locator("[data-map-clear]").click()
-                        assert not page.locator(".map-station[aria-current]").count()
+        if engine in ('both', 'chromium'):
+            browser = pw.chromium.launch()
+            for theme in themes:
+                for width in (320,768,1440):
+                    context = browser.new_context(viewport={"width":width,"height":880},
+                                                  color_scheme=theme,reduced_motion="reduce")
+                    page = context.new_page()
+                    errors = []
+                    page.on("pageerror",lambda exc: errors.append(str(exc)))
+                    for file in journeys:
+                        page.goto(file.resolve().as_uri()+"?skipTour=1")
+                        page.wait_for_selector("#journey")
+                        assert page.locator("html").get_attribute("data-sg-theme")==theme
+                        assert page.locator(".journey-card").count()==len(journeys)
                         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1"), (file,width)
-                    nav.locator("summary").click()
-                    nav.get_by_text("Histórico de versões").click()
-                    page.wait_for_url("**/historico.html#*")
-                    assert page.locator(".release-card").count()==len(versions)
-                    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
-                assert not errors, errors
-                context.close()
-                print(theme,width,len(journeys),len(versions),flush=True)
-        for theme in ("light", "dark"):
-            for width in (390, 1440):
-                page = browser.new_page(viewport={"width":width,"height":880}, color_scheme=theme, reduced_motion="no-preference")
-                assert_focused_motion(page, versions[-1], width)
-                page.close()
-        browser.close()
-        # Safari uses WebKit: verify the reported regression specifically there.
-        browser = pw.webkit.launch()
-        for theme in ("light", "dark"):
-            for width in (320, 390, 1440):
-                page = browser.new_page(viewport={"width":width, "height":880},
-                                        color_scheme=theme, reduced_motion="reduce")
-                for file in versions:
-                    page.goto(file.with_name("index.html").resolve().as_uri()+"?skipTour=1")
-                    notice = page.locator(".release-notice-close")
-                    if notice.is_visible():
-                        notice.click()
-                    assert_search_and_activity_icons(page)
-                    assert_macro_hierarchy(page)
-                    assert_role_hierarchy(page)
-                    assert_diffuse_labels(page, theme)
-                    if page.locator(".map-world--execution").count():
-                        assert_execution_labels(page)
-                        assert_feather_pixels(page, theme)
+                    for file in versions:
+                        page.goto(file.with_name("index.html").resolve().as_uri()+"?skipTour=1")
+                        notice = page.locator(".release-notice-close")
+                        if notice.is_visible():
+                            notice.click()
+                        nav = page.locator(".playbook-panel-header .release-nav")
+                        assert nav.is_visible()
+                        assert page.locator("html").get_attribute("data-sg-theme")==theme
+                        if len(versions)>1:
+                            assert_release_picker(page, len(versions))
+                        assert_search_and_activity_icons(page)
+                        assert_macro_hierarchy(page)
+                        assert_role_hierarchy(page)
+                        assert_diffuse_labels(page, theme)
+                        if page.locator(".execution-group").count():
+                            assert_execution_labels(page)
+                            assert_feather_pixels(page, theme)
+                            # Typed graph: the overview keeps only aggregated enablement;
+                            # station focus exposes the individual semantic relationships.
+                            assert page.locator('.map-edge[data-from="S"][data-to="execucao"]').count() == 1
+                            assert page.locator('.map-edge[data-from="execucao"][data-to="versao"]').count() == 1
+                            station_ids = page.locator(".map-station").evaluate_all(
+                                "(nodes) => nodes.map(n => n.dataset.station)")
+                            for station in station_ids:
+                                page.locator(f'.playbook-phases [data-map-select="{station}"]').click()
+                                panel = page.locator(f'[data-station-detail="{station}"]')
+                                assert panel.is_visible(), (station, width, theme)
+                                assert panel.locator(".phase-options [data-relation-other]").count() > 0
+                                assert not panel.locator(".execution-relations").count()
+                                assert page.locator(f'.map-station[data-station="{station}"]').get_attribute("aria-current") == "true"
+                                selected_label = page.locator(f'.map-station[data-station="{station}"] .station-label')
+                                active_halo = selected_label.evaluate(
+                                    "(node) => getComputedStyle(node).getPropertyValue('--station-halo')")
+                                assert ("80 255 214" if theme == "dark" else "65 145 133") in active_halo, active_halo
+                                page.locator("[data-map-clear]").click()
+                            assert not page.locator(".map-station[aria-current]").count()
+                            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1"), (file,width)
+                        nav.locator("summary").click()
+                        nav.get_by_text("Histórico de versões").click()
+                        page.wait_for_url("**/historico.html#*")
+                        assert page.locator(".release-card").count()==len(versions)
                         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
-                page.close()
-                print("webkit", theme, width, len(versions), flush=True)
-        browser.close()
+                    assert not errors, errors
+                    context.close()
+                    print(theme,width,len(journeys),len(versions),flush=True)
+            for theme in themes:
+                for width in (390, 1440):
+                    page = browser.new_page(viewport={"width":width,"height":880}, color_scheme=theme, reduced_motion="no-preference")
+                    assert_focused_motion(page, versions[-1], width)
+                    page.close()
+            browser.close()
+            # Safari uses WebKit: verify the reported regression specifically there.
+
+        if engine in ('both', 'webkit'):
+            browser = pw.webkit.launch()
+            for theme in themes:
+                for width in (320, 390, 1440):
+                    page = browser.new_page(viewport={"width":width, "height":880},
+                                            color_scheme=theme, reduced_motion="reduce")
+                    for file in versions:
+                        page.goto(file.with_name("index.html").resolve().as_uri()+"?skipTour=1")
+                        notice = page.locator(".release-notice-close")
+                        if notice.is_visible():
+                            notice.click()
+                        assert_search_and_activity_icons(page)
+                        assert_macro_hierarchy(page)
+                        assert_role_hierarchy(page)
+                        assert_diffuse_labels(page, theme)
+                        if page.locator(".map-world--execution").count():
+                            assert_execution_labels(page)
+                            assert_feather_pixels(page, theme)
+                            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
+                    page.close()
+                    print("webkit", theme, width, len(versions), flush=True)
+            browser.close()
 
 
 if __name__=="__main__":
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument('site', type=Path)
+    parser.add_argument('--engine', choices=('both', 'chromium', 'webkit'), default='both')
+    parser.add_argument('--theme', choices=('light', 'dark'))
+    args = parser.parse_args()
     faulthandler.dump_traceback_later(60, repeat=True)
     try:
-        verify(Path(sys.argv[1]))
+        verify(args.site, args.engine, args.theme)
     finally:
         faulthandler.cancel_dump_traceback_later()

@@ -1,241 +1,142 @@
 name: Catálogo de jornadas
-
 on:
   push:
     branches: [main]
   pull_request:
     branches: [main]
-    paths:
-      - 'journeys/**'
-      - 'archive/kit-v2.5.5/**'
-      - 'engine/**'
-      - 'assets/**'
-      - 'contracts/**'
-      - 'skills/soft-glass-character-studio/**'
-      - 'tools/build_journey_site.py'
-      - 'tools/character_library.py'
-      - 'tools/visual_baseline_audit.py'
-      - 'tools/test_visual_composition.py'
-      - 'tools/journey_player/**'
-      - 'tools/process_studio/**'
-      - 'process-content/**'
-      - 'design-system/**'
-      - '.github/workflows/journey-pages.yml'
   workflow_dispatch:
+  schedule:
+    - cron: '0 6 * * *'
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
-  group: journey-pages-${{ github.ref }}
+  group: journey-pages-${{ github.event_name == 'schedule' && 'nightly' || github.ref }}
   cancel-in-progress: true
 
 jobs:
-  build:
-    # Pin the supported Playwright host; ubuntu-latest moved to 26.04 and
-    # apt dependency installation exceeded the browser preparation budget.
+  plan:
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
-    env:
-      PYTHONUNBUFFERED: '1'
+    timeout-minutes: 5
+    outputs:
+      profile: ${{ steps.plan.outputs.profile }}
+      matrix: ${{ steps.plan.outputs.matrix }}
+      base: ${{ steps.plan.outputs.base }}
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Selecionar validação focada de fluxo de artefatos
-        id: scope
+      - name: Plan validation from last successful push
+        id: plan
         env:
-          BASE_SHA: ${{ github.event.before }}
-          HEAD_MESSAGE: ${{ github.event.head_commit.message }}
+          GH_TOKEN: ${{ github.token }}
+          EVENT_BASE: ${{ github.event.before || github.event.pull_request.base.sha }}
         run: |
-          python - <<'PYTHON'
-          import os, subprocess
-          allowed = {
-              ".github/workflows/journey-pages.yml", "docs/SKILLS_CHECKLIST.md",
-              "skills/README.md", "skills/soft-glass-journey-author/SKILL.md",
-              "skills/soft-glass-process-designer/SKILL.md", "skills/soft-glass-story-director/SKILL.md",
-              "tools/process_studio/README.md", "tools/process_studio/artifact-conditions.css",
-              "tools/process_studio/artifact-conditions.js", "tools/process_studio/preview.py",
-              "tools/process_studio/releases.py", "tools/process_studio/operation_flows.py",
-              "tools/process_studio/test_artifact_conditions.py", "tools/journey_player/test_artifact_flow_site.py",
-          }
-          base = os.environ.get("BASE_SHA", "")
-          focused = False
-          if os.environ["GITHUB_EVENT_NAME"] == "push" and "[artifact-flow-focus]" in os.environ.get("HEAD_MESSAGE", "") and base.strip("0"):
-              result = subprocess.run(["git", "diff", "--name-only", base, "HEAD"], capture_output=True, text=True)
-              paths = set(result.stdout.splitlines())
-              focused = result.returncode == 0 and bool(paths) and all(
-                  path in allowed or (path.startswith("process-content/operation-flows/") and path.endswith(".json"))
-                  for path in paths
-              )
-          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
-              print(f"focused={str(focused).lower()}", file=output)
-          print("Validação focada de fluxo" if focused else "Validação integral")
-          PYTHON
-      - name: Extrair dependências fixadas do compilador
-        run: git show 5c8c8b14563a28debb5a5d414252a1e588889fe4:kit/requirements.txt > ".ci-requirements-journey.txt"
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.13'
-          cache: pip
-          cache-dependency-path: .ci-requirements-journey.txt
-      - name: Instalar dependências do contrato 1.0
-        timeout-minutes: 5
-        run: python -m pip install -r ".ci-requirements-journey.txt"
-      - name: Preparar Chromium e WebKit
-        timeout-minutes: 10
-        run: |
-          python -m playwright install --with-deps chromium webkit
-          echo "CHROMIUM_PATH=$(python -c 'from playwright.sync_api import sync_playwright; p = sync_playwright().start(); print(p.chromium.executable_path); p.stop()')" >> "$GITHUB_ENV"
-      - name: Testar Process Studio (contratos e navegação)
-        if: steps.scope.outputs.focused != 'true'
-        timeout-minutes: 5
-        run: python -m unittest discover -s tools/process_studio
-      - name: Testar personagens compartilhados no compilador
-        if: steps.scope.outputs.focused != 'true'
-        timeout-minutes: 2
-        run: python tools/journey_player/test_shared_cast.py
-      - name: Compilar jornada comercial de referência
-        if: steps.scope.outputs.focused != 'true'
-        timeout-minutes: 3
-        run: |
-          mkdir "$RUNNER_TEMP/journey-smoke"
-          git show 5c8c8b14563a28debb5a5d414252a1e588889fe4:kit/library/samples/commercial.journey.json > "$RUNNER_TEMP/journey-smoke/commercial.journey.json"
-          python tools/build_journey_site.py --source "$RUNNER_TEMP/journey-smoke" --output "$RUNNER_TEMP/journey-smoke-site"
-          test -s "$RUNNER_TEMP/journey-smoke-site/journeys/commercial-demo.html"
-      - name: Compilar catálogo, jornadas e versões do processo
-        timeout-minutes: 5
-        run: |
-          process_args=()
-          if [[ "$GITHUB_EVENT_NAME" == 'pull_request' || ( "$GITHUB_REF" == 'refs/heads/main' && "${{ vars.JOURNEY_PAGES_ENABLED }}" == 'true' ) ]]; then
-            process_args=(--registry process-content/releases.json)
+          base="$EVENT_BASE"
+          full=()
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            last=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/journey-pages.yml/runs?branch=main&event=push&status=success&per_page=1" --jq '.workflow_runs[0].head_sha // empty' || true)
+            if [[ -n "$last" ]] && git merge-base --is-ancestor "$last" HEAD; then
+              base="$last"
+            else
+              full=(--full)
+            fi
+          elif [[ "$GITHUB_EVENT_NAME" != pull_request ]]; then
+            full=(--full)
           fi
-          python tools/build_journey_site.py --output "$RUNNER_TEMP/journey-site" "${process_args[@]}"
-      - name: Verificar artefatos e integridade da publicação
-        if: github.event_name == 'pull_request' || (github.ref == 'refs/heads/main' && vars.JOURNEY_PAGES_ENABLED == 'true')
-        timeout-minutes: 2
-        env:
-          BASE_SHA: ${{ github.event.before || github.event.pull_request.base.sha }}
-        run: |
-          process_version=$(python -c 'import json;print(json.load(open("process-content/releases.json"))["currentVersion"])')
-          process_id=$(python -c 'import json;print(json.load(open("process-content/releases.json"))["processId"].lower())')
-          process_root="$RUNNER_TEMP/journey-site/processes/$process_id"
-          process_pages="$process_root/$process_version"
-          grep -Fq "content=\"0; url=$process_version/index.html\"" "$process_root/index.html"
-          python -m tools.process_studio.check_publication "$RUNNER_TEMP/journey-site" "$BASE_SHA"
-          test -s "$process_pages/mapa.html"
-          test -s "$process_pages/visao-geral.html"
-          test -s "$process_pages/documentacao.md"
-          test -s "$process_pages/documentacao.html"
-          test -s "$process_pages/documentacao.zip"
-          test -s "$process_pages/processo.bpmn"
-          test -s "$process_pages/processo-bpmn.svg"
-          grep -q 'Versão vigente' "$process_pages/index.html"
-          grep -q 'class="playbook-home"' "$process_pages/index.html"
-          grep -q 'studio-process-link' "$RUNNER_TEMP/journey-site/journeys/antifraude-ownership-demo.html"
-      - name: Validar classificação, condições e controles de artefatos
-        if: steps.scope.outputs.focused == 'true'
-        timeout-minutes: 5
-        run: python -m unittest tools.process_studio.test_artifact_conditions
-      - name: Validar fluxo de artefatos e todas as jornadas nos dois temas e tamanhos (Chromium e WebKit)
-        if: steps.scope.outputs.focused == 'true'
-        timeout-minutes: 5
-        run: python tools/journey_player/test_artifact_flow_site.py "$RUNNER_TEMP/journey-site"
-      - name: Validar alerta de versão histórica (Chromium e WebKit)
-        if: steps.scope.outputs.focused != 'true' && (github.event_name == 'pull_request' || (github.ref == 'refs/heads/main' && vars.JOURNEY_PAGES_ENABLED == 'true'))
-        timeout-minutes: 5
-        run: python tools/journey_player/test_release_notice.py "$RUNNER_TEMP/journey-site"
-      - name: Validar versões, mapa, temas e jornadas (Chromium e WebKit)
-        if: steps.scope.outputs.focused != 'true' && (github.event_name == 'pull_request' || (github.ref == 'refs/heads/main' && vars.JOURNEY_PAGES_ENABLED == 'true'))
-        # Matriz completa: 4 versões, 5 jornadas, 2 temas e 2 navegadores.
-        timeout-minutes: 10
-        run: python tools/journey_player/test_versions.py "$RUNNER_TEMP/journey-site"
-      - name: Validar relevância de artefatos e papéis (todos os grupos)
-        if: steps.scope.outputs.focused != 'true' && (github.event_name == 'pull_request' || (github.ref == 'refs/heads/main' && vars.JOURNEY_PAGES_ENABLED == 'true'))
-        timeout-minutes: 5
-        run: python tools/journey_player/test_relevance.py "$RUNNER_TEMP/journey-site"
-      - name: Validar conversa
-        if: steps.scope.outputs.focused != 'true'
-        timeout-minutes: 4
-        run: python tools/journey_player/test_conversation.py "$RUNNER_TEMP/journey-site"
-      - name: Validar temas de todas as jornadas
-        if: steps.scope.outputs.focused != 'true'
-        timeout-minutes: 4
-        run: python tools/journey_player/test_theme.py "$RUNNER_TEMP/journey-site"
-      - name: Validar onboarding
-        if: steps.scope.outputs.focused != 'true'
-        timeout-minutes: 4
-        run: python tools/journey_player/test_onboarding.py "$RUNNER_TEMP/journey-site"
-      - name: Validar seletor de jornadas
-        if: steps.scope.outputs.focused != 'true'
-        timeout-minutes: 4
-        run: python tools/journey_player/test_journey_selector.py "$RUNNER_TEMP/journey-site"
-      - name: Validar imagens pré-renderizadas
-        if: steps.scope.outputs.focused != 'true'
-        timeout-minutes: 4
-        run: python tools/journey_player/test_prerendered.py "$RUNNER_TEMP/journey-site"
-      - name: Validar jornada Jataí
-        if: steps.scope.outputs.focused != 'true'
-        timeout-minutes: 4
-        run: python tools/journey_player/test_jatai.py "$RUNNER_TEMP/journey-site"
-      - name: Validar vínculos com processo formal
-        if: steps.scope.outputs.focused != 'true'
-        timeout-minutes: 4
-        run: python tools/journey_player/test_formal_process.py "$RUNNER_TEMP/journey-site"
-      - name: Validar rastreabilidade de artefatos
-        timeout-minutes: 4
-        run: python tools/journey_player/test_artifact_trace.py "$RUNNER_TEMP/journey-site"
-      - name: Validar representação Jira
-        if: steps.scope.outputs.focused != 'true'
-        timeout-minutes: 4
-        run: python tools/journey_player/test_scene_jira.py "$RUNNER_TEMP/journey-site"
-      - name: Validar narrador
-        if: steps.scope.outputs.focused != 'true'
-        timeout-minutes: 4
-        run: python tools/journey_player/test_narrator.py "$RUNNER_TEMP/journey-site"
-      - name: Testar Character Studio e referências publicadas
-        if: steps.scope.outputs.focused != 'true'
-        timeout-minutes: 3
-        run: |
-          python skills/soft-glass-character-studio/scripts/validate_shared.py --check
-          python skills/soft-glass-character-studio/scripts/check_composition.py --references
-          python skills/soft-glass-character-studio/scripts/test_composition.py
-          cmp contracts/visual-composition/composition.schema.json skills/soft-glass-character-studio/references/composition.schema.json
+          if [[ -n "$base" ]] && ! git cat-file -e "$base^{commit}" 2>/dev/null; then
+            base=""
+            full=(--full)
+          fi
+          python tools/ci_pipeline.py plan --base "$base" "${full[@]}" > plan.json
+          python - <<'PY'
+          import json, os
+          plan = json.load(open("plan.json"))
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              for k in ("profile", "base", "matrix"):
+                  print(k + "=" + (json.dumps(plan[k], separators=(",", ":")) if k == "matrix" else plan[k]), file=output)
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
+              print("### Validation profile: " + plan["profile"], file=summary)
+              print("Groups: " + ", ".join(g["group"] for g in plan["matrix"]["include"]), file=summary)
+          print(json.dumps(plan, indent=2))
+          PY
+  build:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      PYTHONUNBUFFERED: '1'
+      BASE_SHA: ${{ needs.plan.outputs.base }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/prepare-ci
+        with:
+          browsers: chromium
+      - name: Compile complete site once and verify publication integrity
+        run: python tools/ci_pipeline.py build "$RUNNER_TEMP/journey-site" --base "$BASE_SHA"
+      - name: Share exact site with validation jobs
+        uses: actions/upload-artifact@v4
+        with:
+          name: validated-site-input
+          path: ${{ runner.temp }}/journey-site
+          include-hidden-files: true
+          retention-days: 2
+          if-no-files-found: error
+      - name: Prepare Pages artifact (deployment gated by all validation jobs)
+        if: github.ref == 'refs/heads/main' && github.event_name != 'schedule' && vars.JOURNEY_PAGES_ENABLED == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/journey-site
+
+  validate:
+    needs: [plan, build]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    name: Validate / ${{ matrix.group }}
+    env:
+      PYTHONUNBUFFERED: '1'
+      CI_GROUP: ${{ matrix.group }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/prepare-ci
+        with:
+          browsers: ${{ matrix.browsers }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: validated-site-input
+          path: ${{ runner.temp }}/journey-site
+      - name: Execute portable test group
+        run: python tools/ci_pipeline.py run "$CI_GROUP" "$RUNNER_TEMP/journey-site"
+      - name: Conferir baseline visual publicada (issue 28)
+        if: matrix.group == 'compiler' && github.event_name == 'pull_request' && github.head_ref == 'feat/28-visual-composition-contract'
+        run: python tools/visual_baseline_audit.py "$RUNNER_TEMP/journey-site" --compare-live --output "$RUNNER_TEMP/visual-audit"
       - name: Empacotar Character Studio candidata
-        if: github.event_name == 'pull_request' && github.head_ref == 'feat/20-character-studio-composition'
+        if: matrix.group == 'compiler' && github.event_name == 'pull_request' && github.head_ref == 'feat/20-character-studio-composition'
         run: |
           mkdir "$RUNNER_TEMP/character-skill"
           cd skills
           python -c 'import shutil,os; shutil.make_archive(os.path.join(os.environ["RUNNER_TEMP"],"character-skill","skill"),"zip",".","soft-glass-character-studio")'
       - name: Disponibilizar skill candidata
-        if: github.event_name == 'pull_request' && github.head_ref == 'feat/20-character-studio-composition'
+        if: matrix.group == 'compiler' && github.event_name == 'pull_request' && github.head_ref == 'feat/20-character-studio-composition'
         uses: actions/upload-artifact@v4
         with:
           name: character-studio-candidate
           path: ${{ runner.temp }}/character-skill/skill.zip
-      - name: Testar contrato visual candidato e auditor
-        if: steps.scope.outputs.focused != 'true'
-        timeout-minutes: 3
-        run: python tools/test_visual_composition.py
-      # Gate de comparação da baseline apenas para o PR inicial da composição.
-      # Não comparar futuras alterações visuais intencionais com a publicação anterior.
-      - name: Conferir baseline visual publicada (issue 28)
-        if: github.event_name == 'pull_request' && github.head_ref == 'feat/28-visual-composition-contract'
-        run: |
-          python tools/visual_baseline_audit.py "$RUNNER_TEMP/journey-site" --compare-live --output "$RUNNER_TEMP/visual-audit"
-          python -c 'import json, pathlib, os; r=json.loads((pathlib.Path(os.environ["RUNNER_TEMP"])/"visual-audit/report.json").read_text()); print(json.dumps({k: {"match":v["match"], "images":v["live"]["images"], "beatCount":len(v["live"]["beats"])} for k,v in r.items()}, indent=2))'
-      - name: Preparar artefato de publicação (somente após todos os testes)
-        if: github.ref == 'refs/heads/main' && vars.JOURNEY_PAGES_ENABLED == 'true'
-        timeout-minutes: 5
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: ${{ runner.temp }}/journey-site
 
   deploy:
-    needs: build
+    needs: [build, validate]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'schedule' && vars.JOURNEY_PAGES_ENABLED == 'true'
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
-    if: github.ref == 'refs/heads/main' && vars.JOURNEY_PAGES_ENABLED == 'true'
-    runs-on: ubuntu-latest
     permissions:
       pages: write
       id-token: write
@@ -245,6 +146,3 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
-
-
-

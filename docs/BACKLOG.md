@@ -105,3 +105,6 @@ Catálogo, Markdown e ativos, vínculo contextual, busca e piloto FLSA. Acompanh
 
 ### F11 — Alerta de consulta histórica
 Proteção contra acesso inadvertido por URL histórica, com navegação explícita para a versão vigente. Acompanha [#117](https://github.com/stancato-cpqd/Living-Studio/issues/117).
+
+### F12 — Pipeline de entrega portável
+Build único, validação proporcional por impacto, regressão paralela e noturna; manter lógica portável para a futura migração ao Jenkins. Acompanha [#118](https://github.com/stancato-cpqd/Living-Studio/issues/118).
