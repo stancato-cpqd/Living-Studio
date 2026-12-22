@@ -25,6 +25,14 @@ def verify_page(page, site, base, path, theme, version):
             route.fulfill(json={"version": published})
 
     page.route(lambda target: target.startswith(marker), serve_marker)
+    page.add_init_script("""(() => {
+        const fetch = window.fetch.bind(window);
+        window.siteUpdateChecks = 0;
+        window.fetch = (resource, options) => {
+            if (String(resource).includes("/site-version.json?check=")) window.siteUpdateChecks++;
+            return fetch(resource, options);
+        };
+    })()""")
     page.clock.install()
     url = base + "/" + path.relative_to(site).as_posix() + "?skipTour=1#conteudo"
     notice = page.get_by_role("complementary", name="Nova versão do site disponível")
@@ -44,7 +52,14 @@ def verify_page(page, site, base, path, theme, version):
         response.value.finished()
 
     def return_to_tab():
-        page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+        previous_checks = page.evaluate("window.siteUpdateChecks")
+        # Re-enter after any prior response has finished being handled by the page.
+        page.wait_for_function("""previous => {
+            if (window.siteUpdateChecks === previous) {
+                document.dispatchEvent(new Event("visibilitychange"));
+            }
+            return window.siteUpdateChecks > previous;
+        }""", arg=previous_checks)
 
     published = None
     check(lambda: page.clock.fast_forward(60_000))
