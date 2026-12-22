@@ -84,4 +84,78 @@
     }
     if(!panel.open) panel.showModal();
   },true);
+
+  let tooltip, activeBadge;
+  const badgeSelector = '[data-responsibility]';
+  function dismissResponsibility() {
+    if (!activeBadge) return;
+    activeBadge.removeAttribute('aria-describedby');
+    tooltip.hidePopover();
+    activeBadge = null;
+  }
+  function showResponsibility(badge) {
+    if (badge === activeBadge) return;
+    dismissResponsibility();
+    if (!tooltip) {
+      tooltip = document.createElement('div');
+      tooltip.id = 'responsibility-tooltip';
+      tooltip.setAttribute('popover', 'manual');
+      tooltip.setAttribute('role', 'tooltip');
+      document.body.append(tooltip);
+    }
+    const details = JSON.parse(badge.dataset.responsibility);
+    tooltip.replaceChildren();
+    for (const detail of details) {
+      const row = document.createElement('div');
+      const operation = document.createElement('strong');
+      operation.textContent = detail.operation;
+      row.append(operation);
+      for (const value of [detail.description, detail.condition,
+          detail.context && 'Contexto da operação · ' + detail.context]) {
+        if (!value) continue;
+        const text = document.createElement('p');
+        text.textContent = value;
+        row.append(text);
+      }
+      tooltip.append(row);
+    }
+    activeBadge = badge;
+    tooltip.showPopover();
+    const anchor = badge.getBoundingClientRect();
+    const {width, height} = tooltip.getBoundingClientRect();
+    tooltip.style.left = Math.max(8, Math.min(anchor.left, innerWidth - width - 8)) + 'px';
+    tooltip.style.top = Math.max(8, anchor.bottom + height + 8 <= innerHeight
+      ? anchor.bottom - 1 : anchor.top - height + 1) + 'px';
+    badge.setAttribute('aria-describedby', tooltip.id);
+  }
+  document.addEventListener('pointerover', event => {
+    const badge = event.target.closest?.(badgeSelector);
+    if (badge && event.pointerType === 'mouse') showResponsibility(badge);
+  });
+  document.addEventListener('pointerout', event => {
+    if (!activeBadge || event.pointerType !== 'mouse') return;
+    if ((activeBadge.contains(event.target) || tooltip.contains(event.target)) &&
+        !activeBadge.contains(event.relatedTarget) && !tooltip.contains(event.relatedTarget) &&
+        activeBadge !== document.activeElement) dismissResponsibility();
+  });
+  document.addEventListener('focusin', event => {
+    const badge = event.target.closest?.(badgeSelector);
+    if (badge?.matches(':focus-visible')) showResponsibility(badge);
+    else if (badge !== activeBadge) dismissResponsibility();
+  });
+  document.addEventListener('click', event => {
+    const badge = event.target.closest?.(badgeSelector);
+    if (badge) showResponsibility(badge);
+    else if (!tooltip?.contains(event.target)) dismissResponsibility();
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || !activeBadge) return;
+    event.preventDefault();
+    event.stopPropagation();
+    dismissResponsibility();
+  }, true);
+  window.addEventListener('resize', dismissResponsibility);
+  window.addEventListener('scroll', event => {
+    if (event.target !== tooltip) dismissResponsibility();
+  }, true);
 })();

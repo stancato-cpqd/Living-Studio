@@ -447,6 +447,31 @@ def adapt(data):
     all_sections = {opening_id: opening, **sections}
     catalog = object_at(data.get("catalogo"), "/catalogo")
     indexes = catalog_indexes(catalog)
+    for key, macro in indexes["macroatividades"].items():
+        path = f"/catalogo/macroatividades/{key}/papeis_contextuais"
+        roles = array_at(macro.get("papeis_contextuais", []), path)
+        if len(roles) != len(set(roles)) or any(role not in indexes["papeis"] for role in roles):
+            invalid(path, "Papéis contextuais duplicados ou desconhecidos")
+    exception_path = "/catalogo/excecoes_operacionais"
+    for key, rule in by_id(catalog.get("excecoes_operacionais", []), exception_path).items():
+        path = f"{exception_path}/{key}"
+        for field, index in (("atividade_id", "atividades"), ("artefato_id", "artefatos")):
+            if rule.get(field) not in indexes[index]:
+                invalid(path, f"Referência desconhecida em {field}")
+        if rule.get("operacao") not in {"C", "U", "A", "V", "P"}:
+            invalid(path, "Operação de exceção desconhecida")
+        for field in ("gatilho", "contexto", "evidencia"):
+            text_at(rule.get(field), f"{path}/{field}")
+        if any(target not in indexes["atividades"] for target in array_at(rule.get("retornos"), path)):
+            invalid(path, "Destino de retorno desconhecido")
+        roles = array_at(rule.get("responsabilidades"), path)
+        if not roles:
+            invalid(path, "Exceção sem responsável")
+        for role in roles:
+            role = object_at(role, path)
+            if role.get("papel_id") not in indexes["papeis"]:
+                invalid(path, "Papel de exceção desconhecido")
+            text_at(role.get("tipo"), path + "/tipo")
     for key, artifact in indexes["artefatos"].items():
         kind = artifact.get("tipo_visual", "outro")
         if not isinstance(kind, str) or kind not in KINDS:
