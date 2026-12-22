@@ -19,6 +19,7 @@
   let current = null;
   let fitted = false;
   let manualZoom = false;
+  let pan = null;
   let pinch = null;
   let zoomAnimation;
 
@@ -66,6 +67,8 @@
       top: world.offsetTop + y * worldHeight - halfHeight,
       behavior: 'instant',
     });
+    viewport.classList.toggle('is-pannable', viewport.scrollWidth > viewport.clientWidth ||
+      viewport.scrollHeight > viewport.clientHeight);
     if (!start) return;
 
     // Lay out the final view once, then animate from the map's previous onscreen bounds.
@@ -339,6 +342,44 @@
     }
   });
 
+  viewport.addEventListener('pointerdown', event => {
+    if (event.pointerType !== 'mouse' || event.button !== 0 ||
+        event.ctrlKey || event.metaKey || event.shiftKey || event.altKey ||
+        !viewport.classList.contains('is-pannable')) return;
+    pan = { id: event.pointerId, x: event.clientX, y: event.clientY };
+  });
+  viewport.addEventListener('dragstart', event => {
+    if (pan) event.preventDefault();
+  });
+  const endPan = event => {
+    if (event.pointerId !== pan?.id) return;
+    pan = null;
+    viewport.classList.remove('is-panning');
+  };
+  addEventListener('pointermove', event => {
+    if (event.pointerId !== pan?.id) return;
+    if (!(event.buttons & 1)) {
+      endPan(event);
+      return;
+    }
+    const dx = event.clientX - pan.x;
+    const dy = event.clientY - pan.y;
+    if (!viewport.hasPointerCapture(pan.id)) {
+      if (Math.hypot(dx, dy) < 5) return;
+      // Capture only a drag so a plain click still reaches the station link.
+      viewport.setPointerCapture(pan.id);
+      viewport.classList.add('is-panning');
+      zoomAnimation?.cancel();
+      pan.left = viewport.scrollLeft;
+      pan.top = viewport.scrollTop;
+      if (current) manualZoom = true;
+    }
+    viewport.scrollTo({left: pan.left - dx, top: pan.top - dy, behavior: 'instant'});
+  });
+  addEventListener('pointerup', endPan);
+  addEventListener('pointercancel', endPan);
+  viewport.addEventListener('lostpointercapture', endPan);
+
   const distance = touches => Math.hypot(touches[0].clientX - touches[1].clientX, touches[0].clientY - touches[1].clientY);
   viewport.addEventListener('touchstart', event => {
     if (event.touches.length === 2) {
@@ -360,7 +401,7 @@
   addEventListener('resize', () => {
     if (fitted) zoom(fitWidth(), [.5, .5], false);
     else if (home && !manualZoom && !current) zoom(availableWidth(), viewport.scrollTop ? center() : [.5, 0], false);
-    else zoom(world.offsetWidth, current ? point(current) : center(), false);
+    else zoom(world.offsetWidth, current && !manualZoom ? point(current) : center(), false);
   });
   zoom(availableWidth(), [.5, 0], false);
   reveal(false);
