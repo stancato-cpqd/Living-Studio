@@ -9,7 +9,7 @@ from tools.process_studio.preview import artifact_actions, artifact_action_badge
 from tools.process_studio.releases import Registry, load
 from tools.process_studio.relevance import validate_relevance
 from tools.process_studio.operation_flows import apply_operation_flows
-from tools.process_studio.playbook import phase_detail
+from tools.process_studio.playbook import phase_detail, phase_role_links
 
 ROOT = Path(__file__).resolve().parents[2]
 REGISTRY = ROOT / "process-content/releases.json"
@@ -194,6 +194,90 @@ class ArtifactConditionTests(unittest.TestCase):
                                     page.keyboard.press("Escape")
                                     self.assertFalse(tip.is_visible())
                             self.assertFalse(errors, errors)
+                            page.close()
+                browser.close()
+
+    def test_subactivity_role_has_context_without_responsibility_badges(self):
+        from html import escape
+        revised = self.registry.readers["26.12.16"]
+        for activity_id in revised.activities:
+            roles = [role for role in revised.roles if activity_id in revised.role_operations[role]]
+            markup = phase_role_links(revised, roles, activity_id)
+            self.assertNotIn("role-responsibility-badge", markup)
+            for role in roles:
+                details = revised.activity_role_details(activity_id, role)
+                self.assertTrue(details, (activity_id, role))
+                self.assertTrue(all(row["responsibility"] and row["operation"] for row in details))
+                payload = escape(json.dumps(details, ensure_ascii=False), quote=True)
+                self.assertIn(f'data-role-responsibility="{payload}"', markup)
+        self.assertIn("role-responsibility-badge", revised.role_activity_detail(revised.index, "AN", "D.1"))
+
+    @unittest.skipIf(os.getenv("ARTIFACT_SKIP_BROWSER") == "1", "explicit local browser unavailable")
+    def test_subactivity_role_tooltip_hover_keyboard_touch_and_navigation(self):
+        from playwright.sync_api import sync_playwright
+        reader = self.registry.readers["26.12.16"]
+        html = phase_role_links(reader, ["AN"], "D.1")
+        with sync_playwright() as pw:
+            for engine in ("chromium", "webkit"):
+                browser = getattr(pw, engine).launch()
+                for theme in ("light", "dark"):
+                    for width in (390, 1440):
+                        with self.subTest(engine=engine, theme=theme, width=width):
+                            page = browser.new_page(viewport={"width": width, "height": 820},
+                                                    color_scheme=theme, has_touch=width == 390)
+                            page.set_content('<main><button id="before">Antes</button>' + html + '</main>')
+                            page.evaluate("(theme)=>document.documentElement.dataset.sgTheme=theme", theme)
+                            page.add_style_tag(path=str(ASSETS / "artifact-conditions.css"))
+                            page.add_script_tag(path=str(ASSETS / "artifact-conditions.js"))
+                            page.evaluate("""() => {
+                                window.roleNavigations = 0;
+                                document.addEventListener('click', event => {
+                                    if (event.target.closest('[data-map-role]')) {
+                                        event.preventDefault();
+                                        window.roleNavigations++;
+                                    }
+                                });
+                            }""")
+                            link = page.locator('[data-map-role="AN"]')
+                            if not link.is_visible():
+                                page.locator('details.phase-relevance > summary').click()
+                            tip = page.get_by_role("tooltip")
+                            self.assertEqual(page.locator(".role-responsibility-badge").count(), 0)
+                            self.assertEqual(link.inner_text().strip(), reader.roles["AN"]["nome"])
+                            if width == 390:
+                                link.tap()
+                                self.assertEqual(page.evaluate("window.roleNavigations"), 0)
+                            else:
+                                link.hover()
+                            self.assertTrue(tip.is_visible())
+                            self.assertIn("Colabora", tip.inner_text())
+                            self.assertIn("Ajuda a descrever o problema", tip.inner_text())
+                            self.assertEqual(link.get_attribute("aria-describedby"), "responsibility-tooltip")
+                            self.assertTrue(tip.evaluate(
+                                "e=>{const r=e.getBoundingClientRect();"
+                                "return r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight}"))
+                            if width == 390:
+                                link.tap()
+                                self.assertEqual(page.evaluate("window.roleNavigations"), 1)
+                            else:
+                                page.keyboard.press("Escape")
+                                self.assertFalse(tip.is_visible())
+                                if engine == "chromium":
+                                    page.mouse.move(4, 4)
+                                    page.locator("#before").focus()
+                                    for _ in range(10):
+                                        page.keyboard.press("Tab")
+                                        if link.evaluate("e=>e===document.activeElement"):
+                                            break
+                                    self.assertTrue(tip.is_visible())
+                                    page.keyboard.press("Escape")
+                                    self.assertFalse(tip.is_visible())
+                                    page.keyboard.press("Enter")
+                                    self.assertEqual(page.evaluate("window.roleNavigations"), 1)
+                                else:
+                                    link.click()
+                                    self.assertEqual(page.evaluate("window.roleNavigations"), 1)
+                            self.assertFalse(tip.is_visible())
                             page.close()
                 browser.close()
 

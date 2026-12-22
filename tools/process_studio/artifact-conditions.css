@@ -9,7 +9,6 @@
   margin-inline-start: .45rem;
   max-width: 100%;
 }
-.phase-role-participation { display: flex; align-items: center; flex-wrap: wrap; }
 .exception-rules p { margin-block: .3rem; }
 .exception-rules > li + li { margin-top: .85rem; }
 .role-responsibility-badge {

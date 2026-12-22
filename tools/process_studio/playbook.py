@@ -2,6 +2,7 @@
 
 from tools.studio_navigation import studio_header, tour_button
 from html import escape
+import json
 import re
 from urllib.parse import quote
 
@@ -84,12 +85,12 @@ def phase_role_links(reader, role_ids, activity_id=None, macro_id=None):
                 contribution = reader.context_roles.get(macro_id, {}).get(role, "").strip()
                 if contribution:
                     context += f' data-role-contribution="{escape(contribution, quote=True)}"'
+        if activity_id and reader.show_responsibility_badges:
+            details = reader.activity_role_details(activity_id, role)
+            if details:
+                context += f' data-role-responsibility="{escape(json.dumps(details, ensure_ascii=False), quote=True)}"'
         link = (f'<a data-map-role="{escape(role, quote=True)}"{context} '
                 f'href="{href(reader.index, reader.role_pages[role])}">{portrait}<span>{name}</span></a>')
-        if activity_id and reader.show_responsibility_badges:
-            badges = reader.activity_role_badges(activity_id, role)
-            if badges:
-                link = f'<div class="phase-role-participation">{link}{badges}</div>'
         links.append((role, link))
     def wrap(items):
         return '<div class="phase-roles">' + "".join(items) + '</div>' if items else ""

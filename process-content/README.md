@@ -51,7 +51,7 @@ Todo artefato com ação Criar prevista deve ser principal na atividade e na mac
 
 As operações regulares ficam em `interacoes` e os vínculos informacionais em `fluxo_artefatos`. `excecoes_operacionais` declara registros com ID estável, atividade, artefato, operação, gatilho, responsabilidades, evidência e possíveis retornos. O leitor projeta essas regras na atividade, na ficha do artefato, na busca e na documentação. A criação regular continua principal quando condicional. Uma relação exclusivamente excepcional usa a regra correspondente.
 
-`papeis_contextuais` identifica participações fora da lista regular consolidada. Conserve as interações materiais na atividade pertinente. Os badges vazados mostram a responsabilidade derivada de `por_operacao.responsabilidades`. Condição e explicação ficam no tooltip. Use `descricao` na responsabilidade quando o papel precisar de uma descrição própria. A classificação do fluxo continua independente da responsabilidade do papel.
+`papeis_contextuais` identifica participações fora da lista regular consolidada. Conserve as interações materiais na atividade pertinente. Nas subatividades, exiba somente os papéis; o tooltip do próprio papel reúne a atuação derivada de `por_operacao.responsabilidades`, as operações, condições e explicações. Na ficha do papel, os rótulos de responsabilidade por artefato continuam consultáveis. Use `descricao` na responsabilidade quando o papel precisar de uma descrição própria. A classificação do fluxo continua independente da responsabilidade do papel.
 
 ## Métodos opcionais de habilitadores
 
