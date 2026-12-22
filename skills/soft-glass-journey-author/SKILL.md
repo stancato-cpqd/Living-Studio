@@ -157,3 +157,6 @@ Use a política única em [docs/CI.md](../../docs/CI.md) (na CI, `python tools/c
 ### Escala de janelas do Process Studio
 
 Adote os tokens do Design System para diálogos compactos (480 px), intermediários (850 px) e expandidos (1100 px). Busca e galerias de papéis/habilitadores usam até 850 px; glossário até 820 px; fichas de papéis e habilitadores até 1050 px; leitor contextual de artefatos/referências em modal até 1100 px. Expansão e retração da galeria para ficha são centralizadas, com transição de largura (320 ms) somente enquanto aberta, sem trocar de diálogo; respeite `prefers-reduced-motion`. Telas estreitas mantêm a largura do viewport menos 28 px; scroll interno, foco, retorno ao gatilho, contexto da atividade, cabeçalho e fechamento por teclado permanecem funcionais. Preserve a leitura de artefatos no painel da macroatividade quando já aberto, e mantenha tooltips, seletores/configurações e diálogos próprios das jornadas compactos conforme suas regras. Valide geometria e transição em ambos os temas e desktop/mobile, com Chromium e WebKit, e regressão de todas as jornadas.
+
+### Métodos sob habilitadores
+Siga o [guia compartilhado de métodos sob habilitadores](../README.md#métodos-sob-habilitadores).

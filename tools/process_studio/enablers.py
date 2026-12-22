@@ -1,6 +1,7 @@
 """Versioned strategic enablers; activity relationships are indexed, never mirrored."""
 from collections import defaultdict
 from html import escape
+from urllib.parse import urlsplit
 import re
 
 from tools.process_studio.preview import href
@@ -105,6 +106,7 @@ def guidance_html(reader, page, target, *, exclude=(), macro=False, prefix=""):
         if related:
             count = len(related)
             content += f'<p class="enabler-count">{count} {"atividade relacionada" if count == 1 else "atividades relacionadas"}.</p>'
+        content += method_context(reader, page, key, target)
         anchor = escape(f"{prefix}enabler-{target}-{key}", quote=True)
         sections.append(f'<section class="enabler-guidance" id="{anchor}">'
                         f'<h4>{title_link(reader, page, key)}</h4>{content}</section>')
@@ -125,7 +127,10 @@ def catalog_html(reader, page):
     return '<div class="enabler-gallery">' + "".join(
         f'<article class="enabler-card">{title_link(reader, page, key)}'
         f'<p>{escape(row["descricao"])}</p>'
-        f'<small>{sum(len(v) for v in reader.enabler_inverse.get(key, {}).values())} atividades relacionadas</small></article>'
+        + "".join(f'<a href="{href(page, reader.enabler_pages[key])}#method-{method_id}">'
+                  f'{escape(method["nome"])}</a>' for method_id, method in reader.enabler_methods.items()
+                  if method["habilitador"] == key)
+        + f'<small>{sum(len(v) for v in reader.enabler_inverse.get(key, {}).values())} atividades relacionadas</small></article>'
         for key, row in reader.enablers.items()
     ) + '</div>'
 
@@ -141,6 +146,7 @@ def detail_html(reader, page, key, *, map_links=False):
                 list_section("Capacidades", row["capacidades"]),
                 list_section("Contribuição esperada para a produtividade", row["beneficios"]),
                 f'<h3>Orientações de utilização</h3><p>{escape(row["orientacao"])}</p>',
+                method_details(reader, page, key, map_links=map_links),
                 '<h3>Aplicação no processo</h3>']
     if map_links and inverse:
         macros = " ".join(inverse)
@@ -168,3 +174,123 @@ def detail_html(reader, page, key, *, map_links=False):
     if backlinks:
         sections.append('<h3>Jornadas com uso demonstrado</h3>' + backlinks)
     return '<div class="enabler-detail">' + "".join(sections) + '</div>'
+
+
+def index_methods(model, profile):
+    """Optional editorial methods nested under an existing enabler, never new pillars."""
+    def fail(message):
+        raise ValueError("Métodos de habilitadores: " + message)
+    process = model["processo"]
+    if not isinstance(profile, dict) or (profile.get("processo_id"), profile.get("versao")) != (
+            process["id"], process["versao_proposta"]):
+        fail("processo ou versão divergente")
+    e = model["habilitadores"]
+    artifacts = {row["id"] for row in model["catalogo"]["artefatos"]}
+    methods = {}
+    rows = profile.get("metodos")
+    if not isinstance(rows, list) or not rows:
+        fail("catálogo inválido")
+    for row in rows:
+        if not isinstance(row, dict):
+            fail("ficha inválida")
+        key = row.get("id")
+        parent = row.get("habilitador")
+        if (not isinstance(key, str) or not re.fullmatch(r"[a-z][a-z0-9-]*", key)
+                or key in methods or key in e["catalogo"] or not isinstance(parent, str) or parent not in e["catalogo"]):
+            fail("ID ou habilitador inválido")
+        for field in ("nome", "descricao", "orientacao"):
+            if not isinstance(row.get(field), str) or not row[field].strip():
+                fail(f"{key}: {field} ausente")
+        sources = row.get("fontes")
+        if not isinstance(sources, list) or not sources or not all(
+                isinstance(s, dict) and isinstance(s.get("titulo"), str) and s["titulo"].strip()
+                and isinstance(s.get("url"), str) and re.fullmatch(r"https://[^\s]+", s["url"])
+                and urlsplit(s["url"]).netloc for s in sources):
+            fail(f"{key}: fontes inválidas")
+        refs = row.get("orientacoes")
+        if not isinstance(refs, dict) or not refs or not all(
+                parent in e["orientacoes"].get(target, {}) and isinstance(value, str) and value.strip()
+                for target, value in refs.items()):
+            fail(f"{key}: orientação inválida ou sem vínculo com o habilitador")
+        for field in ("como_comecar", "palavras_chave", "apoio_complementar"):
+            values = row.get(field, [])
+            if not isinstance(values, list) or not all(isinstance(value, str) and value.strip() for value in values):
+                fail(f"{key}: {field} inválido")
+        if not set(row.get("apoio_complementar", ())) <= refs.keys():
+            fail(f"{key}: apoio complementar sem orientação")
+        related = row.get("artefatos", {})
+        if not isinstance(related, dict) or not all(
+                target in refs and isinstance(ids, list) and ids
+                and all(isinstance(item, str) and item in artifacts for item in ids)
+                for target, ids in related.items()):
+            fail(f"{key}: vínculo com artefato inválido")
+        methods[key] = row
+    return methods
+
+
+def method_context(reader, page, key, target):
+    sections = []
+    for method_id, row in reader.enabler_methods.items():
+        if row["habilitador"] != key or target not in row["orientacoes"]:
+            continue
+        link = href(page, reader.enabler_pages[key]) + "#" + method_anchor(method_id, target)
+        sections.append(f'<div class="enabler-method-context"><a href="{link}">'
+                        f'{escape(row["nome"])}</a>{method_guidance(row, target)}</div>')
+    return "".join(sections)
+
+
+def method_anchor(method_id, target):
+    return escape(f"method-{method_id}--{target}", quote=True)
+
+
+def method_support(row, target):
+    return "Apoio complementar" if target in row.get("apoio_complementar", ()) else "Apoio direto"
+
+
+def method_guidance(row, target):
+    return f'<p><strong>{method_support(row, target)}.</strong> {escape(row["orientacoes"][target])}</p>'
+
+
+def method_artifacts(reader, page, row, target):
+    links = ", ".join(
+        f'<a href="{href(page, reader.artifact_pages[key])}">{escape(reader.artifacts[key]["nome"])}</a>'
+        for key in row.get("artefatos", {}).get(target, ())
+    )
+    return f'<p>Artefatos relacionados: {links}</p>' if links else ""
+
+
+def method_details(reader, page, key, *, map_links=False):
+    sections = []
+    for method_id, row in reader.enabler_methods.items():
+        if row["habilitador"] != key:
+            continue
+        sections.append(f'<section class="enabler-method-detail" id="method-{method_id}" tabindex="-1">'
+                        f'<h3>{escape(row["nome"])}</h3><p>{escape(row["descricao"])}</p>'
+                        f'<p>{escape(row["orientacao"])}</p>')
+        if steps := row.get("como_comecar"):
+            sections.append('<h4>Como começar</h4><ol>' + "".join(
+                f'<li>{escape(step)}</li>' for step in steps) + '</ol>')
+        sections.append('<h4>Aplicação no processo</h4>')
+        refs = row["orientacoes"]
+        for macro, macro_row in reader.macro_index.items():
+            activities = [a["atividade_id"] for a in macro_row["subatividades"] if a["atividade_id"] in refs]
+            if macro not in refs and not activities:
+                continue
+            target = reader.section_pages[macro_row["secao_id"]]
+            jump = f' data-map-jump="{macro}"' if map_links else ""
+            sections.append(f'<section class="enabler-phase" id="{method_anchor(method_id, macro)}" tabindex="-1">'
+                            f'<h5><a href="{href(page, target)}"{jump}>{escape(reader.macros[macro]["nome"])}</a></h5>')
+            if macro in refs:
+                sections.append(method_guidance(row, macro) + method_artifacts(reader, page, row, macro))
+            for activity in activities:
+                _, anchor = reader.activity_index[activity]
+                attrs = f'{jump} data-map-activity="{activity}"' if map_links else ""
+                sections.append(f'<div class="enabler-activity" id="{method_anchor(method_id, activity)}" tabindex="-1">'
+                                f'<a href="{href(page, target)}#{escape(anchor, quote=True)}"{attrs}>'
+                                f'{escape(reader.activities[activity]["nome"])}</a>'
+                                f'{method_guidance(row, activity)}{method_artifacts(reader, page, row, activity)}</div>')
+            sections.append('</section>')
+        sections.append('<h4>Referências oficiais</h4><ul>' + "".join(
+            f'<li><a href="{escape(s["url"], quote=True)}">{escape(s["titulo"])}</a></li>'
+            for s in row["fontes"]) + '</ul></section>')
+    return "".join(sections)

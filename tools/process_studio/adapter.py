@@ -633,6 +633,13 @@ def read_process(source):
             enabler_raw.decode("utf-8-sig"), object_pairs_hook=unique_keys, parse_constant=reject_constant))
         model["sha256_habilitadores"] = report["sha256_habilitadores"] = sha256(enabler_raw).hexdigest()
         report["habilitadores"] = len(model["habilitadores"]["catalogo"])
+    methods_profile = source.parent.parent / "enabler-methods" / (source.parent.name + ".json")
+    if methods_profile.is_file():
+        from tools.process_studio.enablers import index_methods
+        methods_raw = methods_profile.read_bytes()
+        model["enabler_methods"] = index_methods(model, json.loads(
+            methods_raw.decode("utf-8-sig"), object_pairs_hook=unique_keys, parse_constant=reject_constant))
+        model["sha256_enabler_methods"] = report["sha256_enabler_methods"] = sha256(methods_raw).hexdigest()
     guide_profile = source.with_name("guides.json")
     if guide_profile.is_file():
         from tools.process_studio.guides import load_guides

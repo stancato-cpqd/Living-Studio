@@ -17,7 +17,7 @@ from tools.process_studio.adapter import ProcessInputError, read_process
 from tools.character_library import LIBRARY, asset_path, process_role_characters
 from tools.process_studio.exports import ProcessExports
 from tools.process_studio.guides import catalog_html as guides_catalog, detail_html as guide_detail, context_html as guide_context, links_html as guide_links_html
-from tools.process_studio.enablers import catalog_html, detail_html, guidance_html, guidance_group, title_link, AI_PREFIX
+from tools.process_studio.enablers import catalog_html, detail_html, guidance_html, guidance_group, title_link, AI_PREFIX, method_context
 from tools.process_studio.playbook import (
     document_dialog, enabler_dialog, glossary_dialog, header_for, map_layout, phase_detail, phase_navigation, role_dialog, search_dialog, search_navigation,
     sidebar, sidebar_header, station_labels, RELATED_DOCUMENTATION,
@@ -173,6 +173,7 @@ class ProcessReader:
         self.journey_enablers = defaultdict(list)
         enablers = model.get("habilitadores", {})
         self.enablers = enablers.get("catalogo", {})
+        self.enabler_methods = model.get("enabler_methods", {})
         self.enabler_guidance = enablers.get("orientacoes", {})
         self.enabler_inverse = enablers.get("inverso", {})
         self.enabler_ai_blocks = enablers.get("blocos_ia", {})
@@ -580,8 +581,11 @@ class ProcessReader:
         kind = block["tipo"]
         if identifier in self.enabler_ai_blocks:
             # The authoritative IA block remains searchable and keeps its stable anchor.
+            target = self.enabler_ai_blocks[identifier]
+            ids = self.enabler_guidance[target]["ai-assisted"]["blocos"]
+            extra = method_context(self, page, "ai-assisted", target) if identifier == ids[-1] else ""
             return (f'<section class="enabler-guidance" id="{anchor}"><h4>{title_link(self, page, "ai-assisted")}</h4>'
-                    f'<p>{escape(AI_PREFIX.sub("", block["texto"].strip()))}</p></section>')
+                    f'<p>{escape(AI_PREFIX.sub("", block["texto"].strip()))}</p>{extra}</section>')
         if kind in ("espaco", "quebra_secao"):
             return f'<span class="empty-block" id="{anchor}"></span>'
         if kind == "tabela":
@@ -895,6 +899,14 @@ class ProcessReader:
             add("Papel", key, row["nome"], "", self.role_pages[key])
         for key, row in self.enablers.items():
             add("Habilitador", key, row["nome"], " ".join([row["descricao"], row["proposito"], *row["beneficios"]]), self.enabler_pages[key])
+        for key, row in self.enabler_methods.items():
+            add("Habilitador", key, row["nome"], " ".join([
+                row["descricao"], row["orientacao"], *row.get("palavras_chave", ()),
+                *row.get("como_comecar", ()), *row["orientacoes"].values(),
+                *(self.activities[target]["nome"] if target in self.activities else self.macros[target]["nome"]
+                  for target in row["orientacoes"]),
+            ]),
+                self.enabler_pages[row["habilitador"]], "method-" + key)
         for key, row in self.guides.items():
             add("Guia", key, row["title"], " ".join([row["summary"], self.guide_categories[row["category"]]["title"],
                 *row.get("keywords", []), row["markdown"]]), self.guide_pages[key])

@@ -5,7 +5,7 @@ from pathlib import Path, PurePosixPath
 import unittest
 
 from tools.process_studio.adapter import read_process
-from tools.process_studio.enablers import index_enablers
+from tools.process_studio.enablers import index_enablers, index_methods
 from tools.process_studio.reader import ProcessReader
 from tools.process_studio.playbook import phase_detail
 from tools.journey_player.process_links import resolve_scene_links
@@ -70,6 +70,51 @@ class EnablerTests(unittest.TestCase):
         self.assertIn('data-map-jump="D" data-map-activity="D.2"', paths[reader.index])
         self.assertIn('data-enabler-link="jatai"', paths[reader.glossary])
         self.assertTrue(any(r["tipo"] == "Habilitador" and r["id"] == "jatai" for r in reader.search_rows()))
+
+    def test_bmad_is_optional_nested_and_revision_bound(self):
+        for version in ("26.12.15", "26.12.16"):
+            with self.subTest(version=version):
+                self.assert_bmad_revision(version)
+
+    def assert_bmad_revision(self, version):
+        source = ROOT / f"process-content/{version}/process.json"
+        model, report = read_process(source)
+        reader = ProcessReader(model)
+        self.assertEqual(set(reader.enablers), {"ai-assisted", "jatai"})
+        self.assertNotIn("enabler_methods", self.model)
+        method = reader.enabler_methods["bmad"]
+        self.assertEqual(method["habilitador"], "ai-assisted")
+        self.assertEqual(set(method["orientacoes"]) & set(reader.macros), set(reader.macros))
+        self.assertIn("sha256_enabler_methods", report)
+        phase = phase_detail(reader, "D", 1, 7)
+        self.assertIn(method["orientacoes"]["D.4"], phase)
+        self.assertIn('#method-bmad--D.4', phase)
+        paths = reader.render()
+        self.assertIn('id="method-bmad"', paths[reader.enabler_pages["ai-assisted"]])
+        detail = paths[reader.enabler_pages["ai-assisted"]]
+        for target in method["orientacoes"]:
+            self.assertEqual(detail.count(f'id="method-bmad--{target}"'), 1)
+        self.assertIn('href="../artefatos/ART-004.html"', detail)
+        self.assertIn("Apoio complementar.", detail)
+        self.assertIn("Como começar", detail)
+        self.assertNotIn('id="method-bmad"', paths[reader.enabler_pages["jatai"]])
+        self.assertIn(method["orientacoes"]["D.4"], paths[reader.exports.markdown])
+        self.assertIn(method["orientacoes"]["D.4"], paths[reader.section_pages[reader.macro_index["D"]["secao_id"]]])
+        self.assertTrue(any(r["id"] == "bmad" and r["href"].endswith("ai-assisted.html#method-bmad")
+                            for r in reader.search_rows()))
+        profile = json.loads((ROOT / f"process-content/enabler-methods/{version}.json").read_text())
+        for mutate in (
+            lambda p: p.update(versao="0.12"),
+            lambda p: p["metodos"][0].update(habilitador="unknown"),
+            lambda p: p["metodos"][0]["orientacoes"].update({"D.99": "Inválido"}),
+            lambda p: p["metodos"][0]["fontes"][0].update(url="javascript:alert(1)"),
+            lambda p: p["metodos"][0]["apoio_complementar"].append("D.99"),
+            lambda p: p["metodos"][0]["artefatos"].update({"D.4": ["ART-999"]}),
+        ):
+            invalid = copy.deepcopy(profile)
+            mutate(invalid)
+            with self.assertRaises(ValueError):
+                index_methods(model, invalid)
 
     def test_story_outline_accepts_optional_enablers_without_breaking_legacy(self):
         from jsonschema import Draft202012Validator

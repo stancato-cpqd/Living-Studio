@@ -61,6 +61,7 @@ Permitir autoria integral de jornadas por agentes com contratos compartilhados, 
 | E05 | Áudio narrativo complementar em formato podcast | [#42](https://github.com/stancato-cpqd/Living-Studio/issues/42) |
 | E06 | Seletor visual de jornadas integrado ao player | [#73](https://github.com/stancato-cpqd/Living-Studio/issues/73) |
 | E07 | Narrador cinematográfico nas jornadas | [#74](https://github.com/stancato-cpqd/Living-Studio/issues/74) |
+| E08 | Aviso de nova publicação do site | [#123](https://github.com/stancato-cpqd/Living-Studio/issues/123) |
 
 ### F — Plataforma de processos e jornadas
 
