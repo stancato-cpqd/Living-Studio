@@ -25,13 +25,39 @@ html[data-sg-theme="light"] {
 
 /* Widen reading container on the history page to use available desktop width. */
 .shell:has(.cl-history) {
+  box-sizing: border-box;
   max-width: min(var(--layout-dialog-expanded, 1100px), calc(100vw - var(--layout-dialog-gutter, 28px)));
+}
+
+.cl-history,
+.cl-history * {
+  box-sizing: border-box;
 }
 
 .cl-history {
   display: grid;
   gap: var(--space-5, 20px);
   min-width: 0;
+  max-width: 100%;
+}
+
+.cl-compare-bar,
+.cl-compare-form,
+.cl-custom-result,
+.cl-releases,
+.cl-releases .release-card,
+.cl-release-details,
+.cl-controls,
+.cl-filter-fields,
+.cl-item-footer,
+.cl-item-diff,
+.cl-impacts,
+.cl-impact-card,
+.cl-technical,
+.cl-editorial-more,
+.cl-editorial-grid {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .cl-intro {
@@ -96,6 +122,8 @@ html[data-sg-theme="light"] {
 .cl-compare-field select,
 .cl-select-wrap select,
 .cl-search-wrap input {
+  width: 100%;
+  min-width: 0;
   min-height: 40px;
   padding: 6px 10px;
   border: 1px solid var(--sg-border);
@@ -828,6 +856,12 @@ html[data-sg-theme="light"] .cl-filter-btn--removed[aria-pressed="true"] {
   .shell:has(.cl-history) {
     max-width: 100%;
     padding-inline: 12px;
+  }
+
+  .cl-compare-field,
+  .cl-select-wrap,
+  .cl-search-wrap {
+    flex: 1 1 100%;
   }
 
   .cl-compare-grid {

@@ -446,10 +446,11 @@ def assert_dialog_motion(page, file, width):
 
 def assert_semantic_changelog(page):
     """Verify semantic changelog expansion, filters, before/after and arbitrary comparison."""
-    assert page.locator(".cl-history").is_visible()
+    page.locator("[data-cl-history]").wait_for(state="visible")
     assert not page.locator(".cl-technical[open]").count()
     first_detail = page.locator(".cl-release-details").first
     if first_detail.count():
+        first_detail.locator('[data-cl-scope][data-cl-bound="1"]').wait_for(state="attached")
         first_detail.locator("> summary").click()
         assert first_detail.locator("[data-cl-controls]").is_visible()
         total = first_detail.locator("[data-cl-item]").count()

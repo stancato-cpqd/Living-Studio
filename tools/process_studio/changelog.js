@@ -502,10 +502,12 @@
       resultBox.hidden = false;
       resultBox.innerHTML = '<p class="cl-filter-status">Carregando comparação...</p>';
       if (updateUrl && history.replaceState) {
-        const url = new URL(location.href);
-        url.searchParams.set('de', fromV);
-        url.searchParams.set('para', toV);
-        history.replaceState(null, '', url);
+        try {
+          const url = new URL(location.href);
+          url.searchParams.set('de', fromV);
+          url.searchParams.set('para', toV);
+          history.replaceState(null, '', url);
+        } catch {}
       }
       try {
         const [oldSnap, newSnap] = fromV === toV
@@ -527,10 +529,12 @@
           resultBox.hidden = true;
           resultBox.innerHTML = '';
           if (history.replaceState) {
-            const url = new URL(location.href);
-            url.searchParams.delete('de');
-            url.searchParams.delete('para');
-            history.replaceState(null, '', url);
+            try {
+              const url = new URL(location.href);
+              url.searchParams.delete('de');
+              url.searchParams.delete('para');
+              history.replaceState(null, '', url);
+            } catch {}
           }
           fromSelect.focus();
         });
