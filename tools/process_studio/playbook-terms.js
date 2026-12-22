@@ -70,6 +70,7 @@
   let tabIntent = false;
   let keyboardOwner;
   let touchTerm;
+  let pointerPosition;
 
   // Safari may consider focus() after a tap or keyboard activation focus-visible.
   // Only an actual Tab traversal opts in to the keyboard focus tooltip.
@@ -82,6 +83,7 @@
   document.addEventListener('pointerdown', event => {
     tabIntent = false;
     keyboardOwner = null;
+    pointerPosition = [event.clientX, event.clientY];
     touchTerm = event.pointerType === 'touch' && event.target instanceof Element
       ? event.target.closest('[data-map-definition][tabindex]') : null;
   }, true);
@@ -128,6 +130,11 @@
   // pointer. Require actual mouse/pen movement instead of a layout transition.
   home.addEventListener('pointermove', event => {
     if (!event.isTrusted || !['mouse', 'pen'].includes(event.pointerType)) return;
+    const position = [event.clientX, event.clientY];
+    const stationary = pointerPosition && pointerPosition[0] === position[0] && pointerPosition[1] === position[1];
+    pointerPosition = position;
+    // WebKit can emit trusted pointermove on a stationary pointer during layout.
+    if (stationary) return;
     if (tooltip.contains(event.target)) {
       clearTimeout(timer);
       return;
