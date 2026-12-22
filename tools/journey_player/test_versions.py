@@ -464,7 +464,8 @@ def assert_semantic_changelog(page):
             changed_diff.click()
             assert first_detail.locator(".cl-pane--before").first.is_visible()
             assert first_detail.locator(".cl-pane--after").first.is_visible()
-        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
+        sw, iw = page.evaluate("[document.documentElement.scrollWidth, innerWidth]")
+        assert sw <= iw + 1, f"changelog detail overflow {sw} > {iw} at {page.url}"
         first_detail.locator("> summary").click()
     compare_form = page.locator("[data-cl-compare-form]")
     if compare_form.count():
@@ -476,7 +477,8 @@ def assert_semantic_changelog(page):
             custom = page.locator("[data-cl-custom-result]")
             custom.locator("[data-cl-scope]").wait_for(state="visible", timeout=5000)
             assert custom.locator("[data-cl-item]").count() > 0
-            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
+            sw, iw = page.evaluate("[document.documentElement.scrollWidth, innerWidth]")
+            assert sw <= iw + 1, f"changelog custom overflow {sw} > {iw} at {page.url}"
             custom.locator("[data-cl-close-custom]").click()
             assert custom.is_hidden()
 
