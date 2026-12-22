@@ -8,6 +8,7 @@ import unittest
 from tools.process_studio.preview import artifact_actions, artifact_action_badges, artifact_action_details
 from tools.process_studio.releases import Registry, load
 from tools.process_studio.relevance import validate_relevance
+from tools.process_studio.operation_flows import apply_operation_flows
 from tools.process_studio.playbook import phase_detail
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -25,7 +26,7 @@ class ArtifactConditionTests(unittest.TestCase):
         artifact = {"nome": "Teste <seguro>", "interacoes": [{"atividade_id": "D.1", "ocorrencias": [
             {"operacoes": ["C", "A"], "condicional": True, "contexto": "Contexto",
              "por_operacao": [
-                 {"operacao": "C", "condicional": True, "condicao": "Se inexistente"},
+                 {"operacao": "C", "condicional": True, "condicao": "Se inexistente", "fluxo_operacao": "alternativo"},
                  {"operacao": "A", "condicional": False, "condicao": "Quando realizada"},
              ]},
             {"operacoes": ["C"], "por_operacao": [{"operacao": "C", "condicional": False, "condicao": "Outra ocorrência"}]},
@@ -36,8 +37,9 @@ class ArtifactConditionTests(unittest.TestCase):
         self.assertEqual([p["conditional"] for p in rows[1]["conditions"]], [True, False])
         self.assertFalse(rows[0]["conditions"][0]["conditional"])
         markup = artifact_action_badges(artifact, "D.1")
-        self.assertEqual(markup.count("data-operation-conditions="), 1)
-        self.assertIn("inclui condição", markup)
+        self.assertEqual(markup.count("data-operation-conditions="), 3)
+        self.assertEqual(markup.count("artifact-action-alternative"), 1)
+        self.assertIn("fluxo alternativo", markup)
         self.assertIn("&lt;seguro&gt;", markup)
         self.assertNotIn("<seguro>", markup)
 
@@ -72,6 +74,24 @@ class ArtifactConditionTests(unittest.TestCase):
             for i in a["interacoes"]:
                 for o in i["ocorrencias"]:
                     self.assertCountEqual(o["operacoes"], [p["operacao"] for p in o["por_operacao"]])
+
+    def test_explicit_flow_profiles_cover_all_versions(self):
+        for version, reader in self.registry.readers.items():
+            profile = reader.operation_flows
+            self.assertTrue(profile["operations"])
+            self.assertEqual(apply_operation_flows(reader, profile), profile)
+            bad = deepcopy(profile)
+            bad["operations"].pop(next(iter(bad["operations"])))
+            with self.assertRaisesRegex(ValueError, "sem classificação"):
+                apply_operation_flows(reader, bad)
+        r = self.reader
+        # Conditional normal is not a branch; all four alternate discovery operations are.
+        for aid in ("ART-001", "ART-002", "ART-004", "ART-011"):
+            details = artifact_action_details(r.artifacts[aid], "D.1")
+            self.assertTrue(all(c["flow"] == "normal" for item in details for c in item["conditions"]))
+            self.assertNotIn("artifact-action-alternative", artifact_action_badges(r.artifacts[aid], "D.1"))
+        for aid in ("ART-008", "ART-040"):
+            self.assertEqual(artifact_action_badges(r.artifacts[aid], "D.1").count("artifact-action-alternative"), 2)
 
     def test_all_views_preserve_conditions(self):
         r = self.reader
@@ -110,8 +130,14 @@ class ArtifactConditionTests(unittest.TestCase):
                             page.add_script_tag(path=str(ASSETS/"artifact-conditions.js"))
                             button = page.locator('button[data-operation-title="PRD · Criado"]')
                             self.assertEqual(button.count(),1)
-                            self.assertTrue(button.locator("svg").is_visible())
-                            self.assertEqual(button.evaluate("e=>getComputedStyle(e).borderStyle"),"dashed")
+                            self.assertEqual(button.locator("svg").count(),0)
+                            self.assertEqual(button.evaluate("e=>getComputedStyle(e).borderStyle"),"solid")
+                            alternative = page.locator('button[data-operation-title="Item de Desenvolvimento · Consultado"]')
+                            # Secondary artifacts are initially collapsed.
+                            other = page.locator("details").filter(has=alternative)
+                            if other.count() and not alternative.is_visible(): other.first.evaluate("e=>e.open=true")
+                            self.assertTrue(alternative.locator("svg").is_visible())
+                            self.assertEqual(alternative.evaluate("e=>getComputedStyle(e).borderStyle"),"dashed")
                             if width==390: button.tap()
                             else:
                                 button.focus()
@@ -124,6 +150,11 @@ class ArtifactConditionTests(unittest.TestCase):
                             else: page.keyboard.press("Escape")
                             panel.wait_for(state="hidden")
                             self.assertTrue(button.evaluate("e=>document.activeElement===e"))
+                            alternative.click()
+                            self.assertTrue(panel.is_visible())
+                            self.assertIn("Fluxo alternativo", panel.inner_text())
+                            panel.get_by_role("button",name="Fechar").click()
+                            panel.wait_for(state="hidden")
                             self.assertFalse(errors,errors)
                             page.close()
                 browser.close()

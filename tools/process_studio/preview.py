@@ -55,7 +55,7 @@ def artifact_actions(artifact, activity_id, operations=None):
 
 
 # Keep predictions separate from observed journey events. A branch is shown only
-# for an explicitly conditional operation, never inferred from artifact relevance.
+# for an explicitly alternate flow, never inferred from conditionality or relevance.
 CONDITION_ICON = ('<svg class="artifact-condition-icon" viewBox="0 0 24 24" '
                   'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" '
                   'stroke-linejoin="round" aria-hidden="true" focusable="false">'
@@ -76,7 +76,8 @@ def artifact_action_details(artifact, activity_id, operations=None):
                 conditional = row.get("condicional", occurrence.get("condicional")) is True
                 condition = row.get("condicao") or ""
                 context = occurrence.get("contexto") or ""
-                item = {"conditional": conditional, "condition": condition, "context": context}
+                item = {"conditional": conditional, "condition": condition, "context": context,
+                        "flow": row.get("fluxo_operacao", "normal")}
                 entries = by_code.setdefault(code, [])
                 if item not in entries:
                     entries.append(item)
@@ -94,16 +95,25 @@ def artifact_action_badges(artifact, activity_id, operations=None):
     for item in artifact_action_details(artifact, activity_id, operations):
         name, tone, conditions = item["label"], item["tone"], item["conditions"]
         cls = f"artifact-action action-{tone}"
-        if any(c["conditional"] for c in conditions):
-            mixed = any(not c["conditional"] for c in conditions)
-            qualifier = "inclui condição" if mixed else "operação condicional"
-            data = escape(json.dumps(conditions, ensure_ascii=False), quote=True)
-            title = escape(f'{artifact["nome"]} · {name}', quote=True)
-            aria = escape(f'{name} — {qualifier}. Consultar condição de {artifact["nome"]}', quote=True)
-            markup.append(f'<button type="button" class="{cls} artifact-action-conditional" '
-                          f'data-operation-conditions="{data}" data-operation-title="{title}" '
-                          f'aria-haspopup="dialog" aria-label="{aria}">{CONDITION_ICON}<span>{escape(name)}</span></button>')
-        else:
+        # An operation can occur on both paths: preserve both badges and conditions.
+        for flow in ("normal", "alternativo"):
+            entries = [c for c in conditions if c["flow"] == flow]
+            if not entries:
+                continue
+            alternate = flow == "alternativo"
+            if any(c["conditional"] or c["condition"] or c["context"] for c in entries) or alternate:
+                data = escape(json.dumps(entries, ensure_ascii=False), quote=True)
+                title = escape(f'{artifact["nome"]} · {name}', quote=True)
+                qualifier = " — fluxo alternativo" if alternate else ""
+                aria = escape(f'{name}{qualifier}. Consultar condições e contexto de {artifact["nome"]}', quote=True)
+                style = " artifact-action-alternative" if alternate else ""
+                icon = CONDITION_ICON if alternate else ""
+                markup.append(f'<button type="button" class="{cls} artifact-action-disclosure{style}" '
+                              f'data-operation-conditions="{data}" data-operation-title="{title}" '
+                              f'aria-haspopup="dialog" aria-label="{aria}">{icon}<span>{escape(name)}</span></button>')
+            else:
+                markup.append(f'<span class="{cls}">{escape(name)}</span>')
+        if not conditions:
             markup.append(f'<span class="{cls}">{escape(name)}</span>')
     return "".join(markup)
 
@@ -111,8 +121,10 @@ def artifact_action_badges(artifact, activity_id, operations=None):
 def artifact_condition_legend(markup):
     if "data-operation-conditions=" not in markup:
         return ""
-    return (f'<p class="artifact-condition-legend">{CONDITION_ICON}'
-            '<span>Operação condicional. Selecione o badge para ver a condição.</span></p>')
+    alternate = (f'{CONDITION_ICON}<span>Fluxo alternativo.</span> '
+                 if "artifact-action-alternative" in markup else "")
+    return (f'<p class="artifact-condition-legend">{alternate}'
+            '<span>Selecione um badge para ver condições e contexto.</span></p>')
 
 
 # Presentation precedence only. Preserve every declared badge and the original

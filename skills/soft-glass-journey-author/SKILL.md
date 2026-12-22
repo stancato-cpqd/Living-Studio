@@ -144,7 +144,7 @@ O glossário contextual não reage ao foco programático de chegada, retorno ou 
 
 ### Operações previstas e condições
 
-Leia a versão formal exata, inclusive por_operacao. Artefatos criados previstos são principais ainda que condicionais; a condição deve ser respeitada no roteiro e não prova execução. Renderize operações previstas condicionais com o badge de ramificação e acesso à condição da fonte; preserve badges de eventos observados sem essa simbologia. Não replique condições nos beats nem migre automaticamente jornadas históricas.
+Leia a versão formal exata, inclusive por_operacao. Artefatos criados previstos são principais ainda que condicionais; a condição deve ser respeitada no roteiro e não prova execução. Renderize contorno tracejado e ícone de ramificação somente em operações previstas explicitamente classificadas como fluxo alternativo no perfil versionado operation-flows. Operações normais, mesmo condicionais, mantêm o badge padrão e acesso à condição da fonte; preserve badges de eventos observados sem essa simbologia. Não replique condições nos beats nem migre automaticamente jornadas históricas.
 
 ### Consulta de versões históricas
 

@@ -133,6 +133,10 @@ class Registry:
             if relevance.is_file():
                 from tools.process_studio.relevance import validate_relevance
                 reader.relevance = validate_relevance(reader, load(relevance))
+            operation_flows = path.parent / "operation-flows" / f"{v}.json"
+            if operation_flows.is_file():
+                from tools.process_studio.operation_flows import apply_operation_flows
+                reader.operation_flows = apply_operation_flows(reader, load(operation_flows))
             reader.registry = self
             self.readers[v] = reader
             self.notes[v] = load(root / "changelog.json", "process-changelog")

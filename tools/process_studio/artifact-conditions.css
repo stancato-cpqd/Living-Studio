@@ -1,15 +1,18 @@
-/* A branch indicates a conditional operation, not importance or occurrence. */
-.artifact-action.artifact-action-conditional {
+/* Only an explicit alternate flow receives the branch treatment. Normal disclosure keeps the original badge. */
+.artifact-action.artifact-action-disclosure { cursor:pointer; font-family:inherit; text-align:start; }
+.artifact-action-disclosure:hover { filter:brightness(0.96); }
+.artifact-action-disclosure:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
+.artifact-action.artifact-action-alternative {
   display: inline-flex; align-items: center; justify-content: center;
   gap: .26em; border: 1px dashed currentColor;
   background: transparent; cursor: pointer; font: inherit;
   font-size: .8125rem; line-height: 1.5; font-weight: 650;
   text-align: start; vertical-align: middle; max-width: 100%;
 }
-.artifact-action-conditional span { min-width: 0; overflow-wrap: anywhere; }
+.artifact-action-alternative span { min-width: 0; overflow-wrap: anywhere; }
 .artifact-condition-icon { display: inline-block; flex: 0 0 auto; width: 1em; height: 1em; vertical-align: -.15em; }
-.artifact-action-conditional:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
-.artifact-action-conditional:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.artifact-action-alternative:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
+.artifact-action-alternative:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 .artifact-condition-legend {
   display: flex; align-items: baseline; gap: .4em; color: var(--sg-secondary, var(--text-secondary, inherit));
   font-size: .8rem; line-height: 1.4; margin: .45rem 0; overflow-wrap: anywhere;
@@ -36,9 +39,9 @@ dialog.artifact-condition-dialog::backdrop { background: #0003; }
   background: transparent; border: 1px solid currentColor; color: inherit;
   padding: .4em .85em; border-radius: 8px; cursor: pointer; font: inherit;
 }
-html[data-sg-theme] .artifact-action.artifact-action-conditional {
+html[data-sg-theme] .artifact-action.artifact-action-alternative {
   background: transparent; border: 1px dashed currentColor; border-radius: 999px;
 }
-html[data-sg-theme] .artifact-action.artifact-action-conditional:hover {
+html[data-sg-theme] .artifact-action.artifact-action-alternative:hover {
   background: color-mix(in srgb, currentColor 10%, transparent);
 }

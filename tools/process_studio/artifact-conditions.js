@@ -12,17 +12,30 @@
     return svg;
   }
   function makeBadge(item, artifact) {
-    if (!item?.conditions?.some(c => c.conditional)) return null;
-    const button=document.createElement('button');
-    button.type='button';
-    button.className='artifact-action action-'+item.tone+' artifact-action-conditional';
-    button.dataset.operationConditions=JSON.stringify(item.conditions);
-    button.dataset.operationTitle=artifact+' · '+item.label;
-    button.setAttribute('aria-haspopup','dialog');
-    button.setAttribute('aria-label',item.label+' — '+(item.conditions.some(c=>!c.conditional)?'inclui condição':'operação condicional')+'. Consultar condição de '+artifact);
-    const text=document.createElement('span'); text.textContent=item.label;
-    button.append(icon(),text);
-    return button;
+    if (!item?.conditions?.length) return null;
+    const group=document.createDocumentFragment();
+    for (const flow of ['normal','alternativo']) {
+      const conditions=item.conditions.filter(c => (c.flow || 'normal') === flow);
+      if (!conditions.length) continue;
+      const alternate=flow==='alternativo';
+      const actionable=alternate||conditions.some(c=>c.conditional||c.condition||c.context);
+      const badge=document.createElement(actionable?'button':'span');
+      badge.className='artifact-action action-'+item.tone;
+      if(actionable){
+        badge.type='button';
+        badge.classList.add('artifact-action-disclosure');
+        if(alternate) badge.classList.add('artifact-action-alternative');
+        badge.dataset.operationConditions=JSON.stringify(conditions);
+        badge.dataset.operationTitle=artifact+' · '+item.label;
+        badge.setAttribute('aria-haspopup','dialog');
+        badge.setAttribute('aria-label',item.label+(alternate?' — fluxo alternativo':'')+'. Consultar condições e contexto de '+artifact);
+      }
+      const text=document.createElement('span'); text.textContent=item.label;
+      if(alternate) badge.append(icon());
+      badge.append(text);
+      group.append(badge);
+    }
+    return group;
   }
   window.LivingArtifactConditions = {badge:makeBadge};
   let dialog, opener;
@@ -59,10 +72,10 @@
     const list=panel.querySelector('ul'); list.replaceChildren();
     for(const condition of conditions){
       const li=document.createElement('li'), label=document.createElement('strong');
-      label.textContent=condition.conditional?'Quando aplicável':'Operação prevista';
+      label.textContent=(condition.flow==='alternativo'?'Fluxo alternativo · ':'')+(condition.conditional?'Quando aplicável':'Operação prevista');
       li.append(label);
       const text=document.createElement('span');
-      text.textContent=condition.condition||'Condição específica não detalhada na fonte.';
+      text.textContent=condition.condition||(condition.conditional?'Condição específica não detalhada na fonte.':'Conforme a atividade prevista.');
       li.append(text);
       if(condition.context&&condition.context!==condition.condition){
         const p=document.createElement('p');p.textContent=condition.context;li.append(p);

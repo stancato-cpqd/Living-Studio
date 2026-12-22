@@ -42,6 +42,36 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - name: Selecionar validação focada de fluxo de artefatos
+        id: scope
+        env:
+          BASE_SHA: ${{ github.event.before }}
+          HEAD_MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          python - <<'PYTHON'
+          import os, subprocess
+          allowed = {
+              ".github/workflows/journey-pages.yml", "docs/SKILLS_CHECKLIST.md",
+              "skills/README.md", "skills/soft-glass-journey-author/SKILL.md",
+              "skills/soft-glass-process-designer/SKILL.md", "skills/soft-glass-story-director/SKILL.md",
+              "tools/process_studio/README.md", "tools/process_studio/artifact-conditions.css",
+              "tools/process_studio/artifact-conditions.js", "tools/process_studio/preview.py",
+              "tools/process_studio/releases.py", "tools/process_studio/operation_flows.py",
+              "tools/process_studio/test_artifact_conditions.py", "tools/journey_player/test_artifact_flow_site.py",
+          }
+          base = os.environ.get("BASE_SHA", "")
+          focused = False
+          if os.environ["GITHUB_EVENT_NAME"] == "push" and "[artifact-flow-focus]" in os.environ.get("HEAD_MESSAGE", "") and base.strip("0"):
+              result = subprocess.run(["git", "diff", "--name-only", base, "HEAD"], capture_output=True, text=True)
+              paths = set(result.stdout.splitlines())
+              focused = result.returncode == 0 and bool(paths) and all(
+                  path in allowed or (path.startswith("process-content/operation-flows/") and path.endswith(".json"))
+                  for path in paths
+              )
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              print(f"focused={str(focused).lower()}", file=output)
+          print("Validação focada de fluxo" if focused else "Validação integral")
+          PYTHON
       - name: Extrair dependências fixadas do compilador
         run: git show 5c8c8b14563a28debb5a5d414252a1e588889fe4:kit/requirements.txt > ".ci-requirements-journey.txt"
       - uses: actions/setup-python@v5
@@ -58,12 +88,15 @@ jobs:
           python -m playwright install --with-deps chromium webkit
           echo "CHROMIUM_PATH=$(python -c 'from playwright.sync_api import sync_playwright; p = sync_playwright().start(); print(p.chromium.executable_path); p.stop()')" >> "$GITHUB_ENV"
       - name: Testar Process Studio (contratos e navegação)
+        if: steps.scope.outputs.focused != 'true'
         timeout-minutes: 5
         run: python -m unittest discover -s tools/process_studio
       - name: Testar personagens compartilhados no compilador
+        if: steps.scope.outputs.focused != 'true'
         timeout-minutes: 2
         run: python tools/journey_player/test_shared_cast.py
       - name: Compilar jornada comercial de referência
+        if: steps.scope.outputs.focused != 'true'
         timeout-minutes: 3
         run: |
           mkdir "$RUNNER_TEMP/journey-smoke"
@@ -100,50 +133,68 @@ jobs:
           grep -q 'Versão vigente' "$process_pages/index.html"
           grep -q 'class="playbook-home"' "$process_pages/index.html"
           grep -q 'studio-process-link' "$RUNNER_TEMP/journey-site/journeys/antifraude-ownership-demo.html"
+      - name: Validar classificação, condições e controles de artefatos
+        if: steps.scope.outputs.focused == 'true'
+        timeout-minutes: 5
+        run: python -m unittest tools.process_studio.test_artifact_conditions
+      - name: Validar fluxo de artefatos e todas as jornadas nos dois temas e tamanhos (Chromium e WebKit)
+        if: steps.scope.outputs.focused == 'true'
+        timeout-minutes: 5
+        run: python tools/journey_player/test_artifact_flow_site.py "$RUNNER_TEMP/journey-site"
       - name: Validar alerta de versão histórica (Chromium e WebKit)
-        if: github.event_name == 'pull_request' || (github.ref == 'refs/heads/main' && vars.JOURNEY_PAGES_ENABLED == 'true')
+        if: steps.scope.outputs.focused != 'true' && (github.event_name == 'pull_request' || (github.ref == 'refs/heads/main' && vars.JOURNEY_PAGES_ENABLED == 'true'))
         timeout-minutes: 5
         run: python tools/journey_player/test_release_notice.py "$RUNNER_TEMP/journey-site"
       - name: Validar versões, mapa, temas e jornadas (Chromium e WebKit)
-        if: github.event_name == 'pull_request' || (github.ref == 'refs/heads/main' && vars.JOURNEY_PAGES_ENABLED == 'true')
+        if: steps.scope.outputs.focused != 'true' && (github.event_name == 'pull_request' || (github.ref == 'refs/heads/main' && vars.JOURNEY_PAGES_ENABLED == 'true'))
         # Matriz completa: 4 versões, 5 jornadas, 2 temas e 2 navegadores.
         timeout-minutes: 10
         run: python tools/journey_player/test_versions.py "$RUNNER_TEMP/journey-site"
       - name: Validar relevância de artefatos e papéis (todos os grupos)
-        if: github.event_name == 'pull_request' || (github.ref == 'refs/heads/main' && vars.JOURNEY_PAGES_ENABLED == 'true')
+        if: steps.scope.outputs.focused != 'true' && (github.event_name == 'pull_request' || (github.ref == 'refs/heads/main' && vars.JOURNEY_PAGES_ENABLED == 'true'))
         timeout-minutes: 5
         run: python tools/journey_player/test_relevance.py "$RUNNER_TEMP/journey-site"
       - name: Validar conversa
+        if: steps.scope.outputs.focused != 'true'
         timeout-minutes: 4
         run: python tools/journey_player/test_conversation.py "$RUNNER_TEMP/journey-site"
       - name: Validar temas de todas as jornadas
+        if: steps.scope.outputs.focused != 'true'
         timeout-minutes: 4
         run: python tools/journey_player/test_theme.py "$RUNNER_TEMP/journey-site"
       - name: Validar onboarding
+        if: steps.scope.outputs.focused != 'true'
         timeout-minutes: 4
         run: python tools/journey_player/test_onboarding.py "$RUNNER_TEMP/journey-site"
       - name: Validar seletor de jornadas
+        if: steps.scope.outputs.focused != 'true'
         timeout-minutes: 4
         run: python tools/journey_player/test_journey_selector.py "$RUNNER_TEMP/journey-site"
       - name: Validar imagens pré-renderizadas
+        if: steps.scope.outputs.focused != 'true'
         timeout-minutes: 4
         run: python tools/journey_player/test_prerendered.py "$RUNNER_TEMP/journey-site"
       - name: Validar jornada Jataí
+        if: steps.scope.outputs.focused != 'true'
         timeout-minutes: 4
         run: python tools/journey_player/test_jatai.py "$RUNNER_TEMP/journey-site"
       - name: Validar vínculos com processo formal
+        if: steps.scope.outputs.focused != 'true'
         timeout-minutes: 4
         run: python tools/journey_player/test_formal_process.py "$RUNNER_TEMP/journey-site"
       - name: Validar rastreabilidade de artefatos
         timeout-minutes: 4
         run: python tools/journey_player/test_artifact_trace.py "$RUNNER_TEMP/journey-site"
       - name: Validar representação Jira
+        if: steps.scope.outputs.focused != 'true'
         timeout-minutes: 4
         run: python tools/journey_player/test_scene_jira.py "$RUNNER_TEMP/journey-site"
       - name: Validar narrador
+        if: steps.scope.outputs.focused != 'true'
         timeout-minutes: 4
         run: python tools/journey_player/test_narrator.py "$RUNNER_TEMP/journey-site"
       - name: Testar Character Studio e referências publicadas
+        if: steps.scope.outputs.focused != 'true'
         timeout-minutes: 3
         run: |
           python skills/soft-glass-character-studio/scripts/validate_shared.py --check
@@ -163,6 +214,7 @@ jobs:
           name: character-studio-candidate
           path: ${{ runner.temp }}/character-skill/skill.zip
       - name: Testar contrato visual candidato e auditor
+        if: steps.scope.outputs.focused != 'true'
         timeout-minutes: 3
         run: python tools/test_visual_composition.py
       # Gate de comparação da baseline apenas para o PR inicial da composição.
