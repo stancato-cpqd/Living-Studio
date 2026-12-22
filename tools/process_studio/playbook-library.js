@@ -11,7 +11,7 @@
     .map(item => [item.dataset.enablerDetail, item]));
   const enablerStatus = home.querySelector('[data-enabler-map-status]');
   let enablerOrigin;
-  function showEnablers(key = null, origin = null) {
+  function showEnablers(key = null, origin = null, hash = "") {
     if (!enablers) return;
     if (origin) enablerOrigin = origin;
     const profile = enablerDetails.get(key);
@@ -23,6 +23,12 @@
     for (const item of enablerDetails.values()) item.hidden = item !== profile;
     enablers.querySelector('.map-library-body').scrollTop = 0;
     (profile ? enablerBack : enablerGallery.querySelector('a'))?.focus();
+    const method = hash.startsWith('#method-') && profile?.querySelectorAll('.enabler-method-detail');
+    const target = method && [...method].find(node => '#' + node.id === hash);
+    if (target) {
+      target.focus({preventScroll:true});
+      target.scrollIntoView({block:'start'});
+    }
   }
   function clearEnablerHighlight() {
     for (const node of home.querySelectorAll('.enabler-related,.enabler-unrelated,.enabler-activity-unrelated')) {
@@ -275,7 +281,7 @@
     if (enablerDetails.has(enablerKey) || trigger?.dataset.mapLibraryOpen === 'playbook-enablers' ||
         (enablers && inProcess && url.pathname === new URL('habilitadores/index.html', processRoot).pathname)) {
       event.preventDefault();
-      showEnablers(enablerKey || null, enablers.contains(link) ? null : link);
+      showEnablers(enablerKey || null, enablers.contains(link) ? null : link, url.hash);
       return;
     }
     const glossaryLink = inProcess && url.pathname === new URL('glossario.html', processRoot).pathname;

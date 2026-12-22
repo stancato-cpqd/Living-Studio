@@ -92,9 +92,14 @@ class ProcessExports:
         parts.extend(block_markdown(reader, self.markdown, key, opening=True) for key in opening)
         if reader.enablers:
             parts.append("## Habilitadores estratégicos")
-            for row in reader.enablers.values():
+            for key, row in reader.enablers.items():
                 parts.append("### " + markdown_text(row["nome"]))
                 parts.append(markdown_text(row["proposito"]))
+                for method in reader.enabler_methods.values():
+                    if method["habilitador"] == key:
+                        parts.extend(("#### " + markdown_text(method["nome"]), markdown_text(method["descricao"]),
+                                      markdown_text(method["orientacao"])))
+                        parts.extend(f"- [{markdown_text(s['titulo'])}]({s['url']})" for s in method["fontes"])
         body = [f'<p>{escape(status)}</p>']
         for key in opening:
             if reader.blocks[key].get("estilo") == "Title":
@@ -124,6 +129,10 @@ class ProcessExports:
                             continue  # already present in the source paragraph above
                         parts.append("**" + markdown_text(reader.enablers[enabler]["nome"]) + "** — "
                                      + markdown_text(entry["texto"]))
+                    for method in reader.enabler_methods.values():
+                        if target in method["orientacoes"]:
+                            parts.append("**" + markdown_text(method["nome"]) + "** — "
+                                         + markdown_text(method["orientacoes"][target]))
             body.append(f"<h2>{escape(title)}</h2>")
             body.append(reader.render_blocks(self.view, reader.section_block_order(row)))
         body.append('</article>')

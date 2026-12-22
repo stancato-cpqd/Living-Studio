@@ -277,6 +277,16 @@ def assert_other_dialog_sizes(page):
         assert_dialog_geometry(enablers, 1050)
         enablers.locator('[data-enabler-back]').click()
         assert_dialog_geometry(enablers, 850)
+        method_link = enablers.locator('[data-enabler-gallery] a[href$="#method-bmad"]')
+        if method_link.count():
+            method_link.click()
+            method = enablers.locator('#method-bmad')
+            assert method.is_visible()
+            assert method.evaluate("node => document.activeElement === node")
+            assert_dialog_geometry(enablers, 1050)
+            assert method.locator('[data-map-activity="D.4"]').count() == 1
+            enablers.locator('[data-enabler-back]').click()
+            assert_dialog_geometry(enablers, 850)
         enablers.locator('[data-library-close]').click()
     glossary = page.locator('[data-map-library="playbook-book"]')
     page.locator('[data-map-library-open="playbook-book"]').click()
