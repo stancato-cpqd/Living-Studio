@@ -19,6 +19,7 @@
   let current = null;
   let fitted = false;
   let manualZoom = false;
+  let pan = null;
   let pinch = null;
   let zoomAnimation;
 
@@ -40,7 +41,7 @@
       (node.top + node.height / 2 - surface.top) / surface.height];
   };
 
-  function zoom(target, [x, y], animate = true) {
+  function zoom(target, [x, y], animate = true, anchor) {
     const start = animate && !reduced.matches && world.getBoundingClientRect();
     zoomAnimation?.cancel();
     const stationLimit = current && sidebar && !sidebar.hidden
@@ -51,21 +52,22 @@
     world.style.width = width + 'px';
     const worldWidth = world.offsetWidth;
     const worldHeight = world.offsetHeight;
-    const halfWidth = viewport.clientWidth / 2;
-    const halfHeight = viewport.clientHeight / 2;
-    const room = (half, distance) => current && !fitted ? Math.max(0, Math.ceil(half - distance)) : 0;
-    const left = room(halfWidth, x * worldWidth);
-    const right = room(halfWidth, (1 - x) * worldWidth);
-    const top = room(halfHeight, y * worldHeight);
-    const bottom = room(halfHeight, (1 - y) * worldHeight);
-    // Give stations at the edges enough scroll space to reach the viewport center.
+    const [anchorX, anchorY] = anchor ?? [viewport.clientWidth / 2, viewport.clientHeight / 2];
+    const room = (space, distance) => current && !fitted ? Math.max(0, Math.ceil(space - distance)) : 0;
+    const left = room(anchorX, x * worldWidth);
+    const right = room(viewport.clientWidth - anchorX, (1 - x) * worldWidth);
+    const top = room(anchorY, y * worldHeight);
+    const bottom = room(viewport.clientHeight - anchorY, (1 - y) * worldHeight);
+    // Give stations at the edges enough scroll space to reach the zoom anchor.
     stage.style.padding = `${top}px ${right}px ${bottom}px ${left}px`;
     stage.style.width = worldWidth + left + right + 'px';
     viewport.scrollTo({
-      left: world.offsetLeft + x * worldWidth - halfWidth,
-      top: world.offsetTop + y * worldHeight - halfHeight,
+      left: world.offsetLeft + x * worldWidth - anchorX,
+      top: world.offsetTop + y * worldHeight - anchorY,
       behavior: 'instant',
     });
+    viewport.classList.toggle('is-pannable', viewport.scrollWidth > viewport.clientWidth ||
+      viewport.scrollHeight > viewport.clientHeight);
     if (!start) return;
 
     // Lay out the final view once, then animate from the map's previous onscreen bounds.
@@ -339,6 +341,66 @@
     }
   });
 
+  viewport.addEventListener('wheel', event => {
+    const mode = event.deltaMode;
+    const delta = event.deltaY;
+    if (!delta || Math.abs(event.deltaX) > Math.abs(delta) ||
+        event.ctrlKey || event.metaKey || !event.cancelable) return;
+    event.preventDefault();
+    if (pan) return;
+    const bounds = viewport.getBoundingClientRect();
+    const surface = world.getBoundingClientRect();
+    const anchorX = event.clientX - bounds.left - viewport.clientLeft;
+    const anchorY = event.clientY - bounds.top - viewport.clientTop;
+    const fraction = (position, start, size) => Math.min(1, Math.max(0, (position - start) / size));
+    const x = fraction(event.clientX, surface.left, surface.width);
+    const y = fraction(event.clientY, surface.top, surface.height);
+    const unit = mode === WheelEvent.DOM_DELTA_LINE ? 16 :
+      mode === WheelEvent.DOM_DELTA_PAGE ? viewport.clientHeight : 1;
+    const factor = Math.exp(-Math.max(-240, Math.min(240, delta * unit)) / 480);
+    fitted = false;
+    manualZoom = true;
+    zoom(parseFloat(world.style.width) * factor, [x, y], false, [anchorX, anchorY]);
+  }, {passive: false});
+
+  viewport.addEventListener('pointerdown', event => {
+    if (event.pointerType !== 'mouse' || event.button !== 0 ||
+        event.ctrlKey || event.metaKey || event.shiftKey || event.altKey ||
+        !viewport.classList.contains('is-pannable')) return;
+    pan = { id: event.pointerId, x: event.clientX, y: event.clientY };
+  });
+  viewport.addEventListener('dragstart', event => {
+    if (pan) event.preventDefault();
+  });
+  const endPan = event => {
+    if (event.pointerId !== pan?.id) return;
+    pan = null;
+    viewport.classList.remove('is-panning');
+  };
+  addEventListener('pointermove', event => {
+    if (event.pointerId !== pan?.id) return;
+    if (!(event.buttons & 1)) {
+      endPan(event);
+      return;
+    }
+    const dx = event.clientX - pan.x;
+    const dy = event.clientY - pan.y;
+    if (!viewport.hasPointerCapture(pan.id)) {
+      if (Math.hypot(dx, dy) < 5) return;
+      // Capture only a drag so a plain click still reaches the station link.
+      viewport.setPointerCapture(pan.id);
+      viewport.classList.add('is-panning');
+      zoomAnimation?.cancel();
+      pan.left = viewport.scrollLeft;
+      pan.top = viewport.scrollTop;
+      if (current) manualZoom = true;
+    }
+    viewport.scrollTo({left: pan.left - dx, top: pan.top - dy, behavior: 'instant'});
+  });
+  addEventListener('pointerup', endPan);
+  addEventListener('pointercancel', endPan);
+  viewport.addEventListener('lostpointercapture', endPan);
+
   const distance = touches => Math.hypot(touches[0].clientX - touches[1].clientX, touches[0].clientY - touches[1].clientY);
   viewport.addEventListener('touchstart', event => {
     if (event.touches.length === 2) {
@@ -360,7 +422,7 @@
   addEventListener('resize', () => {
     if (fitted) zoom(fitWidth(), [.5, .5], false);
     else if (home && !manualZoom && !current) zoom(availableWidth(), viewport.scrollTop ? center() : [.5, 0], false);
-    else zoom(world.offsetWidth, current ? point(current) : center(), false);
+    else zoom(world.offsetWidth, current && !manualZoom ? point(current) : center(), false);
   });
   zoom(availableWidth(), [.5, 0], false);
   reveal(false);

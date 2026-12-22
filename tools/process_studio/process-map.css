@@ -36,6 +36,9 @@
               radial-gradient(ellipse at center, #2a1057, #0e0622 78%);
 }
 .map-viewport:focus-visible { outline-offset: -3px; }
+.map-viewport.is-pannable { cursor: grab; user-select: none; }
+.map-viewport.is-panning,
+.map-viewport.is-panning * { cursor: grabbing; }
 .map-stage {
   width: 100%;
   min-width: 100%;
