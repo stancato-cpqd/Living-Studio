@@ -198,26 +198,188 @@ class Registry:
                 f'<a data-document-navigation href="{href(page, target)}#v-{escape(version)}">Histórico de versões</a></nav>')
 
     def history(self, reader):
-        from tools.process_studio.changes import comparison
+        from tools.process_studio.changes import (
+            build_snapshot, comparison_model, render_comparison_html, snapshot_script,
+        )
         page = reader.index.with_name("historico.html")
+        # Emit this version's normalized snapshot once for on-demand arbitrary comparisons.
+        snaps = getattr(self, "_snapshots", None)
+        if snaps is None:
+            snaps = self._snapshots = {}
+        ver = reader.process["versao_proposta"]
+        if ver not in snaps:
+            snaps[ver] = build_snapshot(reader)
+        reader.files[reader.index.with_name("changelog-snapshot.js")] = snapshot_script(snaps[ver])
+
+        models = getattr(self, "_comparison_models", None)
+        if models is None:
+            models = self._comparison_models = {}
+
+        versions_list = list(self.readers.keys())
         cards = []
         for v, other in self.readers.items():
             row, notes = self.rows[v], self.notes[v]
-            status = "Vigente" if v == self.current else "Histórica"
+            is_current = v == self.current
+            status = "Vigente" if is_current else "Histórica"
+            state_cls = "cl-version-state--current" if is_current else "cl-version-state--historical"
             previous = row.get("previousVersion")
-            links = [f'<a href="{href(page,route)}">{escape(scenario["title"])}</a>'
-                     for data,scenario,route in self.references.values() if data["processVersion"]==v]
-            body = ''.join(f'<p>{escape(t)}</p>' for t in [notes["summary"], notes["motivation"],
-                                                          *notes["impacts"], *notes["transition"]] if t)
-            if links:
-                body += '<p>Jornadas vinculadas · '+ ' · '.join(links)+'</p>'
+            links = [f'<a href="{href(page, route)}">{escape(scenario["title"])}</a>'
+                     for data, scenario, route in self.references.values() if data["processVersion"] == v]
+
+            headline = notes.get("title") or notes.get("summary") or ""
+            subtitle = notes.get("summary") if notes.get("title") else notes.get("motivation")
+            extra_motivation = notes.get("motivation") if notes.get("title") else ""
+            highlights = [t for t in notes.get("highlights", ()) if t]
+            impacts = [t for t in notes.get("impacts", ()) if t]
+            transition = [t for t in notes.get("transition", ()) if t]
+
+            model = None
             if previous:
-                body += comparison(self, previous, v, page)
-            cards.append(f'<article class="release-card" id="v-{v}"><h2>v{v} · {status}</h2>'
-                         f'<p>{date.fromisoformat(row["publishedAt"]):%d/%m/%Y} · '
-                         f'<a href="{href(page,other.index)}">Mapa</a> · '
-                         f'<a href="{href(page,other.document_index)}">Documentação</a></p>{body}</article>')
-        reader.page(page, "Histórico de versões", ''.join(cards), ((reader.process["nome"],reader.index),))
+                cache_key = (previous, v)
+                if cache_key not in models:
+                    models[cache_key] = comparison_model(self, previous, v, page)
+                model = models[cache_key]
+
+            if not headline and model:
+                c = model["counts"]
+                headline = (
+                    f"{c['total']} alterações semânticas registradas"
+                    if c["total"] else "Sem alterações semânticas em relação à versão anterior."
+                )
+
+            editorial_parts = []
+            if headline:
+                editorial_parts.append(f'<p class="cl-card-headline">{escape(headline)}</p>')
+            if subtitle:
+                editorial_parts.append(f'<p class="cl-card-motivation">{escape(subtitle)}</p>')
+            if extra_motivation:
+                editorial_parts.append(f'<p class="cl-card-motivation">{escape(extra_motivation)}</p>')
+
+            editorial_blocks = []
+            if highlights:
+                editorial_blocks.append(
+                    '<div><h3>Destaques</h3><ul>' + ''.join(f'<li>{escape(t)}</li>' for t in highlights) + '</ul></div>'
+                )
+            if impacts:
+                editorial_blocks.append(
+                    '<div><h3>Impactos editoriais</h3><ul>' + ''.join(f'<li>{escape(t)}</li>' for t in impacts) + '</ul></div>'
+                )
+            if transition:
+                editorial_blocks.append(
+                    '<div><h3>Orientações de transição</h3><ul>' + ''.join(f'<li>{escape(t)}</li>' for t in transition) + '</ul></div>'
+                )
+            if editorial_blocks:
+                editorial_parts.append(
+                    '<details class="cl-editorial-more"><summary>Resumo editorial e orientações</summary>'
+                    f'<div class="cl-editorial-grid">{"".join(editorial_blocks)}</div></details>'
+                )
+
+            metrics_html = ""
+            details_html = ""
+            if model:
+                c = model["counts"]
+                metrics_html = (
+                    '<div class="cl-metrics">'
+                    f'<span class="cl-metric cl-metric--added">+ {c["added"]} adicionados</span>'
+                    f'<span class="cl-metric cl-metric--changed">~ {c["changed"]} alterados</span>'
+                    f'<span class="cl-metric cl-metric--removed">− {c["removed"]} removidos</span>'
+                    f'<span class="cl-base-note">Comparação com v{escape(previous)}</span>'
+                    '</div>'
+                )
+                details_html = (
+                    f'<details class="cl-release-details">'
+                    f'<summary>Ver alterações ({c["total"]})</summary>'
+                    f'{render_comparison_html(model)}'
+                    '</details>'
+                )
+            else:
+                metrics_html = '<div class="cl-metrics"><span class="cl-base-note">Versão inicial publicada no histórico.</span></div>'
+
+            journeys_html = (
+                '<p class="cl-journeys-inline">Jornadas vinculadas · ' + ' · '.join(links) + '</p>'
+                if links else ''
+            )
+
+            card_cls = "release-card is-current" if is_current else "release-card"
+            cards.append(
+                f'<article class="{card_cls}" id="v-{escape(v)}">'
+                '<div class="cl-card-head">'
+                f'<div class="cl-card-title-group"><h2>v{escape(v)}</h2>'
+                f'<span class="cl-version-state {state_cls}">{status}</span></div>'
+                f'<time class="cl-card-date" datetime="{escape(row["publishedAt"])}">{date.fromisoformat(row["publishedAt"]):%d/%m/%Y}</time>'
+                '</div>'
+                f'{"".join(editorial_parts)}'
+                f'{metrics_html}'
+                f'{journeys_html}'
+                '<div class="cl-card-actions">'
+                f'<a class="cl-btn" data-release-switch href="{href(page, other.index)}">Abrir versão</a>'
+                f'<a class="cl-btn" data-release-switch href="{href(page, other.document_index)}">Documentação</a>'
+                '</div>'
+                f'{details_html}'
+                '</article>'
+            )
+
+        compare_bar = ""
+        if len(versions_list) > 1:
+            default_to = self.current
+            default_from = self.rows[default_to].get("previousVersion") or versions_list[-1]
+            from_opts = ''.join(
+                f'<option value="{escape(v, quote=True)}"{" selected" if v == default_from else ""}>v{escape(v)}</option>'
+                for v in versions_list
+            )
+            to_opts = ''.join(
+                f'<option value="{escape(v, quote=True)}"{" selected" if v == default_to else ""}>v{escape(v)}</option>'
+                for v in versions_list
+            )
+            compare_bar = (
+                '<section class="cl-compare-bar" aria-label="Comparar quaisquer versões">'
+                '<h2>Comparar versões</h2>'
+                '<form class="cl-compare-form" data-cl-compare-form>'
+                f'<label class="cl-compare-field"><span>Versão de origem</span><select name="de">{from_opts}</select></label>'
+                f'<label class="cl-compare-field"><span>Versão de destino</span><select name="para">{to_opts}</select></label>'
+                '<div class="cl-compare-actions">'
+                '<button type="button" class="cl-btn" data-cl-swap aria-label="Inverter versões">⇄ Inverter</button>'
+                '<button type="submit" class="cl-btn cl-btn--primary">Comparar versões</button>'
+                '</div>'
+                '</form>'
+                '</section>'
+                '<section class="cl-custom-result" data-cl-custom-result aria-live="polite" hidden></section>'
+            )
+
+        journeys_meta = []
+        for data, scenario, route in self.references.values():
+            used = set(data.get("actorRoles", {}).values()) | set(data.get("instances", {}).values())
+            for r in [*data.get("scenes", ()), *data.get("scope", ())]:
+                used.update(x for x in (
+                    r.get("activityId"), r.get("roleId"),
+                    *r.get("artifactIds", ()), *r.get("enablerIds", ()),
+                ) if x)
+            journeys_meta.append({
+                "id": scenario["id"],
+                "title": scenario["title"],
+                "processVersion": data["processVersion"],
+                "url": href(page, route),
+                "usedIds": sorted(used),
+            })
+        meta_json = json.dumps(journeys_meta, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+
+        intro = (
+            '<div class="cl-intro">'
+            f'<div class="cl-intro-meta"><strong>{escape(reader.process["nome"])}</strong>'
+            f'<span class="cl-intro-current">Versão vigente: v{escape(self.current)}</span>'
+            f'<span>{len(versions_list)} {"versão publicada" if len(versions_list) == 1 else "versões publicadas"}</span></div>'
+            '</div>'
+        )
+        body = (
+            f'<div class="cl-history" data-cl-history>{intro}{compare_bar}'
+            f'<div class="cl-releases">{"".join(cards)}</div>'
+            f'<script type="application/json" data-cl-meta>{meta_json}</script>'
+            '</div>'
+        )
+        reader.page(
+            page, "Histórico de versões", body, ((reader.process["nome"], reader.index),),
+            stylesheets=("changelog.css",), scripts=("changelog.js",),
+        )
 
     def render(self):
         files, assets = {}, set()

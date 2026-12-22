@@ -146,3 +146,7 @@ Adote os tokens do Design System para diálogos compactos (480 px), intermediár
 
 ### Métodos sob habilitadores
 Siga o [guia compartilhado de métodos sob habilitadores](../README.md#métodos-sob-habilitadores).
+
+### Histórico de versões e changelog semântico
+
+Mantenha identificadores estáveis entre versões e preserve a imutabilidade dos snapshots publicados em `process-content/<versão>/`. Em `changelog.json` (`contracts/process-changelog.schema.json`), redija título curto (`title` opcional), resumo (`summary`), motivação (`motivation`), destaques (`highlights` opcional), impactos e orientações de transição em linguagem natural e objetiva, sem reescrever manualmente diferenças que o motor semântico (`tools/process_studio/changes.py`) calcula de forma determinística. Não duplique alterações em representações derivadas (ex.: interações de artefatos pertencem a Operações de artefatos, não ao catálogo de Artefatos; RACI pertence a Responsabilidades). Diferencie alterações funcionais do processo (que exigem nova versão CalVer) de evoluções técnicas ou visuais da plataforma (que não exigem nova versão funcional do processo). Preserve vínculos exatos das jornadas históricas sem migração automática; apresente impactos potenciais apenas como apoio à revisão. Nunca exponha JSON como experiência principal (mantenha-o em ação secundária recolhida) e preserve a solução genérica para qualquer processo cadastrado. Valide o changelog (`python -m unittest tools.process_studio.test_changelog tools.process_studio.test_releases`) antes de publicar novas revisões.

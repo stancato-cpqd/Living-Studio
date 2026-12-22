@@ -542,6 +542,43 @@ def assert_dialog_motion(page, file, width):
         dialog.locator('[data-library-close]').click()
 
 
+def assert_semantic_changelog(page):
+    """Verify semantic changelog expansion, filters, before/after and arbitrary comparison."""
+    page.locator("[data-cl-history]").wait_for(state="visible")
+    assert not page.locator(".cl-technical[open]").count()
+    first_detail = page.locator(".cl-release-details").first
+    if first_detail.count():
+        first_detail.locator('[data-cl-scope][data-cl-bound="1"]').wait_for(state="attached")
+        first_detail.locator("> summary").click()
+        assert first_detail.locator("[data-cl-controls]").is_visible()
+        total = first_detail.locator("[data-cl-item]").count()
+        assert total > 0
+        first_detail.locator('[data-cl-status="added"]').click()
+        assert first_detail.locator('[data-cl-status="added"]').get_attribute("aria-pressed") == "true"
+        first_detail.locator('[data-cl-status="all"]').click()
+        assert first_detail.locator("[data-cl-item]:visible").count() == total
+        changed_diff = first_detail.locator('.cl-item--changed .cl-item-diff > summary').first
+        if changed_diff.count():
+            changed_diff.click()
+            assert first_detail.locator(".cl-pane--before").first.is_visible()
+            assert first_detail.locator(".cl-pane--after").first.is_visible()
+        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
+        first_detail.locator("> summary").click()
+    compare_form = page.locator("[data-cl-compare-form]")
+    if compare_form.count():
+        opts = compare_form.locator('select[name="de"] option').evaluate_all("(nodes) => nodes.map(n => n.value)")
+        if len(opts) >= 2:
+            compare_form.locator('select[name="de"]').select_option(opts[-1])
+            compare_form.locator('select[name="para"]').select_option(opts[0])
+            compare_form.locator('button[type="submit"]').click()
+            custom = page.locator("[data-cl-custom-result]")
+            custom.locator("[data-cl-scope]").wait_for(state="visible", timeout=5000)
+            assert custom.locator("[data-cl-item]").count() > 0
+            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
+            custom.locator("[data-cl-close-custom]").click()
+            assert custom.is_hidden()
+
+
 def verify(site, engine='both', selected_theme=None):
     themes = (selected_theme,) if selected_theme else ('light', 'dark')
     with sync_playwright() as pw:
@@ -606,6 +643,7 @@ def verify(site, engine='both', selected_theme=None):
                         nav.get_by_text("Histórico de versões").click()
                         page.wait_for_url("**/historico.html#*")
                         assert page.locator(".release-card").count()==len(versions)
+                        assert_semantic_changelog(page)
                         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
                     assert not errors, errors
                     context.close()
