@@ -458,6 +458,8 @@ def adapt(data):
         for field, index in (("atividade_id", "atividades"), ("artefato_id", "artefatos")):
             if rule.get(field) not in indexes[index]:
                 invalid(path, f"Referência desconhecida em {field}")
+        if rule["atividade_id"] in indexes["contextos_adicionais"]:
+            invalid(path, "A exceção deve pertencer a uma subatividade com orientações próprias")
         if rule.get("operacao") not in {"C", "U", "A", "V", "P"}:
             invalid(path, "Operação de exceção desconhecida")
         for field in ("gatilho", "contexto", "evidencia"):

@@ -8,7 +8,9 @@ from playwright.sync_api import sync_playwright
 
 def verify(site):
     registry = json.loads(Path("process-content/releases.json").read_text())
-    current = site / "processes" / registry["processId"].lower() / registry["currentVersion"]
+    process = site / "processes" / registry["processId"].lower()
+    current = process / registry["currentVersion"]
+    historical = process / "26.12.15"
     journey_pages = sorted((site / "journeys").glob("*.html"))
     assert journey_pages
     with sync_playwright() as pw:
@@ -27,10 +29,7 @@ def verify(site):
                     section = page.locator('[data-station-detail="D"] .phase-activity').first
                     section.locator(":scope > details > summary").click()
                     normal = section.locator('button[data-operation-title="PRD · Criado"]')
-                    alternate = section.locator('button[data-operation-title="Item de Desenvolvimento · Consultado"]')
-                    # Expand the actual secondary disclosure without relying on label copy.
-                    alternate.evaluate("e=>{for(let p=e.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true}")
-                    for badge, branch in ((normal, False),(alternate, True)):
+                    def check_badge(badge, branch):
                         assert badge.is_visible()
                         assert badge.locator("svg").count() == int(branch)
                         assert badge.evaluate("e=>getComputedStyle(e).borderStyle") == ("dashed" if branch else "solid")
@@ -43,6 +42,27 @@ def verify(site):
                         dialog.get_by_role("button", name="Fechar").click()
                         dialog.wait_for(state="hidden")
                         assert badge.evaluate("e=>e===document.activeElement")
+                    check_badge(normal, False)
+                    assert not section.locator(".artifact-action-alternative").count()
+                    section.get_by_text("Regras de exceção", exact=True).click()
+                    assert section.locator(".exception-rules").get_by_role("link", name="Defeito").first.is_visible()
+                    section.locator('[data-map-role="AN"]').click()
+                    responsibility = page.get_by_role("button", name="Colabora · Iniciativa", exact=True)
+                    if width < 500:
+                        responsibility.tap()
+                    else:
+                        responsibility.focus()
+                        page.keyboard.press("Enter")
+                    assert "Ajuda a descrever o problema" in page.get_by_role("tooltip").inner_text()
+                    page.keyboard.press("Escape")
+                    assert not page.get_by_role("tooltip").is_visible()
+                    page.goto((historical / "index.html").resolve().as_uri() + "?skipTour=1")
+                    page.locator('.playbook-phases [data-map-select="D"]').click()
+                    section = page.locator('[data-station-detail="D"] .phase-activity').first
+                    section.locator(":scope > details > summary").click()
+                    alternate = section.locator('button[data-operation-title="Item de Desenvolvimento · Consultado"]')
+                    alternate.evaluate("e=>{for(let p=e.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true}")
+                    check_badge(alternate, True)
                     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
                     assert not errors, errors
                     # Every journey remains playable and its artifact surface opens, in all combinations.
