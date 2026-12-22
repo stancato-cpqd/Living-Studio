@@ -972,7 +972,7 @@ class ProcessReader:
 
 
     def render_bundle(self):
-        assets = ("reader.css", "artifact-conditions.css", "artifact-conditions.js", "search.js", "process-reading.js")
+        assets = ("reader.css", "artifact-conditions.css", "artifact-conditions.js", "changelog.css", "changelog.js", "search.js", "process-reading.js")
         if self.map_page is not None:
             assets += ("process-map.css", "process-map.js", "playbook.css",
                        "playbook-search.js", "playbook-search.css",
