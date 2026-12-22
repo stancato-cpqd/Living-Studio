@@ -160,7 +160,12 @@ main[data-process-root] [data-process-pointer-focus]:focus {
 }
 .process-definition::backdrop { background: #110c2499; }
 .process-definition form { margin-top: var(--space-3); }
-.process-term { text-decoration-style: dotted; text-underline-offset: .2em; }
+.process-term {
+  text-decoration-style: dotted;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  text-underline-offset: .2em;
+}
+.process-term:is(:hover, :focus-visible) { text-decoration-color: currentColor; }
 [data-progress-controls] { margin-block: var(--space-3); }
 .role-portrait { width: 4.5rem; height: 4.5rem; object-fit: cover; border-radius: var(--radius-control); }
 .process-result-nav { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-block: var(--space-3); }

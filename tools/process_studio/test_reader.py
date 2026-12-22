@@ -114,6 +114,64 @@ class ReaderTests(unittest.TestCase):
         self.assertIn('id="G-1"', glossary)
         self.assertIn('href="secoes/regras.html#termo"', glossary)
 
+    def test_glossary_excludes_headings_and_table_headers_but_keeps_body_and_backlinks(self):
+        data = document()
+        structure = data["estrutura"]
+        structure["navegacao"][0]["titulo"] = "Operação"
+        structure["secoes"][0]["titulo"] = "Reservas"
+        data["catalogo"]["macroatividades"][0]["nome"] = "Organizar empréstimos"
+        data["catalogo"]["macroatividades"][0]["subatividades"][0]["nome"] = "Registrar solicitação"
+        data["catalogo"]["artefatos"][0]["nome"] = "Pedido de empréstimo"
+        structure["secoes"].append({"id": "regras", "titulo": "Regras", "bloco_ids": ["termo"]})
+        structure["blocos"]["termo"] = {
+            "id": "termo", "secao_id": "regras", "tipo": "paragrafo",
+            "texto": "Reserva — Bloqueio temporário de um item.", "trechos": [],
+        }
+        structure["blocos"]["titulo-reserva"] = {
+            "id": "titulo-reserva", "secao_id": "reservas", "tipo": "paragrafo",
+            "estilo": "Heading2", "texto": "Sobre a Reserva", "trechos": [],
+        }
+        structure["blocos"]["corpo-reserva"] = {
+            "id": "corpo-reserva", "secao_id": "reservas", "tipo": "paragrafo",
+            "estilo": "Normal", "texto": "Primeira Reserva e segunda Reserva.", "trechos": [],
+        }
+        structure["blocos"]["th-reserva"] = {
+            "id": "th-reserva", "secao_id": "reservas", "tipo": "paragrafo",
+            "texto": "Reserva no cabeçalho", "trechos": [],
+        }
+        structure["blocos"]["td-reserva"] = {
+            "id": "td-reserva", "secao_id": "reservas", "tipo": "paragrafo",
+            "texto": "Reserva um e Reserva dois.", "trechos": [],
+        }
+        structure["blocos"]["tabela-reserva"] = {
+            "id": "tabela-reserva", "secao_id": "reservas", "tipo": "tabela",
+            "primeira_linha_cabecalho": True,
+            "linhas": [
+                {"numero": 1, "celulas": [{"id": "cabecalho", "bloco_ids": ["th-reserva"]}]},
+                {"numero": 2, "celulas": [{"id": "dado", "bloco_ids": ["td-reserva"]}]},
+            ],
+        }
+        structure["secoes"][0]["bloco_ids"].extend(["titulo-reserva", "corpo-reserva", "tabela-reserva"])
+        data["indices_semanticos"]["glossario"] = [
+            {"id": "G-1", "termo": "Reserva", "secao_id": "regras", "bloco_id": "termo"}
+        ]
+        src = self.root / "glossary-source.json"
+        src.write_text(json.dumps(data), encoding="utf-8")
+        output = self.root / "glossary-output"
+        entry = build_reader(src, output)
+        section = (entry.parent / "secoes/reservas.html").read_text(encoding="utf-8")
+        self.assertIn('<h3 id="titulo-reserva">Sobre a Reserva</h3>', section)
+        self.assertIn('<th scope=col><p id="th-reserva">Reserva no cabeçalho</p></th>', section)
+        body = section.split('id="corpo-reserva">', 1)[1].split("</p>", 1)[0]
+        self.assertEqual(body.count('class="process-term"'), 2)
+        self.assertEqual(body.count("data-definition="), 2)
+        cell = section.split('id="td-reserva">', 1)[1].split("</p>", 1)[0]
+        self.assertEqual(cell.count('class="process-term"'), 2)
+        self.assertEqual(cell.count("data-definition="), 2)
+        glossary = (entry.parent / "glossario.html").read_text(encoding="utf-8")
+        for block_id in ("titulo-reserva", "corpo-reserva", "th-reserva", "td-reserva"):
+            self.assertIn(f'href="secoes/reservas.html#{block_id}"', glossary)
+
     def test_role_profile_recovers_narrative_and_keeps_structured_operations(self):
         index = self.index.read_text(encoding="utf-8")
         profile = index.split('data-map-role-detail="AT"', 1)[1].split("</article>", 1)[0]

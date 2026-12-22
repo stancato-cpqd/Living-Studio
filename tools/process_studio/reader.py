@@ -537,7 +537,7 @@ class ProcessReader:
             for key in keys
         )
 
-    def annotated_text(self, page, block, text):
+    def annotated_text(self, page, block, text, *, link_terms=True):
         if self.glossary_pattern is None or page == self.glossary or block["secao_id"] == "SEC-36":
             return escape(text)
         pieces = []
@@ -547,15 +547,17 @@ class ProcessReader:
             if term is None:
                 continue
             self.glossary_occurrences[term["id"]].add((block["secao_id"], block["id"]))
+            if not link_terms:
+                continue
             pieces.append(escape(text[end:match.start()]))
             url = fragment(page, self.glossary, term["id"])
             pieces.append(f'<a class="process-term" href="{url}" data-definition="{escape(self.glossary_definition(term), quote=True)}">{escape(match[0])}</a>')
             end = match.end()
-        return "".join(pieces) + escape(text[end:])
+        return escape(text) if not link_terms else "".join(pieces) + escape(text[end:])
 
-    def paragraph_html(self, page, block):
+    def paragraph_html(self, page, block, *, link_terms=True):
         if not block.get("trechos"):
-            return self.annotated_text(page, block, block.get("texto", ""))
+            return self.annotated_text(page, block, block.get("texto", ""), link_terms=link_terms)
         pieces = []
         for run in block["trechos"]:
             if "imagem_id" in run:
@@ -563,7 +565,7 @@ class ProcessReader:
                 pieces.append(f'<img src="{href(page, route)}" alt="{escape(name)}" loading="lazy">')
                 continue
             raw = run.get("texto", "")
-            text = escape(raw) if run.get("link") else self.annotated_text(page, block, raw)
+            text = escape(raw) if run.get("link") else self.annotated_text(page, block, raw, link_terms=link_terms)
             if run.get("negrito"):
                 text = f"<strong>{text}</strong>"
             if link := run.get("link"):
@@ -572,7 +574,7 @@ class ProcessReader:
             pieces.append(text)
         return "".join(pieces)
 
-    def block_html(self, page, identifier, *, id_prefix=""):
+    def block_html(self, page, identifier, *, id_prefix="", link_terms=True):
         block = self.blocks[identifier]
         anchor = escape(id_prefix + identifier)
         kind = block["tipo"]
@@ -586,7 +588,8 @@ class ProcessReader:
             rows = [
                 "<tr>" + "".join(
                     f'<{tag}{" scope=col" if tag == "th" else ""}>' + "".join(
-                        self.block_html(page, child, id_prefix=id_prefix) for child in cell["bloco_ids"]
+                        self.block_html(page, child, id_prefix=id_prefix, link_terms=link_terms and tag != "th")
+                        for child in cell["bloco_ids"]
                     ) + f"</{tag}>"
                     for cell in row["celulas"]
                 ) + "</tr>"
@@ -617,7 +620,7 @@ class ProcessReader:
             return (f'<section id="{anchor}" class="{css_class}">'
                     f'{paragraph(description)}{content}</section>')
         tag = HEADING_TAGS.get(block.get("estilo"), "p")
-        body = f'<{tag} id="{anchor}">{self.paragraph_html(page, block)}</{tag}>'
+        body = f'<{tag} id="{anchor}">{self.paragraph_html(page, block, link_terms=link_terms and tag == "p")}</{tag}>'
         activity = self.activity_anchors.get(identifier)
         return body + self.journey_backlinks(page, self.journey_activities.get(activity))
 
