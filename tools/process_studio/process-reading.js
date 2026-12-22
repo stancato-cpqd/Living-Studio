@@ -2,6 +2,22 @@
   const main = document.querySelector('[data-process-root]');
   const root = new URL(main.dataset.processRoot, location.href);
 
+  // A one-use navigation intent supplements the referrer (which browsers may
+  // omit). It is consumed on the next process document, never stored as a
+  // persistent preference to suppress future direct visits.
+  const intentKey = 'living-studio.release-switch';
+  let switchIntent = false;
+  try {
+    switchIntent = sessionStorage.getItem(intentKey) === location.href;
+    sessionStorage.removeItem(intentKey);
+  } catch {}
+  document.addEventListener('click', event => {
+    const link = event.target.closest('a[data-release-switch]');
+    if (!link || event.button || event.metaKey || event.ctrlKey || event.shiftKey ||
+        event.altKey || link.href === location.href) return;
+    try { sessionStorage.setItem(intentKey, link.href); } catch {}
+  });
+
   // A direct visit starts a new consultation. Same-version document navigation
   // keeps the dismissal; switching versions through the catalogue is intentional.
   const notice = document.querySelector('[data-release-notice]');
@@ -16,10 +32,11 @@
     const storageKey = 'living-studio.release-notice:' + directory.pathname;
     let suppressed = false;
     try {
-      suppressed = fromEdition ? sessionStorage.getItem(storageKey) === 'dismissed' : Boolean(fromFamily);
+      suppressed = switchIntent || (fromEdition ? sessionStorage.getItem(storageKey) === 'dismissed' : Boolean(fromFamily));
       sessionStorage.setItem(storageKey, suppressed ? 'dismissed' : 'visible');
-    } catch { suppressed = Boolean(fromFamily && !fromEdition); }
+    } catch { suppressed = switchIntent || Boolean(fromFamily && !fromEdition); }
     notice.hidden = suppressed;
+    notice.dataset.releaseReady = '';
     const action = notice.querySelector('.release-notice-action');
     const fragments = JSON.parse(notice.dataset.releaseFragments);
     function updateTarget() {

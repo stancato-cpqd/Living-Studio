@@ -46,6 +46,7 @@ def verify(site):
                             old = base + version + "/"
                             live = base + current + "/"
                             page.goto(old + "index.html?skipTour=1")
+                            page.locator("[data-release-ready]").wait_for(state="attached")
                             assert banner.is_visible(), (name, theme, width, version)
                             assert page.locator("html").get_attribute("data-sg-theme") == theme
                             assert page.locator("summary [data-release-state='Histórica']").is_visible()
@@ -63,19 +64,23 @@ def verify(site):
                             picker = page.locator(".release-picker").first
                             picker.locator("summary").click()
                             picker.locator(f"a[href$='/{version}/index.html']").click()
-                            assert banner.is_hidden()
+                            page.wait_for_url(old + "index.html")
+                            banner.wait_for(state="hidden")
                             # A new URL visit must warn even after choosing the edition.
                             artifact = next(file.relative_to(site / process / version).as_posix()
                                             for file in sorted((site / process / version / "artefatos").glob("ART-*.html"))
                                             if (site / process / current / "artefatos" / file.name).exists())
                             page.goto(old + artifact)
+                            page.locator("[data-release-ready]").wait_for(state="attached")
                             assert banner.is_visible()
                             dismiss.click()
                             assert banner.is_hidden()
                             assert page.locator("summary [data-release-state='Histórica']").is_visible()
                             page.get_by_role("link", name="Voltar ao mapa").click()
-                            assert banner.is_hidden()
+                            page.wait_for_url(old + "index.html")
+                            banner.wait_for(state="hidden")
                             page.goto(old + artifact)
+                            page.locator("[data-release-ready]").wait_for(state="attached")
                             assert banner.is_visible()
                             action.click()
                             assert page.url == live + artifact
