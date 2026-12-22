@@ -80,8 +80,17 @@ def phase_role_links(reader, role_ids, activity_id=None, macro_id=None):
         context = f' data-role-activity="{escape(activity_id, quote=True)}"' if activity_id else ""
         if macro_id:
             context += f' data-role-macro="{escape(macro_id, quote=True)}"'
-        links.append((role, f'<a data-map-role="{escape(role, quote=True)}"{context} '
-                     f'href="{href(reader.index, reader.role_pages[role])}">{portrait}<span>{name}</span></a>'))
+            if not activity_id:
+                contribution = reader.context_roles.get(macro_id, {}).get(role, "").strip()
+                if contribution:
+                    context += f' data-role-contribution="{escape(contribution, quote=True)}"'
+        link = (f'<a data-map-role="{escape(role, quote=True)}"{context} '
+                f'href="{href(reader.index, reader.role_pages[role])}">{portrait}<span>{name}</span></a>')
+        if activity_id and reader.show_responsibility_badges:
+            badges = reader.activity_role_badges(activity_id, role)
+            if badges:
+                link = f'<div class="phase-role-participation">{link}{badges}</div>'
+        links.append((role, link))
     def wrap(items):
         return '<div class="phase-roles">' + "".join(items) + '</div>' if items else ""
     return disclosure(reader, activity_id or macro_id, "roles", links, wrap)
@@ -212,10 +221,12 @@ def phase_detail(reader, key, position, total):
         ai = "".join(reader.block_html(page, aid, id_prefix=prefix) for aid in assisted)
         enablers = phase_enablers(ai + guidance_html(reader, page, identifier,
                                    exclude=("ai-assisted",) if assisted else (), prefix=prefix))
+        exceptions = reader.exception_details(page, identifier, prefix=prefix)
         content = (description
                    + phase_subsection("Aplicabilidade", "filter", applies)
                    + phase_subsection("Orientações", "checklist", orientation)
                    + phase_activity_roles(reader, identifier, key) + artifacts + enablers
+                   + phase_subsection("Regras de exceção", "checklist", exceptions, collapsible=True)
                    + phase_guides(reader, page, reader.guide_links.get(identifier, ())))
         activities.append(
             f'<li class="phase-activity" data-search-activity="{escape(identifier)}">'

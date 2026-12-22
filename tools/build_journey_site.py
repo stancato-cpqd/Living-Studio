@@ -1,9 +1,12 @@
 """Build the Living Studio site, with an opt-in local Process Studio preview."""
 
 import argparse
+import json
 from pathlib import Path, PurePosixPath
+from posixpath import relpath
 import sys
 from tempfile import TemporaryDirectory
+from uuid import uuid4
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -46,6 +49,25 @@ def write_process_redirect(output, entry):
     )
 
 
+def write_site_update(output):
+    """Pair the published marker with the version embedded in each page."""
+    version = uuid4().hex
+    for name in ("site-update.js", "site-update.css"):
+        (output / name).write_bytes((ROOT / "design-system" / name).read_bytes())
+    for page in output.rglob("*.html"):
+        content = page.read_bytes()
+        if b"</head>" not in content:
+            continue  # The root entry redirects to a journey and has an implicit head.
+        directory = page.parent.relative_to(output).as_posix()
+        assets = (
+            f'<link rel="stylesheet" href="{relpath("site-update.css", directory)}?v={version}">\n'
+            f'<script defer src="{relpath("site-update.js", directory)}?v={version}" '
+            f'data-site-version="{version}"></script>\n'
+        ).encode()
+        page.write_bytes(content.replace(b"</head>", assets + b"</head>", 1))
+    (output / "site-version.json").write_text(json.dumps({"version": version}) + "\n", encoding="utf-8")
+
+
 def build(source, output, *, process_source=None, map_profile=None, process_release=None, registry=None):
     if registry:
         from tools.process_studio.releases import Registry
@@ -58,6 +80,7 @@ def build(source, output, *, process_source=None, map_profile=None, process_rele
             count = write_journey_site(source, staged, readers)
             files, assets = readers.render()
             write_process_files(staged, files, extra_assets=assets)
+            write_site_update(staged)
             write_process_redirect(staged, readers.index)
             staged.rename(output)
         print(f"{count} jornadas, {len(readers.readers)} versões.")
@@ -68,6 +91,7 @@ def build(source, output, *, process_source=None, map_profile=None, process_rele
         if process_release is not None:
             raise ValueError("--process-release requer --process-source")
         count = write_journey_site(source, output)
+        write_site_update(output)
     else:
         if output.exists():
             raise FileExistsError(f"Escolha uma pasta de saída nova: {output}")
@@ -82,6 +106,7 @@ def build(source, output, *, process_source=None, map_profile=None, process_rele
             count = write_journey_site(source, staged, process_reader=reader)
             entry, files, assets = reader.render_bundle()
             write_process_files(staged, files, extra_assets=assets)
+            write_site_update(staged)
             if process_release is not None:
                 write_process_redirect(staged, entry)
             if output.exists():

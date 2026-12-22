@@ -368,20 +368,21 @@ def verify_bmad(browser, site, themes):
     thread = Thread(target=server.serve_forever, daemon=True)
     thread.start()
     try:
-        index = f"http://127.0.0.1:{server.server_port}/processes/cpqd-desenvolver-software/26.12.15/index.html"
-        for theme in themes:
-            for width in (390, 1440):
-                page = browser.new_page(viewport={"width": width, "height": 880}, color_scheme=theme,
-                                        reduced_motion="reduce", has_touch=width == 390)
-                page.add_init_script("localStorage.setItem('living-studio.onboarding.process.v1', 'seen')")
-                errors = []
-                page.on("pageerror", lambda exc: errors.append(str(exc)))
-                try:
-                    assert_bmad_navigation(page, index, theme)
-                    assert not errors, errors
-                    print("BMAD", browser.browser_type.name, theme, width, flush=True)
-                finally:
-                    page.close()
+        for version in ("26.12.15", "26.12.16"):
+            index = f"http://127.0.0.1:{server.server_port}/processes/cpqd-desenvolver-software/{version}/index.html"
+            for theme in themes:
+                for width in (390, 1440):
+                    page = browser.new_page(viewport={"width": width, "height": 880}, color_scheme=theme,
+                                            reduced_motion="reduce", has_touch=width == 390)
+                    page.add_init_script("localStorage.setItem('living-studio.onboarding.process.v1', 'seen')")
+                    errors = []
+                    page.on("pageerror", lambda exc: errors.append(str(exc)))
+                    try:
+                        assert_bmad_navigation(page, index, theme)
+                        assert not errors, errors
+                        print("BMAD", version, browser.browser_type.name, theme, width, flush=True)
+                    finally:
+                        page.close()
     finally:
         server.shutdown()
         server.server_close()
@@ -562,7 +563,8 @@ def assert_semantic_changelog(page):
             changed_diff.click()
             assert first_detail.locator(".cl-pane--before").first.is_visible()
             assert first_detail.locator(".cl-pane--after").first.is_visible()
-        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
+        sw, iw = page.evaluate("[document.documentElement.scrollWidth, innerWidth]")
+        assert sw <= iw + 1, f"changelog detail overflow {sw} > {iw} at {page.url}"
         first_detail.locator("> summary").click()
     compare_form = page.locator("[data-cl-compare-form]")
     if compare_form.count():
@@ -574,7 +576,8 @@ def assert_semantic_changelog(page):
             custom = page.locator("[data-cl-custom-result]")
             custom.locator("[data-cl-scope]").wait_for(state="visible", timeout=5000)
             assert custom.locator("[data-cl-item]").count() > 0
-            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
+            sw, iw = page.evaluate("[document.documentElement.scrollWidth, innerWidth]")
+            assert sw <= iw + 1, f"changelog custom overflow {sw} > {iw} at {page.url}"
             custom.locator("[data-cl-close-custom]").click()
             assert custom.is_hidden()
 

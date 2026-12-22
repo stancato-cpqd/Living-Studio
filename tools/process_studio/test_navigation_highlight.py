@@ -182,6 +182,8 @@ class NavigationHighlightTests(unittest.TestCase):
                     origin = page.locator('#origin')
                     heading = page.locator('#heading')
                     term = page.locator('#description [data-map-definition]')
+                    # Headings and summaries must not receive inline glossary annotations.
+                    self.assertEqual(heading.locator('[data-map-definition]').count(), 0)
                     # Keyboard activation also establishes focus-visible, but isn't a Tab traversal.
                     origin.focus()
                     origin.press('Enter')
@@ -194,24 +196,91 @@ class NavigationHighlightTests(unittest.TestCase):
                     origin.focus()
                     heading.focus()
                     self.assertEqual(tooltip.count(), 0)
-                    heading.locator('[data-map-definition]').dispatch_event(
-                        'pointerover', {'pointerType': 'mouse'})
-                    self.assertEqual(tooltip.count(), 0)
-                    # Explicit Tab traversal, escape dismissal, pointer hover and touch still work.
+                    # Explicit Tab onto the summary does not open a glossary tooltip.
                     origin.focus()
                     page.keyboard.press('Tab')
                     self.assertTrue(heading.evaluate('node => node === document.activeElement'))
+                    self.assertEqual(tooltip.count(), 0)
+                    # Tab directly onto the annotated body term opens immediately.
+                    page.keyboard.press('Tab')
+                    self.assertTrue(term.evaluate('node => node === document.activeElement'))
                     self.assertTrue(tooltip.is_visible())
                     page.keyboard.press('Escape')
                     self.assertEqual(tooltip.count(), 0)
+                    # Brief hover (< 450 ms) is cancelled before opening.
+                    origin.hover()
                     term.hover()
+                    self.assertEqual(tooltip.count(), 0)
+                    page.wait_for_timeout(120)
+                    origin.hover()
+                    page.wait_for_timeout(500)
+                    self.assertEqual(tooltip.count(), 0)
+                    # Sustained hover (>= 450 ms) opens the tooltip.
+                    term.hover()
+                    self.assertEqual(tooltip.count(), 0)
+                    page.wait_for_timeout(550)
                     self.assertTrue(tooltip.is_visible())
                     page.keyboard.press('Escape')
+                    self.assertEqual(tooltip.count(), 0)
+                    # Explicit touch opens immediately.
                     term.tap()
                     self.assertTrue(tooltip.is_visible())
                     origin.focus()
                     heading.focus()
                     self.assertEqual(tooltip.count(), 0)
+                    browser.close()
+
+    def test_glossary_annotation_excludes_ui_and_keeps_repeated_body_terms(self):
+        """Skip headings, summaries, headers, badges, controls, code, and self-references."""
+        with sync_playwright() as playwright:
+            for engine in ("chromium", "webkit"):
+                with self.subTest(engine=engine):
+                    browser = getattr(playwright, engine).launch()
+                    page = browser.new_page(viewport={"width": 1280, "height": 800})
+                    page.route("https://test.invalid/**", lambda route: route.fulfill(
+                        content_type="text/html", body="""
+                      <!doctype html><meta name="viewport" content="width=device-width, initial-scale=1">
+                      <main class="playbook-home">
+                        <div class="map-role-content">
+                          <h2>Controle</h2>
+                          <h3>Controle</h3>
+                          <h4>Controle</h4>
+                          <details open>
+                            <summary>Controle</summary>
+                            <p id="body">Primeiro Controle e segundo Controle.</p>
+                            <table>
+                              <thead><tr><th>Controle</th></tr></thead>
+                              <tbody><tr><td id="cell">Controle inicial e outro Controle.</td></tr></tbody>
+                            </table>
+                            <span class="artifact-action">Controle</span>
+                            <span class="role-responsibility-badge">Controle</span>
+                            <button type="button">Controle</button>
+                            <a href="#x">Controle</a>
+                            <code>Controle</code>
+                          </details>
+                        </div>
+                        <details hidden data-map-term id="map-term-controle">
+                          <summary>Controle</summary>
+                          <p>Um Controle verifica o Risco.</p>
+                        </details>
+                        <details hidden data-map-term id="map-term-risco">
+                          <summary>Risco</summary>
+                          <p>Exposição relevante.</p>
+                        </details>
+                      </main>"""))
+                    page.goto("https://test.invalid/glossary-rules.html")
+                    page.add_script_tag(path=str(ROOT / "playbook-terms.js"))
+                    excluded = page.locator(
+                        "h2, h3, h4, summary, thead, th, .artifact-action, "
+                        ".role-responsibility-badge, button, a, code"
+                    ).locator("[data-map-definition]")
+                    self.assertEqual(excluded.count(), 0)
+                    self.assertEqual(page.locator("#body [data-map-definition]").count(), 2)
+                    self.assertEqual(page.locator("#cell [data-map-definition]").count(), 2)
+                    self.assertEqual(
+                        page.locator("#map-term-controle p [data-map-definition]").all_text_contents(),
+                        ["Risco"],
+                    )
                     browser.close()
 
     def test_real_playbook_navigation_from_role_to_validation_and_shortcuts(self):

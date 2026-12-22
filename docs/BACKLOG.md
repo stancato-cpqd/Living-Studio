@@ -61,6 +61,7 @@ Permitir autoria integral de jornadas por agentes com contratos compartilhados, 
 | E05 | Áudio narrativo complementar em formato podcast | [#42](https://github.com/stancato-cpqd/Living-Studio/issues/42) |
 | E06 | Seletor visual de jornadas integrado ao player | [#73](https://github.com/stancato-cpqd/Living-Studio/issues/73) |
 | E07 | Narrador cinematográfico nas jornadas | [#74](https://github.com/stancato-cpqd/Living-Studio/issues/74) |
+| E08 | Aviso de nova publicação do site | [#123](https://github.com/stancato-cpqd/Living-Studio/issues/123) |
 
 ### F — Plataforma de processos e jornadas
 
@@ -108,3 +109,6 @@ Proteção contra acesso inadvertido por URL histórica, com navegação explíc
 
 ### F12 — Pipeline de entrega portável
 Build único, validação proporcional por impacto, regressão paralela e noturna; manter lógica portável para a futura migração ao Jenkins. Acompanha [#118](https://github.com/stancato-cpqd/Living-Studio/issues/118).
+
+### F13 — Papéis, artefatos e exceções do Desenvolver Software
+Revisão formal dos vínculos por atividade, regras estruturadas de exceção e apresentação de responsabilidades por operação. Acompanha [#121](https://github.com/stancato-cpqd/Living-Studio/issues/121).

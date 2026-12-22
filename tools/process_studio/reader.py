@@ -12,6 +12,7 @@ import unicodedata
 from urllib.parse import quote
 
 from tools.process_studio.artifact_types import artifact_icon
+from tools.process_studio.responsibilities import LABELS, badges as responsibility_badges
 from tools.process_studio.adapter import ProcessInputError, read_process
 from tools.character_library import LIBRARY, asset_path, process_role_characters
 from tools.process_studio.exports import ProcessExports
@@ -276,6 +277,13 @@ class ProcessReader:
         self.context_roles = contextual_role_descriptions(self.catalog, self.macro_index, self.blocks, self.roles)
         self.role_operations = defaultdict(lambda: defaultdict(set))
         self.role_activity_contexts = defaultdict(lambda: defaultdict(dict))
+        self.role_badges = defaultdict(lambda: defaultdict(lambda: defaultdict(dict)))
+        self.exceptions_by_activity = defaultdict(list)
+        self.exceptions_by_artifact = defaultdict(list)
+        self.show_responsibility_badges = "excecoes_operacionais" in self.catalog
+        for rule in self.catalog.get("excecoes_operacionais", ()):
+            self.exceptions_by_activity[rule["atividade_id"]].append(rule)
+            self.exceptions_by_artifact[rule["artefato_id"]].append(rule)
         for artifact in self.artifacts.values():
             for interaction in artifact.get("interacoes", []):
                 for occurrence in interaction.get("ocorrencias", []):
@@ -286,6 +294,17 @@ class ProcessReader:
                             responsibility = (name, label(role["tipo"], {}))
                             self.role_operations[role_id][activity_id].add(responsibility)
                             context = (occurrence.get("contexto") or "").strip()
+                            if self.show_responsibility_badges:
+                                kinds = self.role_badges[role_id][activity_id][artifact["id"]]
+                                details = kinds.setdefault(role["tipo"], [])
+                                detail = {
+                                    "operation": name,
+                                    "description": role.get("descricao", ""),
+                                    "condition": role.get("condicao") or operation.get("condicao", ""),
+                                    "context": "" if role.get("descricao") else context,
+                                }
+                                if detail not in details:
+                                    details.append(detail)
                             if context:
                                 self.role_activity_contexts[role_id][activity_id].setdefault(
                                     (artifact["id"], context), set()
@@ -351,6 +370,30 @@ class ProcessReader:
             section_id, heading_id = self.activity_index[identifier]
             return f'<a href="{fragment(page, self.section_pages[section_id], heading_id)}">{escape(name)}</a>'
         return escape(name)
+
+    def exception_link(self, page, rule):
+        activity = rule["atividade_id"]
+        section_id, _ = self.activity_index[activity]
+        target = fragment(page, self.section_pages[section_id], rule["id"])
+        return f'<a href="{target}">{escape(self.activities[activity]["nome"])}</a>'
+
+    def exception_details(self, page, activity_id, *, prefix=""):
+        items = []
+        for rule in self.exceptions_by_activity.get(activity_id, ()):
+            artifact = self.artifacts[rule["artefato_id"]]
+            action = self.operations[rule["operacao"]]["nome"]
+            roles = " · ".join(
+                f'{linked(page, self.role_pages[row["papel_id"]], self.roles[row["papel_id"]]["nome"])} '
+                f'({escape(LABELS.get(row["tipo"], label(row["tipo"], {})))})'
+                for row in rule["responsabilidades"])
+            targets = " · ".join(self.activity_link(page, target) for target in rule["retornos"])
+            returns = f'<p><strong>Encaminhamento</strong> {targets}</p>' if targets else ""
+            art_link = linked(page, self.artifact_pages[artifact["id"]], artifact["nome"])
+            items.append(f'<li id="{escape(prefix + rule["id"], quote=True)}"><strong>{art_link} · {escape(action)}</strong>'
+                         f'<p>{escape(rule["contexto"])}</p><p><strong>Quando</strong> {escape(rule["gatilho"])}</p>'
+                         f'<p><strong>Papéis</strong> {roles}</p>'
+                         f'<p><strong>Evidência</strong> {escape(rule["evidencia"])}</p>{returns}</li>')
+        return '<ul class="exception-rules">' + "".join(items) + '</ul>' if items else ""
 
     def flow_html(self, page, activity, *, heading=True):
         rows = []
@@ -446,7 +489,14 @@ class ProcessReader:
         return ids
 
     def macro_roles(self, macro_id):
-        activity_ids = {activity["id"] for activity in self.macros[macro_id]["subatividades"]}
+        macro = self.macros[macro_id]
+        activity_ids = {activity["id"] for activity in macro["subatividades"]}
+        if "papeis_contextuais" in macro:
+            activity_ids.update(row["id"] for row in self.catalog.get("contextos_adicionais", ())
+                                if macro_id in row.get("macro_ids", ()))
+            contextual = set(macro["papeis_contextuais"])
+            return [key for key in self.roles if key not in contextual
+                    and activity_ids.intersection(self.role_operations[key])]
         return [key for key in self.roles
                 if activity_ids.intersection(self.role_operations[key]) or key in self.context_roles.get(macro_id, {})]
 
@@ -488,7 +538,7 @@ class ProcessReader:
             for key in keys
         )
 
-    def annotated_text(self, page, block, text):
+    def annotated_text(self, page, block, text, *, link_terms=True):
         if self.glossary_pattern is None or page == self.glossary or block["secao_id"] == "SEC-36":
             return escape(text)
         pieces = []
@@ -498,15 +548,17 @@ class ProcessReader:
             if term is None:
                 continue
             self.glossary_occurrences[term["id"]].add((block["secao_id"], block["id"]))
+            if not link_terms:
+                continue
             pieces.append(escape(text[end:match.start()]))
             url = fragment(page, self.glossary, term["id"])
             pieces.append(f'<a class="process-term" href="{url}" data-definition="{escape(self.glossary_definition(term), quote=True)}">{escape(match[0])}</a>')
             end = match.end()
-        return "".join(pieces) + escape(text[end:])
+        return escape(text) if not link_terms else "".join(pieces) + escape(text[end:])
 
-    def paragraph_html(self, page, block):
+    def paragraph_html(self, page, block, *, link_terms=True):
         if not block.get("trechos"):
-            return self.annotated_text(page, block, block.get("texto", ""))
+            return self.annotated_text(page, block, block.get("texto", ""), link_terms=link_terms)
         pieces = []
         for run in block["trechos"]:
             if "imagem_id" in run:
@@ -514,7 +566,7 @@ class ProcessReader:
                 pieces.append(f'<img src="{href(page, route)}" alt="{escape(name)}" loading="lazy">')
                 continue
             raw = run.get("texto", "")
-            text = escape(raw) if run.get("link") else self.annotated_text(page, block, raw)
+            text = escape(raw) if run.get("link") else self.annotated_text(page, block, raw, link_terms=link_terms)
             if run.get("negrito"):
                 text = f"<strong>{text}</strong>"
             if link := run.get("link"):
@@ -523,7 +575,7 @@ class ProcessReader:
             pieces.append(text)
         return "".join(pieces)
 
-    def block_html(self, page, identifier, *, id_prefix=""):
+    def block_html(self, page, identifier, *, id_prefix="", link_terms=True):
         block = self.blocks[identifier]
         anchor = escape(id_prefix + identifier)
         kind = block["tipo"]
@@ -540,7 +592,8 @@ class ProcessReader:
             rows = [
                 "<tr>" + "".join(
                     f'<{tag}{" scope=col" if tag == "th" else ""}>' + "".join(
-                        self.block_html(page, child, id_prefix=id_prefix) for child in cell["bloco_ids"]
+                        self.block_html(page, child, id_prefix=id_prefix, link_terms=link_terms and tag != "th")
+                        for child in cell["bloco_ids"]
                     ) + f"</{tag}>"
                     for cell in row["celulas"]
                 ) + "</tr>"
@@ -559,6 +612,10 @@ class ProcessReader:
             content = self.reference_html(page, block)
             if block["modo"] == "fluxo_subatividade":
                 activity_id = block["referencia_catalogo"]["atividade_id"]
+                if page != self.index:
+                    rules = self.exception_details(page, activity_id)
+                    if rules:
+                        content += '<h4>Regras de exceção</h4>' + rules
                 if description == f"Fluxo informacional e condições aprovados para {activity_id}.":
                     description = None
                 if not description and not content:
@@ -567,7 +624,7 @@ class ProcessReader:
             return (f'<section id="{anchor}" class="{css_class}">'
                     f'{paragraph(description)}{content}</section>')
         tag = HEADING_TAGS.get(block.get("estilo"), "p")
-        body = f'<{tag} id="{anchor}">{self.paragraph_html(page, block)}</{tag}>'
+        body = f'<{tag} id="{anchor}">{self.paragraph_html(page, block, link_terms=link_terms and tag == "p")}</{tag}>'
         activity = self.activity_anchors.get(identifier)
         return body + self.journey_backlinks(page, self.journey_activities.get(activity))
 
@@ -679,6 +736,10 @@ class ProcessReader:
         )
         body += self.journey_backlinks(route, self.journey_artifacts.get(key))
         body += section("Atividades relacionadas", f"<ul>{activities}</ul>" + artifact_condition_legend(activities) if activities else "")
+        exceptional = "".join(
+            f'<li>{self.exception_link(route, rule)} · {escape(self.operations[rule["operacao"]]["nome"])}</li>'
+            for rule in self.exceptions_by_artifact.get(key, ()))
+        body += section("Regras de exceção relacionadas", f"<ul>{exceptional}</ul>" if exceptional else "")
         body += section("Artefatos relacionados", f"<ul>{related}</ul>" if related else "")
         body += guide_links_html(self, route, [g for g, row in self.guides.items() if key in row.get("artifactIds", [])])
         states = tuple(value for value in (
@@ -699,6 +760,13 @@ class ProcessReader:
 
     def role_activity_detail(self, route, role_id, activity_id):
         """Show the source context alongside each role's structured operations."""
+        if self.show_responsibility_badges:
+            rows = []
+            for artifact_id, groups in self.role_badges[role_id].get(activity_id, {}).items():
+                name = self.artifacts[artifact_id]["nome"]
+                title = linked(route, self.artifact_pages[artifact_id], name)
+                rows.append(f'<li><strong>{title}</strong>{responsibility_badges(groups, name)}</li>')
+            return f'<ul class="role-activity-contexts">{"".join(rows)}</ul>' if rows else ""
         contexts = self.role_activity_contexts[role_id].get(activity_id, {})
         entries = []
         for (artifact_id, context), responsibilities in contexts.items():
@@ -713,6 +781,15 @@ class ProcessReader:
         summary = " · ".join(f"{operation} — {kind}" for operation, kind in sorted(operations))
         narrative = ('<ul class="role-activity-contexts">' + "".join(entries) + '</ul>') if entries else ""
         return narrative + (f'<p class="flow-label">{escape(summary)}</p>' if summary else "")
+
+    def activity_role_badges(self, activity_id, role_id):
+        groups = defaultdict(list)
+        for artifact_id, responsibilities in self.role_badges[role_id].get(activity_id, {}).items():
+            artifact_name = self.artifacts[artifact_id]["nome"]
+            for kind, details in responsibilities.items():
+                groups[kind].extend({**detail, "operation": f'{artifact_name} · {detail["operation"]}'}
+                                    for detail in details)
+        return responsibility_badges(groups, self.roles[role_id]["nome"])
 
     def role_page(self, key, role, origin):
         route = self.role_pages[key]
@@ -732,10 +809,17 @@ class ProcessReader:
             f' — {escape(values[key])}</li>'
             for macro, values in self.context_roles.items() if key in values and macro in self.macro_index
         )
+        exceptions = "".join(
+            f'<li>{self.exception_link(route, rule)} · '
+            f'{escape(self.artifacts[rule["artefato_id"]]["nome"])}</li>'
+            for rules in self.exceptions_by_activity.values() for rule in rules
+            if any(role["papel_id"] == key for role in rule["responsabilidades"])
+        )
         body = (
             section("Como atua nas macroatividades", f"<ul>{context}</ul>" if context else "")
             + section("Responsabilidades por atividade", f"<ul>{responsibilities}</ul>" if responsibilities else "")
             + section("Contribuições em artefatos", f"<ul>{contributions}</ul>" if contributions else "")
+            + section("Participações em exceções", f"<ul>{exceptions}</ul>" if exceptions else "")
         )
         body += guide_links_html(self, route, [g for g, row in self.guides.items() if key in row.get("roleIds", [])])
         body = body or "<p>Sem vínculos no catálogo desta versão.</p>"
@@ -802,6 +886,11 @@ class ProcessReader:
             row = self.activities[key]
             add("Atividade", key, row["nome"], row.get("resultado_esperado", ""), self.section_pages[section_id], heading,
                 atividade=key, **station_fields(section_id))
+            for rule in self.exceptions_by_activity.get(key, ()):
+                artifact = self.artifacts[rule["artefato_id"]]["nome"]
+                text = " ".join(rule[field] for field in ("contexto", "gatilho", "evidencia"))
+                add("Regra", rule["id"], f"{artifact} · {row['nome']}", text,
+                    self.section_pages[section_id], rule["id"])
         for key, row in self.artifacts.items():
             content = " ".join((row.get("finalidade", ""), row.get("aplicabilidade", ""),
                                 *row.get("conteudo_minimo", []), *row.get("criterios_suficiencia", [])))
