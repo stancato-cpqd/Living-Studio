@@ -1,0 +1,15 @@
+{
+  "summary": "Revisão semântica das operações e relevância dos artefatos; badges de operação condicional.",
+  "motivation": "Distinguir criação, atualização, consulta, validação e publicação reais por contexto e destacar os resultados centrais de cada atividade.",
+  "impacts": [
+    "Criar é principal inclusive quando condicional; macroatividades destacam resultados produzidos.",
+    "Discovery simplificado não duplica item/defeito; explicita condições.",
+    "Análise, projeto, setup e validação distinguem criação, adequação e reúso.",
+    "Revisão técnica distingue consultar referência de validar artefato; automação de validação condicionada à estratégia de QA.",
+    "Publicação e fechamento permanecem vinculados à entrega autorizada; GF coordena a release."
+  ],
+  "transition": [
+    "Preservar os IDs e versões das jornadas já publicadas; não inferir eventos executados de operações previstas.",
+    "Consultar os badges condicionais para conhecer gatilhos e alternativas; relevância não significa obrigatoriedade."
+  ]
+}

@@ -29,6 +29,10 @@
   function badge(label, tone = 'unspecified') {
     return el('span', 'artifact-action action-' + tone, label);
   }
+  function expectedBadge(a, name, tone, artifact) {
+    const item = a.operationDetails?.find(d => d.label === name && d.tone === tone);
+    return window.LivingArtifactConditions?.badge(item, artifact) || badge(name, tone);
+  }
   const occurred = r => r.events.filter(e => e.index <= committed);
   const latest = r => occurred(r).filter(e => e.lifecycle).at(-1);
   const state = r => latest(r) || {label: 'A percorrer', tone: 'unspecified'};
@@ -63,7 +67,7 @@
       for (const a of r.activities) {
         const row = el('div', 'trace-expected-activity');
         row.append(el('small', '', a.label), badge(a.status === 'planned' ? 'Planejada' : 'Sem evidência'));
-        for (const [name, tone] of a.operations) row.append(badge(name, tone));
+        for (const [name, tone] of a.operations) row.append(expectedBadge(a, name, tone, r.name));
         copy.append(row);
       }
       item.append(copy); container.append(item);
@@ -164,7 +168,7 @@
         const block = el('div', 'trace-expected-activity');
         block.append(el('strong', '', a.label));
         if (a.status === 'planned') block.append(badge('Planejada'));
-        for (const [name,tone] of a.operations) block.append(badge(name,tone));
+        for (const [name,tone] of a.operations) block.append(expectedBadge(a, name, tone, r.kind));
         detail.append(block);
       }
     }

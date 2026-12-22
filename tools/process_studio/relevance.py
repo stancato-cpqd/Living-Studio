@@ -1,7 +1,7 @@
 """Editorial display priority, independent from formal process responsibilities."""
 from html import escape
 
-from tools.process_studio.preview import ordered_activity_artifacts, ordered_macro_artifacts
+from tools.process_studio.preview import artifact_actions, ordered_activity_artifacts, ordered_macro_artifacts
 
 
 def validate_relevance(reader, profile):
@@ -20,8 +20,8 @@ def validate_relevance(reader, profile):
                 "artifacts": [row["artefato_id"] for row in ordered_activity_artifacts(
                     activity, reader.artifacts, reader.operations)],
             }
-    if (profile.get("schemaVersion"), profile.get("processId"), profile.get("processVersion")) != (
-        1, reader.process["id"], reader.process["versao_proposta"]
+    if profile.get("schemaVersion") not in (1, 2) or (profile.get("processId"), profile.get("processVersion")) != (
+        reader.process["id"], reader.process["versao_proposta"]
     ):
         raise ValueError("Classificação de relevância incompatível com a revisão")
     contexts = profile["contexts"]
@@ -39,6 +39,23 @@ def validate_relevance(reader, profile):
                 len(primary + secondary) != len(ids) or set(primary + secondary) != set(ids) or
                 (ids and not primary)):
                 raise ValueError(f"{key}/{kind}: classificação incompleta, duplicada ou desconhecida")
+    if profile["schemaVersion"] == 2:
+        # Archived v1 editorial choices stay readable. New profiles must expose
+        # every created artifact in both its activity and consolidated macro.
+        for key, macro in reader.macros.items():
+            activities = list(macro["subatividades"])
+            additional = [row for row in reader.catalog.get("contextos_adicionais", [])
+                          if key in row.get("macro_ids", [])]
+            for activity in activities + additional:
+                aid = activity["id"]
+                for flow in activity.get("fluxo_artefatos", []):
+                    artifact = flow["artefato_id"]
+                    actions = artifact_actions(reader.artifacts[artifact], aid, reader.operations)
+                    if not any(tone == "created" for _, tone in actions):
+                        continue
+                    for context in (key, aid) if aid in contexts else (key,):
+                        if artifact not in contexts[context]["artifacts"]["primary"]:
+                            raise ValueError(f"{context}/{artifact}: artefato criado deve ser principal")
     return contexts
 
 

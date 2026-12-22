@@ -68,3 +68,7 @@ Consulte o contrato `PROCESS_DRIVEN_JOURNEYS.md` e a fonte da revisão exata. Se
 
 ## Guias e técnicas do processo
 Preserve a versão formal exata. Consulte o catálogo `guides.json` quando existente; a aplicabilidade vem dos IDs `guias` nas atividades. Guias são material didático opcional, não novos passos, responsabilidades, eventos ou provas de execução. Encaminhe autoria/revisão à skill Guide Author. Em sidecars de jornada /2, `guideIds` opcionais só podem referenciar guias da atividade e versão selecionadas; não os adicione às jornadas históricas automaticamente. Verifique navegação, links, temas e mobile em mudanças que afetem apresentação.
+
+### Operações previstas e condições
+
+Leia a versão formal exata, inclusive por_operacao. Artefatos criados previstos são principais ainda que condicionais; a condição deve ser respeitada no roteiro e não prova execução. Renderize operações previstas condicionais com o badge de ramificação e acesso à condição da fonte; preserve badges de eventos observados sem essa simbologia. Não replique condições nos beats nem migre automaticamente jornadas históricas.

@@ -1,0 +1,44 @@
+/* A branch indicates a conditional operation, not importance or occurrence. */
+.artifact-action.artifact-action-conditional {
+  display: inline-flex; align-items: center; justify-content: center;
+  gap: .26em; border: 1px dashed currentColor;
+  background: transparent; cursor: pointer; font: inherit;
+  font-size: .8125rem; line-height: 1.5; font-weight: 650;
+  text-align: start; vertical-align: middle; max-width: 100%;
+}
+.artifact-action-conditional span { min-width: 0; overflow-wrap: anywhere; }
+.artifact-condition-icon { display: inline-block; flex: 0 0 auto; width: 1em; height: 1em; vertical-align: -.15em; }
+.artifact-action-conditional:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
+.artifact-action-conditional:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.artifact-condition-legend {
+  display: flex; align-items: baseline; gap: .4em; color: var(--sg-secondary, var(--text-secondary, inherit));
+  font-size: .8rem; line-height: 1.4; margin: .45rem 0; overflow-wrap: anywhere;
+}
+.artifact-profile-activity > .artifact-actions { display: flex; flex-wrap: wrap; gap: 5px; margin-block: .35rem .65rem; }
+dialog.artifact-condition-dialog {
+  position: fixed; box-sizing: border-box; inset: 0; margin: auto;
+  width: min(360px, calc(100% - 28px)); max-height: calc(100dvh - 28px);
+  border: 1px solid var(--sg-border, #64748b); border-radius: 14px;
+  background: var(--sg-surface, #fff); color: var(--sg-text, #172033);
+  padding: 16px; text-align: start; overflow: auto; box-shadow: 0 14px 42px #0004;
+}
+html[data-sg-theme="dark"] dialog.artifact-condition-dialog {
+  background: var(--sg-surface, #171923); color: var(--sg-text, #eef2ff);
+}
+dialog.artifact-condition-dialog::backdrop { background: #0003; }
+.artifact-condition-dialog h2 { font-size: 1rem; margin: 0 0 .65rem; line-height: 1.35; overflow-wrap: anywhere; }
+.artifact-condition-dialog ul { margin: 0; padding-inline-start: 1.15em; }
+.artifact-condition-dialog li { margin-block-end: .65em; line-height: 1.45; overflow-wrap: anywhere; }
+.artifact-condition-dialog li strong { display: block; font-size: .78rem; }
+.artifact-condition-dialog li p { margin: .2em 0 0; font-size: .85rem; line-height: 1.4; }
+.artifact-condition-dialog form { margin-top: .65rem; text-align: end; }
+.artifact-condition-dialog form button {
+  background: transparent; border: 1px solid currentColor; color: inherit;
+  padding: .4em .85em; border-radius: 8px; cursor: pointer; font: inherit;
+}
+html[data-sg-theme] .artifact-action.artifact-action-conditional {
+  background: transparent; border: 1px dashed currentColor; border-radius: 999px;
+}
+html[data-sg-theme] .artifact-action.artifact-action-conditional:hover {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}

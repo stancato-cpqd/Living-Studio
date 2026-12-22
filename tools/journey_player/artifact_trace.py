@@ -3,7 +3,7 @@ from html import escape
 import json
 
 from tools.process_studio.artifact_types import artifact_icon
-from tools.process_studio.preview import ACTION_BADGES, artifact_actions, href
+from tools.process_studio.preview import ACTION_BADGES, artifact_actions, artifact_action_details, href
 
 # Supplementary actions are never formal operations. Keep labels distinct.
 EXTRA = {
@@ -107,7 +107,8 @@ def trace_data(reader, data, scenario, findings, route):
                 "icon": artifact_icon(artifact), "source": href(route, reader.artifact_pages[key]), "activities": []})
             item["activities"].append({"id": activity, "label": activity + " · " + reader.activities[activity]["nome"],
                 "status": scope["status"], "reason": scope["reason"],
-                "operations": artifact_actions(artifact, activity, reader.operations)})
+                "operations": artifact_actions(artifact, activity, reader.operations),
+                "operationDetails": artifact_action_details(artifact, activity, reader.operations)})
     return {"records": list(records.values()), "expected": list(expected.values())}
 
 

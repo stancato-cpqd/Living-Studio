@@ -1,6 +1,7 @@
 """Generate the local index-to-artifact preview from an adapted process."""
 
 import argparse
+import json
 from functools import cache
 from hashlib import sha256
 from html import escape
@@ -16,7 +17,7 @@ from tools.process_studio.adapter import ProcessInputError, read_process
 DESIGN_SYSTEM = Path(__file__).resolve().parents[2] / "design-system"
 STATIC = PurePosixPath("processes", "static")
 PLAYBOOK_ASSETS = {
-    "reader.css", "playbook.css", "process-map.js", "process-reading.js", "playbook-search.js", "playbook-search.css",
+    "reader.css", "artifact-conditions.css", "artifact-conditions.js", "playbook.css", "process-map.js", "process-reading.js", "playbook-search.js", "playbook-search.css",
     "playbook-library.js", "playbook-library.css", "playbook-terms.js", "role-team.webp",
 }
 FLOW_LABELS = {
@@ -51,6 +52,67 @@ def artifact_actions(artifact, activity_id, operations=None):
         name = (operations or {}).get(code, {}).get("nome", code)
         badges.append((name, "unspecified"))
     return badges or [("Ação não especificada", "unspecified")]
+
+
+# Keep predictions separate from observed journey events. A branch is shown only
+# for an explicitly conditional operation, never inferred from artifact relevance.
+CONDITION_ICON = ('<svg class="artifact-condition-icon" viewBox="0 0 24 24" '
+                  'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" '
+                  'stroke-linejoin="round" aria-hidden="true" focusable="false">'
+                  '<circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/>'
+                  '<circle cx="18" cy="5" r="2"/><path d="M6 7v10M18 7a12 12 0 0 1-12 12"/></svg>')
+
+
+def artifact_action_details(artifact, activity_id, operations=None):
+    """Preserve each operation's own condition, including mixed occurrences."""
+    by_code = {}
+    for interaction in artifact.get("interacoes", []):
+        if interaction.get("atividade_id") != activity_id:
+            continue
+        for occurrence in interaction.get("ocorrencias", []):
+            rows = {row["operacao"]: row for row in occurrence.get("por_operacao", [])}
+            for code in dict.fromkeys([*occurrence.get("operacoes", []), *rows]):
+                row = rows.get(code, {})
+                conditional = row.get("condicional", occurrence.get("condicional")) is True
+                condition = row.get("condicao") or ""
+                context = occurrence.get("contexto") or ""
+                item = {"conditional": conditional, "condition": condition, "context": context}
+                entries = by_code.setdefault(code, [])
+                if item not in entries:
+                    entries.append(item)
+    order = [code for code in ACTION_BADGES if code in by_code] + sorted(by_code.keys() - ACTION_BADGES.keys())
+    return [
+        {"label": ACTION_BADGES.get(code, ((operations or {}).get(code, {}).get("nome", code), "unspecified"))[0],
+         "tone": ACTION_BADGES.get(code, ("", "unspecified"))[1],
+         "conditions": by_code[code]}
+        for code in order
+    ] or [{"label": "Ação não especificada", "tone": "unspecified", "conditions": []}]
+
+
+def artifact_action_badges(artifact, activity_id, operations=None):
+    markup = []
+    for item in artifact_action_details(artifact, activity_id, operations):
+        name, tone, conditions = item["label"], item["tone"], item["conditions"]
+        cls = f"artifact-action action-{tone}"
+        if any(c["conditional"] for c in conditions):
+            mixed = any(not c["conditional"] for c in conditions)
+            qualifier = "inclui condição" if mixed else "operação condicional"
+            data = escape(json.dumps(conditions, ensure_ascii=False), quote=True)
+            title = escape(f'{artifact["nome"]} · {name}', quote=True)
+            aria = escape(f'{name} — {qualifier}. Consultar condição de {artifact["nome"]}', quote=True)
+            markup.append(f'<button type="button" class="{cls} artifact-action-conditional" '
+                          f'data-operation-conditions="{data}" data-operation-title="{title}" '
+                          f'aria-haspopup="dialog" aria-label="{aria}">{CONDITION_ICON}<span>{escape(name)}</span></button>')
+        else:
+            markup.append(f'<span class="{cls}">{escape(name)}</span>')
+    return "".join(markup)
+
+
+def artifact_condition_legend(markup):
+    if "data-operation-conditions=" not in markup:
+        return ""
+    return (f'<p class="artifact-condition-legend">{CONDITION_ICON}'
+            '<span>Operação condicional. Selecione o badge para ver a condição.</span></p>')
 
 
 # Presentation precedence only. Preserve every declared badge and the original

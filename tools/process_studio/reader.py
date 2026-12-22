@@ -23,7 +23,7 @@ from tools.process_studio.playbook import (
 )
 from tools.process_studio.process_map import build_map, main_flow_body, map_body, read_portraits
 from tools.process_studio.preview import (
-    ARTIFACT_STATES, PROCESS_STATES, artifact_body, card, artifact_actions,
+    ARTIFACT_STATES, PROCESS_STATES, artifact_body, card, artifact_actions, artifact_action_badges, artifact_condition_legend,
     href, label, ordered_activity_artifacts, ordered_macro_artifacts, page_html, paragraph, section, segment, write_preview,
 )
 
@@ -316,7 +316,7 @@ class ProcessReader:
         self.files[route] = page_html(
             route, self.index, self.process, title, body, ancestors, identifier,
             states or (label(self.process["estado"], PROCESS_STATES),),
-            navigation=self.navigation, stylesheets=("reader.css", *stylesheets), scripts=("process-reading.js", *scripts),
+            navigation=self.navigation, stylesheets=("reader.css", "artifact-conditions.css", *stylesheets), scripts=("process-reading.js", "artifact-conditions.js", *scripts),
             header=header, map_return=self.map_page is not None and route != self.index,
         )
 
@@ -356,10 +356,7 @@ class ProcessReader:
         for flow in ordered_activity_artifacts(activity, self.artifacts, self.operations):
             key = flow["artefato_id"]
             artifact = self.artifacts[key]
-            badges = "".join(
-                f'<span class="artifact-action action-{tone}">{escape(name)}</span>'
-                for name, tone in artifact_actions(artifact, activity["id"], self.operations)
-            )
+            badges = artifact_action_badges(artifact, activity["id"], self.operations)
             rows.append((key,
                 f'<li>{artifact_icon(artifact)}<span class="artifact-row-content">'
                 f'{linked(page, self.artifact_pages[key], artifact["nome"])}'
@@ -372,8 +369,10 @@ class ProcessReader:
             return '<ul class="flow-list artifact-flow">' + "".join(items) + "</ul>"
         if page == self.index:
             from tools.process_studio.relevance import disclosure
-            return title + disclosure(self, activity["id"], "artifacts", rows, wrap)
-        return title + wrap([markup for _, markup in rows])
+            body = disclosure(self, activity["id"], "artifacts", rows, wrap)
+        else:
+            body = wrap([markup for _, markup in rows])
+        return title + body + artifact_condition_legend(body)
 
     def activity_parts(self, block_ids):
         """Separate narrative, applicability, AI guidance and artifact references."""
@@ -659,7 +658,11 @@ class ProcessReader:
     def artifact_page(self, key, artifact, origin):
         route = self.artifact_pages[key]
         activity_ids = dict.fromkeys(item["atividade_id"] for item in artifact.get("interacoes", []))
-        activities = "".join(f'<li>{self.activity_link(route, item)}</li>' for item in activity_ids)
+        activities = "".join(
+            f'<li class="artifact-profile-activity">{self.activity_link(route, item)}'
+            f'<div class="artifact-actions">{artifact_action_badges(artifact, item, self.operations)}</div></li>'
+            for item in activity_ids)
+
         related = "".join(
             f'<li>{linked(route, self.artifact_pages[item["artefato_id"]], self.artifacts[item["artefato_id"]]["nome"])}'
             f' — {escape(item["relacao"])}</li>' for item in artifact.get("relacionamentos", [])
@@ -671,7 +674,7 @@ class ProcessReader:
             linked_roles={role_id: href(route, target) for role_id, target in self.role_pages.items()},
         )
         body += self.journey_backlinks(route, self.journey_artifacts.get(key))
-        body += section("Atividades relacionadas", f"<ul>{activities}</ul>" if activities else "")
+        body += section("Atividades relacionadas", f"<ul>{activities}</ul>" + artifact_condition_legend(activities) if activities else "")
         body += section("Artefatos relacionados", f"<ul>{related}</ul>" if related else "")
         body += guide_links_html(self, route, [g for g, row in self.guides.items() if key in row.get("artifactIds", [])])
         states = tuple(value for value in (
@@ -969,7 +972,7 @@ class ProcessReader:
 
 
     def render_bundle(self):
-        assets = ("reader.css", "search.js", "process-reading.js")
+        assets = ("reader.css", "artifact-conditions.css", "artifact-conditions.js", "search.js", "process-reading.js")
         if self.map_page is not None:
             assets += ("process-map.css", "process-map.js", "playbook.css",
                        "playbook-search.js", "playbook-search.css",

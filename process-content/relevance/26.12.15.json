@@ -1,0 +1,1268 @@
+{
+  "schemaVersion": 2,
+  "processId": "CPQD-DESENVOLVER-SOFTWARE",
+  "processVersion": "26.12.15",
+  "contexts": {
+    "D": {
+      "roles": {
+        "primary": [
+          "RS",
+          "AN",
+          "UX"
+        ],
+        "secondary": [
+          "AR",
+          "DEV",
+          "QA",
+          "SEG",
+          "ST"
+        ]
+      },
+      "artifacts": {
+        "primary": [
+          "ART-001",
+          "ART-002",
+          "ART-004",
+          "ART-003",
+          "ART-005",
+          "ART-006",
+          "ART-007",
+          "ART-011",
+          "ART-012",
+          "ART-015"
+        ],
+        "secondary": [
+          "ART-008",
+          "ART-040"
+        ]
+      }
+    },
+    "D.1": {
+      "roles": {
+        "primary": [
+          "RS",
+          "AN"
+        ],
+        "secondary": [
+          "UX",
+          "DEV",
+          "QA"
+        ]
+      },
+      "artifacts": {
+        "primary": [
+          "ART-001",
+          "ART-002",
+          "ART-004",
+          "ART-011"
+        ],
+        "secondary": [
+          "ART-008",
+          "ART-040"
+        ]
+      }
+    },
+    "D.2": {
+      "roles": {
+        "primary": [
+          "RS",
+          "AN",
+          "UX"
+        ],
+        "secondary": [
+          "AR"
+        ]
+      },
+      "artifacts": {
+        "primary": [
+          "ART-002",
+          "ART-003",
+          "ART-005",
+          "ART-012",
+          "ART-004",
+          "ART-011",
+          "ART-015"
+        ],
+        "secondary": []
+      }
+    },
+    "D.3": {
+      "roles": {
+        "primary": [
+          "RS",
+          "AN",
+          "UX",
+          "AR",
+          "ST"
+        ],
+        "secondary": [
+          "DEV",
+          "QA",
+          "SEG"
+        ]
+      },
+      "artifacts": {
+        "primary": [
+          "ART-006",
+          "ART-003",
+          "ART-005",
+          "ART-015",
+          "ART-004",
+          "ART-012"
+        ],
+        "secondary": []
+      }
+    },
+    "D.4": {
+      "roles": {
+        "primary": [
+          "RS",
+          "AN"
+        ],
+        "secondary": [
+          "AR",
+          "DEV"
+        ]
+      },
+      "artifacts": {
+        "primary": [
+          "ART-005",
+          "ART-006",
+          "ART-004",
+          "ART-007",
+          "ART-003",
+          "ART-002",
+          "ART-008"
+        ],
+        "secondary": [
+          "ART-015"
+        ]
+      }
+    },
+    "A": {
+      "roles": {
+        "primary": [
+          "RS",
+          "AN",
+          "AR",
+          "QA"
+        ],
+        "secondary": [
+          "UX",
+          "DEV",
+          "SEG",
+          "ST",
+          "GF"
+        ]
+      },
+      "artifacts": {
+        "primary": [
+          "ART-004",
+          "ART-007",
+          "ART-009",
+          "ART-015",
+          "ART-008",
+          "ART-014",
+          "ART-010",
+          "ART-011",
+          "ART-013",
+          "ART-033",
+          "ART-038"
+        ],
+        "secondary": [
+          "ART-003",
+          "ART-016",
+          "ART-020",
+          "ART-031",
+          "ART-012",
+          "ART-019",
+          "ART-034"
+        ]
+      }
+    },
+    "A.1": {
+      "roles": {
+        "primary": [
+          "RS",
+          "AN",
+          "AR"
+        ],
+        "secondary": []
+      },
+      "artifacts": {
+        "primary": [
+          "ART-003",
+          "ART-004",
+          "ART-007",
+          "ART-008",
+          "ART-009"
+        ],
+        "secondary": [
+          "ART-016"
+        ]
+      }
+    },
+    "A.2": {
+      "roles": {
+        "primary": [
+          "AN",
+          "AR",
+          "DEV"
+        ],
+        "secondary": [
+          "RS",
+          "UX",
+          "QA"
+        ]
+      },
+      "artifacts": {
+        "primary": [
+          "ART-004",
+          "ART-008",
+          "ART-007"
+        ],
+        "secondary": [
+          "ART-015",
+          "ART-016"
+        ]
+      }
+    },
+    "A.3": {
+      "roles": {
+        "primary": [
+          "AN",
+          "UX"
+        ],
+        "secondary": [
+          "RS",
+          "AR",
+          "QA"
+        ]
+      },
+      "artifacts": {
+        "primary": [
+          "ART-009",
+          "ART-011",
+          "ART-013",
+          "ART-008"
+        ],
+        "secondary": [
+          "ART-004",
+          "ART-020",
+          "ART-031",
+          "ART-033"
+        ]
+      }
+    },
+    "A.4": {
+      "roles": {
+        "primary": [
+          "AN",
+          "AR",
+          "QA",
+          "SEG"
+        ],
+        "secondary": [
+          "GF"
+        ]
+      },
+      "artifacts": {
+        "primary": [
+          "ART-014",
+          "ART-015",
+          "ART-007",
+          "ART-009"
+        ],
+        "secondary": [
+          "ART-013",
+          "ART-016",
+          "ART-033"
+        ]
+      }
+    },
+    "A.5": {
+      "roles": {
+        "primary": [
+          "AN",
+          "QA"
+        ],
+        "secondary": [
+          "RS",
+          "DEV"
+        ]
+      },
+      "artifacts": {
+        "primary": [
+          "ART-009",
+          "ART-010",
+          "ART-038",
+          "ART-008",
+          "ART-033"
+        ],
+        "secondary": []
+      }
+    },
+    "P": {
+      "roles": {
+        "primary": [
+          "UX",
+          "AR",
+          "QA"
+        ],
+        "secondary": [
+          "RS",
+          "AN",
+          "DEV",
+          "SEG",
+          "ST",
+          "PL"
+        ]
+      },
+      "artifacts": {
+        "primary": [
+          "ART-033",
+          "ART-016",
+          "ART-017",
+          "ART-018",
+          "ART-011",
+          "ART-012",
+          "ART-019",
+          "ART-020",
+          "ART-034",
+          "ART-008",
+          "ART-009",
+          "ART-010",
+          "ART-014",
+          "ART-015",
+          "ART-038",
+          "ART-046"
+        ],
+        "secondary": [
+          "ART-004",
+          "ART-007",
+          "ART-021",
+          "ART-022",
+          "ART-031",
+          "ART-030",
+          "ART-013",
+          "ART-024",
+          "ART-036",
+          "ART-037"
+        ]
+      }
+    },
+    "P.1": {
+      "roles": {
+        "primary": [
+          "AR"
+        ],
+        "secondary": [
+          "DEV",
+          "QA",
+          "SEG",
+          "PL"
+        ]
+      },
+      "artifacts": {
+        "primary": [
+          "ART-009",
+          "ART-016",
+          "ART-017",
+          "ART-018",
+          "ART-014",
+          "ART-015"
+        ],
+        "secondary": [
+          "ART-004",
+          "ART-007",
+          "ART-021",
+          "ART-022",
+          "ART-033"
+        ]
+      }
+    },
+    "P.2": {
+      "roles": {
+        "primary": [
+          "AN",
+          "UX"
+        ],
+        "secondary": [
+          "AR",
+          "DEV",
+          "QA",
+          "ST"
+        ]
+      },
+      "artifacts": {
+        "primary": [
+          "ART-009",
+          "ART-011",
+          "ART-012"
+        ],
+        "secondary": [
+          "ART-004",
+          "ART-031",
+          "ART-016",
+          "ART-033"
+        ]
+      }
+    },
+    "P.3": {
+      "roles": {
+        "primary": [
+          "AR",
+          "DEV"
+        ],
+        "secondary": [
+          "RS",
+          "AN",
+          "QA",
+          "SEG",
+          "PL"
+        ]
+      },
+      "artifacts": {
+        "primary": [
+          "ART-017",
+          "ART-018",
+          "ART-019",
+          "ART-020",
+          "ART-008",
+          "ART-016",
+          "ART-014",
+          "ART-015",
+          "ART-046"
+        ],
+        "secondary": [
+          "ART-004",
+          "ART-030",
+          "ART-007",
+          "ART-009",
+          "ART-013",
+          "ART-033"
+        ]
+      }
+    },
+    "P.4": {
+      "roles": {
+        "primary": [
+          "QA"
+        ],
+        "secondary": [
+          "RS",
+          "AN",
+          "AR",
+          "DEV",
+          "PL"
+        ]
+      },
+      "artifacts": {
+        "primary": [
+          "ART-010",
+          "ART-033",
+          "ART-034",
+          "ART-038",
+          "ART-008",
+          "ART-009"
+        ],
+        "secondary": [
+          "ART-004",
+          "ART-007",
+          "ART-014",
+          "ART-015",
+          "ART-024",
+          "ART-036",
+          "ART-037",
+          "ART-016"
+        ]
+      }
+    },
+    "S": {
+      "roles": {
+        "primary": [
+          "DEV",
+          "QA",
+          "SEG",
+          "PL"
+        ],
+        "secondary": [
+          "AR"
+        ]
+      },
+      "artifacts": {
+        "primary": [
+          "ART-021",
+          "ART-026",
+          "ART-022",
+          "ART-023",
+          "ART-024",
+          "ART-025",
+          "ART-029"
+        ],
+        "secondary": [
+          "ART-016",
+          "ART-017",
+          "ART-033",
+          "ART-018"
+        ]
+      }
+    },
+    "S.1": {
+      "roles": {
+        "primary": [
+          "DEV",
+          "PL"
+        ],
+        "secondary": [
+          "AR",
+          "QA"
+        ]
+      },
+      "artifacts": {
+        "primary": [
+          "ART-021",
+          "ART-026"
+        ],
+        "secondary": [
+          "ART-016",
+          "ART-017",
+          "ART-033"
+        ]
+      }
+    },
+    "S.2": {
+      "roles": {
+        "primary": [
+          "DEV",
+          "SEG",
+          "PL"
+        ],
+        "secondary": [
+          "AR",
+          "QA"
+        ]
+      },
+      "artifacts": {
+        "primary": [
+          "ART-022",
+          "ART-026"
+        ],
+        "secondary": [
+          "ART-016",
+          "ART-018",
+          "ART-033"
+        ]
+      }
+    },
+    "S.3": {
+      "roles": {
+        "primary": [
+          "DEV",
+          "PL"
+        ],
+        "secondary": [
+          "AR",
+          "QA",
+          "SEG"
+        ]
+      },
+      "artifacts": {
+        "primary": [
+          "ART-023",
+          "ART-026",
+          "ART-029"
+        ],
+        "secondary": [
+          "ART-016",
+          "ART-021",
+          "ART-022",
+          "ART-033"
+        ]
+      }
+    },
+    "S.4": {
+      "roles": {
+        "primary": [
+          "QA",
+          "SEG",
+          "PL"
+        ],
+        "secondary": [
+          "AR",
+          "DEV"
+        ]
+      },
+      "artifacts": {
+        "primary": [
+          "ART-024",
+          "ART-026",
+          "ART-029",
+          "ART-023"
+        ],
+        "secondary": [
+          "ART-016",
+          "ART-022",
+          "ART-033"
+        ]
+      }
+    },
+    "S.5": {
+      "roles": {
+        "primary": [
+          "DEV",
+          "PL"
+        ],
+        "secondary": [
+          "AR",
+          "QA",
+          "SEG"
+        ]
+      },
+      "artifacts": {
+        "primary": [
+          "ART-025",
+          "ART-026"
+        ],
+        "secondary": [
+          "ART-016",
+          "ART-022",
+          "ART-033"
+        ]
+      }
+    },
+    "I": {
+      "roles": {
+        "primary": [
+          "AR",
+          "DEV",
+          "REV"
+        ],
+        "secondary": [
+          "AN",
+          "UX",
+          "QA",
+          "SEG",
+          "PL",
+          "GF"
+        ]
+      },
+      "artifacts": {
+        "primary": [
+          "ART-027",
+          "ART-028",
+          "ART-008",
+          "ART-040",
+          "ART-036",
+          "ART-029",
+          "ART-032",
+          "ART-009",
+          "ART-010",
+          "ART-016",
+          "ART-017",
+          "ART-030",
+          "ART-031",
+          "ART-044",
+          "ART-045"
+        ],
+        "secondary": [
+          "ART-004",
+          "ART-007",
+          "ART-011",
+          "ART-012",
+          "ART-014",
+          "ART-022",
+          "ART-013",
+          "ART-015",
+          "ART-018",
+          "ART-019",
+          "ART-020",
+          "ART-021",
+          "ART-025",
+          "ART-026",
+          "ART-046",
+          "ART-024",
+          "ART-033",
+          "ART-034",
+          "ART-038",
+          "ART-023"
+        ]
+      }
+    },
+    "I.1": {
+      "roles": {
+        "primary": [
+          "DEV"
+        ],
+        "secondary": [
+          "AN",
+          "UX",
+          "AR",
+          "GF"
+        ]
+      },
+      "artifacts": {
+        "primary": [
+          "ART-010",
+          "ART-027",
+          "ART-028",
+          "ART-008",
+          "ART-016",
+          "ART-009",
+          "ART-017",
+          "ART-030",
+          "ART-031"
+        ],
+        "secondary": [
+          "ART-004",
+          "ART-007",
+          "ART-011",
+          "ART-012",
+          "ART-014",
+          "ART-022",
+          "ART-013",
+          "ART-015",
+          "ART-018",
+          "ART-019",
+          "ART-020",
+          "ART-021",
+          "ART-025",
+          "ART-026",
+          "ART-040",
+          "ART-046"
+        ]
+      }
+    },
+    "I.2": {
+      "roles": {
+        "primary": [
+          "DEV"
+        ],
+        "secondary": []
+      },
+      "artifacts": {
+        "primary": [
+          "ART-036",
+          "ART-040",
+          "ART-008",
+          "ART-027",
+          "ART-010",
+          "ART-033"
+        ],
+        "secondary": [
+          "ART-019",
+          "ART-020",
+          "ART-024",
+          "ART-034",
+          "ART-028",
+          "ART-038"
+        ]
+      }
+    },
+    "I.3": {
+      "roles": {
+        "primary": [
+          "DEV",
+          "REV"
+        ],
+        "secondary": [
+          "AN",
+          "UX",
+          "AR",
+          "SEG",
+          "PL"
+        ]
+      },
+      "artifacts": {
+        "primary": [
+          "ART-029",
+          "ART-040",
+          "ART-028",
+          "ART-027"
+        ],
+        "secondary": [
+          "ART-024",
+          "ART-016",
+          "ART-017",
+          "ART-018",
+          "ART-019",
+          "ART-020",
+          "ART-021",
+          "ART-030",
+          "ART-031",
+          "ART-036"
+        ]
+      }
+    },
+    "I.4": {
+      "roles": {
+        "primary": [
+          "DEV",
+          "PL"
+        ],
+        "secondary": [
+          "REV"
+        ]
+      },
+      "artifacts": {
+        "primary": [
+          "ART-029",
+          "ART-032",
+          "ART-044",
+          "ART-045",
+          "ART-028",
+          "ART-008"
+        ],
+        "secondary": [
+          "ART-023",
+          "ART-024",
+          "ART-027",
+          "ART-036"
+        ]
+      }
+    },
+    "V": {
+      "roles": {
+        "primary": [
+          "AN",
+          "DEV",
+          "QA"
+        ],
+        "secondary": [
+          "RS",
+          "UX",
+          "AR",
+          "SEG",
+          "ST",
+          "PL",
+          "GF"
+        ]
+      },
+      "artifacts": {
+        "primary": [
+          "ART-008",
+          "ART-010",
+          "ART-035",
+          "ART-037",
+          "ART-038",
+          "ART-036",
+          "ART-039",
+          "ART-040",
+          "ART-041",
+          "ART-029",
+          "ART-033",
+          "ART-034"
+        ],
+        "secondary": [
+          "ART-013",
+          "ART-014",
+          "ART-018",
+          "ART-020",
+          "ART-022",
+          "ART-026",
+          "ART-024",
+          "ART-023",
+          "ART-004",
+          "ART-009",
+          "ART-011",
+          "ART-012",
+          "ART-016",
+          "ART-019",
+          "ART-027",
+          "ART-030",
+          "ART-031",
+          "ART-032",
+          "ART-007",
+          "ART-017",
+          "ART-015"
+        ]
+      }
+    },
+    "V.1": {
+      "roles": {
+        "primary": [
+          "AN",
+          "QA"
+        ],
+        "secondary": [
+          "DEV",
+          "SEG"
+        ]
+      },
+      "artifacts": {
+        "primary": [
+          "ART-008",
+          "ART-010",
+          "ART-035",
+          "ART-037",
+          "ART-038",
+          "ART-033",
+          "ART-034"
+        ],
+        "secondary": [
+          "ART-013",
+          "ART-014",
+          "ART-018",
+          "ART-020",
+          "ART-022",
+          "ART-026"
+        ]
+      }
+    },
+    "V.2": {
+      "roles": {
+        "primary": [
+          "DEV",
+          "QA"
+        ],
+        "secondary": [
+          "AN",
+          "PL"
+        ]
+      },
+      "artifacts": {
+        "primary": [
+          "ART-033",
+          "ART-034",
+          "ART-036",
+          "ART-035",
+          "ART-008"
+        ],
+        "secondary": [
+          "ART-024",
+          "ART-023",
+          "ART-037"
+        ]
+      }
+    },
+    "V.3": {
+      "roles": {
+        "primary": [
+          "DEV",
+          "QA"
+        ],
+        "secondary": [
+          "AN",
+          "UX",
+          "AR",
+          "SEG",
+          "PL"
+        ]
+      },
+      "artifacts": {
+        "primary": [
+          "ART-008",
+          "ART-010",
+          "ART-035",
+          "ART-036",
+          "ART-039",
+          "ART-040",
+          "ART-009",
+          "ART-029",
+          "ART-033",
+          "ART-034"
+        ],
+        "secondary": [
+          "ART-004",
+          "ART-011",
+          "ART-012",
+          "ART-013",
+          "ART-016",
+          "ART-019",
+          "ART-020",
+          "ART-024",
+          "ART-027",
+          "ART-030",
+          "ART-031",
+          "ART-032",
+          "ART-037",
+          "ART-038"
+        ]
+      }
+    },
+    "V.4": {
+      "roles": {
+        "primary": [
+          "RS",
+          "AN",
+          "QA",
+          "ST"
+        ],
+        "secondary": [
+          "DEV"
+        ]
+      },
+      "artifacts": {
+        "primary": [
+          "ART-008",
+          "ART-040",
+          "ART-041",
+          "ART-039"
+        ],
+        "secondary": []
+      }
+    },
+    "V.5": {
+      "roles": {
+        "primary": [
+          "AN",
+          "QA"
+        ],
+        "secondary": [
+          "RS",
+          "AR",
+          "DEV",
+          "GF"
+        ]
+      },
+      "artifacts": {
+        "primary": [
+          "ART-041",
+          "ART-008",
+          "ART-039",
+          "ART-040",
+          "ART-038",
+          "ART-009",
+          "ART-010",
+          "ART-015",
+          "ART-033"
+        ],
+        "secondary": [
+          "ART-007",
+          "ART-017",
+          "ART-029",
+          "ART-032",
+          "ART-034",
+          "ART-035",
+          "ART-036"
+        ]
+      }
+    },
+    "R": {
+      "roles": {
+        "primary": [
+          "RS",
+          "QA",
+          "PL",
+          "GF",
+          "IMP"
+        ],
+        "secondary": [
+          "AR",
+          "DEV",
+          "SEG",
+          "ST"
+        ]
+      },
+      "artifacts": {
+        "primary": [
+          "ART-032",
+          "ART-042",
+          "ART-043",
+          "ART-046",
+          "ART-044",
+          "ART-045",
+          "ART-047",
+          "ART-048",
+          "ART-007",
+          "ART-008",
+          "ART-029",
+          "ART-030",
+          "ART-031",
+          "ART-033",
+          "ART-039",
+          "ART-040",
+          "ART-041"
+        ],
+        "secondary": [
+          "ART-004",
+          "ART-014",
+          "ART-016",
+          "ART-019",
+          "ART-020",
+          "ART-021",
+          "ART-023",
+          "ART-027",
+          "ART-010",
+          "ART-035",
+          "ART-036",
+          "ART-037",
+          "ART-015",
+          "ART-017",
+          "ART-024",
+          "ART-038",
+          "ART-022"
+        ]
+      }
+    },
+    "R.1": {
+      "roles": {
+        "primary": [
+          "QA",
+          "PL",
+          "GF"
+        ],
+        "secondary": [
+          "RS",
+          "AR",
+          "DEV"
+        ]
+      },
+      "artifacts": {
+        "primary": [
+          "ART-032",
+          "ART-039",
+          "ART-042",
+          "ART-043",
+          "ART-046",
+          "ART-007",
+          "ART-008"
+        ],
+        "secondary": [
+          "ART-004",
+          "ART-014",
+          "ART-016",
+          "ART-019",
+          "ART-020",
+          "ART-029"
+        ]
+      }
+    },
+    "R.2": {
+      "roles": {
+        "primary": [
+          "DEV",
+          "QA",
+          "PL"
+        ],
+        "secondary": [
+          "GF"
+        ]
+      },
+      "artifacts": {
+        "primary": [
+          "ART-044",
+          "ART-045",
+          "ART-042",
+          "ART-043",
+          "ART-032",
+          "ART-039",
+          "ART-046"
+        ],
+        "secondary": [
+          "ART-019",
+          "ART-021",
+          "ART-023",
+          "ART-027",
+          "ART-029",
+          "ART-030",
+          "ART-031"
+        ]
+      }
+    },
+    "R.3": {
+      "roles": {
+        "primary": [
+          "QA",
+          "PL"
+        ],
+        "secondary": [
+          "RS",
+          "AR",
+          "DEV",
+          "SEG",
+          "ST"
+        ]
+      },
+      "artifacts": {
+        "primary": [
+          "ART-040",
+          "ART-047",
+          "ART-032",
+          "ART-042",
+          "ART-044",
+          "ART-029",
+          "ART-033",
+          "ART-039",
+          "ART-041"
+        ],
+        "secondary": [
+          "ART-010",
+          "ART-016",
+          "ART-035",
+          "ART-036",
+          "ART-037",
+          "ART-046"
+        ]
+      }
+    },
+    "R.4": {
+      "roles": {
+        "primary": [
+          "QA",
+          "SEG",
+          "PL",
+          "GF"
+        ],
+        "secondary": [
+          "RS",
+          "AR"
+        ]
+      },
+      "artifacts": {
+        "primary": [
+          "ART-015",
+          "ART-048",
+          "ART-042",
+          "ART-047",
+          "ART-046",
+          "ART-029",
+          "ART-033",
+          "ART-038",
+          "ART-043",
+          "ART-044",
+          "ART-045"
+        ],
+        "secondary": [
+          "ART-017",
+          "ART-024",
+          "ART-040",
+          "ART-041"
+        ]
+      }
+    },
+    "R.5": {
+      "roles": {
+        "primary": [
+          "RS",
+          "PL",
+          "GF",
+          "IMP"
+        ],
+        "secondary": [
+          "DEV"
+        ]
+      },
+      "artifacts": {
+        "primary": [
+          "ART-043",
+          "ART-046",
+          "ART-007",
+          "ART-042",
+          "ART-048",
+          "ART-008",
+          "ART-030",
+          "ART-031",
+          "ART-045"
+        ],
+        "secondary": [
+          "ART-022",
+          "ART-023",
+          "ART-032",
+          "ART-044",
+          "ART-047"
+        ]
+      }
+    }
+  }
+}

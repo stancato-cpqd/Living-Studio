@@ -6,7 +6,7 @@ from pathlib import Path, PurePosixPath
 from urllib.parse import quote, urlencode
 
 from tools.process_studio.adapter import array_at, invalid, object_at, text_at, unique_keys, reject_constant
-from tools.process_studio.preview import STATIC, href
+from tools.process_studio.preview import STATIC, href, asset_href
 from tools.process_studio.enablers import enabler_icon
 from tools.journey_player.process_validation import FORMAT, validate_formal_links
 from tools.journey_player.formal_process_views import activity_contexts, synchronous_map
@@ -237,7 +237,9 @@ def decorate_scene_links(page, journey_id, rows):
                   + "".join(entries) + '</section></div></div></dialog>' + formal["mapDialog"] + trace_dialog())
     script = f'<script defer src="{href(route, STATIC / "journey-process-links.js")}"></script>'
     if formal:
-        script = f'<script defer src="{href(route, STATIC / "journey-artifact-trace.js")}"></script>' + script
+        script = (f'<link rel="stylesheet" href="{asset_href(route, "artifact-conditions.css")}">'
+                  f'<script defer src="{asset_href(route, "artifact-conditions.js")}"></script>'
+                  f'<script defer src="{href(route, STATIC / "journey-artifact-trace.js")}"></script>' + script)
         marker = b'<section class="metrics-panel panel studio-secondary"'
         if page.count(marker) != 1:
             raise ValueError("Ponto de integração da visão de artefatos ausente")

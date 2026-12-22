@@ -1,0 +1,582 @@
+{
+  "schemaVersion": 1,
+  "processId": "CPQD-DESENVOLVER-SOFTWARE",
+  "processVersion": "26.12.15",
+  "categories": [
+    {
+      "id": "fluxo",
+      "title": "Gestão do fluxo"
+    },
+    {
+      "id": "discovery",
+      "title": "Discovery e UX"
+    },
+    {
+      "id": "requisitos",
+      "title": "Requisitos e refinamento"
+    },
+    {
+      "id": "engenharia",
+      "title": "Arquitetura e engenharia"
+    },
+    {
+      "id": "qualidade",
+      "title": "Qualidade e testes"
+    }
+  ],
+  "guides": [
+    {
+      "id": "flsa",
+      "title": "Como o processo flui — FLSA",
+      "category": "fluxo",
+      "summary": "Entenda as relações entre os níveis de trabalho, do problema à entrega efetiva de software.",
+      "content": "guides/flsa/index.md",
+      "keywords": [
+        "Flight Levels",
+        "Kanban",
+        "Jira",
+        "Upstream",
+        "Downstream",
+        "release"
+      ],
+      "sources": [
+        "Processo Desenvolver Software Atual – 2026, pp. 46–49 e 69–70; adaptado ao grafo formal desta revisão."
+      ],
+      "roleIds": [
+        "RS",
+        "AN",
+        "AR",
+        "GF",
+        "QA",
+        "DEV",
+        "PL"
+      ],
+      "artifactIds": [
+        "ART-002",
+        "ART-003",
+        "ART-004",
+        "ART-007",
+        "ART-008",
+        "ART-042"
+      ],
+      "showFlow": true
+    },
+    {
+      "id": "kanban-quadros",
+      "title": "Práticas Kanban e quadros Jira",
+      "category": "fluxo",
+      "summary": "Organize o trabalho por fluxo, limites de capacidade e políticas visíveis.",
+      "content": "guides/kanban-quadros/index.md",
+      "keywords": [
+        "WIP",
+        "DoR",
+        "DoD",
+        "Flagged",
+        "FL1",
+        "FL2",
+        "FL3"
+      ],
+      "sources": [
+        "Processo Desenvolver Software Atual – 2026, pp. 50, 55–61; revisão do fluxo e da hierarquia."
+      ],
+      "roleIds": [
+        "GF",
+        "RS",
+        "AN",
+        "DEV",
+        "QA"
+      ],
+      "artifactIds": [
+        "ART-002",
+        "ART-007",
+        "ART-008",
+        "ART-040"
+      ]
+    },
+    {
+      "id": "metricas-fluxo",
+      "title": "Métricas de fluxo e previsibilidade",
+      "category": "fluxo",
+      "summary": "Use métricas para aprender sobre capacidade, envelhecimento e gargalos.",
+      "content": "guides/metricas-fluxo/index.md",
+      "keywords": [
+        "CFD",
+        "cycle time",
+        "throughput",
+        "aging",
+        "WIP"
+      ],
+      "sources": [
+        "Processo Desenvolver Software Atual – 2026, pp. 51–54; recomendações de interpretação."
+      ],
+      "roleIds": [
+        "GF",
+        "RS",
+        "QA",
+        "DEV"
+      ],
+      "artifactIds": [
+        "ART-007",
+        "ART-008",
+        "ART-040",
+        "ART-042"
+      ]
+    },
+    {
+      "id": "cadencias",
+      "title": "Cadências e classes de serviço",
+      "category": "fluxo",
+      "summary": "Faça cadências orientadas a decisões e adapte classes de serviço ao contexto.",
+      "content": "guides/cadencias/index.md",
+      "keywords": [
+        "daily",
+        "review",
+        "retrospectiva",
+        "replenishment",
+        "expedite"
+      ],
+      "sources": [
+        "Processo Desenvolver Software Atual – 2026, pp. 62–68; adaptado às políticas vigentes."
+      ],
+      "roleIds": [
+        "GF",
+        "RS",
+        "AN",
+        "QA",
+        "DEV"
+      ],
+      "artifactIds": [
+        "ART-002",
+        "ART-007",
+        "ART-008",
+        "ART-042"
+      ]
+    },
+    {
+      "id": "pesquisa-usuarios",
+      "title": "Pesquisa e entrevistas com usuários",
+      "category": "discovery",
+      "summary": "Investigue necessidades reais antes de definir uma solução.",
+      "content": "guides/pesquisa-usuarios/index.md",
+      "keywords": [
+        "persona",
+        "empatia",
+        "entrevista",
+        "pesquisa"
+      ],
+      "sources": [
+        "Processo Desenvolver Software Atual – 2026, pp. 7–9; técnica ampliada."
+      ],
+      "roleIds": [
+        "RS",
+        "AN",
+        "UX",
+        "ST"
+      ],
+      "artifactIds": [
+        "ART-002",
+        "ART-011"
+      ]
+    },
+    {
+      "id": "jornadas-ux",
+      "title": "Jornada do usuário e Service Blueprint",
+      "category": "discovery",
+      "summary": "Mapeie etapas, necessidades, canais e dependências do serviço.",
+      "content": "guides/jornadas-ux/index.md",
+      "keywords": [
+        "blueprint",
+        "storyboard",
+        "UX",
+        "fluxo"
+      ],
+      "sources": [
+        "Processo Desenvolver Software Atual – 2026, pp. 7–9; técnicas de mapeamento."
+      ],
+      "roleIds": [
+        "RS",
+        "AN",
+        "UX"
+      ],
+      "artifactIds": [
+        "ART-011",
+        "ART-012",
+        "ART-009"
+      ]
+    },
+    {
+      "id": "hipoteses-experimentos",
+      "title": "Hipóteses, experimentos e Opportunity Solution Tree",
+      "category": "discovery",
+      "summary": "Relacione resultados desejados, oportunidades, alternativas e aprendizado.",
+      "content": "guides/hipoteses-experimentos/index.md",
+      "keywords": [
+        "OST",
+        "Discovery",
+        "hipótese",
+        "experimento",
+        "PRD"
+      ],
+      "sources": [
+        "Proposta complementar de Discovery; alinhada ao processo revisado, não reproduz material separado não recuperado."
+      ],
+      "roleIds": [
+        "RS",
+        "AN",
+        "UX",
+        "AR",
+        "QA"
+      ],
+      "artifactIds": [
+        "ART-002",
+        "ART-003",
+        "ART-004",
+        "ART-005",
+        "ART-006"
+      ]
+    },
+    {
+      "id": "prototipagem",
+      "title": "Prototipagem e testes de usabilidade",
+      "category": "discovery",
+      "summary": "Valide interações antes de investir em implementação detalhada.",
+      "content": "guides/prototipagem/index.md",
+      "keywords": [
+        "wireframe",
+        "UX",
+        "usabilidade",
+        "acessibilidade"
+      ],
+      "sources": [
+        "Processo Desenvolver Software Atual – 2026, pp. 7–9 e 17–21; práticas UX."
+      ],
+      "roleIds": [
+        "UX",
+        "RS",
+        "AN",
+        "QA",
+        "ST"
+      ],
+      "artifactIds": [
+        "ART-012",
+        "ART-011",
+        "ART-006"
+      ]
+    },
+    {
+      "id": "historias",
+      "title": "Escrita e decomposição de histórias",
+      "category": "requisitos",
+      "summary": "Descreva valor e critérios verificáveis em incrementos pequenos.",
+      "content": "guides/historias/index.md",
+      "keywords": [
+        "INVEST",
+        "User Story",
+        "item de desenvolvimento",
+        "critérios de aceite"
+      ],
+      "sources": [
+        "Processo Desenvolver Software Atual – 2026, pp. 28–31; adaptado à hierarquia atual."
+      ],
+      "roleIds": [
+        "AN",
+        "RS",
+        "DEV",
+        "QA",
+        "UX"
+      ],
+      "artifactIds": [
+        "ART-007",
+        "ART-008",
+        "ART-009",
+        "ART-010"
+      ]
+    },
+    {
+      "id": "pbb",
+      "title": "Product Backlog Building e Story Mapping",
+      "category": "requisitos",
+      "summary": "Construa e organize backlog colaborativamente a partir da jornada e do valor.",
+      "content": "guides/pbb/index.md",
+      "keywords": [
+        "PBB",
+        "backlog",
+        "story mapping"
+      ],
+      "sources": [
+        "Processo Desenvolver Software Atual – 2026, pp. 40–44 e 28–31; atualizado para fluxo contínuo."
+      ],
+      "roleIds": [
+        "AN",
+        "RS",
+        "UX",
+        "DEV",
+        "QA"
+      ],
+      "artifactIds": [
+        "ART-007",
+        "ART-008",
+        "ART-011",
+        "ART-009"
+      ]
+    },
+    {
+      "id": "fbs",
+      "title": "FBS — decomposição funcional",
+      "category": "requisitos",
+      "summary": "Use uma estrutura analítica para esclarecer escopo sem duplicar a hierarquia formal.",
+      "content": "guides/fbs/index.md",
+      "keywords": [
+        "Feature Breakdown Structure",
+        "decomposição"
+      ],
+      "sources": [
+        "Processo Desenvolver Software Atual – 2026, pp. 33–35; níveis adaptados."
+      ],
+      "roleIds": [
+        "AN",
+        "RS",
+        "AR",
+        "DEV"
+      ],
+      "artifactIds": [
+        "ART-007",
+        "ART-008",
+        "ART-009"
+      ]
+    },
+    {
+      "id": "moscow",
+      "title": "Priorização MoSCoW",
+      "category": "requisitos",
+      "summary": "Negocie escopo com categorias relativas ao resultado e ao horizonte.",
+      "content": "guides/moscow/index.md",
+      "keywords": [
+        "Must",
+        "Should",
+        "Could",
+        "Won't",
+        "priorização"
+      ],
+      "sources": [
+        "Processo Desenvolver Software Atual – 2026, pp. 36–39; técnica opcional."
+      ],
+      "roleIds": [
+        "RS",
+        "AN",
+        "ST",
+        "GF"
+      ],
+      "artifactIds": [
+        "ART-004",
+        "ART-007",
+        "ART-008"
+      ]
+    },
+    {
+      "id": "arquitetura",
+      "title": "Documentação de arquitetura — C4, ADR e Design Doc",
+      "category": "engenharia",
+      "summary": "Comunique estrutura, decisões e desenho técnico proporcionalmente ao risco.",
+      "content": "guides/arquitetura/index.md",
+      "keywords": [
+        "C4",
+        "ADR",
+        "Design Doc",
+        "arquitetura"
+      ],
+      "sources": [
+        "Processo Desenvolver Software Atual – 2026, pp. 10–13 e 45; catálogo formal atual."
+      ],
+      "roleIds": [
+        "AR",
+        "DEV",
+        "SEG",
+        "AN",
+        "PL"
+      ],
+      "artifactIds": [
+        "ART-016",
+        "ART-017",
+        "ART-018",
+        "ART-019",
+        "ART-020",
+        "ART-015"
+      ]
+    },
+    {
+      "id": "doc-as-code",
+      "title": "Documentação como código",
+      "category": "engenharia",
+      "summary": "Mantenha documentos técnicos versionados, rastreáveis e próximos ao software.",
+      "content": "guides/doc-as-code/index.md",
+      "keywords": [
+        "Markdown",
+        "documentação",
+        "Doc as Code"
+      ],
+      "sources": [
+        "Processo Desenvolver Software Atual – 2026, pp. 32 e 45; padrão anterior reformulado."
+      ],
+      "roleIds": [
+        "AR",
+        "DEV",
+        "AN",
+        "QA"
+      ],
+      "artifactIds": [
+        "ART-016",
+        "ART-017",
+        "ART-027",
+        "ART-028",
+        "ART-030",
+        "ART-031",
+        "ART-043"
+      ]
+    },
+    {
+      "id": "ameacas",
+      "title": "Modelagem de ameaças",
+      "category": "engenharia",
+      "summary": "Analise riscos de segurança a partir de dados, fronteiras e fluxos.",
+      "content": "guides/ameacas/index.md",
+      "keywords": [
+        "segurança",
+        "ameaça",
+        "risco"
+      ],
+      "sources": [
+        "Processo Desenvolver Software Atual – 2026, pp. 9–13; orientações de software seguro."
+      ],
+      "roleIds": [
+        "AR",
+        "SEG",
+        "QA",
+        "DEV"
+      ],
+      "artifactIds": [
+        "ART-015",
+        "ART-016",
+        "ART-018",
+        "ART-033",
+        "ART-034"
+      ]
+    },
+    {
+      "id": "bdd",
+      "title": "BDD e Gherkin",
+      "category": "qualidade",
+      "summary": "Construa entendimento compartilhado com exemplos de comportamento testável.",
+      "content": "guides/bdd/index.md",
+      "keywords": [
+        "BDD",
+        "Gherkin",
+        "Dado Quando Então",
+        "Three Amigos"
+      ],
+      "sources": [
+        "Processo Desenvolver Software Atual – 2026, pp. 23–27 e 12–13; foco no comportamento, além da sintaxe."
+      ],
+      "roleIds": [
+        "AN",
+        "QA",
+        "DEV",
+        "UX"
+      ],
+      "artifactIds": [
+        "ART-010",
+        "ART-034",
+        "ART-035",
+        "ART-036",
+        "ART-038"
+      ]
+    },
+    {
+      "id": "casos-teste",
+      "title": "Elaboração de casos de teste",
+      "category": "qualidade",
+      "summary": "Derive casos e condições verificáveis da estratégia, requisitos e riscos.",
+      "content": "guides/casos-teste/index.md",
+      "keywords": [
+        "test case",
+        "massa",
+        "cobertura",
+        "evidência"
+      ],
+      "sources": [
+        "Processo Desenvolver Software Atual – 2026, pp. 12–13 e 17–21; fluxo incremental da revisão."
+      ],
+      "roleIds": [
+        "QA",
+        "AN",
+        "DEV",
+        "SEG"
+      ],
+      "artifactIds": [
+        "ART-033",
+        "ART-034",
+        "ART-035",
+        "ART-036",
+        "ART-037",
+        "ART-038",
+        "ART-039"
+      ]
+    },
+    {
+      "id": "tdd-atdd",
+      "title": "TDD, ATDD e automação de testes",
+      "category": "qualidade",
+      "summary": "Aplique ciclos de feedback técnico e de aceitação com automação sustentável.",
+      "content": "guides/tdd-atdd/index.md",
+      "keywords": [
+        "TDD",
+        "ATDD",
+        "automação",
+        "regressão"
+      ],
+      "sources": [
+        "Processo Desenvolver Software Atual – 2026, pp. 12–13 e 14–21; técnicas complementares."
+      ],
+      "roleIds": [
+        "DEV",
+        "QA",
+        "AN"
+      ],
+      "artifactIds": [
+        "ART-010",
+        "ART-033",
+        "ART-034",
+        "ART-036",
+        "ART-029"
+      ]
+    },
+    {
+      "id": "testes-exploratorios",
+      "title": "Testes exploratórios",
+      "category": "qualidade",
+      "summary": "Combine investigação, execução e aprendizado para descobrir riscos não antecipados.",
+      "content": "guides/testes-exploratorios/index.md",
+      "keywords": [
+        "charter",
+        "exploratório",
+        "regressão"
+      ],
+      "sources": [
+        "Proposta complementar à seção Testar do material anterior (pp. 17–21)."
+      ],
+      "roleIds": [
+        "QA",
+        "DEV",
+        "SEG",
+        "UX"
+      ],
+      "artifactIds": [
+        "ART-033",
+        "ART-035",
+        "ART-039",
+        "ART-040",
+        "ART-047"
+      ]
+    }
+  ]
+}
