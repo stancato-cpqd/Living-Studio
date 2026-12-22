@@ -120,6 +120,8 @@ class ArtifactConditionTests(unittest.TestCase):
         self.assertNotIn("ART-040", revised.relevance["D.1"]["artifacts"]["secondary"])
         self.assertNotIn("ART-040", revised.relevance["D.1"]["artifacts"]["primary"])
         self.assertIn("Defeito", revised.exception_details(revised.index, "D.1"))
+        self.assertNotIn("GF", revised.macro_roles("P"))
+        self.assertIn("A.X", revised.role_operations["GF"])
         self.assertNotIn("data-responsibility", self.reader.role_activity_detail(self.reader.index, "AN", "D.1"))
 
     @unittest.skipIf(os.getenv("ARTIFACT_SKIP_BROWSER") == "1", "explicit local browser unavailable")
