@@ -83,9 +83,15 @@ class EnablerTests(unittest.TestCase):
         self.assertIn("sha256_enabler_methods", report)
         phase = phase_detail(reader, "D", 1, 7)
         self.assertIn(method["orientacoes"]["D.4"], phase)
-        self.assertIn('#method-bmad', phase)
+        self.assertIn('#method-bmad--D.4', phase)
         paths = reader.render()
         self.assertIn('id="method-bmad"', paths[reader.enabler_pages["ai-assisted"]])
+        detail = paths[reader.enabler_pages["ai-assisted"]]
+        for target in method["orientacoes"]:
+            self.assertEqual(detail.count(f'id="method-bmad--{target}"'), 1)
+        self.assertIn('href="../artefatos/ART-004.html"', detail)
+        self.assertIn("Apoio complementar.", detail)
+        self.assertIn("Como começar", detail)
         self.assertNotIn('id="method-bmad"', paths[reader.enabler_pages["jatai"]])
         self.assertIn(method["orientacoes"]["D.4"], paths[reader.exports.markdown])
         self.assertIn(method["orientacoes"]["D.4"], paths[reader.section_pages[reader.macro_index["D"]["secao_id"]]])
@@ -97,6 +103,8 @@ class EnablerTests(unittest.TestCase):
             lambda p: p["metodos"][0].update(habilitador="unknown"),
             lambda p: p["metodos"][0]["orientacoes"].update({"D.99": "Inválido"}),
             lambda p: p["metodos"][0]["fontes"][0].update(url="javascript:alert(1)"),
+            lambda p: p["metodos"][0]["apoio_complementar"].append("D.99"),
+            lambda p: p["metodos"][0]["artefatos"].update({"D.4": ["ART-999"]}),
         ):
             invalid = copy.deepcopy(profile)
             mutate(invalid)

@@ -6,12 +6,42 @@
       "id": "bmad",
       "habilitador": "ai-assisted",
       "nome": "BMAD Method",
-      "descricao": "Abordagem estruturada de colaboração com IA para explorar, planejar, construir e validar software com agentes e skills.",
-      "orientacao": "Uso opcional e proporcional à complexidade. Selecione os recursos adequados à atividade e adapte-os ao processo CPQD. Os papéis humanos continuam responsáveis pelas decisões, evidências e aprovações; Jira e artefatos corporativos são as referências oficiais. Consulte o agente BMAD para identificar as skills disponíveis na instalação.",
+      "descricao": "Abordagem de desenvolvimento assistido por IA que usa agentes de IA, workflows e artefatos para apoiar descoberta, planejamento, projeto, implementação e validação.",
+      "orientacao": "Use o BMAD de forma opcional, integral ou seletiva, conforme a complexidade e o risco da demanda. Adapte os workflows ao processo Desenvolver Software. Os profissionais responsáveis pelo processo tomam as decisões, validam as evidências e aprovam os resultados. Jira e os artefatos corporativos são as referências oficiais.",
+      "como_comecar": [
+        "Escolha uma atividade e reúna os insumos que a equipe já mantém. Para revisar requisitos, comece pelo PRD vigente e pelos critérios de aceite no Jira.",
+        "Peça ao agente BMAD para indicar as skills disponíveis na instalação. Escolha uma que ajude na atividade e forneça o contexto necessário. No exemplo do PRD, peça uma lista de lacunas e perguntas para revisar com a equipe.",
+        "Confira as sugestões com os responsáveis e incorpore as aprovadas ao artefato oficial. No exemplo, atualize o PRD e os critérios no Jira quando aplicável."
+      ],
+      "palavras_chave": ["agentes de IA", "workflows", "desenvolvimento assistido por IA"],
+      "apoio_complementar": ["I.4", "V.3", "V.5", "R", "R.1", "R.2", "R.4", "R.5"],
+      "artefatos": {
+        "D.4": ["ART-004"],
+        "A.2": ["ART-008"],
+        "A.3": ["ART-009"],
+        "A.5": ["ART-010"],
+        "P.3": ["ART-016"],
+        "P.4": ["ART-033"],
+        "S.5": ["ART-025"],
+        "I.2": ["ART-036"],
+        "I.3": ["ART-028"],
+        "V.1": ["ART-034", "ART-035"],
+        "V.3": ["ART-039"],
+        "R.4": ["ART-047"],
+        "R.5": ["ART-043"]
+      },
       "fontes": [
         {
           "titulo": "Documentação oficial do BMAD",
           "url": "https://docs.bmad-method.org/"
+        },
+        {
+          "titulo": "Site oficial do BMAD",
+          "url": "https://www.bmadcode.com/"
+        },
+        {
+          "titulo": "Repositório oficial do BMAD",
+          "url": "https://github.com/bmad-code-org/BMAD-METHOD"
         },
         {
           "titulo": "Planejamento",
@@ -55,7 +85,7 @@
         "V.2": "Apoiar automação de testes compatível com a estratégia definida pelo QA.",
         "V.3": "Auxiliar a execução e interpretação de testes autorizados, registrando resultados reais.",
         "V.5": "Analisar falhas e lacunas de cobertura; sugerir ações para revisão humana.",
-        "R": "Apoiar a preparação da release e a revisão de evidências, respeitando o fluxo corporativo.",
+        "R": "Usar a IA como apoio à preparação da release e à revisão de evidências. A disponibilização segue o fluxo corporativo.",
         "R.1": "Apoiar a verificação do escopo e a preparação de evidências da release.",
         "R.2": "Apoiar a revisão de versões e das referências aos artefatos consolidados.",
         "R.4": "Revisar a lista de verificação com evidências existentes; não aprovar a disponibilização.",

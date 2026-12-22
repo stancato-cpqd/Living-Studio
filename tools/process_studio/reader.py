@@ -811,7 +811,12 @@ class ProcessReader:
         for key, row in self.enablers.items():
             add("Habilitador", key, row["nome"], " ".join([row["descricao"], row["proposito"], *row["beneficios"]]), self.enabler_pages[key])
         for key, row in self.enabler_methods.items():
-            add("Habilitador", key, row["nome"], " ".join([row["descricao"], row["orientacao"], *row["orientacoes"].values()]),
+            add("Habilitador", key, row["nome"], " ".join([
+                row["descricao"], row["orientacao"], *row.get("palavras_chave", ()),
+                *row.get("como_comecar", ()), *row["orientacoes"].values(),
+                *(self.activities[target]["nome"] if target in self.activities else self.macros[target]["nome"]
+                  for target in row["orientacoes"]),
+            ]),
                 self.enabler_pages[row["habilitador"]], "method-" + key)
         for key, row in self.guides.items():
             add("Guia", key, row["title"], " ".join([row["summary"], self.guide_categories[row["category"]]["title"],

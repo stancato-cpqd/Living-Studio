@@ -23,8 +23,8 @@
     for (const item of enablerDetails.values()) item.hidden = item !== profile;
     enablers.querySelector('.map-library-body').scrollTop = 0;
     (profile ? enablerBack : enablerGallery.querySelector('a'))?.focus();
-    const method = hash.startsWith('#method-') && profile?.querySelectorAll('.enabler-method-detail');
-    const target = method && [...method].find(node => '#' + node.id === hash);
+    const targets = hash.startsWith('#method-') && profile?.querySelectorAll('[id^="method-"]');
+    const target = targets && [...targets].find(node => '#' + node.id === hash);
     if (target) {
       target.focus({preventScroll:true});
       target.scrollIntoView({block:'start'});

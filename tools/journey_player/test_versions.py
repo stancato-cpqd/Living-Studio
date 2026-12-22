@@ -1,10 +1,18 @@
 """Check every published journey and release in both themes."""
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import faulthandler
 from io import BytesIO
 from PIL import Image
 import sys
-from playwright.sync_api import sync_playwright
+from threading import Thread
+from playwright.sync_api import expect, sync_playwright
+
+
+class QuietHandler(SimpleHTTPRequestHandler):
+    def log_message(self, *_):
+        pass
 
 
 def assert_execution_labels(page):
@@ -300,6 +308,86 @@ def assert_other_dialog_sizes(page):
     reader.locator('[data-library-close]').click()
 
 
+def assert_bmad_navigation(page, index, theme):
+    page.goto(index + "?skipTour=1")
+    assert page.locator("html").get_attribute("data-sg-theme") == theme
+    enablers = page.locator('[data-map-library="playbook-enablers"]')
+    method = enablers.locator('#method-bmad')
+    activity = page.locator('[data-search-activity="D.4"]')
+    summary = activity.locator('details > summary').first
+    page.locator('.playbook-phases [data-map-select="D"]').click()
+    summary.click()
+    activity.locator('.enabler-group summary').click()
+    origin = activity.get_by_role('link', name='BMAD Method', exact=True)
+    origin.press("Enter")
+    context = method.locator('[id="method-bmad--D.4"]')
+    expect(context).to_be_focused()
+    assert_dialog_geometry(enablers, 1050)
+    assert context.get_by_role('link', name='PRD', exact=True).is_visible()
+    page.keyboard.press('Escape')
+    expect(origin).to_be_focused()
+    origin.click()
+    reverse = context.locator('[data-map-activity="D.4"]')
+    activity_name = reverse.inner_text()
+    direct_url = origin.evaluate("link => link.href")
+    activity_url = reverse.evaluate("link => link.href")
+    reverse.click()
+    expect(enablers).not_to_be_visible()
+    expect(summary).to_be_focused()
+    expect(origin).to_be_visible()
+    assert page.url.split('?')[0] == index
+
+    page.goto(activity_url)
+    static_origin = page.locator('.document a[href$="#method-bmad--D.4"]')
+    static_origin.click()
+    assert page.url == direct_url
+    target = page.locator('[id="method-bmad--D.4"]')
+    expect(target).to_be_in_viewport()
+    expect(page.get_by_role('heading', name='Como começar')).to_be_visible()
+    target.get_by_role('link', name=activity_name, exact=True).click()
+    assert page.url == activity_url
+    page.go_back()
+    assert page.url == direct_url
+
+    page.goto(index + "?skipTour=1")
+    page.locator('[data-map-search]').click()
+    finder = page.locator('[data-map-finder]')
+    finder.get_by_role('button', name='Habilitador', exact=True).click()
+    result = finder.locator('[data-result$="ai-assisted.html#method-bmad"]')
+    for query in ("BMAD", "BMAD Method", "agentes de IA", "workflows", "desenvolvimento assistido por IA", "PRD"):
+        finder.locator('input[name=q]').fill(query)
+        expect(result).to_be_visible()
+    result.click()
+    page.get_by_role('link', name='Abrir conteúdo', exact=True).click()
+    expect(method).to_be_focused()
+    assert_dialog_geometry(enablers, 1050)
+
+
+def verify_bmad(browser, site, themes):
+    server = ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=str(site)))
+    thread = Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        index = f"http://127.0.0.1:{server.server_port}/processes/cpqd-desenvolver-software/26.12.15/index.html"
+        for theme in themes:
+            for width in (390, 1440):
+                page = browser.new_page(viewport={"width": width, "height": 880}, color_scheme=theme,
+                                        reduced_motion="reduce", has_touch=width == 390)
+                page.add_init_script("localStorage.setItem('living-studio.onboarding.process.v1', 'seen')")
+                errors = []
+                page.on("pageerror", lambda exc: errors.append(str(exc)))
+                try:
+                    assert_bmad_navigation(page, index, theme)
+                    assert not errors, errors
+                    print("BMAD", browser.browser_type.name, theme, width, flush=True)
+                finally:
+                    page.close()
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join()
+
+
 def assert_role_hierarchy(page):
     """Validate the common profile model for all roles, and real contextual navigation."""
     dialog = page.locator('[data-map-library="playbook-team"]')
@@ -462,6 +550,7 @@ def verify(site, engine='both', selected_theme=None):
         assert journeys and versions
         if engine in ('both', 'chromium'):
             browser = pw.chromium.launch()
+            verify_bmad(browser, site, themes)
             for theme in themes:
                 for width in (320,768,1440):
                     context = browser.new_context(viewport={"width":width,"height":880},
@@ -532,6 +621,7 @@ def verify(site, engine='both', selected_theme=None):
 
         if engine in ('both', 'webkit'):
             browser = pw.webkit.launch()
+            verify_bmad(browser, site, themes)
             for theme in themes:
                 for width in (320, 390, 1440):
                     page = browser.new_page(viewport={"width":width, "height":880},

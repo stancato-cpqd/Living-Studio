@@ -382,3 +382,6 @@ html:has(.release-notice:not([hidden])) { scroll-padding-top: calc(var(--studio-
 .enabler-method-context a { font-weight: 650; }
 .enabler-method-detail { margin-block: 18px; padding: 14px; border: 1px solid var(--sg-border); border-radius: 12px; min-width: 0; scroll-margin-top: 12px; }
 .enabler-method-detail > h3 { margin-top: 0; }
+.enabler-method-detail .enabler-phase h5 { margin: 0 0 8px; font-size: 1em; }
+.enabler-method-detail [id^="method-"] { scroll-margin-block-start: 12px; }
+.enabler-method-detail [id^="method-"]:is(:target, :focus) { outline: 2px solid var(--sg-primary); outline-offset: 3px; }

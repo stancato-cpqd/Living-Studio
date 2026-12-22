@@ -6,6 +6,7 @@ import re
 from zipfile import ZIP_DEFLATED, ZipFile
 
 from tools.process_studio.bpmn import Diagram
+from tools.process_studio.enablers import catalog_html, method_support
 from tools.process_studio.preview import PROCESS_STATES, href, label, section
 
 
@@ -99,6 +100,10 @@ class ProcessExports:
                     if method["habilitador"] == key:
                         parts.extend(("#### " + markdown_text(method["nome"]), markdown_text(method["descricao"]),
                                       markdown_text(method["orientacao"])))
+                        if steps := method.get("como_comecar"):
+                            parts.append("##### Como começar")
+                            parts.append("\n".join(f"{i}. {markdown_text(step)}" for i, step in enumerate(steps, 1)))
+                        parts.append("##### Referências oficiais")
                         parts.extend(f"- [{markdown_text(s['titulo'])}]({s['url']})" for s in method["fontes"])
         body = [f'<p>{escape(status)}</p>']
         for key in opening:
@@ -107,7 +112,6 @@ class ProcessExports:
             else:
                 body.append(reader.block_html(self.view, key))
         if reader.enablers:
-            from tools.process_studio.enablers import catalog_html
             body.append(section("Habilitadores estratégicos", catalog_html(reader, self.view)))
         files = reader.files
         if self.diagram is not None:
@@ -132,7 +136,13 @@ class ProcessExports:
                     for method in reader.enabler_methods.values():
                         if target in method["orientacoes"]:
                             parts.append("**" + markdown_text(method["nome"]) + "** — "
-                                         + markdown_text(method["orientacoes"][target]))
+                                         + method_support(method, target) + ". " + markdown_text(method["orientacoes"][target]))
+                            artifacts = ", ".join(
+                                f'[{markdown_text(reader.artifacts[item]["nome"])}]({href(self.markdown, reader.artifact_pages[item])})'
+                                for item in method.get("artefatos", {}).get(target, ())
+                            )
+                            if artifacts:
+                                parts.append("Artefatos relacionados: " + artifacts)
             body.append(f"<h2>{escape(title)}</h2>")
             body.append(reader.render_blocks(self.view, reader.section_block_order(row)))
         body.append('</article>')
