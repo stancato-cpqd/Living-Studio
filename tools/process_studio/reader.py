@@ -782,14 +782,16 @@ class ProcessReader:
         narrative = ('<ul class="role-activity-contexts">' + "".join(entries) + '</ul>') if entries else ""
         return narrative + (f'<p class="flow-label">{escape(summary)}</p>' if summary else "")
 
-    def activity_role_badges(self, activity_id, role_id):
-        groups = defaultdict(list)
+    def activity_role_details(self, activity_id, role_id):
+        """Keep the role's exact participation in the tooltip of its activity link."""
+        details = []
         for artifact_id, responsibilities in self.role_badges[role_id].get(activity_id, {}).items():
             artifact_name = self.artifacts[artifact_id]["nome"]
-            for kind, details in responsibilities.items():
-                groups[kind].extend({**detail, "operation": f'{artifact_name} · {detail["operation"]}'}
-                                    for detail in details)
-        return responsibility_badges(groups, self.roles[role_id]["nome"])
+            for kind, rows in responsibilities.items():
+                responsibility = LABELS.get(kind, kind.replace("_", " ").capitalize())
+                details.extend({**row, "operation": f'{artifact_name} · {row["operation"]}',
+                                "responsibility": responsibility} for row in rows)
+        return details
 
     def role_page(self, key, role, origin):
         route = self.role_pages[key]

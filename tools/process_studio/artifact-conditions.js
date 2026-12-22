@@ -91,7 +91,9 @@
   let suppressPoint = null;
   const responsibilitySelector = '[data-responsibility]';
   const contributionSelector = '[data-role-contribution]';
-  const badgeSelector = responsibilitySelector + ', ' + contributionSelector;
+  const roleSelector = '[data-role-responsibility]';
+  const badgeSelector = responsibilitySelector + ', ' + contributionSelector + ', ' + roleSelector;
+  let touchRole = null;
   function clearHideTimer() {
     clearTimeout(hideTimer);
     hideTimer = null;
@@ -127,14 +129,14 @@
       tooltip.setAttribute('role', 'tooltip');
     }
     tooltip.replaceChildren();
-    if (badge.hasAttribute('data-responsibility')) {
+    if (badge.matches(responsibilitySelector + ', ' + roleSelector)) {
       let details;
-      try { details = JSON.parse(badge.dataset.responsibility); } catch { return; }
+      try { details = JSON.parse(badge.dataset.roleResponsibility || badge.dataset.responsibility); } catch { return; }
       if (!Array.isArray(details) || !details.length) return;
       for (const detail of details) {
         const row = document.createElement('div');
         const operation = document.createElement('strong');
-        operation.textContent = detail.operation;
+        operation.textContent = [detail.responsibility, detail.operation].filter(Boolean).join(' · ');
         row.append(operation);
         for (const value of [detail.description, detail.condition,
             detail.context && 'Contexto da operação · ' + detail.context]) {
@@ -178,7 +180,9 @@
   document.addEventListener('pointerdown', event => {
     tabIntent = false;
     suppressPoint = [event.clientX, event.clientY];
-    if (!event.target.closest?.(responsibilitySelector) && !tooltip?.contains(event.target)) {
+    touchRole = event.pointerType === 'touch' ? event.target.closest?.(roleSelector) : null;
+    if (!(touchRole && touchRole === activeBadge) &&
+        !event.target.closest?.(responsibilitySelector) && !tooltip?.contains(event.target)) {
       dismissResponsibility();
     }
   }, true);
@@ -218,6 +222,22 @@
       dismissResponsibility();
     }
   });
+  // On a touch screen, the first tap reveals the role's context; a second
+  // tap on the same role follows the existing link. Mouse and keyboard
+  // activation keep their usual navigation.
+  document.addEventListener('click', event => {
+    const role = event.target.closest?.(roleSelector);
+    const isTouch = role && (event.pointerType === 'touch' || role === touchRole);
+    touchRole = null;
+    if (!isTouch || event.defaultPrevented) return;
+    if (role === activeBadge) {
+      dismissResponsibility();
+      return;
+    }
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    showResponsibility(role);
+  }, true);
   document.addEventListener('click', event => {
     const badge = event.target.closest?.(responsibilitySelector);
     if (badge) showResponsibility(badge, {keyboard: badge === document.activeElement});
