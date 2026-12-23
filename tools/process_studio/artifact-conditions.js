@@ -91,7 +91,7 @@
   let suppressPoint = null;
   const responsibilitySelector = '[data-responsibility]';
   const contributionSelector = '[data-role-contribution]';
-  const roleSelector = '[data-role-responsibility]';
+  const roleSelector = '[data-role-responsibility], [data-badge-context]';
   const badgeSelector = responsibilitySelector + ', ' + contributionSelector + ', ' + roleSelector;
   let touchRole = null;
   function clearHideTimer() {
@@ -131,7 +131,7 @@
     tooltip.replaceChildren();
     if (badge.matches(responsibilitySelector + ', ' + roleSelector)) {
       let details;
-      try { details = JSON.parse(badge.dataset.roleResponsibility || badge.dataset.responsibility); } catch { return; }
+      try { details = JSON.parse(badge.dataset.badgeContext || badge.dataset.roleResponsibility || badge.dataset.responsibility); } catch { return; }
       if (!Array.isArray(details) || !details.length) return;
       for (const detail of details) {
         const row = document.createElement('div');

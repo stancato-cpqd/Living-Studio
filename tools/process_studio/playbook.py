@@ -10,8 +10,8 @@ from tools.process_studio.artifact_types import artifact_icon
 from tools.process_studio.activity_focus import activity_focus
 from tools.process_studio.guides import context_html as guide_context, links_html as guide_links
 from tools.process_studio.relevance import disclosure
-from tools.process_studio.enablers import catalog_html, detail_html, enabler_icon, guidance_html, guidance_group
-from tools.process_studio.preview import PROCESS_STATES, artifact_action_badges, artifact_condition_legend, asset_href, href, label, ordered_macro_artifacts, paragraph
+from tools.process_studio.enablers import catalog_html, detail_html, enabler_icon, guidance_html, guidance_group, method_support
+from tools.process_studio.preview import badge_context, PROCESS_STATES, artifact_action_badges, artifact_condition_legend, asset_href, href, label, ordered_macro_artifacts, paragraph
 
 
 ICONS = {
@@ -141,6 +141,27 @@ def phase_enablers(content, *, is_macro=False):
             '</section>')
 
 
+def phase_enabler_badges(reader, page, target):
+    """Compact locally applicable enablers; full guidance remains in the disclosure."""
+    links = []
+    for key, row in reader.enablers.items():
+        entry = reader.enabler_guidance.get(target, {}).get(key)
+        if not entry:
+            continue
+        details = [{"operation": row["nome"], "description": entry["texto"]}]
+        for method in reader.enabler_methods.values():
+            if method["habilitador"] == key and target in method["orientacoes"]:
+                details.append({"operation": method["nome"], "responsibility": method_support(method, target),
+                                "description": method["orientacoes"][target]})
+        links.append(f'<a class="enabler-badge enabler-{row["tom"]}" data-enabler-link="{key}" '
+                     f'href="{href(page, reader.enabler_pages[key])}"{badge_context(details)}>'
+                     f'{enabler_icon(row)}<span>{escape(row["nome"])}</span></a>')
+    if not links:
+        return ""
+    return (f'<section class="enabler-group"><h4>{icon("blocks", size=18)}Habilitadores</h4>'
+            f'<div class="enabler-badge-list">{"".join(links)}</div></section>')
+
+
 def phase_navigation(key, order, nodes, relations):
     """Reading order is independent of execution dependencies and returns."""
     index = order.index(key)
@@ -221,7 +242,7 @@ def phase_focused_activity(reader, key, identifier, prefix, flow_id, description
         flow_note = None
     inputs = reader.flow_html(reader.index, activity, heading=False,
                               artifact_ids=focus["inputs"], input_text=True)
-    input_markup = (f'<section class="phase-focused-inputs"><h4 class="artifact-heading">{icon("artifact")}Entradas</h4>{inputs}</section>'
+    input_markup = (f'<section class="phase-focused-inputs"><h4 class="artifact-heading">{icon("artifact", size=18)}Entradas</h4>{inputs}</section>'
                     if inputs else "")
     complementary = (
         artifact_group("Outros artefatos resultantes", focus["other_results"])
@@ -233,7 +254,7 @@ def phase_focused_activity(reader, key, identifier, prefix, flow_id, description
                                             artifact_ids=focus["other_artifacts"], input_text=True), collapsible=True)
         + phase_subsection("Aplicabilidade", "filter", applies, collapsible=True)
         + phase_subsection("Orientações", "checklist", paragraph(flow_note) + orientation, collapsible=True)
-        + enablers
+        + enablers.replace('class="enabler-group"', 'class="enabler-context-details"')
         + phase_subsection("Regras de exceção", "checklist", exceptions, collapsible=True)
         + guides
     )
@@ -243,6 +264,7 @@ def phase_focused_activity(reader, key, identifier, prefix, flow_id, description
             + f'<section id="{anchor}" class="activity-artifacts phase-focused-results">'
               + input_markup
               + f'<h4 class="artifact-heading">{icon("artifact")}Artefatos resultantes</h4>{results}'
+            + phase_enabler_badges(reader, reader.index, identifier)
             + phase_subsection("Mais detalhes", "checklist", complementary,
                                css="phase-subsection phase-complementary", collapsible=True)
             + '</section>')

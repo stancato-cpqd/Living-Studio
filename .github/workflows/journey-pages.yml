@@ -116,7 +116,17 @@ jobs:
           name: validated-site-input
           path: ${{ runner.temp }}/journey-site
       - name: Execute portable test group
+        env:
+          PROCESS_BADGE_SCREENSHOTS: ${{ matrix.group == 'artifact' && github.event_name == 'pull_request' && format('{0}/process-badge-screenshots', runner.temp) || '' }}
         run: python tools/ci_pipeline.py run "$CI_GROUP" "$RUNNER_TEMP/journey-site"
+      - name: Disponibilizar capturas da leitura do processo
+        if: always() && matrix.group == 'artifact' && github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: process-badge-screenshots
+          path: ${{ runner.temp }}/process-badge-screenshots
+          if-no-files-found: warn
+          retention-days: 7
       - name: Conferir baseline visual publicada (issue 28)
         if: matrix.group == 'compiler' && github.event_name == 'pull_request' && github.head_ref == 'feat/28-visual-composition-contract'
         run: python tools/visual_baseline_audit.py "$RUNNER_TEMP/journey-site" --compare-live --output "$RUNNER_TEMP/visual-audit"

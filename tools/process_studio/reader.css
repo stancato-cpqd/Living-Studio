@@ -429,3 +429,53 @@ html:has(.release-notice:not([hidden])) { scroll-padding-top: calc(var(--studio-
 .focus-profile-empty { color: var(--sg-secondary); font-size: .875rem; }
 
 .focus-profile-label { color: var(--sg-secondary); font-size: .875rem; font-weight: 600; margin: .55rem 0 .2rem; }
+
+/* Focused artifact/role chips: type tone and explicit operation are independent.
+   The outline is the default; creation gets a subtle, theme-aware fill. */
+.artifact-flow:has(> .compact-badge), .focus-profile-results:has(> .compact-badge),
+.panel ul.artifact-flow:has(> .compact-badge), .panel ul.focus-profile-results:has(> .compact-badge),
+.enabler-badge-list {
+  display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px;
+  min-width: 0; max-width: 100%;
+}
+.artifact-flow > li.compact-badge, .focus-profile-results > li.compact-badge {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 0;
+  max-width: 100%; min-width: 0; box-sizing: border-box;
+  padding: 6px 10px; border: 1px solid color-mix(in srgb, currentColor 55%, var(--sg-border));
+  border-radius: 8px; background: var(--sg-surface); overflow-wrap: anywhere;
+}
+.artifact-flow > li.compact-badge.is-created, .focus-profile-results > li.compact-badge.is-created {
+  background: color-mix(in srgb, currentColor 14%, var(--sg-surface));
+}
+.compact-badge .artifact-row-content { display: flex; flex-direction: column; align-items: flex-start; gap: 0; max-width: 100%; }
+.compact-badge :is(.artifact-input-link,.artifact-result-link,.focus-profile-badge) {
+  display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-width: 0;
+  padding: 0; border: 0; background: transparent; color: var(--sg-text);
+  font-weight: 650; text-decoration: none; overflow-wrap: anywhere; min-height: 28px;
+}
+.compact-badge :is(.artifact-input-link,.artifact-result-link,.focus-profile-badge) > span { min-width: 0; }
+.compact-badge :is(.artifact-input-link,.artifact-result-link,.focus-profile-badge) > svg { margin: 0; }
+.compact-badge :is(.artifact-input-link,.artifact-result-link,.focus-profile-badge):hover { text-decoration: underline; }
+.compact-badge :is(.artifact-input-link,.artifact-result-link,.focus-profile-badge):focus-visible,
+.enabler-badge:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.compact-badge :is(.artifact-actions,.focus-profile-operations) {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0 3px;
+  font-size: .75rem; color: var(--sg-secondary); max-width: 100%; min-width: 0;
+}
+html[data-sg-theme] .compact-badge .artifact-action, .compact-badge .focus-profile-operation {
+  padding: 0 1px; min-height: 24px; font-size: .75rem; font-weight: 500;
+  color: var(--sg-secondary); background: transparent; border: 0; border-radius: 0;
+  line-height: 1.4; white-space: normal;
+}
+html[data-sg-theme] .compact-badge .artifact-action-alternative {
+  border: 1px dashed currentColor; border-radius: 4px; padding-inline: 3px;
+}
+.compact-badge button.artifact-action { text-decoration: underline dotted; text-underline-offset: 3px; }
+.enabler-badge {
+  display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-width: 0;
+  box-sizing: border-box; min-height: 44px; padding: 6px 10px; border-radius: 8px;
+  border: 1px solid color-mix(in srgb,currentColor 55%,var(--sg-border));
+  background: color-mix(in srgb,currentColor 12%,var(--sg-surface)); text-decoration: none;
+}
+.enabler-badge > span { color: var(--sg-text); font-weight: 650; min-width: 0; overflow-wrap: anywhere; }
+.enabler-badge:hover > span { text-decoration: underline; }
