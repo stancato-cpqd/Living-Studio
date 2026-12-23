@@ -91,7 +91,8 @@ def verify(site):
                         example = page.locator('[data-search-activity="D.3"]')
                         example.locator(":scope > details > summary").click()
                         capture("atividade-D3", example)
-                        experiment = example.get_by_role("link", name="Experimento", exact=True).first
+                        experiment = example.locator('.artifact-result-link[href$="ART-006.html"]')
+                        expect(experiment.locator("span")).to_have_text("Experimento")
                         tooltip = open_context(experiment)
                         for action in ("Criar", "Atualizar", "Validar"):
                             expect(tooltip).to_contain_text(action)
