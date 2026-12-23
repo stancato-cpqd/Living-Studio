@@ -435,7 +435,7 @@ html[data-sg-theme="light"] .phase-split { color: white; }
 .map-sidebar:not(:has(:is([data-map-selection], [data-find-preview]):not([hidden]))) .playbook-panel-header {
   position: sticky;
   z-index: 2;
-  inset-block-start: var(--playbook-header-top, 0px);
+  inset-block-start: var(--playbook-title-top);
   margin-block-start: calc(-1 * var(--playbook-sidebar-top-padding));
   margin-inline: calc(-1 * var(--playbook-sidebar-gutter));
   padding: 12px var(--playbook-sidebar-gutter);
@@ -614,8 +614,7 @@ html[data-sg-theme="light"] .phase-split { color: white; }
   .playbook-home .map-sidebar {
     --playbook-sidebar-gutter: 1rem;
     --playbook-sidebar-top-padding: 1rem;
-    --playbook-header-top: calc(var(--studio-bar-height) + var(--release-notice-height) + var(--playbook-find-height));
-    --playbook-title-top: var(--playbook-header-top);
+    --playbook-title-top: calc(var(--studio-bar-height) + var(--release-notice-height) + var(--playbook-find-height));
     overflow: visible;
     padding: var(--playbook-sidebar-gutter);
     border-inline-start: 0;
