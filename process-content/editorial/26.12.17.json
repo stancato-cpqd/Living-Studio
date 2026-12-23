@@ -1,0 +1,391 @@
+{
+  "processId": "CPQD-DESENVOLVER-SOFTWARE",
+  "processVersion": "26.12.17",
+  "description": "Retirar notas de autoria, reconciliação e revisão obsoletas da leitura publicada; conservar as fontes e o histórico.",
+  "descriptions": [
+    {
+      "id": "SEC-02-REF-PAPEIS",
+      "expected": "Responsabilidades por operação conforme catálogo v0.12. A orientação contextual da fonte-base complementa o processo; em divergências de operação ou autoridade, usar a definição aprovada no catálogo e registrar revisão.",
+      "replacement": null
+    },
+    {
+      "id": "SEC-02-REF-FLUXO",
+      "expected": "Entradas e saídas por subatividade consolidadas no catálogo v0.12; resultados e referências contextuais por atividade.",
+      "replacement": null
+    },
+    {
+      "id": "SEC-02-REF-ART",
+      "expected": "Inventário, interações e condições reconciliadas; consultar as fichas do catálogo pelo ID.",
+      "replacement": null
+    },
+    {
+      "id": "SEC-02-REF-FLUXO-D-1",
+      "expected": "Fluxo informacional e condições aprovados para D.1.",
+      "replacement": null
+    },
+    {
+      "id": "SEC-02-REF-FLUXO-D-2",
+      "expected": "Fluxo informacional e condições aprovados para D.2.",
+      "replacement": null
+    },
+    {
+      "id": "SEC-02-REF-FLUXO-D-3",
+      "expected": "Fluxo informacional e condições aprovados para D.3.",
+      "replacement": null
+    },
+    {
+      "id": "SEC-02-REF-FLUXO-D-4",
+      "expected": "Fluxo informacional e condições aprovados para D.4.",
+      "replacement": null
+    },
+    {
+      "id": "SEC-03-REF-PAPEIS",
+      "expected": "Responsabilidades por operação conforme catálogo v0.12. A orientação contextual da fonte-base complementa o processo; em divergências de operação ou autoridade, usar a definição aprovada no catálogo e registrar revisão.",
+      "replacement": null
+    },
+    {
+      "id": "SEC-03-REF-FLUXO",
+      "expected": "Entradas e saídas por subatividade consolidadas no catálogo v0.12; resultados e referências contextuais por atividade.",
+      "replacement": null
+    },
+    {
+      "id": "SEC-03-REF-ART",
+      "expected": "Inventário, interações e condições reconciliadas; consultar as fichas do catálogo pelo ID.",
+      "replacement": null
+    },
+    {
+      "id": "SEC-03-REF-FLUXO-A-1",
+      "expected": "Fluxo informacional e condições aprovados para A.1.",
+      "replacement": null
+    },
+    {
+      "id": "SEC-03-REF-FLUXO-A-2",
+      "expected": "Fluxo informacional e condições aprovados para A.2.",
+      "replacement": null
+    },
+    {
+      "id": "SEC-03-REF-FLUXO-A-3",
+      "expected": "Fluxo informacional e condições aprovados para A.3.",
+      "replacement": null
+    },
+    {
+      "id": "SEC-03-REF-FLUXO-A-4",
+      "expected": "Fluxo informacional e condições aprovados para A.4.",
+      "replacement": null
+    },
+    {
+      "id": "SEC-03-REF-FLUXO-A-5",
+      "expected": "Fluxo informacional e condições aprovados para A.5.",
+      "replacement": null
+    },
+    {
+      "id": "SEC-04-REF-PAPEIS",
+      "expected": "Responsabilidades por operação conforme catálogo v0.12. A orientação contextual da fonte-base complementa o processo; em divergências de operação ou autoridade, usar a definição aprovada no catálogo e registrar revisão.",
+      "replacement": null
+    },
+    {
+      "id": "SEC-04-REF-FLUXO",
+      "expected": "Entradas e saídas por subatividade consolidadas no catálogo v0.12; resultados e referências contextuais por atividade.",
+      "replacement": null
+    },
+    {
+      "id": "SEC-04-REF-ART",
+      "expected": "Inventário, interações e condições reconciliadas; consultar as fichas do catálogo pelo ID.",
+      "replacement": null
+    },
+    {
+      "id": "SEC-04-REF-FLUXO-P-1",
+      "expected": "Fluxo informacional e condições aprovados para P.1.",
+      "replacement": null
+    },
+    {
+      "id": "SEC-04-REF-FLUXO-P-2",
+      "expected": "Fluxo informacional e condições aprovados para P.2.",
+      "replacement": null
+    },
+    {
+      "id": "SEC-04-REF-FLUXO-P-3",
+      "expected": "Fluxo informacional e condições aprovados para P.3.",
+      "replacement": null
+    },
+    {
+      "id": "SEC-04-REF-FLUXO-P-4",
+      "expected": "Fluxo informacional e condições aprovados para P.4.",
+      "replacement": null
+    },
+    {
+      "id": "SEC-33-REF-PAPEIS",
+      "expected": "Responsabilidades por operação conforme catálogo v0.12. A orientação contextual da fonte-base complementa o processo; em divergências de operação ou autoridade, usar a definição aprovada no catálogo e registrar revisão.",
+      "replacement": null
+    },
+    {
+      "id": "SEC-33-REF-FLUXO",
+      "expected": "Entradas e saídas por subatividade consolidadas no catálogo v0.12; resultados e referências contextuais por atividade.",
+      "replacement": null
+    },
+    {
+      "id": "SEC-33-REF-ART",
+      "expected": "Inventário, interações e condições reconciliadas; consultar as fichas do catálogo pelo ID.",
+      "replacement": null
+    },
+    {
+      "id": "SEC-33-REF-FLUXO-S-1",
+      "expected": "Fluxo informacional e condições aprovados para S.1.",
+      "replacement": null
+    },
+    {
+      "id": "SEC-33-REF-FLUXO-S-2",
+      "expected": "Fluxo informacional e condições aprovados para S.2.",
+      "replacement": null
+    },
+    {
+      "id": "SEC-33-REF-FLUXO-S-3",
+      "expected": "Fluxo informacional e condições aprovados para S.3.",
+      "replacement": null
+    },
+    {
+      "id": "SEC-33-REF-FLUXO-S-4",
+      "expected": "Fluxo informacional e condições aprovados para S.4.",
+      "replacement": null
+    },
+    {
+      "id": "SEC-33-REF-FLUXO-S-5",
+      "expected": "Fluxo informacional e condições aprovados para S.5.",
+      "replacement": null
+    },
+    {
+      "id": "SEC-05-REF-PAPEIS",
+      "expected": "Responsabilidades por operação conforme catálogo v0.12. A orientação contextual da fonte-base complementa o processo; em divergências de operação ou autoridade, usar a definição aprovada no catálogo e registrar revisão.",
+      "replacement": null
+    },
+    {
+      "id": "SEC-05-REF-FLUXO",
+      "expected": "Entradas e saídas por subatividade consolidadas no catálogo v0.12; resultados e referências contextuais por atividade.",
+      "replacement": null
+    },
+    {
+      "id": "SEC-05-REF-ART",
+      "expected": "Inventário, interações e condições reconciliadas; consultar as fichas do catálogo pelo ID.",
+      "replacement": null
+    },
+    {
+      "id": "SEC-05-REF-FLUXO-I-1",
+      "expected": "Fluxo informacional e condições aprovados para I.1.",
+      "replacement": null
+    },
+    {
+      "id": "SEC-05-REF-FLUXO-I-2",
+      "expected": "Fluxo informacional e condições aprovados para I.2.",
+      "replacement": null
+    },
+    {
+      "id": "SEC-05-REF-FLUXO-I-3",
+      "expected": "Fluxo informacional e condições aprovados para I.3.",
+      "replacement": null
+    },
+    {
+      "id": "SEC-05-REF-FLUXO-I-4",
+      "expected": "Fluxo informacional e condições aprovados para I.4.",
+      "replacement": null
+    },
+    {
+      "id": "SEC-06-REF-PAPEIS",
+      "expected": "Responsabilidades por operação conforme catálogo v0.12. A orientação contextual da fonte-base complementa o processo; em divergências de operação ou autoridade, usar a definição aprovada no catálogo e registrar revisão.",
+      "replacement": null
+    },
+    {
+      "id": "SEC-06-REF-FLUXO",
+      "expected": "Entradas e saídas por subatividade consolidadas no catálogo v0.12; resultados e referências contextuais por atividade.",
+      "replacement": null
+    },
+    {
+      "id": "SEC-06-REF-ART",
+      "expected": "Inventário, interações e condições reconciliadas; consultar as fichas do catálogo pelo ID.",
+      "replacement": null
+    },
+    {
+      "id": "SEC-06-REF-FLUXO-V-1",
+      "expected": "Fluxo informacional e condições aprovados para V.1.",
+      "replacement": null
+    },
+    {
+      "id": "SEC-06-REF-FLUXO-V-2",
+      "expected": "Fluxo informacional e condições aprovados para V.2.",
+      "replacement": null
+    },
+    {
+      "id": "SEC-06-REF-FLUXO-V-3",
+      "expected": "Fluxo informacional e condições aprovados para V.3.",
+      "replacement": null
+    },
+    {
+      "id": "SEC-06-REF-FLUXO-V-4",
+      "expected": "Fluxo informacional e condições aprovados para V.4.",
+      "replacement": null
+    },
+    {
+      "id": "SEC-06-REF-FLUXO-V-5",
+      "expected": "Fluxo informacional e condições aprovados para V.5.",
+      "replacement": null
+    },
+    {
+      "id": "SEC-07-REF-PAPEIS",
+      "expected": "Responsabilidades por operação conforme catálogo v0.12. A orientação contextual da fonte-base complementa o processo; em divergências de operação ou autoridade, usar a definição aprovada no catálogo e registrar revisão.",
+      "replacement": null
+    },
+    {
+      "id": "SEC-07-REF-FLUXO",
+      "expected": "Entradas e saídas por subatividade consolidadas no catálogo v0.12; resultados e referências contextuais por atividade.",
+      "replacement": null
+    },
+    {
+      "id": "SEC-07-REF-ART",
+      "expected": "Inventário, interações e condições reconciliadas; consultar as fichas do catálogo pelo ID.",
+      "replacement": null
+    },
+    {
+      "id": "SEC-07-REF-FLUXO-R-1",
+      "expected": "Fluxo informacional e condições aprovados para R.1.",
+      "replacement": null
+    },
+    {
+      "id": "SEC-07-REF-FLUXO-R-2",
+      "expected": "Fluxo informacional e condições aprovados para R.2.",
+      "replacement": null
+    },
+    {
+      "id": "SEC-07-REF-FLUXO-R-3",
+      "expected": "Fluxo informacional e condições aprovados para R.3.",
+      "replacement": null
+    },
+    {
+      "id": "SEC-07-REF-FLUXO-R-4",
+      "expected": "Fluxo informacional e condições aprovados para R.4.",
+      "replacement": null
+    },
+    {
+      "id": "SEC-07-REF-FLUXO-R-5",
+      "expected": "Fluxo informacional e condições aprovados para R.5.",
+      "replacement": null
+    },
+    {
+      "id": "SEC-12-REF-CATALOGO",
+      "expected": "Exibir as 48 fichas reconciliadas, em sete categorias, pela fonte única.",
+      "replacement": null
+    },
+    {
+      "id": "SEC-12-REF-TEMPLATES",
+      "expected": "Exibir as sete famílias e perfis reconciliados do catálogo; os modelos da v0.11 foram preservados como histórico de referência e não substituem o conteúdo mínimo.",
+      "replacement": "Os modelos de referência não substituem o conteúdo mínimo de cada artefato."
+    },
+    {
+      "id": "SEC-12-REF-GOV",
+      "expected": "Decisões transversais aprovadas: governança, aplicabilidade, metadados, referências externas, segurança, situações de verificação, transformações de release, consumo por playbooks e organização das referências.",
+      "replacement": null
+    },
+    {
+      "id": "SEC-08-REF-RECONCILIACAO",
+      "expected": "Complemento aprovado na reconciliação do catálogo v0.12, aplicável a esta seção.",
+      "replacement": null
+    },
+    {
+      "id": "SEC-13-REF-RECONCILIACAO",
+      "expected": "Complemento aprovado na reconciliação do catálogo v0.12, aplicável a esta seção.",
+      "replacement": null
+    },
+    {
+      "id": "SEC-15-REF-RECONCILIACAO",
+      "expected": "Complemento aprovado na reconciliação do catálogo v0.12, aplicável a esta seção.",
+      "replacement": null
+    },
+    {
+      "id": "SEC-16-REF-RECONCILIACAO",
+      "expected": "Complemento aprovado na reconciliação do catálogo v0.12, aplicável a esta seção.",
+      "replacement": null
+    },
+    {
+      "id": "SEC-17-REF-RECONCILIACAO",
+      "expected": "Complemento aprovado na reconciliação do catálogo v0.12, aplicável a esta seção.",
+      "replacement": null
+    },
+    {
+      "id": "SEC-18-REF-RECONCILIACAO",
+      "expected": "Complemento aprovado na reconciliação do catálogo v0.12, aplicável a esta seção.",
+      "replacement": null
+    },
+    {
+      "id": "SEC-27-REF-RECONCILIACAO",
+      "expected": "Complemento aprovado na reconciliação do catálogo v0.12, aplicável a esta seção.",
+      "replacement": null
+    },
+    {
+      "id": "SEC-29-REF-RECONCILIACAO",
+      "expected": "Complemento aprovado na reconciliação do catálogo v0.12, aplicável a esta seção.",
+      "replacement": null
+    },
+    {
+      "id": "SEC-30-REF-RECONCILIACAO",
+      "expected": "Complemento aprovado na reconciliação do catálogo v0.12, aplicável a esta seção.",
+      "replacement": null
+    },
+    {
+      "id": "SEC-31-REF-RECONCILIACAO",
+      "expected": "Complemento aprovado na reconciliação do catálogo v0.12, aplicável a esta seção.",
+      "replacement": null
+    },
+    {
+      "id": "SEC-32-REF-RECONCILIACAO",
+      "expected": "Complemento aprovado na reconciliação do catálogo v0.12, aplicável a esta seção.",
+      "replacement": null
+    },
+    {
+      "id": "SEC-35-REF-RECONCILIACAO",
+      "expected": "Complemento aprovado na reconciliação do catálogo v0.12, aplicável a esta seção.",
+      "replacement": null
+    }
+  ],
+  "paragraphs": [
+    {
+      "id": "SEC-36-B0003",
+      "expected": "Padronizar a compreensão dos termos, siglas e conceitos utilizados no processo Desenvolver Software, no modelo operacional e nas diretrizes de engenharia. As definições são complementares e não substituem as políticas corporativas, os critérios de aplicabilidade nem os conteúdos normativos das respectivas seções. Permanecem em validação com a proposta do processo.",
+      "replacement": "Padronizar a compreensão dos termos, siglas e conceitos utilizados no processo Desenvolver Software, no modelo operacional e nas diretrizes de engenharia. As definições são complementares e não substituem as políticas corporativas, os critérios de aplicabilidade nem os conteúdos normativos das respectivas seções."
+    }
+  ],
+  "templateReferences": [
+    {
+      "id": "TPL-01",
+      "expected": "12 — Templates iniciais; estrutura de referência reconciliada a partir das fichas canônicas",
+      "replacement": "12 — Templates iniciais"
+    },
+    {
+      "id": "TPL-02",
+      "expected": "12 — Templates iniciais; estrutura de referência reconciliada a partir das fichas canônicas",
+      "replacement": "12 — Templates iniciais"
+    },
+    {
+      "id": "TPL-03",
+      "expected": "12 — Templates iniciais; estrutura de referência reconciliada a partir das fichas canônicas",
+      "replacement": "12 — Templates iniciais"
+    },
+    {
+      "id": "TPL-04",
+      "expected": "12 — Templates iniciais; estrutura de referência reconciliada a partir das fichas canônicas",
+      "replacement": "12 — Templates iniciais"
+    },
+    {
+      "id": "TPL-05",
+      "expected": "12 — Templates iniciais; estrutura de referência reconciliada a partir das fichas canônicas",
+      "replacement": "12 — Templates iniciais"
+    },
+    {
+      "id": "TPL-06",
+      "expected": "12 — Templates iniciais; estrutura de referência reconciliada a partir das fichas canônicas",
+      "replacement": "12 — Templates iniciais"
+    },
+    {
+      "id": "TPL-07",
+      "expected": "12 — Templates iniciais; estrutura de referência reconciliada a partir das fichas canônicas",
+      "replacement": "12 — Templates iniciais"
+    }
+  ]
+}
