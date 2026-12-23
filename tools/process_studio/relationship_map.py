@@ -109,6 +109,10 @@ def project(reader):
             fields = {} if isinstance(assignment, str) else assignment
             relate("assignment", f"role:{rid}", activity_keys[aid], f"catalogo[{aid}].papeis_contextuais", fields)
 
+    for aid, rid in reader.accountable.items():
+        relate("assignment", f"role:{rid}", activity_keys[aid], f"raci.accountable[{aid}]",
+               {"Atividade": aid, "Responsabilidade": "Responsável final (A na RACI)"})
+
     for mid, macro in reader.macros.items():
         for rid in macro.get("papeis_contextuais", ()):
             relate("macro-role", f"role:{rid}", f"macro:{mid}",

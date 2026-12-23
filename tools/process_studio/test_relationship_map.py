@@ -50,6 +50,7 @@ class RelationshipMapTests(unittest.TestCase):
         self.assertTrue(any(record["fields"].get("Responsabilidade") == "executa"
                             and record["fields"].get("Artefato") == "ART-001"
                             for record in assignment["records"]))
+        self.assertTrue(any(record["source"] == "raci.accountable[D.1]" for record in assignment["records"]))
 
     def test_preview_only_creates_its_own_routes(self):
         with tempfile.TemporaryDirectory() as temp:
