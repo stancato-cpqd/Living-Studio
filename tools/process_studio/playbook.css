@@ -773,6 +773,9 @@ html[data-sg-theme="light"] .map-definition-tooltip { background: var(--sg-surfa
 .playbook-home .phase-tasks, .playbook-home .phase-resources {
   margin-block-start: 18px; padding-block-start: 18px; border-top: 1px solid var(--sg-border);
 }
+.playbook-home .phase-section + .phase-resources {
+  margin-block-start: 0; padding-block-start: 0; border-top: 0;
+}
 .playbook-home .phase-collaboration { margin-block: 12px; min-width: 0; overflow-wrap: anywhere; }
 .playbook-home .phase-collaboration-label {
   display: flex; align-items: flex-start; gap: 8px; color: var(--sg-secondary);

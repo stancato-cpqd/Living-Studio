@@ -41,6 +41,13 @@ RELATED_DOCUMENTATION = "documentação relacionada"
 PHASE_SECTION_ORDER = {
     "riscos e controles": 0, "diretrizes transversais de engenharia": 1, RELATED_DOCUMENTATION: 2,
 }
+PHASE_TABLE_SECTIONS = {
+    "aplicabilidade": ("filter", "contexto", "contextos"),
+    "riscos e controles": ("shield", "registro", "registros"),
+    "diretrizes transversais de engenharia": ("checklist", "diretriz", "diretrizes"),
+}
+
+
 def icon(key, *, size=None):
     drawing = ICONS.get(key, '<circle cx="12" cy="12" r="6"/>')
     # Keep a safe intrinsic size for the search icon even before CSS loads.
@@ -396,11 +403,16 @@ def phase_detail(reader, key, position, total):
                 f'<p class="phase-collaboration-label">{icon("collaboration")}<span>{heading_text}</span></p>'
                 f'{render(block_ids, f"section-{i}")}</div>')
         else:
-            symbol = ("filter" if heading_key == "aplicabilidade" else
-                      "shield" if heading_key == "riscos e controles" else
-                      "checklist" if heading_key == "diretrizes transversais de engenharia" else "book")
+            symbol, singular, plural = PHASE_TABLE_SECTIONS.get(heading_key, ("book", "", ""))
+            count = None
+            if heading_key in PHASE_TABLE_SECTIONS:
+                rows = sum(len(block["linhas"][int(bool(block.get("primeira_linha_cabecalho"))):])
+                           for block in (reader.blocks[bid] for bid in block_ids)
+                           if block["tipo"] == "tabela")
+                if rows:
+                    count = f"{rows} {singular if rows == 1 else plural}"
             markup = phase_subsection(heading, symbol, render(block_ids, f"section-{i}"),
-                                      css="phase-section", collapsible=True, anchor=heading_anchor)
+                                      css="phase-section", collapsible=True, count=count, anchor=heading_anchor)
             if heading_key == "aplicabilidade":
                 overview.append(markup)
             else:
