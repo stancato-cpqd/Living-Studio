@@ -98,6 +98,8 @@
 
   const releasePicker = main.querySelector('.release-picker');
   function closeReleasePickerOutside(event) {
+    // WebKit can focus the page before dispatching a click on a version link.
+    if (event.type === 'focusin' && pointerNavigation) return;
     if (releasePicker?.open && !releasePicker.contains(event.target)) releasePicker.open = false;
   }
   if (releasePicker) {

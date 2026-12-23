@@ -615,6 +615,11 @@ def assert_sticky_directory(page, width):
       return link.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
     }""")
     page.keyboard.press("Escape")
+    picker.click()
+    version_link = header.locator(".release-options li:not(.release-history) a:not([aria-current])").first
+    destination = version_link.evaluate("link => link.href")
+    version_link.click()
+    page.wait_for_url(destination)
 
 
 def assert_sticky_title(title, width):
