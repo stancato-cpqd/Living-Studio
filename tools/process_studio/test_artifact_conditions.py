@@ -265,6 +265,8 @@ class ArtifactConditionTests(unittest.TestCase):
                             self.assertTrue(tip.is_visible())
                             self.assertIn("Colabora", tip.inner_text())
                             self.assertIn("Ajuda a descrever o problema", tip.inner_text())
+                            self.assertIn("Consultar a origem quando a ideia prosseguir", tip.inner_text())
+                            self.assertNotIn("Contexto da operação", tip.inner_text())
                             self.assertEqual(link.get_attribute("aria-describedby"), "responsibility-tooltip")
                             self.assertTrue(tip.evaluate(
                                 "e=>{const r=e.getBoundingClientRect();"
