@@ -28,7 +28,7 @@ class ActivityFocusTests(unittest.TestCase):
                 focus = self.focus(aid)
                 expected = [flow["artefato_id"] for flow in activity["fluxo_artefatos"]]
                 all_artifacts = (focus["results"] + focus["other_results"]
-                                 + focus["consulted"] + focus["other_artifacts"])
+                                 + focus["inputs"] + focus["other_inputs"] + focus["other_artifacts"])
                 self.assertCountEqual(expected, all_artifacts)
                 self.assertLessEqual(len(focus["results"]), 3)
                 all_roles = focus["executors"] + focus["decisions"] + focus["other_roles"]
@@ -40,11 +40,28 @@ class ActivityFocusTests(unittest.TestCase):
                            for op in o["por_operacao"]}
                     self.assertTrue(ops & RESULT_OPERATIONS)
 
+    def test_direction_and_handoffs(self):
+        for aid, activity in self.activities.items():
+            focus = self.focus(aid)
+            flow = {f["artefato_id"]: set(f["papeis_fluxo"]) for f in activity["fluxo_artefatos"]}
+            for key in focus["inputs"] + focus["other_inputs"]:
+                self.assertIn("entrada", flow[key])
+                self.assertNotIn("saida", flow[key])
+            for key in focus["results"] + focus["other_results"]:
+                self.assertTrue(flow[key] & {"saida", "intermediario"})
+        self.assertIn("ART-027", self.focus("I.3")["inputs"])  # reviewed source is not a result
+        self.assertIn("ART-027", self.focus("I.4")["inputs"])
+        self.assertIn("ART-047", self.focus("R.5")["inputs"])
+        self.assertIn("ART-032", self.focus("V.3")["inputs"])
+        self.assertIn("ART-001", self.focus("D.1")["inputs"])  # condition retained
+        self.assertIn("ART-008", self.focus("I.1")["results"])
+        self.assertIn("ART-048", self.focus("R.5")["results"])
+
     def test_consultation_review_decision_and_overflow(self):
         a1 = self.focus("A.1")
         self.assertEqual(a1["executors"], ["AN"])
         self.assertEqual(a1["results"], [])
-        self.assertEqual(len(a1["consulted"]), 3)
+        self.assertEqual(len(a1["inputs"]), 3)
         d1 = self.focus("D.1")
         self.assertCountEqual(d1["executors"], ["RS", "UX"])
         self.assertEqual(len(d1["results"]), 3)
@@ -58,7 +75,7 @@ class ActivityFocusTests(unittest.TestCase):
         self.assertEqual(i1["executors"], ["DEV"])
         self.assertEqual(len(i1["results"]), 3)
         self.assertTrue(i1["other_results"])
-        self.assertEqual(len(i1["consulted"]), 4)
+        self.assertEqual(len(i1["inputs"] + i1["other_inputs"]), 4)
 
 
 class InverseFocusTests(unittest.TestCase):
@@ -74,6 +91,8 @@ class InverseFocusTests(unittest.TestCase):
         for aid, activity in r.activities.items():
             focus = activity_focus(activity, r.artifacts, r.roles, r.relevance.get(aid))
             expected = set(focus["executors"] + focus["decisions"])
+            expected.update(rid for rid in r.roles if any(
+                r.result_responsibilities(rid, aid, art, input_only=True) for art in focus["inputs"]))
             for rid in r.roles:
                 self.assertEqual(r.role_result_activity(rid, aid), rid in expected, (aid, rid))
             for key in focus["results"] + focus["other_results"]:
@@ -96,14 +115,33 @@ class InverseFocusTests(unittest.TestCase):
         analista = modal.split('data-map-role-detail="AN"', 1)[1].split("</article>", 1)[0]
         self.assertNotIn('data-role-activity-detail="D.1"', analista)
         self.assertNotIn("role-responsibility-badge", analista)
-        self.assertNotIn("Utilizar", r.role_result_detail(r.index, "RS", "D.4"))
+        self.assertNotIn(">Utilizar<", r.role_result_detail(r.index, "RS", "D.4"))
+        self.assertIn("Contexto · Hipótese", r.role_result_detail(r.index, "RS", "D.4"))
         self.assertIn("Validar (Revisa)", r.role_result_detail(r.index, "RS", "D.4"))
         files, _ = self.registry.render()
+        for macro in r.macro_index.values():
+            doc = files[r.section_pages[macro["secao_id"]]]
+            topic = ""
+            for bid in r.sections[macro["secao_id"]]["bloco_ids"]:
+                block = r.blocks[bid]
+                if block.get("estilo") == "Heading2":
+                    topic = block.get("texto", "")
+                legacy_table = topic == "Papéis e responsabilidades" and block.get("tipo") == "tabela"
+                if block.get("modo") in {"fluxo_macro", "artefatos_macro", "responsabilidades_macro"} or legacy_table:
+                    self.assertIn(f'id="{bid}" class="empty-block"', doc)
+                    self.assertNotIn(f'id="{bid}" class="structured"', doc)
+                    self.assertNotIn(f'class="table-scroll" id="{bid}"', doc)
+                if legacy_table:
+                    for line in block["linhas"]:
+                        for cell in line["celulas"]:
+                            for child in cell["bloco_ids"]:
+                                self.assertIn(f'id="{child}" class="empty-block"', doc)
         art = files[r.artifact_pages["ART-004"]]
         primary, complete = art.split('>Mais detalhes</summary>', 1)
         self.assertEqual(primary.count("data-result-activity="), 4)
         self.assertNotIn('data-result-activity="A.1"', primary)
-        self.assertNotIn("action-consulted", primary)
+        self.assertIn('data-input-activity="A.1"', primary)
+        self.assertIn("Onde é entrada", primary)
         self.assertIn("action-consulted", complete)
         self.assertIn("Conteúdo mínimo", complete)
         role = files[r.role_pages["AN"]]

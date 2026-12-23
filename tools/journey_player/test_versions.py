@@ -214,7 +214,11 @@ def assert_macro_hierarchy(page):
             context.getBoundingClientRect().height > 0 &&
             context.scrollWidth <= context.clientWidth + 1 &&
             !!context.querySelector('a[data-map-jump]') && before(context, applicability));
-          return nestedValid && collaborationsValid &&
+          const focusedResourcesValid = !within('.phase-focused-results') || (
+            [...node.querySelectorAll('.enabler-group, .guide-links')].every(group => group.closest('.phase-activity')) &&
+            !!applicability && !!completion && !!within('.phase-document-link')
+          );
+          return nestedValid && collaborationsValid && focusedResourcesValid &&
                  (!['A','P'].includes(node.dataset.stationDetail) || collaborations.length > 0) &&
                  (!resources || (resources.tagName === 'DIV' && !resources.querySelector(':scope > h3'))) &&
                  !within('.phase-overview') && before(objective,completion) &&

@@ -53,7 +53,11 @@ def verify(site):
                     assert page.locator('[data-station-detail="D"] .phase-records').count() == 0
                     assert section.locator('[data-map-role="AN"]').count() == 0
                     assert section.locator(".artifact-result-link").count() >= 1
-                    assert section.locator(".action-consulted").count() == 0
+                    input_link = section.locator('.phase-focused-inputs .artifact-input-link[href$="ART-001.html"]')
+                    assert input_link.is_visible()
+                    input_context = section.locator('button[data-operation-title="Ideia · Quando aplicável"]')
+                    check_badge(input_context, False)
+                    assert section.locator(".phase-focused-inputs .artifact-action").inner_text() == "Quando aplicável"
                     # Main role view shows only result assignments and formal decisions.
                     role_dialog = page.locator('[data-map-library="playbook-team"]')
                     section.locator('[data-map-role="RS"]').click()
@@ -84,6 +88,7 @@ def verify(site):
                     assert d4.locator('[data-map-role="RS"]').count() == 1
                     assert d4.locator('[data-map-role="AN"]').count() == 0
                     assert main.locator('[data-result-activity="A.1"]').count() == 0
+                    assert main.locator('[data-input-activity="A.1"]').is_visible()
                     d4.locator('[data-map-role="RS"]').click()
                     page.wait_for_url("**/papeis/RS.html")
                     profile = page.locator(".focus-profile")

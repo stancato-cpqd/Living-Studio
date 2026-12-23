@@ -427,3 +427,5 @@ html:has(.release-notice:not([hidden])) { scroll-padding-top: calc(var(--studio-
 .focus-profile-disclosure > summary { cursor: pointer; min-height: 44px; padding-block: 10px; box-sizing: border-box; font-weight: 600; }
 .focus-profile-disclosure > div { padding-inline-start: 12px; padding-block-end: 8px; min-width: 0; }
 .focus-profile-empty { color: var(--sg-secondary); font-size: .875rem; }
+
+.focus-profile-label { color: var(--sg-secondary); font-size: .875rem; font-weight: 600; margin: .55rem 0 .2rem; }
