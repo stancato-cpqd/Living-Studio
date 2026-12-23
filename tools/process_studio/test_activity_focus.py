@@ -1,4 +1,5 @@
 """Execution-focused projection, checked against the actual published catalog."""
+from html import escape
 import json
 from pathlib import Path
 import unittest
@@ -179,6 +180,16 @@ class InverseFocusTests(unittest.TestCase):
             self.assertIn("Descrição do papel", overview)
             self.assertIn("O Arquiteto conduz o desenho técnico da solução", overview)
             self.assertIn("Avaliar viabilidade, reutilização e restrições técnicas preliminares.", participation)
+        self.assertEqual(set(r.role_descriptions), set(r.roles))
+        for key, description in r.role_descriptions.items():
+            popup = modal.split(f'data-map-role-detail="{key}"', 1)[1].split("</article>", 1)[0]
+            for profile in (files[r.role_pages[key]], popup):
+                overview, participation = profile.split('class="map-role-responsibilities"', 1)
+                with self.subTest(role=key):
+                    self.assertIn(f"<p>{description}</p>", overview)
+                    for contributions in r.context_roles.values():
+                        if key in contributions:
+                            self.assertIn(escape(contributions[key]), participation)
 
 
 if __name__ == "__main__":
