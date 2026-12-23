@@ -107,7 +107,8 @@ def verify(site):
                     assert main.locator('[data-result-activity="D.1"]').count() == 0
                     main.locator(":scope > details > summary").click()
                     main.get_by_text("Responsabilidades completas", exact=True).click()
-                    responsibility = page.get_by_role("button", name="Colabora · Iniciativa", exact=True)
+                    responsibility = main.locator('li:has(> a[href$="#SEC-02-B0010"])').get_by_role(
+                        "button", name="Colabora · Iniciativa", exact=True)
                     if width < 500:
                         responsibility.tap()
                     else:
