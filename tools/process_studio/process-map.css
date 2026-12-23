@@ -357,6 +357,7 @@ html[data-sg-theme="light"] .map-station.is-related .station-label { --station-h
   transform: translate(-50%, -50%); pointer-events: auto; cursor: pointer;
   border-radius: 50%; text-decoration: none; -webkit-tap-highlight-color: transparent;
 }
+.map-mascot[data-mascot-selected] { width: clamp(84px, 15cqw, 148px); height: clamp(84px, 15cqw, 148px); z-index: 1; }
 .map-mascot img {
   width: 100%; height: 100%; object-fit: contain;
   filter: drop-shadow(0 2px 5px #15101b50);
@@ -391,15 +392,22 @@ html[data-sg-theme="light"] .map-station.is-related .station-label { --station-h
 .map-mascot-pause::before { content: "Ⅱ"; }
 .map-mascot-pause[aria-pressed="true"]::before { content: "▶"; font-size: 15px; }
 
-/* The shared entity card, presented as a drawer only from a character link. */
-.playbook-home .entity-dialog[data-mascot-drawer]:not(.entity-expanded) {
+/* Keep the map visible while the shared enabler gallery/card is open. */
+.playbook-home:has([data-map-mascots]) :is(.entity-dialog[data-mascot-drawer]:not(.entity-expanded),
+  [data-map-library="playbook-enablers"]):is(dialog) {
   position: fixed; inset: 0 0 0 auto; margin: 0; border-radius: 20px 0 0 20px;
-  width: min(100vw, 35rem); max-width: 100vw;
+  width: min(52vw, 35rem); max-width: 100vw;
   height: 100dvh; max-height: 100dvh; min-height: 0;
 }
-.playbook-home .entity-dialog[data-mascot-drawer]::backdrop { backdrop-filter: none; background: #08051355; }
-@media (max-width: 600px) {
-  .playbook-home .entity-dialog[data-mascot-drawer]:not(.entity-expanded) { border-radius: 0; }
+.playbook-home:has([data-map-mascots]) :is(.entity-dialog[data-mascot-drawer], [data-map-library="playbook-enablers"])::backdrop {
+  backdrop-filter: none; background: #08051355;
+}
+@media (max-width: 839px) {
+  .playbook-home:has([data-map-mascots]) :is(.entity-dialog[data-mascot-drawer]:not(.entity-expanded),
+    [data-map-library="playbook-enablers"]):is(dialog) {
+    inset: auto 0 0; border-radius: 20px 20px 0 0;
+    width: 100vw; height: 50dvh; max-height: 50dvh;
+  }
 }
 .entity-glyph > .entity-mascot-avatar {
   display: block; width: 56px; height: 56px; object-fit: contain;

@@ -313,6 +313,9 @@ class NavigationHighlightTests(unittest.TestCase):
                             expect(ai).to_be_visible()
                             expect(pause).to_be_disabled()
                             initial = bee.get_attribute("style")
+                            world = page.locator(".map-world")
+                            panel = page.locator(".map-panel")
+                            original_width = world.evaluate("(node) => node.offsetWidth")
                             page.wait_for_timeout(150)
                             self.assertEqual(initial, bee.get_attribute("style"))
                             toggle.click()
@@ -326,16 +329,49 @@ class NavigationHighlightTests(unittest.TestCase):
                             expect(drawer.locator('[data-enabler-detail="jatai"]')).to_be_visible()
                             expect(drawer).to_have_attribute("data-mascot-drawer", "")
                             expect(bee).to_have_attribute("data-mascot-selected", "")
+                            expect(panel).to_have_attribute("data-mascot-focus", "jatai")
+                            self.assertGreater(world.evaluate("(node) => node.offsetWidth"), original_width)
+                            # The mascot must remain in the visible portion of the map,
+                            # not underneath the desktop drawer or mobile bottom sheet.
+                            self.assertTrue(bee.evaluate("""node => {
+                                const b = node.getBoundingClientRect();
+                                const v = node.closest('.map-viewport').getBoundingClientRect();
+                                const d = document.querySelector('[data-entity-dialog]').getBoundingClientRect();
+                                const x = b.x + b.width / 2, y = b.y + b.height / 2;
+                                return x >= v.left && x <= v.right && y >= v.top && y <= v.bottom &&
+                                    (x < d.left || y < d.top);
+                            }"""))
                             expect(bee.locator("img")).to_have_attribute("src", bee.get_attribute("data-mascot-attention"))
                             expect(page.locator(".map-station.mascot-related")).to_have_count(7)
                             drawer.locator("[data-entity-close]").click()
                             expect(drawer).not_to_be_visible()
                             expect(page.locator(".map-station.mascot-related")).to_have_count(0)
+                            expect(panel).not_to_have_attribute("data-mascot-focus", "jatai")
+                            self.assertEqual(world.evaluate("(node) => node.offsetWidth"), original_width)
                             ai.focus()
                             page.keyboard.press("Enter")
                             expect(drawer.locator('[data-enabler-detail="ai-assisted"]')).to_be_visible()
                             page.keyboard.press("Escape")
                             expect(drawer).not_to_be_visible()
+                            expect(panel).not_to_have_attribute("data-mascot-focus", "ai-assisted")
+                            toggle.click()
+                            expect(layer).to_be_hidden()
+                            page.locator('.playbook-support-links .playbook-enablers').click()
+                            gallery = page.locator('[data-map-library="playbook-enablers"]')
+                            expect(gallery).to_be_visible()
+                            expect(layer).to_be_visible()
+                            expect(panel).to_have_attribute("data-mascot-focus", "group")
+                            # Selecting one entry reuses the same character camera and drawer.
+                            gallery.locator('a[data-enabler-link="jatai"]').first.click()
+                            expect(drawer.locator('[data-enabler-detail="jatai"]')).to_be_visible()
+                            expect(panel).to_have_attribute("data-mascot-focus", "jatai")
+                            drawer.locator("[data-entity-close]").click()
+                            expect(gallery).to_be_visible()
+                            expect(panel).to_have_attribute("data-mascot-focus", "group")
+                            gallery.locator("[data-library-close]").click()
+                            expect(gallery).not_to_be_visible()
+                            expect(panel).not_to_have_attribute("data-mascot-focus", "group")
+                            self.assertEqual(world.evaluate("(node) => node.offsetWidth"), original_width)
                             page.emulate_media(reduced_motion="no-preference")
                             toggle.focus()
                             expect(pause).to_be_enabled()

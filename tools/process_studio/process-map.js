@@ -22,6 +22,7 @@
   let pan = null;
   let pinch = null;
   let zoomAnimation;
+  let mascotFocus = null, mascotSnapshot = null;
 
   const executionMap = world.classList.contains('map-world--execution');
   const availableWidth = () => Math.max(1, Math.min(
@@ -48,12 +49,12 @@
       ? Math.min(viewport.clientWidth * .80, viewport.clientHeight * .65, 435)
         / (current.offsetWidth / world.offsetWidth) * 1.5
       : 0;
-    const width = Math.min(Math.max(availableWidth() * 2.55, stationLimit), Math.max(fitWidth(), target));
+    const width = Math.min(Math.max(availableWidth() * 2.55, stationLimit), Math.max(mascotFocus ? 100 : fitWidth(), target));
     world.style.width = width + 'px';
     const worldWidth = world.offsetWidth;
     const worldHeight = world.offsetHeight;
     const [anchorX, anchorY] = anchor ?? [viewport.clientWidth / 2, viewport.clientHeight / 2];
-    const room = (space, distance) => current && !fitted ? Math.max(0, Math.ceil(space - distance)) : 0;
+    const room = (space, distance) => (mascotFocus || current && !fitted) ? Math.max(0, Math.ceil(space - distance)) : 0;
     const left = room(anchorX, x * worldWidth);
     const right = room(viewport.clientWidth - anchorX, (1 - x) * worldWidth);
     const top = room(anchorY, y * worldHeight);
@@ -82,6 +83,54 @@
     ], { duration: 440, easing: 'cubic-bezier(.2, .65, .25, 1)' });
   }
 
+  // Character focus changes only the camera, never the selected process station.
+  function focusMascots(animate = true) {
+    if (!mascotFocus) return;
+    const {actors, modal} = mascotFocus;
+    const bounds = viewport.getBoundingClientRect();
+    const card = modal.getBoundingClientRect();
+    let right = viewport.clientWidth, bottom = viewport.clientHeight;
+    // Reserve the visible part of the map beside (or above) the open card.
+    if (card.left > bounds.left && card.left < bounds.right && card.top < bounds.bottom) {
+      right = Math.max(1, card.left - bounds.left);
+    } else if (card.top > bounds.top && card.top < bounds.bottom && card.left < bounds.right) {
+      bottom = Math.max(1, card.top - bounds.top);
+    }
+    const xs = actors.map(node => parseFloat(node.style.left) / 100);
+    const ys = actors.map(node => parseFloat(node.style.top) / 100);
+    const minX = Math.min(...xs), maxX = Math.max(...xs);
+    const minY = Math.min(...ys), maxY = Math.max(...ys);
+    const anchor = [right / 2, bottom / 2];
+    const closeWidth = availableWidth() * 2.1;
+    const groupWidth = Math.min(
+      (Math.max(100, right - 110)) / Math.max(.001, maxX - minX),
+      (Math.max(100, bottom - 110)) * ratio / Math.max(.001, maxY - minY)
+    );
+    zoom(Math.max(100, Math.min(closeWidth, groupWidth)),
+      [(minX + maxX) / 2, (minY + maxY) / 2], animate, anchor);
+  }
+
+  function abandonMascotFocus() {
+    mascotFocus = mascotSnapshot = null;
+    delete panel.dataset.mascotFocus;
+  }
+
+  home?.addEventListener('playbook:mascot-focus', ({detail}) => {
+    if (!detail.actors.length) return;
+    if (!mascotSnapshot) mascotSnapshot = {width: world.offsetWidth, center: center(), fitted, manualZoom};
+    mascotFocus = detail;
+    panel.dataset.mascotFocus = detail.actors.length > 1 ? 'group' : detail.actors[0].dataset.mapMascot;
+    focusMascots();
+  });
+  home?.addEventListener('playbook:mascot-release', () => {
+    if (!mascotSnapshot) return;
+    const saved = mascotSnapshot;
+    abandonMascotFocus();
+    fitted = saved.fitted;
+    manualZoom = saved.manualZoom;
+    zoom(saved.width, saved.center);
+  });
+
   function toggleActivities(button, expanded) {
     button.setAttribute('aria-expanded', String(expanded));
     const options = document.getElementById(button.getAttribute('aria-controls'));
@@ -99,6 +148,7 @@
   }
 
   function reveal(animate = true, previewStation = undefined) {
+    abandonMascotFocus();
     const previous = current;
     selection.querySelectorAll('[data-phase-toggle][aria-expanded="true"]')
       .forEach(button => toggleActivities(button, false));
@@ -325,7 +375,9 @@
     }
   });
   toolbar.addEventListener('click', event => {
-    switch (event.target.closest('[data-map-action]')?.dataset.mapAction) {
+    const action = event.target.closest('[data-map-action]')?.dataset.mapAction;
+    if (['zoom-in', 'zoom-out', 'fit'].includes(action)) abandonMascotFocus();
+    switch (action) {
       case 'zoom-in':
         fitted = false;
         manualZoom = true;
@@ -423,7 +475,8 @@
   viewport.addEventListener('touchend', endPinch);
   viewport.addEventListener('touchcancel', endPinch);
   addEventListener('resize', () => {
-    if (fitted) zoom(fitWidth(), [.5, .5], false);
+    if (mascotFocus) focusMascots(false);
+    else if (fitted) zoom(fitWidth(), [.5, .5], false);
     else if (home && !manualZoom && !current) zoom(availableWidth(), viewport.scrollTop ? center() : [.5, 0], false);
     else zoom(world.offsetWidth, current && !manualZoom ? point(current) : center(), false);
   });
@@ -437,7 +490,8 @@
       if (lastWidth === viewport.clientWidth && lastHeight === viewport.clientHeight) return;
       lastWidth = viewport.clientWidth;
       lastHeight = viewport.clientHeight;
-      if (fitted) zoom(fitWidth(), [.5, .5], false);
+      if (mascotFocus) focusMascots(false);
+      else if (fitted) zoom(fitWidth(), [.5, .5], false);
       else if (!manualZoom && current) focusStation(false);
       else if (!manualZoom) zoom(availableWidth(), [.5, 0], false);
       else zoom(world.offsetWidth, center(), false);

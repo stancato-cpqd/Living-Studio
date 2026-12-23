@@ -4,6 +4,8 @@
   const home = layer.closest('.playbook-home');
   const world = layer.closest('.map-world');
   const dialog = home.querySelector('[data-entity-dialog]');
+  const gallery = home.querySelector('[data-map-library="playbook-enablers"]');
+  const panel = world.closest('.map-panel');
   const toggle = home.querySelector('[data-mascots-toggle]');
   const pause = home.querySelector('[data-mascots-pause]');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -13,6 +15,7 @@
     index: 0, progress: 0, dwell: 0, x: null, y: null, hover: false, pressed: false, selected: false,
   }));
   let visible = true, paused = false, frame = 0, last = 0, active = null;
+  let focusMode = null;
   const blocked = () => !visible || paused || reduced.matches || document.hidden || !!home.querySelector('dialog[open]');
   const visitClass = actor => 'mascot-visit-' + actor.link.dataset.mapMascot;
   function imageState(actor, state, direction = 1) {
@@ -85,6 +88,56 @@
     active = null;
     dialog?.removeAttribute('data-mascot-drawer');
   }
+  function showCharacters() {
+    if (visible) return;
+    visible = true; layer.hidden = false;
+    toggle.setAttribute('aria-pressed', 'true');
+    for (const actor of actors) visit(actor, actor.points[actor.index]);
+  }
+  function selectActor(actor) {
+    clearSelection();
+    active = actor; actor.selected = true; actor.pressed = false;
+    actor.link.setAttribute('data-mascot-selected', '');
+    imageState(actor, 'Attention');
+    dialog?.setAttribute('data-mascot-drawer', '');
+    const ids = new Set(actor.points.map(point => point.station));
+    for (const node of stations.values()) node.classList.toggle('mascot-related', ids.has(node.dataset.station));
+  }
+  function camera(mode, subjects, modal) {
+    if (focusMode === mode) return;
+    focusMode = mode;
+    if (matchMedia('(max-width: 839px)').matches) panel.scrollIntoView({block: 'start', behavior: 'instant'});
+    home.dispatchEvent(new CustomEvent('playbook:mascot-focus', {
+      detail: {actors: subjects.map(actor => actor.link), modal}
+    }));
+  }
+  function syncFocus(allowRelease = false) {
+    if (gallery?.open) {
+      showCharacters(); clearSelection();
+      camera('group', actors, gallery);
+    } else if (dialog?.open && active) {
+      camera(active.link.dataset.mapMascot, [active], dialog);
+    } else if (allowRelease && !dialog?.open && focusMode) {
+      clearSelection();
+      focusMode = null;
+      home.dispatchEvent(new Event('playbook:mascot-release'));
+    }
+    sync();
+  }
+  // Bring the map into view before opening from the directory on small screens.
+  // The catalog remains the existing, version-bound shared library.
+  home.addEventListener('click', event => {
+    if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = event.target.closest('a[href]');
+    if (!link) return;
+    if (link.dataset.mapLibraryOpen === 'playbook-enablers') {
+      showCharacters();
+      if (matchMedia('(max-width: 839px)').matches) panel.scrollIntoView({block: 'start', behavior: 'instant'});
+    } else if (gallery?.contains(link)) {
+      const actor = actors.find(item => new URL(item.link.href).pathname === new URL(link.href).pathname);
+      if (actor) selectActor(actor);
+    }
+  });
   for (const actor of actors) {
     const first = actor.points[0];
     position(actor, first.x, first.y);
@@ -98,13 +151,7 @@
     actor.link.addEventListener('pointerdown', () => { actor.pressed = true; });
     actor.link.addEventListener('click', event => {
       if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      clearSelection();
-      active = actor; actor.selected = true; actor.pressed = false;
-      actor.link.setAttribute('data-mascot-selected', '');
-      imageState(actor, 'Attention');
-      dialog?.setAttribute('data-mascot-drawer', '');
-      const ids = new Set(actor.points.map(point => point.station));
-      for (const node of stations.values()) node.classList.toggle('mascot-related', ids.has(node.dataset.station));
+      selectActor(actor);
       // The existing entity-link handler opens the version-bound enabler card.
     });
   }
@@ -118,9 +165,11 @@
     clearSelection(); sync();
   });
   pause.addEventListener('click', () => { paused = !paused; sync(); });
-  dialog?.addEventListener('close', () => { clearSelection(); sync(); });
+  // Existing library close handlers restore the originating gallery first.
+  dialog?.addEventListener('close', () => syncFocus(true));
+  gallery?.addEventListener('close', () => syncFocus(true));
   // Pause even when a different shared modal or onboarding is open.
-  const observer = new MutationObserver(sync);
+  const observer = new MutationObserver(() => syncFocus());
   for (const modal of home.querySelectorAll('dialog')) observer.observe(modal, {attributes: true, attributeFilter: ['open']});
   reduced.addEventListener('change', sync);
   document.addEventListener('visibilitychange', sync);
