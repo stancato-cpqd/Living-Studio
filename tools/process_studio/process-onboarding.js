@@ -7,17 +7,17 @@
   const first = home.querySelector('.playbook-phases [data-map-select]');
   const station = () => send({mode:'preview', station:first?.dataset.mapSelect});
   const steps = [
-    [null, 'Bem-vindo ao Process Studio', 'Explore o processo de forma interativa: navegue pelo mapa ou descubra como papéis, artefatos e habilitadores se relacionam às atividades.', index],
-    ['.map-viewport', 'Conheça o mapa', 'Cada estação representa uma macroatividade. Selecione uma estação para aproximar o mapa e explorar seus detalhes. Use os controles para mudar o zoom.', index],
-    [first ? '[data-station-detail="' + CSS.escape(first.dataset.mapSelect) + '"] .phase-heading' : null, 'Explore as atividades', 'Ao selecionar uma macroatividade, consulte o objetivo, as atividades, seus papéis e artefatos, além dos critérios de conclusão e das orientações.', station],
-    ['.playbook-card.playbook-team', 'Conheça os papéis', 'Explore as responsabilidades de cada perfil e encontre as atividades das quais ele participa.', index],
-    ['.playbook-card.playbook-artifacts', 'Acompanhe os artefatos', 'Consulte suas fichas, tipos e operações previstas: criação, consulta, atualização, validação e publicação.', index],
-    ['.playbook-support-links .playbook-enablers', 'Descubra os habilitadores', 'Explore como os habilitadores apoiam as atividades e ajudam a aumentar a produtividade e a qualidade.', index],
-    ['.playbook-support-links .playbook-guides', 'Explore os guias e técnicas', 'Consulte orientações práticas, exemplos e o guia FLSA, com vínculos para as atividades do processo.', index],
-    ['.playbook-context-links', 'Consulte as referências', 'O glossário explica os termos do processo. A documentação formal abre o índice completo, com BPMN e arquivos para download.', index],
-    ['[data-map-search]', 'Encontre o que precisa', 'Busque atividades, papéis, artefatos, habilitadores, guias ou termos e navegue diretamente até o resultado.', index],
-    ['.studio-global-nav a[href]:not([aria-current])', 'Veja o processo na prática', 'Nas Jornadas, acompanhe simulações que mostram como o processo funciona em situações reais.', index],
-    ['[data-process-tour]', 'Ajuda sempre disponível', 'Reabra este tour pelo ícone de ajuda a qualquer momento. Depois, continue explorando o processo no seu ritmo.', index],
+    [null, 'Bem-vindo ao Process Studio', 'Use o mapa para explorar as atividades e ver como papéis, artefatos e habilitadores se relacionam com elas.', index],
+    ['.map-viewport', 'Conheça o mapa', 'Cada estação representa uma macroatividade. Selecione uma estação para abrir os detalhes. Use os controles para ajustar o zoom.', index],
+    [first ? '[data-station-detail="' + CSS.escape(first.dataset.mapSelect) + '"] .phase-heading' : null, 'Explore as atividades', 'Abra uma macroatividade para ver o objetivo, as atividades, os papéis, os artefatos, as orientações e os critérios de conclusão.', station],
+    ['.playbook-card.playbook-team', 'Conheça os papéis', 'Veja o que cada papel faz e em quais atividades ele participa.', index],
+    ['.playbook-card.playbook-artifacts', 'Acompanhe os artefatos', 'Abra a ficha de um artefato para ver seu tipo e onde ele pode ser criado, consultado, atualizado, validado ou publicado.', index],
+    ['.playbook-support-links .playbook-enablers', 'Descubra os habilitadores', 'Veja como os habilitadores apoiam o trabalho e em quais atividades se aplicam.', index],
+    ['.playbook-support-links .playbook-guides', 'Explore os guias e técnicas', 'Encontre orientações práticas, exemplos e o guia FLSA. Use os links para abrir as atividades relacionadas.', index],
+    ['.playbook-context-links', 'Consulte as referências', 'Consulte os termos no glossário. Abra a documentação formal para ver o índice completo, o BPMN e os arquivos disponíveis.', index],
+    ['[data-map-search]', 'Encontre o que precisa', 'Busque uma atividade, papel, artefato, habilitador, guia ou termo. Selecione um resultado para abri-lo.', index],
+    ['.studio-global-nav a[href]:not([aria-current])', 'Veja o processo na prática', 'Abra Jornadas para ver simulações de como o processo funciona na prática.', index],
+    ['[data-process-tour]', 'Ajuda sempre disponível', 'Use o ícone de ajuda para reabrir este tour a qualquer momento.', index],
   ];
   // A missing feature is omitted for processes whose catalog does not expose it.
   if (!first) steps.splice(2,1);

@@ -24,6 +24,7 @@ Não alterar schemas, reducer ou registro confiável para acomodar um enredo. N�
 
 ## Narração — contrato alvo 1.2
 - Use `kind: narration` no beat editorial, sem `speakerId`; diálogo usa `kind: dialogue` (ou omitido) e exige `speakerId`. Preservar propósito, capítulo, cena e cursor. Narração contextualiza, explica conceitos, passagem de tempo ou síntese; não repete o diálogo nem inventa ator/evento. Pode acompanhar eventos atribuídos a atores reais. Manter até 240 caracteres; dividir trechos longos. Não converter em aviso ou personagem.
+- Leia a narração em voz alta. Use frases curtas, explique o termo técnico no contexto e preserve a condição, a decisão e quem tem autoridade. Exemplo: “A equipe explora alternativas quando precisa decidir como resolver o problema.” Em revisões, compare o antes e o depois com o mesmo beat, cursor e vínculo formal.
 
 ## Elenco de processos formais
 - Resolva papel formal e versão pelo `process-content/<versão>/role-map.json` da raiz do repositório, selecione identidade existente no manifesto v2 e preserve IDs de personagens no roteiro. Em Desenvolver Software v0.12, SEG → `security-specialist`, IMP → `sre`, REV → `architect`, REL → `devops`, DEV → `frontend` ou `backend`. A IA não é papel formal nem substitui autoridade humana. Não converta a associação visual em responsabilidade normativa.
