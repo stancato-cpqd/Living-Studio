@@ -161,6 +161,8 @@ def verify(site):
                     result = profile.locator('[data-role-activity-detail="D.1"]')
                     assert result.locator(".focus-profile-badge").count()
                     assert result.locator(".role-responsibility-badge").count() == 0
+                    expect(result.get_by_role("heading", name="Como atua nesta atividade")).to_be_visible()
+                    assert result.locator(".map-role-acting li").count()
                     expect(profile.get_by_role("heading", name="Contribuições em artefatos")).to_be_visible()
                     expect(profile.get_by_text("Responsabilidades completas por atividade", exact=True)).to_be_visible()
                     capture("ficha-papel", result)

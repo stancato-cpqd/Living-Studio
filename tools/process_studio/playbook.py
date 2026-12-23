@@ -679,6 +679,14 @@ def role_dialog(reader):
                 link = map_link(reader, macro_key, title, activity=activity, icon_only=True)
                 detail = (reader.role_result_detail(reader.index, key, activity) if reader.show_responsibility_badges
                           else reader.role_activity_detail(reader.index, key, activity))
+                if reader.show_responsibility_badges:
+                    descriptions = dict.fromkeys(
+                        (row["description"] or row["context"]).strip()
+                        for row in reader.activity_role_details(activity, key)
+                    )
+                    acting = "".join(f"<li>{escape(text)}</li>" for text in descriptions if text)
+                    if acting:
+                        detail = f'<h3>Como atua nesta atividade</h3><ul class="map-role-acting">{acting}</ul>{detail}'
                 activities.append(
                     f'<li><details class="map-role-activity" data-role-activity-detail="{escape(activity, quote=True)}">'
                     f'<summary tabindex="0"><span class="map-role-chevron" aria-hidden="true"></span>'

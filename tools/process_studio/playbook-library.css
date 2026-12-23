@@ -133,6 +133,9 @@
 .map-role-activity-body .role-activity-contexts > li { padding: 9px 0; }
 .map-role-activity-body .role-activity-contexts > li + li { border-top: 1px solid color-mix(in srgb, var(--sg-border) 55%, transparent); }
 .map-role-activity-body p { margin: 3px 0 0; color: var(--sg-secondary); font-size: 13px; }
+.map-role-activity-body > h3 { margin: var(--space-2) 0 var(--space-1); }
+.map-role-acting { margin: 0 0 var(--space-3); padding-inline-start: 1.3em; }
+.map-role-acting li + li { margin-top: var(--space-1); }
 .map-role-current:not([hidden]) { display: block; color: var(--playbook-accent); font-size: .75rem; font-weight: 650; margin-top: 3px; }
 .map-role-activity[data-role-current] { background: color-mix(in srgb, var(--playbook-accent) 6%, var(--sg-surface)); border-color: color-mix(in srgb, var(--playbook-accent) 55%, var(--sg-border)); }
 .map-role-phase[data-role-current] > summary { color: var(--playbook-accent); }
