@@ -304,6 +304,20 @@ def assert_dialog_geometry(dialog, maximum, *, wait=False):
 
 def assert_entity_geometry(entity_dialog, *, expanded=False):
     assert_dialog_geometry(entity_dialog, 1280 if expanded else 1050)
+    assert entity_dialog.evaluate("""dialog => {
+      const body = dialog.querySelector('[data-entity-body]');
+      const header = dialog.querySelector('.entity-header');
+      const controls = [...header.querySelectorAll('[data-entity-title], button:not([hidden])')];
+      const top = header.getBoundingClientRect().top;
+      const scroll = body.scrollTop;
+      body.scrollTop = scroll ? 0 : body.scrollHeight;
+      const fixed = header.getBoundingClientRect().top === top && controls.every(control => {
+        const bounds = control.getBoundingClientRect();
+        return bounds.height > 0 && bounds.top >= top && bounds.bottom <= body.getBoundingClientRect().top;
+      });
+      body.scrollTop = scroll;
+      return fixed;
+    }""")
 
 
 def assert_other_dialog_sizes(page):

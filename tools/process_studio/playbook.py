@@ -816,9 +816,9 @@ def entity_gallery(kind, title, reader, route, content, *, body_class=""):
 def entity_card(kind, key, name, classic, glyph, content, *, attributes="",
                 reference_label="Abrir na documentação clássica"):
     return (f'<template data-entity-route="{classic}"><article{attributes}>'
-            f'<header class="entity-heading"><div class="entity-glyph">{glyph}</div><div>'
+            f'<div class="entity-heading"><div class="entity-glyph">{glyph}</div><div>'
             f'<p>{kind} · {escape(key)}</p><h2 tabindex="-1" data-entity-title>{escape(name)}</h2>'
-            f'</div></header><div class="entity-content">{content}</div>'
+            f'</div></div><div class="entity-content">{content}</div>'
             f'<footer class="entity-references"><a href="{classic}" data-document-navigation>'
             f'{reference_label}</a></footer></article></template>')
 
@@ -826,12 +826,14 @@ def entity_card(kind, key, name, classic, glyph, content, *, attributes="",
 def entity_dialog():
     return """
 <dialog class="playbook-search playbook-library entity-dialog" data-entity-dialog aria-label="Ficha contextual">
-  <header class="entity-toolbar">
-    <button type="button" data-entity-back aria-label="Voltar à ficha anterior" hidden>‹ Voltar</button>
-    <button type="button" data-entity-expand aria-pressed="false">Expandir ficha</button>
-    <button type="button" data-entity-close>Fechar ficha</button>
+  <header class="entity-header">
+    <div class="entity-toolbar">
+      <button type="button" data-entity-back aria-label="Voltar à ficha anterior" hidden>‹ Voltar</button>
+      <button type="button" data-entity-expand aria-pressed="false">Expandir ficha</button>
+      <button type="button" data-entity-close>Fechar ficha</button>
+    </div>
+    <nav aria-label="Percurso das fichas" class="entity-trail" hidden><ol></ol></nav>
+    <div data-entity-heading></div>
   </header>
-  <nav aria-label="Percurso das fichas" class="entity-trail" hidden><ol></ol></nav>
-  <div data-entity-heading></div>
   <div class="entity-body" data-entity-body></div>
 </dialog>"""
