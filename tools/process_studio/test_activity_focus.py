@@ -118,7 +118,14 @@ class InverseFocusTests(unittest.TestCase):
         self.assertNotIn(">Utilizar<", r.role_result_detail(r.index, "RS", "D.4"))
         self.assertIn('data-badge-context=', r.role_result_detail(r.index, "RS", "D.4"))
         self.assertNotIn(">Contexto<", r.role_result_detail(r.index, "RS", "D.4"))
-        self.assertIn("Validar (Revisa)", r.role_result_detail(r.index, "RS", "D.4"))
+        from html import unescape
+        import re
+        detail = r.role_result_detail(r.index, "RS", "D.4")
+        payloads = [d for raw in re.findall(r'data-badge-context="([^"]+)"', detail)
+                    for d in json.loads(unescape(raw))]
+        self.assertTrue(any(d["operation"] == "Validar" and d["responsibility"] == "Revisa"
+                            for d in payloads))
+        self.assertNotIn(">Validar (Revisa)<", detail)
         files, _ = self.registry.render()
         for macro in r.macro_index.values():
             doc = files[r.section_pages[macro["secao_id"]]]
