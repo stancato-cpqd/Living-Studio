@@ -821,7 +821,7 @@ html[data-sg-theme="light"] .map-definition-tooltip { background: var(--sg-surfa
   display: flex; gap: 8px; align-items: center; margin: 0 0 6px;
   font: 650 1rem/1.4 var(--font-sans); color: var(--sg-text);
 }
-.playbook-home .phase-activity :is(.phase-activity-roles,.activity-artifacts,.phase-focused-inputs,.phase-focused-results > .enabler-group) > :not(h4,.phase-focused-inputs,.enabler-group) { margin-inline-start: 26px; }
+.playbook-home .phase-activity :is(.phase-activity-roles,.activity-artifacts,.phase-focused-inputs,.phase-focused-results > .enabler-group) > :not(h4,.phase-focused-inputs,.enabler-group,.phase-complementary) { margin-inline-start: 26px; }
 .playbook-home .phase-focused-inputs { margin: 0 0 12px; }
 .playbook-home .phase-focused-results > .enabler-group { margin: 12px 0; }
 .playbook-home .phase-activity .phase-subsection > summary { font-size: 1rem; }
@@ -850,14 +850,12 @@ html[data-sg-theme="light"] .map-definition-tooltip { background: var(--sg-surfa
 .playbook-home .phase-activity .phase-focused-results .phase-complementary {
   margin: 12px 0 0; border-top: 1px solid var(--sg-border);
 }
-.playbook-home .phase-complementary > summary { font-size: .9375rem; flex-wrap: wrap; }
-.playbook-home .phase-complementary > .phase-subsection-body { padding-inline: 0; }
+.playbook-home .phase-complementary > summary { font-size: 1rem; flex-wrap: wrap; }
 .playbook-home .phase-complementary .phase-subsection-body { min-width: 0; }
 .playbook-home .phase-result-note { color: var(--sg-secondary); font-size: .875rem; }
 .playbook-home .phase-focused-results .phase-complementary .phase-count { margin-inline-start: 0; }
 
-/* Keep the name link and operation controls inside the same visual badge,
-   without nesting interactive elements. Wrap at the badge boundary. */
+/* Keep compact artifact links wrapping at the badge boundary. */
 .playbook-home .phase-focused-results .artifact-flow { padding-inline-start: 0; }
 .playbook-home .phase-focused-results .artifact-flow > li.compact-badge { padding-block: 6px; margin: 0; }
 .playbook-home .phase-focused-results .artifact-action { max-width: 100%; }
@@ -868,4 +866,5 @@ html[data-sg-theme="light"] .map-definition-tooltip { background: var(--sg-surfa
 .playbook-home .phase-complementary .phase-subsection > summary { font-size: .9375rem; font-weight: 500; }
 .playbook-home .phase-complementary .phase-subsection > summary > svg { display: none; }
 .playbook-home .phase-complementary .phase-subsection-body { padding-inline-start: 0; padding-block-end: 8px; }
+.playbook-home .phase-complementary > .phase-subsection-body { padding-inline-start: 26px; }
 .playbook-home .phase-document-link { font-size: .875rem; margin-block: 10px; }

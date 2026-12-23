@@ -90,6 +90,10 @@ def artifact_action_details(artifact, activity_id, operations=None):
     ] or [{"label": "Ação não especificada", "tone": "unspecified", "conditions": []}]
 
 
+RESULT_ACTION_LABELS = {"created": "Criar", "updated": "Atualizar", "validated": "Validar",
+                        "completed": "Concluir", "published": "Publicar"}
+
+
 def artifact_action_badges(artifact, activity_id, operations=None, *, result_text=False, input_text=False, compact=False):
     markup = []
     for item in artifact_action_details(artifact, activity_id, operations):
@@ -102,10 +106,9 @@ def artifact_action_badges(artifact, activity_id, operations=None, *, result_tex
             elif tone == "validated":
                 name = "Validar"
         if result_text:
-            if tone not in {"created", "updated", "validated", "completed", "published"}:
+            if tone not in RESULT_ACTION_LABELS:
                 continue
-            name = {"created": "Criar", "updated": "Atualizar", "validated": "Validar",
-                    "completed": "Concluir", "published": "Publicar"}[tone]
+            name = RESULT_ACTION_LABELS[tone]
         cls = f"artifact-action action-{tone}"
         # An operation can occur on both paths: preserve both badges and conditions.
         for flow in ("normal", "alternativo"):
@@ -137,13 +140,25 @@ def badge_context(details):
 
 
 def artifact_input_context(artifact, activity_id, operations):
+    return _artifact_badge_context(artifact_action_details(artifact, activity_id, operations))
+
+
+def artifact_result_context(actions):
+    """Expose every predicted result operation and condition on the artifact link."""
+    return _artifact_badge_context(actions, result=True)
+
+
+def _artifact_badge_context(actions, *, result=False):
     details = []
-    for item in artifact_action_details(artifact, activity_id, operations):
+    for item in actions:
+        if result and item["tone"] not in RESULT_ACTION_LABELS:
+            continue
+        label = RESULT_ACTION_LABELS[item["tone"]] if result else item["label"]
         for condition in item["conditions"]:
             qualification = "Quando aplicável" if condition["conditional"] else "Operação prevista"
             if condition["flow"] == "alternativo":
                 qualification = "Fluxo alternativo · " + qualification
-            details.append({"operation": item["label"], "responsibility": qualification,
+            details.append({"operation": label, "responsibility": qualification,
                             "condition": condition["condition"], "context": condition["context"]})
     return badge_context(details)
 

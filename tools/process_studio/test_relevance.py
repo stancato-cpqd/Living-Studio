@@ -3,11 +3,13 @@ from copy import deepcopy
 from pathlib import Path
 import unittest
 import re
+import json
+from html import unescape
 
 from tools.process_studio.releases import Registry, load
 from tools.process_studio.relevance import validate_relevance
 from tools.process_studio.playbook import phase_activity_roles, phase_detail
-from tools.process_studio.preview import href
+from tools.process_studio.preview import href, artifact_action_details, RESULT_ACTION_LABELS
 from tools.process_studio.activity_focus import activity_focus
 
 ROOT = Path(__file__).resolve().parents[2] / "process-content"
@@ -58,7 +60,23 @@ class RelevanceTests(unittest.TestCase):
                                 self.assertNotRegex(part, f'data-map-role="{role}"[^>]*data-role-activity="{aid}"')
                             for art in focus["results"] + focus["other_results"]:
                                 link = href(reader.index, reader.artifact_pages[art])
-                                self.assertIn(f'class="artifact-result-link" href="{link}"', part)
+                                markup = re.search(r'<li class="compact-badge[^"]*">(?:(?!</li>).)*?'
+                                                   + re.escape(f'class="artifact-result-link" href="{link}"')
+                                                   + r'(?:(?!</li>).)*?</li>', part, re.S)
+                                self.assertIsNotNone(markup, (aid, art))
+                                badge = markup.group()
+                                self.assertNotIn('class="artifact-actions"', badge)
+                                payload = re.search(r'data-badge-context="([^"]+)"', badge)
+                                self.assertIsNotNone(payload, (aid, art))
+                                details = json.loads(unescape(payload.group(1)))
+                                expected = [(RESULT_ACTION_LABELS[item["tone"]], c["condition"], c["context"],
+                                             ("Fluxo alternativo · " if c["flow"] == "alternativo" else "") +
+                                             ("Quando aplicável" if c["conditional"] else "Operação prevista"))
+                                            for item in artifact_action_details(reader.artifacts[art], aid, reader.operations)
+                                            if item["tone"] in RESULT_ACTION_LABELS for c in item["conditions"]]
+                                self.assertCountEqual([(d["operation"], d["condition"], d["context"], d["responsibility"])
+                                                       for d in details], expected)
+                                self.assertEqual(" is-created" in badge, any(r[0] == "Criar" for r in expected))
                             for art in focus["inputs"] + focus["other_inputs"] + focus["other_artifacts"]:
                                 link = href(reader.index, reader.artifact_pages[art])
                                 self.assertNotIn(f'class="artifact-result-link" href="{link}"', part)

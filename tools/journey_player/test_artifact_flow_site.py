@@ -64,7 +64,41 @@ def verify(site):
                         example.locator(":scope > details > summary").click()
                         capture("atividade-D4", example)
                         example.locator(":scope > details > summary").click()
-                    normal = section.locator('button[data-operation-title="PRD · Criar"]')
+                    summary = section.locator(".phase-complementary > summary")
+                    assert abs(summary.bounding_box()["x"] - result_header.bounding_box()["x"]) < 1
+                    assert abs(summary.locator("svg").bounding_box()["x"] - result_header.locator("svg").bounding_box()["x"]) < 1
+                    assert section.locator(".artifact-result-link").evaluate_all(
+                        "links=>links.every(e=>e.dataset.badgeContext && !e.closest('li').querySelector('.artifact-actions'))")
+                    normal = section.locator('.artifact-result-link[href$="ART-004.html"]')
+                    def open_context(link):
+                        if width < 500:
+                            link.tap()
+                        else:
+                            link.scroll_into_view_if_needed()
+                            page.mouse.move(0, 0)
+                            link.hover()
+                        tooltip = page.get_by_role("tooltip")
+                        expect(tooltip).to_be_visible()
+                        return tooltip
+
+                    tooltip = open_context(normal)
+                    expect(tooltip).to_contain_text("Criar")
+                    expect(tooltip).to_contain_text("Quando for necessário iniciar o PRD preliminar")
+                    capture("tooltip-resultado")
+                    page.keyboard.press("Escape")
+                    expect(tooltip).not_to_be_visible()
+                    if os.getenv("PROCESS_BADGE_SCREENSHOTS"):
+                        example = page.locator('[data-search-activity="D.3"]')
+                        example.locator(":scope > details > summary").click()
+                        capture("atividade-D3", example)
+                        experiment = example.get_by_role("link", name="Experimento", exact=True).first
+                        tooltip = open_context(experiment)
+                        for action in ("Criar", "Atualizar", "Validar"):
+                            expect(tooltip).to_contain_text(action)
+                        capture("tooltip-experimento")
+                        page.keyboard.press("Escape")
+                        example.locator(":scope > details > summary").click()
+
                     def check_badge(badge, branch):
                         assert badge.is_visible()
                         assert badge.locator("svg").count() == int(branch)
@@ -79,7 +113,6 @@ def verify(site):
                         dialog.get_by_role("button", name="Fechar").click()
                         dialog.wait_for(state="hidden")
                         assert badge.evaluate("e=>e===document.activeElement")
-                    check_badge(normal, False)
                     assert not section.locator(".artifact-action-alternative").count()
                     complementary = section.locator(".phase-complementary > summary")
                     if complementary.count():
@@ -128,13 +161,10 @@ def verify(site):
                     assert result.locator(".focus-profile-badge").count()
                     assert result.locator(".role-responsibility-badge").count() == 0
                     capture("ficha-papel", result)
-                    operation = result.get_by_role("button", name="Criar · PRD", exact=True)
-                    if width < 500:
-                        operation.tap()
-                    else:
-                        operation.focus()
-                        page.keyboard.press("Enter")
-                    assert "Executa · Criar" in page.get_by_role("tooltip").inner_text()
+                    operation = result.locator('.focus-profile-badge[href$="ART-004.html"]')
+                    tooltip = open_context(operation)
+                    expect(tooltip).to_contain_text("Executa · Criar")
+                    assert operation.locator("xpath=..").locator(".focus-profile-operations").count() == 0
                     page.keyboard.press("Escape")
                     assert not page.get_by_role("tooltip").is_visible()
                     role_dialog.locator("[data-library-close]").click()
