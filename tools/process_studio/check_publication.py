@@ -3,7 +3,8 @@ import json
 from pathlib import Path
 import subprocess
 import sys
-from tools.process_studio.releases import published, load
+from tools.process_studio.preview import PROCESS_STATES
+from tools.process_studio.releases import published, load, release_states
 
 
 def check(site, base=""):
@@ -22,6 +23,7 @@ def check(site, base=""):
                 subprocess.run(["git","diff","--exit-code","--quiet",base,"HEAD","--",f"process-content/{v}"],check=True)
         else:
             subprocess.run(["git","rev-parse","--verify",base],check=True)
+    states = release_states(versions, data["currentVersion"])
     root = site/"processes"/data["processId"].lower()
     if {p.name for p in root.iterdir() if p.is_dir()} != versions.keys():
         raise ValueError("Conjunto publicado diverge do registro")
@@ -50,7 +52,7 @@ def check(site, base=""):
                 for note in notes:
                     if note in rendered or escape(note) in rendered:
                         raise ValueError(f"Nota editorial publicada: {page}")
-        label = "Versão vigente" if v==data["currentVersion"] else "Versão histórica"
+        label = PROCESS_STATES[states[v]]
         if label not in (root/v/"index.html").read_text():
             raise ValueError("Estado de publicação incorreto")
 

@@ -70,7 +70,8 @@
     {
       "version": "26.12.17",
       "previousVersion": "26.12.16",
-      "publicationStatus": "review",
+      "publicationStatus": "published",
+      "publishedAt": "2026-12-23",
       "required": [
         "presentation.json",
         "role-map.json",

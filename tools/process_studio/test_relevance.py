@@ -52,7 +52,7 @@ class RelevanceTests(unittest.TestCase):
                             self.assertEqual(visible.count('class="artifact-input-link"'), len(focus["inputs"]))
                             self.assertEqual(part.count('class="artifact-input-link"'), len(focus["inputs"] + focus["other_inputs"] + focus["other_artifacts"]))
                             self.assertNotIn("artifact-condition-legend", part)
-                            self.assertNotIn("Outros papéis", part)
+                            self.assertNotIn('data-relevance="roles"', part)
                             self.assertNotIn("Artefatos apenas consultados", part)
                             for role in focus["executors"] + focus["decisions"]:
                                 self.assertEqual(len(re.findall(f'data-map-role="{role}"[^>]*data-role-activity="{aid}"', part)), 1)
