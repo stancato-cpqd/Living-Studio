@@ -43,6 +43,18 @@ class ArtifactConditionTests(unittest.TestCase):
         self.assertIn("&lt;seguro&gt;", markup)
         self.assertNotIn("<seguro>", markup)
 
+    def test_result_text_keeps_conditions_without_consultation(self):
+        r = self.registry.readers["26.12.16"]
+        artifact = r.artifacts["ART-004"]
+        import re
+        legacy = artifact_action_badges(artifact, "D.1", r.operations)
+        focused = artifact_action_badges(artifact, "D.1", r.operations, result_text=True)
+        self.assertIn("PRD · Criar", focused)
+        self.assertNotIn("action-consulted", focused)
+        self.assertEqual(re.findall(r'data-operation-conditions="([^"]+)"', focused),
+                         re.findall(r'data-operation-conditions="([^"]+)"', legacy))
+        self.assertIn("Quando for necessário iniciar o PRD preliminar", focused)
+
     def test_reviewed_operation_changes_and_primary_creation(self):
         r = self.reader
         def labels(n, activity):
@@ -128,7 +140,8 @@ class ArtifactConditionTests(unittest.TestCase):
         from html import escape
         import re
         revised = self.registry.readers["26.12.16"]
-        for reader in (revised, self.reader):
+        self.assertNotIn('class="phase-records"', phase_detail(revised, "D", 1, 7))
+        for reader in (self.reader,):
             html = phase_detail(reader, "D", 1, 7)
             expected = reader.context_roles["D"]["RS"]
             self.assertIn("Orientações de responsabilidade", html)
@@ -138,8 +151,8 @@ class ArtifactConditionTests(unittest.TestCase):
         if os.getenv("ARTIFACT_SKIP_BROWSER") == "1":
             self.skipTest("explicit local browser unavailable")
         from playwright.sync_api import sync_playwright
-        html = phase_detail(revised, "D", 1, 7)
-        expected = revised.context_roles["D"]["RS"]
+        html = phase_detail(self.reader, "D", 1, 7)
+        expected = self.reader.context_roles["D"]["RS"]
         with sync_playwright() as pw:
             for engine in ("chromium", "webkit"):
                 browser = getattr(pw, engine).launch()

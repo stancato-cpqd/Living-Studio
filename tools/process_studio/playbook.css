@@ -853,3 +853,34 @@ html[data-sg-theme="light"] .map-definition-tooltip { background: var(--sg-surfa
 .playbook-home .phase-complementary .phase-subsection-body { min-width: 0; }
 .playbook-home .phase-result-note { color: var(--sg-secondary); font-size: .875rem; }
 .playbook-home .phase-focused-results .phase-complementary .phase-count { margin-inline-start: 0; }
+
+/* Result identity is the only badge; operation verbs are quiet contextual controls. */
+.playbook-home .phase-focused-results .artifact-flow { padding-inline-start: 0; }
+.playbook-home .phase-focused-results .artifact-flow > li { display: block; padding-block: 4px; }
+.playbook-home .phase-focused-results .artifact-row-content { align-items: center; gap: 4px 8px; }
+.playbook-home .phase-focused-results .artifact-result-link {
+  display: inline-flex; align-items: center; gap: 6px; padding: 5px 9px;
+  border: 1px solid var(--sg-border); border-radius: 8px;
+  background: var(--sg-surface); color: var(--sg-text); text-decoration: none;
+  font-weight: 600; max-width: 100%; min-width: 0; overflow-wrap: anywhere;
+}
+.playbook-home .phase-focused-results .artifact-result-link > span { min-width: 0; }
+.playbook-home .phase-focused-results .artifact-result-link svg { margin: 0; }
+.playbook-home .phase-focused-results .artifact-result-link:hover { text-decoration: underline; }
+.playbook-home .phase-focused-results .artifact-actions {
+  display: inline-flex; align-items: center; flex-wrap: wrap; gap: 0 3px; max-width: 100%; min-width: 0;
+}
+html[data-sg-theme] .playbook-home .phase-focused-results .artifact-action {
+  background: transparent; border: 0; border-radius: 0; color: var(--sg-secondary);
+  font-size: .8125rem; font-weight: 500; padding: 4px 1px; line-height: 1.5;
+}
+.playbook-home .phase-focused-results button.artifact-action { min-height: 32px; text-decoration: underline dotted; text-underline-offset: 3px; }
+.playbook-home .phase-focused-results .artifact-operation-separator { color: var(--sg-secondary); font-size: .8125rem; }
+.playbook-home .phase-complementary > .phase-subsection-body > :is(details, section) {
+  margin: 0; border-bottom: 1px solid var(--sg-border); padding: 0;
+}
+.playbook-home .phase-complementary > .phase-subsection-body > :last-child { border-bottom: 0; }
+.playbook-home .phase-complementary .phase-subsection > summary { font-size: .9375rem; font-weight: 500; }
+.playbook-home .phase-complementary .phase-subsection > summary > svg { display: none; }
+.playbook-home .phase-complementary .phase-subsection-body { padding-inline-start: 0; padding-block-end: 8px; }
+.playbook-home .phase-document-link { font-size: .875rem; margin-block: 10px; }

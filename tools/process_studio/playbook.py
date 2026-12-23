@@ -207,40 +207,34 @@ def phase_focused_activity(reader, key, identifier, prefix, flow_id, description
 
     def artifact_group(title, ids):
         return phase_subsection(title, "artifact", reader.flow_html(
-            reader.index, activity, heading=False, artifact_ids=ids))
+            reader.index, activity, heading=False, artifact_ids=ids, result_text=True),
+            collapsible=True, count=len(ids))
 
     main_roles = role_group("Quem executa", focus["executors"])
     decision_roles = role_group("Revisão e decisões", focus["decisions"])
-    results = reader.flow_html(reader.index, activity, heading=False, artifact_ids=focus["results"])
-    if results:
-        results += '<p class="phase-result-note">Operações previstas, conforme aplicabilidade.</p>'
-    else:
-        results = '<p class="phase-result-note">Sem resultado formal sobre artefatos previsto.</p>'
-    remaining = len(focus["other_results"])
+    results = reader.flow_html(reader.index, activity, heading=False,
+                               artifact_ids=focus["results"], result_text=True)
+    if not results:
+        results = '<p class="phase-result-note">Sem artefato resultante previsto.</p>'
     flow_note = reader.blocks[flow_id].get("descricao")
     if flow_note == f"Fluxo informacional e condições aprovados para {identifier}.":
         flow_note = None
     complementary = (
-        artifact_group("Demais resultados", focus["other_results"])
-        + role_group("Outros papéis e participações", focus["other_roles"])
-        + artifact_group("Artefatos apenas consultados", focus["consulted"])
-        + artifact_group("Outros artefatos", focus["other_artifacts"])
-        + paragraph(flow_note)
-        + phase_subsection("Orientações", "checklist", orientation)
+        artifact_group("Outros artefatos resultantes", focus["other_results"])
+        + phase_subsection("Aplicabilidade", "filter", applies, collapsible=True)
+        + phase_subsection("Orientações", "checklist", paragraph(flow_note) + orientation, collapsible=True)
         + enablers
         + phase_subsection("Regras de exceção", "checklist", exceptions, collapsible=True)
         + guides
     )
-    # The flow anchor encloses the focus and complementary artifact links,
-    # preserving the original search destination and all operation tooltips.
+    # Consultation and collaboration remain in the formal reader and entity
+    # profiles, not in the activity's execution view.
     anchor = escape(prefix + flow_id, quote=True)
-    count = f"+{remaining} resultados" if remaining else None
-    return (description + phase_subsection("Aplicabilidade", "filter", applies)
-            + main_roles + decision_roles
+    return (description + main_roles + decision_roles
             + f'<section id="{anchor}" class="activity-artifacts phase-focused-results">'
-              f'<h4 class="artifact-heading">{icon("artifact")}Resultados principais</h4>{results}'
-            + phase_subsection("Informações complementares", "checklist", complementary,
-                               css="phase-subsection phase-complementary", collapsible=True, count=count)
+              f'<h4 class="artifact-heading">{icon("artifact")}Artefatos resultantes</h4>{results}'
+            + phase_subsection("Mais detalhes", "checklist", complementary,
+                               css="phase-subsection phase-complementary", collapsible=True)
             + '</section>')
 
 
@@ -328,6 +322,10 @@ def phase_detail(reader, key, position, total):
             heading_anchor = f"{heading_anchor}-notes"
         special = {"responsabilidades_macro", "artefatos_macro"}
         record_ids = [block_id for block_id in block_ids if reader.blocks[block_id].get("modo") in special]
+        if reader.show_responsibility_badges and record_ids:
+            # Role and artifact inventories belong to the formal reader and
+            # catalog, not the macroactivity panel.
+            continue
         if record_ids:
             remaining = [block_id for block_id in block_ids if block_id not in record_ids]
             role_first = any(reader.blocks[block_id]["modo"] == "responsabilidades_macro" for block_id in record_ids)
@@ -375,7 +373,7 @@ def phase_detail(reader, key, position, total):
             else:
                 sections.append(markup)
     # Older/synthetic definitions may lack an explicit inventory block.
-    if "artefatos_macro" not in shortcuts and flow_anchors:
+    if not reader.show_responsibility_badges and "artefatos_macro" not in shortcuts and flow_anchors:
         anchor = f"{phase_id}-inventory"
         shortcuts["artefatos_macro"] = anchor
         highlights.append((True, f'<section class="phase-records">{phase_records(reader, key, None, "artefatos_macro", anchor)}</section>'))
@@ -395,6 +393,9 @@ def phase_detail(reader, key, position, total):
         activity_section = ""
     resources = ("".join(markup for _, markup in sorted(highlights, key=lambda group: group[0]))
                  + enablers + phase_guides(reader, page, guide_ids) + guidance)
+    if reader.show_responsibility_badges:
+        resources += (f'<p class="phase-document-link"><a href="{destination}" data-document-navigation>'
+                      'Documentação da macroatividade</a></p>')
     # Layout-only wrapper: the resource disclosures are peers, not a titled group.
     resources_markup = f'<div class="phase-resources">{resources}</div>' if resources else ""
     return f"""
@@ -603,6 +604,9 @@ def role_dialog(reader):
             context = reader.context_roles.get(macro_key, {}).get(key)
             activity_ids = [item["atividade_id"] for item in macro.get("subatividades", ())]
             activity_ids = [activity for activity in activity_ids if activity in operations]
+            if reader.show_responsibility_badges:
+                activity_ids = [activity for activity in activity_ids if reader.role_result_activity(key, activity)]
+                context = None
             if not context and not activity_ids:
                 continue
             mapped.update(activity_ids)
@@ -610,7 +614,8 @@ def role_dialog(reader):
             for activity in activity_ids:
                 title = reader.activities[activity]["nome"]
                 link = map_link(reader, macro_key, title, activity=activity, icon_only=True)
-                detail = reader.role_activity_detail(reader.index, key, activity)
+                detail = (reader.role_result_detail(reader.index, key, activity) if reader.show_responsibility_badges
+                          else reader.role_activity_detail(reader.index, key, activity))
                 activities.append(
                     f'<li><details class="map-role-activity" data-role-activity-detail="{escape(activity, quote=True)}">'
                     f'<summary tabindex="0"><span class="map-role-chevron" aria-hidden="true"></span>'
@@ -630,14 +635,18 @@ def role_dialog(reader):
             )
         contexts = []
         for activity in sorted(operations.keys() - mapped):
+            if reader.show_responsibility_badges and not reader.role_result_activity(key, activity):
+                continue
             item = reader.activities[activity]
             links = " · ".join(map_link(reader, macro_key, reader.macros[macro_key]["nome"])
                                for macro_key in item.get("macro_ids", ()) if macro_key in reader.macro_index)
             reference = f'<p>{links}</p>' if links else ""
-            detail = reader.role_activity_detail(reader.index, key, activity)
+            detail = (reader.role_result_detail(reader.index, key, activity) if reader.show_responsibility_badges
+                      else reader.role_activity_detail(reader.index, key, activity))
             contexts.append(f'<li>{escape(item["nome"])}{reference}{detail}</li>')
         extras = "".join(contexts)
-        extra_list = f'<h3>Outras participações</h3><ul>{extras}</ul>' if extras else ""
+        extra_title = "Outros contextos de execução" if reader.show_responsibility_badges else "Outras participações"
+        extra_list = f'<h3>{extra_title}</h3><ul>{extras}</ul>' if extras else ""
         count = f'{len(phases)} {"macroatividade" if len(phases) == 1 else "macroatividades"}'
         classic = href(reader.index, reader.role_pages[key])
         cards.append(
@@ -645,13 +654,15 @@ def role_dialog(reader):
             f'{avatars}<strong>{name}</strong><small>{count}</small></a>'
         )
         profile = (
-            '<h2>Responsabilidades por macroatividade</h2>' + "".join(phases)
+            ('<h2>Atividades sob sua responsabilidade</h2>' if reader.show_responsibility_badges
+             else '<h2>Responsabilidades por macroatividade</h2>') + "".join(phases)
             if phases else '<p>Sem participação vinculada às etapas do mapa nesta versão.</p>'
         )
+        full_label = "Ver ficha completa" if reader.show_responsibility_badges else "Ver responsabilidades completas"
         profiles.append(
             f'<article class="map-role-profile" data-map-role-detail="{escape(key, quote=True)}" hidden>'
             f'<div class="map-role-hero">{avatars}<div><h2>{name}</h2><p>{count}</p></div></div>'
-            f'<div class="map-role-content">{profile}{extra_list}<a href="{classic}">Ver responsabilidades completas</a></div></article>'
+            f'<div class="map-role-content">{profile}{extra_list}<a href="{classic}">{full_label}</a></div></article>'
         )
     return f"""
 <dialog class="playbook-search playbook-library playbook-role-dialog" aria-label="Papéis e responsabilidades" data-map-library="playbook-team">

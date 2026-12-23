@@ -12,6 +12,7 @@ import unicodedata
 from urllib.parse import quote
 
 from tools.process_studio.artifact_types import artifact_icon
+from tools.process_studio.activity_focus import activity_focus, RESULT_OPERATIONS, DECISION_TYPES
 from tools.process_studio.responsibilities import LABELS, badges as responsibility_badges
 from tools.process_studio.adapter import ProcessInputError, read_process
 from tools.character_library import LIBRARY, asset_path, process_role_characters
@@ -25,7 +26,7 @@ from tools.process_studio.playbook import (
 from tools.process_studio.process_map import build_map, main_flow_body, map_body, read_portraits
 from tools.process_studio.preview import (
     ARTIFACT_STATES, PROCESS_STATES, artifact_body, card, artifact_actions, artifact_action_badges, artifact_condition_legend,
-    href, label, ordered_activity_artifacts, ordered_macro_artifacts, page_html, paragraph, section, segment, write_preview,
+    href, label, ordered_activity_artifacts, ordered_macro_artifacts, page_html, paragraph, section, segment, text_list, write_preview,
 )
 
 
@@ -395,13 +396,20 @@ class ProcessReader:
                          f'<p><strong>Evidência</strong> {escape(rule["evidencia"])}</p>{returns}</li>')
         return '<ul class="exception-rules">' + "".join(items) + '</ul>' if items else ""
 
-    def flow_html(self, page, activity, *, heading=True, artifact_ids=None):
+    def flow_html(self, page, activity, *, heading=True, artifact_ids=None, result_text=False):
         rows = []
         keys = ([row["artefato_id"] for row in ordered_activity_artifacts(activity, self.artifacts, self.operations)]
                 if artifact_ids is None else artifact_ids)
         for key in keys:
             artifact = self.artifacts[key]
-            badges = artifact_action_badges(artifact, activity["id"], self.operations)
+            badges = artifact_action_badges(artifact, activity["id"], self.operations, result_text=result_text)
+            if result_text:
+                link = href(page, self.artifact_pages[key])
+                rows.append((key,
+                    f'<li><span class="artifact-row-content"><a class="artifact-result-link" href="{link}">'
+                    f'{artifact_icon(artifact)}<span>{escape(artifact["nome"])}</span></a>'
+                    f'<span class="artifact-actions">{badges}</span></span></li>'))
+                continue
             rows.append((key,
                 f'<li>{artifact_icon(artifact)}<span class="artifact-row-content">'
                 f'{linked(page, self.artifact_pages[key], artifact["nome"])}'
@@ -417,7 +425,7 @@ class ProcessReader:
             body = disclosure(self, activity["id"], "artifacts", rows, wrap)
         else:
             body = wrap([markup for _, markup in rows])
-        return title + body + artifact_condition_legend(body)
+        return title + body + ("" if result_text else artifact_condition_legend(body))
 
     def activity_parts(self, block_ids):
         """Separate narrative, applicability, AI guidance and artifact references."""
@@ -717,6 +725,94 @@ class ProcessReader:
             for category, rows in groups.items()
         )
 
+    def result_responsibilities(self, role_id, activity_id, artifact_id):
+        """Exact, formal result assignments for all three reading perspectives."""
+        names = {self.operations.get(code, {}).get("nome", code) for code in RESULT_OPERATIONS}
+        groups = self.role_badges.get(role_id, {}).get(activity_id, {}).get(artifact_id, {})
+        return {
+            kind: [row for row in rows if row["operation"] in names]
+            for kind, rows in groups.items()
+            if (kind == "executa" or kind in DECISION_TYPES)
+            and any(row["operation"] in names for row in rows)
+        }
+
+    def role_result_activity(self, role_id, activity_id):
+        if any(self.result_responsibilities(role_id, activity_id, art)
+               for art in self.role_badges.get(role_id, {}).get(activity_id, {})):
+            return True
+        activity = self.activities[activity_id]
+        focus = activity_focus(activity, self.artifacts, self.roles, self.relevance.get(activity_id))
+        # A.1: formal executor of an activity with no result artifact.
+        return not (focus["results"] or focus["other_results"]) and role_id in focus["executors"]
+
+    @staticmethod
+    def profile_disclosure(title, body):
+        return (f'<details class="focus-profile-disclosure"><summary>{escape(title)}</summary>'
+                f'<div>{body}</div></details>') if body else ""
+
+    def profile_artifact_link(self, route, artifact_id):
+        artifact = self.artifacts[artifact_id]
+        return (f'<a class="focus-profile-badge" href="{href(route, self.artifact_pages[artifact_id])}">'
+                f'{artifact_icon(artifact)}<span>{escape(artifact["nome"])}</span></a>')
+
+    def profile_operations(self, groups, subject):
+        # Group by exact operation and responsibility, not the artifact's aggregate operations.
+        controls = []
+        for kind, rows in groups.items():
+            operations = dict.fromkeys(row["operation"] for row in rows)
+            responsibility = LABELS.get(kind, kind.replace("_", " ").capitalize())
+            for operation in operations:
+                details = [{**row, "responsibility": responsibility} for row in rows
+                           if row["operation"] == operation]
+                payload = escape(json.dumps(details, ensure_ascii=False), quote=True)
+                name = operation if kind == "executa" else f"{operation} ({responsibility})"
+                aria = escape(f"{name} · {subject}", quote=True)
+                controls.append(f'<button type="button" class="focus-profile-operation" '
+                                f'data-responsibility="{payload}" aria-label="{aria}">{escape(name)}</button>')
+        return ('<span class="focus-profile-operations">' +
+                '<span aria-hidden="true"> · </span>'.join(controls) + '</span>') if controls else ""
+
+    def role_result_detail(self, route, role_id, activity_id):
+        rows = []
+        for artifact_id in self.role_badges.get(role_id, {}).get(activity_id, {}):
+            groups = self.result_responsibilities(role_id, activity_id, artifact_id)
+            if groups:
+                rows.append(f'<li>{self.profile_artifact_link(route, artifact_id)}'
+                            f'{self.profile_operations(groups, self.artifacts[artifact_id]["nome"])}</li>')
+        return ('<ul class="focus-profile-results">' + "".join(rows) + '</ul>') if rows else (
+            '<p class="focus-profile-empty">Sem artefato resultante previsto para este papel.</p>')
+
+    def artifact_result_activities(self, route, artifact):
+        rows = []
+        key = artifact["id"]
+        for aid in dict.fromkeys(i["atividade_id"] for i in artifact.get("interacoes", [])):
+            actions = artifact_action_badges(artifact, aid, self.operations, result_text=True)
+            if not actions:
+                continue
+            assignments = []
+            for rid in self.roles:
+                groups = self.result_responsibilities(rid, aid, key)
+                if not groups:
+                    continue
+                role = self.roles[rid]["nome"]
+                # For the artifact fiche, the role link opens the same role profile
+                # when inside the map reader, and its formal page otherwise.
+                macro = next((m for m, row in self.macro_index.items()
+                              if any(a["atividade_id"] == aid for a in row["subatividades"])), None)
+                context = f' data-role-macro="{escape(macro, quote=True)}"' if macro else ""
+                badge = (f'<a class="focus-profile-badge" data-map-role="{escape(rid, quote=True)}" '
+                         f'data-role-activity="{escape(aid, quote=True)}"{context} '
+                         f'href="{href(route, self.role_pages[rid])}">{self.role_portrait(route, rid)}'
+                         f'<span>{escape(role)}</span></a>')
+                assignments.append(f'<li>{badge}{self.profile_operations(groups, role)}</li>')
+            detail = ('<ul class="focus-profile-results">' + "".join(assignments) + '</ul>') if assignments else (
+                f'<p class="focus-profile-empty">Responsável não especificado na operação.</p>'
+                f'<span class="artifact-actions">{actions}</span>')
+            rows.append(f'<li class="artifact-profile-activity focus-profile-activity" data-result-activity="{escape(aid, quote=True)}">'
+                        f'{self.activity_link(route, aid)}{detail}</li>')
+        return '<ul class="focus-profile-activities">' + "".join(rows) + '</ul>' if rows else (
+            '<p class="focus-profile-empty">Sem atividade de geração ou transformação prevista.</p>')
+
     def artifact_page(self, key, artifact, origin):
         route = self.artifact_pages[key]
         activity_ids = dict.fromkeys(item["atividade_id"] for item in artifact.get("interacoes", []))
@@ -730,19 +826,44 @@ class ProcessReader:
             f' — {escape(item["relacao"])}</li>' for item in artifact.get("relacionamentos", [])
             if item["artefato_id"] in self.artifact_pages
         )
-        body = artifact_body(
-            artifact, {role_id: role["nome"] for role_id, role in self.roles.items()},
-            href(route, self.artifact_index), back_label="Voltar ao catálogo",
-            linked_roles={role_id: href(route, target) for role_id, target in self.role_pages.items()},
-        )
-        body += self.journey_backlinks(route, self.journey_artifacts.get(key))
-        body += section("Atividades relacionadas", f"<ul>{activities}</ul>" + artifact_condition_legend(activities) if activities else "")
         exceptional = "".join(
             f'<li>{self.exception_link(route, rule)} · {escape(self.operations[rule["operacao"]]["nome"])}</li>'
             for rule in self.exceptions_by_artifact.get(key, ()))
-        body += section("Regras de exceção relacionadas", f"<ul>{exceptional}</ul>" if exceptional else "")
-        body += section("Artefatos relacionados", f"<ul>{related}</ul>" if related else "")
-        body += guide_links_html(self, route, [g for g, row in self.guides.items() if key in row.get("artifactIds", [])])
+        guides = guide_links_html(self, route, [g for g, row in self.guides.items() if key in row.get("artifactIds", [])])
+        if self.show_responsibility_badges:
+            role_rows = "".join(
+                f'<li>{linked(route, self.role_pages[item["papel_id"]], self.roles[item["papel_id"]]["nome"])}'
+                f' — {escape(item["contribuicao"])}</li>' for item in artifact.get("papeis", []))
+            def items(values):
+                return f"<ul>{values}</ul>" if values else ""
+            more = (
+                self.profile_disclosure("Conteúdo mínimo", text_list(artifact.get("conteudo_minimo", [])))
+                + self.profile_disclosure("Critérios de suficiência", text_list(artifact.get("criterios_suficiencia", [])))
+                + self.profile_disclosure("Aplicabilidade", paragraph(artifact.get("aplicabilidade")))
+                + self.profile_disclosure("Representação", paragraph(artifact.get("representacoes")))
+                + self.profile_disclosure("Fonte oficial sugerida", paragraph(artifact.get("fonte_oficial_sugerida", {}).get("orientacao")))
+                + self.profile_disclosure("Artefatos relacionados", items(related))
+                + self.profile_disclosure("Regras de exceção", items(exceptional))
+                + self.profile_disclosure("Guias e técnicas", guides)
+                + self.profile_disclosure("Vínculos e participações completos",
+                    items(role_rows) + items(activities) + artifact_condition_legend(activities))
+                + self.journey_backlinks(route, self.journey_artifacts.get(key))
+            )
+            body = ('<div class="focus-profile">' + paragraph(artifact.get("finalidade"))
+                    + section("Onde é gerado ou transformado", self.artifact_result_activities(route, artifact))
+                    + self.profile_disclosure("Mais detalhes", more)
+                    + f'<p><a href="{href(route, self.artifact_index)}">Voltar ao catálogo</a></p></div>')
+        else:
+            body = artifact_body(
+                artifact, {role_id: role["nome"] for role_id, role in self.roles.items()},
+                href(route, self.artifact_index), back_label="Voltar ao catálogo",
+                linked_roles={role_id: href(route, target) for role_id, target in self.role_pages.items()},
+            )
+            body += self.journey_backlinks(route, self.journey_artifacts.get(key))
+            body += section("Atividades relacionadas", f"<ul>{activities}</ul>" + artifact_condition_legend(activities) if activities else "")
+            body += section("Regras de exceção relacionadas", f"<ul>{exceptional}</ul>" if exceptional else "")
+            body += section("Artefatos relacionados", f"<ul>{related}</ul>" if related else "")
+            body += guides
         states = tuple(value for value in (
             artifact.get("tipo"), label(artifact.get("status_ficha", ""), ARTIFACT_STATES),
         ) if value)
@@ -818,13 +939,40 @@ class ProcessReader:
             for rules in self.exceptions_by_activity.values() for rule in rules
             if any(role["papel_id"] == key for role in rule["responsabilidades"])
         )
-        body = (
-            section("Como atua nas macroatividades", f"<ul>{context}</ul>" if context else "")
-            + section("Responsabilidades por atividade", f"<ul>{responsibilities}</ul>" if responsibilities else "")
-            + section("Contribuições em artefatos", f"<ul>{contributions}</ul>" if contributions else "")
-            + section("Participações em exceções", f"<ul>{exceptions}</ul>" if exceptions else "")
-        )
-        body += guide_links_html(self, route, [g for g, row in self.guides.items() if key in row.get("roleIds", [])])
+        guides = guide_links_html(self, route, [g for g, row in self.guides.items() if key in row.get("roleIds", [])])
+        if self.show_responsibility_badges:
+            phases = []
+            mapped = set()
+            for macro_id, macro in self.macro_index.items():
+                ids = [a["atividade_id"] for a in macro["subatividades"]
+                       if self.role_result_activity(key, a["atividade_id"])]
+                if not ids:
+                    continue
+                mapped.update(ids)
+                rows = "".join(f'<li data-result-activity="{escape(aid, quote=True)}">{self.activity_link(route, aid)}'
+                               f'{self.role_result_detail(route, key, aid)}</li>' for aid in ids)
+                phases.append(self.profile_disclosure(self.macros[macro_id]["nome"],
+                    f'<ul class="focus-profile-activities">{rows}</ul>'))
+            extra = [aid for aid in self.role_operations[key] if aid not in mapped
+                     and self.role_result_activity(key, aid)]
+            if extra:
+                phases.append(self.profile_disclosure("Outros contextos de execução", "".join(
+                    f'<p>{self.activity_link(route, aid)}</p>{self.role_result_detail(route, key, aid)}' for aid in extra)))
+            more = (self.profile_disclosure("Como atua nas macroatividades", f"<ul>{context}</ul>" if context else "")
+                    + self.profile_disclosure("Responsabilidades completas", f"<ul>{responsibilities}</ul>" if responsibilities else "")
+                    + self.profile_disclosure("Contribuições em artefatos", f"<ul>{contributions}</ul>" if contributions else "")
+                    + self.profile_disclosure("Participações em exceções", f"<ul>{exceptions}</ul>" if exceptions else "")
+                    + self.profile_disclosure("Guias e técnicas", guides))
+            body = ('<div class="focus-profile">' + section("Atividades sob sua responsabilidade",
+                    "".join(phases) or '<p>Sem atividades de execução ou decisão vinculadas.</p>')
+                    + self.profile_disclosure("Mais detalhes", more) + '</div>')
+        else:
+            body = (
+                section("Como atua nas macroatividades", f"<ul>{context}</ul>" if context else "")
+                + section("Responsabilidades por atividade", f"<ul>{responsibilities}</ul>" if responsibilities else "")
+                + section("Contribuições em artefatos", f"<ul>{contributions}</ul>" if contributions else "")
+                + section("Participações em exceções", f"<ul>{exceptions}</ul>" if exceptions else "")
+            ) + guides
         body = body or "<p>Sem vínculos no catálogo desta versão.</p>"
         self.page(route, role["nome"], self.role_portrait(route, key) + body,
                   (*origin, ("Papéis", self.role_index)), key)
@@ -834,6 +982,7 @@ class ProcessReader:
         section_macros = {row["secao_id"]: key for key, row in self.macro_index.items()}
         activity_blocks = {}
         section_topics = {}
+        inventory_topics = set()
         for key, macro in self.macro_index.items():
             topic = ""
             for block_id in self.sections[macro["secao_id"]]["bloco_ids"]:
@@ -841,6 +990,8 @@ class ProcessReader:
                 if block.get("estilo") == "Heading2":
                     topic = block.get("texto", "")
                 section_topics[block_id] = topic
+                if block.get("modo") in {"responsabilidades_macro", "artefatos_macro", "fluxo_macro"}:
+                    inventory_topics.add((macro["secao_id"], topic))
             for activity in macro.get("subatividades", ()):
                 for block_id in activity.get("conteudo_bloco_ids", ()):
                     activity_blocks[block_id] = activity["atividade_id"]
@@ -874,6 +1025,10 @@ class ProcessReader:
                     fields["ia"] = True
                 if self.guides and section_topics.get(key, "").strip().casefold() == RELATED_DOCUMENTATION:
                     # The complete document keeps these references and their original anchors.
+                    fields = {"titulo": section_topics[key], "tipo": "Trecho"}
+                elif self.show_responsibility_badges and (block["secao_id"], section_topics.get(key)) in inventory_topics:
+                    # The focused map deliberately omits duplicated inventories; the
+                    # original section and its anchors remain available in the reader.
                     fields = {"titulo": section_topics[key], "tipo": "Trecho"}
                 elif "estacao" in fields:
                     fields["bloco"] = key

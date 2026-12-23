@@ -90,10 +90,15 @@ def artifact_action_details(artifact, activity_id, operations=None):
     ] or [{"label": "Ação não especificada", "tone": "unspecified", "conditions": []}]
 
 
-def artifact_action_badges(artifact, activity_id, operations=None):
+def artifact_action_badges(artifact, activity_id, operations=None, *, result_text=False):
     markup = []
     for item in artifact_action_details(artifact, activity_id, operations):
         name, tone, conditions = item["label"], item["tone"], item["conditions"]
+        if result_text:
+            if tone not in {"created", "updated", "validated", "completed", "published"}:
+                continue
+            name = {"created": "Criar", "updated": "Atualizar", "validated": "Validar",
+                    "completed": "Concluir", "published": "Publicar"}[tone]
         cls = f"artifact-action action-{tone}"
         # An operation can occur on both paths: preserve both badges and conditions.
         for flow in ("normal", "alternativo"):
@@ -115,7 +120,8 @@ def artifact_action_badges(artifact, activity_id, operations=None):
                 markup.append(f'<span class="{cls}">{escape(name)}</span>')
         if not conditions:
             markup.append(f'<span class="{cls}">{escape(name)}</span>')
-    return "".join(markup)
+    return ('<span class="artifact-operation-separator" aria-hidden="true"> · </span>'.join(markup)
+            if result_text else "".join(markup))
 
 
 def artifact_condition_legend(markup):

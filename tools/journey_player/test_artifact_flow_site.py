@@ -28,11 +28,12 @@ def verify(site):
                     page.locator('.playbook-phases [data-map-select="D"]').click()
                     section = page.locator('[data-station-detail="D"] .phase-activity').first
                     section.locator(":scope > details > summary").click()
-                    normal = section.locator('button[data-operation-title="PRD · Criado"]')
+                    normal = section.locator('button[data-operation-title="PRD · Criar"]')
                     def check_badge(badge, branch):
                         assert badge.is_visible()
                         assert badge.locator("svg").count() == int(branch)
-                        assert badge.evaluate("e=>getComputedStyle(e).borderStyle") == ("dashed" if branch else "solid")
+                        assert badge.evaluate("e=>getComputedStyle(e).borderStyle") == (
+                            "none" if not branch else "dashed")
                         if width < 500: badge.tap()
                         else: badge.focus(); page.keyboard.press("Enter")
                         dialog = page.locator("dialog.artifact-condition-dialog")
@@ -49,36 +50,65 @@ def verify(site):
                         complementary.click()
                     section.get_by_text("Regras de exceção", exact=True).click()
                     assert section.locator(".exception-rules").get_by_role("link", name="Defeito").first.is_visible()
-                    roles_section = page.locator('[data-station-detail="D"] .phase-records details.phase-section').filter(
-                        has=page.locator("summary", has_text="Papéis e responsabilidades")
-                    )
-                    roles_section.locator(":scope > summary").click()
-                    assert roles_section.locator("summary", has_text="Orientações de responsabilidade").count() == 1
-                    macro_role = roles_section.locator('[data-role-macro="D"][data-map-role="RS"]:not([data-role-activity])')
-                    expected_contribution = (
-                        "Conduzir a definição da solução, alinhar problema, valor, escopo de alto nível e critérios de sucesso."
-                    )
+                    assert page.locator('[data-station-detail="D"] .phase-records').count() == 0
+                    assert section.locator('[data-map-role="AN"]').count() == 0
+                    assert section.locator(".artifact-result-link").count() >= 1
+                    assert section.locator(".action-consulted").count() == 0
+                    # Main role view shows only result assignments and formal decisions.
                     role_dialog = page.locator('[data-map-library="playbook-team"]')
-                    if width >= 500:
-                        macro_role.hover()
-                        tip = page.get_by_role("tooltip")
-                        assert tip.is_visible()
-                        assert tip.inner_text().strip() == expected_contribution
-                        macro_role.click()
-                        assert page.locator('[data-map-role-detail="RS"]').is_visible()
-                        assert not page.get_by_role("tooltip").is_visible()
-                        role_dialog.locator("[data-library-close]").click()
-                        page.wait_for_function(
-                            """() => document.activeElement?.matches('[data-role-macro="D"][data-map-role="RS"]:not([data-role-activity])')"""
-                        )
-                        assert not page.get_by_role("tooltip").is_visible()
+                    section.locator('[data-map-role="RS"]').click()
+                    assert role_dialog.is_visible()
+                    profile = role_dialog.locator('[data-map-role-detail="RS"]')
+                    assert profile.is_visible()
+                    assert profile.locator('[data-role-activity-detail="D.1"]').evaluate("e=>e.open")
+                    result = profile.locator('[data-role-activity-detail="D.1"]')
+                    assert result.locator(".focus-profile-badge").count()
+                    assert result.locator(".role-responsibility-badge").count() == 0
+                    operation = result.get_by_role("button", name="Criar · PRD", exact=True)
+                    if width < 500:
+                        operation.tap()
                     else:
-                        macro_role.tap()
-                        assert page.locator('[data-map-role-detail="RS"]').is_visible()
-                        assert not page.get_by_role("tooltip").is_visible()
-                        role_dialog.locator("[data-library-close]").click()
-                    section.locator('[data-map-role="AN"]').click()
-                    responsibility = page.get_by_role("button", name="Colabora · Iniciativa", exact=True)
+                        operation.focus()
+                        page.keyboard.press("Enter")
+                    assert "Executa · Criar" in page.get_by_role("tooltip").inner_text()
+                    page.keyboard.press("Escape")
+                    assert not page.get_by_role("tooltip").is_visible()
+                    role_dialog.locator("[data-library-close]").click()
+
+                    # The artifact fiche exposes only the real responsible roles per producing
+                    # activity; consultation is available in the collapsed complete record.
+                    page.goto((current / "artefatos/ART-004.html").resolve().as_uri())
+                    main = page.locator(".focus-profile")
+                    assert main.locator("[data-result-activity]").count() == 4
+                    d4 = main.locator('[data-result-activity="D.4"]')
+                    assert d4.locator('[data-map-role="RS"]').count() == 1
+                    assert d4.locator('[data-map-role="AN"]').count() == 0
+                    assert main.locator('[data-result-activity="A.1"]').count() == 0
+                    d4.locator('[data-map-role="RS"]').click()
+                    page.wait_for_url("**/papeis/RS.html")
+                    profile = page.locator(".focus-profile")
+                    profile.locator(".focus-profile-disclosure > summary").filter(has_text="Descobrir Solução").click()
+                    back_to_artifact = profile.locator('[data-result-activity="D.4"] .focus-profile-badge[href$="ART-004.html"]')
+                    assert back_to_artifact.is_visible()
+                    back_to_artifact.click()
+                    page.wait_for_url("**/artefatos/ART-004.html")
+                    main = page.locator(".focus-profile")
+                    more = main.locator(":scope > details")
+                    assert not more.evaluate("e=>e.open")
+                    more.locator(":scope > summary").click()
+                    complete = more.get_by_text("Vínculos e participações completos", exact=True)
+                    complete.click()
+                    assert more.locator(".action-consulted").first.is_visible()
+                    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
+
+                    # Collaboration is retained in the complete role record, not the focus.
+                    page.goto((current / "papeis/AN.html").resolve().as_uri())
+                    main = page.locator(".focus-profile")
+                    assert main.locator('[data-result-activity="D.1"]').count() == 0
+                    main.locator(":scope > details > summary").click()
+                    main.get_by_text("Responsabilidades completas", exact=True).click()
+                    responsibility = main.locator('li:has(> a[href$="#SEC-02-B0010"])').get_by_role(
+                        "button", name="Colabora · Iniciativa", exact=True)
                     if width < 500:
                         responsibility.tap()
                     else:
