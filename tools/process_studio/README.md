@@ -78,6 +78,8 @@ python -m http.server 8765 --bind 127.0.0.1 --directory /caminho/para/previa
 
 Abra `/processes/cpqd-desenvolver-software/<versão>/mapa-3d.html`. O seletor permite trocar a revisão. Comece pelas macroatividades ou busque por um ID como `ART-004`. A ficha permite seguir cada conexão e consultar os registros de origem, inclusive quando uma camada ou um conector estiver oculto. As setas indicam transições, hierarquia, fluxos com entrada ou saída declarada e o sentido do registro nas relações entre artefatos.
 
+Para consultar habilitadores, busque pelo nome ou ID ou use **Exibir todos** com a camada **Habilitadores** ativa. O conector **Aplicação de habilitadores** leva à orientação registrada para a macroatividade ou subatividade e indica a fonte. A ficha do nó leva à documentação do habilitador na mesma revisão.
+
 O build padrão omite a prévia e suas dependências. A projeção fica em `relationship_map.py` e usa as entidades e os relacionamentos da revisão carregada. Os dados permanecem versionados na fonte formal. A página usa Canvas para as projeções 3D e 2D e oferece busca, filtros e fichas em HTML navegável por teclado.
 
 ## Mapa ilustrado local

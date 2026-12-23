@@ -13,13 +13,13 @@ ASSETS = Path(__file__).with_name("relationship_map")
 PAGE = "mapa-3d.html"
 NODE_TYPES = {
     "macro": "Macroatividades", "activity": "Subatividades", "context": "Contextos adicionais",
-    "role": "Papéis", "artifact": "Artefatos",
+    "role": "Papéis", "artifact": "Artefatos", "enabler": "Habilitadores",
 }
 EDGE_TYPES = {
     "hierarchy": "Hierarquia", "transition": "Transições", "flow": "Fluxo informacional",
     "operation": "Operações de artefato", "assignment": "Atuação na atividade",
     "macro-role": "Atuação na macroatividade", "artifact-role": "Papel no artefato",
-    "dependency": "Relações entre artefatos",
+    "dependency": "Relações entre artefatos", "enabler-guidance": "Aplicação de habilitadores",
 }
 FLOW_LABELS = {
     "entrada": "Entrada", "saida": "Saída", "intermediario": "Intermediário",
@@ -96,6 +96,22 @@ def project(reader):
         })
 
     activity_keys = {row["id"]: key for key, row in nodes.items() if row["kind"] in ("activity", "context")}
+    for key, row in reader.enablers.items():
+        node("enabler", row, reader.enabler_pages[key], {
+            "Descrição": row["descricao"], "Propósito": row["proposito"],
+            "Orientação geral": row["orientacao"], "Benefícios": row["beneficios"],
+        })
+    for target, entries in reader.enabler_guidance.items():
+        target_key = f"macro:{target}" if target in reader.macros else activity_keys[target]
+        for key, entry in entries.items():
+            fields = {"Orientação": entry["texto"]}
+            if entry.get("blocos"):
+                fields["Blocos de origem"] = entry["blocos"]
+                source = "process.json · estrutura.blocos"
+            else:
+                source = f"enablers.json · orientacoes[{target}][{key}]"
+            relate("enabler-guidance", f"enabler:{key}", target_key, source, fields)
+
     for aid, row in reader.activities.items():
         for flow in row.get("fluxo_artefatos", ()):
             artifact = f"artifact:{flow['artefato_id']}"

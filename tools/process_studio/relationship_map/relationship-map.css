@@ -154,6 +154,7 @@ canvas:active { cursor: grabbing; }
 [data-kind="context"] { --node-color: var(--color-pink); transform: rotate(45deg) scale(.85); }
 [data-kind="role"] { --node-color: var(--color-peach); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
 [data-kind="artifact"] { --node-color: var(--color-mint); clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); }
+[data-kind="enabler"] { --node-color: var(--color-indigo); clip-path: polygon(50% 0, 100% 38%, 81% 100%, 19% 100%, 0 38%); }
 
 @media (max-width: 1000px) {
   .workspace { grid-template-columns: minmax(0, 1fr) minmax(230px, 28%); }

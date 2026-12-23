@@ -84,6 +84,7 @@
       });
     }
     ring(kind('context'), 93, -.35, 74);
+    ring(kind('enabler'), 130, .12, 117);
     ring(kind('role'), 305, -.2, 100);
     const artifacts = kind('artifact');
     ring(artifacts.filter((_, index) => index % 2 === 0), 390, 0, 158);
@@ -111,7 +112,7 @@
         if (!showAll && node.kind !== 'macro') {
           for (const edge of adjacent.get(node.key)) {
             const related = nodes.get(edge.start === node.key ? edge.end : edge.start);
-            if (allowedEdge(edge) && (related.kind === 'role' || related.kind === 'artifact')) {
+            if (allowedEdge(edge) && ['role', 'artifact', 'enabler'].includes(related.kind)) {
               candidates.add(related.key);
             }
           }
@@ -305,7 +306,7 @@
     const color = key => styles.getPropertyValue(`--color-${key}`).trim();
     const theme = key => styles.getPropertyValue(`--map-${key}`).trim();
     const colors = { macro: color('violet'), activity: color('blue'), context: color('pink'),
-      role: color('peach'), artifact: color('mint') };
+      role: color('peach'), artifact: color('mint'), enabler: color('indigo') };
     const showLabels = $('#labels').checked;
     const scale = Math.min(width / 950, height / 730) * camera.zoom * (showAll || expanded.size || selection ? 1 : 1.65);
     const placed = new Map(visibleNodes.map(key => {
@@ -353,7 +354,7 @@
       context.strokeStyle = key === selection ? theme('focus') : theme('text');
       context.lineWidth = key === selection ? 3 : 1;
       context.beginPath();
-      const sides = { macro: 4, role: 3, context: 4, artifact: 6 }[node.kind];
+      const sides = { macro: 4, role: 3, context: 4, artifact: 6, enabler: 5 }[node.kind];
       if (sides) {
         const offset = node.kind === 'macro' ? Math.PI / 4 : -Math.PI / 2;
         for (let index = 0; index < sides; index++) {

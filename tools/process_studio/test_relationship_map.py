@@ -21,7 +21,7 @@ class RelationshipMapTests(unittest.TestCase):
                 model = project(reader)
                 nodes = {row["key"]: row for row in model["nodes"]}
                 self.assertEqual(len(nodes), len(reader.macros) + len(reader.activities) +
-                                 len(reader.roles) + len(reader.artifacts))
+                                 len(reader.roles) + len(reader.artifacts) + len(reader.enablers))
                 self.assertEqual(nodes["context:F.1"]["parents"], [])
                 self.assertEqual(nodes["context:A.X"]["parents"], ["A", "P"])
                 self.assertNotIn("macro:A.X", nodes)
@@ -32,6 +32,28 @@ class RelationshipMapTests(unittest.TestCase):
                     self.assertTrue(edge["records"])
                     self.assertTrue(all(record["source"] for record in edge["records"]))
                 self.assertEqual(model, project(reader))
+
+    def test_enablers_link_to_their_documented_contexts(self):
+        for version, reader in self.registry.readers.items():
+            with self.subTest(version=version):
+                model = project(reader)
+                enablers = {node["id"]: node for node in model["nodes"] if node["kind"] == "enabler"}
+                self.assertEqual(enablers.keys(), reader.enablers.keys())
+                for key, node in enablers.items():
+                    self.assertEqual(node["url"], f"habilitadores/{key}.html")
+                    self.assertEqual(node["fields"]["Propósito"], reader.enablers[key]["proposito"])
+                expected = {(f"enabler:{key}", f"{'macro' if target in reader.macros else 'activity'}:{target}"): entry
+                            for target, entries in reader.enabler_guidance.items() for key, entry in entries.items()}
+                edges = {(edge["start"], edge["end"]): edge for edge in model["edges"]
+                         if edge["kind"] == "enabler-guidance"}
+                self.assertEqual(edges.keys(), expected.keys())
+                for endpoints, entry in expected.items():
+                    edge = edges[endpoints]
+                    self.assertFalse(edge["directed"])
+                    record, = edge["records"]
+                    self.assertEqual(record["fields"]["Orientação"], entry["texto"])
+                    self.assertEqual(record["fields"].get("Blocos de origem"), entry.get("blocos"))
+                    self.assertTrue(record["source"].startswith("process.json" if entry.get("blocos") else "enablers.json"))
 
     def test_preserves_operation_context_and_directed_input(self):
         reader = self.registry.readers[self.registry.current]
