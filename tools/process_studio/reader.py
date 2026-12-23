@@ -145,6 +145,7 @@ class ProcessReader:
         self.macros = by_id(self.catalog["macroatividades"])
         self.artifacts = by_id(self.catalog["artefatos"])
         self.roles = by_id(self.catalog.get("papeis", []))
+        self.role_descriptions = model.get("role_descriptions", {})
         self.operations = by_id(self.catalog.get("operacoes", []))
         self.activities = {
             row["id"]: row for macro in self.macros.values() for row in macro["subatividades"]

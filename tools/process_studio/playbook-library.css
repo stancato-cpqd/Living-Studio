@@ -103,7 +103,6 @@
 }
 .map-role-overview h3 { margin: 0 0 var(--space-2); }
 .map-role-overview p { margin: 0; max-width: 68ch; line-height: 1.6; }
-.map-role-overview .map-role-source { margin-top: var(--space-2); color: var(--sg-secondary); font-size: .875rem; }
 .map-role-responsibilities, .map-role-resources { margin-top: clamp(22px, 4vw, 36px); }
 .map-role-responsibilities > header {
   display: flex;

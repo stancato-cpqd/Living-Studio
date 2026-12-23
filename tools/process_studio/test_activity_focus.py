@@ -172,7 +172,13 @@ class InverseFocusTests(unittest.TestCase):
         self.assertIn('data-role-activity-detail="D.1"', role)
         self.assertIn("Ajuda a descrever o problema", role)
         self.assertIn("Responsabilidades por atividade", role)
-        self.assertIn("Atuação do papel", role)
+        architect = files[r.role_pages["AR"]]
+        architect_popup = modal.split('data-map-role-detail="AR"', 1)[1].split("</article>", 1)[0]
+        for profile in (architect, architect_popup):
+            overview, participation = profile.split('class="map-role-responsibilities"', 1)
+            self.assertIn("Descrição do papel", overview)
+            self.assertIn("O Arquiteto conduz o desenho técnico da solução", overview)
+            self.assertIn("Avaliar viabilidade, reutilização e restrições técnicas preliminares.", participation)
 
 
 if __name__ == "__main__":

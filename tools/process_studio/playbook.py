@@ -655,17 +655,13 @@ def map_link(reader, key, title, *, activity=None, block=None, compact=False, ic
 
 def role_profile(reader, route, key):
     role = reader.roles[key]
-    description = role.get("proposito") or role.get("descricao")
+    description = role.get("proposito") or role.get("descricao") or reader.role_descriptions.get(key)
     operations = reader.role_operations[key]
     phases = []
     mapped = set()
-    contexts = []
     for macro_key, macro in reader.macro_index.items():
         title = reader.macros[macro_key]["nome"]
         context = reader.context_roles.get(macro_key, {}).get(key)
-        use_in_overview = context and not contexts and not description
-        if context:
-            contexts.append((title, context))
         activity_ids = [item["atividade_id"] for item in macro.get("subatividades", ())
                         if item["atividade_id"] in operations]
         if not activity_ids and not context:
@@ -676,7 +672,7 @@ def role_profile(reader, route, key):
             name = reader.activities[activity]["nome"]
             link = map_link(reader, macro_key, name, activity=activity, icon_only=True, route=route)
             activities.append(role_activity(reader, route, key, activity, link))
-        narrative = f'<p class="map-role-description">{escape(context)}</p>' if context and not use_in_overview else ""
+        narrative = f'<p class="map-role-description">{escape(context)}</p>' if context else ""
         listing = f'<ul class="map-role-activities">{"".join(activities)}</ul>' if activities else ""
         phase_link = map_link(reader, macro_key, title, icon_only=True, route=route)
         phases.append(
@@ -690,10 +686,6 @@ def role_profile(reader, route, key):
     extras = reader.profile_disclosure("Outras participações", f'<ul class="map-role-activities">{related}</ul>' if related else "")
     if description:
         overview = f'<section class="map-role-overview"><h3>Descrição do papel</h3>{paragraph(description)}</section>'
-    elif contexts:
-        title, description = contexts[0]
-        overview = (f'<section class="map-role-overview"><h3>Atuação do papel</h3>'
-                    f'{paragraph(description)}<p class="map-role-source">{escape(title)}</p></section>')
     else:
         overview = ""
     participation = "".join(phases)

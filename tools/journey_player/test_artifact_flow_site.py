@@ -159,7 +159,7 @@ def verify(site):
                     assert profile.is_visible()
                     assert profile.locator('[data-role-activity-detail="D.1"]').evaluate("e=>e.open")
                     result = profile.locator('[data-role-activity-detail="D.1"]')
-                    expect(profile.get_by_role("heading", name="Atuação do papel")).to_be_visible()
+                    expect(profile.get_by_role("heading", name="Responsabilidades por atividade")).to_be_visible()
                     expect(result.locator(".role-activity-contexts")).to_contain_text("Iniciar PRD preliminar")
                     expect(result.locator(".role-activity-contexts")).to_contain_text("Executa · Criar")
                     expect(result.locator(".role-activity-contexts")).to_contain_text("Condição")
