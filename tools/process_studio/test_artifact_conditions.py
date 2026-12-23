@@ -265,6 +265,8 @@ class ArtifactConditionTests(unittest.TestCase):
                             self.assertTrue(tip.is_visible())
                             self.assertIn("Colabora", tip.inner_text())
                             self.assertIn("Ajuda a descrever o problema", tip.inner_text())
+                            self.assertIn("Consultar a origem quando a ideia prosseguir", tip.inner_text())
+                            self.assertNotIn("Contexto da operação", tip.inner_text())
                             self.assertEqual(link.get_attribute("aria-describedby"), "responsibility-tooltip")
                             self.assertTrue(tip.evaluate(
                                 "e=>{const r=e.getBoundingClientRect();"
@@ -294,41 +296,14 @@ class ArtifactConditionTests(unittest.TestCase):
                             page.close()
                 browser.close()
 
-    @unittest.skipIf(os.getenv("ARTIFACT_SKIP_BROWSER") == "1", "explicit local browser unavailable")
-    def test_responsibility_badge_details_only_in_tooltip(self):
-        from playwright.sync_api import sync_playwright
+    def test_role_activity_exposes_actions_and_conditions_as_text(self):
         reader = self.registry.readers["26.12.16"]
-        html = reader.role_activity_detail(reader.index, "AN", "D.1")
-        with sync_playwright() as pw:
-            for engine in ("chromium", "webkit"):
-                browser = getattr(pw, engine).launch()
-                for theme in ("light", "dark"):
-                    for width in (390, 1440):
-                        with self.subTest(engine=engine, theme=theme, width=width):
-                            page = browser.new_page(viewport={"width": width, "height": 820},
-                                                    color_scheme=theme, has_touch=width == 390)
-                            page.set_content("<main>" + html + "</main>")
-                            page.evaluate("(theme)=>document.documentElement.dataset.sgTheme=theme", theme)
-                            page.add_style_tag(path=str(ASSETS / "artifact-conditions.css"))
-                            page.add_script_tag(path=str(ASSETS / "artifact-conditions.js"))
-                            badge = page.get_by_role("button", name="Colabora · Iniciativa", exact=True)
-                            self.assertEqual(badge.inner_text(), "Colabora")
-                            self.assertNotIn("Ajuda a descrever", page.locator("main").inner_text())
-                            if width == 390:
-                                badge.tap()
-                            else:
-                                badge.focus()
-                                page.keyboard.press("Enter")
-                            tip = page.get_by_role("tooltip")
-                            self.assertTrue(tip.is_visible())
-                            self.assertIn("Ajuda a descrever o problema", tip.inner_text())
-                            self.assertNotIn("Criar a Iniciativa", tip.inner_text())
-                            self.assertTrue(tip.evaluate(
-                                "e=>{const r=e.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth}"))
-                            page.keyboard.press("Escape")
-                            self.assertFalse(tip.is_visible())
-                            page.close()
-                browser.close()
+        html = reader.role_profile_activity_detail(reader.index, "AN", "D.1")
+        self.assertIn("Colabora · Criar", html)
+        self.assertIn("Ajuda a descrever o problema", html)
+        self.assertIn("<strong>Condição</strong>", html)
+        self.assertNotIn("Criar a Iniciativa", html)
+        self.assertNotIn("data-responsibility", html)
 
     @unittest.skipIf(os.getenv("ARTIFACT_SKIP_BROWSER") == "1", "explicit local browser unavailable")
     def test_condition_controls_themes_keyboard_and_touch(self):

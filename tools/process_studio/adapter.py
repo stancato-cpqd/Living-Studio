@@ -655,6 +655,21 @@ def read_process(source):
         file = source.with_name(name + ".json")
         if file.exists():
             model[name] = json.loads(file.read_text(), object_pairs_hook=unique_keys, parse_constant=reject_constant)
+    role_profiles = source.parent.parent / "role-profiles" / (source.parent.name + ".json")
+    if role_profiles.is_file():
+        profile = json.loads(role_profiles.read_text(encoding="utf-8-sig"),
+                             object_pairs_hook=unique_keys, parse_constant=reject_constant)
+        process = model["processo"]
+        if not isinstance(profile, dict) or (profile.get("processId"), profile.get("processVersion")) != (
+                process["id"], process["versao_proposta"]):
+            invalid("/role-profiles", "processo ou versão divergente")
+        descriptions = profile.get("descriptions")
+        roles = {row["id"] for row in model["catalogo"].get("papeis", ())}
+        if not isinstance(descriptions, dict) or any(
+                key not in roles or not isinstance(text, str) or not text.strip()
+                for key, text in descriptions.items()):
+            invalid("/role-profiles/descriptions", "papel desconhecido ou descrição inválida")
+        model["role_descriptions"] = descriptions
     # Published source folders are immutable. Editorial reader corrections live beside them,
     # scoped by exact revision and expected original text, not by global substring filters.
     editorial = source.parent.parent / "editorial" / (source.parent.name + ".json")

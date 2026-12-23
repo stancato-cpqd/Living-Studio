@@ -539,9 +539,8 @@ def sidebar_header(reader):
 
 
 def sidebar(reader, nodes):
-    def perspective(target, title, count, art, kind, *, library=True):
-        trigger = f' data-map-library-open="{kind}"' if library else ""
-        return (f'<a class="playbook-card {kind}"{trigger} href="{href(reader.index, target)}">'
+    def perspective(target, title, count, art, kind):
+        return (f'<a class="playbook-card {kind}" data-map-library-open="{kind}" href="{href(reader.index, target)}">'
                 f'<div class="playbook-art" aria-hidden="true">{art}</div>'
                 f'<strong>{title}</strong><small>{count}<span aria-hidden="true">›</span></small></a>')
 
@@ -560,7 +559,7 @@ def sidebar(reader, nodes):
     artifacts = perspective(
         reader.artifact_index, "Artefatos", f"{artifact_count} {'artefato' if artifact_count == 1 else 'artefatos'}",
         f'<img src="{asset_href(reader.index, "artifact-gallery.webp")}" alt="" loading="lazy">',
-        "playbook-artifacts", library=False,
+        "playbook-artifacts",
     ) if artifact_count else ""
     def reference(url, title, symbol, *, count="", library=None, kind="", art=None, document=False):
         trigger = f' data-map-library-open="{library}"' if library else ""
@@ -637,9 +636,9 @@ def search_navigation():
 </nav>"""
 
 
-def map_link(reader, key, title, *, activity=None, block=None, compact=False, icon_only=False):
+def map_link(reader, key, title, *, activity=None, block=None, compact=False, icon_only=False, route=None):
     section = reader.macro_index[key]["secao_id"]
-    target = href(reader.index, reader.section_pages[section])
+    target = href(route or reader.index, reader.section_pages[section])
     if block:
         target += "#" + quote(block, safe="")
     if activity:
@@ -650,99 +649,92 @@ def map_link(reader, key, title, *, activity=None, block=None, compact=False, ic
     if block:
         attrs += f' data-map-block="{escape(block, quote=True)}"'
     if icon_only:
+        destination = "Abrir no mapa" if route in (None, reader.index) else "Ler na documentação"
         return (f'<a href="{target}"{attrs} class="map-role-jump" '
-                f'aria-label="Abrir no mapa: {escape(title, quote=True)}" title="Abrir no mapa">'
+                f'aria-label="{destination}: {escape(title, quote=True)}" title="{destination}">'
                 '<span aria-hidden="true">↗</span></a>')
     if compact:
         return f'<a href="{target}"{attrs} class="phase-lifecycle-link"><span>{escape(title)}</span>{icon("arrow-right")}</a>'
     return f'<a href="{target}"{attrs}>{escape(title)} <span aria-hidden="true">↗</span></a>'
 
 
-def role_dialog(reader):
-    order = {key: i for i, key in enumerate(reader.macros, start=1)}
+def role_profile(reader, route, key):
+    role = reader.roles[key]
+    description = role.get("proposito") or role.get("descricao") or reader.role_descriptions.get(key)
+    operations = reader.role_operations[key]
+    phases = []
+    mapped = set()
+    for macro_key, macro in reader.macro_index.items():
+        title = reader.macros[macro_key]["nome"]
+        context = reader.context_roles.get(macro_key, {}).get(key)
+        activity_ids = [item["atividade_id"] for item in macro.get("subatividades", ())
+                        if item["atividade_id"] in operations]
+        if not activity_ids and not context:
+            continue
+        mapped.update(activity_ids)
+        activities = []
+        for activity in activity_ids:
+            name = reader.activities[activity]["nome"]
+            link = map_link(reader, macro_key, name, activity=activity, icon_only=True, route=route)
+            activities.append(role_activity(reader, route, key, activity, link))
+        narrative = f'<p class="map-role-description">{escape(context)}</p>' if context else ""
+        listing = f'<ul class="map-role-activities">{"".join(activities)}</ul>' if activities else ""
+        phase_link = map_link(reader, macro_key, title, icon_only=True, route=route)
+        phases.append(
+            f'<details class="map-role-phase" data-role-macro-detail="{escape(macro_key, quote=True)}">'
+            f'<summary tabindex="0">{icon(macro_key)}<span class="map-role-heading">{escape(title)}'
+            '<small class="map-role-current" hidden>Macroatividade atual</small></span>'
+            f'{phase_link}<span class="map-role-chevron" aria-hidden="true"></span></summary>'
+            f'<div class="map-role-phase-body">{narrative}{listing}</div></details>'
+        )
+    related = "".join(role_activity(reader, route, key, activity, "") for activity in operations if activity not in mapped)
+    extras = reader.profile_disclosure("Outras participações", f'<ul class="map-role-activities">{related}</ul>' if related else "")
+    if description:
+        overview = f'<section class="map-role-overview"><h3>Descrição do papel</h3>{paragraph(description)}</section>'
+    else:
+        overview = ""
+    participation = "".join(phases)
+    current = ('<button type="button" class="theme-button map-role-context-link" data-role-context-link hidden>'
+               'Ir ao contexto atual</button>' if route == reader.index else "")
+    responsibilities = ('<section class="map-role-responsibilities"><header>'
+                        f'<h3>Responsabilidades por atividade</h3>{current}</header>'
+                        f'{participation}{extras}</section>') if participation or extras else ""
+    references = reader.role_references(route, key)
+    resources = (f'<section class="map-role-resources"><h3>Materiais de referência</h3>'
+                 f'<div>{references}</div></section>') if references else ""
+    body = overview + responsibilities + resources
+    return f'<div class="map-role-content">{body or "<p>Sem vínculos no catálogo desta versão.</p>"}</div>', len(phases)
 
+
+def role_activity(reader, route, key, activity, link):
+    name = escape(reader.activities[activity]["nome"])
+    detail = reader.role_profile_activity_detail(route, key, activity)
+    return (f'<li><details class="map-role-activity" data-role-activity-detail="{escape(activity, quote=True)}">'
+            '<summary tabindex="0"><span class="map-role-chevron" aria-hidden="true"></span>'
+            f'<span class="map-role-heading">{name}<small class="map-role-current" hidden>Atividade atual</small></span>'
+            f'{link}</summary><div class="map-role-activity-body">{detail}</div></details></li>')
+
+
+def role_dialog(reader):
     cards, profiles = [], []
     for key, role in sorted(reader.roles.items(), key=lambda pair: pair[1]["nome"].casefold()):
         name = escape(role["nome"])
         picture = reader.role_portrait(reader.index, key, framed=True)
         avatars = f'<span class="map-role-avatars">{picture}</span>' if picture else ""
-        operations = reader.role_operations[key]
-        phases = []
-        mapped = set()
-        for macro_key, macro in reader.macro_index.items():
-            context = reader.context_roles.get(macro_key, {}).get(key)
-            activity_ids = [item["atividade_id"] for item in macro.get("subatividades", ())]
-            activity_ids = [activity for activity in activity_ids if activity in operations]
-            if reader.show_responsibility_badges:
-                activity_ids = [activity for activity in activity_ids if reader.role_result_activity(key, activity)]
-                context = None
-            if not context and not activity_ids:
-                continue
-            mapped.update(activity_ids)
-            activities = []
-            for activity in activity_ids:
-                title = reader.activities[activity]["nome"]
-                link = map_link(reader, macro_key, title, activity=activity, icon_only=True)
-                detail = (reader.role_result_detail(reader.index, key, activity) if reader.show_responsibility_badges
-                          else reader.role_activity_detail(reader.index, key, activity))
-                activities.append(
-                    f'<li><details class="map-role-activity" data-role-activity-detail="{escape(activity, quote=True)}">'
-                    f'<summary tabindex="0"><span class="map-role-chevron" aria-hidden="true"></span>'
-                    f'<span class="map-role-heading">{escape(title)}'
-                    '<small class="map-role-current" hidden>Atividade atual</small></span>'
-                    f'{link}</summary><div class="map-role-activity-body">{detail}</div></details></li>'
-                )
-            heading = f'{order[macro_key]:02} · {reader.macros[macro_key]["nome"]}'
-            phase_link = map_link(reader, macro_key, heading, icon_only=True)
-            description = f'<p class="map-role-description"><strong>Como atua:</strong> {escape(context)}</p>' if context else ""
-            phases.append(
-                f'<details class="map-role-phase" data-role-macro-detail="{escape(macro_key, quote=True)}">'
-                f'<summary tabindex="0">{icon(macro_key)}<span class="map-role-heading">{escape(heading)}'
-                '<small class="map-role-current" hidden>Macroatividade atual</small></span>'
-                f'{phase_link}<span class="map-role-chevron" aria-hidden="true"></span></summary>'
-                f'<div class="map-role-phase-body">{description}<ul class="map-role-activities">{"".join(activities)}</ul></div></details>'
-            )
-        contexts = []
-        for activity in sorted(operations.keys() - mapped):
-            if reader.show_responsibility_badges and not reader.role_result_activity(key, activity):
-                continue
-            item = reader.activities[activity]
-            links = " · ".join(map_link(reader, macro_key, reader.macros[macro_key]["nome"])
-                               for macro_key in item.get("macro_ids", ()) if macro_key in reader.macro_index)
-            reference = f'<p>{links}</p>' if links else ""
-            detail = (reader.role_result_detail(reader.index, key, activity) if reader.show_responsibility_badges
-                      else reader.role_activity_detail(reader.index, key, activity))
-            contexts.append(f'<li>{escape(item["nome"])}{reference}{detail}</li>')
-        extras = "".join(contexts)
-        extra_title = "Outros contextos de execução" if reader.show_responsibility_badges else "Outras participações"
-        extra_list = f'<h3>{extra_title}</h3><ul>{extras}</ul>' if extras else ""
-        count = f'{len(phases)} {"macroatividade" if len(phases) == 1 else "macroatividades"}'
+        profile, total = role_profile(reader, reader.index, key)
+        count = f'{total} {"macroatividade" if total == 1 else "macroatividades"}'
         classic = href(reader.index, reader.role_pages[key])
         cards.append(
             f'<a class="map-role-card" data-map-role="{escape(key, quote=True)}" href="{classic}">'
             f'{avatars}<strong>{name}</strong><small>{count}</small></a>'
         )
-        profile = (
-            ('<h2>Atividades sob sua responsabilidade</h2>' if reader.show_responsibility_badges
-             else '<h2>Responsabilidades por macroatividade</h2>') + "".join(phases)
-            if phases else '<p>Sem participação vinculada às etapas do mapa nesta versão.</p>'
-        )
-        full_label = "Ver ficha completa" if reader.show_responsibility_badges else "Ver responsabilidades completas"
-        profiles.append(
-            f'<article class="map-role-profile" data-map-role-detail="{escape(key, quote=True)}" hidden>'
-            f'<div class="map-role-hero">{avatars}<div><h2>{name}</h2><p>{count}</p></div></div>'
-            f'<div class="map-role-content">{profile}{extra_list}<a href="{classic}">{full_label}</a></div></article>'
-        )
-    return f"""
-<dialog class="playbook-search playbook-library playbook-role-dialog" aria-label="Papéis e responsabilidades" data-map-library="playbook-team">
-  <header class="map-library-bar"><strong data-library-title>Papéis e responsabilidades</strong>
-    <button type="button" data-role-back hidden>‹ Voltar à galeria</button>
-    <button type="button" data-library-close aria-label="Fechar">×</button></header>
-  <div class="map-library-body">
-    <div class="map-role-gallery" data-role-gallery>{"".join(cards)}</div>
-    {"".join(profiles)}
-  </div>
-</dialog>"""
+        profiles.append(entity_card(
+            "Papel", key, role["nome"], classic, avatars or icon("roles", size=28), profile,
+            attributes=f' class="map-role-profile" data-map-role-detail="{escape(key, quote=True)}"',
+            reference_label="Abrir este perfil em página própria",
+        ))
+    gallery = f'<div class="map-role-gallery" data-role-gallery>{"".join(cards)}</div>'
+    return entity_gallery("playbook-team", "Papéis e responsabilidades", reader, reader.role_index, gallery) + "".join(profiles)
 
 
 def glossary_dialog(reader):
@@ -790,9 +782,55 @@ def enabler_dialog(reader):
     if not reader.enablers:
         return ""
     details = "".join(
-        f'<article data-enabler-detail="{key}" hidden>{detail_html(reader, reader.index, key, map_links=True)}</article>'
-        for key in reader.enablers)
-    return ('<dialog class="playbook-search playbook-library" data-map-library="playbook-enablers" aria-label="Habilitadores">'
-            '<header class="map-library-bar"><button type="button" data-enabler-back hidden>‹ Voltar à galeria</button>'
-            '<strong data-enabler-title>Habilitadores</strong><button type="button" data-library-close aria-label="Fechar">×</button></header>'
-            f'<div class="map-library-body map-enabler-body"><div data-enabler-gallery>{catalog_html(reader, reader.index)}</div>{details}</div></dialog>')
+        entity_card("Habilitador", key, row["nome"], href(reader.index, reader.enabler_pages[key]), enabler_icon(row),
+                    detail_html(reader, reader.index, key, map_links=True),
+                    attributes=f' data-enabler-detail="{escape(key, quote=True)}"')
+        for key, row in reader.enablers.items())
+    gallery = f'<div data-enabler-gallery>{catalog_html(reader, reader.index)}</div>'
+    return entity_gallery("playbook-enablers", "Habilitadores", reader, reader.enabler_index, gallery,
+                          body_class="map-enabler-body") + details
+
+
+def artifact_cards(reader):
+    if not reader.artifacts:
+        return ""
+    gallery = f'<div class="map-reader-body">{reader.catalog_body(reader.index)}</div>'
+    cards = "".join(
+        entity_card("Artefato", key, artifact["nome"], href(reader.index, reader.artifact_pages[key]),
+                    artifact_icon(artifact), reader.artifact_content(reader.index, key, artifact, in_dialog=True))
+        for key, artifact in reader.artifacts.items()
+    )
+    return entity_gallery("playbook-artifacts", "Artefatos", reader, reader.artifact_index, gallery) + cards
+
+
+def entity_gallery(kind, title, reader, route, content, *, body_class=""):
+    return (f'<dialog class="playbook-search playbook-library" aria-label="{title}" data-map-library="{kind}" '
+            f'data-library-route="{href(reader.index, route)}"><header class="map-library-bar"><strong>{title}</strong>'
+            f'<button type="button" data-library-close aria-label="Fechar">×</button></header>'
+            f'<div class="map-library-body {body_class}">{content}</div></dialog>')
+
+
+def entity_card(kind, key, name, classic, glyph, content, *, attributes="",
+                reference_label="Abrir na documentação clássica"):
+    return (f'<template data-entity-route="{classic}"><article{attributes}>'
+            f'<div class="entity-heading"><div class="entity-glyph">{glyph}</div><div>'
+            f'<p>{kind} · {escape(key)}</p><h2 tabindex="-1" data-entity-title>{escape(name)}</h2>'
+            f'</div></div><div class="entity-content">{content}</div>'
+            f'<footer class="entity-references"><a href="{classic}" data-document-navigation>'
+            f'{reference_label}</a></footer></article></template>')
+
+
+def entity_dialog():
+    return """
+<dialog class="playbook-search playbook-library entity-dialog" data-entity-dialog aria-label="Ficha contextual">
+  <header class="entity-header">
+    <div class="entity-toolbar">
+      <button type="button" data-entity-back aria-label="Voltar à ficha anterior" hidden>‹ Voltar</button>
+      <button type="button" data-entity-expand aria-pressed="false">Expandir ficha</button>
+      <button type="button" data-entity-close>Fechar ficha</button>
+    </div>
+    <nav aria-label="Percurso das fichas" class="entity-trail" hidden><ol></ol></nav>
+    <div data-entity-heading></div>
+  </header>
+  <div class="entity-body" data-entity-body></div>
+</dialog>"""

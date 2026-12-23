@@ -377,7 +377,7 @@ def artifact_body(artifact, roles, back, *, back_label="Voltar à atividade", li
   <div class="column">{paragraph(artifact.get("finalidade"))}{details}</div>
   <aside class="column" aria-label="Contexto do artefato">{context}</aside>
 </div>
-<a class="back-link" href="{back}">← {escape(back_label)}</a>"""
+{f'<a class="back-link" href="{back}">← {escape(back_label)}</a>' if back else ''}"""
 
 
 def preview_pages(model, macro_id, activity_id):

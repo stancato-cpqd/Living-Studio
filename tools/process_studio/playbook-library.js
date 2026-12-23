@@ -1,45 +1,14 @@
 (() => {
   const home = document.querySelector('.playbook-home');
   const dialogs = new Map([...home.querySelectorAll('[data-map-library]')].map(dialog => [dialog.dataset.mapLibrary, dialog]));
-  const roleDialog = dialogs.get('playbook-team');
   const glossary = dialogs.get('playbook-book');
-  const enablers = dialogs.get('playbook-enablers');
-  const enablerGallery = enablers?.querySelector('[data-enabler-gallery]');
-  const enablerBack = enablers?.querySelector('[data-enabler-back]');
-  const enablerTitle = enablers?.querySelector('[data-enabler-title]');
-  const enablerDetails = new Map([...(enablers?.querySelectorAll('[data-enabler-detail]') || [])]
-    .map(item => [item.dataset.enablerDetail, item]));
   const enablerStatus = home.querySelector('[data-enabler-map-status]');
-  let enablerOrigin;
-  function showEnablers(key = null, origin = null, hash = "") {
-    if (!enablers) return;
-    if (origin) enablerOrigin = origin;
-    const profile = enablerDetails.get(key);
-    for (const dialog of dialogs.values()) if (dialog !== enablers && dialog.open) dialog.close();
-    if (reader.open) reader.close();
-    if (!enablers.open) enablers.showModal();
-    enablerGallery.hidden = enablerTitle.hidden = Boolean(profile);
-    enablerBack.hidden = !profile;
-    for (const item of enablerDetails.values()) item.hidden = item !== profile;
-    enablers.querySelector('.map-library-body').scrollTop = 0;
-    (profile ? enablerBack : enablerGallery.querySelector('a'))?.focus();
-    const targets = hash.startsWith('#method-') && profile?.querySelectorAll('[id^="method-"]');
-    const target = targets && [...targets].find(node => '#' + node.id === hash);
-    if (target) {
-      target.focus({preventScroll:true});
-      target.scrollIntoView({block:'start'});
-    }
-  }
   function clearEnablerHighlight() {
     for (const node of home.querySelectorAll('.enabler-related,.enabler-unrelated,.enabler-activity-unrelated')) {
       node.classList.remove('enabler-related','enabler-unrelated','enabler-activity-unrelated');
     }
     if (enablerStatus) enablerStatus.hidden = true;
   }
-  enablerBack?.addEventListener('click', () => showEnablers());
-  enablers?.addEventListener('close', () => {
-    if (enablerOrigin?.isConnected && !enablerOrigin.closest('[hidden]')) enablerOrigin.focus({preventScroll:true});
-  });
   home.querySelector('[data-enabler-clear]')?.addEventListener('click', () => {
     clearEnablerHighlight();
     home.querySelector('[data-map-action=fit]')?.focus({preventScroll:true});
@@ -57,20 +26,14 @@
       activity.classList.toggle('enabler-activity-unrelated', !activities.has(activity.dataset.searchActivity));
     }
     enablerStatus.querySelector('[data-enabler-map-label]').textContent =
-      'Destaque: ' + (enablerDetails.get(button.dataset.enablerHighlight)?.querySelector('h2')?.textContent || '');
+      'Destaque: ' + entityDialogHeading.querySelector('[data-entity-title]').textContent;
     enablerStatus.hidden = false;
-    enablerOrigin = null;
-    enablers.close();
+    closeEntity(false);
     const backToIndex = home.querySelector('[data-map-selection]:not([hidden]) [data-map-clear]');
     backToIndex?.click();
     home.querySelector('[data-map-action=fit]')?.click();
     home.querySelector('[data-enabler-clear]').focus({preventScroll:true});
   });
-  const gallery = roleDialog.querySelector('[data-role-gallery]');
-  const galleryTitle = roleDialog.querySelector('[data-library-title]');
-  const back = roleDialog.querySelector('[data-role-back]');
-  const profiles = new Map([...roleDialog.querySelectorAll('[data-map-role-detail]')]
-    .map(profile => [profile.dataset.mapRoleDetail, profile]));
   const filter = glossary.querySelector('[data-glossary-filter]');
   const entries = [...glossary.querySelectorAll('[data-map-term]')];
   const count = glossary.querySelector('[data-glossary-count]');
@@ -97,72 +60,151 @@
   const entryTexts = entries.map(entry => fold(
     entry.querySelector('summary').textContent + ' ' + entry.querySelector('p').textContent
   ));
-  let currentRole;
-  let roleOrigin;
-  const roleBody = roleDialog.querySelector('.map-library-body');
+  const entityDialog = home.querySelector('[data-entity-dialog]');
+  const entityDialogHeading = entityDialog.querySelector('[data-entity-heading]');
+  const entityDialogBody = entityDialog.querySelector('[data-entity-body]');
+  const entityDialogBack = entityDialog.querySelector('[data-entity-back]');
+  const entityDialogExpand = entityDialog.querySelector('[data-entity-expand]');
+  const breadcrumb = entityDialog.querySelector('.entity-trail');
+  const entityRoutes = new Map([...home.querySelectorAll('template[data-entity-route]')]
+    .map(template => [new URL(template.dataset.entityRoute, processRoot).pathname, template]));
+  const galleryRoutes = new Map([...dialogs.values()].filter(dialog => dialog.dataset.libraryRoute)
+    .map(dialog => [new URL(dialog.dataset.libraryRoute, processRoot).pathname, dialog]));
+  const entityTrail = [];
+  let entityOrigin;
 
-  function rememberRoleOrigin(link) {
-    if (roleDialog.contains(link)) return;
-    const sidebar = link.closest('.map-sidebar');
-    roleOrigin = {link, sidebar, scroll: sidebar?.scrollTop, x: window.scrollX, y: window.scrollY};
-  }
-
-  roleDialog.addEventListener('close', () => {
-    if (roleDialog.open) return;
-    const origin = roleOrigin;
-    roleOrigin = null;
-    if (!origin?.link.isConnected || origin.link.closest('[hidden]') || !origin.link.getClientRects().length) return;
-    origin.link.focus({preventScroll: true});
-    if (origin.sidebar) origin.sidebar.scrollTop = origin.scroll;
-    window.scrollTo({left: origin.x, top: origin.y, behavior: 'auto'});
-  });
-
-  function showGallery(restoreFocus = false) {
-    for (const profile of profiles.values()) profile.hidden = true;
-    gallery.hidden = galleryTitle.hidden = false;
-    back.hidden = true;
-    if (restoreFocus) {
-      (gallery.contains(currentRole) ? currentRole : gallery.querySelector('[data-map-role]'))?.focus();
-    }
-    else roleDialog.querySelector('.map-library-body').scrollTop = 0;
-  }
-
-  function showRole(link, profile) {
-    rememberRoleOrigin(link);
-    currentRole = link;
-    gallery.hidden = galleryTitle.hidden = true;
-    for (const other of profiles.values()) other.hidden = other !== profile;
-    back.hidden = false;
-    const phases = [...profile.querySelectorAll('[data-role-macro-detail]')];
-    const activities = [...profile.querySelectorAll('[data-role-activity-detail]')];
-    for (const item of [...phases, ...activities]) {
-      item.open = false;
-      item.removeAttribute('data-role-current');
-      item.querySelector(':scope > summary .map-role-current').hidden = true;
-    }
-    const macro = link.dataset.roleMacro || link.closest('[data-station-detail]')?.dataset.stationDetail;
-    const activity = link.dataset.roleActivity;
+  function contextualizeRole(article, link) {
+    if (!article.matches('[data-map-role-detail]')) return null;
+    const macro = link.dataset.roleMacro || entityOrigin.macro;
+    const activity = link.dataset.roleActivity || entityOrigin.activity;
+    const phases = [...article.querySelectorAll('[data-role-macro-detail]')];
     const phase = phases.find(item => item.dataset.roleMacroDetail === macro);
-    const detail = activity && (activities.find(item => item.dataset.roleActivityDetail === activity &&
-      (!phase || phase.contains(item))) || activities.find(item => item.dataset.roleActivityDetail === activity));
-    const parent = detail?.closest('[data-role-macro-detail]') || phase;
-    if (parent) parent.open = true;
-    if (detail) detail.open = true;
-    const target = detail || parent;
-    if (target) {
-      target.setAttribute('data-role-current', '');
-      target.querySelector(':scope > summary .map-role-current').hidden = false;
+    const activities = [...(phase || article).querySelectorAll('[data-role-activity-detail]')];
+    const detail = activities.find(item => item.dataset.roleActivityDetail === activity);
+    if (phase) phase.open = true;
+    if (detail) {
+      const parent = detail.parentElement.closest('[data-role-macro-detail]');
+      if (parent) parent.open = true;
+      detail.open = true;
     }
-    if (!roleDialog.open) roleDialog.showModal();
-    roleBody.scrollTop = 0;
-    if (target) {
-      const heading = target.querySelector(':scope > summary');
-      heading.focus({preventScroll: true});
-      // Scroll only the dialog body, not the underlying process or the whole expanded card.
-      roleBody.scrollTop += heading.getBoundingClientRect().top - roleBody.getBoundingClientRect().top - 12;
-      heading.dispatchEvent(new Event('process:navigation-highlight', {bubbles: true}));
-    } else back.focus({preventScroll: true});
+    const target = detail || phase;
+    if (!target) return null;
+    target.setAttribute('data-role-current', '');
+    target.querySelector(':scope > summary .map-role-current').hidden = false;
+    return target.querySelector(':scope > summary');
   }
+
+  function showEntity(entry, {restoring = false} = {}) {
+    const title = entry.heading.querySelector('[data-entity-title]');
+    title.id = 'entity-dialog-title';
+    entityDialog.setAttribute('aria-labelledby', title.id);
+    entityDialogHeading.replaceChildren(entry.heading);
+    entityDialogBody.replaceChildren(entry.article);
+    entityDialogBack.hidden = breadcrumb.hidden = entityTrail.length < 2;
+    const crumbs = entityTrail.map((item, index) => {
+      const crumb = document.createElement('li');
+      crumb.textContent = item.heading.querySelector('[data-entity-title]').textContent;
+      if (index === entityTrail.length - 1) crumb.setAttribute('aria-current', 'page');
+      return crumb;
+    });
+    breadcrumb.querySelector('ol').replaceChildren(...crumbs);
+    if (!entityDialog.open) entityDialog.showModal();
+    if (!restoring) home.dispatchEvent(new CustomEvent('playbook:content', {detail: entityDialogBody}));
+    const target = restoring ? entry.focus : entry.target;
+    (target || title).focus({preventScroll: true});
+    entityDialogBody.scrollTop = restoring ? entry.scroll : 0;
+    if (!restoring && target) {
+      entityDialogBody.scrollTop += target.getBoundingClientRect().top - entityDialogBody.getBoundingClientRect().top - 12;
+      target.dispatchEvent(new Event('process:navigation-highlight', {bubbles: true}));
+    }
+  }
+
+  function openEntity(link, template, url) {
+    const previous = entityTrail.at(-1);
+    if (previous?.url === url.href) return;
+    if (previous) {
+      previous.scroll = entityDialogBody.scrollTop;
+      previous.focus = link;
+    } else {
+      const scroller = link.closest('.map-library-body, .map-sidebar');
+      const dialog = link.closest('dialog');
+      entityOrigin = {link, scroller, dialog, scroll: scroller?.scrollTop,
+        x: window.scrollX, y: window.scrollY,
+        macro: link.closest('[data-station-detail]')?.dataset.stationDetail,
+        activity: link.closest('[data-search-activity]')?.dataset.searchActivity};
+      dialog?.close();
+    }
+    const article = template.content.firstElementChild.cloneNode(true);
+    const roleContext = contextualizeRole(article, link);
+    const contextLink = article.querySelector('[data-role-context-link]');
+    if (roleContext && contextLink) {
+      contextLink.hidden = false;
+      contextLink.addEventListener('click', () => {
+        roleContext.focus({preventScroll: true});
+        entityDialogBody.scrollTop += roleContext.getBoundingClientRect().top
+          - entityDialogBody.getBoundingClientRect().top - 12;
+        roleContext.dispatchEvent(new Event('process:navigation-highlight', {bubbles: true}));
+      });
+    }
+    let target;
+    if (url.hash.startsWith('#method-')) {
+      const method = [...article.querySelectorAll('[id^="method-"]')].find(node => '#' + node.id === url.hash);
+      if (method) {
+        for (let detail = method.closest('details'); detail; detail = detail.parentElement.closest('details')) {
+          detail.open = true;
+        }
+        method.tabIndex = -1;
+        target = method;
+      }
+    }
+    entityTrail.push({article, heading: article.querySelector('.entity-heading'), target, url: url.href});
+    showEntity(entityTrail.at(-1));
+  }
+
+  function expandEntity(expanded) {
+    entityDialog.classList.toggle('entity-expanded', expanded);
+    entityDialogExpand.setAttribute('aria-pressed', String(expanded));
+    entityDialogExpand.textContent = expanded ? 'Reduzir ficha' : 'Expandir ficha';
+  }
+
+  function closeEntity(restore = true) {
+    if (!restore) entityOrigin = null;
+    if (entityDialog.open) entityDialog.close();
+  }
+
+  entityDialogBack.addEventListener('click', () => {
+    entityTrail.pop();
+    showEntity(entityTrail.at(-1), {restoring: true});
+  });
+  entityDialogExpand.addEventListener('click', () => expandEntity(!entityDialog.classList.contains('entity-expanded')));
+  entityDialog.querySelector('[data-entity-close]').addEventListener('click', () => closeEntity());
+  entityDialog.addEventListener('click', event => {
+    if (event.target !== entityDialog) return;
+    const {left, right, top, bottom} = entityDialog.getBoundingClientRect();
+    if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) closeEntity();
+  });
+  entityDialog.addEventListener('close', () => {
+    if (entityDialog.open) return;
+    const origin = entityOrigin;
+    entityOrigin = null;
+    entityTrail.length = 0;
+    entityDialogHeading.replaceChildren();
+    entityDialogBody.replaceChildren();
+    expandEntity(false);
+    if (!origin?.link.isConnected) return;
+    const restoreOrigin = () => {
+      origin.link.focus({preventScroll: true});
+      if (origin.scroller) origin.scroller.scrollTop = origin.scroll;
+      window.scrollTo({left: origin.x, top: origin.y, behavior: 'instant'});
+    };
+    if (origin.dialog && !origin.dialog.open) {
+      origin.dialog.showModal();
+      // WebKit can finish setting initial focus on the reopened modal after showModal().
+      requestAnimationFrame(() => {
+        if (origin.dialog.open && !entityDialog.open) restoreOrigin();
+      });
+    } else restoreOrigin();
+  });
 
   function filterGlossary() {
     const query = fold(filter.value.trim());
@@ -251,6 +293,7 @@
     sidebarOrigin = null;
   }
   home.addEventListener('playbook:reset-reader', () => {
+    closeEntity(false);
     closeSidebar({restoreFocus: false});
     if (reader.open) reader.close();
   });
@@ -259,7 +302,7 @@
     readDocument(trail.at(-1));
   });
   reader.addEventListener('close', () => {
-    if (reader.open) return;
+    if (reader.open || entityOrigin?.dialog === reader) return;
     pending?.abort();
     trail.length = 0;
     readerBody.replaceChildren();
@@ -276,19 +319,17 @@
     const url = new URL(link.href);
     const inProcess = url.origin === processRoot.origin && url.pathname.startsWith(processRoot.pathname);
     const trigger = event.target.closest('[data-map-library-open]');
-    const enablerKey = link.dataset.enablerLink || (inProcess && [...enablerDetails.keys()]
-      .find(key => url.pathname === new URL('habilitadores/' + key + '.html', processRoot).pathname));
-    if (enablerDetails.has(enablerKey) || trigger?.dataset.mapLibraryOpen === 'playbook-enablers' ||
-        (enablers && inProcess && url.pathname === new URL('habilitadores/index.html', processRoot).pathname)) {
+    const entity = inProcess && entityRoutes.get(url.pathname);
+    if (entity) {
       event.preventDefault();
-      showEnablers(enablerKey || null, enablers.contains(link) ? null : link, url.hash);
+      openEntity(link, entity, url);
       return;
     }
     const glossaryLink = inProcess && url.pathname === new URL('glossario.html', processRoot).pathname;
-    const dialog = trigger ? dialogs.get(trigger.dataset.mapLibraryOpen) : glossaryLink ? glossary : null;
+    const dialog = glossaryLink ? glossary :
+      (trigger && dialogs.get(trigger.dataset.mapLibraryOpen)) || (inProcess && galleryRoutes.get(url.pathname));
     if (dialog?.showModal) {
       event.preventDefault();
-      if (dialog === roleDialog) { rememberRoleOrigin(link); showGallery(); }
       if (!dialog.open) dialog.showModal();
       if (dialog === glossary) {
         if (url.hash) filter.value = '';
@@ -302,21 +343,12 @@
       }
       return;
     }
-    const role = event.target.closest('[data-map-role]');
-    const profile = role && profiles.get(role.dataset.mapRole);
-    if (profile) {
-      event.preventDefault();
-      showRole(role, profile);
-      return;
-    }
     const result = event.target.closest('[data-map-jump]');
     if (result) {
       event.preventDefault();
-      if (result.closest('dialog') === enablers) enablerOrigin = null;
-      if (result.closest('dialog') === roleDialog) roleOrigin = null;
-      result.closest('dialog')?.close();
+      closeEntity(false);
+      result.closest('dialog[open]')?.close();
       if (reader.open) reader.close();
-      if (roleDialog.open) roleDialog.close();
       home.dispatchEvent(new CustomEvent('playbook:activate', {detail: {
         estacao: result.dataset.mapJump,
         atividade: result.dataset.mapActivity,
@@ -327,11 +359,13 @@
     const phase = inProcess && phasePaths.get(url.pathname);
     if (phase) {
       const block = decodeURIComponent(url.hash.slice(1));
-      const destination = block ? [...phase.querySelectorAll('[id]')].find(node => node.id.endsWith('-' + block)) : null;
+      const destination = block ? [...phase.querySelectorAll('[id]')].find(node =>
+        node.id === block || node.id.endsWith('-' + block)) : null;
       if (!block || destination) {
         event.preventDefault();
         const activity = destination?.closest('[data-search-activity]')?.dataset.searchActivity;
-        link.closest('dialog')?.close();
+        closeEntity(false);
+        link.closest('dialog[open]')?.close();
         home.dispatchEvent(new CustomEvent('playbook:activate', {detail: {
           estacao: phase.dataset.stationDetail, atividade: activity, bloco: block,
         }}));
@@ -355,7 +389,6 @@
     }
   });
 
-  back.addEventListener('click', () => showGallery(true));
   filter.addEventListener('input', filterGlossary);
   for (const dialog of dialogs.values()) {
     dialog.querySelector('[data-library-close]').addEventListener('click', () => dialog.close());
