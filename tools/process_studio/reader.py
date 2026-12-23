@@ -20,7 +20,7 @@ from tools.process_studio.exports import ProcessExports
 from tools.process_studio.guides import catalog_html as guides_catalog, detail_html as guide_detail, context_html as guide_context, links_html as guide_links_html
 from tools.process_studio.enablers import catalog_html, detail_html, guidance_html, guidance_group, title_link, AI_PREFIX, method_context
 from tools.process_studio.playbook import (
-    document_dialog, enabler_dialog, glossary_dialog, header_for, map_layout, phase_detail, phase_navigation, role_dialog, search_dialog, search_navigation,
+    artifact_cards, document_dialog, enabler_dialog, entity_drawer, glossary_dialog, header_for, map_layout, phase_detail, phase_navigation, role_dialog, search_dialog, search_navigation,
     sidebar, sidebar_header, station_labels, RELATED_DOCUMENTATION,
 )
 from tools.process_studio.process_map import build_map, main_flow_body, map_body, read_portraits
@@ -785,12 +785,13 @@ class ProcessReader:
                           f'<h2>{escape(letter)}</h2><dl>{entries}</dl></section>')
         return f'<nav class="alphabet" aria-label="Índice de letras">{alphabet}</nav>' + "".join(panels)
 
-    def catalog_body(self):
+    def catalog_body(self, route=None):
+        route = route or self.artifact_index
         categories = by_id(self.catalog.get("categorias", []))
         groups = defaultdict(list)
         for key, artifact in self.artifacts.items():
             groups[artifact.get("categoria_id")].append(card(
-                self.artifact_index, self.artifact_pages[key], key, artifact["nome"],
+                route, self.artifact_pages[key], key, artifact["nome"],
                 artifact.get("finalidade", ""), artifact.get("tipo", ""), icon=artifact_icon(artifact),
             ))
         return "".join(
@@ -924,8 +925,8 @@ class ProcessReader:
         return '<ul class="focus-profile-activities">' + "".join(rows) + '</ul>' if rows else (
             "" if input_only else '<p class="focus-profile-empty">Sem atividade de geração ou transformação prevista.</p>')
 
-    def artifact_page(self, key, artifact, origin):
-        route = self.artifact_pages[key]
+    def artifact_content(self, route, key, artifact, *, in_drawer=False):
+        back = href(route, self.artifact_index) if not in_drawer else None
         activity_ids = dict.fromkeys(item["atividade_id"] for item in artifact.get("interacoes", []))
         activities = "".join(
             f'<li class="artifact-profile-activity">{self.activity_link(route, item)}'
@@ -964,11 +965,11 @@ class ProcessReader:
                     + section("Onde é gerado ou transformado", self.artifact_result_activities(route, artifact))
                     + section("Onde é entrada", self.artifact_result_activities(route, artifact, input_only=True))
                     + self.profile_disclosure("Mais detalhes", more)
-                    + f'<p><a href="{href(route, self.artifact_index)}">Voltar ao catálogo</a></p></div>')
+                    + (f'<p><a href="{back}">Voltar ao catálogo</a></p>' if back else "") + '</div>')
         else:
             body = artifact_body(
                 artifact, {role_id: role["nome"] for role_id, role in self.roles.items()},
-                href(route, self.artifact_index), back_label="Voltar ao catálogo",
+                back, back_label="Voltar ao catálogo",
                 linked_roles={role_id: href(route, target) for role_id, target in self.role_pages.items()},
             )
             body += self.journey_backlinks(route, self.journey_artifacts.get(key))
@@ -976,10 +977,15 @@ class ProcessReader:
             body += section("Regras de exceção relacionadas", f"<ul>{exceptional}</ul>" if exceptional else "")
             body += section("Artefatos relacionados", f"<ul>{related}</ul>" if related else "")
             body += guides
+        return body
+
+    def artifact_page(self, key, artifact, origin):
+        route = self.artifact_pages[key]
         states = tuple(value for value in (
             artifact.get("tipo"), label(artifact.get("status_ficha", ""), ARTIFACT_STATES),
         ) if value)
-        self.page(route, artifact["nome"], body, (*origin, ("Artefatos", self.artifact_index)), key, states)
+        self.page(route, artifact["nome"], self.artifact_content(route, key, artifact),
+                  (*origin, ("Artefatos", self.artifact_index)), key, states)
 
     def role_portrait(self, route, key, *, framed=False):
         portraits = []
@@ -1027,8 +1033,7 @@ class ProcessReader:
                                 "responsibility": responsibility} for row in rows)
         return details
 
-    def role_page(self, key, role, origin):
-        route = self.role_pages[key]
+    def role_content(self, route, key, *, in_drawer=False):
         contributions = "".join(
             f'<li>{linked(route, self.artifact_pages[artifact_id], artifact["nome"])}'
             f' — {escape(item["contribuicao"])}</li>'
@@ -1052,6 +1057,14 @@ class ProcessReader:
             if any(role["papel_id"] == key for role in rule["responsabilidades"])
         )
         guides = guide_links_html(self, route, [g for g, row in self.guides.items() if key in row.get("roleIds", [])])
+        if in_drawer:
+            return (
+                self.profile_disclosure("Como atua nas macroatividades", f"<ul>{context}</ul>" if context else "")
+                + self.profile_disclosure("Responsabilidades completas", f"<ul>{responsibilities}</ul>" if responsibilities else "")
+                + self.profile_disclosure("Contribuições em artefatos", f"<ul>{contributions}</ul>" if contributions else "")
+                + self.profile_disclosure("Participações em exceções", f"<ul>{exceptions}</ul>" if exceptions else "")
+                + self.profile_disclosure("Guias e técnicas", guides)
+            )
         if self.show_responsibility_badges:
             phases = []
             mapped = set()
@@ -1085,7 +1098,11 @@ class ProcessReader:
                 + section("Contribuições em artefatos", f"<ul>{contributions}</ul>" if contributions else "")
                 + section("Participações em exceções", f"<ul>{exceptions}</ul>" if exceptions else "")
             ) + guides
-        body = body or "<p>Sem vínculos no catálogo desta versão.</p>"
+        return body or "<p>Sem vínculos no catálogo desta versão.</p>"
+
+    def role_page(self, key, role, origin):
+        route = self.role_pages[key]
+        body = self.role_content(route, key)
         self.page(route, role["nome"], self.role_portrait(route, key) + body,
                   (*origin, ("Papéis", self.role_index)), key)
 
@@ -1248,7 +1265,8 @@ class ProcessReader:
                       '<button type="button" class="theme-button" data-enabler-clear>Limpar destaque</button></div>')
             body = body.replace('<div class="map-viewport"', status + '<div class="map-viewport"', 1)
         return ('<div class="playbook-home">' + search_navigation() + body
-                + search_dialog(self) + role_dialog(self) + enabler_dialog(self) + glossary_dialog(self) + document_dialog() + '</div>'
+                + search_dialog(self) + role_dialog(self) + enabler_dialog(self) + artifact_cards(self)
+                + entity_drawer() + glossary_dialog(self) + document_dialog() + '</div>'
                 '<div class="playbook-document" id="documentacao">' + self.index_body() + '</div>')
 
     def render_map(self, origin):

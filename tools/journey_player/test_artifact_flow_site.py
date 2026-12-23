@@ -152,7 +152,7 @@ def verify(site):
                     page.keyboard.press("Escape")
                     assert not tooltip.is_visible()
                     # Main role view shows only result assignments and formal decisions.
-                    role_dialog = page.locator('[data-map-library="playbook-team"]')
+                    role_dialog = page.locator('[data-entity-drawer]')
                     section.locator('[data-map-role="RS"]').click()
                     assert role_dialog.is_visible()
                     profile = role_dialog.locator('[data-map-role-detail="RS"]')
@@ -168,7 +168,21 @@ def verify(site):
                     assert operation.locator("xpath=..").locator(".focus-profile-operations").count() == 0
                     page.keyboard.press("Escape")
                     assert not page.get_by_role("tooltip").is_visible()
-                    role_dialog.locator("[data-library-close]").click()
+                    origin = section.locator('[data-map-role="RS"]')
+                    operation.press("Enter")
+                    expect(role_dialog.locator('[data-entity-title]')).to_have_text("PRD")
+                    expect(role_dialog.locator('[aria-current="page"]')).to_have_text("PRD")
+                    assert page.locator("dialog[open]").count() == 1
+                    role_dialog.locator('[data-entity-expand]').click()
+                    expect(role_dialog.locator('[data-entity-expand]')).to_have_attribute("aria-pressed", "true")
+                    capture("gaveta-percurso-expandido")
+                    role_dialog.locator('[data-entity-back]').click()
+                    expect(operation).to_be_focused()
+                    operation.press("Enter")
+                    expect(role_dialog.locator('[data-entity-title]')).to_have_text("PRD")
+                    role_dialog.locator("[data-entity-close]").click()
+                    expect(origin).to_be_focused()
+                    assert section.locator(":scope > details").evaluate("node => node.open")
 
                     # The artifact fiche exposes only the real responsible roles per producing
                     # activity; consultation is available in the collapsed complete record.

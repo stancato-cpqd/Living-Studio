@@ -182,9 +182,13 @@ Nos perfis de papéis da galeria interativa, use uma hierarquia recolhível em t
 ### Entrada por URL histórica
 O registro gera um aviso em todas as páginas HTML históricas do leitor e do mapa, com destino vigente baseado nas rotas realmente compiladas e nos IDs de atividade/fragmento. O navegador diferencia entrada direta/externa, navegação interna e troca deliberada de versão pelo referenciador de mesma origem; a dispensa é temporária à consulta na aba. Sem referenciador, prioriza a segurança e apresenta o aviso. O seletor mantém a sinalização textual e cromática independente da dispensa. Nenhuma jornada ou fonte publicada é reescrita.
 
-### Escala de janelas do Process Studio
+### Fichas contextuais (#128)
 
-Adote os tokens do Design System para diálogos compactos (480 px), intermediários (850 px) e expandidos (1100 px). Busca e galerias de papéis/habilitadores usam até 850 px; glossário até 820 px; fichas de papéis e habilitadores até 1050 px; leitor contextual de artefatos/referências em modal até 1100 px. Expansão e retração da galeria para ficha são centralizadas, com transição de largura (320 ms) somente enquanto aberta, sem trocar de diálogo; respeite `prefers-reduced-motion`. Telas estreitas mantêm a largura do viewport menos 28 px; scroll interno, foco, retorno ao gatilho, contexto da atividade, cabeçalho e fechamento por teclado permanecem funcionais. Preserve a leitura de artefatos no painel da macroatividade quando já aberto, e mantenha tooltips, seletores/configurações e diálogos próprios das jornadas compactos conforme suas regras. Valide geometria e transição em ambos os temas e desktop/mobile, com Chromium e WebKit, e regressão de todas as jornadas.
+Papéis, artefatos e habilitadores usam a mesma gaveta no mapa. O cabeçalho mantém nome, tipo, ID e os controles visíveis durante a rolagem. **Voltar** recupera a ficha anterior e seu ponto de leitura. **Fechar ficha** e Escape retornam à atividade, galeria ou resultado de busca de origem. **Expandir ficha** amplia a área de leitura dentro do Studio. Os links explícitos **Abrir no mapa** e **Abrir na documentação clássica** levam ao destino indicado. Os tooltips dos badges continuam disponíveis por mouse, foco e toque.
+
+Para adicionar um ponto de entrada, use um link para a rota canônica da entidade na revisão renderizada. `entity_card`, em `playbook.py`, gera a estrutura comum e registra a rota em um template. `playbook-library.js` resolve os links da mesma revisão, monta apenas a ficha ativa e preserva histórico, divulgações, foco e rolagem. O contexto do papel vem de `data-role-macro` e `data-role-activity`, ou da atividade de origem. Os fragmentos de método abrem o trecho correspondente. O mapa de relacionamentos (#135) pode reutilizar as rotas e o mesmo componente.
+
+Busca e galerias usam a escala intermediária do Design System. O leitor genérico continua disponível para referências da documentação. As fichas clássicas e os links diretos das Jornadas apontam para a revisão publicada exata. Valide o percurso e o retorno em Chromium e WebKit, desktop e mobile, temas claro e escuro.
 
 ### Histórico visual e changelog semântico
 

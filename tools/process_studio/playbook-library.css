@@ -1,22 +1,8 @@
 .playbook-library {
   max-height: calc(100dvh - 30px);
 }
-/* Related gallery/detail screens grow from the center, without changing modal
-   ownership, keyboard focus, contextual scrolling or the underlying map. */
-.playbook-library:is(.playbook-role-dialog, [data-map-library="playbook-enablers"]):is([open]) {
-  transition: width var(--motion-dialog-resize) cubic-bezier(.2, .65, .25, 1);
-}
-.playbook-role-dialog:has([data-map-role-detail]:not([hidden])),
-.playbook-library[data-map-library="playbook-enablers"]:has([data-enabler-detail]:not([hidden])) {
-  --playbook-dialog-width: calc(var(--layout-dialog-expanded) - 50px);
-}
 .playbook-library[data-map-library="playbook-book"] {
   --playbook-dialog-width: calc(var(--layout-dialog-intermediate) - 30px);
-}
-@media (prefers-reduced-motion: reduce) {
-  .playbook-library:is(.playbook-role-dialog, [data-map-library="playbook-enablers"]):is([open]) {
-    transition: none;
-  }
 }
 .map-library-bar {
   flex: none;
@@ -29,7 +15,6 @@
 }
 .map-library-bar button { border: 0; padding: 8px 0; }
 .map-library-bar [data-library-close] { font-size: 24px; margin-inline-start: auto; }
-.map-library-bar [data-role-back] { color: var(--playbook-accent); }
 .map-library-body { min-height: 0; min-width: 0; overflow: auto; scrollbar-width: thin; overscroll-behavior: contain; }
 /* The scrollable gallery and detail share comfortable insets on every screen. */
 .map-enabler-body { padding: 18px clamp(22px, 3vw, 26px) 26px; overflow-wrap: anywhere; }
@@ -104,17 +89,6 @@
 .map-role-avatar[data-character="qa"] { --avatar-scale: 159%; --avatar-x: -42%; --avatar-y: 21%; }
 .map-role-avatar[data-character="sre"] { --avatar-x: -54%; }
 .map-role-card > small { color: #d8beef; }
-.map-role-hero {
-  --role-avatar-size: clamp(40px, 8vw, 48px);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-  padding: 18px clamp(18px, 3vw, 36px);
-}
-.map-role-hero h2 { margin: 0; font-size: clamp(21px, 4vw, 28px); line-height: 1.15; letter-spacing: -.025em; }
-.map-role-hero p { margin: 4px 0 0; color: #dcc3f2; font-size: 14px; }
-.map-role-content { padding: 6px clamp(18px, 3vw, 36px) 24px; overflow-wrap: anywhere; }
 .map-role-content > h2 { margin: 0 0 14px; color: var(--playbook-accent); font-size: 17px; }
 /* Three levels: macroactivity, activity, responsibilities. Native disclosures retain keyboard support. */
 .map-role-phase {
@@ -166,7 +140,6 @@
 .map-role-phase a:hover, .map-glossary-entry a:hover { color: var(--playbook-accent); }
 .map-role-phase summary:focus-visible, .map-role-activity summary:focus-visible { outline: 2px solid var(--playbook-accent); outline-offset: 2px; border-radius: 8px; }
 @media (max-width: 480px) {
-  .map-role-hero, .map-role-content { padding-inline: 18px; }
   .map-role-phase-body { margin-inline-start: 4px; padding-inline-start: 10px; }
   .map-role-phase > summary { gap: 7px; }
   .map-role-phase > summary > svg { width: 22px; height: 22px; }
@@ -181,6 +154,95 @@
 html[data-sg-theme="light"] .map-role-card {
   background: linear-gradient(145deg, #eee6fa, #fcfbff); border-color: var(--sg-border);
 }
-html[data-sg-theme="light"] :is(.map-role-card > small,.map-role-hero p) { color: var(--sg-secondary); }
+html[data-sg-theme="light"] .map-role-card > small { color: var(--sg-secondary); }
 html[data-sg-theme="light"] :is(.map-library-bar,.map-glossary-entry) { border-color: var(--sg-border); }
 html[data-sg-theme="light"] .map-role-avatar { background: #eae4f5; }
+
+.entity-drawer {
+  box-sizing: border-box;
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(620px, 57vw);
+  max-width: 100%;
+  height: 100%;
+  max-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--sg-border);
+  border-radius: var(--radius-panel) 0 0 var(--radius-panel);
+  background: var(--sg-surface);
+  color: var(--sg-text);
+  box-shadow: -12px 0 42px #08051338;
+  font: 1rem/1.5 var(--font-sans);
+}
+.entity-drawer[open] { display: flex; flex-direction: column; }
+.entity-drawer::backdrop { background: #08051328; }
+.entity-drawer.entity-expanded { width: min(var(--layout-dialog-expanded), 92vw); }
+@media (prefers-reduced-motion: no-preference) {
+  .entity-drawer[open] { transition: width var(--motion-dialog-resize) cubic-bezier(.2, .65, .25, 1); }
+}
+.entity-toolbar, .entity-trail {
+  flex: none;
+  padding: var(--space-2) clamp(12px, 2.8vw, 28px);
+  border-bottom: 1px solid var(--sg-border);
+}
+.entity-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.entity-toolbar button {
+  min-height: 44px;
+  padding: 4px 10px;
+  border: 1px solid var(--sg-border);
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--sg-text);
+  font: inherit;
+  font-size: .875rem;
+  cursor: pointer;
+}
+.entity-toolbar button:hover { background: var(--sg-canvas); }
+.entity-toolbar [data-entity-close] { margin-inline-start: auto; }
+.entity-drawer :focus-visible { outline: 2px solid var(--playbook-accent); outline-offset: 2px; }
+.entity-trail ol {
+  display: flex;
+  gap: .5em;
+  overflow-x: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--sg-secondary);
+  font-size: .875rem;
+}
+.entity-trail li { flex: none; max-width: 80%; overflow-wrap: anywhere; }
+.entity-trail li + li::before { content: "›"; padding-inline-end: .5em; }
+.entity-trail [aria-current] { color: var(--sg-text); font-weight: 650; }
+.entity-body {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 20px clamp(22px, 3vw, 32px) 26px;
+  overflow-wrap: anywhere;
+}
+.entity-heading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4) clamp(22px, 3vw, 32px) var(--space-2);
+}
+.entity-heading > div { min-width: 0; }
+.entity-heading p { margin: 0 0 3px; font-size: .875rem; color: var(--sg-secondary); }
+.entity-heading h2 { margin: 0; font-size: clamp(1.35rem, 3vw, 1.8rem); line-height: 1.2; }
+.entity-glyph > svg { display: block; width: 28px; height: 28px; }
+.entity-content :is(h2,h3) { font-size: 1.0625rem; }
+.entity-content .reading-grid { grid-template-columns: minmax(0, 1fr); }
+.entity-content .directory-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); }
+.entity-content img { max-width: 100%; }
+.entity-body a { color: var(--playbook-accent); }
+.entity-references { margin-top: var(--space-5); padding-top: var(--space-3); border-top: 1px solid var(--sg-border); }
+@media (max-width: 839px) {
+  .entity-drawer { width: min(100%, 580px); }
+  .entity-drawer.entity-expanded { width: 100%; }
+}
+@media (max-width: 480px) {
+  .entity-drawer { top: 0; height: 100dvh; border-radius: 0; }
+  .entity-drawer:not(.entity-expanded) { top: min(10dvh, 64px); height: auto; border-radius: var(--radius-panel) var(--radius-panel) 0 0; }
+}

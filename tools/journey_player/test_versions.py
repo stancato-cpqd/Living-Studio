@@ -302,43 +302,63 @@ def assert_dialog_geometry(dialog, maximum, *, wait=False):
     assert not geometry["overflow"] and not geometry["pageOverflow"], geometry
 
 
+def assert_drawer_geometry(drawer, *, expanded=False):
+    width = drawer.page.viewport_size["width"]
+    expected = (min(1100, width * .92) if width > 839 else width) if expanded else (
+        min(620, width * .57) if width > 839 else min(580, width))
+    geometry = drawer.evaluate("""node => {
+      const r = node.getBoundingClientRect(), body = node.querySelector('[data-entity-body]');
+      return {width:r.width, right:innerWidth-r.right,
+              overflow:body.scrollWidth > body.clientWidth + 1,
+              pageOverflow:document.documentElement.scrollWidth > innerWidth + 1};
+    }""")
+    assert abs(geometry["width"] - expected) <= 2 and abs(geometry["right"]) <= 1, geometry
+    assert not geometry["overflow"] and not geometry["pageOverflow"], geometry
+
+
 def assert_other_dialog_sizes(page):
+    drawer = page.locator('[data-entity-drawer]')
     enablers = page.locator('[data-map-library="playbook-enablers"]')
     if enablers.count():
         page.locator('[data-map-library-open="playbook-enablers"]').click()
         assert_dialog_geometry(enablers, 850)
-        enablers.locator('[data-enabler-gallery] [data-enabler-link]').first.click()
-        assert_dialog_geometry(enablers, 1050)
-        enablers.locator('[data-enabler-back]').click()
+        origin = enablers.locator('[data-enabler-gallery] [data-enabler-link]').first
+        origin.click()
+        assert_drawer_geometry(drawer)
+        drawer.locator('[data-entity-close]').click()
+        expect(origin).to_be_focused()
         assert_dialog_geometry(enablers, 850)
         method_link = enablers.locator('[data-enabler-gallery] a[href$="#method-bmad"]')
         if method_link.count():
             method_link.click()
-            method = enablers.locator('#method-bmad')
-            assert method.is_visible()
-            assert method.evaluate("node => document.activeElement === node")
-            assert_dialog_geometry(enablers, 1050)
+            method = drawer.locator('#method-bmad')
+            expect(method).to_be_focused()
+            assert_drawer_geometry(drawer)
             assert method.locator('[data-map-activity="D.4"]').count() == 1
-            enablers.locator('[data-enabler-back]').click()
-            assert_dialog_geometry(enablers, 850)
+            drawer.locator('[data-entity-close]').click()
+            expect(method_link).to_be_focused()
         enablers.locator('[data-library-close]').click()
     glossary = page.locator('[data-map-library="playbook-book"]')
     page.locator('[data-map-library-open="playbook-book"]').click()
     assert_dialog_geometry(glossary, 820)
     glossary.locator('[data-library-close]').click()
-    # The catalog uses the contextual reader. file:// may prevent fetching a
-    # document, so the real content path is also exercised in the HTTP UI suite.
-    reader = page.locator('[data-map-reader]')
+    gallery = page.locator('[data-map-library="playbook-artifacts"]')
     page.locator('.playbook-artifacts').click()
-    assert_dialog_geometry(reader, 1100)
-    reader.locator('[data-library-close]').click()
+    assert_dialog_geometry(gallery, 850)
+    artifact = gallery.locator('a[href*="artefatos/"]').first
+    artifact.click()
+    assert_drawer_geometry(drawer)
+    expect(drawer.locator('[data-entity-title]')).to_be_focused()
+    drawer.locator('[data-entity-close]').click()
+    expect(artifact).to_be_focused()
+    gallery.locator('[data-library-close]').click()
 
 
 def assert_bmad_navigation(page, index, theme):
     page.goto(index + "?skipTour=1")
     assert page.locator("html").get_attribute("data-sg-theme") == theme
-    enablers = page.locator('[data-map-library="playbook-enablers"]')
-    method = enablers.locator('#method-bmad')
+    drawer = page.locator('[data-entity-drawer]')
+    method = drawer.locator('#method-bmad')
     activity = page.locator('[data-search-activity="D.4"]')
     summary = activity.locator('details > summary').first
     page.locator('.playbook-phases [data-map-select="D"]').click()
@@ -351,7 +371,7 @@ def assert_bmad_navigation(page, index, theme):
     origin.press("Enter")
     context = method.locator('[id="method-bmad--D.4"]')
     expect(context).to_be_focused()
-    assert_dialog_geometry(enablers, 1050)
+    assert_drawer_geometry(drawer)
     assert context.get_by_role('link', name='PRD', exact=True).is_visible()
     page.keyboard.press('Escape')
     expect(origin).to_be_focused()
@@ -361,7 +381,7 @@ def assert_bmad_navigation(page, index, theme):
     direct_url = origin.evaluate("link => link.href")
     activity_url = reverse.evaluate("link => link.href")
     reverse.click()
-    expect(enablers).not_to_be_visible()
+    expect(drawer).not_to_be_visible()
     expect(summary).to_be_focused()
     expect(origin).to_be_visible()
     assert page.url.split('?')[0] == index
@@ -389,7 +409,7 @@ def assert_bmad_navigation(page, index, theme):
     result.click()
     page.get_by_role('link', name='Abrir conteúdo', exact=True).click()
     expect(method).to_be_focused()
-    assert_dialog_geometry(enablers, 1050)
+    assert_drawer_geometry(drawer)
 
 
 def verify_bmad(browser, site, themes):
@@ -421,8 +441,10 @@ def verify_bmad(browser, site, themes):
 def assert_role_hierarchy(page):
     """Validate the common profile model for all roles, and real contextual navigation."""
     dialog = page.locator('[data-map-library="playbook-team"]')
-    assert dialog.evaluate("""node => {
-      const profiles = [...node.querySelectorAll('[data-map-role-detail]')];
+    drawer = page.locator('[data-entity-drawer]')
+    assert page.evaluate("""() => {
+      const profiles = [...document.querySelectorAll('template[data-entity-route]')]
+        .map(template => template.content.querySelector('[data-map-role-detail]')).filter(Boolean);
       return profiles.length > 0 && [...document.querySelectorAll('[data-role-macro][data-map-role]')].every(link => {
         const profile = profiles.find(p => p.dataset.mapRoleDetail === link.dataset.mapRole);
         const macro = [...(profile?.querySelectorAll('[data-role-macro-detail]') || [])]
@@ -435,9 +457,10 @@ def assert_role_hierarchy(page):
     page.locator('[data-map-library-open="playbook-team"]').click()
     assert_dialog_geometry(dialog, 850)
     dialog.locator('[data-role-gallery] [data-map-role]').first.click()
-    assert_dialog_geometry(dialog, 1050)
-    assert dialog.locator('[data-role-macro-detail][open]').count() == 0
-    dialog.locator('[data-role-back]').click()
+    assert_drawer_geometry(drawer)
+    assert drawer.locator('[data-role-macro-detail][open]').count() == 0
+    drawer.locator('[data-entity-close]').click()
+    expect(dialog.locator('[data-role-gallery] [data-map-role]').first).to_be_focused()
     assert dialog.locator('[data-role-gallery]').is_visible()
     assert_dialog_geometry(dialog, 850)
     dialog.locator('[data-library-close]').click()
@@ -461,10 +484,10 @@ def assert_role_hierarchy(page):
         link.scroll_into_view_if_needed()
         role = link.get_attribute("data-map-role")
         activity = link.get_attribute("data-role-activity")
-        profile = dialog.locator(f'[data-map-role-detail="{role}"]')
+        profile = drawer.locator(f'[data-map-role-detail="{role}"]')
         link.click()
         assert profile.is_visible()
-        assert_dialog_geometry(dialog, 1050)
+        assert_drawer_geometry(drawer)
         active = profile.locator(f'[data-role-macro-detail="{station}"]')
         assert active.evaluate("node => node.open")
         assert profile.locator('[data-role-macro-detail][open]').count() == 1
@@ -474,13 +497,13 @@ def assert_role_hierarchy(page):
         heading = target.locator(':scope > summary')
         assert heading.locator('.map-role-current').is_visible()
         assert heading.evaluate("""node => {
-          const body = node.closest('.map-library-body');
+          const body = node.closest('.entity-body');
           const a = node.getBoundingClientRect(), b = body.getBoundingClientRect();
           return a.top >= b.top - 1 && a.bottom <= b.bottom + 1 && body.scrollWidth <= body.clientWidth + 1;
         }""")
         assert heading.evaluate("node => document.activeElement === node")
         assert page.locator("#map-definition-tooltip").count() == 0, "Glossário abriu durante navegação automática"
-        dialog.locator('[data-library-close]').click()
+        drawer.locator('[data-entity-close]').click()
         page.wait_for_function("""() => document.activeElement?.matches('[data-role-macro][data-map-role]')""")
         assert link.evaluate("node => document.activeElement === node")
         assert panel.is_visible()
@@ -550,30 +573,36 @@ def assert_dialog_motion(page, file, width):
     notice = page.locator(".release-notice-close")
     if notice.is_visible():
         notice.click()
-    for key, select, back in (
-        ("playbook-team", "[data-role-gallery] [data-map-role]", "[data-role-back]"),
-        ("playbook-enablers", "[data-enabler-gallery] [data-enabler-link]", "[data-enabler-back]"),
+    drawer = page.locator('[data-entity-drawer]')
+    for key, select in (
+        ("playbook-team", "[data-role-gallery] [data-map-role]"),
+        ("playbook-enablers", "[data-enabler-gallery] [data-enabler-link]"),
     ):
         dialog = page.locator(f'[data-map-library="{key}"]')
         if not dialog.count():
             continue
         page.locator(f'[data-map-library-open="{key}"]').click()
         assert_dialog_geometry(dialog, 850)
-        dialog.evaluate("""node => {
-          node.dataset.widthTransitions = '0';
-          node.addEventListener('transitionend', event => {
-            if (event.target === node && event.propertyName === 'width')
-              node.dataset.widthTransitions = String(Number(node.dataset.widthTransitions) + 1);
-          });
-        }""")
         dialog.locator(select).first.click()
-        assert_dialog_geometry(dialog, 1050, wait=True)
-        if width >= 1100:
-            page.wait_for_function("""key => Number(document.querySelector('[data-map-library="' + key + '"]').dataset.widthTransitions) >= 1""", arg=key)
-        dialog.locator(back).click()
-        assert_dialog_geometry(dialog, 850, wait=True)
-        if width >= 1100:
-            page.wait_for_function("""key => Number(document.querySelector('[data-map-library="' + key + '"]').dataset.widthTransitions) >= 2""", arg=key)
+        assert_drawer_geometry(drawer)
+        compact_width = drawer.bounding_box()["width"]
+        expand = drawer.locator('[data-entity-expand]')
+        expand.click()
+        expect(expand).to_have_attribute("aria-pressed", "true")
+        expanded_width = min(1100, width * .92) if width > 839 else width
+        page.wait_for_function(
+            """expected => Math.abs(document.querySelector('[data-entity-drawer]').getBoundingClientRect().width - expected) <= 1""",
+            arg=expanded_width,
+        )
+        assert_drawer_geometry(drawer, expanded=True)
+        expand.click()
+        expect(expand).to_have_attribute("aria-pressed", "false")
+        page.wait_for_function(
+            """expected => Math.abs(document.querySelector('[data-entity-drawer]').getBoundingClientRect().width - expected) <= 1""",
+            arg=compact_width,
+        )
+        drawer.locator('[data-entity-close]').click()
+        expect(dialog.locator(select).first).to_be_focused()
         dialog.locator('[data-library-close]').click()
 
 

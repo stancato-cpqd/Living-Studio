@@ -141,7 +141,9 @@ class InverseFocusTests(unittest.TestCase):
         self.assertIn('data-role-activity-detail="A.1"', modal)
         analista = modal.split('data-map-role-detail="AN"', 1)[1].split("</article>", 1)[0]
         self.assertNotIn('data-role-activity-detail="D.1"', analista)
-        self.assertNotIn("role-responsibility-badge", analista)
+        primary, more = analista.split("<summary>Mais detalhes</summary>", 1)
+        self.assertNotIn("role-responsibility-badge", primary)
+        self.assertIn("Responsabilidades completas", more)
         self.assertNotIn(">Utilizar<", r.role_result_detail(r.index, "RS", "D.4"))
         self.assertIn('data-badge-context=', r.role_result_detail(r.index, "RS", "D.4"))
         self.assertNotIn(">Contexto<", r.role_result_detail(r.index, "RS", "D.4"))
