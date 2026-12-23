@@ -377,11 +377,11 @@ class NavigationHighlightTests(unittest.TestCase):
                         complementary = task.locator(".phase-complementary > summary")
                         if complementary.count():
                             complementary.tap()
-                        habilitadores = task.locator(".enabler-group details")
+                        habilitadores = task.locator(".enabler-group details, .enabler-context-details details")
                         self.assertFalse(habilitadores.evaluate("node => node.open"))
                         habilitadores.locator("summary").tap()
                         self.assertTrue(habilitadores.evaluate("node => node.open"))
-                        task.locator('[data-enabler-link="jatai"]').tap()
+                        habilitadores.locator('[data-enabler-link="jatai"]').tap()
                         self.assertTrue(detail.is_visible())
                         enablers.locator('[data-library-close]').tap()
                         page.locator('[data-map-selection] [data-map-clear]').tap()

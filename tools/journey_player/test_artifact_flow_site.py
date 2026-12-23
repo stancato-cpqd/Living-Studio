@@ -3,7 +3,7 @@ from pathlib import Path
 import json
 import os
 import sys
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 
 
 def verify(site):
@@ -28,6 +28,42 @@ def verify(site):
                     page.locator('.playbook-phases [data-map-select="D"]').click()
                     section = page.locator('[data-station-detail="D"] .phase-activity').first
                     section.locator(":scope > details > summary").click()
+                    def capture(name, locator=None):
+                        directory = os.getenv("PROCESS_BADGE_SCREENSHOTS")
+                        if not directory:
+                            return
+                        output = Path(directory)
+                        output.mkdir(parents=True, exist_ok=True)
+                        target = output / f"{engine}-{theme}-{width}-{name}.png"
+                        if locator is None:
+                            page.screenshot(path=str(target), animations="disabled")
+                        else:
+                            locator.screenshot(path=str(target), animations="disabled")
+
+                    # The regression is geometric, not just semantic: compare the
+                    # input header icon to the result header at each real viewport.
+                    input_header = section.locator(".phase-focused-inputs > h4")
+                    result_header = section.locator(".phase-focused-results > h4")
+                    for header in (input_header, result_header):
+                        icon = header.locator("svg")
+                        assert icon.evaluate("""e => {
+                          const r=e.getBoundingClientRect(), s=getComputedStyle(e);
+                          return r.width===18 && r.height===18 && s.fill==='none' && s.stroke!=='none';
+                        }""")
+                    assert abs(input_header.bounding_box()["x"] - result_header.bounding_box()["x"]) < 1
+                    assert section.locator(".phase-focused-results .artifact-flow").first.evaluate(
+                        "e=>getComputedStyle(e).flexWrap==='wrap'")
+                    assert section.locator(".phase-focused-results .compact-badge.is-created").count() >= 1
+                    assert section.locator(".phase-focused-inputs .compact-badge.is-created").count() == 0
+                    assert section.locator(".phase-focused-results .compact-badge").evaluate_all(
+                        """rows=>rows.every(e=>e.scrollWidth<=e.clientWidth+1 && getComputedStyle(e).marginTop==='0px')""")
+                    assert section.locator(".enabler-badge").first.is_visible()
+                    capture("atividade-D1", section)
+                    if os.getenv("PROCESS_BADGE_SCREENSHOTS"):
+                        example = page.locator('[data-search-activity="D.4"]')
+                        example.locator(":scope > details > summary").click()
+                        capture("atividade-D4", example)
+                        example.locator(":scope > details > summary").click()
                     normal = section.locator('button[data-operation-title="PRD · Criar"]')
                     def check_badge(badge, branch):
                         assert badge.is_visible()
@@ -55,9 +91,32 @@ def verify(site):
                     assert section.locator(".artifact-result-link").count() >= 1
                     input_link = section.locator('.phase-focused-inputs .artifact-input-link[href$="ART-001.html"]')
                     assert input_link.is_visible()
-                    input_context = section.locator('button[data-operation-title="Ideia · Quando aplicável"]')
-                    check_badge(input_context, False)
-                    assert section.locator(".phase-focused-inputs .artifact-action").inner_text() == "Quando aplicável"
+                    assert section.locator(".phase-focused-inputs .artifact-action").count() == 0
+                    assert input_link.get_attribute("data-badge-context")
+                    if width < 500:
+                        input_link.tap()
+                    else:
+                        input_link.scroll_into_view_if_needed()
+                        page.mouse.move(0, 0)
+                        input_link.hover()
+                    tooltip = page.get_by_role("tooltip")
+                    expect(tooltip).to_be_visible()
+                    expect(tooltip).to_contain_text("Quando aplicável")
+                    capture("tooltip-entrada")
+                    page.keyboard.press("Escape")
+                    assert not tooltip.is_visible()
+                    enabler = section.locator(".enabler-badge").first
+                    if width < 500:
+                        enabler.tap()
+                    else:
+                        enabler.scroll_into_view_if_needed()
+                        page.mouse.move(0, 0)
+                        enabler.hover()
+                    expect(tooltip).to_be_visible()
+                    expect(tooltip).to_contain_text(enabler.inner_text().strip())
+                    capture("tooltip-habilitador")
+                    page.keyboard.press("Escape")
+                    assert not tooltip.is_visible()
                     # Main role view shows only result assignments and formal decisions.
                     role_dialog = page.locator('[data-map-library="playbook-team"]')
                     section.locator('[data-map-role="RS"]').click()
@@ -68,6 +127,7 @@ def verify(site):
                     result = profile.locator('[data-role-activity-detail="D.1"]')
                     assert result.locator(".focus-profile-badge").count()
                     assert result.locator(".role-responsibility-badge").count() == 0
+                    capture("ficha-papel", result)
                     operation = result.get_by_role("button", name="Criar · PRD", exact=True)
                     if width < 500:
                         operation.tap()
@@ -89,6 +149,7 @@ def verify(site):
                     assert d4.locator('[data-map-role="AN"]').count() == 0
                     assert main.locator('[data-result-activity="A.1"]').count() == 0
                     assert main.locator('[data-input-activity="A.1"]').is_visible()
+                    capture("ficha-artefato", d4)
                     d4.locator('[data-map-role="RS"]').click()
                     page.wait_for_url("**/papeis/RS.html")
                     profile = page.locator(".focus-profile")

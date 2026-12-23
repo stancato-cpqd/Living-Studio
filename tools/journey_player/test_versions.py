@@ -247,9 +247,13 @@ def assert_macro_hierarchy(page):
             const artifacts = details.querySelector('.activity-artifacts');
             for (const menu of details.querySelectorAll('.phase-subsection[open], .phase-subsection'))
               if (menu.tagName === 'DETAILS') menu.open = true;
-            return groups.length <= 1 && entries.every(e => group && group.contains(e)) &&
+            return groups.length <= 1 && entries.every(e => group && (group.contains(e) || e.closest(".enabler-context-details"))) &&
                    (!group || !roles || !!(roles.compareDocumentPosition(group) & Node.DOCUMENT_POSITION_FOLLOWING)) &&
                    (!artifacts || getComputedStyle(artifacts).borderTopWidth === '0px') &&
+                   [...details.querySelectorAll('.phase-focused-inputs > h4 > svg')].every(e => {
+                     const r=e.getBoundingClientRect();
+                     return r.width===18 && r.height===18 && getComputedStyle(e).fill==='none';
+                   }) &&
                    details.scrollWidth <= details.clientWidth + 1;
           });
           for (const details of activities) details.open = false;
@@ -325,7 +329,7 @@ def assert_bmad_navigation(page, index, theme):
     complementary = activity.locator('.phase-complementary > summary')
     if complementary.count():
         complementary.click()
-    activity.locator('.enabler-group summary').click()
+    activity.locator('.enabler-context-details summary, .enabler-group summary').click()
     origin = activity.get_by_role('link', name='BMAD Method', exact=True)
     origin.press("Enter")
     context = method.locator('[id="method-bmad--D.4"]')

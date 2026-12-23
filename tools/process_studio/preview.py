@@ -90,12 +90,14 @@ def artifact_action_details(artifact, activity_id, operations=None):
     ] or [{"label": "Ação não especificada", "tone": "unspecified", "conditions": []}]
 
 
-def artifact_action_badges(artifact, activity_id, operations=None, *, result_text=False, input_text=False):
+def artifact_action_badges(artifact, activity_id, operations=None, *, result_text=False, input_text=False, compact=False):
     markup = []
     for item in artifact_action_details(artifact, activity_id, operations):
         name, tone, conditions = item["label"], item["tone"], item["conditions"]
         if input_text:
             if tone == "consulted":
+                if compact:
+                    continue
                 name = "Quando aplicável" if conditions and all(c["conditional"] for c in conditions) else "Contexto"
             elif tone == "validated":
                 name = "Validar"
@@ -127,6 +129,23 @@ def artifact_action_badges(artifact, activity_id, operations=None, *, result_tex
             markup.append(f'<span class="{cls}">{escape(name)}</span>')
     return ('<span class="artifact-operation-separator" aria-hidden="true"> · </span>'.join(markup)
             if result_text or input_text else "".join(markup))
+
+
+def badge_context(details):
+    """Shared link tooltip data; content is escaped and navigation remains a link."""
+    return f' data-badge-context="{escape(json.dumps(details, ensure_ascii=False), quote=True)}"' if details else ""
+
+
+def artifact_input_context(artifact, activity_id, operations):
+    details = []
+    for item in artifact_action_details(artifact, activity_id, operations):
+        for condition in item["conditions"]:
+            qualification = "Quando aplicável" if condition["conditional"] else "Operação prevista"
+            if condition["flow"] == "alternativo":
+                qualification = "Fluxo alternativo · " + qualification
+            details.append({"operation": item["label"], "responsibility": qualification,
+                            "condition": condition["condition"], "context": condition["context"]})
+    return badge_context(details)
 
 
 def artifact_condition_legend(markup):

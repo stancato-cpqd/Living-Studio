@@ -11,7 +11,7 @@ from posixpath import relpath
 import unicodedata
 from urllib.parse import quote
 
-from tools.process_studio.artifact_types import artifact_icon
+from tools.process_studio.artifact_types import artifact_icon, KINDS
 from tools.process_studio.activity_focus import activity_focus, RESULT_OPERATIONS, DECISION_TYPES
 from tools.process_studio.responsibilities import LABELS, badges as responsibility_badges
 from tools.process_studio.adapter import ProcessInputError, read_process
@@ -25,7 +25,7 @@ from tools.process_studio.playbook import (
 )
 from tools.process_studio.process_map import build_map, main_flow_body, map_body, read_portraits
 from tools.process_studio.preview import (
-    ARTIFACT_STATES, PROCESS_STATES, artifact_body, card, artifact_actions, artifact_action_badges, artifact_condition_legend,
+    ARTIFACT_STATES, PROCESS_STATES, artifact_body, card, artifact_actions, artifact_action_badges, artifact_condition_legend, badge_context, artifact_input_context,
     href, label, ordered_activity_artifacts, ordered_macro_artifacts, page_html, paragraph, section, segment, text_list, write_preview,
 )
 
@@ -402,13 +402,19 @@ class ProcessReader:
                 if artifact_ids is None else artifact_ids)
         for key in keys:
             artifact = self.artifacts[key]
-            badges = artifact_action_badges(artifact, activity["id"], self.operations, result_text=result_text, input_text=input_text)
+            badges = artifact_action_badges(artifact, activity["id"], self.operations, result_text=result_text, input_text=input_text, compact=True)
             if result_text or input_text:
                 link = href(page, self.artifact_pages[key])
+                kind = artifact.get("tipo_visual", "outro")
+                kind = kind if kind in KINDS else "outro"
+                creation = not input_text and 'action-created' in badges
+                context = artifact_input_context(artifact, activity["id"], self.operations) if input_text else ""
+                operations = f'<span class="artifact-actions">{badges}</span>' if badges else ""
                 rows.append((key,
-                    f'<li><span class="artifact-row-content"><a class="{"artifact-input-link" if input_text else "artifact-result-link"}" href="{link}">'
+                    f'<li class="compact-badge kind-{kind}{" is-created" if creation else ""}"><span class="artifact-row-content">'
+                    f'<a class="{"artifact-input-link" if input_text else "artifact-result-link"}" href="{link}"{context}>'
                     f'{artifact_icon(artifact)}<span>{escape(artifact["nome"])}</span></a>'
-                    f'<span class="artifact-actions">{badges}</span></span></li>'))
+                    f'{operations}</span></li>'))
                 continue
             rows.append((key,
                 f'<li>{artifact_icon(artifact)}<span class="artifact-row-content">'
@@ -809,9 +815,9 @@ class ProcessReader:
         return (f'<details class="focus-profile-disclosure"><summary>{escape(title)}</summary>'
                 f'<div>{body}</div></details>') if body else ""
 
-    def profile_artifact_link(self, route, artifact_id):
+    def profile_artifact_link(self, route, artifact_id, context=""):
         artifact = self.artifacts[artifact_id]
-        return (f'<a class="focus-profile-badge" href="{href(route, self.artifact_pages[artifact_id])}">'
+        return (f'<a class="focus-profile-badge" href="{href(route, self.artifact_pages[artifact_id])}"{context}>'
                 f'{artifact_icon(artifact)}<span>{escape(artifact["nome"])}</span></a>')
 
     def profile_operations(self, groups, subject, *, input_text=False):
@@ -826,12 +832,16 @@ class ProcessReader:
                 payload = escape(json.dumps(details, ensure_ascii=False), quote=True)
                 name = operation if kind == "executa" else f"{operation} ({responsibility})"
                 if input_text and operation == self.operations.get("U", {}).get("nome", "Utilizar"):
-                    name = "Contexto"
+                    continue
                 aria = escape(f"{name} · {subject}", quote=True)
                 controls.append(f'<button type="button" class="focus-profile-operation" '
                                 f'data-responsibility="{payload}" aria-label="{aria}">{escape(name)}</button>')
         return ('<span class="focus-profile-operations">' +
                 '<span aria-hidden="true"> · </span>'.join(controls) + '</span>') if controls else ""
+
+    def profile_input_context(self, groups):
+        return badge_context([{**row, "responsibility": LABELS.get(kind, kind)}
+                              for kind, rows in groups.items() for row in rows])
 
     def role_result_detail(self, route, role_id, activity_id):
         focus = activity_focus(self.activities[activity_id], self.artifacts, self.roles,
@@ -845,8 +855,15 @@ class ProcessReader:
                 target = (inputs if artifact_id in focus["inputs"] else other_inputs) if is_input else rows
                 if not is_input and artifact_id not in focus["results"] + focus["other_results"]:
                     continue
-                target.append(f'<li>{self.profile_artifact_link(route, artifact_id)}'
-                              f'{self.profile_operations(groups, self.artifacts[artifact_id]["nome"], input_text=is_input)}</li>')
+                artifact = self.artifacts[artifact_id]
+                kind = artifact.get("tipo_visual", "outro")
+                kind = kind if kind in KINDS else "outro"
+                creation = not is_input and any(row["operation"] == self.operations["C"]["nome"]
+                                                for values in groups.values() for row in values)
+                context = self.profile_input_context(groups) if is_input else ""
+                target.append(f'<li class="compact-badge kind-{kind}{" is-created" if creation else ""}">'
+                              f'{self.profile_artifact_link(route, artifact_id, context)}'
+                              f'{self.profile_operations(groups, artifact["nome"], input_text=is_input)}</li>')
         def listing(items):
             return '<ul class="focus-profile-results">' + "".join(items) + '</ul>' if items else ""
         return (('<p class="focus-profile-label">Entradas</p>' + listing(inputs) if inputs else "")
@@ -877,11 +894,13 @@ class ProcessReader:
                 macro = next((m for m, row in self.macro_index.items()
                               if any(a["atividade_id"] == aid for a in row["subatividades"])), None)
                 context = f' data-role-macro="{escape(macro, quote=True)}"' if macro else ""
+                if input_only:
+                    context += self.profile_input_context(groups)
                 badge = (f'<a class="focus-profile-badge" data-map-role="{escape(rid, quote=True)}" '
                          f'data-role-activity="{escape(aid, quote=True)}"{context} '
                          f'href="{href(route, self.role_pages[rid])}">{self.role_portrait(route, rid)}'
                          f'<span>{escape(role)}</span></a>')
-                assignments.append(f'<li>{badge}{self.profile_operations(groups, role, input_text=input_only)}</li>')
+                assignments.append(f'<li class="compact-badge">{badge}{self.profile_operations(groups, role, input_text=input_only)}</li>')
             detail = ('<ul class="focus-profile-results">' + "".join(assignments) + '</ul>') if assignments else (
                 f'<p class="focus-profile-empty">Responsável não especificado na operação.</p>'
                 f'<span class="artifact-actions">{actions}</span>')

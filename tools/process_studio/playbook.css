@@ -808,7 +808,7 @@ html[data-sg-theme="light"] .map-definition-tooltip { background: var(--sg-surfa
 .playbook-home :is(.phase-section,.phase-subsection) > summary > span { min-width: 0; }
 .playbook-home .phase-count { margin-inline-start:auto; font-size: .8125rem; color: var(--sg-secondary); flex: none; }
 .playbook-home :is(.phase-section,.phase-subsection) > summary > svg,
-.playbook-home .phase-activity :is(.phase-subsection,.phase-activity-roles,.activity-artifacts) > h4 > svg {
+.playbook-home .phase-activity :is(.phase-subsection,.phase-activity-roles,.activity-artifacts,.phase-focused-inputs,.enabler-group) > h4 > svg {
   width: 18px; height: 18px; flex: none; fill: none; stroke: var(--playbook-accent);
   stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
 }
@@ -817,11 +817,13 @@ html[data-sg-theme="light"] .map-definition-tooltip { background: var(--sg-surfa
 .playbook-home .phase-activity > details > :is(.phase-subsection,.phase-activity-roles,.activity-artifacts,.enabler-group,.guide-links) {
   margin: 12px 0; padding: 0; border: 0; min-width: 0;
 }
-.playbook-home .phase-activity :is(.phase-subsection,.phase-activity-roles,.activity-artifacts) > h4 {
+.playbook-home .phase-activity :is(.phase-subsection,.phase-activity-roles,.activity-artifacts,.phase-focused-inputs,.enabler-group) > h4 {
   display: flex; gap: 8px; align-items: center; margin: 0 0 6px;
   font: 650 1rem/1.4 var(--font-sans); color: var(--sg-text);
 }
-.playbook-home .phase-activity :is(.phase-activity-roles,.activity-artifacts) > :not(h4) { margin-inline-start: 26px; }
+.playbook-home .phase-activity :is(.phase-activity-roles,.activity-artifacts,.phase-focused-inputs,.phase-focused-results > .enabler-group) > :not(h4,.phase-focused-inputs,.enabler-group) { margin-inline-start: 26px; }
+.playbook-home .phase-focused-inputs { margin: 0 0 12px; }
+.playbook-home .phase-focused-results > .enabler-group { margin: 12px 0; }
 .playbook-home .phase-activity .phase-subsection > summary { font-size: 1rem; }
 .playbook-home .phase-activity .enabler-guidance { border: 0; padding: 0; }
 .playbook-home .phase-activity .guide-links li { margin-block: 4px; }
@@ -854,28 +856,11 @@ html[data-sg-theme="light"] .map-definition-tooltip { background: var(--sg-surfa
 .playbook-home .phase-result-note { color: var(--sg-secondary); font-size: .875rem; }
 .playbook-home .phase-focused-results .phase-complementary .phase-count { margin-inline-start: 0; }
 
-/* Result identity is the only badge; operation verbs are quiet contextual controls. */
+/* Keep the name link and operation controls inside the same visual badge,
+   without nesting interactive elements. Wrap at the badge boundary. */
 .playbook-home .phase-focused-results .artifact-flow { padding-inline-start: 0; }
-.playbook-home .phase-focused-results .artifact-flow > li { display: block; padding-block: 4px; }
-.playbook-home .phase-focused-results .artifact-row-content { align-items: center; gap: 4px 8px; }
-.playbook-home .phase-focused-results :is(.artifact-result-link, .artifact-input-link) {
-  display: inline-flex; align-items: center; gap: 6px; padding: 5px 9px;
-  border: 1px solid var(--sg-border); border-radius: 8px;
-  background: var(--sg-surface); color: var(--sg-text); text-decoration: none;
-  font-weight: 600; max-width: 100%; min-width: 0; overflow-wrap: anywhere;
-}
-.playbook-home .phase-focused-results :is(.artifact-result-link, .artifact-input-link) > span { min-width: 0; }
-.playbook-home .phase-focused-results :is(.artifact-result-link, .artifact-input-link) svg { margin: 0; }
-.playbook-home .phase-focused-results :is(.artifact-result-link, .artifact-input-link):hover { text-decoration: underline; }
-.playbook-home .phase-focused-results .artifact-actions {
-  display: inline-flex; align-items: center; flex-wrap: wrap; gap: 0 3px; max-width: 100%; min-width: 0;
-}
-html[data-sg-theme] .playbook-home .phase-focused-results .artifact-action {
-  background: transparent; border: 0; border-radius: 0; color: var(--sg-secondary);
-  font-size: .8125rem; font-weight: 500; padding: 4px 1px; line-height: 1.5;
-}
-.playbook-home .phase-focused-results button.artifact-action { min-height: 32px; text-decoration: underline dotted; text-underline-offset: 3px; }
-.playbook-home .phase-focused-results .artifact-operation-separator { color: var(--sg-secondary); font-size: .8125rem; }
+.playbook-home .phase-focused-results .artifact-flow > li.compact-badge { padding-block: 6px; margin: 0; }
+.playbook-home .phase-focused-results .artifact-action { max-width: 100%; }
 .playbook-home .phase-complementary > .phase-subsection-body > :is(details, section) {
   margin: 0; border-bottom: 1px solid var(--sg-border); padding: 0;
 }

@@ -116,7 +116,8 @@ class InverseFocusTests(unittest.TestCase):
         self.assertNotIn('data-role-activity-detail="D.1"', analista)
         self.assertNotIn("role-responsibility-badge", analista)
         self.assertNotIn(">Utilizar<", r.role_result_detail(r.index, "RS", "D.4"))
-        self.assertIn("Contexto · Hipótese", r.role_result_detail(r.index, "RS", "D.4"))
+        self.assertIn('data-badge-context=', r.role_result_detail(r.index, "RS", "D.4"))
+        self.assertNotIn(">Contexto<", r.role_result_detail(r.index, "RS", "D.4"))
         self.assertIn("Validar (Revisa)", r.role_result_detail(r.index, "RS", "D.4"))
         files, _ = self.registry.render()
         for macro in r.macro_index.values():
