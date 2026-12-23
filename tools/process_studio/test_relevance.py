@@ -46,7 +46,9 @@ class RelevanceTests(unittest.TestCase):
                             self.assertLessEqual(visible.count('class="artifact-result-link"'), 3)
                             self.assertEqual(part.count('class="artifact-result-link"'),
                                              len(focus["results"] + focus["other_results"]))
-                            self.assertNotIn("action-consulted", part)
+                            self.assertNotIn(">Consultado<", part)
+                            self.assertEqual(visible.count('class="artifact-input-link"'), len(focus["inputs"]))
+                            self.assertEqual(part.count('class="artifact-input-link"'), len(focus["inputs"] + focus["other_inputs"] + focus["other_artifacts"]))
                             self.assertNotIn("artifact-condition-legend", part)
                             self.assertNotIn("Outros papéis", part)
                             self.assertNotIn("Artefatos apenas consultados", part)
@@ -57,7 +59,7 @@ class RelevanceTests(unittest.TestCase):
                             for art in focus["results"] + focus["other_results"]:
                                 link = href(reader.index, reader.artifact_pages[art])
                                 self.assertIn(f'class="artifact-result-link" href="{link}"', part)
-                            for art in focus["consulted"] + focus["other_artifacts"]:
+                            for art in focus["inputs"] + focus["other_inputs"] + focus["other_artifacts"]:
                                 link = href(reader.index, reader.artifact_pages[art])
                                 self.assertNotIn(f'class="artifact-result-link" href="{link}"', part)
                             self.assertNotIn("Aplicabilidade</span>", visible)

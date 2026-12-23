@@ -219,20 +219,30 @@ def phase_focused_activity(reader, key, identifier, prefix, flow_id, description
     flow_note = reader.blocks[flow_id].get("descricao")
     if flow_note == f"Fluxo informacional e condições aprovados para {identifier}.":
         flow_note = None
+    inputs = reader.flow_html(reader.index, activity, heading=False,
+                              artifact_ids=focus["inputs"], input_text=True)
+    input_markup = (f'<section class="phase-focused-inputs"><h4 class="artifact-heading">{icon("artifact")}Entradas</h4>{inputs}</section>'
+                    if inputs else "")
     complementary = (
         artifact_group("Outros artefatos resultantes", focus["other_results"])
+        + phase_subsection("Outras entradas, conforme aplicabilidade", "artifact",
+                           reader.flow_html(reader.index, activity, heading=False,
+                                            artifact_ids=focus["other_inputs"], input_text=True), collapsible=True)
+        + phase_subsection("Referências contextuais", "artifact",
+                           reader.flow_html(reader.index, activity, heading=False,
+                                            artifact_ids=focus["other_artifacts"], input_text=True), collapsible=True)
         + phase_subsection("Aplicabilidade", "filter", applies, collapsible=True)
         + phase_subsection("Orientações", "checklist", paragraph(flow_note) + orientation, collapsible=True)
         + enablers
         + phase_subsection("Regras de exceção", "checklist", exceptions, collapsible=True)
         + guides
     )
-    # Consultation and collaboration remain in the formal reader and entity
-    # profiles, not in the activity's execution view.
+    # Inputs follow the explicit information direction; collaboration stays in the complete record.
     anchor = escape(prefix + flow_id, quote=True)
     return (description + main_roles + decision_roles
             + f'<section id="{anchor}" class="activity-artifacts phase-focused-results">'
-              f'<h4 class="artifact-heading">{icon("artifact")}Artefatos resultantes</h4>{results}'
+              + input_markup
+              + f'<h4 class="artifact-heading">{icon("artifact")}Artefatos resultantes</h4>{results}'
             + phase_subsection("Mais detalhes", "checklist", complementary,
                                css="phase-subsection phase-complementary", collapsible=True)
             + '</section>')

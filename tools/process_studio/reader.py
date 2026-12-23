@@ -396,17 +396,17 @@ class ProcessReader:
                          f'<p><strong>Evidência</strong> {escape(rule["evidencia"])}</p>{returns}</li>')
         return '<ul class="exception-rules">' + "".join(items) + '</ul>' if items else ""
 
-    def flow_html(self, page, activity, *, heading=True, artifact_ids=None, result_text=False):
+    def flow_html(self, page, activity, *, heading=True, artifact_ids=None, result_text=False, input_text=False):
         rows = []
         keys = ([row["artefato_id"] for row in ordered_activity_artifacts(activity, self.artifacts, self.operations)]
                 if artifact_ids is None else artifact_ids)
         for key in keys:
             artifact = self.artifacts[key]
-            badges = artifact_action_badges(artifact, activity["id"], self.operations, result_text=result_text)
-            if result_text:
+            badges = artifact_action_badges(artifact, activity["id"], self.operations, result_text=result_text, input_text=input_text)
+            if result_text or input_text:
                 link = href(page, self.artifact_pages[key])
                 rows.append((key,
-                    f'<li><span class="artifact-row-content"><a class="artifact-result-link" href="{link}">'
+                    f'<li><span class="artifact-row-content"><a class="{"artifact-input-link" if input_text else "artifact-result-link"}" href="{link}">'
                     f'{artifact_icon(artifact)}<span>{escape(artifact["nome"])}</span></a>'
                     f'<span class="artifact-actions">{badges}</span></span></li>'))
                 continue
@@ -425,7 +425,7 @@ class ProcessReader:
             body = disclosure(self, activity["id"], "artifacts", rows, wrap)
         else:
             body = wrap([markup for _, markup in rows])
-        return title + body + ("" if result_text else artifact_condition_legend(body))
+        return title + body + ("" if result_text or input_text else artifact_condition_legend(body))
 
     def activity_parts(self, block_ids):
         """Separate narrative, applicability, AI guidance and artifact references."""
@@ -665,8 +665,40 @@ class ProcessReader:
         )
 
     def document_body(self, route, row):
-        body = self.render_blocks(route, self.section_block_order(row))
+        ids = self.section_block_order(row)
         macro_index = self.macro_index.get(row.get("macroatividade_id"), {})
+        if self.show_responsibility_badges and macro_index:
+            # The interactive reader and classic macro document both avoid a
+            # second inventory. Preserve deep-link anchors, prose and the source export.
+            modes = {"fluxo_macro", "artefatos_macro", "responsabilidades_macro"}
+            omit = set()
+            heading = None
+            for identifier in ids:
+                block = self.blocks[identifier]
+                if block.get("estilo") == "Heading2":
+                    heading = identifier
+                if block.get("modo") in modes:
+                    omit.add(identifier)
+                    if heading:
+                        omit.add(heading)
+            aliases = "".join(f'<span id="{escape(identifier, quote=True)}" class="empty-block"></span>'
+                              for identifier in ids if identifier in omit)
+            chunks, pending = [], []
+            for identifier in ids:
+                if identifier in omit:
+                    if pending:
+                        chunks.append(self.render_blocks(route, pending))
+                        pending = []
+                    # Aliases are placed at the activity index, not at an empty inventory.
+                    continue
+                else:
+                    pending.append(identifier)
+            if pending:
+                chunks.append(self.render_blocks(route, pending))
+            body = "".join(chunks)
+        else:
+            aliases = ""
+            body = self.render_blocks(route, ids)
         activities = macro_index.get("subatividades", [])
         links = "".join(
             f'<li>{self.activity_link(route, activity["atividade_id"])}</li>' for activity in activities
@@ -675,7 +707,7 @@ class ProcessReader:
         if macro_index and self.map_page is not None:
             bpmn = linked(route, self.overview, "Ver BPMN de macroatividades")
             toc = '<p>' + linked(route, self.index, "Voltar ao mapa") + ' · ' + bpmn + '</p>' + toc
-        return toc + f'<article class="panel document">{body}</article>'
+        return aliases + toc + f'<article class="panel document">{body}</article>'
 
     def glossary_definition(self, term):
         text = self.blocks[term["bloco_id"]].get("texto", "")
@@ -725,9 +757,10 @@ class ProcessReader:
             for category, rows in groups.items()
         )
 
-    def result_responsibilities(self, role_id, activity_id, artifact_id):
+    def result_responsibilities(self, role_id, activity_id, artifact_id, *, input_only=False):
         """Exact, formal result assignments for all three reading perspectives."""
-        names = {self.operations.get(code, {}).get("nome", code) for code in RESULT_OPERATIONS}
+        codes = {"U", "V"} if input_only else RESULT_OPERATIONS
+        names = {self.operations.get(code, {}).get("nome", code) for code in codes}
         groups = self.role_badges.get(role_id, {}).get(activity_id, {}).get(artifact_id, {})
         return {
             kind: [row for row in rows if row["operation"] in names]
@@ -742,8 +775,11 @@ class ProcessReader:
             return True
         activity = self.activities[activity_id]
         focus = activity_focus(activity, self.artifacts, self.roles, self.relevance.get(activity_id))
-        # A.1: formal executor of an activity with no result artifact.
-        return not (focus["results"] or focus["other_results"]) and role_id in focus["executors"]
+        # A formal assignment to an important input also belongs to the
+        # role's fiche, without promoting it to executor of the whole activity.
+        return (any(self.result_responsibilities(role_id, activity_id, art, input_only=True)
+                    for art in focus["inputs"])
+                or (not (focus["results"] or focus["other_results"]) and role_id in focus["executors"]))
 
     @staticmethod
     def profile_disclosure(title, body):
@@ -755,7 +791,7 @@ class ProcessReader:
         return (f'<a class="focus-profile-badge" href="{href(route, self.artifact_pages[artifact_id])}">'
                 f'{artifact_icon(artifact)}<span>{escape(artifact["nome"])}</span></a>')
 
-    def profile_operations(self, groups, subject):
+    def profile_operations(self, groups, subject, *, input_text=False):
         # Group by exact operation and responsibility, not the artifact's aggregate operations.
         controls = []
         for kind, rows in groups.items():
@@ -766,6 +802,8 @@ class ProcessReader:
                            if row["operation"] == operation]
                 payload = escape(json.dumps(details, ensure_ascii=False), quote=True)
                 name = operation if kind == "executa" else f"{operation} ({responsibility})"
+                if input_text and operation == self.operations.get("U", {}).get("nome", "Utilizar"):
+                    name = "Contexto"
                 aria = escape(f"{name} · {subject}", quote=True)
                 controls.append(f'<button type="button" class="focus-profile-operation" '
                                 f'data-responsibility="{payload}" aria-label="{aria}">{escape(name)}</button>')
@@ -773,25 +811,41 @@ class ProcessReader:
                 '<span aria-hidden="true"> · </span>'.join(controls) + '</span>') if controls else ""
 
     def role_result_detail(self, route, role_id, activity_id):
-        rows = []
+        focus = activity_focus(self.activities[activity_id], self.artifacts, self.roles,
+                               self.relevance.get(activity_id))
+        rows, inputs, other_inputs = [], [], []
+        input_ids = set(focus["inputs"] + focus["other_inputs"])
         for artifact_id in self.role_badges.get(role_id, {}).get(activity_id, {}):
-            groups = self.result_responsibilities(role_id, activity_id, artifact_id)
+            is_input = artifact_id in input_ids
+            groups = self.result_responsibilities(role_id, activity_id, artifact_id, input_only=is_input)
             if groups:
-                rows.append(f'<li>{self.profile_artifact_link(route, artifact_id)}'
-                            f'{self.profile_operations(groups, self.artifacts[artifact_id]["nome"])}</li>')
-        return ('<ul class="focus-profile-results">' + "".join(rows) + '</ul>') if rows else (
-            '<p class="focus-profile-empty">Sem artefato resultante previsto para este papel.</p>')
+                target = (inputs if artifact_id in focus["inputs"] else other_inputs) if is_input else rows
+                if not is_input and artifact_id not in focus["results"] + focus["other_results"]:
+                    continue
+                target.append(f'<li>{self.profile_artifact_link(route, artifact_id)}'
+                              f'{self.profile_operations(groups, self.artifacts[artifact_id]["nome"], input_text=is_input)}</li>')
+        def listing(items):
+            return '<ul class="focus-profile-results">' + "".join(items) + '</ul>' if items else ""
+        return (('<p class="focus-profile-label">Entradas</p>' + listing(inputs) if inputs else "")
+                + ('<p class="focus-profile-label">Resultados</p>' + listing(rows) if rows else "")
+                + self.profile_disclosure("Outras entradas", listing(other_inputs))
+                or '<p class="focus-profile-empty">Sem artefato resultante previsto para este papel.</p>')
 
-    def artifact_result_activities(self, route, artifact):
+    def artifact_result_activities(self, route, artifact, *, input_only=False):
         rows = []
         key = artifact["id"]
         for aid in dict.fromkeys(i["atividade_id"] for i in artifact.get("interacoes", [])):
-            actions = artifact_action_badges(artifact, aid, self.operations, result_text=True)
+            focus = activity_focus(self.activities[aid], self.artifacts, self.roles, self.relevance.get(aid))
+            eligible = focus["inputs"] if input_only else focus["results"] + focus["other_results"]
+            if key not in eligible:
+                continue
+            actions = artifact_action_badges(artifact, aid, self.operations,
+                                             result_text=not input_only, input_text=input_only)
             if not actions:
                 continue
             assignments = []
             for rid in self.roles:
-                groups = self.result_responsibilities(rid, aid, key)
+                groups = self.result_responsibilities(rid, aid, key, input_only=input_only)
                 if not groups:
                     continue
                 role = self.roles[rid]["nome"]
@@ -804,14 +858,15 @@ class ProcessReader:
                          f'data-role-activity="{escape(aid, quote=True)}"{context} '
                          f'href="{href(route, self.role_pages[rid])}">{self.role_portrait(route, rid)}'
                          f'<span>{escape(role)}</span></a>')
-                assignments.append(f'<li>{badge}{self.profile_operations(groups, role)}</li>')
+                assignments.append(f'<li>{badge}{self.profile_operations(groups, role, input_text=input_only)}</li>')
             detail = ('<ul class="focus-profile-results">' + "".join(assignments) + '</ul>') if assignments else (
                 f'<p class="focus-profile-empty">Responsável não especificado na operação.</p>'
                 f'<span class="artifact-actions">{actions}</span>')
-            rows.append(f'<li class="artifact-profile-activity focus-profile-activity" data-result-activity="{escape(aid, quote=True)}">'
+            attribute = "data-input-activity" if input_only else "data-result-activity"
+            rows.append(f'<li class="artifact-profile-activity focus-profile-activity" {attribute}="{escape(aid, quote=True)}">'
                         f'{self.activity_link(route, aid)}{detail}</li>')
         return '<ul class="focus-profile-activities">' + "".join(rows) + '</ul>' if rows else (
-            '<p class="focus-profile-empty">Sem atividade de geração ou transformação prevista.</p>')
+            "" if input_only else '<p class="focus-profile-empty">Sem atividade de geração ou transformação prevista.</p>')
 
     def artifact_page(self, key, artifact, origin):
         route = self.artifact_pages[key]
@@ -851,6 +906,7 @@ class ProcessReader:
             )
             body = ('<div class="focus-profile">' + paragraph(artifact.get("finalidade"))
                     + section("Onde é gerado ou transformado", self.artifact_result_activities(route, artifact))
+                    + section("Onde é entrada", self.artifact_result_activities(route, artifact, input_only=True))
                     + self.profile_disclosure("Mais detalhes", more)
                     + f'<p><a href="{href(route, self.artifact_index)}">Voltar ao catálogo</a></p></div>')
         else:

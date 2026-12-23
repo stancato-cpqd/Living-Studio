@@ -90,10 +90,15 @@ def artifact_action_details(artifact, activity_id, operations=None):
     ] or [{"label": "Ação não especificada", "tone": "unspecified", "conditions": []}]
 
 
-def artifact_action_badges(artifact, activity_id, operations=None, *, result_text=False):
+def artifact_action_badges(artifact, activity_id, operations=None, *, result_text=False, input_text=False):
     markup = []
     for item in artifact_action_details(artifact, activity_id, operations):
         name, tone, conditions = item["label"], item["tone"], item["conditions"]
+        if input_text:
+            if tone == "consulted":
+                name = "Quando aplicável" if conditions and all(c["conditional"] for c in conditions) else "Contexto"
+            elif tone == "validated":
+                name = "Validar"
         if result_text:
             if tone not in {"created", "updated", "validated", "completed", "published"}:
                 continue
@@ -121,7 +126,7 @@ def artifact_action_badges(artifact, activity_id, operations=None, *, result_tex
         if not conditions:
             markup.append(f'<span class="{cls}">{escape(name)}</span>')
     return ('<span class="artifact-operation-separator" aria-hidden="true"> · </span>'.join(markup)
-            if result_text else "".join(markup))
+            if result_text or input_text else "".join(markup))
 
 
 def artifact_condition_legend(markup):
