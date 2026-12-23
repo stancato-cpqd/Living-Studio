@@ -374,6 +374,9 @@ class NavigationHighlightTests(unittest.TestCase):
                         task = page.locator('[data-station-detail="D"] [data-search-activity="D.2"]')
                         task.wait_for()
                         self.assertTrue(task.locator('details').first.evaluate("node => node.open"))
+                        complementary = task.locator(".phase-complementary > summary")
+                        if complementary.count():
+                            complementary.tap()
                         habilitadores = task.locator(".enabler-group details")
                         self.assertFalse(habilitadores.evaluate("node => node.open"))
                         habilitadores.locator("summary").tap()

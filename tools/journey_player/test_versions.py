@@ -218,7 +218,8 @@ def assert_macro_hierarchy(page):
                  (!['A','P'].includes(node.dataset.stationDetail) || collaborations.length > 0) &&
                  (!resources || (resources.tagName === 'DIV' && !resources.querySelector(':scope > h3'))) &&
                  !within('.phase-overview') && before(objective,completion) &&
-                 before(completion,tasks) && before(tasks,resources) &&
+                 (within('.phase-focused-results') ? before(tasks,completion) : before(completion,tasks)) &&
+                 before(tasks,resources) &&
                  (!completion || (completion.tagName === 'DETAILS' && !completion.open));
         }"""), station
         completion = panel.locator(".phase-completion")
@@ -317,6 +318,9 @@ def assert_bmad_navigation(page, index, theme):
     summary = activity.locator('details > summary').first
     page.locator('.playbook-phases [data-map-select="D"]').click()
     summary.click()
+    complementary = activity.locator('.phase-complementary > summary')
+    if complementary.count():
+        complementary.click()
     activity.locator('.enabler-group summary').click()
     origin = activity.get_by_role('link', name='BMAD Method', exact=True)
     origin.press("Enter")

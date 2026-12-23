@@ -7,10 +7,11 @@ import re
 from urllib.parse import quote
 
 from tools.process_studio.artifact_types import artifact_icon
+from tools.process_studio.activity_focus import activity_focus
 from tools.process_studio.guides import context_html as guide_context, links_html as guide_links
 from tools.process_studio.relevance import disclosure
 from tools.process_studio.enablers import catalog_html, detail_html, enabler_icon, guidance_html, guidance_group
-from tools.process_studio.preview import PROCESS_STATES, artifact_action_badges, artifact_condition_legend, asset_href, href, label, ordered_macro_artifacts
+from tools.process_studio.preview import PROCESS_STATES, artifact_action_badges, artifact_condition_legend, asset_href, href, label, ordered_macro_artifacts, paragraph
 
 
 ICONS = {
@@ -73,7 +74,7 @@ def station_labels(nodes, *, titles):
     }
 
 
-def phase_role_links(reader, role_ids, activity_id=None, macro_id=None):
+def phase_role_links(reader, role_ids, activity_id=None, macro_id=None, *, classify=True):
     links = []
     for role in role_ids:
         name = escape(reader.roles[role]["nome"])
@@ -94,7 +95,8 @@ def phase_role_links(reader, role_ids, activity_id=None, macro_id=None):
         links.append((role, link))
     def wrap(items):
         return '<div class="phase-roles">' + "".join(items) + '</div>' if items else ""
-    return disclosure(reader, activity_id or macro_id, "roles", links, wrap)
+    return (disclosure(reader, activity_id or macro_id, "roles", links, wrap)
+            if classify else wrap([link for _, link in links]))
 
 
 def phase_activity_roles(reader, activity_id, macro_id=None):
@@ -191,6 +193,57 @@ def phase_navigation(key, order, nodes, relations):
             f'<ul>{"".join(rows)}</ul></div></nav>')
 
 
+def phase_focused_activity(reader, key, identifier, prefix, flow_id, description, applies,
+                           orientation, enablers, exceptions, guides):
+    """Keep execution in view and the complete source context one level deeper."""
+    activity = reader.activities[identifier]
+    focus = activity_focus(activity, reader.artifacts, reader.roles,
+                           reader.relevance.get(identifier))
+
+    def role_group(title, role_ids):
+        links = phase_role_links(reader, role_ids, identifier, key, classify=False)
+        return (f'<div class="phase-activity-roles"><h4>{icon("roles")}{title}</h4>{links}</div>'
+                if links else "")
+
+    def artifact_group(title, ids):
+        return phase_subsection(title, "artifact", reader.flow_html(
+            reader.index, activity, heading=False, artifact_ids=ids))
+
+    main_roles = role_group("Quem executa", focus["executors"])
+    decision_roles = role_group("Revisão e decisões", focus["decisions"])
+    results = reader.flow_html(reader.index, activity, heading=False, artifact_ids=focus["results"])
+    if results:
+        results += '<p class="phase-result-note">Operações previstas, conforme aplicabilidade.</p>'
+    else:
+        results = '<p class="phase-result-note">Sem resultado formal sobre artefatos previsto.</p>'
+    remaining = len(focus["other_results"])
+    flow_note = reader.blocks[flow_id].get("descricao")
+    if flow_note == f"Fluxo informacional e condições aprovados para {identifier}.":
+        flow_note = None
+    complementary = (
+        artifact_group("Demais resultados", focus["other_results"])
+        + role_group("Outros papéis e participações", focus["other_roles"])
+        + artifact_group("Artefatos apenas consultados", focus["consulted"])
+        + artifact_group("Outros artefatos", focus["other_artifacts"])
+        + paragraph(flow_note)
+        + phase_subsection("Orientações", "checklist", orientation)
+        + enablers
+        + phase_subsection("Regras de exceção", "checklist", exceptions, collapsible=True)
+        + guides
+    )
+    # The flow anchor encloses the focus and complementary artifact links,
+    # preserving the original search destination and all operation tooltips.
+    anchor = escape(prefix + flow_id, quote=True)
+    count = f"+{remaining} resultados" if remaining else None
+    return (description + phase_subsection("Aplicabilidade", "filter", applies)
+            + main_roles + decision_roles
+            + f'<section id="{anchor}" class="activity-artifacts phase-focused-results">'
+              f'<h4 class="artifact-heading">{icon("artifact")}Resultados principais</h4>{results}'
+            + phase_subsection("Informações complementares", "checklist", complementary,
+                               css="phase-subsection phase-complementary", collapsible=True, count=count)
+            + '</section>')
+
+
 def phase_detail(reader, key, position, total):
     macro = reader.macro_index[key]
     section = reader.sections[macro["secao_id"]]
@@ -218,17 +271,22 @@ def phase_detail(reader, key, position, total):
         # The label is rendered once, as the subsection heading; keep the source paragraph ID.
         applies = re.sub(r'(<p id="[^"]+">)(?:<strong>Aplicabilidade:?</strong>|Aplicabilidade:)\s*:?\s*',
                          r'\1', applies, flags=re.IGNORECASE)
-        artifacts = local(flows).replace('<h4 class="artifact-heading">', f'<h4 class="artifact-heading">{icon("artifact")}')
         ai = "".join(reader.block_html(page, aid, id_prefix=prefix) for aid in assisted)
         enablers = phase_enablers(ai + guidance_html(reader, page, identifier,
                                    exclude=("ai-assisted",) if assisted else (), prefix=prefix))
         exceptions = reader.exception_details(page, identifier, prefix=prefix)
-        content = (description
-                   + phase_subsection("Aplicabilidade", "filter", applies)
-                   + phase_subsection("Orientações", "checklist", orientation)
-                   + phase_activity_roles(reader, identifier, key) + artifacts + enablers
-                   + phase_subsection("Regras de exceção", "checklist", exceptions, collapsible=True)
-                   + phase_guides(reader, page, reader.guide_links.get(identifier, ())))
+        guides = phase_guides(reader, page, reader.guide_links.get(identifier, ()))
+        if reader.show_responsibility_badges and len(flows) == 1:
+            content = phase_focused_activity(reader, key, identifier, prefix, flows[0],
+                                             description, applies, orientation, enablers, exceptions, guides)
+        else:
+            artifacts = local(flows).replace('<h4 class="artifact-heading">', f'<h4 class="artifact-heading">{icon("artifact")}')
+            content = (description
+                       + phase_subsection("Aplicabilidade", "filter", applies)
+                       + phase_subsection("Orientações", "checklist", orientation)
+                       + phase_activity_roles(reader, identifier, key) + artifacts + enablers
+                       + phase_subsection("Regras de exceção", "checklist", exceptions, collapsible=True)
+                       + guides)
         activities.append(
             f'<li class="phase-activity" data-search-activity="{escape(identifier)}">'
             f'<details><summary id="{phase_id}-task-heading-{escape(heading["id"])}"><span class="phase-step-number">{number}.</span><span>{escape(name)}</span></summary>'
@@ -330,7 +388,11 @@ def phase_detail(reader, key, position, total):
     heading = f'<header class="phase-heading"><span>{position:02}/{total:02}</span><h2>{title}</h2></header>'
     guidance = f'<section class="phase-guidance">{"".join(sections)}</section>' if sections else ""
     enablers = phase_enablers(guidance_html(reader, page, key, macro=True, prefix=f"playbook-{key}-objective-"), is_macro=True)
-    overview_markup = f'<div class="phase-objective">{objective}{"".join(collaboration)}</div>{"".join(overview)}'
+    overview_markup = f'<div class="phase-objective">{objective}{"".join(collaboration)}</div>'
+    context_markup = "".join(overview) + "".join(completion)
+    if reader.show_responsibility_badges:
+        overview_markup += activity_section
+        activity_section = ""
     resources = ("".join(markup for _, markup in sorted(highlights, key=lambda group: group[0]))
                  + enablers + phase_guides(reader, page, guide_ids) + guidance)
     # Layout-only wrapper: the resource disclosures are peers, not a titled group.
@@ -338,7 +400,7 @@ def phase_detail(reader, key, position, total):
     return f"""
 {heading}
 {overview_markup}
-{"".join(completion)}
+{context_markup}
 {activity_section}
 {resources_markup}
 <a hidden data-station-open href="{destination}"></a>"""
