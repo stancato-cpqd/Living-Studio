@@ -207,8 +207,23 @@ def assert_macro_hierarchy(page):
             return valid;
           });
           const collaborations = [...node.querySelectorAll('.phase-collaboration')];
-          const applicability = [...node.querySelectorAll('details.phase-section')].find(
-            detail => detail.querySelector(':scope > summary')?.textContent.trim() === 'Aplicabilidade');
+          const sections = [...node.querySelectorAll('details.phase-section')];
+          const sectionByTitle = title => sections.find(
+            detail => detail.querySelector(':scope > summary > span')?.textContent.trim() === title);
+          const applicability = sectionByTitle('Aplicabilidade');
+          const tabularSections = [
+            [applicability, 'contexto', 'contextos'],
+            [sectionByTitle('Riscos e controles'), 'registro', 'registros'],
+            [sectionByTitle('Diretrizes transversais de engenharia'), 'diretriz', 'diretrizes'],
+          ];
+          const countsValid = tabularSections.every(([section, singular, plural]) => {
+            if (!section) return false;
+            const rows = section.querySelectorAll('tbody > tr').length;
+            const summary = section.querySelector(':scope > summary');
+            const count = summary.querySelector('.phase-count');
+            return !section.open && summary.scrollWidth <= summary.clientWidth + 1 &&
+              (rows ? count?.textContent === `${rows} ${rows === 1 ? singular : plural}` : !count);
+          });
           const collaborationsValid = collaborations.every(context =>
             objective.contains(context) && !context.closest('details') &&
             context.getBoundingClientRect().height > 0 &&
@@ -216,9 +231,11 @@ def assert_macro_hierarchy(page):
             !!context.querySelector('a[data-map-jump]') && before(context, applicability));
           const focusedResourcesValid = !within('.phase-focused-results') || (
             [...node.querySelectorAll('.enabler-group, .guide-links')].every(group => group.closest('.phase-activity')) &&
-            !!applicability && !!completion && !!within('.phase-document-link')
+            !!applicability && !!completion && !!within('.phase-document-link') &&
+            resources && getComputedStyle(resources).borderTopWidth === '0px' &&
+            Math.abs(resources.getBoundingClientRect().top - completion.getBoundingClientRect().bottom) < 1
           );
-          return nestedValid && collaborationsValid && focusedResourcesValid &&
+          return nestedValid && collaborationsValid && countsValid && focusedResourcesValid &&
                  (!['A','P'].includes(node.dataset.stationDetail) || collaborations.length > 0) &&
                  (!resources || (resources.tagName === 'DIV' && !resources.querySelector(':scope > h3'))) &&
                  !within('.phase-overview') && before(objective,completion) &&

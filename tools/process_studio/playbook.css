@@ -773,6 +773,9 @@ html[data-sg-theme="light"] .map-definition-tooltip { background: var(--sg-surfa
 .playbook-home .phase-tasks, .playbook-home .phase-resources {
   margin-block-start: 18px; padding-block-start: 18px; border-top: 1px solid var(--sg-border);
 }
+.playbook-home .phase-section + .phase-resources {
+  margin-block-start: 0; padding-block-start: 0; border-top: 0;
+}
 .playbook-home .phase-collaboration { margin-block: 12px; min-width: 0; overflow-wrap: anywhere; }
 .playbook-home .phase-collaboration-label {
   display: flex; align-items: flex-start; gap: 8px; color: var(--sg-secondary);
@@ -796,6 +799,7 @@ html[data-sg-theme="light"] .map-definition-tooltip { background: var(--sg-surfa
   color: var(--sg-text); font-weight: 650; line-height: 1.4; overflow-wrap: anywhere;
 }
 .playbook-home .phase-section > summary { font-size: 1.125rem; }
+.playbook-home .phase-section > summary::after { top: calc(50% - 5px); }
 .playbook-home .phase-subsection > summary::-webkit-details-marker { display:none; }
 .playbook-home .phase-subsection > summary::after {
   content: ""; position: absolute; top: 17px; right: 5px; width: 7px; height: 7px;
