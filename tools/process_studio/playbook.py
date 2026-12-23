@@ -656,7 +656,6 @@ def map_link(reader, key, title, *, activity=None, block=None, compact=False, ic
 def role_profile(reader, route, key):
     role = reader.roles[key]
     description = role.get("proposito") or role.get("descricao")
-    order = {macro: index for index, macro in enumerate(reader.macros, start=1)}
     operations = reader.role_operations[key]
     phases = []
     mapped = set()
@@ -682,7 +681,7 @@ def role_profile(reader, route, key):
         phase_link = map_link(reader, macro_key, title, icon_only=True, route=route)
         phases.append(
             f'<details class="map-role-phase" data-role-macro-detail="{escape(macro_key, quote=True)}">'
-            f'<summary tabindex="0">{icon(macro_key)}<span class="map-role-heading">{order[macro_key]:02} · {escape(title)}'
+            f'<summary tabindex="0">{icon(macro_key)}<span class="map-role-heading">{escape(title)}'
             '<small class="map-role-current" hidden>Macroatividade atual</small></span>'
             f'{phase_link}<span class="map-role-chevron" aria-hidden="true"></span></summary>'
             f'<div class="map-role-phase-body">{narrative}{listing}</div></details>'
@@ -694,13 +693,19 @@ def role_profile(reader, route, key):
     elif contexts:
         title, description = contexts[0]
         overview = (f'<section class="map-role-overview"><h3>Atuação do papel</h3>'
-                    f'<p><strong>{escape(title)}</strong> · {escape(description)}</p></section>')
+                    f'{paragraph(description)}<p class="map-role-source">{escape(title)}</p></section>')
     else:
         overview = ""
-    participation = '<h3>Responsabilidades por atividade</h3>' + "".join(phases) if phases else ""
+    participation = "".join(phases)
     current = ('<button type="button" class="theme-button map-role-context-link" data-role-context-link hidden>'
                'Ir ao contexto atual</button>' if route == reader.index else "")
-    body = overview + current + participation + extras + reader.role_references(route, key)
+    responsibilities = ('<section class="map-role-responsibilities"><header>'
+                        f'<h3>Responsabilidades por atividade</h3>{current}</header>'
+                        f'{participation}{extras}</section>') if participation or extras else ""
+    references = reader.role_references(route, key)
+    resources = (f'<section class="map-role-resources"><h3>Materiais de referência</h3>'
+                 f'<div>{references}</div></section>') if references else ""
+    body = overview + responsibilities + resources
     return f'<div class="map-role-content">{body or "<p>Sem vínculos no catálogo desta versão.</p>"}</div>', len(phases)
 
 

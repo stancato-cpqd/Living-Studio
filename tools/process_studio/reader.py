@@ -987,7 +987,7 @@ class ProcessReader:
                 operations = defaultdict(list)
                 for row in rows:
                     description = paragraph(row["description"])
-                    context = (f'<p><strong>Contexto da operação</strong> · {escape(row["context"])}</p>'
+                    context = (f'<p class="map-role-operation-context"><span>Contexto da operação</span>{escape(row["context"])}</p>'
                                if row["context"] else "")
                     condition = (f'<p class="map-role-condition"><strong>Condição</strong> · {escape(row["condition"])}</p>'
                                  if row["condition"] else "")
@@ -996,8 +996,9 @@ class ProcessReader:
                     else:
                         operations.setdefault(row["operation"], [])
                 for operation, details in operations.items():
-                    items.append(f'<li><strong>{escape(responsibility)} · {escape(operation)}</strong> · {artifact}'
-                                 f'{"".join(details)}</li>')
+                    items.append(f'<li class="map-role-assignment"><div class="map-role-assignment-label">'
+                                 f'<strong>{escape(responsibility)} · {escape(operation)}</strong>{artifact}</div>'
+                                 f'<div class="map-role-assignment-text">{"".join(details)}</div></li>')
         return f'<ul class="role-activity-contexts">{"".join(items)}</ul>' if items else ""
 
     def activity_role_details(self, activity_id, role_id):
@@ -1014,7 +1015,7 @@ class ProcessReader:
     def role_references(self, route, key):
         contributions = "".join(
             f'<li>{linked(route, self.artifact_pages[artifact_id], artifact["nome"])}'
-            f' — {escape(item["contribuicao"])}</li>'
+            f'{paragraph(item["contribuicao"])}</li>'
             for artifact_id, artifact in self.artifacts.items() for item in artifact.get("papeis", [])
             if item["papel_id"] == key
         )

@@ -89,22 +89,39 @@
 .map-role-avatar[data-character="qa"] { --avatar-scale: 159%; --avatar-x: -42%; --avatar-y: 21%; }
 .map-role-avatar[data-character="sre"] { --avatar-x: -54%; }
 .map-role-card > small { color: #d8beef; }
-.map-role-content { --role-accent: var(--playbook-accent, var(--sg-primary)); }
+.map-role-content {
+  --role-accent: var(--playbook-accent, var(--sg-primary));
+  max-width: 58rem;
+  margin-inline: auto;
+  overflow-wrap: anywhere;
+}
 .map-role-overview {
-  margin-bottom: var(--space-5);
-  padding: var(--space-4);
-  border: 1px solid var(--sg-border);
-  border-radius: var(--radius-control);
+  padding: clamp(16px, 2.6vw, 26px);
+  border-inline-start: 3px solid var(--role-accent);
+  border-radius: 0 var(--radius-control) var(--radius-control) 0;
+  background: color-mix(in srgb, var(--role-accent) 7%, var(--sg-surface));
 }
 .map-role-overview h3 { margin: 0 0 var(--space-2); }
-.map-role-overview p { margin: 0; }
+.map-role-overview p { margin: 0; max-width: 68ch; line-height: 1.6; }
+.map-role-overview .map-role-source { margin-top: var(--space-2); color: var(--sg-secondary); font-size: .875rem; }
+.map-role-responsibilities, .map-role-resources { margin-top: clamp(22px, 4vw, 36px); }
+.map-role-responsibilities > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+.map-role-responsibilities > header h3, .map-role-resources > h3 { margin: 0; font-size: 1.15rem; }
 .map-role-context-link[hidden] { display: none; }
-.map-role-context-link:not([hidden]) { margin-bottom: var(--space-3); }
+.map-role-context-link:not([hidden]) { min-height: 44px; }
 /* Three levels: macroactivity, activity, responsibilities. Native disclosures retain keyboard support. */
 .map-role-phase {
   margin: 0;
   border-top: 1px solid var(--sg-border);
 }
+.map-role-phase:last-of-type { border-bottom: 1px solid var(--sg-border); }
 .map-role-phase > summary, .map-role-activity > summary {
   display: flex;
   align-items: center;
@@ -137,15 +154,34 @@
 .map-role-description { margin: 4px 0 12px; line-height: 1.5; }
 .map-role-activities, .map-role-activity-body .role-activity-contexts { margin: 0; padding: 0; list-style: none; }
 .map-role-activities > li + li { margin-top: 7px; }
-.map-role-activity { border: 1px solid var(--sg-border); border-radius: 10px; background: var(--sg-surface); }
+.map-role-activity { border-radius: var(--radius-control); background: var(--sg-surface); border: 1px solid var(--sg-border); }
 .map-role-activity > summary { padding: 4px 7px 4px 10px; }
 .map-role-activity-body { padding: 0 12px 12px; line-height: 1.5; overflow-wrap: anywhere; }
-.map-role-activity-body .role-activity-contexts > li { padding: 9px 0; }
+.map-role-activity-body .role-activity-contexts > li { padding: 12px 0; }
 .map-role-activity-body .role-activity-contexts > li + li { border-top: 1px solid color-mix(in srgb, var(--sg-border) 55%, transparent); }
 .map-role-activity-body p { margin: 3px 0 0; color: var(--sg-secondary); font-size: 13px; }
 .map-role-activity-body .role-activity-contexts p { font-size: inherit; color: inherit; }
-.map-role-activity-body .role-activity-contexts .map-role-condition { color: var(--sg-secondary); font-size: .9em; }
-.role-activity-contexts li > div + div { margin-top: var(--space-2); }
+.map-role-activity-body .role-activity-contexts .map-role-condition { color: var(--sg-secondary); font-size: .875rem; }
+.map-role-assignment { display: grid; gap: var(--space-2); }
+.map-role-assignment-label { display: flex; flex-direction: column; align-items: flex-start; font-size: .9rem; }
+.map-role-assignment-text { min-width: 0; max-width: 68ch; }
+.map-role-assignment-text:empty { display: none; }
+.map-role-assignment-text > div + div { margin-top: var(--space-3); }
+.map-role-operation-context span { display: block; color: var(--sg-secondary); font-size: .8125rem; }
+.map-role-resources > div { display: grid; gap: var(--space-3); margin-top: var(--space-3); }
+.map-role-resources .focus-profile-disclosure { margin: 0; }
+.map-role-resources .focus-profile-disclosure ul { list-style: none; padding: 0; margin: 0; }
+.map-role-resources .focus-profile-disclosure li { padding-block: var(--space-3); }
+.map-role-resources .focus-profile-disclosure li + li { border-top: 1px solid var(--sg-border); }
+.map-role-resources .focus-profile-disclosure li p { margin: var(--space-1) 0 0; max-width: 72ch; }
+.map-role-resources .guide-links { margin: 0; }
+@media (min-width: 760px) {
+  .map-role-assignment { grid-template-columns: minmax(150px, 26%) minmax(0, 1fr); column-gap: var(--space-5); }
+  .map-role-resources > div { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .map-role-resources > div > :is([open], .guide-links) { grid-column: 1 / -1; }
+  .map-role-resources .guide-links ul { columns: 2; }
+  .map-role-resources .guide-links li { break-inside: avoid; }
+}
 .map-role-current:not([hidden]) { display: block; color: var(--playbook-accent); font-size: .75rem; font-weight: 650; margin-top: 3px; }
 .map-role-activity[data-role-current] { background: color-mix(in srgb, var(--playbook-accent) 6%, var(--sg-surface)); border-color: color-mix(in srgb, var(--playbook-accent) 55%, var(--sg-border)); }
 .map-role-phase[data-role-current] > summary { color: var(--playbook-accent); }
