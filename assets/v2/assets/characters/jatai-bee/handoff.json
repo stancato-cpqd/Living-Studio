@@ -23,7 +23,7 @@
     },
     {
       "subject": "Cadastro",
-      "value": "Biblioteca v2, personagem estático, sem papel formal; vistas frontal e lateral apenas como referências",
+      "value": "Biblioteca v2, personagem estático, sem papel formal; vistas usadas na camada animada do mapa sem alterar os contratos.",
       "source": "user",
       "state": "confirmed"
     },
@@ -41,7 +41,7 @@
       "owner": "user"
     },
     {
-      "need": "Implementação de movimentação e interação em futuro PR",
+      "need": "Regressão e aceite funcional/visual da movimentação, interação e drawer no mapa.",
       "status": "open",
       "owner": "product"
     }

@@ -283,6 +283,71 @@ class NavigationHighlightTests(unittest.TestCase):
                     )
                     browser.close()
 
+    def test_enabler_mascots_open_shared_drawer_and_respect_motion(self):
+        with TemporaryDirectory() as directory:
+            output = Path(directory) / "site"
+            entry = build_reader(SOURCE, output)
+            url = "https://test.invalid/" + entry.relative_to(output).as_posix()
+
+            def serve(route):
+                path = output / unquote(urlparse(route.request.url).path.lstrip("/"))
+                route.fulfill(path=str(path)) if path.is_file() else route.fulfill(status=404, body="Not found")
+
+            with sync_playwright() as playwright:
+                for engine, width, touch in (("chromium", 1440, False), ("webkit", 390, True)):
+                    with self.subTest(engine=engine):
+                        browser = getattr(playwright, engine).launch()
+                        page = browser.new_page(viewport={"width": width, "height": 844}, has_touch=touch,
+                                                is_mobile=touch, reduced_motion="reduce")
+                        page.add_init_script("localStorage.setItem('living-studio.onboarding.process.v1', 'seen')")
+                        page.route("https://test.invalid/**", serve)
+                        for theme in ("light", "dark"):
+                            page.goto(url)
+                            page.evaluate("(theme) => { localStorage.setItem('living-studio.appearance', theme); document.documentElement.dataset.sgTheme = theme; }", theme)
+                            layer = page.locator("[data-map-mascots]")
+                            bee = layer.locator('[data-map-mascot="jatai"]')
+                            ai = layer.locator('[data-map-mascot="ai-assisted"]')
+                            toggle = page.locator("[data-mascots-toggle]")
+                            pause = page.locator("[data-mascots-pause]")
+                            expect(bee).to_be_visible()
+                            expect(ai).to_be_visible()
+                            expect(pause).to_be_disabled()
+                            initial = bee.get_attribute("style")
+                            page.wait_for_timeout(150)
+                            self.assertEqual(initial, bee.get_attribute("style"))
+                            toggle.click()
+                            expect(layer).to_be_hidden()
+                            toggle.click()
+                            expect(layer).to_be_visible()
+                            bee.focus()
+                            page.keyboard.press("Enter")
+                            drawer = page.locator("[data-entity-dialog]")
+                            expect(drawer).to_be_visible()
+                            expect(drawer.locator('[data-enabler-detail="jatai"]')).to_be_visible()
+                            expect(drawer).to_have_attribute("data-mascot-drawer", "")
+                            expect(bee).to_have_attribute("data-mascot-selected", "")
+                            expect(bee.locator("img")).to_have_attribute("src", bee.get_attribute("data-mascot-attention"))
+                            expect(page.locator(".map-station.mascot-related")).to_have_count(7)
+                            drawer.locator("[data-entity-close]").click()
+                            expect(drawer).not_to_be_visible()
+                            expect(page.locator(".map-station.mascot-related")).to_have_count(0)
+                            ai.focus()
+                            page.keyboard.press("Enter")
+                            expect(drawer.locator('[data-enabler-detail="ai-assisted"]')).to_be_visible()
+                            page.keyboard.press("Escape")
+                            expect(drawer).not_to_be_visible()
+                            page.emulate_media(reduced_motion="no-preference")
+                            toggle.focus()
+                            expect(pause).to_be_enabled()
+                            old = bee.get_attribute("style")
+                            page.wait_for_function("(old) => document.querySelector('[data-map-mascot=jatai]').getAttribute('style') !== old", arg=old, timeout=10000)
+                            pause.click()
+                            frozen = bee.get_attribute("style")
+                            page.wait_for_timeout(200)
+                            self.assertEqual(frozen, bee.get_attribute("style"))
+                            page.emulate_media(reduced_motion="reduce")
+                        browser.close()
+
     def test_real_playbook_navigation_from_role_to_validation_and_shortcuts(self):
         """Reproduce the reported mobile screenshot using the published source."""
         with TemporaryDirectory() as directory:

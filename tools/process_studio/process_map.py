@@ -406,7 +406,7 @@ def main_flow_body(route, layout, nodes, flow, rules, rule_sources, level_links,
 </div>"""
 
 
-def map_body(route, profile, nodes, rule_sources, *, playbook_sidebar=None, station_labels=None, playbook_details=None, playbook_header=""):
+def map_body(route, profile, nodes, rule_sources, *, playbook_sidebar=None, station_labels=None, playbook_details=None, playbook_header="", mascot_controls="", mascots=""):
     width, height = profile["world"]["width"], profile["world"]["height"]
     stations, descriptions, links, connections, rules = [], [], [], [], []
     for station in profile["stations"]:
@@ -497,6 +497,7 @@ def map_body(route, profile, nodes, rule_sources, *, playbook_sidebar=None, stat
       <button class="theme-button" type="button" data-map-action="fit" aria-label="Ver mapa inteiro" title="Ver mapa inteiro"><span>Ver mapa inteiro</span></button>
 
       {playbook_controls}
+      {mascot_controls}
       <a class="theme-button" data-map-open hidden>Abrir macroatividade</a>
     </div>
     <div class="map-viewport" tabindex="0" role="region" aria-label="Mapa rolável">
@@ -509,6 +510,7 @@ def map_body(route, profile, nodes, rule_sources, *, playbook_sidebar=None, stat
             {"".join(edge_markup(edge, i) for i, edge in enumerate([*profile["edges"], *profile.get("context_edges", ())]))}
           </svg>
           {"".join(stations)}
+          {mascots}
         </div>
       </div>
     </div>

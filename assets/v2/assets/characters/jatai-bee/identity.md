@@ -5,8 +5,8 @@
 - Estética: CGI 3D Soft Glass profissional, compatível com `ai-agent`; carcaça dourada, visor grafite com olhos em arco luminosos âmbar, aro inferior prata, abdômen grafite e dourado, antenas escuras com pontas luminosas, emblema hexagonal e asas foscas translúcidas. Sem membros humanos; silhueta flutuante compacta. A ponta do corpo é parte da silhueta robótica, não um ferrão funcional.
 - Luz difusa, escala relativa inicial proposta 0,43 como o agente de IA; validar escala em contexto antes de animar.
 - O corpo inteiro é a referência escolhida, redimensionada para distribuição WebP lossless e com correção mínima do máximo do canal alfa após redimensionamento; nenhum redesign. O avatar e as duas vistas adicionais foram gerados com a imagem original como referência; são derivados para revisão visual.
-- A vista frontal pode servir para atenção/repouso ao abrir a ficha; a lateral é referência para voo. Não são sprites, rig, estados implementados ou contrato de animação. Voo, reação, repouso animado e vínculos com estações permanecem fora deste PR.
-- Catálogo v2: apenas avatar e corpo inteiro são entradas executáveis, com `animation: none`. As vistas adicionais são arquivos de referência, sem associação automática a papéis ou habilitadores do modelo formal. Biblioteca v1 e snapshots históricos preservados.
+- A vista frontal pode servir para atenção/repouso ao abrir a ficha; a lateral é referência para voo. São imagens estáticas, não sprites articulados nem rig. O Process Studio usa as vistas com translação, flutuação e mudança de postura na camada do mapa; não há animação de asas articulada.
+- Catálogo v2: apenas avatar e corpo inteiro são entradas executáveis, com `animation: none`. As vistas adicionais são referências usadas pelo mapa para voo e atenção, sem associação automática a papéis formais. A ligação de apresentação com Jataí é declarada no Process Studio. Biblioteca v1 e snapshots históricos preservados.
 - QA: comparação visual em fundos claro e escuro e validação de transparência/dimensões; a aprovação humana refere-se à identidade original, as derivações aguardam revisão no PR.
 
 | Arquivo | Dimensões | SHA-256 |
