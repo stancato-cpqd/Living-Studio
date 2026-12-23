@@ -5,7 +5,7 @@ Proposta de revisão da versão 26.12.16 para a [issue #133](https://github.com/
 | Superfície | Cobertura do incremento |
 | --- | --- |
 | Macroatividades e subatividades | Sete objetivos, os 32 resultados esperados no catálogo e seus equivalentes na documentação. A.1 tem proposta de nome mais curto. Os títulos oficiais das macroatividades e os IDs foram preservados. |
-| Aplicabilidade, responsabilidades e artefatos | Redações recorrentes das fichas, incluindo condições de operação, uso de fontes, necessidade de documento e revisão humana. O de/para identifica as redações selecionadas para alteração. |
+| Aplicabilidade, responsabilidades e artefatos | Conferência da finalidade dos 48 artefatos, com 32 redações revisadas. Ajustes nas condições de operação, no uso de fontes, na necessidade de documento e na revisão humana nas fichas. |
 | Critérios, orientações, glossário e habilitadores | Ajustes nos critérios de conclusão das sete macroatividades, nos objetivos das seções de referência, na antecipação de verificações, em nove verbetes e nas descrições dos dois habilitadores. |
 | Guias e técnicas | Ajustes pontuais de linguagem no catálogo e no Markdown. |
 | Interface | Revisão dos onze textos do tour do Process Studio. |

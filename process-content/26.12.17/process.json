@@ -2467,7 +2467,7 @@
         "status_ficha": "proposta_detalhada",
         "tipo": "Registro de demanda",
         "escopo": "FL3 / oportunidade",
-        "finalidade": "Capturar sinais de oportunidade e demandas antes da triagem.",
+        "finalidade": "Registrar oportunidades e demandas antes da triagem.",
         "aplicabilidade": "Se houver Ideia de origem, consultá-la em D.1; a triagem F.1 é externa e não cria nova Ideia no processo.",
         "fonte_oficial_sugerida": {
           "id": "JIRA",
@@ -2670,7 +2670,7 @@
         "status_ficha": "proposta_detalhada",
         "tipo": "Registro de problema/oportunidade",
         "escopo": "FL3 / iniciativa",
-        "finalidade": "Caracterizar problema e resultado de negócio sem antecipar uma solução.",
+        "finalidade": "Descrever o problema e o resultado de negócio esperado antes de definir uma solução.",
         "aplicabilidade": "Somente quando investigação, priorização ou acompanhamento estratégico FL3 justificar; consultar ou atualizar a Iniciativa existente sem duplicá-la.",
         "fonte_oficial_sugerida": {
           "id": "JIRA",
@@ -2879,7 +2879,7 @@
         "status_ficha": "proposta_detalhada",
         "tipo": "Registro de abordagem candidata",
         "escopo": "FL3 / solução",
-        "finalidade": "Representar a abordagem candidata vinculada à iniciativa e a decisão humana de continuidade.",
+        "finalidade": "Registrar a abordagem considerada para a Iniciativa e a decisão humana sobre seguir adiante.",
         "aplicabilidade": "Se houver Discovery estruturado, vincular Solução à Iniciativa; criar candidata em D.2 e atualizar conforme evidências e decisão em D.3/D.4. Não é obrigatória para demanda simples.",
         "fonte_oficial_sugerida": {
           "id": "JIRA",
@@ -3154,7 +3154,7 @@
         "status_ficha": "referencia_validada_normalizada",
         "tipo": "Documento de especificação",
         "escopo": "Solução / FL3",
-        "finalidade": "Consolidar problema, resultados esperados, escopo de alto nível e evidências que fundamentam a solução.",
+        "finalidade": "Reunir o problema, os resultados esperados, o escopo geral e as evidências que fundamentam a solução.",
         "aplicabilidade": "Definição suficiente é essencial; PRD independente é condicional. Rascunhar e consolidar quando pertinente; referências posteriores podem apontar para definição equivalente.",
         "fonte_oficial_sugerida": {
           "id": "DOC",
@@ -3727,7 +3727,7 @@
         "status_ficha": "proposta_detalhada",
         "tipo": "Registro de incerteza",
         "escopo": "Solução / FL3",
-        "finalidade": "Explicitar uma suposição verificável que sustenta a abordagem de solução.",
+        "finalidade": "Registrar uma suposição que sustenta a abordagem da solução e que pode ser verificada.",
         "aplicabilidade": "Quando houver incerteza relevante a investigar; registrar hipótese e resultado de avaliação conforme necessidade.",
         "fonte_oficial_sugerida": {
           "id": "PESQ",
@@ -4008,7 +4008,7 @@
         "status_ficha": "proposta_detalhada",
         "tipo": "Registro de investigação",
         "escopo": "Solução / FL3",
-        "finalidade": "Reduzir incerteza sobre hipótese mediante método e evidências reais.",
+        "finalidade": "Reduzir a incerteza sobre uma hipótese com um método definido e evidências reais.",
         "aplicabilidade": "Quando for necessário reduzir incerteza; registrar método, evidências e conclusão reais.",
         "fonte_oficial_sugerida": {
           "id": "PESQ",
@@ -4304,7 +4304,7 @@
         "status_ficha": "proposta_detalhada",
         "tipo": "Registro de trabalho",
         "escopo": "Épico / FL2",
-        "finalidade": "Representar incremento com objetivo, escopo e coordenação de entrega.",
+        "finalidade": "Identificar o incremento, seu objetivo, seu escopo e como a entrega é coordenada.",
         "aplicabilidade": "Épico é condicional. Gerar ou vincular quando necessário, inclusive diretamente com origem e autoridade; vincular versão entregue e encerrar somente quando todo o escopo acordado tiver sido efetivamente entregue, independentemente da implantação.",
         "fonte_oficial_sugerida": {
           "id": "JIRA",
@@ -4816,7 +4816,7 @@
         "status_ficha": "proposta_detalhada",
         "tipo": "Registro de trabalho",
         "escopo": "História, tarefa ou falha / FL1",
-        "finalidade": "Representar unidade de trabalho implementável e verificável com contexto global e específico.",
+        "finalidade": "Descrever uma unidade de trabalho que pode ser implementada e verificada, com seu contexto específico e o contexto geral da entrega.",
         "aplicabilidade": "Essencial para mudança implementável; vínculo a épico quando aplicável, caso contrário produto, contexto e versão; criar apenas quando inexistente.",
         "fonte_oficial_sugerida": {
           "id": "JIRA",
@@ -6216,7 +6216,7 @@
         "status_ficha": "proposta_detalhada",
         "tipo": "Especificação verificável",
         "escopo": "Entrega de valor e item",
-        "finalidade": "Definir condições observáveis para avaliação de comportamento e resultados.",
+        "finalidade": "Definir o que observar para avaliar o comportamento e os resultados.",
         "aplicabilidade": "Critérios verificáveis essenciais para todo item; podem ficar no ticket. Criar ou atualizar com colaboração de QA e DEV.",
         "fonte_oficial_sugerida": {
           "id": "REQ",
@@ -6687,7 +6687,7 @@
         "status_ficha": "proposta_detalhada",
         "tipo": "Representação de experiência/processo",
         "escopo": "Solução, entrega e item",
-        "finalidade": "Comunicar sequência de interações e estados no contexto do usuário ou negócio.",
+        "finalidade": "Mostrar a sequência de interações e os estados no contexto do usuário ou do negócio.",
         "aplicabilidade": "Quando impacto ou necessidade de experiência justificar; criar se inexistente ou evoluir, consultando a versão vigente.",
         "fonte_oficial_sugerida": {
           "id": "DES",
@@ -7092,7 +7092,7 @@
         "status_ficha": "proposta_detalhada",
         "tipo": "Artefato de design",
         "escopo": "Solução, entrega e item",
-        "finalidade": "Representar alternativas de experiência, interações e estados para explorar e especificar UX.",
+        "finalidade": "Mostrar alternativas de experiência, interações e estados para explorar e detalhar a experiência do usuário.",
         "aplicabilidade": "Quando experiência ou incerteza justificar; criar, evoluir e avaliar quando pertinente; AR contribui para viabilidade técnica, não como validador universal de UX.",
         "fonte_oficial_sugerida": {
           "id": "DES",
@@ -8095,7 +8095,7 @@
         "status_ficha": "proposta_detalhada",
         "tipo": "Registro de gestão",
         "escopo": "Solução, entrega e item",
-        "finalidade": "Tornar visíveis riscos, dependências, impactos potenciais e tratamentos ou responsáveis.",
+        "finalidade": "Mostrar os riscos e as dependências, seus possíveis impactos e as ações de tratamento ou os responsáveis.",
         "aplicabilidade": "Avaliar riscos e dependências no contexto; registrar quando materiais e criar ou atualizar na origem da identificação. GF não aceita exceções além da autoridade.",
         "fonte_oficial_sugerida": {
           "id": "JIRA_DOC",
@@ -10931,7 +10931,7 @@
         "status_ficha": "proposta_detalhada",
         "tipo": "Artefato técnico de setup",
         "escopo": "Produto, solução ou repositório compartilhado",
-        "finalidade": "Disponibilizar base versionada para desenvolvimento com padrões e dependências aplicáveis.",
+        "finalidade": "Disponibilizar uma base versionada para desenvolvimento, com os padrões e as dependências aplicáveis.",
         "aplicabilidade": "Quando houver lacuna de capacidade técnica; distinguir reúso de configuração criada ou alterada.",
         "fonte_oficial_sugerida": {
           "id": "CFG",
@@ -11315,7 +11315,7 @@
         "status_ficha": "proposta_detalhada",
         "tipo": "Configuração técnica e registro seguro",
         "escopo": "Ambiente compartilhado ou específico",
-        "finalidade": "Provisionar/adequar infraestrutura, serviços, ferramentas e permissões para engenharia.",
+        "finalidade": "Preparar ou ajustar a infraestrutura, os serviços, as ferramentas e as permissões para o trabalho de engenharia.",
         "aplicabilidade": "Quando houver necessidade de infraestrutura ou acesso; reutilizar capacidades existentes, respeitando autorização e proteção.",
         "fonte_oficial_sugerida": {
           "id": "CFG",
@@ -12447,7 +12447,7 @@
         "status_ficha": "proposta_detalhada",
         "tipo": "Configuração governada e contexto",
         "escopo": "Repositório, equipe ou plataforma",
-        "finalidade": "Habilitar uso assistido de IA com fontes, instruções, ferramentas e permissões autorizadas.",
+        "finalidade": "Apoiar o uso de IA com fontes, instruções, ferramentas e permissões autorizadas.",
         "aplicabilidade": "Quando houver execução autorizada com IA; aproveitar instruções vigentes, explicitar escopo, permissão, supervisão e condição de parada.",
         "fonte_oficial_sugerida": {
           "id": "CFG",
@@ -12782,7 +12782,7 @@
         "status_ficha": "proposta_detalhada",
         "tipo": "Documento operacional técnico",
         "escopo": "Produto, repositório ou capacidade compartilhada",
-        "finalidade": "Permitir reproduzir, utilizar e manter as condições de engenharia.",
+        "finalidade": "Permitir que a equipe reproduza, use e mantenha as condições de engenharia.",
         "aplicabilidade": "Quando houver necessidade de instruções de Setup; reutilizar documentação oficial, com contribuição de SEG quando controles ou riscos pertinentes.",
         "fonte_oficial_sugerida": {
           "id": "GIT",
@@ -13262,7 +13262,7 @@
         "status_ficha": "proposta_detalhada",
         "tipo": "Artefato de construção",
         "escopo": "Item, entrega e produto",
-        "finalidade": "Representar a implementação versionada do software e configurações pertinentes.",
+        "finalidade": "Manter sob controle de versão a implementação do software e as configurações relevantes.",
         "aplicabilidade": "Essencial quando há alteração de código; criar ou atualizar, revisar e preservar identidade da revisão e vínculo ao item.",
         "fonte_oficial_sugerida": {
           "id": "GIT",
@@ -13496,7 +13496,7 @@
         "status_ficha": "proposta_detalhada",
         "tipo": "Registro de revisão e integração",
         "escopo": "Item e alterações versionadas",
-        "finalidade": "Consolidar proposta de mudança, revisão humana aplicável e rastreabilidade da integração.",
+        "finalidade": "Reunir a proposta de mudança, a revisão humana quando aplicável e as referências para rastrear a integração.",
         "aplicabilidade": "Quando a política exigir PR; criar ou atualizar PR aberto, registrar revisão e associação com integração.",
         "fonte_oficial_sugerida": {
           "id": "SCM",
@@ -13798,7 +13798,7 @@
         "status_ficha": "proposta_detalhada",
         "tipo": "Evidência automatizada",
         "escopo": "Execução, commit, build ou versão",
-        "finalidade": "Registrar execução real de automações e controles, com rastreabilidade à revisão.",
+        "finalidade": "Registrar as execuções reais das automações e dos controles, com referência à revisão correspondente.",
         "aplicabilidade": "Quando pipeline for executado, preservar evidências reais. REV revisa ou consulta evidências quando pertinente; consumo não implica nova execução.",
         "fonte_oficial_sugerida": {
           "id": "EVID",
@@ -14412,7 +14412,7 @@
         "status_ficha": "proposta_detalhada",
         "tipo": "Documento de engenharia",
         "escopo": "Produto, entrega e item",
-        "finalidade": "Explicar funcionamento, integrações e aspectos técnicos necessários a manutenção e uso do software.",
+        "finalidade": "Explicar como o software funciona, como se integra e o que é necessário para usá-lo e mantê-lo.",
         "aplicabilidade": "Informação técnica impactada deve estar atualizada; criar ou atualizar a fonte oficial, publicar quando necessário e autorizado.",
         "fonte_oficial_sugerida": {
           "id": "GIT",
@@ -14722,7 +14722,7 @@
         "status_ficha": "proposta_detalhada",
         "tipo": "Documento de orientação",
         "escopo": "Produto e versão",
-        "finalidade": "Orientar uso do produto, funcionalidades e comportamentos de forma adequada ao público.",
+        "finalidade": "Orientar o público sobre o uso do produto, suas funcionalidades e seu comportamento.",
         "aplicabilidade": "Quando houver impacto na orientação do usuário; atualizar fonte oficial e disponibilizar quando pertinente.",
         "fonte_oficial_sugerida": {
           "id": "DOC_USER",
@@ -15054,7 +15054,7 @@
         "status_ficha": "proposta_detalhada",
         "tipo": "Pacote técnico identificado",
         "escopo": "Commit, build e versão candidata",
-        "finalidade": "Representar o software construído de forma identificável para integração, validação e eventual promoção.",
+        "finalidade": "Identificar o software gerado pelo build para integrar, validar e, quando couber, promover.",
         "aplicabilidade": "Essencial quando a tecnologia produzir pacote; preservar identidade e promoção, validar equivalência se houver transformação.",
         "fonte_oficial_sugerida": {
           "id": "PKG",
@@ -15453,7 +15453,7 @@
         "status_ficha": "referencia_validada_normalizada",
         "tipo": "Documento de planejamento",
         "escopo": "Entrega de valor / contexto global",
-        "finalidade": "Estabelecer abordagem de qualidade e validação conforme requisitos, atributos de qualidade e riscos.",
+        "finalidade": "Definir como verificar a qualidade e validar o software conforme os requisitos, os atributos de qualidade e os riscos.",
         "aplicabilidade": "Estratégia de produto ou solução definida por QA; reutilizar vigente e complementar por épico ou item conforme risco. QA avalia desvios.",
         "fonte_oficial_sugerida": {
           "id": "DOC",
@@ -16447,7 +16447,7 @@
         "status_ficha": "proposta_detalhada",
         "tipo": "Especificação de verificação",
         "escopo": "Entrega de valor e item",
-        "finalidade": "Descrever situações de teste derivadas de requisitos, critérios, riscos e design, orientando casos e automação.",
+        "finalidade": "Descrever situações de teste com base nos requisitos, nos critérios, nos riscos e no design. Usar esses cenários para orientar os casos de teste e a automação.",
         "aplicabilidade": "Conforme estratégia e risco; definir cenários suficientes antes da execução e refinar quando necessário.",
         "fonte_oficial_sugerida": {
           "id": "TEST",
@@ -17615,7 +17615,7 @@
         "status_ficha": "proposta_detalhada",
         "tipo": "Dados e configuração de teste",
         "escopo": "Item e execução",
-        "finalidade": "Disponibilizar dados, cenários e dependências específicas necessários à verificação confiável.",
+        "finalidade": "Disponibilizar os dados, os cenários e as dependências específicas para fazer verificações confiáveis.",
         "aplicabilidade": "Conforme estratégia; distinguir condições específicas de capacidade compartilhada de Setup e proteger dados.",
         "fonte_oficial_sugerida": {
           "id": "TEST_DATA",
@@ -17903,7 +17903,7 @@
         "status_ficha": "proposta_detalhada",
         "tipo": "Registro de relacionamentos",
         "escopo": "Entrega, item e versão",
-        "finalidade": "Demonstrar como critérios, requisitos e riscos são cobertos por cenários, casos e resultados.",
+        "finalidade": "Mostrar quais cenários, casos e resultados cobrem os critérios, os requisitos e os riscos.",
         "aplicabilidade": "Rastreabilidade suficiente essencial; pode ser vínculo no item, teste ou pipeline. Criar ou atualizar associação e verificar cobertura.",
         "fonte_oficial_sugerida": {
           "id": "TEST",
@@ -18684,7 +18684,7 @@
         "status_ficha": "proposta_detalhada",
         "tipo": "Registro de falha",
         "escopo": "FL1 / item, produto ou versão afetada",
-        "finalidade": "Registrar comportamento inadequado observável, facilitar investigação, correção e reteste.",
+        "finalidade": "Registrar o comportamento inadequado observado para apoiar a investigação, a correção e o reteste.",
         "aplicabilidade": "Durante construção, registrar quando política ou necessidade exigir. Na validação, registrar e vincular quando aplicável; atualizar correção e reteste, inclusive para defeito independente.",
         "fonte_oficial_sugerida": {
           "id": "JIRA",
@@ -18799,7 +18799,7 @@
         "status_ficha": "proposta_detalhada",
         "tipo": "Registro decisório externo",
         "escopo": "Item ou release conforme acordo",
-        "finalidade": "Preservar manifestação de aceite ou devolutiva do cliente/stakeholder autorizado quando aplicável.",
+        "finalidade": "Manter o registro do aceite ou da devolutiva do cliente ou da parte interessada autorizada, quando aplicável.",
         "aplicabilidade": "Quando acordo ou necessidade justificar; distinguir feedback de aceite autorizado e manter histórico e versão na reavaliação.",
         "fonte_oficial_sugerida": {
           "id": "ACEITE",
@@ -19095,7 +19095,7 @@
         "status_ficha": "proposta_detalhada",
         "tipo": "Registro de versão",
         "escopo": "Release / conjunto de entregas",
-        "finalidade": "Identificar versão do software, escopo, composição e entregas de valor contempladas.",
+        "finalidade": "Identificar a versão do software, o que ela contém, seu escopo e as entregas de valor incluídas.",
         "aplicabilidade": "Essencial no contexto de candidata; GF coordena escopo e autorização; vincular itens e épicos selecionados quando pertinente.",
         "fonte_oficial_sugerida": {
           "id": "RELREG",
@@ -19458,7 +19458,7 @@
         "status_ficha": "proposta_detalhada",
         "tipo": "Documento de comunicação",
         "escopo": "Release e público destinatário",
-        "finalidade": "Descrever funcionalidades, melhorias, correções, mudanças, limitações e informações pertinentes à versão.",
+        "finalidade": "Descrever as funcionalidades, melhorias, correções, mudanças, limitações e demais informações relevantes da versão.",
         "aplicabilidade": "Quando houver necessidade de comunicação da release; atualizar e publicar sem duplicar informação.",
         "fonte_oficial_sugerida": {
           "id": "RELREG",
@@ -20777,7 +20777,7 @@
         "status_ficha": "proposta_detalhada",
         "tipo": "Registro de qualidade",
         "escopo": "Release / versão candidata",
-        "finalidade": "Consolidar resultados da validação do conjunto integrado, riscos residuais e recomendação de qualidade.",
+        "finalidade": "Reunir os resultados da validação do conjunto integrado, os riscos que permanecem e a recomendação de qualidade.",
         "aplicabilidade": "Essencial para candidata; executor registra evidências reais conforme estratégia de QA, QA recomenda e GF confere suficiência e decide.",
         "fonte_oficial_sugerida": {
           "id": "EVID",
@@ -21077,7 +21077,7 @@
         "status_ficha": "proposta_detalhada",
         "tipo": "Registro operacional e decisório",
         "escopo": "Release / destino autorizado",
-        "finalidade": "Registrar decisão autorizada de disponibilização, versão, condições atendidas, destino e comunicação.",
+        "finalidade": "Registrar a decisão autorizada, a versão disponibilizada, as condições atendidas, o destino e a comunicação.",
         "aplicabilidade": "Essencial para candidata; GF registra autorização ou bloqueio, atualiza na reavaliação e registra distribuição real, identidade, evidências e autoridade.",
         "fonte_oficial_sugerida": {
           "id": "RELREG",
