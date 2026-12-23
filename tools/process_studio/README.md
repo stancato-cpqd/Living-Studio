@@ -67,6 +67,19 @@ O build gera essas saídas na rota `processes/<id>/<versão>/` a partir do conte
 
 O `processo.bpmn` inclui geometria BPMN DI e usa `isExecutable="false"`. Se `fluxo_principal_mapa` estiver declarado, usa a sequência e os paralelos desse recorte. Macroatividades de apoio aparecem isoladas. Na ausência desse campo, usa transições explícitas com saída e entrada inequívocas. A ordem de leitura, as relações entre artefatos e regras textuais não estabelecem fluxo de controle. Um BPMN operacional exige a modelagem da sequência entre subatividades, dos eventos, das condições e das responsabilidades de execução.
 
+## Prévia local do mapa de relacionamentos em 3D
+
+A prévia da [issue #135](https://github.com/stancato-cpqd/Living-Studio/issues/135) usa uma rota direta por revisão publicada. Para gerá-la, inclua a opção a seguir no build do site e sirva a saída pelo loopback. Escolha uma pasta de saída nova.
+
+```sh
+python tools/build_journey_site.py --registry process-content/releases.json --output /caminho/para/previa --preview-relationship-map
+python -m http.server 8765 --bind 127.0.0.1 --directory /caminho/para/previa
+```
+
+Abra `/processes/cpqd-desenvolver-software/<versão>/mapa-3d.html`. O seletor permite trocar a revisão. Comece pelas macroatividades ou busque por um ID como `ART-004`. A ficha permite seguir cada conexão e consultar os registros de origem, inclusive quando uma camada ou um conector estiver oculto. As setas indicam transições, hierarquia, fluxos com entrada ou saída declarada e o sentido do registro nas relações entre artefatos.
+
+O build padrão omite a prévia e suas dependências. A projeção fica em `relationship_map.py` e usa as entidades e os relacionamentos da revisão carregada. Os dados permanecem versionados na fonte formal. A página usa Canvas para as projeções 3D e 2D e oferece busca, filtros e fichas em HTML navegável por teclado.
+
 ## Mapa ilustrado local
 
 O leitor gera a aba **Mapa** quando o JSON contém macroatividades. As estações seguem a ordem de `catalogo.macroatividades` e apontam para as seções do índice semântico quando disponíveis. Quando o catálogo declara o campo opcional `transicoes_macroatividades`, o mapa desenha os pares direcionados `[origem, destino]` exatamente como foram declarados, usando IDs de macroatividades. Mais de um destino na mesma origem forma uma ramificação. Arestas para uma estação anterior e ciclos na própria estação são tracejados. Cada par deve ser único e seus dois IDs precisam existir no catálogo.
