@@ -175,10 +175,18 @@
     drawerBody.replaceChildren();
     expandEntity(false);
     if (!origin?.link.isConnected) return;
-    if (origin.dialog && !origin.dialog.open) origin.dialog.showModal();
-    origin.link.focus({preventScroll: true});
-    if (origin.scroller) origin.scroller.scrollTop = origin.scroll;
-    window.scrollTo({left: origin.x, top: origin.y, behavior: 'instant'});
+    const restoreOrigin = () => {
+      origin.link.focus({preventScroll: true});
+      if (origin.scroller) origin.scroller.scrollTop = origin.scroll;
+      window.scrollTo({left: origin.x, top: origin.y, behavior: 'instant'});
+    };
+    if (origin.dialog && !origin.dialog.open) {
+      origin.dialog.showModal();
+      // WebKit can finish setting initial focus on the reopened modal after showModal().
+      requestAnimationFrame(() => {
+        if (origin.dialog.open && !drawer.open) restoreOrigin();
+      });
+    } else restoreOrigin();
   });
 
   function filterGlossary() {
