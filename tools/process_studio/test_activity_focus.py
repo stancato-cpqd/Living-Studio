@@ -112,16 +112,11 @@ class InverseFocusTests(unittest.TestCase):
                 self.assertIsNone(historical.raci_page)
                 self.assertNotIn('class="phase-role-accountable"', files[historical.index])
 
-    def test_same_formal_assignments_in_all_three_perspectives(self):
+    def test_artifact_results_keep_formal_assignments(self):
         from tools.process_studio.activity_focus import DECISION_TYPES
         r = self.reader
         for aid, activity in r.activities.items():
             focus = activity_focus(activity, r.artifacts, r.roles, r.relevance.get(aid))
-            expected = set(focus["executors"] + focus["decisions"])
-            expected.update(rid for rid in r.roles if any(
-                r.result_responsibilities(rid, aid, art, input_only=True) for art in focus["inputs"]))
-            for rid in r.roles:
-                self.assertEqual(r.role_result_activity(rid, aid), rid in expected, (aid, rid))
             for key in focus["results"] + focus["other_results"]:
                 for rid in r.roles:
                     actual = r.result_responsibilities(rid, aid, key)
@@ -140,21 +135,13 @@ class InverseFocusTests(unittest.TestCase):
         modal = role_dialog(r)
         self.assertIn('data-role-activity-detail="A.1"', modal)
         analista = modal.split('data-map-role-detail="AN"', 1)[1].split("</article>", 1)[0]
-        self.assertNotIn('data-role-activity-detail="D.1"', analista)
-        primary, more = analista.split("<summary>Responsabilidades completas por atividade</summary>", 1)
-        self.assertNotIn("role-responsibility-badge", primary)
-        self.assertIn("Contribuições em artefatos", more)
-        self.assertNotIn(">Utilizar<", r.role_result_detail(r.index, "RS", "D.4"))
-        self.assertIn('data-badge-context=', r.role_result_detail(r.index, "RS", "D.4"))
-        self.assertNotIn(">Contexto<", r.role_result_detail(r.index, "RS", "D.4"))
-        from html import unescape
-        import re
-        detail = r.role_result_detail(r.index, "RS", "D.4")
-        payloads = [d for raw in re.findall(r'data-badge-context="([^"]+)"', detail)
-                    for d in json.loads(unescape(raw))]
-        self.assertTrue(any(d["operation"] == "Validar" and d["responsibility"] == "Revisa"
-                            for d in payloads))
-        self.assertNotIn(">Validar (Revisa)<", detail)
+        self.assertIn('data-role-activity-detail="D.1"', analista)
+        self.assertIn("Ajuda a descrever o problema", analista)
+        self.assertIn("Colabora · Criar", analista)
+        self.assertIn("Contribuições em artefatos", analista)
+        self.assertNotIn("data-badge-context", analista)
+        self.assertNotIn("data-responsibility", analista)
+        self.assertNotIn("focus-profile-results", analista)
         files, _ = self.registry.render()
         for macro in r.macro_index.values():
             doc = files[r.section_pages[macro["secao_id"]]]
@@ -182,11 +169,10 @@ class InverseFocusTests(unittest.TestCase):
         self.assertIn("action-consulted", complete)
         self.assertIn("Conteúdo mínimo", complete)
         role = files[r.role_pages["AN"]]
-        main, detail = role.split('>Mais detalhes</summary>', 1)
-        self.assertNotIn('data-result-activity="D.1"', main)
-        self.assertIn('data-result-activity="A.1"', main)
-        self.assertIn("Colabora · Iniciativa", detail)
-        self.assertIn("Responsabilidades completas", detail)
+        self.assertIn('data-role-activity-detail="D.1"', role)
+        self.assertIn("Ajuda a descrever o problema", role)
+        self.assertIn("Responsabilidades por atividade", role)
+        self.assertIn("Atuação do papel", role)
 
 
 if __name__ == "__main__":

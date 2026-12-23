@@ -89,7 +89,17 @@
 .map-role-avatar[data-character="qa"] { --avatar-scale: 159%; --avatar-x: -42%; --avatar-y: 21%; }
 .map-role-avatar[data-character="sre"] { --avatar-x: -54%; }
 .map-role-card > small { color: #d8beef; }
-.map-role-content > h2 { margin: 0 0 14px; color: var(--playbook-accent); font-size: 17px; }
+.map-role-content { --role-accent: var(--playbook-accent, var(--sg-primary)); }
+.map-role-overview {
+  margin-bottom: var(--space-5);
+  padding: var(--space-4);
+  border: 1px solid var(--sg-border);
+  border-radius: var(--radius-control);
+}
+.map-role-overview h3 { margin: 0 0 var(--space-2); }
+.map-role-overview p { margin: 0; }
+.map-role-context-link[hidden] { display: none; }
+.map-role-context-link:not([hidden]) { margin-bottom: var(--space-3); }
 /* Three levels: macroactivity, activity, responsibilities. Native disclosures retain keyboard support. */
 .map-role-phase {
   margin: 0;
@@ -111,7 +121,7 @@
   height: 25px;
   flex: none;
   fill: none;
-  stroke: var(--playbook-accent);
+  stroke: var(--role-accent);
   stroke-width: 1.6;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -133,9 +143,9 @@
 .map-role-activity-body .role-activity-contexts > li { padding: 9px 0; }
 .map-role-activity-body .role-activity-contexts > li + li { border-top: 1px solid color-mix(in srgb, var(--sg-border) 55%, transparent); }
 .map-role-activity-body p { margin: 3px 0 0; color: var(--sg-secondary); font-size: 13px; }
-.map-role-activity-body > h3 { margin: var(--space-2) 0 var(--space-1); }
-.map-role-acting { margin: 0 0 var(--space-3); padding-inline-start: 1.3em; }
-.map-role-acting li + li { margin-top: var(--space-1); }
+.map-role-activity-body .role-activity-contexts p { font-size: inherit; color: inherit; }
+.map-role-activity-body .role-activity-contexts .map-role-condition { color: var(--sg-secondary); font-size: .9em; }
+.role-activity-contexts li > div + div { margin-top: var(--space-2); }
 .map-role-current:not([hidden]) { display: block; color: var(--playbook-accent); font-size: .75rem; font-weight: 650; margin-top: 3px; }
 .map-role-activity[data-role-current] { background: color-mix(in srgb, var(--playbook-accent) 6%, var(--sg-surface)); border-color: color-mix(in srgb, var(--playbook-accent) 55%, var(--sg-border)); }
 .map-role-phase[data-role-current] > summary { color: var(--playbook-accent); }

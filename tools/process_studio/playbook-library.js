@@ -83,7 +83,8 @@
     const detail = activities.find(item => item.dataset.roleActivityDetail === activity);
     if (phase) phase.open = true;
     if (detail) {
-      detail.parentElement.closest('[data-role-macro-detail]').open = true;
+      const parent = detail.parentElement.closest('[data-role-macro-detail]');
+      if (parent) parent.open = true;
       detail.open = true;
     }
     const target = detail || phase;
@@ -134,7 +135,18 @@
       dialog?.close();
     }
     const article = template.content.firstElementChild.cloneNode(true);
-    let target = contextualizeRole(article, link);
+    const roleContext = contextualizeRole(article, link);
+    const contextLink = article.querySelector('[data-role-context-link]');
+    if (roleContext && contextLink) {
+      contextLink.hidden = false;
+      contextLink.addEventListener('click', () => {
+        roleContext.focus({preventScroll: true});
+        entityDialogBody.scrollTop += roleContext.getBoundingClientRect().top
+          - entityDialogBody.getBoundingClientRect().top - 12;
+        roleContext.dispatchEvent(new Event('process:navigation-highlight', {bubbles: true}));
+      });
+    }
+    let target;
     if (url.hash.startsWith('#method-')) {
       const method = [...article.querySelectorAll('[id^="method-"]')].find(node => '#' + node.id === url.hash);
       if (method) {

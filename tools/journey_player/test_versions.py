@@ -484,6 +484,8 @@ def assert_role_hierarchy(page):
         assert profile.locator('[data-role-activity-detail][open]').count() == (1 if activity else 0)
         target = active.locator(f'[data-role-activity-detail="{activity}"]') if activity else active
         assert target.get_attribute("data-role-current") == ""
+        expect(entity_dialog.locator('[data-entity-title]')).to_be_focused()
+        profile.get_by_role('button', name='Ir ao contexto atual').click()
         heading = target.locator(':scope > summary')
         assert heading.locator('.map-role-current').is_visible()
         assert heading.evaluate("""node => {
