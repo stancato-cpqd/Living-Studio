@@ -121,10 +121,21 @@ class InverseFocusTests(unittest.TestCase):
         files, _ = self.registry.render()
         for macro in r.macro_index.values():
             doc = files[r.section_pages[macro["secao_id"]]]
+            topic = ""
             for bid in r.sections[macro["secao_id"]]["bloco_ids"]:
-                if r.blocks[bid].get("modo") in {"fluxo_macro", "artefatos_macro", "responsabilidades_macro"}:
+                block = r.blocks[bid]
+                if block.get("estilo") == "Heading2":
+                    topic = block.get("texto", "")
+                legacy_table = topic == "Papéis e responsabilidades" and block.get("tipo") == "tabela"
+                if block.get("modo") in {"fluxo_macro", "artefatos_macro", "responsabilidades_macro"} or legacy_table:
                     self.assertIn(f'id="{bid}" class="empty-block"', doc)
                     self.assertNotIn(f'id="{bid}" class="structured"', doc)
+                    self.assertNotIn(f'class="table-scroll" id="{bid}"', doc)
+                if legacy_table:
+                    for line in block["linhas"]:
+                        for cell in line["celulas"]:
+                            for child in cell["bloco_ids"]:
+                                self.assertIn(f'id="{child}" class="empty-block"', doc)
         art = files[r.artifact_pages["ART-004"]]
         primary, complete = art.split('>Mais detalhes</summary>', 1)
         self.assertEqual(primary.count("data-result-activity="), 4)

@@ -672,17 +672,39 @@ class ProcessReader:
             # second inventory. Preserve deep-link anchors, prose and the source export.
             modes = {"fluxo_macro", "artefatos_macro", "responsabilidades_macro"}
             omit = set()
-            heading = None
+            aliases_ids = []
+            def preserve_anchor(identifier):
+                if identifier in omit:
+                    return
+                omit.add(identifier)
+                aliases_ids.append(identifier)
+                block = self.blocks[identifier]
+                if block.get("tipo") == "tabela":
+                    for line in block["linhas"]:
+                        for cell in line["celulas"]:
+                            for child in cell["bloco_ids"]:
+                                preserve_anchor(child)
+
+            # The source also contains legacy role tables beside the structured
+            # references. Omit those repeated inventories but keep policy prose.
+            groups = []
             for identifier in ids:
                 block = self.blocks[identifier]
                 if block.get("estilo") == "Heading2":
-                    heading = identifier
-                if block.get("modo") in modes:
-                    omit.add(identifier)
-                    if heading:
-                        omit.add(heading)
+                    groups.append([identifier])
+                elif groups:
+                    groups[-1].append(identifier)
+            for group in groups:
+                if not any(self.blocks[identifier].get("modo") in modes for identifier in group):
+                    continue
+                preserve_anchor(group[0])
+                for identifier in group[1:]:
+                    block = self.blocks[identifier]
+                    if (block.get("modo") in modes or block.get("tipo") == "tabela"
+                            or block.get("texto", "").startswith("Os perfis e papéis abaixo")):
+                        preserve_anchor(identifier)
             aliases = "".join(f'<span id="{escape(identifier, quote=True)}" class="empty-block"></span>'
-                              for identifier in ids if identifier in omit)
+                              for identifier in aliases_ids)
             chunks, pending = [], []
             for identifier in ids:
                 if identifier in omit:
