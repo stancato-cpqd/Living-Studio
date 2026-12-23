@@ -68,14 +68,14 @@ class RelevanceTests(unittest.TestCase):
                                 self.assertNotIn('class="artifact-actions"', badge)
                                 payload = re.search(r'data-badge-context="([^"]+)"', badge)
                                 self.assertIsNotNone(payload, (aid, art))
-                                details = json.loads(unescape(payload.group(1)))
+                                context_rows = json.loads(unescape(payload.group(1)))
                                 expected = [(RESULT_ACTION_LABELS[item["tone"]], c["condition"], c["context"],
                                              ("Fluxo alternativo · " if c["flow"] == "alternativo" else "") +
                                              ("Quando aplicável" if c["conditional"] else "Operação prevista"))
                                             for item in artifact_action_details(reader.artifacts[art], aid, reader.operations)
                                             if item["tone"] in RESULT_ACTION_LABELS for c in item["conditions"]]
                                 self.assertCountEqual([(d["operation"], d["condition"], d["context"], d["responsibility"])
-                                                       for d in details], expected)
+                                                       for d in context_rows], expected)
                                 self.assertEqual(" is-created" in badge, any(r[0] == "Criar" for r in expected))
                             for art in focus["inputs"] + focus["other_inputs"] + focus["other_artifacts"]:
                                 link = href(reader.index, reader.artifact_pages[art])
