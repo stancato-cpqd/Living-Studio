@@ -263,7 +263,15 @@
   window.addEventListener('resize', dismissResponsibility);
   window.addEventListener('scroll', event => {
     if (event.target === tooltip || !activeBadge) return;
-    if (activeBadge === keyboardBadge && activeBadge === document.activeElement) positionResponsibility();
-    else dismissResponsibility();
+    if (activeBadge === keyboardBadge && activeBadge === document.activeElement) {
+      positionResponsibility();
+    } else if (activeBadge.hasAttribute('data-badge-context')) {
+      // Bringing a compact link into view can still emit a scroll event after
+      // pointerover. Keep the new contextual tooltip attached while visible.
+      const rect = activeBadge.getBoundingClientRect();
+      if (rect.bottom > 0 && rect.top < innerHeight && rect.right > 0 && rect.left < innerWidth)
+        positionResponsibility();
+      else dismissResponsibility();
+    } else dismissResponsibility();
   }, true);
 })();

@@ -3,7 +3,7 @@ from pathlib import Path
 import json
 import os
 import sys
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 
 
 def verify(site):
@@ -56,7 +56,7 @@ def verify(site):
                     assert section.locator(".phase-focused-results .compact-badge.is-created").count() >= 1
                     assert section.locator(".phase-focused-inputs .compact-badge.is-created").count() == 0
                     assert section.locator(".phase-focused-results .compact-badge").evaluate_all(
-                        """rows=>rows.every(e=>e.scrollWidth<=e.clientWidth+1)""")
+                        """rows=>rows.every(e=>e.scrollWidth<=e.clientWidth+1 && getComputedStyle(e).marginTop==='0px')""")
                     assert section.locator(".enabler-badge").first.is_visible()
                     capture("atividade-D1", section)
                     if os.getenv("PROCESS_BADGE_SCREENSHOTS"):
@@ -96,9 +96,12 @@ def verify(site):
                     if width < 500:
                         input_link.tap()
                     else:
+                        input_link.scroll_into_view_if_needed()
+                        page.mouse.move(0, 0)
                         input_link.hover()
                     tooltip = page.get_by_role("tooltip")
-                    assert tooltip.is_visible() and "Quando aplicável" in tooltip.inner_text()
+                    expect(tooltip).to_be_visible()
+                    expect(tooltip).to_contain_text("Quando aplicável")
                     capture("tooltip-entrada")
                     page.keyboard.press("Escape")
                     assert not tooltip.is_visible()
@@ -106,9 +109,11 @@ def verify(site):
                     if width < 500:
                         enabler.tap()
                     else:
+                        enabler.scroll_into_view_if_needed()
+                        page.mouse.move(0, 0)
                         enabler.hover()
-                    assert tooltip.is_visible()
-                    assert enabler.inner_text().strip() in tooltip.inner_text()
+                    expect(tooltip).to_be_visible()
+                    expect(tooltip).to_contain_text(enabler.inner_text().strip())
                     capture("tooltip-habilitador")
                     page.keyboard.press("Escape")
                     assert not tooltip.is_visible()

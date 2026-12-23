@@ -441,7 +441,7 @@ html:has(.release-notice:not([hidden])) { scroll-padding-top: calc(var(--studio-
 .artifact-flow > li.compact-badge, .focus-profile-results > li.compact-badge {
   display: flex; flex-direction: column; align-items: flex-start; gap: 0;
   max-width: 100%; min-width: 0; box-sizing: border-box;
-  padding: 6px 10px; border: 1px solid color-mix(in srgb, currentColor 55%, var(--sg-border));
+  padding: 6px 10px; margin: 0; border: 1px solid color-mix(in srgb, currentColor 55%, var(--sg-border));
   border-radius: 8px; background: var(--sg-surface); overflow-wrap: anywhere;
 }
 .artifact-flow > li.compact-badge.is-created, .focus-profile-results > li.compact-badge.is-created {

@@ -254,7 +254,8 @@ def phase_focused_activity(reader, key, identifier, prefix, flow_id, description
                                             artifact_ids=focus["other_artifacts"], input_text=True), collapsible=True)
         + phase_subsection("Aplicabilidade", "filter", applies, collapsible=True)
         + phase_subsection("Orientações", "checklist", paragraph(flow_note) + orientation, collapsible=True)
-        + enablers.replace('class="enabler-group"', 'class="enabler-context-details"')
+        + enablers.replace('class="enabler-group"', 'class="enabler-context-details"').replace(
+            '<span>Habilitadores</span>', '<span>Orientações dos habilitadores</span>')
         + phase_subsection("Regras de exceção", "checklist", exceptions, collapsible=True)
         + guides
     )
