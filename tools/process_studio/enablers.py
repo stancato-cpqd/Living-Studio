@@ -140,14 +140,18 @@ def detail_html(reader, page, key, *, map_links=False):
     inverse = reader.enabler_inverse.get(key, {})
     def list_section(title, values):
         return f'<h3>{title}</h3><ul>' + "".join(f'<li>{escape(v)}</li>' for v in values) + '</ul>'
-    sections = [f'<div class="enabler-hero">{enabler_icon(row)}<div><h2>{escape(row["nome"])}</h2>'
-                f'<p>{escape(row["descricao"])}</p></div></div>',
+    description = f'<p>{escape(row["descricao"])}</p>'
+    if not map_links:
+        description = (f'<div class="enabler-hero">{enabler_icon(row)}<div><h2>{escape(row["nome"])}</h2>'
+                       f'{description}</div></div>')
+    sections = [description,
                 f'<h3>Propósito</h3><p>{escape(row["proposito"])}</p>',
                 list_section("Capacidades", row["capacidades"]),
                 list_section("Contribuição esperada para a produtividade", row["beneficios"]),
                 f'<h3>Orientações de utilização</h3><p>{escape(row["orientacao"])}</p>',
-                method_details(reader, page, key, map_links=map_links),
-                '<h3>Aplicação no processo</h3>']
+                method_details(reader, page, key, map_links=map_links)]
+    if inverse or not map_links:
+        sections.append('<h3>Aplicação no processo</h3>')
     if map_links and inverse:
         macros = " ".join(inverse)
         activity_ids = " ".join(a for values in inverse.values() for a in values)

@@ -320,17 +320,18 @@ class NavigationHighlightTests(unittest.TestCase):
                         self.assertAlmostEqual(first["width"], second["width"], delta=1)
                         self.assertAlmostEqual(first["height"], second["height"], delta=1)
                         self.assertAlmostEqual(first["y"], second["y"], delta=1)
-                        # Real reader document is fetched and opened at the mobile cap.
                         cards.nth(1).tap()
-                        reader = page.locator('[data-map-reader]')
-                        self.assertTrue(reader.is_visible())
-                        page.wait_for_function("""() => {
-                          const title = document.querySelector('#map-reader-title');
-                          return title?.textContent.toLocaleLowerCase('pt-BR').includes('artefatos') &&
-                            document.querySelector('[data-reader-body]')?.textContent.trim().length > 20;
-                        }""")
-                        self.assertAlmostEqual(reader.bounding_box()["width"], 362, delta=2)
-                        reader.locator('[data-library-close]').tap()
+                        artifacts = page.locator('[data-map-library="playbook-artifacts"]')
+                        self.assertTrue(artifacts.is_visible())
+                        self.assertAlmostEqual(artifacts.bounding_box()["width"], 362, delta=2)
+                        entity_dialog = page.locator('[data-entity-dialog]')
+                        artifact = artifacts.locator('a[href*="artefatos/"]').first
+                        artifact.tap()
+                        self.assertTrue(entity_dialog.locator('[data-entity-title]').is_visible())
+                        self.assertFalse(artifacts.is_visible())
+                        entity_dialog.locator('[data-entity-close]').tap()
+                        self.assertTrue(artifacts.is_visible())
+                        artifacts.locator('[data-library-close]').tap()
                         # Enabler gallery and reverse activity link, including filtered map.
                         enabler_link.tap()
                         enablers = page.locator('[data-map-library="playbook-enablers"]')
@@ -340,7 +341,7 @@ class NavigationHighlightTests(unittest.TestCase):
                             geometry = content.evaluate("""el => {
                                 const dialog = el.closest('dialog').getBoundingClientRect();
                                 const section = el.getBoundingClientRect();
-                                const body = el.closest('.map-library-body');
+                                const body = el.closest('.map-library-body, .entity-body');
                                 const css = getComputedStyle(body);
                                 return {left: section.left - dialog.left, right: dialog.right - section.right,
                                         top: parseFloat(css.paddingTop), bottom: parseFloat(css.paddingBottom),
@@ -353,12 +354,12 @@ class NavigationHighlightTests(unittest.TestCase):
                             self.assertFalse(geometry["overflow"], geometry)
                         assert_insets(enablers.locator('[data-enabler-gallery]'))
                         enablers.locator('[data-enabler-gallery] [data-enabler-link="ai-assisted"]').tap()
-                        ai_detail = enablers.locator('[data-enabler-detail="ai-assisted"]')
+                        ai_detail = entity_dialog.locator('[data-enabler-detail="ai-assisted"]')
                         self.assertTrue(ai_detail.is_visible())
                         assert_insets(ai_detail)
-                        enablers.locator('[data-enabler-back]').tap()
+                        entity_dialog.locator('[data-entity-close]').tap()
                         enablers.locator('[data-enabler-gallery] [data-enabler-link="jatai"]').tap()
-                        detail = enablers.locator('[data-enabler-detail="jatai"]')
+                        detail = entity_dialog.locator('[data-enabler-detail="jatai"]')
                         self.assertTrue(detail.is_visible())
                         assert_insets(detail)
                         self.assertEqual(detail.locator('[data-map-activity]').count(), 28)
@@ -383,7 +384,7 @@ class NavigationHighlightTests(unittest.TestCase):
                         self.assertTrue(habilitadores.evaluate("node => node.open"))
                         habilitadores.locator('[data-enabler-link="jatai"]').tap()
                         self.assertTrue(detail.is_visible())
-                        enablers.locator('[data-library-close]').tap()
+                        entity_dialog.locator('[data-entity-close]').tap()
                         page.locator('[data-map-selection] [data-map-clear]').tap()
                         references = page.locator(".playbook-context-links a")
                         self.assertEqual(references.count(), 2)
@@ -409,11 +410,15 @@ class NavigationHighlightTests(unittest.TestCase):
                         self.assertEqual(page.locator("html").get_attribute("data-sg-theme"), theme)
                         role_dialog = page.locator('[data-map-library="playbook-team"]')
                         phase_link = '[data-map-jump="V"]:not([data-map-activity])'
-                        role = role_dialog.locator("[data-map-role-detail]").filter(
-                            has=page.locator(phase_link)).first.get_attribute("data-map-role-detail")
+                        role = page.evaluate("""selector => {
+                            for (const template of document.querySelectorAll('template[data-entity-route]')) {
+                                const profile = template.content.querySelector('[data-map-role-detail]');
+                                if (profile?.querySelector(selector)) return profile.dataset.mapRoleDetail;
+                            }
+                        }""", phase_link)
                         page.locator('[data-map-library-open="playbook-team"]').tap()
                         role_dialog.locator(f'[data-role-gallery] [data-map-role="{role}"]').tap()
-                        role_dialog.locator(f'[data-map-role-detail="{role}"] {phase_link}').first.tap()
+                        entity_dialog.locator(f'[data-map-role-detail="{role}"] {phase_link}').first.tap()
                         heading = page.locator('[data-station-detail="V"] .phase-heading h2')
                         heading.wait_for()
                         self.assertEqual(heading.get_attribute("data-navigation-highlight"), "")
@@ -421,5 +426,18 @@ class NavigationHighlightTests(unittest.TestCase):
                         # The panel now prioritizes reading; retain existing navigation above.
                         phase = page.locator('[data-station-detail="V"]')
                         self.assertEqual(phase.locator('[data-phase-shortcut]').count(), 0)
+                        self.assertTrue(phase.locator('.phase-heading').is_visible())
+                        page.locator('[data-map-search]').tap()
+                        finder = page.locator('[data-map-finder]')
+                        finder.get_by_role('button', name='Artefato', exact=True).tap()
+                        finder.locator('input[name="q"]').fill('PRD')
+                        finder.locator('.map-search-result').first.tap()
+                        source = page.locator('[data-find-preview]').get_by_role('link', name='Abrir conteúdo')
+                        self.assertTrue(source.is_visible())
+                        source.tap()
+                        self.assertTrue(entity_dialog.get_by_role('heading', name='PRD', exact=True).is_visible())
+                        page.keyboard.press('Escape')
+                        source.wait_for()
+                        self.assertTrue(source.evaluate('node => node === document.activeElement'))
                         self.assertTrue(phase.locator('.phase-heading').is_visible())
                     browser.close()

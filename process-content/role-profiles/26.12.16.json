@@ -1,0 +1,18 @@
+{
+  "processId": "CPQD-DESENVOLVER-SOFTWARE",
+  "processVersion": "26.12.16",
+  "descriptions": {
+    "RS": "O Responsável pela solução conduz a definição do problema, do valor esperado e do escopo da solução. Alinha prioridades e critérios de sucesso com as partes interessadas, avalia se a entrega atende às necessidades de negócio e conduz ou encaminha decisões conforme sua autoridade.",
+    "AN": "O Analista de negócio transforma necessidades, regras de negócio e restrições em requisitos e critérios de aceite claros. Conduz a análise funcional e a decomposição em itens de desenvolvimento, avalia impactos e dependências e esclarece dúvidas durante o projeto, a implementação e a validação.",
+    "UX": "O Product Designer investiga as necessidades dos usuários e conduz o desenho da experiência. Explora alternativas, avalia hipóteses, traduz aprendizados em fluxos e requisitos de experiência e apoia a implementação e a avaliação de usabilidade e acessibilidade.",
+    "AR": "O Arquiteto conduz o desenho técnico da solução, avalia alternativas e orienta decisões de arquitetura, integração e atributos de qualidade. Ao longo do processo, apoia a equipe na avaliação de viabilidade e riscos técnicos, na implementação conforme os padrões definidos e na validação e disponibilização da solução.",
+    "DEV": "O Desenvolvedor implementa e integra as mudanças da solução, com os testes e as atualizações de documentação correspondentes. Contribui para avaliar viabilidade, riscos e alternativas técnicas, prepara as ferramentas necessárias e investiga e corrige defeitos.",
+    "QA": "O papel de QA conduz a avaliação da qualidade da solução com base em riscos, cobertura de testes e evidências. Ajuda a tornar requisitos e critérios de aceite verificáveis, planeja cenários, desenvolve e mantém a automação conforme a estratégia de testes e fundamenta recomendações de qualidade.",
+    "SEG": "O Especialista em segurança orienta a avaliação de riscos, ameaças e controles de segurança e privacidade. Quando pertinente, apoia a definição de requisitos, a revisão de permissões, as verificações específicas e a avaliação de achados antes da disponibilização.",
+    "ST": "O Cliente ou stakeholder fornece contexto sobre necessidades, regras e restrições de negócio. Contribui para avaliar hipóteses e verificar se a solução atende às necessidades apresentadas. O aceite contratual, quando aplicável, cabe ao representante autorizado conforme o acordo.",
+    "PL": "O papel de DevOps / plataforma apoia a equipe na preparação dos ambientes e dos pipelines usados para integrar, compilar, testar e disponibilizar a solução. Contribui para a execução automatizada das verificações, a disponibilidade de evidências e o armazenamento e a disponibilização autorizada de artefatos.",
+    "GF": "O Gestor de Fluxo / Coordenador articula as atividades necessárias para compor, versionar e disponibilizar a release. Coordena a validação final integrada, a verificação das condições aplicáveis, a distribuição e a comunicação da versão, encaminhando decisões à autoridade competente quando necessário.",
+    "REV": "O Revisor técnico avalia mudanças no código, nos testes, nas dependências e na documentação conforme os critérios aplicáveis. Verifica a coerência da implementação com as decisões técnicas e as evidências de teste e contribui para o tratamento dos achados da revisão.",
+    "IMP": "A Equipe de Implantação atua como interface externa ao processo. Quando a implantação se aplica, recebe e utiliza o pacote da release e as informações necessárias para a implantação."
+  }
+}

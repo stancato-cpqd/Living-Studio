@@ -129,7 +129,8 @@
       tooltip.setAttribute('role', 'tooltip');
     }
     tooltip.replaceChildren();
-    if (badge.matches(responsibilitySelector + ', ' + roleSelector)) {
+    const isRoleLink = badge.matches(roleSelector);
+    if (isRoleLink || badge.matches(responsibilitySelector)) {
       let details;
       try { details = JSON.parse(badge.dataset.badgeContext || badge.dataset.roleResponsibility || badge.dataset.responsibility); } catch { return; }
       if (!Array.isArray(details) || !details.length) return;
@@ -138,8 +139,8 @@
         const operation = document.createElement('strong');
         operation.textContent = [detail.responsibility, detail.operation].filter(Boolean).join(' · ');
         row.append(operation);
-        for (const value of [detail.description, detail.condition,
-            detail.context && 'Contexto da operação · ' + detail.context]) {
+        const context = detail.context && (isRoleLink ? detail.context : 'Contexto da operação · ' + detail.context);
+        for (const value of [detail.description, detail.condition, context]) {
           if (!value) continue;
           const text = document.createElement('p');
           text.textContent = value;

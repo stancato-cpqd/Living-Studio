@@ -151,24 +151,37 @@ def verify(site):
                     capture("tooltip-habilitador")
                     page.keyboard.press("Escape")
                     assert not tooltip.is_visible()
-                    # Main role view shows only result assignments and formal decisions.
-                    role_dialog = page.locator('[data-map-library="playbook-team"]')
+                    # Role actions are readable directly in the contextual activity.
+                    role_dialog = page.locator('[data-entity-dialog]')
                     section.locator('[data-map-role="RS"]').click()
                     assert role_dialog.is_visible()
                     profile = role_dialog.locator('[data-map-role-detail="RS"]')
                     assert profile.is_visible()
                     assert profile.locator('[data-role-activity-detail="D.1"]').evaluate("e=>e.open")
                     result = profile.locator('[data-role-activity-detail="D.1"]')
-                    assert result.locator(".focus-profile-badge").count()
-                    assert result.locator(".role-responsibility-badge").count() == 0
+                    expect(profile.get_by_role("heading", name="Responsabilidades por atividade")).to_be_visible()
+                    expect(result.locator(".role-activity-contexts")).to_contain_text("Iniciar PRD preliminar")
+                    expect(result.locator(".role-activity-contexts")).to_contain_text("Executa · Criar")
+                    expect(result.locator(".role-activity-contexts")).to_contain_text("Condição")
+                    assert result.locator("[data-responsibility], [data-badge-context]").count() == 0
+                    expect(profile.get_by_text("Contribuições em artefatos", exact=True)).to_be_visible()
                     capture("ficha-papel", result)
-                    operation = result.locator('.focus-profile-badge[href$="ART-004.html"]')
-                    tooltip = open_context(operation)
-                    expect(tooltip).to_contain_text("Executa · Criar")
-                    assert operation.locator("xpath=..").locator(".focus-profile-operations").count() == 0
-                    page.keyboard.press("Escape")
-                    assert not page.get_by_role("tooltip").is_visible()
-                    role_dialog.locator("[data-library-close]").click()
+                    operation = result.locator('a[href$="ART-004.html"]').first
+                    origin = section.locator('[data-map-role="RS"]')
+                    operation.press("Enter")
+                    expect(role_dialog.locator('[data-entity-title]')).to_have_text("PRD")
+                    expect(role_dialog.locator('[aria-current="page"]')).to_have_text("PRD")
+                    assert page.locator("dialog[open]").count() == 1
+                    role_dialog.locator('[data-entity-expand]').click()
+                    expect(role_dialog.locator('[data-entity-expand]')).to_have_attribute("aria-pressed", "true")
+                    capture("fichas-percurso-expandido")
+                    role_dialog.locator('[data-entity-back]').click()
+                    expect(operation).to_be_focused()
+                    operation.press("Enter")
+                    expect(role_dialog.locator('[data-entity-title]')).to_have_text("PRD")
+                    role_dialog.locator("[data-entity-close]").click()
+                    expect(origin).to_be_focused()
+                    assert section.locator(":scope > details").evaluate("node => node.open")
 
                     # The artifact fiche exposes only the real responsible roles per producing
                     # activity; consultation is available in the collapsed complete record.
@@ -183,9 +196,12 @@ def verify(site):
                     capture("ficha-artefato", d4)
                     d4.locator('[data-map-role="RS"]').click()
                     page.wait_for_url("**/papeis/RS.html")
-                    profile = page.locator(".focus-profile")
-                    profile.locator(".focus-profile-disclosure > summary").filter(has_text="Descobrir Solução").click()
-                    back_to_artifact = profile.locator('[data-result-activity="D.4"] .focus-profile-badge[href$="ART-004.html"]')
+                    profile = page.locator(".map-role-content")
+                    phase = profile.locator('[data-role-macro-detail="D"]')
+                    phase.locator(":scope > summary").click()
+                    activity = phase.locator('[data-role-activity-detail="D.4"]')
+                    activity.locator(":scope > summary").click()
+                    back_to_artifact = activity.locator('a[href$="ART-004.html"]').first
                     assert back_to_artifact.is_visible()
                     back_to_artifact.click()
                     page.wait_for_url("**/artefatos/ART-004.html")
@@ -198,22 +214,14 @@ def verify(site):
                     assert more.locator(".action-consulted").first.is_visible()
                     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
 
-                    # Collaboration is retained in the complete role record, not the focus.
+                    # The same profile includes collaboration and its exact wording.
                     page.goto((current / "papeis/AN.html").resolve().as_uri())
-                    main = page.locator(".focus-profile")
-                    assert main.locator('[data-result-activity="D.1"]').count() == 0
-                    main.locator(":scope > details > summary").click()
-                    main.get_by_text("Responsabilidades completas", exact=True).click()
-                    responsibility = main.locator('li:has(> a[href$="#SEC-02-B0010"])').get_by_role(
-                        "button", name="Colabora · Iniciativa", exact=True)
-                    if width < 500:
-                        responsibility.tap()
-                    else:
-                        responsibility.focus()
-                        page.keyboard.press("Enter")
-                    assert "Ajuda a descrever o problema" in page.get_by_role("tooltip").inner_text()
-                    page.keyboard.press("Escape")
-                    assert not page.get_by_role("tooltip").is_visible()
+                    phase = page.locator('[data-role-macro-detail="D"]')
+                    phase.locator(":scope > summary").click()
+                    collaboration = phase.locator('[data-role-activity-detail="D.1"]')
+                    collaboration.locator(":scope > summary").click()
+                    expect(collaboration).to_contain_text("Colabora · Criar")
+                    expect(collaboration).to_contain_text("Ajuda a descrever o problema")
                     page.goto((historical / "index.html").resolve().as_uri() + "?skipTour=1")
                     page.locator('.playbook-phases [data-map-select="D"]').click()
                     section = page.locator('[data-station-detail="D"] .phase-activity').first

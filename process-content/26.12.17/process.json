@@ -2508,12 +2508,12 @@
                   "RS",
                   "AN"
                 ],
-                "contexto": "Consultar a origem quando a ideia prosseguir",
+                "contexto": "Consulte o registro no processo de origem.",
                 "por_operacao": [
                   {
                     "operacao": "U",
                     "condicional": true,
-                    "condicao": "Quando fizer sentido para a demanda ou atividade, conforme as condições da ficha e da interação.",
+                    "condicao": "A entrada pode ser uma ideia ou uma oportunidade vinda de outro processo.",
                     "responsabilidades": [
                       {
                         "papel_id": "RS",
@@ -2715,12 +2715,12 @@
                   "RS",
                   "AN"
                 ],
-                "contexto": "Criar a Iniciativa com o problema/oportunidade, usuários, contexto e resultados esperados, vinculando a ideia de origem quando houver.",
+                "contexto": "Descreva o problema ou a oportunidade, quem são os usuários, o contexto e o que se espera alcançar. Se houver uma ideia de origem, vincule-a.",
                 "por_operacao": [
                   {
                     "operacao": "C",
                     "condicional": true,
-                    "condicao": "Se o registro formal for aplicável e ainda inexistente, com origem e autoridade pertinentes.",
+                    "condicao": "Crie uma iniciativa se a demanda precisar de registro formal e ainda não houver uma. Confira de onde veio a demanda e quem pode autorizar o registro.",
                     "responsabilidades": [
                       {
                         "papel_id": "RS",
@@ -3225,12 +3225,12 @@
                   "RS",
                   "AN"
                 ],
-                "contexto": "Iniciar PRD preliminar quando necessário, sem antecipar a solução.",
+                "contexto": "Deixe a definição da solução para depois.",
                 "por_operacao": [
                   {
                     "operacao": "C",
                     "condicional": true,
-                    "condicao": "Quando for necessário iniciar o PRD preliminar e ele ainda não existir.",
+                    "condicao": "Comece um PRD preliminar se ele for necessário e ainda não existir.",
                     "responsabilidades": [
                       {
                         "papel_id": "RS",
