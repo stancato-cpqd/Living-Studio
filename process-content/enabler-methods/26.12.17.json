@@ -1,0 +1,136 @@
+{
+  "processo_id": "CPQD-DESENVOLVER-SOFTWARE",
+  "versao": "26.12.17",
+  "metodos": [
+    {
+      "id": "bmad",
+      "habilitador": "ai-assisted",
+      "nome": "BMAD Method",
+      "descricao": "Abordagem de desenvolvimento assistido por IA que usa agentes de IA, workflows e artefatos para apoiar descoberta, planejamento, projeto, implementação e validação.",
+      "orientacao": "Use o BMAD de forma opcional, integral ou seletiva, conforme a complexidade e o risco da demanda. Adapte os workflows ao processo Desenvolver Software. Os profissionais responsáveis pelo processo tomam as decisões, validam as evidências e aprovam os resultados. Jira e os artefatos corporativos são as referências oficiais. Preserve as responsabilidades por operação e respeite gatilhos, evidências e retornos das exceções operacionais da revisão vigente.",
+      "como_comecar": [
+        "Escolha uma atividade e reúna os insumos que a equipe já mantém. Para revisar requisitos, comece pelo PRD vigente e pelos critérios de aceite no Jira.",
+        "Peça ao agente BMAD para indicar as skills disponíveis na instalação. Escolha uma que ajude na atividade e forneça o contexto necessário. No exemplo do PRD, peça uma lista de lacunas e perguntas para revisar com a equipe.",
+        "Confira as sugestões com os responsáveis e incorpore as aprovadas ao artefato oficial. No exemplo, atualize o PRD e os critérios no Jira quando aplicável."
+      ],
+      "palavras_chave": [
+        "agentes de IA",
+        "workflows",
+        "desenvolvimento assistido por IA"
+      ],
+      "apoio_complementar": [
+        "I.4",
+        "V.3",
+        "V.5",
+        "R",
+        "R.1",
+        "R.2",
+        "R.4",
+        "R.5"
+      ],
+      "artefatos": {
+        "D.4": [
+          "ART-004"
+        ],
+        "A.2": [
+          "ART-008"
+        ],
+        "A.3": [
+          "ART-009"
+        ],
+        "A.5": [
+          "ART-010"
+        ],
+        "P.3": [
+          "ART-016"
+        ],
+        "P.4": [
+          "ART-033"
+        ],
+        "S.5": [
+          "ART-025"
+        ],
+        "I.2": [
+          "ART-036"
+        ],
+        "I.3": [
+          "ART-028"
+        ],
+        "V.1": [
+          "ART-034",
+          "ART-035"
+        ],
+        "V.3": [
+          "ART-039"
+        ],
+        "R.4": [
+          "ART-047"
+        ],
+        "R.5": [
+          "ART-043"
+        ]
+      },
+      "fontes": [
+        {
+          "titulo": "Documentação oficial do BMAD",
+          "url": "https://docs.bmad-method.org/"
+        },
+        {
+          "titulo": "Site oficial do BMAD",
+          "url": "https://www.bmadcode.com/"
+        },
+        {
+          "titulo": "Repositório oficial do BMAD",
+          "url": "https://github.com/bmad-code-org/BMAD-METHOD"
+        },
+        {
+          "titulo": "Planejamento",
+          "url": "https://docs.bmad-method.org/plan/plan-the-work/"
+        },
+        {
+          "titulo": "Customização",
+          "url": "https://docs.bmad-method.org/customize/customize-bmad/"
+        },
+        {
+          "titulo": "Testes",
+          "url": "https://docs.bmad-method.org/build/test-completed-work/"
+        }
+      ],
+      "orientacoes": {
+        "D": "Explorar ideias, investigar problemas e consolidar a solução com apoio dos agentes de produto.",
+        "D.1": "Sintetizar informações, formular perguntas e identificar lacunas; confirmar o problema com stakeholders.",
+        "D.2": "Explorar alternativas e questionar premissas sem escolher uma solução automaticamente.",
+        "D.3": "Definir hipóteses e possíveis experimentos; avaliar evidências reais antes de decidir.",
+        "D.4": "Apoiar a elaboração e revisão do PRD a partir da solução escolhida.",
+        "A": "Usar o planejamento assistido para detalhar requisitos e organizar a entrega de valor.",
+        "A.1": "Revisar o contexto e identificar lacunas nos insumos da entrega.",
+        "A.2": "Apoiar a decomposição da entrega em itens de desenvolvimento, preservando a hierarquia do Jira.",
+        "A.3": "Refinar requisitos e regras de negócio com apoio de skills de produto.",
+        "A.4": "Questionar riscos, dependências e impactos; registrar incertezas.",
+        "A.5": "Propor critérios de aceite verificáveis e revisar sua cobertura.",
+        "P": "Apoiar o projeto técnico, a experiência e a estratégia de testes com skills especializadas.",
+        "P.1": "Explorar alternativas arquiteturais, restrições e decisões para revisão pelo arquiteto.",
+        "P.2": "Apoiar fluxos e propostas de experiência, sem substituir a validação com usuários.",
+        "P.3": "Apoiar a elaboração e revisão do Design Doc, interfaces e dependências. Trate atualizações excepcionais conforme o gatilho e as responsabilidades definidos no processo.",
+        "P.4": "Apoiar estratégias de teste e análise de cobertura; adaptar as sugestões à estratégia definida pelo QA e respeitar as condições de revisão excepcional.",
+        "S": "Preparar contexto, instruções e skills de IA para a execução autorizada.",
+        "S.5": "Configurar e adaptar BMAD e suas skills aos padrões do projeto, permissões e artefatos vigentes.",
+        "I": "Usar skills de construção e revisão com escopo delimitado e verificações reais.",
+        "I.1": "Implementar o item com apoio de skills de construção, seguindo a especificação aprovada.",
+        "I.2": "Gerar ou revisar testes de construção e executar as verificações previstas.",
+        "I.3": "Apoiar a revisão de código e detectar inconsistências; responsáveis avaliam os achados.",
+        "I.4": "Apoiar verificações de integração e analisar resultados da esteira.",
+        "V": "Apoiar a criação de testes e a análise de resultados, sem substituir evidências.",
+        "V.1": "Propor casos e cenários a partir de requisitos e critérios de aceite.",
+        "V.2": "Apoiar automação de testes compatível com a estratégia definida pelo QA.",
+        "V.3": "Auxiliar a execução e interpretação de testes autorizados, registrando resultados reais.",
+        "V.5": "Analisar falhas e lacunas de cobertura; sugerir ações para revisão humana.",
+        "R": "Usar a IA como apoio à preparação da release e à revisão de evidências. A disponibilização segue o fluxo corporativo.",
+        "R.1": "Apoiar a verificação do escopo e a preparação de evidências da release.",
+        "R.2": "Apoiar a revisão de versões e das referências aos artefatos consolidados.",
+        "R.4": "Revisar a lista de verificação com evidências existentes; consultar defeitos quando o gatilho formal se aplicar, sem antecipar a decisão dos responsáveis nem aprovar a disponibilização.",
+        "R.5": "Apoiar a elaboração das notas da versão e comunicação aos responsáveis."
+      }
+    }
+  ]
+}

@@ -1,0 +1,172 @@
+{
+  "processo_id": "CPQD-DESENVOLVER-SOFTWARE",
+  "versao": "26.12.17",
+  "habilitadores": [
+    {
+      "id": "ai-assisted",
+      "nome": "IA-assisted",
+      "descricao": "Desenvolvimento com apoio de inteligência artificial.",
+      "proposito": "Ampliar a capacidade humana e reduzir trabalho repetitivo sem transferir responsabilidades ou decisões para a IA.",
+      "capacidades": [
+        "Síntese e análise de informações",
+        "Exploração de alternativas e apoio à tomada de decisão",
+        "Produção e revisão assistida de artefatos",
+        "Automação de ações autorizadas"
+      ],
+      "beneficios": [
+        "Reduzir esforço operacional e retrabalho",
+        "Acelerar análises e elaboração de artefatos",
+        "Melhorar consistência e cobertura das revisões"
+      ],
+      "orientacao": "Usar recursos de IA autorizados com contexto adequado, verificar fontes, resultados e segurança. A pessoa responsável revisa evidências e mantém a autoridade de decisão; não fabricar resultados nem contornar controles.",
+      "indicadores": [
+        "Esforço por atividade",
+        "Cycle time e throughput",
+        "Defeitos por item de desenvolvimento",
+        "Qualidade e retrabalho dos artefatos"
+      ],
+      "icone": "sparkles",
+      "tom": "violet"
+    },
+    {
+      "id": "jatai",
+      "nome": "Jataí",
+      "descricao": "Desenvolvimento que aproveita as capacidades já disponíveis na plataforma de engenharia de software do CPQD.",
+      "proposito": "Acelerar a construção e evolução de soluções por meio do reúso de capacidades tecnológicas existentes, evitando desenvolver novamente o que já atende às necessidades.",
+      "capacidades": [
+        "Componentes reutilizáveis",
+        "Padrões e templates",
+        "Automações disponibilizadas pela plataforma"
+      ],
+      "beneficios": [
+        "Reduzir desenvolvimento redundante",
+        "Promover padronização e manutenção sustentável",
+        "Reduzir esforço de integração quando houver capacidades compatíveis",
+        "Acelerar entregas sem dispensar critérios de qualidade e segurança"
+      ],
+      "orientacao": "Consultar o catálogo e a documentação autorizada da plataforma, verificar aderência, versões, restrições e suporte antes de escolher o reúso. Quando não aplicável, registrar a alternativa técnica proporcionalmente ao risco. O IDP pode ser um meio de acesso; não é a própria plataforma.",
+      "indicadores": [
+        "Taxa de reúso de capacidades aplicáveis",
+        "Esforço de implementação e integração",
+        "Cycle time e lead time de entrega",
+        "Retrabalho e defeitos de integração"
+      ],
+      "icone": "bee",
+      "tom": "amber"
+    }
+  ],
+  "orientacoes": {
+    "D": {
+      "ai-assisted": "Apoiar a investigação, a geração de alternativas e a síntese de evidências, preservando a decisão humana.",
+      "jatai": "Considerar as capacidades existentes ao explorar a viabilidade das alternativas, sem partir de uma solução predefinida."
+    },
+    "A": {
+      "ai-assisted": "Apoiar a decomposição, a análise de requisitos e a identificação de lacunas.",
+      "jatai": "Identificar requisitos, dependências e impactos de capacidades candidatas ao reúso."
+    },
+    "P": {
+      "ai-assisted": "Apoiar decisões arquiteturais, design e estratégia de testes, com revisão.",
+      "jatai": "Avaliar reúso antes de propor novos componentes, considerando requisitos e restrições da solução."
+    },
+    "S": {
+      "ai-assisted": "Apoiar a preparação de configurações, automações e contexto de trabalho autorizado.",
+      "jatai": "Quando a solução utilizar a plataforma, preparar dependências, ambientes e configurações compatíveis com as capacidades selecionadas."
+    },
+    "I": {
+      "ai-assisted": "Apoiar implementação, testes de construção, revisão e integração com evidências reais.",
+      "jatai": "Implementar mediante reúso das capacidades selecionadas e verificar a integração sem replicar funcionalidades disponibilizadas."
+    },
+    "V": {
+      "ai-assisted": "Apoiar a elaboração de casos, automação e análise dos resultados da validação.",
+      "jatai": "Validar comportamento da solução e integrações com capacidades reutilizadas, sem presumir cobertura suficiente."
+    },
+    "R": {
+      "ai-assisted": "Apoiar consolidação de evidências, versionamento e comunicação, sem autorizar release.",
+      "jatai": "Considerar dependências das capacidades utilizadas na preparação, validação e disponibilização da release."
+    },
+    "D.2": {
+      "jatai": "Na exploração de alternativas, consultar as capacidades disponíveis que possam resolver parte do problema; não assumir que a plataforma atende antes de verificar."
+    },
+    "D.3": {
+      "jatai": "Quando houver uma capacidade candidata, verificar aderência funcional, viabilidade de integração e restrições com evidências ou experimentos proporcionais."
+    },
+    "D.4": {
+      "jatai": "Registrar na solução e no PRD as decisões de reúso relevantes, suas condições e dependências verificadas."
+    },
+    "A.2": {
+      "jatai": "Identificar itens que integram, configuram ou adaptam capacidades existentes, separando-os do desenvolvimento novo."
+    },
+    "A.3": {
+      "jatai": "Confrontar requisitos e regras de negócio pertinentes com as capacidades candidatas, registrando lacunas que exijam evolução ou adaptação."
+    },
+    "A.4": {
+      "jatai": "Avaliar impactos funcionais e dependências das capacidades candidatas, incluindo restrições de versões e suporte."
+    },
+    "A.5": {
+      "jatai": "Quando houver reúso, definir critérios de aceite para o comportamento integrado da capacidade no contexto da solução."
+    },
+    "P.1": {
+      "jatai": "Consultar capacidades reutilizáveis e padrões aplicáveis antes de definir a arquitetura; justificar a necessidade de construção própria quando relevante."
+    },
+    "P.2": {
+      "jatai": "Quando houver componentes ou templates de experiência compatíveis na plataforma, avaliar seu reúso sem substituir a validação com usuários."
+    },
+    "P.3": {
+      "jatai": "Detalhar interfaces, versões, dependências, configurações e limites das capacidades escolhidas no design técnico, conforme aplicabilidade."
+    },
+    "P.4": {
+      "jatai": "Considerar cenários de integração, compatibilidade e falha das capacidades reutilizadas na estratégia de testes."
+    },
+    "S.1": {
+      "jatai": "Preparar dependências e estrutura seguindo as versões e instruções das capacidades selecionadas, quando existentes."
+    },
+    "S.2": {
+      "jatai": "Preparar ambientes, permissões e configurações exigidas pela integração, com os responsáveis competentes."
+    },
+    "S.3": {
+      "jatai": "Avaliar padrões e automações de entrega disponibilizados pela plataforma, quando compatíveis com a solução e os controles estabelecidos."
+    },
+    "S.4": {
+      "jatai": "Considerar controles de qualidade e segurança aplicáveis às dependências e integrações reutilizadas."
+    },
+    "I.1": {
+      "jatai": "Integrar ou configurar as capacidades selecionadas conforme sua documentação, evitando reimplementar a funcionalidade atendida."
+    },
+    "I.2": {
+      "jatai": "Testar a integração e o código de adaptação no contexto do item; não dispensar testes por se tratar de uma capacidade reutilizada."
+    },
+    "I.3": {
+      "jatai": "Revisar a aderência ao contrato de integração, às versões e aos padrões aplicáveis, incluindo desvios relevantes."
+    },
+    "I.4": {
+      "jatai": "Verificar compatibilidade das dependências e o funcionamento integrado no ambiente previsto."
+    },
+    "V.1": {
+      "jatai": "Preparar casos e condições que cubram os contratos e os cenários de falha das integrações reutilizadas."
+    },
+    "V.2": {
+      "jatai": "Reaproveitar recursos de teste confirmados quando aplicáveis e manter cobertura dos comportamentos específicos da solução."
+    },
+    "V.3": {
+      "jatai": "Executar a validação do sistema integrado e registrar evidências reais de comportamento e compatibilidade."
+    },
+    "V.5": {
+      "jatai": "Distinguir falhas de implementação, integração e capacidades reutilizadas para orientar o tratamento com os responsáveis."
+    },
+    "R.1": {
+      "jatai": "Verificar dependências, versões compatíveis e requisitos de operação das capacidades reutilizadas na preparação da release."
+    },
+    "R.2": {
+      "jatai": "Consolidar as referências às versões das capacidades e configurações relevantes para reprodução da release."
+    },
+    "R.3": {
+      "jatai": "Validar a solução consolidada no contexto das dependências reutilizadas, conforme a estratégia de release."
+    },
+    "R.4": {
+      "jatai": "Conferir condições de disponibilização, dependências, configuração e suporte aplicáveis sem alterar a autoridade de aprovação."
+    },
+    "R.5": {
+      "jatai": "Comunicar dependências ou mudanças relevantes de integração com a plataforma aos responsáveis, quando necessário."
+    }
+  }
+}
