@@ -39,6 +39,7 @@
   },
   "notes": {
     "D.4": "Quando a decisão excede a alçada do RS, é preciso obter a decisão da autoridade competente.",
+    "I.3": "O Revisor técnico avalia as alterações. O Desenvolvedor executa as correções aplicáveis.",
     "V.4": "O cliente ou stakeholder responde pelo aceite quando tem alçada formal. Quando há apenas feedback, a autoridade pelo resultado precisa ser definida.",
     "R.4": "O Gestor de Fluxo só decide dentro da sua alçada. Riscos e exceções fora dela exigem decisão da autoridade competente."
   }

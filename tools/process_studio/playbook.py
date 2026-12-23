@@ -247,7 +247,7 @@ def phase_focused_activity(reader, key, identifier, prefix, flow_id, description
         )
     else:
         main_roles = role_group("Quem executa", executors)
-    decision_roles = role_group("Revisão e decisões", focus["decisions"])
+    decision_roles = role_group("Revisão e decisões", [role for role in focus["decisions"] if role != accountable])
     results = reader.flow_html(reader.index, activity, heading=False,
                                artifact_ids=focus["results"], result_text=True)
     if not results:

@@ -82,6 +82,7 @@ def matrix_body(reader):
         '</dl>'
         '<p class="raci-note">C (consultado) e I (informado) estão a definir.</p>'
         f'<details class="raci-roles"><summary>Papéis da matriz</summary><ul>{"".join(role_links)}</ul></details>'
+        '<p class="raci-scroll-hint">Deslize a tabela para ver todos os papéis.</p>'
         '<div class="raci-scroll" role="region" aria-label="Tabela da matriz RACI" tabindex="0">'
         '<table class="raci-table" aria-describedby="raci-intro"><thead>'
         f'<tr><th scope="col">Atividade</th>{"".join(headers)}</tr></thead>{"".join(bodies)}</table></div>'

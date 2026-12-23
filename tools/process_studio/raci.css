@@ -32,6 +32,10 @@
   text-decoration: none;
 }
 .raci-roles b { font-family: var(--font-mono); color: var(--sg-primary); }
+.raci-scroll-hint { display: none; }
+@media (max-width: 960px) {
+  .raci-scroll-hint { display: block; color: var(--sg-secondary); font-size: var(--type-label-size); }
+}
 .raci-scroll {
   overflow: auto;
   max-height: min(70svh, 46rem);
@@ -93,6 +97,7 @@
 .raci-group span { position: sticky; inset-inline-start: var(--space-3); }
 .raci-table td { min-width: 3rem; }
 .raci-mark {
+  position: relative;
   display: inline-grid;
   place-items: center;
   min-width: 1.65rem;
