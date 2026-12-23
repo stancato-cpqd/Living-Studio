@@ -25523,11 +25523,11 @@
       "SEC-01-B0003": {
         "tipo": "paragrafo",
         "estilo": "Normal",
-        "texto": "Desenvolver, evoluir e disponibilizar soluções de software que atendam às necessidades de negócio e dos usuários, com qualidade, segurança e eficiência.",
+        "texto": "Desenvolva, evolua e disponibilize software que atenda às necessidades do negócio e dos usuários, com qualidade, segurança e eficiência.",
         "origem": "google_docs_v0.11",
         "trechos": [
           {
-            "texto": "Desenvolver, evoluir e disponibilizar soluções de software que atendam às necessidades de negócio e dos usuários, com qualidade, segurança e eficiência."
+            "texto": "Desenvolva, evolua e disponibilize software que atenda às necessidades do negócio e dos usuários, com qualidade, segurança e eficiência."
           }
         ],
         "id": "SEC-01-B0003",
@@ -48770,11 +48770,11 @@
       "SEC-08-B0003": {
         "tipo": "paragrafo",
         "estilo": "Normal",
-        "texto": "Estabelecer critérios para adaptar o processo à natureza, complexidade, criticidade e riscos da demanda, sem transformar a documentação em obrigação indiscriminada ou dispensar controles corporativos aplicáveis.",
+        "texto": "Adapte o processo à natureza, à complexidade, à criticidade e aos riscos da demanda. Prepare a documentação necessária e cumpra os controles corporativos aplicáveis.",
         "origem": "google_docs_v0.11",
         "trechos": [
           {
-            "texto": "Estabelecer critérios para adaptar o processo à natureza, complexidade, criticidade e riscos da demanda, sem transformar a documentação em obrigação indiscriminada ou dispensar controles corporativos aplicáveis."
+            "texto": "Adapte o processo à natureza, à complexidade, à criticidade e aos riscos da demanda. Prepare a documentação necessária e cumpra os controles corporativos aplicáveis."
           }
         ],
         "id": "SEC-08-B0003",
@@ -51328,11 +51328,11 @@
       "SEC-10-B0003": {
         "tipo": "paragrafo",
         "estilo": "Normal",
-        "texto": "Disponibilizar uma referência de ameaças, oportunidades e controles associados ao processo. O catálogo não substitui o registro contextual de riscos de produto ou projeto, nem define probabilidade, impacto ou severidade universais.",
+        "texto": "Consulte as ameaças, as oportunidades e os controles associados ao processo. Use o registro do produto ou projeto para avaliar e documentar seus riscos. Estime a probabilidade, o impacto e a severidade de acordo com o contexto.",
         "origem": "google_docs_v0.11",
         "trechos": [
           {
-            "texto": "Disponibilizar uma referência de ameaças, oportunidades e controles associados ao processo. O catálogo não substitui o registro contextual de riscos de produto ou projeto, nem define probabilidade, impacto ou severidade universais."
+            "texto": "Consulte as ameaças, as oportunidades e os controles associados ao processo. Use o registro do produto ou projeto para avaliar e documentar seus riscos. Estime a probabilidade, o impacto e a severidade de acordo com o contexto."
           }
         ],
         "id": "SEC-10-B0003",
@@ -59885,11 +59885,11 @@
       "SEC-12-B0003": {
         "tipo": "paragrafo",
         "estilo": "Normal",
-        "texto": "Padronizar o conteúdo mínimo, a finalidade, a aplicabilidade e a rastreabilidade dos artefatos. Um artefato pode ser documento, registro no Jira, código, configuração ou evidência automatizada. Não se exige um arquivo independente para cada informação.",
+        "texto": "O catálogo mostra para que serve cada artefato, quando usá-lo, o conteúdo mínimo e como rastreá-lo. Um artefato pode ser um documento, um registro no Jira, código, configuração ou evidência automatizada. Use a representação adequada à informação.",
         "origem": "google_docs_v0.11",
         "trechos": [
           {
-            "texto": "Padronizar o conteúdo mínimo, a finalidade, a aplicabilidade e a rastreabilidade dos artefatos. Um artefato pode ser documento, registro no Jira, código, configuração ou evidência automatizada. Não se exige um arquivo independente para cada informação."
+            "texto": "O catálogo mostra para que serve cada artefato, quando usá-lo, o conteúdo mínimo e como rastreá-lo. Um artefato pode ser um documento, um registro no Jira, código, configuração ou evidência automatizada. Use a representação adequada à informação."
           }
         ],
         "id": "SEC-12-B0003",
@@ -64114,11 +64114,11 @@
       "SEC-13-B0003": {
         "tipo": "paragrafo",
         "estilo": "Normal",
-        "texto": "Integrar IA à engenharia de forma governada e confiável, mantendo a condução e a responsabilidade humana.",
+        "texto": "Use IA na engenharia com governança e resultados confiáveis. As pessoas continuam conduzindo o trabalho e respondendo pelos resultados.",
         "origem": "google_docs_v0.11",
         "trechos": [
           {
-            "texto": "Integrar IA à engenharia de forma governada e confiável, mantendo a condução e a responsabilidade humana."
+            "texto": "Use IA na engenharia com governança e resultados confiáveis. As pessoas continuam conduzindo o trabalho e respondendo pelos resultados."
           }
         ],
         "id": "SEC-13-B0003",
@@ -65023,11 +65023,11 @@
       "SEC-14-B0003": {
         "tipo": "paragrafo",
         "estilo": "Normal",
-        "texto": "Assegurar que soluções atendam às necessidades dos usuários com usabilidade, acessibilidade e consistência visual proporcionais ao contexto.",
+        "texto": "Atenda às necessidades dos usuários com usabilidade, acessibilidade e consistência visual adequadas ao contexto.",
         "origem": "google_docs_v0.11",
         "trechos": [
           {
-            "texto": "Assegurar que soluções atendam às necessidades dos usuários com usabilidade, acessibilidade e consistência visual proporcionais ao contexto."
+            "texto": "Atenda às necessidades dos usuários com usabilidade, acessibilidade e consistência visual adequadas ao contexto."
           }
         ],
         "id": "SEC-14-B0003",
@@ -65866,11 +65866,11 @@
       "SEC-15-B0003": {
         "tipo": "paragrafo",
         "estilo": "Normal",
-        "texto": "Incorporar segurança e privacidade ao desenvolvimento, reduzindo vulnerabilidades e protegendo dados, ambientes e cadeia de fornecimento.",
+        "texto": "Incorpore segurança e privacidade ao desenvolvimento para reduzir vulnerabilidades e proteger dados, ambientes e a cadeia de fornecimento.",
         "origem": "google_docs_v0.11",
         "trechos": [
           {
-            "texto": "Incorporar segurança e privacidade ao desenvolvimento, reduzindo vulnerabilidades e protegendo dados, ambientes e cadeia de fornecimento."
+            "texto": "Incorpore segurança e privacidade ao desenvolvimento para reduzir vulnerabilidades e proteger dados, ambientes e a cadeia de fornecimento."
           }
         ],
         "id": "SEC-15-B0003",
@@ -66860,11 +66860,11 @@
       "SEC-16-B0003": {
         "tipo": "paragrafo",
         "estilo": "Normal",
-        "texto": "Assegurar coerência técnica, sustentabilidade, interoperabilidade e aderência às diretrizes tecnológicas e arquiteturais do CPQD.",
+        "texto": "Mantenha a coerência técnica, a sustentabilidade e a interoperabilidade. Siga as diretrizes de tecnologia e arquitetura do CPQD.",
         "origem": "google_docs_v0.11",
         "trechos": [
           {
-            "texto": "Assegurar coerência técnica, sustentabilidade, interoperabilidade e aderência às diretrizes tecnológicas e arquiteturais do CPQD."
+            "texto": "Mantenha a coerência técnica, a sustentabilidade e a interoperabilidade. Siga as diretrizes de tecnologia e arquitetura do CPQD."
           }
         ],
         "id": "SEC-16-B0003",
@@ -67790,11 +67790,11 @@
       "SEC-17-B0003": {
         "tipo": "paragrafo",
         "estilo": "Normal",
-        "texto": "Prevenir defeitos e assegurar qualidade de código e software por meio de testabilidade, verificações baseadas em risco, automação e evidências confiáveis.",
+        "texto": "Previna defeitos e mantenha a qualidade do código e do software. Projete para facilitar os testes, priorize verificações pelo risco e use automação e evidências confiáveis.",
         "origem": "google_docs_v0.11",
         "trechos": [
           {
-            "texto": "Prevenir defeitos e assegurar qualidade de código e software por meio de testabilidade, verificações baseadas em risco, automação e evidências confiáveis."
+            "texto": "Previna defeitos e mantenha a qualidade do código e do software. Projete para facilitar os testes, priorize verificações pelo risco e use automação e evidências confiáveis."
           }
         ],
         "id": "SEC-17-B0003",
@@ -69435,11 +69435,11 @@
       "SEC-18-B0003": {
         "tipo": "paragrafo",
         "estilo": "Normal",
-        "texto": "Manter informações úteis, atualizadas, versionadas e conectadas ao trabalho, favorecendo colaboração, manutenção, auditoria proporcional e consumo confiável por IA.",
+        "texto": "Mantenha as informações úteis, atualizadas, versionadas e vinculadas ao trabalho. Isso facilita a colaboração, a manutenção, as auditorias proporcionais ao contexto e o uso confiável das informações pela IA.",
         "origem": "google_docs_v0.11",
         "trechos": [
           {
-            "texto": "Manter informações úteis, atualizadas, versionadas e conectadas ao trabalho, favorecendo colaboração, manutenção, auditoria proporcional e consumo confiável por IA."
+            "texto": "Mantenha as informações úteis, atualizadas, versionadas e vinculadas ao trabalho. Isso facilita a colaboração, a manutenção, as auditorias proporcionais ao contexto e o uso confiável das informações pela IA."
           }
         ],
         "id": "SEC-18-B0003",
@@ -70918,11 +70918,11 @@
       "SEC-19-B0003": {
         "tipo": "paragrafo",
         "estilo": "Normal",
-        "texto": "Organizar a gestão do fluxo de trabalho do desenvolvimento de software, conectando objetivos, oportunidades, entregas e execução por meio da Flight Level System Architecture (FLSA), sem confundir o processo BPM com o workflow do Jira.",
+        "texto": "Use a Flight Level System Architecture (FLSA) para conectar objetivos, oportunidades, entregas e execução. Consulte o BPM para entender o processo e o workflow do Jira para acompanhar o trabalho.",
         "origem": "google_docs_v0.11",
         "trechos": [
           {
-            "texto": "Organizar a gestão do fluxo de trabalho do desenvolvimento de software, conectando objetivos, oportunidades, entregas e execução por meio da Flight Level System Architecture (FLSA), sem confundir o processo BPM com o workflow do Jira."
+            "texto": "Use a Flight Level System Architecture (FLSA) para conectar objetivos, oportunidades, entregas e execução. Consulte o BPM para entender o processo e o workflow do Jira para acompanhar o trabalho."
           }
         ],
         "id": "SEC-19-B0003",
@@ -71767,11 +71767,11 @@
       "SEC-20-B0003": {
         "tipo": "paragrafo",
         "estilo": "Normal",
-        "texto": "Gerenciar oportunidades e objetivos, reduzir incertezas, priorizar iniciativas e decidir quais soluções devem receber investimento de desenvolvimento.",
+        "texto": "Gerencie as oportunidades e os objetivos, reduza as incertezas e priorize as iniciativas. Decida quais soluções devem receber investimento de desenvolvimento.",
         "origem": "google_docs_v0.11",
         "trechos": [
           {
-            "texto": "Gerenciar oportunidades e objetivos, reduzir incertezas, priorizar iniciativas e decidir quais soluções devem receber investimento de desenvolvimento."
+            "texto": "Gerencie as oportunidades e os objetivos, reduza as incertezas e priorize as iniciativas. Decida quais soluções devem receber investimento de desenvolvimento."
           }
         ],
         "id": "SEC-20-B0003",
@@ -72782,11 +72782,11 @@
       "SEC-21-B0003": {
         "tipo": "paragrafo",
         "estilo": "Normal",
-        "texto": "Coordenar entregas representadas por épicos, equilibrando prioridade, capacidade, riscos e dependências, do refinamento à disponibilização do software.",
+        "texto": "Coordene as entregas representadas por épicos, do refinamento à disponibilização do software. Considere prioridades, capacidade, riscos e dependências.",
         "origem": "google_docs_v0.11",
         "trechos": [
           {
-            "texto": "Coordenar entregas representadas por épicos, equilibrando prioridade, capacidade, riscos e dependências, do refinamento à disponibilização do software."
+            "texto": "Coordene as entregas representadas por épicos, do refinamento à disponibilização do software. Considere prioridades, capacidade, riscos e dependências."
           }
         ],
         "id": "SEC-21-B0003",
@@ -73538,11 +73538,11 @@
       "SEC-22-B0003": {
         "tipo": "paragrafo",
         "estilo": "Normal",
-        "texto": "Gerenciar a execução de itens de desenvolvimento, tornando trabalho em andamento, filas, bloqueios, verificações e conclusão visíveis para toda a equipe.",
+        "texto": "Gerencie a execução dos itens de desenvolvimento. Dê visibilidade à equipe sobre o trabalho em andamento, as filas, os bloqueios, as verificações e a conclusão.",
         "origem": "google_docs_v0.11",
         "trechos": [
           {
-            "texto": "Gerenciar a execução de itens de desenvolvimento, tornando trabalho em andamento, filas, bloqueios, verificações e conclusão visíveis para toda a equipe."
+            "texto": "Gerencie a execução dos itens de desenvolvimento. Dê visibilidade à equipe sobre o trabalho em andamento, as filas, os bloqueios, as verificações e a conclusão."
           }
         ],
         "id": "SEC-22-B0003",
@@ -74520,11 +74520,11 @@
       "SEC-23-B0003": {
         "tipo": "paragrafo",
         "estilo": "Normal",
-        "texto": "Estabelecer políticas explícitas para os sistemas de trabalho, favorecendo fluxo sustentável, previsibilidade, transparência e redução de desperdícios.",
+        "texto": "Defina regras claras para os sistemas de trabalho. Isso ajuda a manter um fluxo sustentável, previsível e transparente e a reduzir desperdícios.",
         "origem": "google_docs_v0.11",
         "trechos": [
           {
-            "texto": "Estabelecer políticas explícitas para os sistemas de trabalho, favorecendo fluxo sustentável, previsibilidade, transparência e redução de desperdícios."
+            "texto": "Defina regras claras para os sistemas de trabalho. Isso ajuda a manter um fluxo sustentável, previsível e transparente e a reduzir desperdícios."
           }
         ],
         "id": "SEC-23-B0003",
@@ -75678,11 +75678,11 @@
       "SEC-24-B0003": {
         "tipo": "paragrafo",
         "estilo": "Normal",
-        "texto": "Estabelecer momentos de coordenação e aprendizagem que melhorem o fluxo, decisões de priorização e colaboração entre níveis, sem criar reuniões desnecessárias.",
+        "texto": "Organize momentos de coordenação e aprendizagem para melhorar o fluxo, definir prioridades e colaborar entre níveis. Faça reuniões quando elas ajudarem nesse trabalho.",
         "origem": "google_docs_v0.11",
         "trechos": [
           {
-            "texto": "Estabelecer momentos de coordenação e aprendizagem que melhorem o fluxo, decisões de priorização e colaboração entre níveis, sem criar reuniões desnecessárias."
+            "texto": "Organize momentos de coordenação e aprendizagem para melhorar o fluxo, definir prioridades e colaborar entre níveis. Faça reuniões quando elas ajudarem nesse trabalho."
           }
         ],
         "id": "SEC-24-B0003",
@@ -76743,11 +76743,11 @@
       "SEC-25-B0003": {
         "tipo": "paragrafo",
         "estilo": "Normal",
-        "texto": "Definir condições explícitas para puxar e concluir itens de trabalho, promovendo qualidade, coordenação e transparência sem transformar o fluxo em um processo cascata.",
+        "texto": "Deixe claro quando um item pode entrar no trabalho e quando pode ser concluído. Use essas condições para coordenar o fluxo e dar visibilidade à qualidade, sem impor um fluxo em cascata.",
         "origem": "google_docs_v0.11",
         "trechos": [
           {
-            "texto": "Definir condições explícitas para puxar e concluir itens de trabalho, promovendo qualidade, coordenação e transparência sem transformar o fluxo em um processo cascata."
+            "texto": "Deixe claro quando um item pode entrar no trabalho e quando pode ser concluído. Use essas condições para coordenar o fluxo e dar visibilidade à qualidade, sem impor um fluxo em cascata."
           }
         ],
         "id": "SEC-25-B0003",
@@ -77845,11 +77845,11 @@
       "SEC-26-B0003": {
         "tipo": "paragrafo",
         "estilo": "Normal",
-        "texto": "Estabelecer uma forma padronizada de executar o processo Desenvolver Software com apoio de IA, mantendo os humanos na condução do fluxo, na supervisão, nas decisões e na responsabilidade pelos resultados.",
+        "texto": "Padronize o uso de IA no processo Desenvolver Software. As pessoas conduzem o fluxo, supervisionam o uso, tomam as decisões e respondem pelos resultados.",
         "origem": "google_docs_v0.11",
         "trechos": [
           {
-            "texto": "Estabelecer uma forma padronizada de executar o processo Desenvolver Software com apoio de IA, mantendo os humanos na condução do fluxo, na supervisão, nas decisões e na responsabilidade pelos resultados."
+            "texto": "Padronize o uso de IA no processo Desenvolver Software. As pessoas conduzem o fluxo, supervisionam o uso, tomam as decisões e respondem pelos resultados."
           }
         ],
         "id": "SEC-26-B0003",
@@ -79162,11 +79162,11 @@
       "SEC-27-B0003": {
         "tipo": "paragrafo",
         "estilo": "Normal",
-        "texto": "Disponibilizar orientações reutilizáveis para conduzir as macroatividades com IA, sem duplicar as regras do BPM e sem fixar a execução a uma ferramenta específica.",
+        "texto": "Use as orientações para aplicar IA nas macroatividades. As regras ficam no BPM, e escolha a ferramenta conforme o contexto.",
         "origem": "google_docs_v0.11",
         "trechos": [
           {
-            "texto": "Disponibilizar orientações reutilizáveis para conduzir as macroatividades com IA, sem duplicar as regras do BPM e sem fixar a execução a uma ferramenta específica."
+            "texto": "Use as orientações para aplicar IA nas macroatividades. As regras ficam no BPM, e escolha a ferramenta conforme o contexto."
           }
         ],
         "id": "SEC-27-B0003",
@@ -80121,11 +80121,11 @@
       "SEC-28-B0003": {
         "tipo": "paragrafo",
         "estilo": "Normal",
-        "texto": "Avaliar como o BMAD pode apoiar a execução AI-Assisted das macroatividades, preservando o BPM corporativo como referência normativa independente de framework.",
+        "texto": "Avalie como o BMAD pode apoiar o uso de IA nas macroatividades. O BPM corporativo permanece a referência normativa independentemente do framework.",
         "origem": "google_docs_v0.11",
         "trechos": [
           {
-            "texto": "Avaliar como o BMAD pode apoiar a execução AI-Assisted das macroatividades, preservando o BPM corporativo como referência normativa independente de framework."
+            "texto": "Avalie como o BMAD pode apoiar o uso de IA nas macroatividades. O BPM corporativo permanece a referência normativa independentemente do framework."
           }
         ],
         "id": "SEC-28-B0003",
@@ -81548,11 +81548,11 @@
       "SEC-29-B0003": {
         "tipo": "paragrafo",
         "estilo": "Normal",
-        "texto": "Definir referências de supervisão, permissões e verificação para o uso de IA nas atividades de engenharia, garantindo que o humano mantenha a condução e responsabilidade do fluxo AI-Assisted.",
+        "texto": "Defina como supervisionar, autorizar e verificar o uso de IA na engenharia. As pessoas continuam conduzindo o fluxo AI-Assisted e respondendo por ele.",
         "origem": "google_docs_v0.11",
         "trechos": [
           {
-            "texto": "Definir referências de supervisão, permissões e verificação para o uso de IA nas atividades de engenharia, garantindo que o humano mantenha a condução e responsabilidade do fluxo AI-Assisted."
+            "texto": "Defina como supervisionar, autorizar e verificar o uso de IA na engenharia. As pessoas continuam conduzindo o fluxo AI-Assisted e respondendo por ele."
           }
         ],
         "id": "SEC-29-B0003",
@@ -82736,11 +82736,11 @@
       "SEC-30-B0003": {
         "tipo": "paragrafo",
         "estilo": "Normal",
-        "texto": "Organizar técnicas, exemplos, guias de execução e materiais de apoio reutilizáveis sem sobrecarregar a documentação normativa do processo.",
+        "texto": "Reúna técnicas, exemplos, guias e materiais de apoio reutilizáveis na base de conhecimento. Assim, a documentação normativa pode concentrar as regras do processo.",
         "origem": "google_docs_v0.11",
         "trechos": [
           {
-            "texto": "Organizar técnicas, exemplos, guias de execução e materiais de apoio reutilizáveis sem sobrecarregar a documentação normativa do processo."
+            "texto": "Reúna técnicas, exemplos, guias e materiais de apoio reutilizáveis na base de conhecimento. Assim, a documentação normativa pode concentrar as regras do processo."
           }
         ],
         "id": "SEC-30-B0003",
@@ -83765,11 +83765,11 @@
       "SEC-31-B0003": {
         "tipo": "paragrafo",
         "estilo": "Normal",
-        "texto": "Orientar a adoção de documentação como código no processo Desenvolver Software, integrando a manutenção de artefatos de engenharia ao trabalho de análise, design, construção, validação e release, com contexto confiável para pessoas e IA.",
+        "texto": "Use documentação como código para manter os artefatos de engenharia durante a análise, o design, a construção, a validação e a release. Mantenha o contexto confiável para pessoas e IA.",
         "origem": "google_docs_v0.11",
         "trechos": [
           {
-            "texto": "Orientar a adoção de documentação como código no processo Desenvolver Software, integrando a manutenção de artefatos de engenharia ao trabalho de análise, design, construção, validação e release, com contexto confiável para pessoas e IA."
+            "texto": "Use documentação como código para manter os artefatos de engenharia durante a análise, o design, a construção, a validação e a release. Mantenha o contexto confiável para pessoas e IA."
           }
         ],
         "id": "SEC-31-B0003",
@@ -86897,11 +86897,11 @@
       "SEC-32-B0003": {
         "tipo": "paragrafo",
         "estilo": "Normal",
-        "texto": "Estabelecer padrões de engenharia para integração, builds, gestão de configuração, ambientes e disponibilização de releases identificáveis, íntegras e rastreáveis.",
+        "texto": "Defina padrões de engenharia para integração, builds, gestão de configuração e ambientes. Aplique esses padrões ao disponibilizar releases com identidade, integridade e rastreabilidade.",
         "origem": "google_docs_v0.11",
         "trechos": [
           {
-            "texto": "Estabelecer padrões de engenharia para integração, builds, gestão de configuração, ambientes e disponibilização de releases identificáveis, íntegras e rastreáveis."
+            "texto": "Defina padrões de engenharia para integração, builds, gestão de configuração e ambientes. Aplique esses padrões ao disponibilizar releases com identidade, integridade e rastreabilidade."
           }
         ],
         "id": "SEC-32-B0003",
@@ -90746,11 +90746,11 @@
       "SEC-35-B0003": {
         "tipo": "paragrafo",
         "estilo": "Normal",
-        "texto": "Promover autonomia, produtividade, qualidade e experiência dos profissionais de engenharia, reduzindo carga cognitiva e atividades operacionais repetitivas por meio de capacidades padronizadas, reutilizáveis, integradas e disponibilizadas preferencialmente por autosserviço.",
+        "texto": "Ofereça capacidades padronizadas, reutilizáveis e integradas, de preferência por autosserviço. Isso reduz o esforço mental e as tarefas operacionais repetitivas, ajudando as equipes de engenharia a trabalhar com autonomia, qualidade e produtividade.",
         "origem": "google_docs_v0.11",
         "trechos": [
           {
-            "texto": "Promover autonomia, produtividade, qualidade e experiência dos profissionais de engenharia, reduzindo carga cognitiva e atividades operacionais repetitivas por meio de capacidades padronizadas, reutilizáveis, integradas e disponibilizadas preferencialmente por autosserviço."
+            "texto": "Ofereça capacidades padronizadas, reutilizáveis e integradas, de preferência por autosserviço. Isso reduz o esforço mental e as tarefas operacionais repetitivas, ajudando as equipes de engenharia a trabalhar com autonomia, qualidade e produtividade."
           }
         ],
         "id": "SEC-35-B0003",
