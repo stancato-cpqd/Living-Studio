@@ -395,13 +395,20 @@ class ProcessReader:
                          f'<p><strong>Evidência</strong> {escape(rule["evidencia"])}</p>{returns}</li>')
         return '<ul class="exception-rules">' + "".join(items) + '</ul>' if items else ""
 
-    def flow_html(self, page, activity, *, heading=True, artifact_ids=None):
+    def flow_html(self, page, activity, *, heading=True, artifact_ids=None, result_text=False):
         rows = []
         keys = ([row["artefato_id"] for row in ordered_activity_artifacts(activity, self.artifacts, self.operations)]
                 if artifact_ids is None else artifact_ids)
         for key in keys:
             artifact = self.artifacts[key]
-            badges = artifact_action_badges(artifact, activity["id"], self.operations)
+            badges = artifact_action_badges(artifact, activity["id"], self.operations, result_text=result_text)
+            if result_text:
+                link = href(page, self.artifact_pages[key])
+                rows.append((key,
+                    f'<li><span class="artifact-row-content"><a class="artifact-result-link" href="{link}">'
+                    f'{artifact_icon(artifact)}<span>{escape(artifact["nome"])}</span></a>'
+                    f'<span class="artifact-actions">{badges}</span></span></li>'))
+                continue
             rows.append((key,
                 f'<li>{artifact_icon(artifact)}<span class="artifact-row-content">'
                 f'{linked(page, self.artifact_pages[key], artifact["nome"])}'
@@ -417,7 +424,7 @@ class ProcessReader:
             body = disclosure(self, activity["id"], "artifacts", rows, wrap)
         else:
             body = wrap([markup for _, markup in rows])
-        return title + body + artifact_condition_legend(body)
+        return title + body + ("" if result_text else artifact_condition_legend(body))
 
     def activity_parts(self, block_ids):
         """Separate narrative, applicability, AI guidance and artifact references."""
@@ -834,6 +841,7 @@ class ProcessReader:
         section_macros = {row["secao_id"]: key for key, row in self.macro_index.items()}
         activity_blocks = {}
         section_topics = {}
+        inventory_topics = set()
         for key, macro in self.macro_index.items():
             topic = ""
             for block_id in self.sections[macro["secao_id"]]["bloco_ids"]:
@@ -841,6 +849,8 @@ class ProcessReader:
                 if block.get("estilo") == "Heading2":
                     topic = block.get("texto", "")
                 section_topics[block_id] = topic
+                if block.get("modo") in {"responsabilidades_macro", "artefatos_macro", "fluxo_macro"}:
+                    inventory_topics.add((macro["secao_id"], topic))
             for activity in macro.get("subatividades", ()):
                 for block_id in activity.get("conteudo_bloco_ids", ()):
                     activity_blocks[block_id] = activity["atividade_id"]
@@ -874,6 +884,10 @@ class ProcessReader:
                     fields["ia"] = True
                 if self.guides and section_topics.get(key, "").strip().casefold() == RELATED_DOCUMENTATION:
                     # The complete document keeps these references and their original anchors.
+                    fields = {"titulo": section_topics[key], "tipo": "Trecho"}
+                elif self.show_responsibility_badges and (block["secao_id"], section_topics.get(key)) in inventory_topics:
+                    # The focused map deliberately omits duplicated inventories; the
+                    # original section and its anchors remain available in the reader.
                     fields = {"titulo": section_topics[key], "tipo": "Trecho"}
                 elif "estacao" in fields:
                     fields["bloco"] = key

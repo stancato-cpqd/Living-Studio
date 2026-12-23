@@ -28,11 +28,12 @@ def verify(site):
                     page.locator('.playbook-phases [data-map-select="D"]').click()
                     section = page.locator('[data-station-detail="D"] .phase-activity').first
                     section.locator(":scope > details > summary").click()
-                    normal = section.locator('button[data-operation-title="PRD · Criado"]')
+                    normal = section.locator('button[data-operation-title="PRD · Criar"]')
                     def check_badge(badge, branch):
                         assert badge.is_visible()
                         assert badge.locator("svg").count() == int(branch)
-                        assert badge.evaluate("e=>getComputedStyle(e).borderStyle") == ("dashed" if branch else "solid")
+                        assert badge.evaluate("e=>getComputedStyle(e).borderStyle") == (
+                            "none" if not branch else "dashed")
                         if width < 500: badge.tap()
                         else: badge.focus(); page.keyboard.press("Enter")
                         dialog = page.locator("dialog.artifact-condition-dialog")
@@ -49,35 +50,21 @@ def verify(site):
                         complementary.click()
                     section.get_by_text("Regras de exceção", exact=True).click()
                     assert section.locator(".exception-rules").get_by_role("link", name="Defeito").first.is_visible()
-                    roles_section = page.locator('[data-station-detail="D"] .phase-records details.phase-section').filter(
-                        has=page.locator("summary", has_text="Papéis e responsabilidades")
-                    )
-                    roles_section.locator(":scope > summary").click()
-                    assert roles_section.locator("summary", has_text="Orientações de responsabilidade").count() == 1
-                    macro_role = roles_section.locator('[data-role-macro="D"][data-map-role="RS"]:not([data-role-activity])')
-                    expected_contribution = (
-                        "Conduzir a definição da solução, alinhar problema, valor, escopo de alto nível e critérios de sucesso."
-                    )
+                    assert page.locator('[data-station-detail="D"] .phase-records').count() == 0
+                    assert section.locator('[data-map-role="AN"]').count() == 0
+                    assert section.locator(".artifact-result-link").count() >= 1
+                    assert section.locator(".action-consulted").count() == 0
+                    # Collaboration is still in the role profile, not in the activity list.
                     role_dialog = page.locator('[data-map-library="playbook-team"]')
-                    if width >= 500:
-                        macro_role.hover()
-                        tip = page.get_by_role("tooltip")
-                        assert tip.is_visible()
-                        assert tip.inner_text().strip() == expected_contribution
-                        macro_role.click()
-                        assert page.locator('[data-map-role-detail="RS"]').is_visible()
-                        assert not page.get_by_role("tooltip").is_visible()
-                        role_dialog.locator("[data-library-close]").click()
-                        page.wait_for_function(
-                            """() => document.activeElement?.matches('[data-role-macro="D"][data-map-role="RS"]:not([data-role-activity])')"""
-                        )
-                        assert not page.get_by_role("tooltip").is_visible()
-                    else:
-                        macro_role.tap()
-                        assert page.locator('[data-map-role-detail="RS"]').is_visible()
-                        assert not page.get_by_role("tooltip").is_visible()
-                        role_dialog.locator("[data-library-close]").click()
-                    section.locator('[data-map-role="AN"]').click()
+                    section.locator('[data-map-role="RS"]').click()
+                    assert role_dialog.is_visible()
+                    assert page.locator('[data-map-role-detail="RS"]').is_visible()
+                    role_dialog.locator("[data-library-close]").click()
+                    page.locator('[data-map-library-open="playbook-team"]').click()
+                    role_dialog.locator('[data-role-gallery] [data-map-role="AN"]').click()
+                    profile = role_dialog.locator('[data-map-role-detail="AN"]')
+                    profile.locator('[data-role-macro-detail="D"] > summary').click()
+                    profile.locator('[data-role-activity-detail="D.1"] > summary').click()
                     responsibility = page.get_by_role("button", name="Colabora · Iniciativa", exact=True)
                     if width < 500:
                         responsibility.tap()

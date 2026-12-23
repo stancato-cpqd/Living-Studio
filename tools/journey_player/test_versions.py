@@ -416,13 +416,18 @@ def assert_role_hierarchy(page):
     assert dialog.locator('[data-role-gallery]').is_visible()
     assert_dialog_geometry(dialog, 850)
     dialog.locator('[data-library-close]').click()
-    # Select a later station with both activity and macro links.
+    # Historical versions retain macro inventory links; the focused version
+    # must navigate from activity responsibilities only.
     station = page.locator('[data-station-detail]').evaluate_all("""nodes => [...nodes].reverse()
-      .find(n => n.querySelector('[data-role-activity]') && n.querySelector('[data-role-macro]:not([data-role-activity])'))
-      .dataset.stationDetail""")
+      .find(n => n.querySelector('[data-role-activity]')).dataset.stationDetail""")
     page.locator(f'.playbook-phases [data-map-select="{station}"]').click()
     panel = page.locator(f'[data-station-detail="{station}"]')
-    for selector in ('[data-role-macro]:not([data-role-activity])', '[data-role-activity]'):
+    selectors = ['[data-role-activity]']
+    if panel.locator('[data-role-macro]:not([data-role-activity])').count():
+        selectors.insert(0, '[data-role-macro]:not([data-role-activity])')
+    else:
+        assert panel.locator('.phase-records').count() == 0
+    for selector in selectors:
         link = panel.locator(selector).last
         link.evaluate("""node => {
           for (let parent = node.parentElement; parent; parent = parent.parentElement)

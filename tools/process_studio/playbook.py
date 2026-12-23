@@ -207,40 +207,34 @@ def phase_focused_activity(reader, key, identifier, prefix, flow_id, description
 
     def artifact_group(title, ids):
         return phase_subsection(title, "artifact", reader.flow_html(
-            reader.index, activity, heading=False, artifact_ids=ids))
+            reader.index, activity, heading=False, artifact_ids=ids, result_text=True),
+            collapsible=True, count=len(ids))
 
     main_roles = role_group("Quem executa", focus["executors"])
     decision_roles = role_group("Revisão e decisões", focus["decisions"])
-    results = reader.flow_html(reader.index, activity, heading=False, artifact_ids=focus["results"])
-    if results:
-        results += '<p class="phase-result-note">Operações previstas, conforme aplicabilidade.</p>'
-    else:
-        results = '<p class="phase-result-note">Sem resultado formal sobre artefatos previsto.</p>'
-    remaining = len(focus["other_results"])
+    results = reader.flow_html(reader.index, activity, heading=False,
+                               artifact_ids=focus["results"], result_text=True)
+    if not results:
+        results = '<p class="phase-result-note">Sem artefato resultante previsto.</p>'
     flow_note = reader.blocks[flow_id].get("descricao")
     if flow_note == f"Fluxo informacional e condições aprovados para {identifier}.":
         flow_note = None
     complementary = (
-        artifact_group("Demais resultados", focus["other_results"])
-        + role_group("Outros papéis e participações", focus["other_roles"])
-        + artifact_group("Artefatos apenas consultados", focus["consulted"])
-        + artifact_group("Outros artefatos", focus["other_artifacts"])
-        + paragraph(flow_note)
-        + phase_subsection("Orientações", "checklist", orientation)
+        artifact_group("Outros artefatos resultantes", focus["other_results"])
+        + phase_subsection("Aplicabilidade", "filter", applies, collapsible=True)
+        + phase_subsection("Orientações", "checklist", paragraph(flow_note) + orientation, collapsible=True)
         + enablers
         + phase_subsection("Regras de exceção", "checklist", exceptions, collapsible=True)
         + guides
     )
-    # The flow anchor encloses the focus and complementary artifact links,
-    # preserving the original search destination and all operation tooltips.
+    # Consultation and collaboration remain in the formal reader and entity
+    # profiles, not in the activity's execution view.
     anchor = escape(prefix + flow_id, quote=True)
-    count = f"+{remaining} resultados" if remaining else None
-    return (description + phase_subsection("Aplicabilidade", "filter", applies)
-            + main_roles + decision_roles
+    return (description + main_roles + decision_roles
             + f'<section id="{anchor}" class="activity-artifacts phase-focused-results">'
-              f'<h4 class="artifact-heading">{icon("artifact")}Resultados principais</h4>{results}'
-            + phase_subsection("Informações complementares", "checklist", complementary,
-                               css="phase-subsection phase-complementary", collapsible=True, count=count)
+              f'<h4 class="artifact-heading">{icon("artifact")}Artefatos resultantes</h4>{results}'
+            + phase_subsection("Mais detalhes", "checklist", complementary,
+                               css="phase-subsection phase-complementary", collapsible=True)
             + '</section>')
 
 
@@ -328,6 +322,10 @@ def phase_detail(reader, key, position, total):
             heading_anchor = f"{heading_anchor}-notes"
         special = {"responsabilidades_macro", "artefatos_macro"}
         record_ids = [block_id for block_id in block_ids if reader.blocks[block_id].get("modo") in special]
+        if reader.show_responsibility_badges and record_ids:
+            # Role and artifact inventories belong to the formal reader and
+            # catalog, not the macroactivity panel.
+            continue
         if record_ids:
             remaining = [block_id for block_id in block_ids if block_id not in record_ids]
             role_first = any(reader.blocks[block_id]["modo"] == "responsabilidades_macro" for block_id in record_ids)
@@ -375,7 +373,7 @@ def phase_detail(reader, key, position, total):
             else:
                 sections.append(markup)
     # Older/synthetic definitions may lack an explicit inventory block.
-    if "artefatos_macro" not in shortcuts and flow_anchors:
+    if not reader.show_responsibility_badges and "artefatos_macro" not in shortcuts and flow_anchors:
         anchor = f"{phase_id}-inventory"
         shortcuts["artefatos_macro"] = anchor
         highlights.append((True, f'<section class="phase-records">{phase_records(reader, key, None, "artefatos_macro", anchor)}</section>'))
@@ -395,6 +393,9 @@ def phase_detail(reader, key, position, total):
         activity_section = ""
     resources = ("".join(markup for _, markup in sorted(highlights, key=lambda group: group[0]))
                  + enablers + phase_guides(reader, page, guide_ids) + guidance)
+    if reader.show_responsibility_badges:
+        resources += (f'<p class="phase-document-link"><a href="{destination}" data-document-navigation>'
+                      'Documentação da macroatividade</a></p>')
     # Layout-only wrapper: the resource disclosures are peers, not a titled group.
     resources_markup = f'<div class="phase-resources">{resources}</div>' if resources else ""
     return f"""
