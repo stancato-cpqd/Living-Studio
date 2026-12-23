@@ -721,12 +721,11 @@ def role_dialog(reader):
              else '<h2>Responsabilidades por macroatividade</h2>') + "".join(phases)
             if phases else '<p>Sem participação vinculada às etapas do mapa nesta versão.</p>'
         )
-        more = reader.role_content(reader.index, key, in_drawer=True)
-        if more:
-            more = reader.profile_disclosure("Mais detalhes", more)
+        more = reader.role_content(reader.index, key, in_dialog=True)
+        purpose = paragraph(role.get("proposito") or role.get("descricao"))
         profiles.append(entity_card(
             "Papel", key, role["nome"], classic, avatars or icon("roles", size=28),
-            f'<div class="map-role-content">{profile}{extra_list}{more}</div>',
+            f'<div class="map-role-content">{purpose}{profile}{extra_list}{more}</div>',
             attributes=f' class="map-role-profile" data-map-role-detail="{escape(key, quote=True)}"',
         ))
     gallery = f'<div class="map-role-gallery" data-role-gallery>{"".join(cards)}</div>'
@@ -793,7 +792,7 @@ def artifact_cards(reader):
     gallery = f'<div class="map-reader-body">{reader.catalog_body(reader.index)}</div>'
     cards = "".join(
         entity_card("Artefato", key, artifact["nome"], href(reader.index, reader.artifact_pages[key]),
-                    artifact_icon(artifact), reader.artifact_content(reader.index, key, artifact, in_drawer=True))
+                    artifact_icon(artifact), reader.artifact_content(reader.index, key, artifact, in_dialog=True))
         for key, artifact in reader.artifacts.items()
     )
     return entity_gallery("playbook-artifacts", "Artefatos", reader, reader.artifact_index, gallery) + cards
@@ -815,9 +814,9 @@ def entity_card(kind, key, name, classic, glyph, content, *, attributes=""):
             'Abrir na documentação clássica</a></footer></article></template>')
 
 
-def entity_drawer():
+def entity_dialog():
     return """
-<dialog class="entity-drawer" data-entity-drawer aria-label="Ficha contextual">
+<dialog class="playbook-search playbook-library entity-dialog" data-entity-dialog aria-label="Ficha contextual">
   <header class="entity-toolbar">
     <button type="button" data-entity-back aria-label="Voltar à ficha anterior" hidden>‹ Voltar</button>
     <button type="button" data-entity-expand aria-pressed="false">Expandir ficha</button>

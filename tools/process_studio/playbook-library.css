@@ -158,29 +158,17 @@ html[data-sg-theme="light"] .map-role-card > small { color: var(--sg-secondary);
 html[data-sg-theme="light"] :is(.map-library-bar,.map-glossary-entry) { border-color: var(--sg-border); }
 html[data-sg-theme="light"] .map-role-avatar { background: #eae4f5; }
 
-.entity-drawer {
-  box-sizing: border-box;
-  position: fixed;
-  inset: 0 0 0 auto;
-  width: min(620px, 57vw);
-  max-width: 100%;
-  height: 100%;
-  max-height: 100dvh;
-  margin: 0;
-  padding: 0;
-  overflow: hidden;
-  border: 1px solid var(--sg-border);
-  border-radius: var(--radius-panel) 0 0 var(--radius-panel);
-  background: var(--sg-surface);
-  color: var(--sg-text);
-  box-shadow: -12px 0 42px #08051338;
-  font: 1rem/1.5 var(--font-sans);
+.entity-dialog {
+  --playbook-dialog-width: calc(var(--layout-dialog-expanded) - 50px);
+  min-height: min(610px, calc(100dvh - var(--layout-dialog-gutter)));
 }
-.entity-drawer[open] { display: flex; flex-direction: column; }
-.entity-drawer::backdrop { background: #08051328; }
-.entity-drawer.entity-expanded { width: min(var(--layout-dialog-expanded), 92vw); }
+.entity-dialog.entity-expanded {
+  --playbook-dialog-width: 1280px;
+  height: calc(100dvh - var(--layout-dialog-gutter));
+  max-height: calc(100dvh - var(--layout-dialog-gutter));
+}
 @media (prefers-reduced-motion: no-preference) {
-  .entity-drawer[open] { transition: width var(--motion-dialog-resize) cubic-bezier(.2, .65, .25, 1); }
+  .entity-dialog[open] { transition: width var(--motion-dialog-resize) cubic-bezier(.2, .65, .25, 1); }
 }
 .entity-toolbar, .entity-trail {
   flex: none;
@@ -201,7 +189,7 @@ html[data-sg-theme="light"] .map-role-avatar { background: #eae4f5; }
 }
 .entity-toolbar button:hover { background: var(--sg-canvas); }
 .entity-toolbar [data-entity-close] { margin-inline-start: auto; }
-.entity-drawer :focus-visible { outline: 2px solid var(--playbook-accent); outline-offset: 2px; }
+.entity-dialog :focus-visible { outline: 2px solid var(--playbook-accent); outline-offset: 2px; }
 .entity-trail ol {
   display: flex;
   gap: .5em;
@@ -238,11 +226,3 @@ html[data-sg-theme="light"] .map-role-avatar { background: #eae4f5; }
 .entity-content img { max-width: 100%; }
 .entity-body a { color: var(--playbook-accent); }
 .entity-references { margin-top: var(--space-5); padding-top: var(--space-3); border-top: 1px solid var(--sg-border); }
-@media (max-width: 839px) {
-  .entity-drawer { width: min(100%, 580px); }
-  .entity-drawer.entity-expanded { width: 100%; }
-}
-@media (max-width: 480px) {
-  .entity-drawer { top: 0; height: 100dvh; border-radius: 0; }
-  .entity-drawer:not(.entity-expanded) { top: min(10dvh, 64px); height: auto; border-radius: var(--radius-panel) var(--radius-panel) 0 0; }
-}

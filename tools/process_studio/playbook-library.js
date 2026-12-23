@@ -26,7 +26,7 @@
       activity.classList.toggle('enabler-activity-unrelated', !activities.has(activity.dataset.searchActivity));
     }
     enablerStatus.querySelector('[data-enabler-map-label]').textContent =
-      'Destaque: ' + drawerHeading.querySelector('[data-entity-title]').textContent;
+      'Destaque: ' + entityDialogHeading.querySelector('[data-entity-title]').textContent;
     enablerStatus.hidden = false;
     closeEntity(false);
     const backToIndex = home.querySelector('[data-map-selection]:not([hidden]) [data-map-clear]');
@@ -60,12 +60,12 @@
   const entryTexts = entries.map(entry => fold(
     entry.querySelector('summary').textContent + ' ' + entry.querySelector('p').textContent
   ));
-  const drawer = home.querySelector('[data-entity-drawer]');
-  const drawerHeading = drawer.querySelector('[data-entity-heading]');
-  const drawerBody = drawer.querySelector('[data-entity-body]');
-  const drawerBack = drawer.querySelector('[data-entity-back]');
-  const drawerExpand = drawer.querySelector('[data-entity-expand]');
-  const breadcrumb = drawer.querySelector('.entity-trail');
+  const entityDialog = home.querySelector('[data-entity-dialog]');
+  const entityDialogHeading = entityDialog.querySelector('[data-entity-heading]');
+  const entityDialogBody = entityDialog.querySelector('[data-entity-body]');
+  const entityDialogBack = entityDialog.querySelector('[data-entity-back]');
+  const entityDialogExpand = entityDialog.querySelector('[data-entity-expand]');
+  const breadcrumb = entityDialog.querySelector('.entity-trail');
   const entityRoutes = new Map([...home.querySelectorAll('template[data-entity-route]')]
     .map(template => [new URL(template.dataset.entityRoute, processRoot).pathname, template]));
   const galleryRoutes = new Map([...dialogs.values()].filter(dialog => dialog.dataset.libraryRoute)
@@ -95,11 +95,11 @@
 
   function showEntity(entry, {restoring = false} = {}) {
     const title = entry.heading.querySelector('[data-entity-title]');
-    title.id = 'entity-drawer-title';
-    drawer.setAttribute('aria-labelledby', title.id);
-    drawerHeading.replaceChildren(entry.heading);
-    drawerBody.replaceChildren(entry.article);
-    drawerBack.hidden = breadcrumb.hidden = entityTrail.length < 2;
+    title.id = 'entity-dialog-title';
+    entityDialog.setAttribute('aria-labelledby', title.id);
+    entityDialogHeading.replaceChildren(entry.heading);
+    entityDialogBody.replaceChildren(entry.article);
+    entityDialogBack.hidden = breadcrumb.hidden = entityTrail.length < 2;
     const crumbs = entityTrail.map((item, index) => {
       const crumb = document.createElement('li');
       crumb.textContent = item.heading.querySelector('[data-entity-title]').textContent;
@@ -107,13 +107,13 @@
       return crumb;
     });
     breadcrumb.querySelector('ol').replaceChildren(...crumbs);
-    if (!drawer.open) drawer.showModal();
-    if (!restoring) home.dispatchEvent(new CustomEvent('playbook:content', {detail: drawerBody}));
+    if (!entityDialog.open) entityDialog.showModal();
+    if (!restoring) home.dispatchEvent(new CustomEvent('playbook:content', {detail: entityDialogBody}));
     const target = restoring ? entry.focus : entry.target;
     (target || title).focus({preventScroll: true});
-    drawerBody.scrollTop = restoring ? entry.scroll : 0;
+    entityDialogBody.scrollTop = restoring ? entry.scroll : 0;
     if (!restoring && target) {
-      drawerBody.scrollTop += target.getBoundingClientRect().top - drawerBody.getBoundingClientRect().top - 12;
+      entityDialogBody.scrollTop += target.getBoundingClientRect().top - entityDialogBody.getBoundingClientRect().top - 12;
       target.dispatchEvent(new Event('process:navigation-highlight', {bubbles: true}));
     }
   }
@@ -122,7 +122,7 @@
     const previous = entityTrail.at(-1);
     if (previous?.url === url.href) return;
     if (previous) {
-      previous.scroll = drawerBody.scrollTop;
+      previous.scroll = entityDialogBody.scrollTop;
       previous.focus = link;
     } else {
       const scroller = link.closest('.map-library-body, .map-sidebar');
@@ -150,29 +150,34 @@
   }
 
   function expandEntity(expanded) {
-    drawer.classList.toggle('entity-expanded', expanded);
-    drawerExpand.setAttribute('aria-pressed', String(expanded));
-    drawerExpand.textContent = expanded ? 'Reduzir ficha' : 'Expandir ficha';
+    entityDialog.classList.toggle('entity-expanded', expanded);
+    entityDialogExpand.setAttribute('aria-pressed', String(expanded));
+    entityDialogExpand.textContent = expanded ? 'Reduzir ficha' : 'Expandir ficha';
   }
 
   function closeEntity(restore = true) {
     if (!restore) entityOrigin = null;
-    if (drawer.open) drawer.close();
+    if (entityDialog.open) entityDialog.close();
   }
 
-  drawerBack.addEventListener('click', () => {
+  entityDialogBack.addEventListener('click', () => {
     entityTrail.pop();
     showEntity(entityTrail.at(-1), {restoring: true});
   });
-  drawerExpand.addEventListener('click', () => expandEntity(!drawer.classList.contains('entity-expanded')));
-  drawer.querySelector('[data-entity-close]').addEventListener('click', () => closeEntity());
-  drawer.addEventListener('close', () => {
-    if (drawer.open) return;
+  entityDialogExpand.addEventListener('click', () => expandEntity(!entityDialog.classList.contains('entity-expanded')));
+  entityDialog.querySelector('[data-entity-close]').addEventListener('click', () => closeEntity());
+  entityDialog.addEventListener('click', event => {
+    if (event.target !== entityDialog) return;
+    const {left, right, top, bottom} = entityDialog.getBoundingClientRect();
+    if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) closeEntity();
+  });
+  entityDialog.addEventListener('close', () => {
+    if (entityDialog.open) return;
     const origin = entityOrigin;
     entityOrigin = null;
     entityTrail.length = 0;
-    drawerHeading.replaceChildren();
-    drawerBody.replaceChildren();
+    entityDialogHeading.replaceChildren();
+    entityDialogBody.replaceChildren();
     expandEntity(false);
     if (!origin?.link.isConnected) return;
     const restoreOrigin = () => {
@@ -184,7 +189,7 @@
       origin.dialog.showModal();
       // WebKit can finish setting initial focus on the reopened modal after showModal().
       requestAnimationFrame(() => {
-        if (origin.dialog.open && !drawer.open) restoreOrigin();
+        if (origin.dialog.open && !entityDialog.open) restoreOrigin();
       });
     } else restoreOrigin();
   });

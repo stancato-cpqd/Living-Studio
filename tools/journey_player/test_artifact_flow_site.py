@@ -152,7 +152,7 @@ def verify(site):
                     page.keyboard.press("Escape")
                     assert not tooltip.is_visible()
                     # Main role view shows only result assignments and formal decisions.
-                    role_dialog = page.locator('[data-entity-drawer]')
+                    role_dialog = page.locator('[data-entity-dialog]')
                     section.locator('[data-map-role="RS"]').click()
                     assert role_dialog.is_visible()
                     profile = role_dialog.locator('[data-map-role-detail="RS"]')
@@ -161,6 +161,8 @@ def verify(site):
                     result = profile.locator('[data-role-activity-detail="D.1"]')
                     assert result.locator(".focus-profile-badge").count()
                     assert result.locator(".role-responsibility-badge").count() == 0
+                    expect(profile.get_by_role("heading", name="Contribuições em artefatos")).to_be_visible()
+                    expect(profile.get_by_text("Responsabilidades completas por atividade", exact=True)).to_be_visible()
                     capture("ficha-papel", result)
                     operation = result.locator('.focus-profile-badge[href$="ART-004.html"]')
                     tooltip = open_context(operation)
@@ -175,7 +177,7 @@ def verify(site):
                     assert page.locator("dialog[open]").count() == 1
                     role_dialog.locator('[data-entity-expand]').click()
                     expect(role_dialog.locator('[data-entity-expand]')).to_have_attribute("aria-pressed", "true")
-                    capture("gaveta-percurso-expandido")
+                    capture("fichas-percurso-expandido")
                     role_dialog.locator('[data-entity-back]').click()
                     expect(operation).to_be_focused()
                     operation.press("Enter")
