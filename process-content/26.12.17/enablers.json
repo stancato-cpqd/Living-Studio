@@ -81,8 +81,7 @@
       "jatai": "Validar comportamento da solução e integrações com capacidades reutilizadas, sem presumir cobertura suficiente."
     },
     "R": {
-      "ai-assisted": "Apoiar consolidação de evidências, versionamento e comunicação, sem autorizar release.",
-      "jatai": "Considerar dependências das capacidades utilizadas na preparação, validação e disponibilização da release."
+      "ai-assisted": "Apoiar consolidação de evidências, versionamento e comunicação, sem autorizar release."
     },
     "D.2": {
       "jatai": "Na exploração de alternativas, consultar as capacidades disponíveis que possam resolver parte do problema; não assumir que a plataforma atende antes de verificar."
@@ -152,21 +151,6 @@
     },
     "V.5": {
       "jatai": "Distinguir falhas de implementação, integração e capacidades reutilizadas para orientar o tratamento com os responsáveis."
-    },
-    "R.1": {
-      "jatai": "Verificar dependências, versões compatíveis e requisitos de operação das capacidades reutilizadas na preparação da release."
-    },
-    "R.2": {
-      "jatai": "Consolidar as referências às versões das capacidades e configurações relevantes para reprodução da release."
-    },
-    "R.3": {
-      "jatai": "Validar a solução consolidada no contexto das dependências reutilizadas, conforme a estratégia de release."
-    },
-    "R.4": {
-      "jatai": "Conferir condições de disponibilização, dependências, configuração e suporte aplicáveis sem alterar a autoridade de aprovação."
-    },
-    "R.5": {
-      "jatai": "Comunicar dependências ou mudanças relevantes de integração com a plataforma aos responsáveis, quando necessário."
     }
   }
 }
