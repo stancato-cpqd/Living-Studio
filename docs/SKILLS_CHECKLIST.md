@@ -64,7 +64,7 @@ Consulte/atualize `process-content/relevance/<versão>.json` para a revisão exa
 
 - Em regressões do mapa, manter cobertura de todas as versões, jornadas, atividades e grupos aplicáveis, temas e tamanhos já testados. Usar foco sem rolagem e apenas uma atividade aberta por vez em testes de relevância; registrar progresso e diagnóstico de bloqueio. A CI separa compilação, verificação de publicação e cada suíte com timeout; só publica após sucesso integral.
 
-- [ ] Na revisão do painel de macroatividade, verificar a ordem objetivo → aplicabilidade → critérios de conclusão → habilitadores → atividades → papéis → artefatos → orientações; não mostrar atalhos redundantes. Nas atividades, agrupar habilitadores aplicáveis sem duplicar conteúdo nem inventar critérios locais; validar âncoras, temas e larguras, em todas as revisões e jornadas.
+- [ ] Na revisão histórica do painel de macroatividade, verificar a ordem objetivo → aplicabilidade → critérios de conclusão → habilitadores → atividades → papéis → artefatos → orientações; não mostrar atalhos redundantes. Nas atividades, agrupar habilitadores aplicáveis sem duplicar conteúdo nem inventar critérios locais; validar âncoras, temas e larguras, em todas as revisões e jornadas.
 
 ### Guias e técnicas
 - Validar guides.json e referências de cada revisão, renderização Markdown segura, assets locais e busca.
@@ -86,3 +86,6 @@ Todo artefato com ação Criar prevista deve ser principal na atividade e na mac
 
 ### Validação de CI
 - [ ] Conferir o perfil e os grupos selecionados conforme [CI.md](CI.md), smoke de todas as jornadas/versões, resultados dos grupos e gate de publicação. Regressão completa em mudanças críticas e noturnas.
+
+### Leitura orientada à execução (#134)
+- [ ] Nas revisões com exceções operacionais, verificar objetivo → atividades → aplicabilidade e critérios recolhidos → recursos recolhidos. Nas atividades, verificar descrição, aplicabilidade, executores, revisão/decisão distinta e até três resultados previstos, sem alterar o perfil editorial. Expandir Informações complementares para todos os demais vínculos, condições, orientações, habilitadores, guias e exceções; testar busca, âncoras, teclado, toque, tema claro/escuro e regressões das jornadas. Obter aceite visual antes de publicar.

@@ -44,6 +44,9 @@ def verify(site):
                         assert badge.evaluate("e=>e===document.activeElement")
                     check_badge(normal, False)
                     assert not section.locator(".artifact-action-alternative").count()
+                    complementary = section.locator(".phase-complementary > summary")
+                    if complementary.count():
+                        complementary.click()
                     section.get_by_text("Regras de exceção", exact=True).click()
                     assert section.locator(".exception-rules").get_by_role("link", name="Defeito").first.is_visible()
                     roles_section = page.locator('[data-station-detail="D"] .phase-records details.phase-section').filter(

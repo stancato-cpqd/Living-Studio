@@ -395,10 +395,11 @@ class ProcessReader:
                          f'<p><strong>Evidência</strong> {escape(rule["evidencia"])}</p>{returns}</li>')
         return '<ul class="exception-rules">' + "".join(items) + '</ul>' if items else ""
 
-    def flow_html(self, page, activity, *, heading=True):
+    def flow_html(self, page, activity, *, heading=True, artifact_ids=None):
         rows = []
-        for flow in ordered_activity_artifacts(activity, self.artifacts, self.operations):
-            key = flow["artefato_id"]
+        keys = ([row["artefato_id"] for row in ordered_activity_artifacts(activity, self.artifacts, self.operations)]
+                if artifact_ids is None else artifact_ids)
+        for key in keys:
             artifact = self.artifacts[key]
             badges = artifact_action_badges(artifact, activity["id"], self.operations)
             rows.append((key,
@@ -411,7 +412,7 @@ class ProcessReader:
         title = '<h4 class="artifact-heading">Artefatos</h4>' if heading else ""
         def wrap(items):
             return '<ul class="flow-list artifact-flow">' + "".join(items) + "</ul>"
-        if page == self.index:
+        if page == self.index and artifact_ids is None:
             from tools.process_studio.relevance import disclosure
             body = disclosure(self, activity["id"], "artifacts", rows, wrap)
         else:

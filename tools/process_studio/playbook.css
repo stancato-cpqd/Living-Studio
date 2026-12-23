@@ -842,3 +842,14 @@ html[data-sg-theme="light"] .map-definition-tooltip { background: var(--sg-surfa
   .playbook-home .map-layout { min-height: calc(100svh - var(--studio-bar-height) - var(--playbook-find-height) - var(--release-notice-height)); }
   .playbook-home .map-viewport { height: calc(100svh - var(--studio-bar-height) - var(--playbook-find-height) - var(--release-notice-height)); }
 }
+
+/* Execution focus: one complementary disclosure, with the same native keyboard
+   semantics as the established phase subsections. */
+.playbook-home .phase-activity .phase-focused-results .phase-complementary {
+  margin: 12px 0 0; border-top: 1px solid var(--sg-border);
+}
+.playbook-home .phase-complementary > summary { font-size: .9375rem; flex-wrap: wrap; }
+.playbook-home .phase-complementary > .phase-subsection-body { padding-inline: 0; }
+.playbook-home .phase-complementary .phase-subsection-body { min-width: 0; }
+.playbook-home .phase-result-note { color: var(--sg-secondary); font-size: .875rem; }
+.playbook-home .phase-focused-results .phase-complementary .phase-count { margin-inline-start: 0; }
