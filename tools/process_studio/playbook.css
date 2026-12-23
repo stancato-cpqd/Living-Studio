@@ -46,7 +46,11 @@ body:has(.playbook-home) .page-heading { display: none; }
   min-height: calc(100svh - var(--studio-bar-height) - var(--playbook-find-height));
 }
 @media (min-width: 840px) {
+  body:has(.playbook-home) .shell { padding-block-end: 0; }
   .playbook-home .map-layout {
+    block-size: calc(100dvh - var(--studio-bar-height) - var(--playbook-find-height) - var(--release-notice-height));
+    min-block-size: 0;
+    grid-template-rows: minmax(0, 1fr);
     transition: grid-template-columns 440ms cubic-bezier(.2, .65, .25, 1);
   }
   .playbook-home .map-layout:has([data-map-selection]:not([hidden])) {
@@ -55,8 +59,13 @@ body:has(.playbook-home) .page-heading { display: none; }
   .playbook-home .map-sidebar {
     position: relative;
     z-index: 1;
+    overscroll-behavior-y: contain;
     margin-inline-start: -10px;
     box-shadow: -8px 0 24px #10082824;
+  }
+  .playbook-home .map-layout .map-viewport {
+    block-size: 100%;
+    min-block-size: 0;
   }
   .playbook-home .map-layout:has(.map-sidebar[hidden]) {
     transition: none;
@@ -169,7 +178,6 @@ body:has(.playbook-home) .page-heading { display: none; }
   border-bottom: 0;
   border-start-start-radius: 24px;
   background: linear-gradient(145deg, #302048f7, #140d2afa 60%);
-  max-height: calc(100svh - var(--studio-bar-height) - var(--playbook-find-height));
   overflow: auto;
   scrollbar-width: thin;
   scrollbar-color: #7b6899 transparent;
@@ -183,7 +191,7 @@ body:has(.playbook-home) .page-heading { display: none; }
   padding: 0;
 }
 .playbook-home .map-sidebar:has([data-map-selection]:not([hidden])) .playbook-directory { display: none; }
-.playbook-home :is(.phase-heading, .playbook-directory h1) {
+.playbook-home .phase-heading {
   position: sticky;
   z-index: 1;
   inset-block-start: var(--playbook-title-top);
@@ -191,9 +199,10 @@ body:has(.playbook-home) .page-heading { display: none; }
   padding: 6px var(--playbook-sidebar-gutter);
   background: var(--sg-canvas);
 }
-.playbook-home :is(.playbook-directory, [data-station-detail]) :is(a, button, summary, [id]):not(.playbook-back) {
+.playbook-home [data-station-detail] :is(a, button, summary, [id]):not(.playbook-back) {
   scroll-margin-block-start: 4.5rem;
 }
+.playbook-directory a { scroll-margin-block-start: 8rem; }
 .playbook-home .playbook-back {
   display: grid;
   flex: none;
@@ -399,8 +408,8 @@ html[data-sg-theme="light"] .phase-split { color: white; }
 .map-definition-tooltip strong { display: block; color: var(--playbook-accent); }
 
 .playbook-home a { color: inherit; }
-.playbook-directory h1 {
-  margin-block: -6px 4px;
+.playbook-panel-header h1 {
+  margin: 2px 0 0;
   font: 700 1.375rem/1.2 var(--font-sans);
   letter-spacing: -.04em;
 }
@@ -419,6 +428,18 @@ html[data-sg-theme="light"] .phase-split { color: white; }
   justify-content: space-between;
   gap: 4px 12px;
   min-width: 0;
+}
+.map-sidebar:has(:is([data-map-selection], [data-find-preview]):not([hidden])) .playbook-panel-header h1 {
+  display: none;
+}
+.map-sidebar:not(:has(:is([data-map-selection], [data-find-preview]):not([hidden]))) .playbook-panel-header {
+  position: sticky;
+  z-index: 2;
+  inset-block-start: var(--playbook-header-top, 0px);
+  margin-block-start: calc(-1 * var(--playbook-sidebar-top-padding));
+  margin-inline: calc(-1 * var(--playbook-sidebar-gutter));
+  padding: 12px var(--playbook-sidebar-gutter);
+  background: var(--sg-canvas);
 }
 .playbook-panel-header .release-nav { position: static; margin: 0; max-width: 100%; }
 .playbook-panel-header .release-picker > summary {
@@ -592,8 +613,9 @@ html[data-sg-theme="light"] .phase-split { color: white; }
   }
   .playbook-home .map-sidebar {
     --playbook-sidebar-gutter: 1rem;
-    --playbook-title-top: calc(var(--studio-bar-height) + var(--release-notice-height) + var(--playbook-find-height));
-    max-height: none;
+    --playbook-sidebar-top-padding: 1rem;
+    --playbook-header-top: calc(var(--studio-bar-height) + var(--release-notice-height) + var(--playbook-find-height));
+    --playbook-title-top: var(--playbook-header-top);
     overflow: visible;
     padding: var(--playbook-sidebar-gutter);
     border-inline-start: 0;
@@ -887,10 +909,6 @@ html .playbook-home .phase-activity-roles .phase-roles a.phase-role-executor {
 .playbook-panel-header .release-status[data-release-state="Vigente"]::before { background: currentColor; }
 .playbook-panel-header .release-picker:has(> summary [data-release-state="Histórica"]) > summary {
   border-color: var(--release-warning-border);
-}
-@media (min-width: 840px) {
-  .playbook-home .map-layout { min-height: calc(100svh - var(--studio-bar-height) - var(--playbook-find-height) - var(--release-notice-height)); }
-  .playbook-home .map-viewport { height: calc(100svh - var(--studio-bar-height) - var(--playbook-find-height) - var(--release-notice-height)); }
 }
 
 /* Execution focus: one complementary disclosure, with the same native keyboard

@@ -520,7 +520,7 @@ def assert_release_picker(page, version_count):
     picker = page.locator(".playbook-panel-header .release-picker")
     trigger = picker.locator("summary")
     options = picker.locator(".release-options")
-    heading = page.locator(".playbook-directory h1")
+    heading = page.locator(".playbook-panel-header h1")
     assert not options.is_visible()
     assert trigger.bounding_box()["height"] >= 44
     trigger.focus()
@@ -579,7 +579,42 @@ def assert_focused_motion(page, file, width):
       return Math.abs((width >= 840 ? restored.width : restored.height) - initial) <= 1;
     }""", arg={"initial":initial,"width":width})
     assert first_phase.evaluate("link => link === document.activeElement")
-    assert_sticky_title(page.locator(".playbook-directory h1"), width)
+    assert_sticky_directory(page, width)
+
+
+def assert_sticky_directory(page, width):
+    header = page.locator(".playbook-panel-header")
+    title = header.locator("h1")
+    picker = header.locator(".release-picker > summary")
+    process_name = header.locator(".playbook-meta")
+    assert title.bounding_box()["y"] - process_name.bounding_box()["y"] - process_name.bounding_box()["height"] <= 4
+    if width < 840:
+        assert_sticky_title(header, width)
+    else:
+        sidebar = page.locator(".map-sidebar")
+        map_panel = page.locator(".map-panel")
+        map_before = map_panel.bounding_box()
+        header_before = header.bounding_box()
+        page_y = page.evaluate("scrollY")
+        box = sidebar.bounding_box()
+        page.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+        page.mouse.wheel(0, 10000)
+        page.wait_for_function("""() => {
+          const sidebar = document.querySelector('.map-sidebar');
+          return sidebar.scrollTop > 0 && sidebar.scrollHeight - sidebar.clientHeight - sidebar.scrollTop <= 1;
+        }""")
+        page.mouse.wheel(0, 10000)
+        page.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
+        assert page.evaluate("scrollY") == page_y
+        assert map_panel.bounding_box() == map_before
+        assert header.bounding_box() == header_before
+    picker.press("Enter")
+    expect(header.locator(".release-options")).to_be_visible()
+    assert header.locator(".release-options a").first.evaluate("""link => {
+      const box = link.getBoundingClientRect();
+      return link.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
+    }""")
+    page.keyboard.press("Escape")
 
 
 def assert_sticky_title(title, width):

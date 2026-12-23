@@ -535,7 +535,8 @@ def sidebar_header(reader):
         version = escape(reader.process["versao_proposta"])
         state = escape(label(reader.process["estado"], PROCESS_STATES))
         menu = f'<span class="release-label"><strong>v{version}</strong> <span class="release-status">{state}</span></span>'
-    return f'<header class="playbook-panel-header"><p class="playbook-meta">{name}</p>{menu}</header>'
+    return (f'<header class="playbook-panel-header"><div><p class="playbook-meta">{name}</p>'
+            f'<h1>Explore o playbook</h1></div>{menu}</header>')
 
 
 def sidebar(reader, nodes):
@@ -595,7 +596,6 @@ def sidebar(reader, nodes):
                            count="Índice, leitura completa e downloads", document=True)
     return f"""
 <div class="playbook-directory">
-  <h1>Explore o playbook</h1>
   <ol class="playbook-phases">{"".join(phases)}</ol>
   <h2>Explore por perspectiva</h2>
   <div class="playbook-perspectives">{roles}{artifacts}</div>
