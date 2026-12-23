@@ -54,17 +54,59 @@ def verify(site):
                     assert section.locator('[data-map-role="AN"]').count() == 0
                     assert section.locator(".artifact-result-link").count() >= 1
                     assert section.locator(".action-consulted").count() == 0
-                    # Collaboration is still in the role profile, not in the activity list.
+                    # Main role view shows only result assignments and formal decisions.
                     role_dialog = page.locator('[data-map-library="playbook-team"]')
                     section.locator('[data-map-role="RS"]').click()
                     assert role_dialog.is_visible()
-                    assert page.locator('[data-map-role-detail="RS"]').is_visible()
+                    profile = role_dialog.locator('[data-map-role-detail="RS"]')
+                    assert profile.is_visible()
+                    assert profile.locator('[data-role-activity-detail="D.1"]').evaluate("e=>e.open")
+                    result = profile.locator('[data-role-activity-detail="D.1"]')
+                    assert result.locator(".focus-profile-badge").count()
+                    assert result.locator(".role-responsibility-badge").count() == 0
+                    operation = result.get_by_role("button", name="Criar · PRD", exact=True)
+                    if width < 500:
+                        operation.tap()
+                    else:
+                        operation.focus()
+                        page.keyboard.press("Enter")
+                    assert "Executa · Criar" in page.get_by_role("tooltip").inner_text()
+                    page.keyboard.press("Escape")
+                    assert not page.get_by_role("tooltip").is_visible()
                     role_dialog.locator("[data-library-close]").click()
-                    page.locator('[data-map-library-open="playbook-team"]').click()
-                    role_dialog.locator('[data-role-gallery] [data-map-role="AN"]').click()
-                    profile = role_dialog.locator('[data-map-role-detail="AN"]')
-                    profile.locator('[data-role-macro-detail="D"] > summary').click()
-                    profile.locator('[data-role-activity-detail="D.1"] > summary').click()
+
+                    # The artifact fiche exposes only the real responsible roles per producing
+                    # activity; consultation is available in the collapsed complete record.
+                    page.goto((current / "artefatos/ART-004.html").resolve().as_uri())
+                    main = page.locator(".focus-profile")
+                    assert main.locator("[data-result-activity]").count() == 4
+                    d4 = main.locator('[data-result-activity="D.4"]')
+                    assert d4.locator('[data-map-role="RS"]').count() == 1
+                    assert d4.locator('[data-map-role="AN"]').count() == 0
+                    assert main.locator('[data-result-activity="A.1"]').count() == 0
+                    d4.locator('[data-map-role="RS"]').click()
+                    page.wait_for_url("**/papeis/RS.html")
+                    profile = page.locator(".focus-profile")
+                    profile.locator(".focus-profile-disclosure > summary").filter(has_text="Descobrir Solução").click()
+                    back_to_artifact = profile.locator('[data-result-activity="D.4"] .focus-profile-badge[href$="ART-004.html"]')
+                    assert back_to_artifact.is_visible()
+                    back_to_artifact.click()
+                    page.wait_for_url("**/artefatos/ART-004.html")
+                    main = page.locator(".focus-profile")
+                    more = main.locator(":scope > details")
+                    assert not more.evaluate("e=>e.open")
+                    more.locator(":scope > summary").click()
+                    complete = more.get_by_text("Vínculos e participações completos", exact=True)
+                    complete.click()
+                    assert more.locator(".action-consulted").first.is_visible()
+                    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
+
+                    # Collaboration is retained in the complete role record, not the focus.
+                    page.goto((current / "papeis/AN.html").resolve().as_uri())
+                    main = page.locator(".focus-profile")
+                    assert main.locator('[data-result-activity="D.1"]').count() == 0
+                    main.locator(":scope > details > summary").click()
+                    main.get_by_text("Responsabilidades completas", exact=True).click()
                     responsibility = page.get_by_role("button", name="Colabora · Iniciativa", exact=True)
                     if width < 500:
                         responsibility.tap()

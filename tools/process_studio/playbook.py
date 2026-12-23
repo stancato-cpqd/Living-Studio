@@ -604,6 +604,9 @@ def role_dialog(reader):
             context = reader.context_roles.get(macro_key, {}).get(key)
             activity_ids = [item["atividade_id"] for item in macro.get("subatividades", ())]
             activity_ids = [activity for activity in activity_ids if activity in operations]
+            if reader.show_responsibility_badges:
+                activity_ids = [activity for activity in activity_ids if reader.role_result_activity(key, activity)]
+                context = None
             if not context and not activity_ids:
                 continue
             mapped.update(activity_ids)
@@ -611,7 +614,8 @@ def role_dialog(reader):
             for activity in activity_ids:
                 title = reader.activities[activity]["nome"]
                 link = map_link(reader, macro_key, title, activity=activity, icon_only=True)
-                detail = reader.role_activity_detail(reader.index, key, activity)
+                detail = (reader.role_result_detail(reader.index, key, activity) if reader.show_responsibility_badges
+                          else reader.role_activity_detail(reader.index, key, activity))
                 activities.append(
                     f'<li><details class="map-role-activity" data-role-activity-detail="{escape(activity, quote=True)}">'
                     f'<summary tabindex="0"><span class="map-role-chevron" aria-hidden="true"></span>'
@@ -631,14 +635,18 @@ def role_dialog(reader):
             )
         contexts = []
         for activity in sorted(operations.keys() - mapped):
+            if reader.show_responsibility_badges and not reader.role_result_activity(key, activity):
+                continue
             item = reader.activities[activity]
             links = " · ".join(map_link(reader, macro_key, reader.macros[macro_key]["nome"])
                                for macro_key in item.get("macro_ids", ()) if macro_key in reader.macro_index)
             reference = f'<p>{links}</p>' if links else ""
-            detail = reader.role_activity_detail(reader.index, key, activity)
+            detail = (reader.role_result_detail(reader.index, key, activity) if reader.show_responsibility_badges
+                      else reader.role_activity_detail(reader.index, key, activity))
             contexts.append(f'<li>{escape(item["nome"])}{reference}{detail}</li>')
         extras = "".join(contexts)
-        extra_list = f'<h3>Outras participações</h3><ul>{extras}</ul>' if extras else ""
+        extra_title = "Outros contextos de execução" if reader.show_responsibility_badges else "Outras participações"
+        extra_list = f'<h3>{extra_title}</h3><ul>{extras}</ul>' if extras else ""
         count = f'{len(phases)} {"macroatividade" if len(phases) == 1 else "macroatividades"}'
         classic = href(reader.index, reader.role_pages[key])
         cards.append(
@@ -646,13 +654,15 @@ def role_dialog(reader):
             f'{avatars}<strong>{name}</strong><small>{count}</small></a>'
         )
         profile = (
-            '<h2>Responsabilidades por macroatividade</h2>' + "".join(phases)
+            ('<h2>Atividades sob sua responsabilidade</h2>' if reader.show_responsibility_badges
+             else '<h2>Responsabilidades por macroatividade</h2>') + "".join(phases)
             if phases else '<p>Sem participação vinculada às etapas do mapa nesta versão.</p>'
         )
+        full_label = "Ver ficha completa" if reader.show_responsibility_badges else "Ver responsabilidades completas"
         profiles.append(
             f'<article class="map-role-profile" data-map-role-detail="{escape(key, quote=True)}" hidden>'
             f'<div class="map-role-hero">{avatars}<div><h2>{name}</h2><p>{count}</p></div></div>'
-            f'<div class="map-role-content">{profile}{extra_list}<a href="{classic}">Ver responsabilidades completas</a></div></article>'
+            f'<div class="map-role-content">{profile}{extra_list}<a href="{classic}">{full_label}</a></div></article>'
         )
     return f"""
 <dialog class="playbook-search playbook-library playbook-role-dialog" aria-label="Papéis e responsabilidades" data-map-library="playbook-team">

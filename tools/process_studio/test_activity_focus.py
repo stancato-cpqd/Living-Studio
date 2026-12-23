@@ -61,5 +61,58 @@ class ActivityFocusTests(unittest.TestCase):
         self.assertEqual(len(i1["consulted"]), 4)
 
 
+class InverseFocusTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        from tools.process_studio.releases import Registry
+        cls.registry = Registry(ROOT / "releases.json")
+        cls.reader = cls.registry.readers[VERSION]
+
+    def test_same_formal_assignments_in_all_three_perspectives(self):
+        from tools.process_studio.activity_focus import DECISION_TYPES
+        r = self.reader
+        for aid, activity in r.activities.items():
+            focus = activity_focus(activity, r.artifacts, r.roles, r.relevance.get(aid))
+            expected = set(focus["executors"] + focus["decisions"])
+            for rid in r.roles:
+                self.assertEqual(r.role_result_activity(rid, aid), rid in expected, (aid, rid))
+            for key in focus["results"] + focus["other_results"]:
+                for rid in r.roles:
+                    actual = r.result_responsibilities(rid, aid, key)
+                    expected_rows = {(row["tipo"], r.operations.get(op["operacao"], {}).get("nome", op["operacao"]))
+                                     for i in r.artifacts[key]["interacoes"] if i["atividade_id"] == aid
+                                     for o in i["ocorrencias"] for op in o["por_operacao"]
+                                     if op["operacao"] in RESULT_OPERATIONS
+                                     for row in op["responsabilidades"] if row["papel_id"] == rid
+                                     and (row["tipo"] == "executa" or row["tipo"] in DECISION_TYPES)}
+                    self.assertEqual({(kind, row["operation"]) for kind, rows in actual.items() for row in rows},
+                                     expected_rows, (aid, key, rid))
+
+    def test_role_and_artifact_profiles_keep_full_records_recollected(self):
+        r = self.reader
+        from tools.process_studio.playbook import role_dialog
+        modal = role_dialog(r)
+        self.assertIn('data-role-activity-detail="A.1"', modal)
+        analista = modal.split('data-map-role-detail="AN"', 1)[1].split("</article>", 1)[0]
+        self.assertNotIn('data-role-activity-detail="D.1"', analista)
+        self.assertNotIn("role-responsibility-badge", analista)
+        self.assertNotIn("Utilizar", r.role_result_detail(r.index, "RS", "D.4"))
+        self.assertIn("Validar (Revisa)", r.role_result_detail(r.index, "RS", "D.4"))
+        files, _ = self.registry.render()
+        art = files[r.artifact_pages["ART-004"]]
+        primary, complete = art.split('>Mais detalhes</summary>', 1)
+        self.assertEqual(primary.count("data-result-activity="), 4)
+        self.assertNotIn('data-result-activity="A.1"', primary)
+        self.assertNotIn("action-consulted", primary)
+        self.assertIn("action-consulted", complete)
+        self.assertIn("Conteúdo mínimo", complete)
+        role = files[r.role_pages["AN"]]
+        main, detail = role.split('>Mais detalhes</summary>', 1)
+        self.assertNotIn('data-result-activity="D.1"', main)
+        self.assertIn('data-result-activity="A.1"', main)
+        self.assertIn("Colabora · Iniciativa", detail)
+        self.assertIn("Responsabilidades completas", detail)
+
+
 if __name__ == "__main__":
     unittest.main()
