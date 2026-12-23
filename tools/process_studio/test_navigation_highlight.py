@@ -384,7 +384,7 @@ class NavigationHighlightTests(unittest.TestCase):
                         habilitadores.locator('[data-enabler-link="jatai"]').tap()
                         self.assertTrue(detail.is_visible())
                         enablers.locator('[data-library-close]').tap()
-                        page.locator('[data-map-selection] [data-map-clear]').tap()
+                        page.get_by_role("button", name="Voltar ao índice").tap()
                         references = page.locator(".playbook-context-links a")
                         self.assertEqual(references.count(), 2)
                         references.filter(has_text="Glossário").tap()
