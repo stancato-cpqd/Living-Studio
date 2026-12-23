@@ -525,6 +525,7 @@ def assert_release_picker(page, version_count):
 
 
 def assert_focused_motion(page, file, width):
+    page.set_viewport_size({"width": width, "height": 680})
     page.goto(file.with_name("index.html").resolve().as_uri()+"?skipTour=1")
     notice = page.locator(".release-notice-close")
     if notice.is_visible():
@@ -710,6 +711,7 @@ def verify(site, engine='both', selected_theme=None):
                 for width in (390, 1440):
                     page = browser.new_page(viewport={"width":width,"height":880}, color_scheme=theme, reduced_motion="no-preference")
                     assert_focused_motion(page, versions[-1], width)
+                    page.set_viewport_size({"width": width, "height": 880})
                     assert_dialog_motion(page, versions[-1], width)
                     page.close()
             browser.close()
@@ -741,6 +743,7 @@ def verify(site, engine='both', selected_theme=None):
                 for width in (390, 1440):
                     page = browser.new_page(viewport={"width":width,"height":880}, color_scheme=theme, reduced_motion="no-preference")
                     assert_focused_motion(page, versions[-1], width)
+                    page.set_viewport_size({"width": width, "height": 880})
                     assert_dialog_motion(page, versions[-1], width)
                     page.close()
             browser.close()

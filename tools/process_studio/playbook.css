@@ -158,10 +158,11 @@ body:has(.playbook-home) .page-heading { display: none; }
 
 .playbook-home .map-sidebar {
   --playbook-sidebar-gutter: 22px;
-  --playbook-title-top: 0px;
+  --playbook-sidebar-top-padding: 24px;
+  --playbook-title-top: calc(-1 * var(--playbook-sidebar-top-padding));
   grid-template-columns: minmax(0, 1fr);
   align-content: start;
-  padding: 24px var(--playbook-sidebar-gutter) 22px;
+  padding: var(--playbook-sidebar-top-padding) var(--playbook-sidebar-gutter) 22px;
   font-size: 1rem;
   line-height: 1.5;
   border: 1px solid #bfa0fe44;
