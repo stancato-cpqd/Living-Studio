@@ -209,6 +209,7 @@ def ordered_macro_artifacts(macro, artifacts, contexts=(), operations=None):
 PROCESS_STATES = {
     "minuta_process_as_code_em_validacao": "Minuta em validação",
     "historical": "Versão histórica",
+    "published": "Versão publicada",
     "processo_vigente": "Versão vigente",
 }
 ARTIFACT_STATES = {

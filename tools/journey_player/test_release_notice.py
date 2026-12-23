@@ -19,7 +19,7 @@ class QuietHandler(SimpleHTTPRequestHandler):
 def verify(site):
     catalogue = json.loads(Path("process-content/releases.json").read_text())
     current = catalogue["currentVersion"]
-    old_versions = [row["version"] for row in catalogue["versions"]
+    other_versions = [row["version"] for row in catalogue["versions"]
                     if row["publicationStatus"] == "published" and row["version"] != current]
     process = f"processes/{catalogue['processId'].lower()}"
     server = ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=str(site)))
@@ -42,10 +42,21 @@ def verify(site):
                         banner = page.locator("[data-release-notice]")
                         action = banner.locator(".release-notice-action")
                         dismiss = banner.get_by_role("button", name="Dispensar aviso de versão anterior")
-                        for version in old_versions:
+                        for version in other_versions:
                             old = base + version + "/"
                             live = base + current + "/"
                             page.goto(old + "index.html?skipTour=1")
+                            published = page.locator("summary [data-release-state='Publicada']")
+                            if published.is_visible():
+                                assert not banner.count()
+                                page.goto(base)
+                                page.wait_for_url(live + "index.html")
+                                picker = page.locator(".release-picker").first
+                                picker.locator("summary").click()
+                                picker.get_by_role("link", name=f"v{version} Publicada", exact=False).click()
+                                page.wait_for_url(old + "index.html")
+                                assert published.is_visible() and not banner.count()
+                                continue
                             page.locator("[data-release-ready]").wait_for(state="attached")
                             assert banner.is_visible(), (name, theme, width, version)
                             assert page.locator("html").get_attribute("data-sg-theme") == theme
@@ -91,7 +102,7 @@ def verify(site):
                             assert page.url == live + "index.html"
                         assert not errors, errors
                         page.close()
-                        print(name, theme, width, len(old_versions), flush=True)
+                        print(name, theme, width, len(other_versions), flush=True)
                 browser.close()
     finally:
         server.shutdown()

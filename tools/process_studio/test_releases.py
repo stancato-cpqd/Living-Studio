@@ -91,4 +91,12 @@ class Releases(unittest.TestCase):
             data = json.loads(path.read_text())
             data["currentVersion"] = "0.12"
             path.write_text(json.dumps(data))
-            self.assertEqual(Registry(path).index,reg.readers["0.12"].index)
+            registry = Registry(path)
+            self.assertEqual(registry.index, reg.readers["0.12"].index)
+            files, _ = registry.render()
+            newer = registry.readers["27.1.0"]
+            self.assertIn('href="../27.1.0/index.html"', files[registry.index])
+            self.assertIn('data-release-state="Publicada"', files[registry.index])
+            self.assertIn('data-release-state="Publicada"', files[newer.index])
+            self.assertIn("Versão publicada", files[newer.index])
+            self.assertNotIn("data-release-notice", files[newer.index])

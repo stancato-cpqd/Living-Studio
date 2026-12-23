@@ -9,7 +9,7 @@ import re
 
 from jsonschema import Draft202012Validator
 from tools.process_studio.adapter import read_process, unique_keys, reject_constant
-from tools.process_studio.preview import href, segment
+from tools.process_studio.preview import PROCESS_STATES, href, segment
 from tools.process_studio.reader import ProcessReader
 
 
@@ -51,6 +51,16 @@ def published(data):
         if data["versioning"] == "calver" and not pair[1].get("legacy") else (pair[1]["publishedAt"],)
     ), reverse=True))
 
+
+
+def release_states(versions, current):
+    editions = list(versions)
+    position = editions.index(current)
+    return {
+        **dict.fromkeys(editions[:position], "published"),
+        current: "processo_vigente",
+        **dict.fromkeys(editions[position + 1:], "historical"),
+    }
 
 
 class PageAnchors(HTMLParser):
@@ -108,6 +118,7 @@ class Registry:
         self.current = data["currentVersion"]
         self.identity = segment(data["processId"])
         self.rows = published(data)
+        self.states = release_states(self.rows, self.current)
         self.readers, self.notes, self.linked, self.references = {}, {}, {}, {}
         for v, row in self.rows.items():
             root = path.parent / v
@@ -123,7 +134,7 @@ class Registry:
             for file in row.get("required", ()):
                 if not (root / file).is_file():
                     raise ValueError(f"{v}: falta {file}")
-            process["estado"] = "processo_vigente" if v == self.current else "historical"
+            process["estado"] = self.states[v]
             reader = ProcessReader(model, profile, journeys_entry=PurePosixPath("index.html"))
             if reader.roles and (not model.get("role-map") or not reader.role_characters):
                 raise ValueError(f"{v}: mapa de personagens ausente ou incompatível")
@@ -156,21 +167,24 @@ class Registry:
         url = href(route, self.readers[v].index)
         info = f'<a class="edition-link" href="{url}">Processo v{escape(v)}</a>'
         if v != self.current:
-            info += f' Versão histórica · <a href="{href(route,self.index)}">Vigente v{escape(self.current)}</a>'
+            info += f' {PROCESS_STATES[self.states[v]]} · <a href="{href(route,self.index)}">Vigente v{escape(self.current)}</a>'
         page = page.replace(b'<h2 id="sceneProcessTitle">Processo nesta cena</h2>',
                             ('<h2 id="sceneProcessTitle">Processo nesta cena</h2><div>'+info+'</div>').encode())
         return page.replace('>Processo nesta cena</button>'.encode(),
                             f'>Processo nesta cena · v{escape(v)}</button>'.encode())
 
+    def status_label(self, version):
+        return PROCESS_STATES[self.states[version]].removeprefix("Versão ").capitalize()
+
     def menu(self, reader, page, *, compact=False):
         version = reader.process["versao_proposta"]
-        current_status = "Vigente" if version == self.current else "Histórica"
+        current_status = self.status_label(version)
         target = reader.index.with_name("historico.html")
         switch = ""
         if compact or len(self.readers) > 1:
             options = []
             for edition, other in self.readers.items():
-                status = "Vigente" if edition == self.current else "Histórica"
+                status = self.status_label(edition)
                 selected = ' aria-current="true"' if edition == version else ''
                 description = escape(self.notes[edition]["summary"])
                 options.append(
@@ -220,7 +234,7 @@ class Registry:
         for v, other in self.readers.items():
             row, notes = self.rows[v], self.notes[v]
             is_current = v == self.current
-            status = "Vigente" if is_current else "Histórica"
+            status = self.status_label(v)
             state_cls = "cl-version-state--current" if is_current else "cl-version-state--historical"
             previous = row.get("previousVersion")
             links = [f'<a href="{href(page, route)}">{escape(scenario["title"])}</a>'
@@ -392,7 +406,7 @@ class Registry:
         anchors = {path: PageAnchors(html).ids for path, html in files.items()
                    if path.suffix == ".html" and isinstance(html, str)}
         for version, reader in self.readers.items():
-            if version == self.current:
+            if self.states[version] != "historical":
                 continue
             for page in anchors:
                 if not page.is_relative_to(reader.index.parent):
