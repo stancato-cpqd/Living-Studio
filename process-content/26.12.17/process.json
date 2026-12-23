@@ -31520,11 +31520,11 @@
       "SEC-02-B0061": {
         "tipo": "paragrafo",
         "estilo": "Normal",
-        "texto": "A definição da solução vigente e suas referências estão identificadas; versões anteriores e evidências relevantes são recuperáveis conforme necessidade.",
+        "texto": "A definição vigente da solução e suas referências estão identificadas. É possível recuperar versões anteriores e evidências relevantes quando necessário.",
         "origem": "google_docs_v0.11",
         "trechos": [
           {
-            "texto": "A definição da solução vigente e suas referências estão identificadas; versões anteriores e evidências relevantes são recuperáveis conforme necessidade."
+            "texto": "A definição vigente da solução e suas referências estão identificadas. É possível recuperar versões anteriores e evidências relevantes quando necessário."
           }
         ],
         "lista": {
@@ -31537,11 +31537,11 @@
       "SEC-02-B0062": {
         "tipo": "paragrafo",
         "estilo": "Normal",
-        "texto": "Problema, resultados e escopo de alto nível compreendidos.",
+        "texto": "O problema, os resultados e o escopo geral são compreendidos.",
         "origem": "google_docs_v0.11",
         "trechos": [
           {
-            "texto": "Problema, resultados e escopo de alto nível compreendidos."
+            "texto": "O problema, os resultados e o escopo geral são compreendidos."
           }
         ],
         "lista": {
@@ -31571,11 +31571,11 @@
       "SEC-02-B0064": {
         "tipo": "paragrafo",
         "estilo": "Normal",
-        "texto": "Viabilidade, restrições, riscos e dependências considerados.",
+        "texto": "A análise considera a viabilidade, as restrições, os riscos e as dependências.",
         "origem": "google_docs_v0.11",
         "trechos": [
           {
-            "texto": "Viabilidade, restrições, riscos e dependências considerados."
+            "texto": "A análise considera a viabilidade, as restrições, os riscos e as dependências."
           }
         ],
         "lista": {
@@ -31588,11 +31588,11 @@
       "SEC-02-B0065": {
         "tipo": "paragrafo",
         "estilo": "Normal",
-        "texto": "Informações necessárias à análise e projeto disponíveis.",
+        "texto": "As informações necessárias para analisar e projetar estão disponíveis.",
         "origem": "google_docs_v0.11",
         "trechos": [
           {
-            "texto": "Informações necessárias à análise e projeto disponíveis."
+            "texto": "As informações necessárias para analisar e projetar estão disponíveis."
           }
         ],
         "lista": {
@@ -31605,11 +31605,11 @@
       "SEC-02-B0066": {
         "tipo": "paragrafo",
         "estilo": "Normal",
-        "texto": "Artefatos aplicáveis revisados.",
+        "texto": "Os artefatos aplicáveis foram revisados.",
         "origem": "google_docs_v0.11",
         "trechos": [
           {
-            "texto": "Artefatos aplicáveis revisados."
+            "texto": "Os artefatos aplicáveis foram revisados."
           }
         ],
         "lista": {
@@ -34495,11 +34495,11 @@
       "SEC-03-B0054": {
         "tipo": "paragrafo",
         "estilo": "Normal",
-        "texto": "Requisitos e critérios aplicáveis referenciam a fonte oficial e sua revisão pertinente; alterações relevantes foram reconciliadas com o design.",
+        "texto": "Os requisitos e critérios aplicáveis apontam para a fonte oficial e para a revisão pertinente. As mudanças relevantes foram alinhadas ao design.",
         "origem": "google_docs_v0.11",
         "trechos": [
           {
-            "texto": "Requisitos e critérios aplicáveis referenciam a fonte oficial e sua revisão pertinente; alterações relevantes foram reconciliadas com o design."
+            "texto": "Os requisitos e critérios aplicáveis apontam para a fonte oficial e para a revisão pertinente. As mudanças relevantes foram alinhadas ao design."
           }
         ],
         "lista": {
@@ -34512,11 +34512,11 @@
       "SEC-03-B0055": {
         "tipo": "paragrafo",
         "estilo": "Normal",
-        "texto": "Requisitos compreendidos, verificáveis e rastreáveis.",
+        "texto": "Os requisitos são compreendidos e podem ser verificados e rastreados.",
         "origem": "google_docs_v0.11",
         "trechos": [
           {
-            "texto": "Requisitos compreendidos, verificáveis e rastreáveis."
+            "texto": "Os requisitos são compreendidos e podem ser verificados e rastreados."
           }
         ],
         "lista": {
@@ -34529,11 +34529,11 @@
       "SEC-03-B0056": {
         "tipo": "paragrafo",
         "estilo": "Normal",
-        "texto": "Critérios de aceite, riscos e dependências identificados; impactos sobre software existente avaliados quando aplicável.",
+        "texto": "Os critérios de aceite, os riscos e as dependências estão identificados. Quando aplicável, a análise avalia o impacto no software existente.",
         "origem": "google_docs_v0.11",
         "trechos": [
           {
-            "texto": "Critérios de aceite, riscos e dependências identificados; impactos sobre software existente avaliados quando aplicável."
+            "texto": "Os critérios de aceite, os riscos e as dependências estão identificados. Quando aplicável, a análise avalia o impacto no software existente."
           }
         ],
         "lista": {
@@ -34546,11 +34546,11 @@
       "SEC-03-B0057": {
         "tipo": "paragrafo",
         "estilo": "Normal",
-        "texto": "Incertezas e dependências relevantes registradas.",
+        "texto": "As incertezas e dependências relevantes estão registradas.",
         "origem": "google_docs_v0.11",
         "trechos": [
           {
-            "texto": "Incertezas e dependências relevantes registradas."
+            "texto": "As incertezas e dependências relevantes estão registradas."
           }
         ],
         "lista": {
@@ -34563,11 +34563,11 @@
       "SEC-03-B0058": {
         "tipo": "paragrafo",
         "estilo": "Normal",
-        "texto": "Entrega de valor compreendida e itens de desenvolvimento identificados; cada item encaminhado à implementação possui requisitos, critérios de aceite e dependências suficientemente esclarecidos, conforme DoR.",
+        "texto": "A entrega é compreendida e os itens de desenvolvimento estão identificados. Cada item encaminhado à implementação tem requisitos, critérios de aceite e dependências claros o suficiente para atender ao DoR.",
         "origem": "google_docs_v0.11",
         "trechos": [
           {
-            "texto": "Entrega de valor compreendida e itens de desenvolvimento identificados; cada item encaminhado à implementação possui requisitos, critérios de aceite e dependências suficientemente esclarecidos, conforme DoR."
+            "texto": "A entrega é compreendida e os itens de desenvolvimento estão identificados. Cada item encaminhado à implementação tem requisitos, critérios de aceite e dependências claros o suficiente para atender ao DoR."
           }
         ],
         "lista": {
@@ -34580,11 +34580,11 @@
       "SEC-03-B0059": {
         "tipo": "paragrafo",
         "estilo": "Normal",
-        "texto": "Analisar e Projetar são concorrentes. A visão global da entrega precede a implementação; o refinamento de cada item continua progressivamente, em paralelo à execução de outros itens. QA participa preventivamente na verificabilidade dos requisitos e critérios de aceite.",
+        "texto": "Analisar e Projetar avançam em paralelo. Conheça o escopo geral antes de começar a implementar. Continue refinando cada item enquanto outros avançam. QA ajuda desde cedo a verificar se os requisitos e critérios de aceite podem ser testados.",
         "origem": "google_docs_v0.11",
         "trechos": [
           {
-            "texto": "Analisar e Projetar são concorrentes. A visão global da entrega precede a implementação; o refinamento de cada item continua progressivamente, em paralelo à execução de outros itens. QA participa preventivamente na verificabilidade dos requisitos e critérios de aceite."
+            "texto": "Analisar e Projetar avançam em paralelo. Conheça o escopo geral antes de começar a implementar. Continue refinando cada item enquanto outros avançam. QA ajuda desde cedo a verificar se os requisitos e critérios de aceite podem ser testados."
           }
         ],
         "id": "SEC-03-B0059",
@@ -37823,11 +37823,11 @@
       "SEC-04-B0064": {
         "tipo": "paragrafo",
         "estilo": "Normal",
-        "texto": "Design e contratos aplicáveis possuem versão ou revisão identificável, com referências aos requisitos e decisões vigentes.",
+        "texto": "É possível identificar a versão ou revisão do design e dos contratos aplicáveis. Eles referenciam os requisitos e as decisões vigentes.",
         "origem": "google_docs_v0.11",
         "trechos": [
           {
-            "texto": "Design e contratos aplicáveis possuem versão ou revisão identificável, com referências aos requisitos e decisões vigentes."
+            "texto": "É possível identificar a versão ou revisão do design e dos contratos aplicáveis. Eles referenciam os requisitos e as decisões vigentes."
           }
         ],
         "lista": {
@@ -37840,11 +37840,11 @@
       "SEC-04-B0065": {
         "tipo": "paragrafo",
         "estilo": "Normal",
-        "texto": "Abordagem técnica e experiência aplicável compreendidas.",
+        "texto": "A abordagem técnica e, quando aplicável, a experiência do usuário são compreendidas.",
         "origem": "google_docs_v0.11",
         "trechos": [
           {
-            "texto": "Abordagem técnica e experiência aplicável compreendidas."
+            "texto": "A abordagem técnica e, quando aplicável, a experiência do usuário são compreendidas."
           }
         ],
         "lista": {
@@ -37857,11 +37857,11 @@
       "SEC-04-B0066": {
         "tipo": "paragrafo",
         "estilo": "Normal",
-        "texto": "Decisões significativas, contratos e riscos relevantes registrados.",
+        "texto": "As decisões significativas, os contratos e os riscos relevantes estão registrados.",
         "origem": "google_docs_v0.11",
         "trechos": [
           {
-            "texto": "Decisões significativas, contratos e riscos relevantes registrados."
+            "texto": "As decisões significativas, os contratos e os riscos relevantes estão registrados."
           }
         ],
         "lista": {
@@ -37874,11 +37874,11 @@
       "SEC-04-B0067": {
         "tipo": "paragrafo",
         "estilo": "Normal",
-        "texto": "Estratégia de testes e testabilidade definidas.",
+        "texto": "A estratégia de testes está definida, assim como as condições para testar.",
         "origem": "google_docs_v0.11",
         "trechos": [
           {
-            "texto": "Estratégia de testes e testabilidade definidas."
+            "texto": "A estratégia de testes está definida, assim como as condições para testar."
           }
         ],
         "lista": {
@@ -37891,11 +37891,11 @@
       "SEC-04-B0068": {
         "tipo": "paragrafo",
         "estilo": "Normal",
-        "texto": "Aderência a padrões avaliada, desvios tratados.",
+        "texto": "A conformidade com os padrões foi avaliada e os desvios foram tratados.",
         "origem": "google_docs_v0.11",
         "trechos": [
           {
-            "texto": "Aderência a padrões avaliada, desvios tratados."
+            "texto": "A conformidade com os padrões foi avaliada e os desvios foram tratados."
           }
         ],
         "lista": {
@@ -37908,11 +37908,11 @@
       "SEC-04-B0069": {
         "tipo": "paragrafo",
         "estilo": "Normal",
-        "texto": "Abordagem global, riscos arquiteturais e estratégia de testes suficientemente definidos para a entrega; design e cenários específicos suficientes para cada item liberado à implementação conforme DoR. Identificar capacidades reutilizáveis e necessidades de setup.",
+        "texto": "A abordagem geral, os riscos de arquitetura e a estratégia de testes estão detalhados o suficiente para a entrega. Cada item liberado para implementação tem design e cenários específicos suficientes para atender ao DoR. Identifique o que pode ser reutilizado e o que precisa de Setup Técnico.",
         "origem": "google_docs_v0.11",
         "trechos": [
           {
-            "texto": "Abordagem global, riscos arquiteturais e estratégia de testes suficientemente definidos para a entrega; design e cenários específicos suficientes para cada item liberado à implementação conforme DoR. Identificar capacidades reutilizáveis e necessidades de setup."
+            "texto": "A abordagem geral, os riscos de arquitetura e a estratégia de testes estão detalhados o suficiente para a entrega. Cada item liberado para implementação tem design e cenários específicos suficientes para atender ao DoR. Identifique o que pode ser reutilizado e o que precisa de Setup Técnico."
           }
         ],
         "lista": {
@@ -40727,11 +40727,11 @@
       "SEC-05-B0047": {
         "tipo": "paragrafo",
         "estilo": "Normal",
-        "texto": "A documentação impactada foi revisada junto à mudança ou em revisão coordenada vinculada; se não houver impacto documental, registrar essa avaliação quando relevante.",
+        "texto": "A documentação afetada foi revisada junto com a mudança ou em uma revisão coordenada e vinculada. Se a mudança não afetar a documentação, registre essa avaliação quando for relevante.",
         "origem": "google_docs_v0.11",
         "trechos": [
           {
-            "texto": "A documentação impactada foi revisada junto à mudança ou em revisão coordenada vinculada; se não houver impacto documental, registrar essa avaliação quando relevante."
+            "texto": "A documentação afetada foi revisada junto com a mudança ou em uma revisão coordenada e vinculada. Se a mudança não afetar a documentação, registre essa avaliação quando for relevante."
           }
         ],
         "lista": {
@@ -40744,11 +40744,11 @@
       "SEC-05-B0048": {
         "tipo": "paragrafo",
         "estilo": "Normal",
-        "texto": "Código e documentação impactada versionados.",
+        "texto": "O código e a documentação afetada estão versionados.",
         "origem": "google_docs_v0.11",
         "trechos": [
           {
-            "texto": "Código e documentação impactada versionados."
+            "texto": "O código e a documentação afetada estão versionados."
           }
         ],
         "lista": {
@@ -40761,11 +40761,11 @@
       "SEC-05-B0049": {
         "tipo": "paragrafo",
         "estilo": "Normal",
-        "texto": "Testes de construção aplicáveis executados.",
+        "texto": "Os testes de construção aplicáveis foram executados.",
         "origem": "google_docs_v0.11",
         "trechos": [
           {
-            "texto": "Testes de construção aplicáveis executados."
+            "texto": "Os testes de construção aplicáveis foram executados."
           }
         ],
         "lista": {
@@ -40778,11 +40778,11 @@
       "SEC-05-B0050": {
         "tipo": "paragrafo",
         "estilo": "Normal",
-        "texto": "Revisão e verificações obrigatórias atendidas.",
+        "texto": "A revisão e as verificações obrigatórias foram atendidas.",
         "origem": "google_docs_v0.11",
         "trechos": [
           {
-            "texto": "Revisão e verificações obrigatórias atendidas."
+            "texto": "A revisão e as verificações obrigatórias foram atendidas."
           }
         ],
         "lista": {
@@ -40795,11 +40795,11 @@
       "SEC-05-B0051": {
         "tipo": "paragrafo",
         "estilo": "Normal",
-        "texto": "Item de Desenvolvimento integrado e identificável; falhas impeditivas tratadas.",
+        "texto": "O Item de Desenvolvimento está integrado e pode ser identificado. As falhas que impediam o avanço foram tratadas.",
         "origem": "google_docs_v0.11",
         "trechos": [
           {
-            "texto": "Item de Desenvolvimento integrado e identificável; falhas impeditivas tratadas."
+            "texto": "O Item de Desenvolvimento está integrado e pode ser identificado. As falhas que impediam o avanço foram tratadas."
           }
         ],
         "lista": {
@@ -40812,11 +40812,11 @@
       "SEC-05-B0052": {
         "tipo": "paragrafo",
         "estilo": "Normal",
-        "texto": "Informações para validação disponíveis.",
+        "texto": "As informações necessárias para validar o item estão disponíveis.",
         "origem": "google_docs_v0.11",
         "trechos": [
           {
-            "texto": "Informações para validação disponíveis."
+            "texto": "As informações necessárias para validar o item estão disponíveis."
           }
         ],
         "lista": {
@@ -44185,11 +44185,11 @@
       "SEC-06-B0052": {
         "tipo": "paragrafo",
         "estilo": "Normal",
-        "texto": "Cenários e scripts aplicáveis são identificáveis por revisão, e evidências reais referenciam a versão testada e a execução correspondente.",
+        "texto": "É possível identificar a revisão dos cenários e scripts aplicáveis. As evidências reais indicam a versão testada e a execução correspondente.",
         "origem": "google_docs_v0.11",
         "trechos": [
           {
-            "texto": "Cenários e scripts aplicáveis são identificáveis por revisão, e evidências reais referenciam a versão testada e a execução correspondente."
+            "texto": "É possível identificar a revisão dos cenários e scripts aplicáveis. As evidências reais indicam a versão testada e a execução correspondente."
           }
         ],
         "lista": {
@@ -44202,11 +44202,11 @@
       "SEC-06-B0053": {
         "tipo": "paragrafo",
         "estilo": "Normal",
-        "texto": "Requisitos e critérios de aceite verificados.",
+        "texto": "Os requisitos e os critérios de aceite foram verificados.",
         "origem": "google_docs_v0.11",
         "trechos": [
           {
-            "texto": "Requisitos e critérios de aceite verificados."
+            "texto": "Os requisitos e os critérios de aceite foram verificados."
           }
         ],
         "lista": {
@@ -44219,11 +44219,11 @@
       "SEC-06-B0054": {
         "tipo": "paragrafo",
         "estilo": "Normal",
-        "texto": "Testes previstos do item de desenvolvimento e regressão aplicável executados; evidências integradas contínuas disponíveis para a validação final da release.",
+        "texto": "Os testes previstos para o item e a regressão aplicável foram executados. As evidências das verificações integradas contínuas estão disponíveis para a validação final da release.",
         "origem": "google_docs_v0.11",
         "trechos": [
           {
-            "texto": "Testes previstos do item de desenvolvimento e regressão aplicável executados; evidências integradas contínuas disponíveis para a validação final da release."
+            "texto": "Os testes previstos para o item e a regressão aplicável foram executados. As evidências das verificações integradas contínuas estão disponíveis para a validação final da release."
           }
         ],
         "lista": {
@@ -44236,11 +44236,11 @@
       "SEC-06-B0055": {
         "tipo": "paragrafo",
         "estilo": "Normal",
-        "texto": "Confiabilidade dos testes e asserções avaliada, incluindo instabilidades e falsos resultados relevantes.",
+        "texto": "A confiabilidade dos testes e das asserções foi avaliada, incluindo instabilidades e falsos resultados relevantes.",
         "origem": "google_docs_v0.11",
         "trechos": [
           {
-            "texto": "Confiabilidade dos testes e asserções avaliada, incluindo instabilidades e falsos resultados relevantes."
+            "texto": "A confiabilidade dos testes e das asserções foi avaliada, incluindo instabilidades e falsos resultados relevantes."
           }
         ],
         "lista": {
@@ -44253,11 +44253,11 @@
       "SEC-06-B0056": {
         "tipo": "paragrafo",
         "estilo": "Normal",
-        "texto": "Automação criada ou atualizada conforme estratégia.",
+        "texto": "A automação foi criada ou atualizada conforme a estratégia.",
         "origem": "google_docs_v0.11",
         "trechos": [
           {
-            "texto": "Automação criada ou atualizada conforme estratégia."
+            "texto": "A automação foi criada ou atualizada conforme a estratégia."
           }
         ],
         "lista": {
@@ -44270,11 +44270,11 @@
       "SEC-06-B0057": {
         "tipo": "paragrafo",
         "estilo": "Normal",
-        "texto": "Verificações de segurança e atributos aplicáveis avaliados.",
+        "texto": "As verificações de segurança e os atributos aplicáveis foram avaliados.",
         "origem": "google_docs_v0.11",
         "trechos": [
           {
-            "texto": "Verificações de segurança e atributos aplicáveis avaliados."
+            "texto": "As verificações de segurança e os atributos aplicáveis foram avaliados."
           }
         ],
         "lista": {
@@ -47667,11 +47667,11 @@
       "SEC-07-B0066": {
         "tipo": "paragrafo",
         "estilo": "Normal",
-        "texto": "A versão disponibilizada referencia a revisão da documentação pertinente; instruções e notas publicadas correspondem ao pacote e não a uma revisão posterior.",
+        "texto": "A versão disponibilizada indica a revisão da documentação pertinente. As instruções e notas publicadas correspondem ao pacote disponibilizado.",
         "origem": "google_docs_v0.11",
         "trechos": [
           {
-            "texto": "A versão disponibilizada referencia a revisão da documentação pertinente; instruções e notas publicadas correspondem ao pacote e não a uma revisão posterior."
+            "texto": "A versão disponibilizada indica a revisão da documentação pertinente. As instruções e notas publicadas correspondem ao pacote disponibilizado."
           }
         ],
         "lista": {
@@ -47684,11 +47684,11 @@
       "SEC-07-B0067": {
         "tipo": "paragrafo",
         "estilo": "Normal",
-        "texto": "Versão e artefatos correspondem ao software validado; qualquer transformação posterior possui equivalência demonstrada e verificações/revalidação aplicáveis.",
+        "texto": "A versão e os artefatos correspondem ao software validado. Se houve transformação posterior, a equivalência foi demonstrada e as verificações ou a revalidação aplicáveis foram realizadas.",
         "origem": "google_docs_v0.11",
         "trechos": [
           {
-            "texto": "Versão e artefatos correspondem ao software validado; qualquer transformação posterior possui equivalência demonstrada e verificações/revalidação aplicáveis."
+            "texto": "A versão e os artefatos correspondem ao software validado. Se houve transformação posterior, a equivalência foi demonstrada e as verificações ou a revalidação aplicáveis foram realizadas."
           }
         ],
         "lista": {
@@ -47701,11 +47701,11 @@
       "SEC-07-B0068": {
         "tipo": "paragrafo",
         "estilo": "Normal",
-        "texto": "Gates e condições aplicáveis atendidos; recomendação de qualidade e decisão de disponibilização registradas, conforme criticidade e política aplicável.",
+        "texto": "Os gates e as condições aplicáveis foram atendidos. A recomendação de qualidade e a decisão de disponibilização estão registradas conforme a criticidade e a política aplicável.",
         "origem": "google_docs_v0.11",
         "trechos": [
           {
-            "texto": "Gates e condições aplicáveis atendidos; recomendação de qualidade e decisão de disponibilização registradas, conforme criticidade e política aplicável."
+            "texto": "Os gates e as condições aplicáveis foram atendidos. A recomendação de qualidade e a decisão de disponibilização estão registradas conforme a criticidade e a política aplicável."
           }
         ],
         "lista": {
@@ -47718,11 +47718,11 @@
       "SEC-07-B0069": {
         "tipo": "paragrafo",
         "estilo": "Normal",
-        "texto": "Pacote identificado e disponibilizado em canal autorizado.",
+        "texto": "O pacote está identificado e foi disponibilizado por um canal autorizado.",
         "origem": "google_docs_v0.11",
         "trechos": [
           {
-            "texto": "Pacote identificado e disponibilizado em canal autorizado."
+            "texto": "O pacote está identificado e foi disponibilizado por um canal autorizado."
           }
         ],
         "lista": {
@@ -47735,11 +47735,11 @@
       "SEC-07-B0070": {
         "tipo": "paragrafo",
         "estilo": "Normal",
-        "texto": "Documentação e evidências rastreáveis.",
+        "texto": "A documentação e as evidências podem ser rastreadas.",
         "origem": "google_docs_v0.11",
         "trechos": [
           {
-            "texto": "Documentação e evidências rastreáveis."
+            "texto": "A documentação e as evidências podem ser rastreadas."
           }
         ],
         "lista": {
@@ -47752,11 +47752,11 @@
       "SEC-07-B0071": {
         "tipo": "paragrafo",
         "estilo": "Normal",
-        "texto": "Dependências externas e comunicação registradas.",
+        "texto": "As dependências externas e a comunicação estão registradas.",
         "origem": "google_docs_v0.11",
         "trechos": [
           {
-            "texto": "Dependências externas e comunicação registradas."
+            "texto": "As dependências externas e a comunicação estão registradas."
           }
         ],
         "lista": {
@@ -89810,11 +89810,11 @@
       "SEC-33-B0048": {
         "tipo": "paragrafo",
         "estilo": "Normal",
-        "texto": "Recursos técnicos necessários disponíveis, operacionais e verificados; pipelines, ferramentas e controles aplicáveis operacionais; recursos de IA autorizados; configurações e documentação rastreáveis; impedimentos técnicos críticos tratados. A verificação de prontidão é critério de conclusão, não sexta subatividade.",
+        "texto": "Os recursos técnicos necessários estão disponíveis, operacionais e verificados. Os pipelines, as ferramentas e os controles aplicáveis funcionam. Os recursos de IA estão autorizados. As configurações e a documentação podem ser rastreadas, e os impedimentos técnicos críticos foram tratados. A verificação de prontidão faz parte dos critérios de conclusão do Setup Técnico.",
         "origem": "google_docs_v0.11",
         "trechos": [
           {
-            "texto": "Recursos técnicos necessários disponíveis, operacionais e verificados; pipelines, ferramentas e controles aplicáveis operacionais; recursos de IA autorizados; configurações e documentação rastreáveis; impedimentos técnicos críticos tratados. A verificação de prontidão é critério de conclusão, não sexta subatividade."
+            "texto": "Os recursos técnicos necessários estão disponíveis, operacionais e verificados. Os pipelines, as ferramentas e os controles aplicáveis funcionam. Os recursos de IA estão autorizados. As configurações e a documentação podem ser rastreadas, e os impedimentos técnicos críticos foram tratados. A verificação de prontidão faz parte dos critérios de conclusão do Setup Técnico."
           }
         ],
         "id": "SEC-33-B0048",
@@ -91815,7 +91815,7 @@
       "SEC-36-B0036": {
         "tipo": "paragrafo",
         "estilo": "Normal",
-        "texto": "Cobertura de testes — Grau em que requisitos, riscos, comportamentos ou componentes pertinentes são exercitados por testes. Deve ser interpretado considerando o escopo e a qualidade das verificações.",
+        "texto": "Cobertura de testes — Mostra quais requisitos, riscos, comportamentos ou componentes relevantes os testes exercitam e em que medida. Interprete a cobertura considerando o escopo e a qualidade das verificações.",
         "origem": "google_docs_v0.11",
         "trechos": [
           {
@@ -91823,7 +91823,7 @@
             "negrito": true
           },
           {
-            "texto": " — Grau em que requisitos, riscos, comportamentos ou componentes pertinentes são exercitados por testes. Deve ser interpretado considerando o escopo e a qualidade das verificações."
+            "texto": " — Mostra quais requisitos, riscos, comportamentos ou componentes relevantes os testes exercitam e em que medida. Interprete a cobertura considerando o escopo e a qualidade das verificações."
           }
         ],
         "id": "SEC-36-B0036",
@@ -92036,7 +92036,7 @@
       "SEC-36-B0049": {
         "tipo": "paragrafo",
         "estilo": "Normal",
-        "texto": "Design Doc — Documento de design da entrega ou item que registra a abordagem de solução, arquitetura, interfaces, dados, riscos e decisões pertinentes, de forma proporcional.",
+        "texto": "Design Doc — Documento que registra o design de uma entrega ou de um item. Descreve a abordagem, a arquitetura, as interfaces, os dados, os riscos e as decisões relevantes no nível de detalhamento adequado.",
         "origem": "google_docs_v0.11",
         "trechos": [
           {
@@ -92044,7 +92044,7 @@
             "negrito": true
           },
           {
-            "texto": " — Documento de design da entrega ou item que registra a abordagem de solução, arquitetura, interfaces, dados, riscos e decisões pertinentes, de forma proporcional."
+            "texto": " — Documento que registra o design de uma entrega ou de um item. Descreve a abordagem, a arquitetura, as interfaces, os dados, os riscos e as decisões relevantes no nível de detalhamento adequado."
           }
         ],
         "id": "SEC-36-B0049",
@@ -92304,7 +92304,7 @@
       "SEC-36-B0065": {
         "tipo": "paragrafo",
         "estilo": "Normal",
-        "texto": "Evidência — Registro verificável de uma observação, execução, teste, decisão ou resultado real, identificado e rastreável à fonte e à versão pertinentes.",
+        "texto": "Evidência — Registro verificável de uma observação, execução, teste, decisão ou resultado real. O registro é identificado e pode ser rastreado até a fonte e a versão pertinentes.",
         "origem": "google_docs_v0.11",
         "trechos": [
           {
@@ -92312,7 +92312,7 @@
             "negrito": true
           },
           {
-            "texto": " — Registro verificável de uma observação, execução, teste, decisão ou resultado real, identificado e rastreável à fonte e à versão pertinentes."
+            "texto": " — Registro verificável de uma observação, execução, teste, decisão ou resultado real. O registro é identificado e pode ser rastreado até a fonte e a versão pertinentes."
           }
         ],
         "id": "SEC-36-B0065",
@@ -92525,7 +92525,7 @@
       "SEC-36-B0078": {
         "tipo": "paragrafo",
         "estilo": "Normal",
-        "texto": "Fonte oficial — Local ou sistema autorizado em que determinada informação é mantida como referência válida, com responsável, revisão e rastreabilidade conforme aplicabilidade.",
+        "texto": "Fonte oficial — Local ou sistema autorizado que mantém uma informação como referência válida. Identifique o responsável e a revisão e mantenha a rastreabilidade conforme a aplicabilidade.",
         "origem": "google_docs_v0.11",
         "trechos": [
           {
@@ -92533,7 +92533,7 @@
             "negrito": true
           },
           {
-            "texto": " — Local ou sistema autorizado em que determinada informação é mantida como referência válida, com responsável, revisão e rastreabilidade conforme aplicabilidade."
+            "texto": " — Local ou sistema autorizado que mantém uma informação como referência válida. Identifique o responsável e a revisão e mantenha a rastreabilidade conforme a aplicabilidade."
           }
         ],
         "id": "SEC-36-B0078",
@@ -93239,7 +93239,7 @@
       "SEC-36-B0120": {
         "tipo": "paragrafo",
         "estilo": "Normal",
-        "texto": "Quality Gate — Mecanismo que verifica critérios de qualidade, segurança ou conformidade definidos nas diretrizes competentes. Não redefine os critérios nem equivale à autorização humana exigida.",
+        "texto": "Quality Gate — Verifica os critérios de qualidade, segurança ou conformidade definidos nas diretrizes competentes. Os critérios continuam sendo os das diretrizes, e a autorização humana permanece necessária quando exigida.",
         "origem": "google_docs_v0.11",
         "trechos": [
           {
@@ -93247,7 +93247,7 @@
             "negrito": true
           },
           {
-            "texto": " — Mecanismo que verifica critérios de qualidade, segurança ou conformidade definidos nas diretrizes competentes. Não redefine os critérios nem equivale à autorização humana exigida."
+            "texto": " — Verifica os critérios de qualidade, segurança ou conformidade definidos nas diretrizes competentes. Os critérios continuam sendo os das diretrizes, e a autorização humana permanece necessária quando exigida."
           }
         ],
         "id": "SEC-36-B0120",
@@ -93256,7 +93256,7 @@
       "SEC-36-B0121": {
         "tipo": "paragrafo",
         "estilo": "Normal",
-        "texto": "Rastreabilidade — Capacidade de relacionar informações, decisões, itens Jira, revisões de artefatos, testes, evidências e releases pertinentes, preservando a origem e o histórico.",
+        "texto": "Rastreabilidade — Permite relacionar informações, decisões, itens Jira, revisões de artefatos, testes, evidências e releases relevantes, preservando a origem e o histórico.",
         "origem": "google_docs_v0.11",
         "trechos": [
           {
@@ -93264,7 +93264,7 @@
             "negrito": true
           },
           {
-            "texto": " — Capacidade de relacionar informações, decisões, itens Jira, revisões de artefatos, testes, evidências e releases pertinentes, preservando a origem e o histórico."
+            "texto": " — Permite relacionar informações, decisões, itens Jira, revisões de artefatos, testes, evidências e releases relevantes, preservando a origem e o histórico."
           }
         ],
         "id": "SEC-36-B0121",
@@ -93341,7 +93341,7 @@
       "SEC-36-B0126": {
         "tipo": "paragrafo",
         "estilo": "Normal",
-        "texto": "Release notes — Registro das mudanças, restrições, impactos e instruções pertinentes de uma versão, adequado ao público destinatário.",
+        "texto": "Release notes — Registro das mudanças, restrições, impactos e instruções relevantes de uma versão. Escreva de acordo com as necessidades de quem vai ler.",
         "origem": "google_docs_v0.11",
         "trechos": [
           {
@@ -93349,7 +93349,7 @@
             "negrito": true
           },
           {
-            "texto": " — Registro das mudanças, restrições, impactos e instruções pertinentes de uma versão, adequado ao público destinatário."
+            "texto": " — Registro das mudanças, restrições, impactos e instruções relevantes de uma versão. Escreva de acordo com as necessidades de quem vai ler."
           }
         ],
         "id": "SEC-36-B0126",
@@ -93732,7 +93732,7 @@
       "SEC-36-B0149": {
         "tipo": "paragrafo",
         "estilo": "Normal",
-        "texto": "Testabilidade — Capacidade de projetar e executar verificações confiáveis, observando resultados e isolando condições ou dependências relevantes.",
+        "texto": "Testabilidade — Capacidade de planejar e executar verificações confiáveis, observar os resultados e isolar as condições ou dependências relevantes.",
         "origem": "google_docs_v0.11",
         "trechos": [
           {
@@ -93740,7 +93740,7 @@
             "negrito": true
           },
           {
-            "texto": " — Capacidade de projetar e executar verificações confiáveis, observando resultados e isolando condições ou dependências relevantes."
+            "texto": " — Capacidade de planejar e executar verificações confiáveis, observar os resultados e isolar as condições ou dependências relevantes."
           }
         ],
         "id": "SEC-36-B0149",
