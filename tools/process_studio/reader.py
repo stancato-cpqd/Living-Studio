@@ -471,7 +471,7 @@ class ProcessReader:
             if include_enablers and key in self.enabler_after:
                 flush()
                 target, macro = self.enabler_after[key]
-                if not (macro and page == self.index):
+                if not (macro and (page == self.index or self.show_responsibility_badges)):
                     content = guidance_html(self, page, target, exclude=() if macro else ("ai-assisted",),
                                             macro=macro, prefix=id_prefix)
                     output.append(guidance_group("".join(enabler_items) + content, level=3 if macro else 4))
@@ -479,7 +479,8 @@ class ProcessReader:
             if key in self.guide_after and page != self.index and not id_prefix:
                 flush()
                 ctx = self.guide_after[key]
-                output.append(guide_context(self, page, ctx, level=3 if ctx in self.macros else 4))
+                if not (self.show_responsibility_badges and ctx in self.macros):
+                    output.append(guide_context(self, page, ctx, level=3 if ctx in self.macros else 4))
         if enabler_items:
             output.append(guidance_group("".join(enabler_items)))
         flush()

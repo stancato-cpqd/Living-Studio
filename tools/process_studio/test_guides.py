@@ -74,6 +74,35 @@ class GuidesTests(unittest.TestCase):
         historical = self.registry.readers["26.12.13"]
         self.assertIn("Documentação relacionada", phase_detail(historical, "D", 1, len(historical.macros)))
 
+    def test_focused_macro_keeps_coordination_and_only_local_resources(self):
+        r = self.registry.readers["26.12.16"]
+        for key, macro in r.macros.items():
+            with self.subTest(macro=key):
+                panel = phase_detail(r, key, 1, len(r.macros))
+                resources = panel.split('<div class="phase-resources">', 1)[1]
+                self.assertNotIn('class="guide-links"', resources)
+                self.assertNotIn('class="enabler-group"', resources)
+                for heading in ("Aplicabilidade", "Critérios de conclusão", "Riscos e controles",
+                                "Diretrizes transversais de engenharia", "Documentação da macroatividade"):
+                    self.assertIn(heading, panel)
+                actual = [re.findall(r'href="guias/([^/]+)/index\.html"', group)
+                          for group in re.findall(r'<section class="guide-links">(.*?)</section>', panel)]
+                expected = [r.guide_links[a["id"]] for a in macro["subatividades"] if r.guide_links.get(a["id"])]
+                self.assertEqual(actual, expected)
+                self.assertIn('class="enabler-group"', panel)
+                document = self.files[r.section_pages[r.macro_index[key]["secao_id"]]]
+                # Generated macro guidance disappears, but all local context is retained.
+                for aid in (a["id"] for a in macro["subatividades"]):
+                    for gid in r.guide_links.get(aid, ()):
+                        self.assertIn(f'href="../guias/{gid}/index.html"', document)
+                    for row in r.enabler_guidance.get(aid, {}).values():
+                        self.assertIn(row["texto"], document)
+                for method in r.enabler_methods.values():
+                    if key in method["orientacoes"]:
+                        self.assertNotIn(method["orientacoes"][key], resources)
+                        self.assertNotIn(method["orientacoes"][key], document)
+                        self.assertIn(method["orientacoes"][key], self.files[r.enabler_pages[method["habilitador"]]])
+
     def test_invalid_guide_catalog_and_unsafe_markdown(self):
         src = REGISTRY.parent / "26.12.14/process.json"
         model, _ = read_process(src)

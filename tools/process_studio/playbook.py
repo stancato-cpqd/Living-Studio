@@ -395,14 +395,18 @@ def phase_detail(reader, key, position, total):
     objective = render(macro.get("objetivo_bloco_ids", ()), "objective")
     heading = f'<header class="phase-heading"><span>{position:02}/{total:02}</span><h2>{title}</h2></header>'
     guidance = f'<section class="phase-guidance">{"".join(sections)}</section>' if sections else ""
-    enablers = phase_enablers(guidance_html(reader, page, key, macro=True, prefix=f"playbook-{key}-objective-"), is_macro=True)
+    # The focused macro is a coordination view, not an aggregate of the
+    # subactivities' resources. Catalogs and historical layouts remain intact.
+    enablers = "" if reader.show_responsibility_badges else phase_enablers(
+        guidance_html(reader, page, key, macro=True, prefix=f"playbook-{key}-objective-"), is_macro=True)
+    macro_guides = "" if reader.show_responsibility_badges else phase_guides(reader, page, guide_ids)
     overview_markup = f'<div class="phase-objective">{objective}{"".join(collaboration)}</div>'
     context_markup = "".join(overview) + "".join(completion)
     if reader.show_responsibility_badges:
         overview_markup += activity_section
         activity_section = ""
     resources = ("".join(markup for _, markup in sorted(highlights, key=lambda group: group[0]))
-                 + enablers + phase_guides(reader, page, guide_ids) + guidance)
+                 + enablers + macro_guides + guidance)
     if reader.show_responsibility_badges:
         resources += (f'<p class="phase-document-link"><a href="{destination}" data-document-navigation>'
                       'Documentação da macroatividade</a></p>')
