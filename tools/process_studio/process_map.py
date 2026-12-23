@@ -471,8 +471,6 @@ def map_body(route, profile, nodes, rule_sources, *, playbook_sidebar=None, stat
         note = "Linhas contínuas: sequência ou consolidação de candidata. Linhas pontilhadas: habilitação condicional. Selecione uma estação para ver as relações individuais e retornos."
     if not connections:
         connections.append("<li>Nenhuma conexão definida.</li>")
-    back_button = ('<button class="theme-button playbook-back" data-map-clear type="button">‹ Voltar ao índice</button>'
-                   if playbook_sidebar is not None else "")
     playbook_controls = """
       <button class="theme-button map-sidebar-toggle" type="button" aria-controls="playbook-map-sidebar"
               aria-expanded="true" aria-label="Recolher painel" title="Recolher painel" data-sidebar-toggle>
@@ -518,7 +516,7 @@ def map_body(route, profile, nodes, rule_sources, *, playbook_sidebar=None, stat
   <aside class="map-sidebar"{sidebar_id} aria-label="Informações do mapa">
     {playbook_header}
     {'<article class="map-search-preview" data-find-preview hidden></article>' if playbook_sidebar is not None else ''}
-    <div class="panel" data-map-selection aria-live="polite" hidden>{back_button}{"".join(descriptions)}</div>
+    <div class="panel" data-map-selection aria-live="polite" hidden>{"".join(descriptions)}</div>
     {'<section class="map-sidebar-reader" aria-labelledby="map-reader-title" data-sidebar-reader hidden></section>' if playbook_sidebar is not None else ''}
     {sidebar}
   </aside>

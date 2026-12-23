@@ -277,7 +277,7 @@ def assert_macro_hierarchy(page):
           return valid;
         }"""), station
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
-        page.locator("[data-map-clear]").click()
+        page.get_by_role("button", name="Voltar ao índice").click()
         assert abs(sidebar.bounding_box()["width"] - initial["width"]) <= 1
         assert abs(viewport.bounding_box()["height"] - initial_map["height"]) <= 1
 
@@ -513,7 +513,7 @@ def assert_role_hierarchy(page):
         page.wait_for_function("""() => document.activeElement?.matches('[data-role-macro][data-map-role]')""")
         assert link.evaluate("node => document.activeElement === node")
         assert panel.is_visible()
-    page.locator('[data-map-clear]').click()
+    page.get_by_role("button", name="Voltar ao índice").click()
 
 
 def assert_release_picker(page, version_count):
@@ -554,6 +554,7 @@ def assert_release_picker(page, version_count):
 
 
 def assert_focused_motion(page, file, width):
+    page.set_viewport_size({"width": width, "height": 680})
     page.goto(file.with_name("index.html").resolve().as_uri()+"?skipTour=1")
     notice = page.locator(".release-notice-close")
     if notice.is_visible():
@@ -561,17 +562,38 @@ def assert_focused_motion(page, file, width):
     sidebar = page.locator(".map-sidebar")
     viewport = page.locator(".map-viewport")
     initial = sidebar.bounding_box()["width"] if width >= 840 else viewport.bounding_box()["height"]
-    page.locator(".playbook-phases [data-map-select]").first.click()
+    first_phase = page.locator(".playbook-phases [data-map-select]").first
+    first_phase.click()
     page.wait_for_function("""({initial,width}) => {
       const focused = document.querySelector(width >= 840 ? '.map-sidebar' : '.map-viewport').getBoundingClientRect();
       return width >= 840 ? focused.width > initial + width * .20 : focused.height < initial * .68;
     }""", arg={"initial":initial,"width":width})
     assert page.locator(".playbook-panel-header .release-picker").is_visible()
-    page.locator("[data-map-clear]").click()
+    back = page.get_by_role("button", name="Voltar ao índice")
+    assert back.inner_text() == "←"
+    assert back.evaluate("button => button === document.activeElement")
+    assert_sticky_title(page.locator("[data-station-detail]:visible .phase-heading"), width)
+    back.press("Enter")
     page.wait_for_function("""({initial,width}) => {
       const restored = document.querySelector(width >= 840 ? '.map-sidebar' : '.map-viewport').getBoundingClientRect();
       return Math.abs((width >= 840 ? restored.width : restored.height) - initial) <= 1;
     }""", arg={"initial":initial,"width":width})
+    assert first_phase.evaluate("link => link === document.activeElement")
+    assert_sticky_title(page.locator(".playbook-directory h1"), width)
+
+
+def assert_sticky_title(title, width):
+    mobile = width < 840
+    scroller = title.page.locator(".studio-global-bar" if mobile else ".map-sidebar")
+    bounds = scroller.bounding_box()
+    sticky_top = bounds["y"] + (bounds["height"] if mobile else 1)
+    title.evaluate("""(node, mobile) => {
+      const sidebar = node.closest('.map-sidebar');
+      const position = node.getBoundingClientRect().top + 80;
+      if (mobile) window.scrollBy(0, position);
+      else sidebar.scrollTop += position - sidebar.getBoundingClientRect().top;
+    }""", mobile)
+    assert abs(title.bounding_box()["y"] - sticky_top) <= 1
 
 
 def assert_dialog_motion(page, file, width):
@@ -708,7 +730,7 @@ def verify(site, engine='both', selected_theme=None):
                                 active_halo = selected_label.evaluate(
                                     "(node) => getComputedStyle(node).getPropertyValue('--station-halo')")
                                 assert ("80 255 214" if theme == "dark" else "65 145 133") in active_halo, active_halo
-                                page.locator("[data-map-clear]").click()
+                                page.get_by_role("button", name="Voltar ao índice").click()
                             assert not page.locator(".map-station[aria-current]").count()
                             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1"), (file,width)
                         nav.locator("summary").click()
@@ -724,6 +746,7 @@ def verify(site, engine='both', selected_theme=None):
                 for width in (390, 1440):
                     page = browser.new_page(viewport={"width":width,"height":880}, color_scheme=theme, reduced_motion="no-preference")
                     assert_focused_motion(page, versions[-1], width)
+                    page.set_viewport_size({"width": width, "height": 880})
                     assert_dialog_motion(page, versions[-1], width)
                     page.close()
             browser.close()
@@ -754,6 +777,8 @@ def verify(site, engine='both', selected_theme=None):
                     print("webkit", theme, width, len(versions), flush=True)
                 for width in (390, 1440):
                     page = browser.new_page(viewport={"width":width,"height":880}, color_scheme=theme, reduced_motion="no-preference")
+                    assert_focused_motion(page, versions[-1], width)
+                    page.set_viewport_size({"width": width, "height": 880})
                     assert_dialog_motion(page, versions[-1], width)
                     page.close()
             browser.close()

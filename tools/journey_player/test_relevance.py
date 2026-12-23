@@ -103,7 +103,7 @@ def verify(site):
                                     }""")
                                 # Reset by the actual UI control, without attempting to scroll
                                 # a very long expanded panel back to its top.
-                                page.locator("[data-map-clear]").click()
+                                page.get_by_role("button", name="Voltar ao índice").click()
                                 print(f"  {station}: {len(groups)} grupos verificados", flush=True)
                             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
                         assert not errors, errors

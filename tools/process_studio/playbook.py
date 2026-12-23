@@ -443,7 +443,12 @@ def phase_detail(reader, key, position, total):
                        if kind else markup) for kind, markup in highlights]
     destination = href(page, reader.section_pages[macro["secao_id"]])
     objective = render(macro.get("objetivo_bloco_ids", ()), "objective")
-    heading = f'<header class="phase-heading"><span>{position:02}/{total:02}</span><h2>{title}</h2></header>'
+    heading = (
+        '<header class="phase-heading">'
+        '<button class="theme-button playbook-back" data-map-clear type="button" '
+        'aria-label="Voltar ao índice"><span aria-hidden="true">←</span></button>'
+        f'<span>{position:02}/{total:02}</span><h2>{title}</h2></header>'
+    )
     guidance = f'<section class="phase-guidance">{"".join(sections)}</section>' if sections else ""
     # The focused macro is a coordination view, not an aggregate of the
     # subactivities' resources. Catalogs and historical layouts remain intact.

@@ -307,7 +307,10 @@
       const link = event.target.closest('[data-map-select]');
       if (link) {
         selectStation(event, stationByKey.get(link.dataset.mapSelect));
-        if (event.defaultPrevented) home.querySelector('[data-map-clear]').focus({preventScroll: true});
+        if (event.defaultPrevented) {
+          selection.querySelector('[data-station-detail]:not([hidden]) [data-map-clear]')
+            ?.focus({preventScroll: true});
+        }
       } else if (event.target.closest('[data-map-clear]')) {
         returnToIndex();
       }
