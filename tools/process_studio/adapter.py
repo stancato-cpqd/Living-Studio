@@ -664,6 +664,13 @@ def read_process(source):
         report["correcoes_editoriais"] = apply_editorial(model, json.loads(
             editorial_raw.decode("utf-8-sig"), object_pairs_hook=unique_keys, parse_constant=reject_constant))
         model["sha256_editorial"] = report["sha256_editorial"] = sha256(editorial_raw).hexdigest()
+    raci = source.parent.parent / "raci" / (source.parent.name + ".json")
+    if raci.is_file():
+        from tools.process_studio.raci import validate_raci
+        raci_raw = raci.read_bytes()
+        model["raci"] = validate_raci(model, json.loads(
+            raci_raw.decode("utf-8-sig"), object_pairs_hook=unique_keys, parse_constant=reject_constant))
+        model["sha256_raci"] = report["sha256_raci"] = sha256(raci_raw).hexdigest()
     digest = sha256(raw).hexdigest()
     model["sha256_origem"] = report["sha256_origem"] = digest
     return model, report

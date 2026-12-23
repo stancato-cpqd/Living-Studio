@@ -81,7 +81,7 @@ def station_labels(nodes, *, titles):
     }
 
 
-def phase_role_links(reader, role_ids, activity_id=None, macro_id=None, *, classify=True):
+def phase_role_links(reader, role_ids, activity_id=None, macro_id=None, *, classify=True, accountable=None):
     links = []
     for role in role_ids:
         name = escape(reader.roles[role]["nome"])
@@ -97,8 +97,13 @@ def phase_role_links(reader, role_ids, activity_id=None, macro_id=None, *, class
             details = reader.activity_role_details(activity_id, role)
             if details:
                 context += f' data-role-responsibility="{escape(json.dumps(details, ensure_ascii=False), quote=True)}"'
-        link = (f'<a data-map-role="{escape(role, quote=True)}"{context} '
-                f'href="{href(reader.index, reader.role_pages[role])}">{portrait}<span>{name}</span></a>')
+        kind = ' class="phase-role-accountable"' if role == accountable else (
+            ' class="phase-role-executor"' if accountable else "")
+        assignment = (' <span class="phase-accountable-letter" aria-hidden="true">A</span>'
+                      if role == accountable else "")
+        accessible = f' aria-label="{name}, responde pelo resultado"' if role == accountable else ""
+        link = (f'<a data-map-role="{escape(role, quote=True)}"{context}{kind}{accessible} '
+                f'href="{href(reader.index, reader.role_pages[role])}">{portrait}<span>{name}</span>{assignment}</a>')
         links.append((role, link))
     def wrap(items):
         return '<div class="phase-roles">' + "".join(items) + '</div>' if items else ""
@@ -228,9 +233,10 @@ def phase_focused_activity(reader, key, identifier, prefix, flow_id, description
     focus = activity_focus(activity, reader.artifacts, reader.roles,
                            reader.relevance.get(identifier))
 
-    def role_group(title, role_ids):
-        links = phase_role_links(reader, role_ids, identifier, key, classify=False)
-        return (f'<div class="phase-activity-roles"><h4>{icon("roles")}{title}</h4>{links}</div>'
+    def role_group(title, role_ids, *, accountable=None, note=None):
+        links = phase_role_links(reader, role_ids, identifier, key, classify=False, accountable=accountable)
+        detail = f'<p class="phase-result-note">{escape(note)}</p>' if note else ""
+        return (f'<div class="phase-activity-roles"><h4>{icon("roles")}{title}</h4>{links}{detail}</div>'
                 if links else "")
 
     def artifact_group(title, ids):
@@ -238,8 +244,17 @@ def phase_focused_activity(reader, key, identifier, prefix, flow_id, description
             reader.index, activity, heading=False, artifact_ids=ids, result_text=True),
             collapsible=True, count=len(ids))
 
-    main_roles = role_group("Quem executa", focus["executors"])
-    decision_roles = role_group("Revisão e decisões", focus["decisions"])
+    accountable = reader.accountable.get(identifier)
+    executors = focus["executors"]
+    if accountable:
+        title = "Quem executa" if accountable in executors else "Quem executa e quem responde"
+        main_roles = role_group(
+            title, [accountable, *(role for role in executors if role != accountable)],
+            accountable=accountable, note=reader.raci_notes.get(identifier),
+        )
+    else:
+        main_roles = role_group("Quem executa", executors)
+    decision_roles = role_group("Revisão e decisões", [role for role in focus["decisions"] if role != accountable])
     results = reader.flow_html(reader.index, activity, heading=False,
                                artifact_ids=focus["results"], result_text=True)
     if not results:

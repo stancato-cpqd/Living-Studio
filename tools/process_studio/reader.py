@@ -24,6 +24,7 @@ from tools.process_studio.playbook import (
     sidebar, sidebar_header, station_labels, RELATED_DOCUMENTATION,
 )
 from tools.process_studio.process_map import build_map, main_flow_body, map_body, read_portraits
+from tools.process_studio.raci import matrix_body
 from tools.process_studio.preview import (
     ARTIFACT_STATES, PROCESS_STATES, artifact_body, card, artifact_actions, artifact_action_badges, artifact_condition_legend, badge_context, artifact_input_context, artifact_result_context, artifact_action_details,
     href, label, ordered_activity_artifacts, ordered_macro_artifacts, page_html, paragraph, section, segment, text_list, write_preview,
@@ -166,6 +167,10 @@ class ProcessReader:
         root = PurePosixPath("processes", segment(self.process["id"].lower()), segment(self.process["versao_proposta"]))
         self.index = root / "index.html"
         self.document_index = root / "indice.html" if self.macros else self.index
+        raci = model.get("raci", {})
+        self.accountable = raci.get("accountable", {})
+        self.raci_notes = raci.get("notes", {})
+        self.raci_page = root / "raci.html" if self.accountable else None
         self.section_pages = {key: root / "secoes" / (segment(key) + ".html") for key in self.sections}
         self.section_pages[self.structure["abertura"]["id"]] = self.document_index
         self.activity_anchors = {heading: key for key, (_, heading) in self.activity_index.items()}
@@ -223,6 +228,8 @@ class ProcessReader:
             ("Índice", self.document_index), ("Artefatos", self.artifact_index),
             ("Papéis", self.role_index), ("Glossário", self.glossary), ("Buscar", self.search),
         )
+        if self.raci_page is not None:
+            self.navigation = (*self.navigation[:3], ("RACI", self.raci_page), *self.navigation[3:])
         if self.enablers:
             self.navigation += (("Habilitadores", self.enabler_index),)
         if self.guides:
@@ -1285,6 +1292,10 @@ class ProcessReader:
             self.page(self.index, self.process["nome"], self.index_body())
         if self.document_index != self.index:
             self.page(self.document_index, "Documentação do processo", self.index_body(self.document_index), origin)
+        if self.raci_page is not None:
+            self.page(self.raci_page, "Matriz RACI", matrix_body(self),
+                      (*origin, ("Documentação do processo", self.document_index)),
+                      stylesheets=("raci.css",))
         if self.registry:
             self.registry.history(self)
         self.page(self.overview, "Visão geral", self.overview_body(), origin)
@@ -1337,6 +1348,8 @@ class ProcessReader:
 
     def render_bundle(self):
         assets = ("reader.css", "artifact-conditions.css", "artifact-conditions.js", "changelog.css", "changelog.js", "search.js", "process-reading.js")
+        if self.raci_page is not None:
+            assets += ("raci.css",)
         if self.map_page is not None:
             assets += ("process-map.css", "process-map.js", "playbook.css",
                        "playbook-search.js", "playbook-search.css",

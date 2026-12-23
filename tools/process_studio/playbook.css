@@ -654,6 +654,24 @@ html[data-sg-theme="light"] .map-definition-tooltip { background: var(--sg-surfa
 .phase-activity-roles { margin-block: 12px; }
 .phase-activity-roles h4 { margin: 0 0 8px; font-size: 1rem; color: var(--sg-text); }
 .playbook-home .phase-roles a { gap: 6px; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+html .playbook-home .phase-activity-roles .phase-roles a.phase-role-accountable {
+  background: var(--sg-primary);
+  color: var(--sg-canvas);
+  border-color: var(--sg-primary);
+}
+html .playbook-home .phase-activity-roles .phase-roles a.phase-role-executor {
+  background: transparent;
+  color: var(--sg-text);
+  border-color: var(--sg-secondary);
+}
+.playbook-home .phase-roles a:is(.phase-role-accountable, .phase-role-executor):hover {
+  box-shadow: 0 0 0 1px var(--sg-primary);
+}
+.phase-accountable-letter {
+  padding-inline-start: var(--space-2);
+  border-inline-start: 1px solid currentColor;
+  font-weight: 750;
+}
 .phase-roles .role-portrait { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; flex: none; }
 .phase-flow-anchor { display: block; }
 .playbook-home .phase-records .phase-artifact-detail {

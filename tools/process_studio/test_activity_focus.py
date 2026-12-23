@@ -64,6 +64,8 @@ class ActivityFocusTests(unittest.TestCase):
         self.assertEqual(len(a1["inputs"]), 3)
         d1 = self.focus("D.1")
         self.assertCountEqual(d1["executors"], ["RS", "UX"])
+        self.assertCountEqual(d1["conditional_executors"], ["RS", "UX"])
+        self.assertEqual(a1["conditional_executors"], [])
         self.assertEqual(len(d1["results"]), 3)
         self.assertEqual(d1["other_roles"], ["AN"])
         i3 = self.focus("I.3")
@@ -84,6 +86,31 @@ class InverseFocusTests(unittest.TestCase):
         from tools.process_studio.releases import Registry
         cls.registry = Registry(ROOT / "releases.json")
         cls.reader = cls.registry.readers[VERSION]
+
+    def test_raci_links_and_badges_follow_the_approved_version(self):
+        from tools.process_studio.preview import href
+        from tools.process_studio.releases import Registry
+
+        registry = Registry(ROOT / "releases.json")
+        r = registry.readers[VERSION]
+        files, assets = registry.render()
+        self.assertIn("raci.css", assets)
+        self.assertEqual(r.accountable.keys(), r.activities.keys())
+        self.assertEqual(len(r.accountable), 34)
+        self.assertIn('href="' + href(r.document_index, r.raci_page) + '"', files[r.document_index])
+        matrix = files[r.raci_page]
+        self.assertEqual(matrix.count('class="raci-mark raci-mark-a"'), 35)  # Legend and one per row.
+        for aid in r.activities:
+            self.assertIn(f'id="raci-{aid}"', matrix)
+        self.assertIn("C (consultado) e I (informado) estão a definir.", matrix)
+        self.assertIn("Quem executa e quem responde", files[r.index])
+        self.assertIn('class="phase-role-accountable" aria-label="Revisor técnico, responde pelo resultado"',
+                      files[r.index])
+        self.assertIn('class="phase-role-executor"', files[r.index])
+        for historical in registry.readers.values():
+            if historical is not r:
+                self.assertIsNone(historical.raci_page)
+                self.assertNotIn('class="phase-role-accountable"', files[historical.index])
 
     def test_same_formal_assignments_in_all_three_perspectives(self):
         from tools.process_studio.activity_focus import DECISION_TYPES
