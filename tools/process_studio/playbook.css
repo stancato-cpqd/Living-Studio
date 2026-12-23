@@ -799,6 +799,7 @@ html[data-sg-theme="light"] .map-definition-tooltip { background: var(--sg-surfa
   color: var(--sg-text); font-weight: 650; line-height: 1.4; overflow-wrap: anywhere;
 }
 .playbook-home .phase-section > summary { font-size: 1.125rem; }
+.playbook-home .phase-section > summary::after { top: calc(50% - 5px); }
 .playbook-home .phase-subsection > summary::-webkit-details-marker { display:none; }
 .playbook-home .phase-subsection > summary::after {
   content: ""; position: absolute; top: 17px; right: 5px; width: 7px; height: 7px;
