@@ -58,6 +58,7 @@ def activity_focus(activity, artifacts, roles, relevance=None, *, limit=3):
     flows = {row["artefato_id"]: row for row in activity.get("fluxo_artefatos", ())}
     required = set()
     involved, executors, consulting, decisions = set(), set(), set(), set()
+    regular_executors, regular_consulting = set(), set()
     for key in artifact_ids:
         for interaction in artifacts[key].get("interacoes", ()):
             if interaction["atividade_id"] != aid:
@@ -67,7 +68,8 @@ def activity_focus(activity, artifacts, roles, relevance=None, *, limit=3):
                 for operation in occurrence.get("por_operacao", ()):
                     code = operation["operacao"]
                     actions[key].add(code)
-                    if operation.get("condicional", occurrence.get("condicional")) is False:
+                    regular = operation.get("condicional", occurrence.get("condicional")) is False
+                    if regular:
                         required.add(key)
                     for role in operation.get("responsabilidades", ()):
                         rid, kind = role["papel_id"], role["tipo"]
@@ -75,12 +77,17 @@ def activity_focus(activity, artifacts, roles, relevance=None, *, limit=3):
                         if kind == "executa":
                             if code in RESULT_OPERATIONS:
                                 executors.add(rid)
+                                if regular:
+                                    regular_executors.add(rid)
                             elif code == "U":
                                 consulting.add(rid)
+                                if regular:
+                                    regular_consulting.add(rid)
                         if code in RESULT_OPERATIONS and kind in DECISION_TYPES:
                             decisions.add(rid)
     if not executors and not decisions:
         executors = consulting
+        regular_executors = regular_consulting
     primary = set((relevance or {}).get("artifacts", {}).get("primary", artifact_ids))
     kinds = {key: flow_kind(flows[key], actions[key]) for key in artifact_ids}
     results = [key for key in artifact_ids if kinds[key] == "result"]
@@ -92,6 +99,7 @@ def activity_focus(activity, artifacts, roles, relevance=None, *, limit=3):
                                   key not in primary, not bool(actions[key] & {"C", "P"})))
     return {
         "executors": [key for key in roles if key in executors],
+        "conditional_executors": [key for key in roles if key in executors - regular_executors],
         "decisions": [key for key in roles if key in decisions - executors],
         "other_roles": [key for key in roles if key in involved - executors - decisions],
         "results": results[:limit],
