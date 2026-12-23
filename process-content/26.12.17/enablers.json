@@ -44,7 +44,7 @@
         "Reduzir esforço de integração quando houver capacidades compatíveis",
         "Acelerar entregas sem dispensar critérios de qualidade e segurança"
       ],
-      "orientacao": "Consultar o catálogo e a documentação autorizada da plataforma, verificar aderência, versões, restrições e suporte antes de escolher o reúso. Quando não aplicável, registrar a alternativa técnica proporcionalmente ao risco. O IDP pode ser um meio de acesso; não é a própria plataforma.",
+      "orientacao": "Consultar o catálogo e a documentação autorizada da plataforma, verificar aderência, versões, restrições e suporte antes de escolher o reúso. Quando não aplicável, registrar a alternativa técnica proporcionalmente ao risco. Se nenhuma capacidade da Jataí atender à demanda ou se a cobertura for parcial, procure a liderança da plataforma ou a pessoa responsável pela arquitetura da Jataí para avaliar a viabilidade de incluir a demanda no roadmap.",
       "indicadores": [
         "Taxa de reúso de capacidades aplicáveis",
         "Esforço de implementação e integração",
