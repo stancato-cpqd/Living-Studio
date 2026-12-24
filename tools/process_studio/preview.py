@@ -18,7 +18,7 @@ DESIGN_SYSTEM = Path(__file__).resolve().parents[2] / "design-system"
 STATIC = PurePosixPath("processes", "static")
 PLAYBOOK_ASSETS = {
     "reader.css", "artifact-conditions.css", "artifact-conditions.js", "changelog.css", "changelog.js", "playbook.css", "process-map.js", "map-mascots.js", "process-reading.js", "playbook-search.js", "playbook-search.css",
-    "playbook-library.js", "playbook-library.css", "playbook-terms.js", "role-team.webp",
+    "playbook-library.js", "playbook-library.css", "playbook-terms.js", "role-team.webp", "avatar-framing.css",
 }
 FLOW_LABELS = {
     "entrada": "Entrada",
@@ -235,7 +235,8 @@ def href(page, target):
 
 @cache
 def asset_revision(name):
-    return sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()[:12]
+    path = DESIGN_SYSTEM / name if name == "avatar-framing.css" else Path(__file__).with_name(name)
+    return sha256(path.read_bytes()).hexdigest()[:12]
 
 
 def asset_href(page, name):
@@ -471,7 +472,7 @@ def write_process_files(output, files, extra_assets=()):
     static = output / STATIC
     static.parent.mkdir()
     static.mkdir()
-    for asset in ("tokens.css", "themes.css", "theme.js", "studio_navigation.css", "onboarding.js", "onboarding.css"):
+    for asset in ("tokens.css", "themes.css", "theme.js", "studio_navigation.css", "onboarding.js", "onboarding.css", "avatar-framing.css"):
         copyfile(DESIGN_SYSTEM / asset, static / asset)
     for asset in ("preview.css", *extra_assets):
         target = static / asset

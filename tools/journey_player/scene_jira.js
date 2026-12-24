@@ -71,7 +71,7 @@ function sceneJiraController() {
     '<span class="scene-jira-arrow" aria-hidden="true">→</span><button type="button" class="scene-jira-card" aria-haspopup="dialog">' +
     '<span class="scene-jira-copy"><span class="scene-jira-key"><span data-icon></span><strong data-id></strong></span>' +
     '<span data-title></span><span class="scene-jira-assignee" hidden></span></span>' +
-    '<img alt="" hidden><span class="scene-jira-mark" hidden></span></button></div>';
+    '<span class="avatar-frame jira-avatar-frame" hidden><img alt="" hidden></span><span class="scene-jira-mark" hidden></span></button></div>';
   host.append(root);
   const card = root.querySelector('.scene-jira-card'), drop = root.querySelector('.scene-jira-drop');
   const avatar = card.querySelector('img'), mark = card.querySelector('.scene-jira-mark');
@@ -87,7 +87,10 @@ function sceneJiraController() {
     openAction(beatActions[currentBeat]?.find(action => action.event === root.dataset.event));
   });
   function paintAvatar(id) {
-    const image = id && actorCharacter(id)?.avatar;
+    const character = id && actorCharacter(id);
+    const image = character?.avatar;
+    avatar.parentElement.dataset.character = character?.id || '';
+    avatar.parentElement.hidden = !image;
     if (image && avatar.getAttribute('src') !== image) avatar.src = image;
     if (!image && avatar.hasAttribute('src')) avatar.removeAttribute('src');
     avatar.hidden = !image;

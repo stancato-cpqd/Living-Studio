@@ -173,3 +173,27 @@ html[data-sg-theme="dark"] .timeline-changes { --timeline-document: #80bbb2; }
   .timeline-changes .timeline-change-dot { width:32px; }
 }
 
+
+/* Published player framing: the img retains its ID/actor/source; the frame owns
+   layout, clipping and the speaking ring. The pinned runtime is not changed. */
+.journey-avatar-frame { --avatar-size: 32px; background:#ece5fb; box-shadow:0 0 0 1px #fff; --avatar-ring:146,113,232; --avatar-halo:0; }
+.journey-avatar-frame:has(> img.avatar-ai) { background:#d6f0ed; --avatar-ring:22,124,136; }
+.journey-avatar-frame.avatar-speaking { box-shadow:0 0 0 2px rgba(var(--avatar-ring),.32),0 0 0 5px rgba(var(--avatar-ring),calc(var(--avatar-halo)*.16)),0 0 12px rgba(var(--avatar-ring),calc(var(--avatar-halo)*.4)); }
+body.reduce .journey-avatar-frame.avatar-speaking { box-shadow:0 0 0 1px #fff; }
+.journey-avatar-frame[data-avatar-size="stage"] { --avatar-size: 40px; }
+.journey-avatar-frame[data-avatar-size="detail"] { --avatar-size: 48px; }
+.journey-avatar-frame[data-avatar-size="card"] { --avatar-size: 23px; }
+.owner-group .journey-avatar-frame[data-avatar-size="card"] { --avatar-size: 19px; }
+.plan-name .journey-avatar-frame { --avatar-size: 24px; }
+@media (max-width:700px) {
+  .journey-avatar-frame[data-avatar-size="stage"] { --avatar-size: 30px; }
+  .journey-avatar-frame[data-avatar-size="detail"] { --avatar-size: 40px; }
+}
+/* The runtime has more specific size selectors for images in bubbles/cards. */
+.avatar-frame.journey-avatar-frame > img.character-avatar {
+  width: var(--avatar-scale, 100%);
+  height: var(--avatar-scale, 100%);
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+}

@@ -168,6 +168,8 @@ main[data-process-root] [data-process-pointer-focus]:focus {
 .process-term:is(:hover, :focus-visible) { text-decoration-color: currentColor; }
 [data-progress-controls] { margin-block: var(--space-3); }
 .role-portrait { width: 4.5rem; height: 4.5rem; object-fit: cover; border-radius: var(--radius-control); }
+.role-portrait-frame { --avatar-size: 4.5rem; border-radius: var(--radius-control); }
+.focus-profile-badge .role-portrait-frame { --avatar-size: 24px; border-radius: 50%; }
 .process-result-nav { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-block: var(--space-3); }
 
 /* Artifact actions describe the step, not execution status. */

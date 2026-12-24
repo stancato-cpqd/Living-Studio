@@ -177,6 +177,7 @@ def apply_player_presentation(page, scenario):
     if count != 1:
         raise ValueError("Ponto de integração do onboarding versionado ausente")
     styles = (PLAYER_PRESENTATION / "conversation.css").read_bytes() + b"\n" + (DESIGN_SYSTEM / "themes.css").read_bytes() + b"\n" + (DESIGN_SYSTEM / "player.css").read_bytes()
+    styles += b"\n" + (DESIGN_SYSTEM / "avatar-framing.css").read_bytes()
     styles += b"\n" + (PLAYER_PRESENTATION / "scene_jira.css").read_bytes()
     styles += b"\n" + (DESIGN_SYSTEM / "journey_selector.css").read_bytes()
     styles += b"\n" + (DESIGN_SYSTEM / "onboarding.css").read_bytes()
@@ -259,6 +260,21 @@ autoAdvance.addEventListener('change', () => {
         if count != 1:
             raise ValueError("O player não possui o ponto de integração do controle de fala")
     page = apply_studio_views(page)
+    # Frame the published runtime avatars, retaining original image IDs and actor data.
+    # Explicit integration points keep historical standalone compilers unchanged.
+    for old, new in (
+        (b'<img id="speakerAvatar" class="character-avatar avatar-stage" alt="">',
+         b'<span class="avatar-frame journey-avatar-frame" data-avatar-size="stage"><img id="speakerAvatar" class="character-avatar avatar-stage" alt=""></span>'),
+        (b'return `<img class="character-avatar avatar-${size}',
+         b'return `<span class="avatar-frame journey-avatar-frame" data-avatar-size="${size}" data-character="${esc(c.id)}"><img class="character-avatar avatar-${size}'),
+        (b'src="${c.avatar}">`;', b'src="${c.avatar}"></span>`;'),
+        (b"$('speakerAvatar').dataset.actor=c.id;", b"$('speakerAvatar').dataset.actor=c.id;$('speakerAvatar').parentElement.dataset.character=c.id;"),
+        (b"el.style.setProperty('--avatar-halo',String(on?phase:0));",
+         b"el.style.setProperty('--avatar-halo',String(on?phase:0));if(el.parentElement?.classList.contains('journey-avatar-frame')){el.parentElement.classList.toggle('avatar-speaking',on);el.parentElement.style.setProperty('--avatar-halo',String(on?phase:0));}"),
+    ):
+        if page.count(old) != 1:
+            raise ValueError("Ponto de integração do enquadramento de avatar ausente")
+        page = page.replace(old, new, 1)
     # Update the tour copy for the published player controls.
     for old, new in (
         ("Reproduza, pause, navegue pela timeline, ajuste a velocidade ou acesse diretamente um capítulo.",

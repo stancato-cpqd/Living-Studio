@@ -84,13 +84,17 @@ class SharedCharactersTests(unittest.TestCase):
             image = f'src="papeis/personagens/{name}.webp"'
             self.assertIn(image, gallery)
             self.assertIn(image, development)
-            self.assertIn(f'data-character="{name}"', development)
+            self.assertIn(f'class="avatar-frame map-role-avatar" data-character="{name}"', development)
         for role in ("AR", "REV"):
             self.assertIn('src="personagens/architect.webp"', pages[root / f"{role}.html"])
         self.assertIn('src="personagens/security-specialist.webp"', pages[root / "SEG.html"])
         self.assertIn('src="personagens/sre.webp"', pages[root / "IMP.html"])
         for name in ("frontend", "backend"):
             self.assertIn(f'src="personagens/{name}.webp"', pages[root / "DEV.html"])
+            self.assertIn(f'class="avatar-frame role-portrait-frame" data-character="{name}"',
+                          pages[root / "DEV.html"])
+        self.assertIn("avatar-framing.css", home)
+        self.assertIn("avatar-framing.css", pages[root / "DEV.html"])
         self.assertEqual(pages[root / "personagens/sre.webp"],
                          asset_path(LIBRARY, read_catalog()[1]["sre"]["avatar"]).read_bytes())
 

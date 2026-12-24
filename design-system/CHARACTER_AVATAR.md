@@ -13,3 +13,7 @@ Human: lavender ring. AI: teal ring. The current dialogue's avatar in both views
 Business identities use optional `actorAvatars` in the scenario JSON, mapping event actor IDs to cast IDs. Direct cast IDs are also accepted. Unmapped actors without a matching cast ID retain their textual ID without a portrait. The generic `dev` actor in the Antifraude example is intentionally not mapped to a single character because it spans frontend and backend.
 
 Artifact author and reviewer use current reducer fields; gate decision/opening, solution proposal/decision and defect registration/resolution use the latest matching committed event, never future events. These are participants in recorded actions, not inferred ticket owners.
+
+## Framing in the published platform
+
+Use the Architect v2 avatar (face and shoulders, small headroom) as the visual reference. The shared `avatar-framing.css` frame uses individual zoom/position for nine older human avatars, plus existing SRE centering, so empty transparent margins do not shrink the face. Apply it to the same original WebP in role galleries, chips, details, journey formal context, speech/history, actor details and Jira assignees. Keep the original frame sizes per context, identity, labels, and animated speaking ring. Do not apply human framing to the compact AI/Jataí or to full-body scene/mascot images. Frozen libraries and contracts remain unchanged.

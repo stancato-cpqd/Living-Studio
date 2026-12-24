@@ -346,7 +346,7 @@ class ProcessReader:
         self.files[route] = page_html(
             route, self.index, self.process, title, body, ancestors, identifier,
             states or (label(self.process["estado"], PROCESS_STATES),),
-            navigation=self.navigation, stylesheets=("reader.css", "artifact-conditions.css", *stylesheets), scripts=("process-reading.js", "artifact-conditions.js", *scripts),
+            navigation=self.navigation, stylesheets=("avatar-framing.css", "reader.css", "artifact-conditions.css", *stylesheets), scripts=("process-reading.js", "artifact-conditions.js", *scripts),
             header=header, map_return=self.map_page is not None and route != self.index,
         )
 
@@ -947,9 +947,10 @@ class ProcessReader:
         portraits = []
         for target, name in self.portraits.get(key, ()):
             image = f'<img class="role-portrait" src="{href(route, target)}" alt="{escape(name, quote=True)}" loading="lazy">'
-            if framed:
+            if framed or key in self.role_characters:
                 character = f' data-character="{escape(target.stem, quote=True)}"' if key in self.role_characters else ""
-                image = f'<span class="map-role-avatar"{character}>{image}</span>'
+                frame_class = "map-role-avatar" if framed else "role-portrait-frame"
+                image = f'<span class="avatar-frame {frame_class}"{character}>{image}</span>'
             portraits.append(image)
         return "".join(portraits)
 

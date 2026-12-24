@@ -721,6 +721,7 @@ html .playbook-home .phase-activity-roles .phase-roles a.phase-role-executor {
   font-weight: 750;
 }
 .phase-roles .role-portrait { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; flex: none; }
+.phase-roles .role-portrait-frame { --avatar-size: 26px; border-radius: 50%; }
 .phase-flow-anchor { display: block; }
 .playbook-home .phase-records .phase-artifact-detail {
   margin: 0; min-width: 0;

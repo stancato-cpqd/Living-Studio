@@ -76,8 +76,7 @@ dialog.journey-map-dialog { width:min(62rem, calc(100vw - 32px)); max-width:calc
 .formal-role summary { display:flex; align-items:center; gap:7px; cursor:pointer; min-height:44px; font-weight:600; }
 .formal-role summary::after { content:"⌄"; margin-left:auto; color:var(--sg-secondary); }
 .formal-role[open] summary::after { content:"⌃"; }
-.formal-role .map-role-avatar { display:inline-flex; flex:none; }
-.formal-role .role-portrait { width:36px; height:36px; object-fit:contain; border-radius:50%; background:var(--sg-canvas); }
+.formal-role .map-role-avatar { --avatar-size: 36px; background:var(--sg-canvas); }
 .formal-role.is-scene-role summary { color:var(--sg-primary); }
 .formal-role-context,.formal-role .flow-label { font-size:13px; color:var(--sg-secondary); }
 .journey-process-dialog .activity-description { padding-inline-start:1.35em; margin:8px 0 14px; }

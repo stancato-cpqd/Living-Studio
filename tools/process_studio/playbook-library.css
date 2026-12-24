@@ -58,36 +58,10 @@
 .map-role-card:focus-visible { outline: 2px solid var(--playbook-accent); outline-offset: 2px; }
 .map-role-avatars { display: flex; flex-wrap: wrap; gap: 5px; }
 .map-role-avatar {
-  position: relative;
-  display: block;
-  width: var(--role-avatar-size, 40px);
-  height: var(--role-avatar-size, 40px);
-  overflow: hidden;
+  --avatar-size: var(--role-avatar-size, 40px);
   border: 1px solid #bfa0fe;
-  border-radius: var(--radius-pill);
   background: #211631;
 }
-.map-role-avatar img {
-  position: absolute;
-  left: 50%;
-  bottom: 0;
-  translate: var(--avatar-x, -50%) var(--avatar-y, 0%);
-  width: var(--avatar-scale, 100%);
-  height: var(--avatar-scale, 100%);
-  border-radius: 0;
-  object-fit: cover;
-}
-/* Match the architect's headroom and shoulder framing using the original WebPs. */
-.map-role-avatar[data-character="backend"] { --avatar-scale: 140%; --avatar-x: -48%; --avatar-y: 17%; }
-.map-role-avatar[data-character="business-analyst"] { --avatar-scale: 140%; --avatar-x: -42%; --avatar-y: 18%; }
-.map-role-avatar[data-character="client"] { --avatar-scale: 139%; --avatar-x: -41%; --avatar-y: 17%; }
-.map-role-avatar[data-character="devops"] { --avatar-scale: 159%; --avatar-x: -40%; --avatar-y: 21%; }
-.map-role-avatar[data-character="facilitator"] { --avatar-scale: 171%; --avatar-x: -36%; --avatar-y: 23%; }
-.map-role-avatar[data-character="frontend"] { --avatar-scale: 136%; --avatar-x: -51%; --avatar-y: 17%; }
-.map-role-avatar[data-character="product-designer"] { --avatar-scale: 139%; --avatar-x: -51%; --avatar-y: 17%; }
-.map-role-avatar[data-character="product-lead"] { --avatar-scale: 147%; --avatar-x: -43%; --avatar-y: 18%; }
-.map-role-avatar[data-character="qa"] { --avatar-scale: 159%; --avatar-x: -42%; --avatar-y: 21%; }
-.map-role-avatar[data-character="sre"] { --avatar-x: -54%; }
 .map-role-card > small { color: #d8beef; }
 .map-role-content {
   --role-accent: var(--playbook-accent, var(--sg-primary));

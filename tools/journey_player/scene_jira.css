@@ -29,7 +29,7 @@
 .scene-jira-copy strong { display: block; color: var(--sg-primary,#7951cb); font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .scene-jira-copy :is([data-title], .scene-jira-assignee) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 11px; font-weight: 600; }
 .scene-jira-copy [hidden] { display: none; }
-.scene-jira-card img { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; }
+.scene-jira-card .jira-avatar-frame { --avatar-size: 22px; }
 .scene-jira-card img[hidden] { display: none; }
 @media (max-width: 600px) {
   .scene-jira-overlay { width: min(80%, 310px); font-size: 11px; padding: 2px 2px 3px; }
@@ -37,7 +37,7 @@
   .scene-jira-track { height: 46px; margin-top: 2px; }
   .scene-jira-card, .scene-jira-drop { height: 42px; top: 2px; }
   .scene-jira-card { padding: 4px; }
-  .scene-jira-card img { width: 17px; height: 17px; }
+  .scene-jira-card .jira-avatar-frame { --avatar-size: 17px; }
 }
 
 /* Other committed changes use one centered card, never a duplicate board. */

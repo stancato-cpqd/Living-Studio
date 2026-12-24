@@ -4,6 +4,28 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 
+def verify_avatar_frames(page, is_journey):
+    if is_journey:
+        assert page.locator(".journey-avatar-frame > #speakerAvatar").count() == 1
+    # Check the real rendered geometry, in both browsers/themes and at both widths.
+    # The mask size is fixed; it is the image inside that must be enlarged.
+    problems = page.evaluate("""() => {
+      const legacy = new Set(['backend','business-analyst','client','devops','facilitator',
+        'frontend','product-designer','product-lead','qa']);
+      return [...document.querySelectorAll('.avatar-frame')].flatMap(frame => {
+        const image = frame.querySelector(':scope > img');
+        if (!image || !frame.clientWidth || !frame.clientHeight || image.hidden) return [];
+        const style = getComputedStyle(image);
+        const expected = legacy.has(frame.dataset.character) ? 1.3 : 0.99;
+        return (parseFloat(style.width) + 1 < frame.clientWidth * expected
+          || getComputedStyle(frame).overflow !== 'hidden')
+            ? [{character: frame.dataset.character, image: style.width, mask: frame.clientWidth}]
+            : [];
+      });
+    }""")
+    assert not problems, problems
+
+
 def verify(site, engine):
     journeys = sorted((site / "journeys").glob("*.html"))
     releases = sorted((site / "processes").glob("*/*/historico.html"))
@@ -24,6 +46,7 @@ def verify(site, engine):
                         page.locator("#journey" if is_journey else ".playbook-panel-header .release-nav").first.wait_for(state="visible")
                         assert page.locator("html").get_attribute("data-sg-theme") == theme, (path, theme)
                         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"), (path, width)
+                        verify_avatar_frames(page, is_journey)
                         assert not errors, (path, errors)
                     context.close()
                     print(engine, theme, width, len(journeys), len(releases), flush=True)
