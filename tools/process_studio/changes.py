@@ -408,7 +408,10 @@ def build_snapshot(reader):
         enabler_notes = []
         if ai_parts:
             enabler_notes.append("IA-Assisted: " + " ".join(ai_parts))
+        gains = reader.enabler_gains.get(aid, {})
         for eid, note in sorted((reader.enabler_guidance.get(aid) or {}).items()):
+            if eid in gains:
+                continue
             ename = reader.enablers.get(eid, {}).get("nome", eid)
             val = humanize_value(note)
             if val:
@@ -425,6 +428,8 @@ def build_snapshot(reader):
             "Aplicabilidade": "\n".join(app_parts) if app_parts else None,
             "Guias associados": guides or None,
             "Orientações de habilitadores": enabler_notes or None,
+            "Ganhos dos habilitadores": [f"{reader.enablers[eid]['nome']}: {entry['texto']}"
+                                         for eid, entry in sorted(gains.items())] or None,
             "Referências externas": humanize_value(act.get("referencias_externas_contextuais")),
         }
         put(

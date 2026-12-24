@@ -184,6 +184,8 @@ class ProcessReader:
         self.enabler_methods = model.get("enabler_methods", {})
         self.enabler_guidance = enablers.get("orientacoes", {})
         self.enabler_inverse = enablers.get("inverso", {})
+        self.enabler_gains = enablers.get("ganhos", {})
+        self.enabler_process_guidance = enablers.get("orientacoes_processo", {})
         self.enabler_ai_blocks = enablers.get("blocos_ia", {})
         self.enabler_index = root / "habilitadores" / "index.html"
         self.enabler_pages = {key: self.enabler_index.parent / (segment(key) + ".html") for key in self.enablers}
@@ -1108,7 +1110,9 @@ class ProcessReader:
                 add("Trecho", key, title, block["texto"], self.block_target(key), key, **fields)
         for key, (section_id, heading) in self.activity_index.items():
             row = self.activities[key]
-            add("Atividade", key, row["nome"], row.get("resultado_esperado", ""), self.section_pages[section_id], heading,
+            activity_text = " ".join([row.get("resultado_esperado", ""),
+                                      *(entry["texto"] for entry in self.enabler_gains.get(key, {}).values())])
+            add("Atividade", key, row["nome"], activity_text, self.section_pages[section_id], heading,
                 atividade=key, **station_fields(section_id))
             for rule in self.exceptions_by_activity.get(key, ()):
                 artifact = self.artifacts[rule["artefato_id"]]["nome"]
@@ -1122,7 +1126,10 @@ class ProcessReader:
         for key, row in self.roles.items():
             add("Papel", key, row["nome"], "", self.role_pages[key])
         for key, row in self.enablers.items():
-            add("Habilitador", key, row["nome"], " ".join([row["descricao"], row["proposito"], *row["beneficios"]]), self.enabler_pages[key])
+            contexts = [ref[key]["texto"] for index in (self.enabler_gains, self.enabler_process_guidance)
+                        for ref in index.values() if key in ref]
+            add("Habilitador", key, row["nome"], " ".join([row["descricao"], row["proposito"],
+                                                          *row["beneficios"], *contexts]), self.enabler_pages[key])
         for key, row in self.enabler_methods.items():
             add("Habilitador", key, row["nome"], " ".join([
                 row["descricao"], row["orientacao"], *row.get("palavras_chave", ()),

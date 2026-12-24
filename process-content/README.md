@@ -21,6 +21,16 @@ A extensão visual `artifact-types.json` ao lado da fonte formal classifica cada
 
 A extensão versionada `enablers.json` é parte da fonte de leitura da versão e contém o catálogo, orientações de macroatividades e orientações complementares de atividades por ID. As orientações existentes IA-assisted por atividade são extraídas diretamente dos blocos ativos de `process.json`, preservando as âncoras. O adaptador verifica ID/versão, fichas, referências e orientações, gera os vínculos inversos em memória e registra o hash da extensão. Não mantenha listas de ocorrências duplicadas. Em 0.12, o escopo é IA-assisted e Jataí; não incluir ferramentas operacionais. Benefícios são qualitativos e indicadores são candidatos, não resultados medidos. A extensão não modifica o estado normativo nem exige adoção indiscriminada.
 
+### Orientações do processo e ganhos do Jataí (26.12.18+)
+
+Quando um habilitador distingue dever da equipe e contribuição à produtividade, mantenha as duas relações independentes. No caso do Jataí:
+- As ações específicas da equipe são parágrafos ativos da atividade no `process.json`. Em `enablers.json`, `orientacoes_processo` mapeia atividade → habilitador → ID desse bloco; não copie a redação. O adaptador valida que o bloco pertence ao contexto e identifica o habilitador. A ficha deriva as orientações e seus links desses blocos.
+- `ganhos` mapeia atividade → habilitador → texto do ganho concreto, qualitativo. Um ganho não cria uma regra do processo. Os badges, destaques, percursos do mapa e vínculos de habilitador nas jornadas representam os ganhos, não os deveres da equipe. Não registre uma associação apenas por causa de um padrão transversal.
+- `orientacoes` mantém a semântica das orientações legadas e das orientações macro de IA-assisted; os blocos formais de IA-assisted continuam extraídos sem duplicação. Não misture ganhos e orientação legada para o mesmo habilitador na mesma revisão.
+- A ficha e a documentação mostram as duas perspectivas com os mesmos textos de origem. As orientações gerais de utilização permanecem na ficha. Não atribua ao Jataí ferramentas de testes que não disponibiliza nem responsabilidade pela decisão de release; não trate os ganhos como resultados medidos.
+
+Na revisão 26.12.18, a matriz cobre as 32 subatividades: 15 têm orientação específica da equipe, 18 têm ganho concreto, uma tem apenas orientação, quatro têm somente ganho e 13 não têm associação específica. Todas as cinco atividades de Disponibilizar Release permanecem sem associação específica ao Jataí.
+
 ## Publicação multiversão
 
 releases.json segue contracts/process-releases.schema.json. A 0.12 é legada. Use AA.M.N, mês sem zero inicial e revisão mensal desde zero. A primeira transição pode manter o sequencial de dezembro. Cadastre previousVersion apontando para a predecessora publicada. Apenas published autoriza gerar páginas. Draft e review ficam fora do site. Mantenha minutas restritas fora do repositório público.
