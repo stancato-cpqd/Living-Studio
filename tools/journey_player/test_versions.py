@@ -697,6 +697,43 @@ def assert_sticky_directory(page, width):
       return link.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
     }""")
     page.keyboard.press("Escape")
+    picker.click()
+    version_link = header.locator(".release-options a[data-release-switch]:not([aria-current])").first
+    destination = version_link.evaluate("link => link.href")
+    version_link.click()
+    page.wait_for_url(destination)
+
+
+def assert_release_picker_touch(browser, versions, theme):
+    # Touch-enabled mobile context, including WebKit: a real tap must navigate
+    # even when focus moves to the page before the click is dispatched.
+    page = browser.new_page(viewport={"width": 390, "height": 844},
+                            is_mobile=True, has_touch=True,
+                            color_scheme=theme, reduced_motion="reduce")
+    try:
+        for i, source in enumerate(versions):
+            page.goto(source.with_name("index.html").resolve().as_uri() + "?skipTour=1")
+            notice = page.locator(".release-notice-close")
+            if notice.is_visible():
+                notice.tap()
+            picker = page.locator(".playbook-panel-header .release-picker")
+            trigger = picker.locator("summary")
+            trigger.tap()
+            options = picker.locator("a[data-release-switch]")
+            destination = versions[(i + 1) % len(versions)].with_name("index.html").resolve().as_uri()
+            target = next(option for option in options.all()
+                          if option.evaluate("a => a.href") == destination)
+            if i == 0:
+                # Reproduce the intermediate focus event even on engines that
+                # do not emit it naturally when tapping a version link.
+                target.evaluate("""a => a.addEventListener('pointerdown', () => {
+                  document.body.dispatchEvent(new FocusEvent('focusin', {bubbles: true}));
+                }, {once: true})""")
+            target.tap()
+            page.wait_for_url(destination)
+            assert page.locator(".release-options a[aria-current=true]").evaluate("a => a.href") == destination
+    finally:
+        page.close()
 
 
 def assert_sticky_title(title, width):
@@ -804,6 +841,8 @@ def verify(site, engine='both', selected_theme=None):
             browser = pw.chromium.launch()
             verify_bmad(browser, site, themes)
             for theme in themes:
+                if len(versions) > 1:
+                    assert_release_picker_touch(browser, versions, theme)
                 for width in (320,768,1440):
                     context = browser.new_context(viewport={"width":width,"height":880},
                                                   color_scheme=theme,reduced_motion="reduce")
@@ -877,6 +916,8 @@ def verify(site, engine='both', selected_theme=None):
             browser = pw.webkit.launch()
             verify_bmad(browser, site, themes)
             for theme in themes:
+                if len(versions) > 1:
+                    assert_release_picker_touch(browser, versions, theme)
                 for width in (320, 390, 1440):
                     page = browser.new_page(viewport={"width":width, "height":880},
                                             color_scheme=theme, reduced_motion="reduce")
