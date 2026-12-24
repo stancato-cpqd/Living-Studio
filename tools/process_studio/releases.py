@@ -53,6 +53,22 @@ def published(data):
 
 
 
+
+def validate_raci_continuity(versions, directory):
+    """Never silently drop an approved RACI in a published successor."""
+    for version, row in versions.items():
+        previous = row.get("previousVersion")
+        if not previous:
+            continue
+        previous_profile = directory / "raci" / f"{previous}.json"
+        successor_profile = directory / "raci" / f"{version}.json"
+        if previous_profile.is_file() and not successor_profile.is_file():
+            raise ValueError(
+                f"{version}: falta raci/{version}.json; a predecessora {previous} possui RACI. "
+                "Revise e cadastre um perfil explícito para a sucessora antes de publicar."
+            )
+
+
 def release_states(versions, current):
     editions = list(versions)
     position = editions.index(current)
@@ -118,6 +134,7 @@ class Registry:
         self.current = data["currentVersion"]
         self.identity = segment(data["processId"])
         self.rows = published(data)
+        validate_raci_continuity(self.rows, path.parent)
         self.states = release_states(self.rows, self.current)
         self.readers, self.notes, self.linked, self.references = {}, {}, {}, {}
         for v, row in self.rows.items():
