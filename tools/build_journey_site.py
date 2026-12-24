@@ -68,7 +68,10 @@ def write_site_update(output):
     (output / "site-version.json").write_text(json.dumps({"version": version}) + "\n", encoding="utf-8")
 
 
-def build(source, output, *, process_source=None, map_profile=None, process_release=None, registry=None):
+def build(source, output, *, process_source=None, map_profile=None, process_release=None, registry=None,
+          preview_relationship_map=False):
+    if preview_relationship_map and registry is None:
+        raise ValueError("--preview-relationship-map requer --registry")
     if registry:
         from tools.process_studio.releases import Registry
         if process_source or process_release or map_profile or output.exists():
@@ -82,6 +85,9 @@ def build(source, output, *, process_source=None, map_profile=None, process_rele
             write_process_files(staged, files, extra_assets=assets)
             write_site_update(staged)
             write_process_redirect(staged, readers.index)
+            if preview_relationship_map:
+                from tools.process_studio.relationship_map import write_preview
+                write_preview(staged, readers)
             staged.rename(output)
         print(f"{count} jornadas, {len(readers.readers)} versões.")
         return
@@ -124,6 +130,8 @@ if __name__ == "__main__":
     parser.add_argument("--map-profile", type=Path, help="perfil local opcional do mapa")
     parser.add_argument("--process-release", type=Path, help="registro opcional de publicação do processo")
     parser.add_argument("--registry", type=Path)
+    parser.add_argument("--preview-relationship-map", action="store_true",
+                        help="Gera a prévia local do mapa 3D sem links nas páginas existentes")
     args = parser.parse_args()
     if not args.source.is_dir():
         parser.error(f"Pasta de jornadas inexistente: {args.source}")
@@ -133,6 +141,7 @@ if __name__ == "__main__":
         parser.error("--map-profile requer --process-source")
     try:
         build(args.source, args.output, process_source=args.process_source, map_profile=args.map_profile,
-              process_release=args.process_release, registry=args.registry)
+              process_release=args.process_release, registry=args.registry,
+              preview_relationship_map=args.preview_relationship_map)
     except (OSError, ValueError, RecursionError) as exc:
         parser.exit(1, f"Build indisponível: {exc}\n")
