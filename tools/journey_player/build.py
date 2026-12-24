@@ -268,12 +268,25 @@ autoAdvance.addEventListener('change', () => {
         (b'return `<img class="character-avatar avatar-${size}',
          b'return `<span class="avatar-frame journey-avatar-frame" data-avatar-size="${size}" data-character="${esc(c.id)}"><img class="character-avatar avatar-${size}'),
         (b'src="${c.avatar}">`;', b'src="${c.avatar}"></span>`;'),
-        (b"$('speakerAvatar').dataset.actor=c.id;", b"$('speakerAvatar').dataset.actor=c.id;$('speakerAvatar').parentElement.dataset.character=c.id;"),
         (b"el.style.setProperty('--avatar-halo',String(on?phase:0));",
          b"el.style.setProperty('--avatar-halo',String(on?phase:0));if(el.parentElement?.classList.contains('journey-avatar-frame')){el.parentElement.classList.toggle('avatar-speaking',on);el.parentElement.style.setProperty('--avatar-halo',String(on?phase:0));}"),
     ):
         if page.count(old) != 1:
             raise ValueError("Ponto de integração do enquadramento de avatar ausente")
+        page = page.replace(old, new, 1)
+    # Contract 1.2 uses a local avatar variable and hides the photo on narration.
+    if b"avatar.hidden=narration;" in page:
+        speaker_patches = (
+            (b"avatar.hidden=narration;", b"avatar.hidden=narration;avatar.parentElement.hidden=narration;"),
+            (b"avatar.dataset.actor=c.id;", b"avatar.dataset.actor=c.id;avatar.parentElement.dataset.character=c.id;"),
+        )
+    else:
+        speaker_patches = (
+            (b"$('speakerAvatar').dataset.actor=c.id;", b"$('speakerAvatar').dataset.actor=c.id;$('speakerAvatar').parentElement.dataset.character=c.id;"),
+        )
+    for old, new in speaker_patches:
+        if page.count(old) != 1:
+            raise ValueError("Ponto de integração do avatar do falante ausente")
         page = page.replace(old, new, 1)
     # Update the tour copy for the published player controls.
     for old, new in (
