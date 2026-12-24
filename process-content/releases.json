@@ -79,6 +79,19 @@
         "artifact-types.json",
         "guides.json"
       ]
+    },
+    {
+      "version": "26.12.18",
+      "previousVersion": "26.12.17",
+      "publicationStatus": "published",
+      "publishedAt": "2026-12-24",
+      "required": [
+        "presentation.json",
+        "role-map.json",
+        "enablers.json",
+        "artifact-types.json",
+        "guides.json"
+      ]
     }
   ]
 }

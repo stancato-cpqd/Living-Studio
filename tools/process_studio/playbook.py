@@ -161,7 +161,8 @@ def phase_enabler_badges(reader, page, target):
         entry = reader.enabler_guidance.get(target, {}).get(key)
         if not entry:
             continue
-        details = [{"operation": row["nome"], "description": entry["texto"]}]
+        operation = row["nome"] + (" — ganho" if key in reader.enabler_gains.get(target, {}) else "")
+        details = [{"operation": operation, "description": entry["texto"]}]
         for method in reader.enabler_methods.values():
             if method["habilitador"] == key and target in method["orientacoes"]:
                 details.append({"operation": method["nome"], "responsibility": method_support(method, target),
@@ -278,7 +279,8 @@ def phase_focused_activity(reader, key, identifier, prefix, flow_id, description
         + phase_subsection("Aplicabilidade", "filter", applies, collapsible=True)
         + phase_subsection("Orientações", "checklist", paragraph(flow_note) + orientation, collapsible=True)
         + enablers.replace('class="enabler-group"', 'class="enabler-context-details"').replace(
-            '<span>Habilitadores</span>', '<span>Orientações dos habilitadores</span>')
+            '<span>Habilitadores</span>', '<span>Habilitadores</span>' if reader.enabler_gains
+            else '<span>Orientações dos habilitadores</span>')
         + phase_subsection("Regras de exceção", "checklist", exceptions, collapsible=True)
         + guides
     )
