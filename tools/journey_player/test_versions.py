@@ -676,6 +676,7 @@ def assert_sticky_directory(page, width):
         header_before = header.bounding_box()
         page_y = page.evaluate("scrollY")
         box = sidebar.bounding_box()
+        assert abs(header_before["y"] - box["y"] - 1) <= 1, {"header": header_before, "sidebar": box}
         page.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
         page.mouse.wheel(0, 10000)
         page.wait_for_function("""() => {
