@@ -104,7 +104,7 @@ def phase_role_links(reader, role_ids, activity_id=None, macro_id=None, *, class
                       if role == accountable else "")
         accessible = f' aria-label="{name}, responde pelo resultado"' if role == accountable else ""
         link = (f'<a data-map-role="{escape(role, quote=True)}"{context}{kind}{accessible} '
-                f'href="{href(reader.index, reader.role_pages[role])}">{portrait}<span>{name}</span>{assignment}</a>')
+                f'href="{href(reader.index, reader.role_pages[role])}">{portrait}<span data-role-label>{name}</span>{assignment}</a>')
         links.append((role, link))
     def wrap(items):
         return '<div class="phase-roles">' + "".join(items) + '</div>' if items else ""

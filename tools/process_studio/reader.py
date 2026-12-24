@@ -870,7 +870,7 @@ class ProcessReader:
                 badge = (f'<a class="focus-profile-badge" data-map-role="{escape(rid, quote=True)}" '
                          f'data-role-activity="{escape(aid, quote=True)}"{context} '
                          f'href="{href(route, self.role_pages[rid])}">{self.role_portrait(route, rid)}'
-                         f'<span>{escape(role)}</span></a>')
+                         f'<span data-role-label>{escape(role)}</span></a>')
                 assignments.append(f'<li class="compact-badge">{badge}{self.profile_operations(groups, role, input_text=input_only)}</li>')
             detail = ('<ul class="focus-profile-results">' + "".join(assignments) + '</ul>') if assignments else (
                 f'<p class="focus-profile-empty">Responsável não especificado na operação.</p>'

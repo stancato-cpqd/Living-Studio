@@ -85,7 +85,11 @@ def verify(site):
                                 group = panel.locator('.phase-activity details.phase-relevance[data-relevance=roles], '
                                                       '.phase-activity .phase-complementary details:has(.artifact-result-link)').first
                                 if group.count():
-                                    role = group.locator("[data-map-role] > span, .artifact-result-link > span").first.text_content().strip()
+                                    # Select the semantic label, not the decorative avatar frame
+                                    # (or the accountable-role badge). Keep exercising the real search.
+                                    role = group.locator(
+                                        "[data-map-role] > [data-role-label], .artifact-result-link > span"
+                                    ).first.text_content().strip()
                                     assert role, (station, "nome de papel vazio")
                                     aid = group.evaluate("(e) => e.closest('[data-search-activity]').dataset.searchActivity")
                                     term = unicodedata.normalize("NFD", role.lower())
