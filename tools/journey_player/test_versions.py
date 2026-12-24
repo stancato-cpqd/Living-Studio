@@ -600,8 +600,16 @@ def assert_focused_motion(page, file, width):
     assert_sticky_title(page.locator("[data-station-detail]:visible .phase-heading"), width)
     back.press("Enter")
     page.wait_for_function("""({initial,width}) => {
-      const restored = document.querySelector(width >= 840 ? '.map-sidebar' : '.map-viewport').getBoundingClientRect();
-      return Math.abs((width >= 840 ? restored.width : restored.height) - initial) <= 1;
+      const layout = document.querySelector('.map-layout');
+      const viewport = document.querySelector('.map-viewport');
+      const restored = (width >= 840 ? document.querySelector('.map-sidebar') : viewport).getBoundingClientRect();
+      // Geometry can be within 1px while the CSS transition is still running,
+      // especially in Chromium. Wait for its actual completion before sampling
+      // the stationary panels; do not wait for the animated map characters.
+      const layoutSettled = [layout, viewport].every(node =>
+        node.getAnimations().every(animation => animation.playState === 'finished' ||
+                                              animation.playState === 'idle'));
+      return layoutSettled && Math.abs((width >= 840 ? restored.width : restored.height) - initial) <= 1;
     }""", arg={"initial":initial,"width":width})
     assert first_phase.evaluate("link => link === document.activeElement")
     assert_sticky_directory(page, width)
@@ -631,8 +639,10 @@ def assert_sticky_directory(page, width):
         page.mouse.wheel(0, 10000)
         page.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
         assert page.evaluate("scrollY") == page_y
-        assert map_panel.bounding_box() == map_before
-        assert header.bounding_box() == header_before
+        map_after = map_panel.bounding_box()
+        header_after = header.bounding_box()
+        assert map_after == map_before, {"before": map_before, "after": map_after}
+        assert header_after == header_before, {"before": header_before, "after": header_after}
     picker.press("Enter")
     expect(header.locator(".release-options")).to_be_visible()
     assert header.locator(".release-options a").first.evaluate("""link => {
