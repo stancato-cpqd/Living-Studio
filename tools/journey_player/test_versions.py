@@ -5,6 +5,7 @@ from pathlib import Path
 import faulthandler
 from io import BytesIO
 from PIL import Image
+import re
 import sys
 from threading import Thread
 from playwright.sync_api import expect, sync_playwright
@@ -264,7 +265,15 @@ def assert_macro_hierarchy(page):
             const artifacts = details.querySelector('.activity-artifacts');
             for (const menu of details.querySelectorAll('.phase-subsection[open], .phase-subsection'))
               if (menu.tagName === 'DETAILS') menu.open = true;
-            return groups.length <= 1 && entries.every(e => group && (group.contains(e) || e.closest(".enabler-context-details"))) &&
+            const focused = details.querySelector('.phase-focused-results');
+            const enablersValid = focused
+              ? groups.length <= 1 && entries.length === 0 && !details.querySelector('.enabler-context-details') &&
+                (!group || !!group.querySelector('.enabler-badge-list')) &&
+                [...details.querySelectorAll('.enabler-badge')].every(badge =>
+                  !!badge.dataset.badgeContext &&
+                  details.querySelectorAll('.enabler-badge[data-enabler-link="' + badge.dataset.enablerLink + '"]').length === 1)
+              : groups.length <= 1 && entries.every(e => group && group.contains(e));
+            return enablersValid &&
                    (!group || !roles || !!(roles.compareDocumentPosition(group) & Node.DOCUMENT_POSITION_FOLLOWING)) &&
                    (!artifacts || getComputedStyle(artifacts).borderTopWidth === '0px') &&
                    [...details.querySelectorAll('.phase-focused-inputs > h4 > svg')].every(e => {
@@ -392,11 +401,13 @@ def assert_bmad_navigation(page, index, theme):
     summary = activity.locator('details > summary').first
     page.locator('.playbook-phases [data-map-select="D"]').click()
     summary.click()
-    complementary = activity.locator('.phase-complementary > summary')
-    if complementary.count():
-        complementary.click()
-    activity.locator('.enabler-context-details summary, .enabler-group summary').click()
-    origin = activity.get_by_role('link', name='BMAD Method', exact=True)
+    if activity.locator('.phase-focused-results').count():
+        origin = activity.locator('.enabler-badge[data-enabler-link="ai-assisted"]')
+        expect(origin).to_have_attribute('href', re.compile(r'#method-bmad--D\.4$'))
+        assert not activity.locator('.enabler-context-details').count()
+    else:
+        activity.locator('.enabler-group summary').click()
+        origin = activity.get_by_role('link', name='BMAD Method', exact=True)
     origin.press("Enter")
     context = method.locator('[id="method-bmad--D.4"]')
     expect(context).to_be_focused()
@@ -441,12 +452,45 @@ def assert_bmad_navigation(page, index, theme):
     assert_entity_geometry(entity_dialog)
 
 
+def assert_jatai_activity_tooltip(page, index, theme):
+    """Real mouse/touch tooltip and the single existing orientation list."""
+    page.goto(index + "?skipTour=1")
+    assert page.locator("html").get_attribute("data-sg-theme") == theme
+    page.locator('.playbook-phases [data-map-select="P"]').click()
+    activity = page.locator('[data-search-activity="P.1"]')
+    activity.locator('details > summary').first.click()
+    badge = activity.locator('.enabler-badge[data-enabler-link="jatai"]')
+    expect(badge).to_have_count(1)
+    gain = "Acelera a definição da arquitetura por meio de arquiteturas de referência, componentes integrados e decisões arquiteturais reutilizáveis."
+    if page.evaluate("navigator.maxTouchPoints > 0"):
+        badge.tap()
+    else:
+        badge.hover()
+    tooltip = page.locator('#responsibility-tooltip')
+    expect(tooltip).to_be_visible()
+    expect(tooltip).to_contain_text(gain)
+    expect(tooltip).not_to_contain_text("Consultar capacidades reutilizáveis")
+    expect(tooltip).not_to_contain_text("Identificar gaps")
+    page.keyboard.press('Escape')
+    activity.locator('.phase-complementary > summary').click()
+    orientation = activity.locator('.phase-complementary > .phase-subsection-body > details.phase-subsection').filter(
+        has=page.locator('summary > span', has_text=re.compile(r'^Orientações$')))
+    # Only the existing orientation disclosure contains the authored bullet.
+    expect(orientation).to_have_count(1)
+    orientation.locator('summary').click()
+    entry = orientation.locator('ul.activity-description > li').filter(has_text="Identificar gaps")
+    expect(entry).to_have_count(1)
+    expect(entry).to_be_visible()
+    expect(activity.locator('.enabler-context-details, .enabler-guidance')).to_have_count(0)
+    assert gain not in activity.inner_text()
+
+
 def verify_bmad(browser, site, themes):
     server = ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=str(site)))
     thread = Thread(target=server.serve_forever, daemon=True)
     thread.start()
     try:
-        for version in ("26.12.15", "26.12.16"):
+        for version in ("26.12.15", "26.12.16", "26.12.18"):
             index = f"http://127.0.0.1:{server.server_port}/processes/cpqd-desenvolver-software/{version}/index.html"
             for theme in themes:
                 for width in (390, 1440):
@@ -456,7 +500,10 @@ def verify_bmad(browser, site, themes):
                     errors = []
                     page.on("pageerror", lambda exc: errors.append(str(exc)))
                     try:
-                        assert_bmad_navigation(page, index, theme)
+                        if version == "26.12.18":
+                            assert_jatai_activity_tooltip(page, index, theme)
+                        else:
+                            assert_bmad_navigation(page, index, theme)
                         assert not errors, errors
                         print("BMAD", version, browser.browser_type.name, theme, width, flush=True)
                     finally:
