@@ -472,8 +472,7 @@ def assert_jatai_activity_tooltip(page, index, theme):
     expect(tooltip).not_to_contain_text("Consultar capacidades reutilizáveis")
     expect(tooltip).not_to_contain_text("Identificar gaps")
     page.keyboard.press('Escape')
-    activity.locator('.phase-complementary > summary').click()
-    orientation = activity.locator('.phase-complementary > .phase-subsection-body > details.phase-subsection').filter(
+    orientation = activity.locator(':scope > details > details.phase-subsection').filter(
         has=page.locator('summary > span', has_text=re.compile(r'^Orientações$')))
     # Only the existing orientation disclosure contains the authored bullet.
     expect(orientation).to_have_count(1)

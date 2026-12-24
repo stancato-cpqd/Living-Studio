@@ -25,7 +25,7 @@ class RelevanceTests(unittest.TestCase):
                 for key, macro in reader.macros.items():
                     html = phase_detail(reader, key, 1, len(reader.macros))
                     if reader.show_responsibility_badges:
-                        self.assertIn("Mais detalhes", html)
+                        self.assertNotIn("Mais detalhes", html)
                         self.assertNotIn('class="phase-records"', html)
                         self.assertIn("Documentação da macroatividade", html)
                         self.assertIn("Artefatos resultantes", html)
@@ -43,8 +43,18 @@ class RelevanceTests(unittest.TestCase):
                             focus = activity_focus(activity, reader.artifacts, reader.roles, groups)
                             part = html.split(f'data-search-activity="{aid}"', 1)[1].split("</details></li>", 1)[0]
                             self.assertIn('class="activity-artifacts phase-focused-results"', part)
-                            self.assertIn('class="phase-subsection phase-complementary"', part)
-                            visible, details = part.split('class="phase-subsection phase-complementary"', 1)
+                            self.assertNotIn('phase-complementary', part)
+                            visible = re.sub(r'<details class="phase-relevance phase-more".*?</details>', '', part, flags=re.S)
+                            visible = re.sub(r'<details class="phase-subsection"><summary>.*?</details>', '', visible, flags=re.S)
+                            for kind, ids, link_class in (
+                                ("inputs", focus["other_inputs"], "artifact-input-link"),
+                                ("results", focus["other_results"], "artifact-result-link"),
+                            ):
+                                additional = re.findall(r'<details class="phase-relevance phase-more" data-activity-more="' + kind + r'">(.*?)</details>', part, re.S)
+                                self.assertEqual(len(additional), bool(ids), (aid, kind))
+                                if ids:
+                                    self.assertEqual(additional[0].count(f'class="{link_class}"'), len(ids))
+                                    self.assertIn(f"Mais {len(ids)} ", additional[0])
                             self.assertLessEqual(visible.count('class="artifact-result-link"'), 3)
                             self.assertEqual(part.count('class="artifact-result-link"'),
                                              len(focus["results"] + focus["other_results"]))
@@ -81,7 +91,7 @@ class RelevanceTests(unittest.TestCase):
                                 link = href(reader.index, reader.artifact_pages[art])
                                 self.assertNotIn(f'class="artifact-result-link" href="{link}"', part)
                             self.assertNotIn("Aplicabilidade</span>", visible)
-                            self.assertIn("Aplicabilidade</span>", details)
+                            self.assertIn("Aplicabilidade</span>", part)
                         role_html = phase_activity_roles(reader, aid)
                         self.assertEqual('data-relevance="roles"' in role_html,
                                          bool(groups["roles"]["secondary"]))

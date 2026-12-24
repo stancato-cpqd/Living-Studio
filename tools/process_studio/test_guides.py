@@ -200,9 +200,6 @@ class GuidesTests(unittest.TestCase):
                             phase = page.locator('[data-station-detail="D"]')
                             task = phase.locator('[data-search-activity="D.1"]')
                             task.locator("summary").first.press("Enter")
-                            complementary = task.locator(".phase-complementary > summary")
-                            if complementary.count():
-                                complementary.press("Enter")
                             task.locator(".guide-links summary").press("Enter")
                             local_guide = task.locator(".guide-links a").first
                             local_guide.wait_for()
