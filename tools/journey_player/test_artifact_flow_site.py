@@ -59,12 +59,25 @@ def verify(site):
                         """rows=>rows.every(e=>e.scrollWidth<=e.clientWidth+1 && getComputedStyle(e).marginTop==='0px')""")
                     assert section.locator(".enabler-badge").first.is_visible()
                     capture("atividade-D1", section)
-                    if os.getenv("PROCESS_BADGE_SCREENSHOTS"):
-                        example = page.locator('[data-search-activity="D.4"]')
-                        example.locator(":scope > details > summary").click()
-                        capture("atividade-D4", example)
-                        example.locator(":scope > details > summary").click()
-                    summary = section.locator(".phase-complementary > summary")
+                    # D.4 has both complementary lists. Exercise the actual
+                    # pointer/touch controls independently at every viewport.
+                    example = page.locator('[data-search-activity="D.4"]')
+                    example.locator(":scope > details > summary").click()
+                    capture("atividade-D4", example)
+                    for kind in ("inputs", "results"):
+                        group = example.locator(f'details[data-activity-more="{kind}"]')
+                        summary = group.locator(":scope > summary")
+                        content = group.locator(":scope > .artifact-flow")
+                        other = example.locator(f'details[data-activity-more]:not([data-activity-more="{kind}"])')
+                        expect(content).not_to_be_visible()
+                        summary.tap() if width < 500 else summary.click()
+                        expect(content).to_be_visible()
+                        assert not other.evaluate("e => e.open")
+                        assert group.evaluate("e => e.scrollWidth <= e.clientWidth + 1")
+                        summary.tap() if width < 500 else summary.click()
+                        expect(content).not_to_be_visible()
+                    example.locator(":scope > details > summary").click()
+                    summary = section.locator(":scope > details > details.phase-subsection > summary").filter(has_text="Aplicabilidade")
                     assert abs(summary.bounding_box()["x"] - result_header.bounding_box()["x"]) < 1
                     assert abs(summary.locator("svg").bounding_box()["x"] - result_header.locator("svg").bounding_box()["x"]) < 1
                     assert section.locator(".artifact-result-link").evaluate_all(
@@ -115,9 +128,6 @@ def verify(site):
                         dialog.wait_for(state="hidden")
                         assert badge.evaluate("e=>e===document.activeElement")
                     assert not section.locator(".artifact-action-alternative").count()
-                    complementary = section.locator(".phase-complementary > summary")
-                    if complementary.count():
-                        complementary.click()
                     section.get_by_text("Regras de exceção", exact=True).click()
                     assert section.locator(".exception-rules").get_by_role("link", name="Defeito").first.is_visible()
                     assert page.locator('[data-station-detail="D"] .phase-records').count() == 0

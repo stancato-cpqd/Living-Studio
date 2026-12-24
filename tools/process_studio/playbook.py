@@ -244,7 +244,7 @@ def phase_navigation(key, order, nodes, relations):
 
 def phase_focused_activity(reader, key, identifier, prefix, flow_id, description, applies,
                            orientation, exceptions, guides):
-    """Keep execution in view and the complete source context one level deeper."""
+    """Keep execution visible and disclose additional context in its own section."""
     activity = reader.activities[identifier]
     focus = activity_focus(activity, reader.artifacts, reader.roles,
                            reader.relevance.get(identifier))
@@ -255,10 +255,17 @@ def phase_focused_activity(reader, key, identifier, prefix, flow_id, description
         return (f'<div class="phase-activity-roles"><h4>{icon("roles")}{title}</h4>{links}{detail}</div>'
                 if links else "")
 
-    def artifact_group(title, ids):
-        return phase_subsection(title, "artifact", reader.flow_html(
-            reader.index, activity, heading=False, artifact_ids=ids, result_text=True),
-            collapsible=True, count=len(ids))
+    def more_artifacts(kind, ids, *, input_text=False):
+        if not ids:
+            return ""
+        content = reader.flow_html(reader.index, activity, heading=False,
+                                   artifact_ids=ids, result_text=not input_text, input_text=input_text)
+        noun = ("entrada" if input_text else "artefato") + ("s" if len(ids) != 1 else "")
+        condition = ", conforme aplicabilidade" if input_text else ""
+        return (f'<details class="phase-relevance phase-more" data-activity-more="{kind}">'
+                f'<summary><span class="relevance-closed">Mais {len(ids)} {noun}{condition}</span>'
+                f'<span class="relevance-open">Menos {"entradas" if input_text else "artefatos"}</span></summary>'
+                f'{content}</details>')
 
     accountable = reader.accountable.get(identifier)
     executors = focus["executors"]
@@ -280,31 +287,26 @@ def phase_focused_activity(reader, key, identifier, prefix, flow_id, description
         flow_note = None
     inputs = reader.flow_html(reader.index, activity, heading=False,
                               artifact_ids=focus["inputs"], input_text=True)
-    input_markup = (f'<section class="phase-focused-inputs"><h4 class="artifact-heading">{icon("artifact", size=18)}Entradas</h4>{inputs}</section>'
-                    if inputs else "")
-    complementary = (
-        artifact_group("Outros artefatos resultantes", focus["other_results"])
-        + phase_subsection("Outras entradas, conforme aplicabilidade", "artifact",
-                           reader.flow_html(reader.index, activity, heading=False,
-                                            artifact_ids=focus["other_inputs"], input_text=True), collapsible=True)
-        + phase_subsection("Referências contextuais", "artifact",
-                           reader.flow_html(reader.index, activity, heading=False,
-                                            artifact_ids=focus["other_artifacts"], input_text=True), collapsible=True)
-        + phase_subsection("Aplicabilidade", "filter", applies, collapsible=True)
-        + phase_subsection("Orientações", "checklist", paragraph(flow_note) + orientation, collapsible=True)
-        + phase_subsection("Regras de exceção", "checklist", exceptions, collapsible=True)
-        + guides
-    )
+    more_inputs = more_artifacts("inputs", focus["other_inputs"], input_text=True)
+    input_markup = (f'<section class="phase-focused-inputs"><h4 class="artifact-heading">{icon("artifact", size=18)}Entradas</h4>'
+                    f'{inputs}{more_inputs}</section>' if inputs or more_inputs else "")
+    references = phase_subsection("Referências contextuais", "artifact",
+                                  reader.flow_html(reader.index, activity, heading=False,
+                                                   artifact_ids=focus["other_artifacts"], input_text=True),
+                                  collapsible=True)
     # Inputs follow the explicit information direction; collaboration stays in the complete record.
     anchor = escape(prefix + flow_id, quote=True)
     return (description + main_roles + decision_roles
             + f'<section id="{anchor}" class="activity-artifacts phase-focused-results">'
-              + input_markup
-              + f'<h4 class="artifact-heading">{icon("artifact")}Artefatos resultantes</h4>{results}'
+            + input_markup
+            + f'<h4 class="artifact-heading">{icon("artifact")}Artefatos resultantes</h4>{results}'
+            + more_artifacts("results", focus["other_results"])
+            + references + '</section>'
             + phase_enabler_badges(reader, reader.index, identifier, prefix=prefix)
-            + phase_subsection("Mais detalhes", "checklist", complementary,
-                               css="phase-subsection phase-complementary", collapsible=True)
-            + '</section>')
+            + phase_subsection("Aplicabilidade", "filter", applies, collapsible=True)
+            + phase_subsection("Orientações", "checklist", paragraph(flow_note) + orientation, collapsible=True)
+            + phase_subsection("Regras de exceção", "checklist", exceptions, collapsible=True)
+            + guides)
 
 
 def phase_detail(reader, key, position, total):

@@ -323,9 +323,9 @@
           }
           return false;
         };
-        const groups = new Set([...scope.querySelectorAll('details.phase-relevance, details.phase-complementary, .phase-complementary details')]);
+        const groups = new Set([...scope.querySelectorAll('details.phase-relevance, .phase-activity details.phase-subsection')]);
         // Block-level search results may themselves be inside a disclosure.
-        const parentGroup = scope.closest('details.phase-relevance, details.phase-complementary, .phase-complementary details');
+        const parentGroup = scope.closest('details.phase-relevance, .phase-activity details.phase-subsection');
         if (parentGroup) groups.add(parentGroup);
         for (const group of groups) {
           const content = group.querySelector(':scope > :not(summary)');
