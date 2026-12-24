@@ -6,7 +6,7 @@ from urllib.parse import unquote, urlparse
 
 from tools.process_studio.reader import build_reader
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parent
 SOURCE = ROOT.parents[1] / "process-content/0.12/process.json"
@@ -190,7 +190,7 @@ class NavigationHighlightTests(unittest.TestCase):
                     self.assertTrue(heading.evaluate('node => node === document.activeElement'))
                     self.assertEqual(tooltip.count(), 0)
                     origin.tap()
-                    self.assertTrue(heading.evaluate('node => node === document.activeElement'))
+                    expect(heading).to_be_focused()
                     self.assertEqual(tooltip.count(), 0)
                     # Direct focus and stationary-pointer boundary events don't open glossary.
                     origin.focus()
@@ -224,7 +224,7 @@ class NavigationHighlightTests(unittest.TestCase):
                     self.assertEqual(tooltip.count(), 0)
                     # Explicit touch opens immediately.
                     term.tap()
-                    self.assertTrue(tooltip.is_visible())
+                    expect(tooltip).to_be_visible()
                     origin.focus()
                     heading.focus()
                     self.assertEqual(tooltip.count(), 0)
@@ -283,6 +283,116 @@ class NavigationHighlightTests(unittest.TestCase):
                     )
                     browser.close()
 
+    def test_enabler_mascots_open_shared_drawer_and_respect_motion(self):
+        with TemporaryDirectory() as directory:
+            output = Path(directory) / "site"
+            entry = build_reader(SOURCE, output)
+            url = "https://test.invalid/" + entry.relative_to(output).as_posix()
+
+            def serve(route):
+                path = output / unquote(urlparse(route.request.url).path.lstrip("/"))
+                route.fulfill(path=str(path)) if path.is_file() else route.fulfill(status=404, body="Not found")
+
+            with sync_playwright() as playwright:
+                for engine, width, touch in (("chromium", 1440, False), ("webkit", 390, True)):
+                    with self.subTest(engine=engine):
+                        browser = getattr(playwright, engine).launch()
+                        page = browser.new_page(viewport={"width": width, "height": 844}, has_touch=touch,
+                                                is_mobile=touch, reduced_motion="reduce")
+                        page.add_init_script("localStorage.setItem('living-studio.onboarding.process.v1', 'seen')")
+                        page.route("https://test.invalid/**", serve)
+                        for theme in ("light", "dark"):
+                            page.goto(url)
+                            page.evaluate("(theme) => { localStorage.setItem('living-studio.appearance', theme); document.documentElement.dataset.sgTheme = theme; }", theme)
+                            layer = page.locator("[data-map-mascots]")
+                            bee = layer.locator('[data-map-mascot="jatai"]')
+                            ai = layer.locator('[data-map-mascot="ai-assisted"]')
+                            toggle = page.locator("[data-mascots-toggle]")
+                            pause = page.locator("[data-mascots-pause]")
+                            expect(bee).to_be_visible()
+                            expect(ai).to_be_visible()
+                            # A smaller robot image keeps the same accessible 44px+ hit target.
+                            bee_image_width = bee.locator("img").bounding_box()["width"]
+                            ai_image_width = ai.locator("img").bounding_box()["width"]
+                            self.assertAlmostEqual(ai_image_width / bee_image_width, .84, delta=.02)
+                            self.assertAlmostEqual(ai.bounding_box()["width"], bee.bounding_box()["width"], delta=1)
+                            self.assertGreaterEqual(ai.bounding_box()["width"], 44)
+                            expect(pause).to_be_disabled()
+                            initial = bee.get_attribute("style")
+                            world = page.locator(".map-world")
+                            panel = page.locator(".map-panel")
+                            original_width = world.evaluate("(node) => node.offsetWidth")
+                            page.wait_for_timeout(150)
+                            self.assertEqual(initial, bee.get_attribute("style"))
+                            toggle.click()
+                            expect(layer).to_be_hidden()
+                            toggle.click()
+                            expect(layer).to_be_visible()
+                            bee.focus()
+                            page.keyboard.press("Enter")
+                            drawer = page.locator("[data-entity-dialog]")
+                            expect(drawer).to_be_visible()
+                            expect(drawer.locator('[data-enabler-detail="jatai"]')).to_be_visible()
+                            expect(drawer).to_have_attribute("data-mascot-drawer", "")
+                            expect(bee).to_have_attribute("data-mascot-selected", "")
+                            expect(panel).to_have_attribute("data-mascot-focus", "jatai")
+                            self.assertGreater(world.evaluate("(node) => node.offsetWidth"), original_width)
+                            # The mascot must remain in the visible portion of the map,
+                            # not underneath the desktop drawer or mobile bottom sheet.
+                            self.assertTrue(bee.evaluate("""node => {
+                                const b = node.getBoundingClientRect();
+                                const v = node.closest('.map-viewport').getBoundingClientRect();
+                                const d = document.querySelector('[data-entity-dialog]').getBoundingClientRect();
+                                const x = b.x + b.width / 2, y = b.y + b.height / 2;
+                                return x >= v.left && x <= v.right && y >= v.top && y <= v.bottom &&
+                                    (x < d.left || y < d.top);
+                            }"""))
+                            expect(bee.locator("img")).to_have_attribute("src", bee.get_attribute("data-mascot-attention"))
+                            expect(page.locator(".map-station.mascot-related")).to_have_count(7)
+                            drawer.locator("[data-entity-close]").click()
+                            expect(drawer).not_to_be_visible()
+                            expect(page.locator(".map-station.mascot-related")).to_have_count(0)
+                            expect(panel).not_to_have_attribute("data-mascot-focus", "jatai")
+                            self.assertEqual(world.evaluate("(node) => node.offsetWidth"), original_width)
+                            ai.focus()
+                            page.keyboard.press("Enter")
+                            expect(drawer.locator('[data-enabler-detail="ai-assisted"]')).to_be_visible()
+                            expect(ai).to_have_attribute("data-mascot-selected", "")
+                            self.assertAlmostEqual(ai.locator("img").bounding_box()["width"] /
+                                                   ai.bounding_box()["width"], .84, delta=.02)
+                            page.keyboard.press("Escape")
+                            expect(drawer).not_to_be_visible()
+                            expect(panel).not_to_have_attribute("data-mascot-focus", "ai-assisted")
+                            toggle.click()
+                            expect(layer).to_be_hidden()
+                            page.locator('.playbook-support-links .playbook-enablers').click()
+                            gallery = page.locator('[data-map-library="playbook-enablers"]')
+                            expect(gallery).to_be_visible()
+                            expect(layer).to_be_visible()
+                            expect(panel).to_have_attribute("data-mascot-focus", "group")
+                            # Selecting one entry reuses the same character camera and drawer.
+                            gallery.locator('a[data-enabler-link="jatai"]').first.click()
+                            expect(drawer.locator('[data-enabler-detail="jatai"]')).to_be_visible()
+                            expect(panel).to_have_attribute("data-mascot-focus", "jatai")
+                            drawer.locator("[data-entity-close]").click()
+                            expect(gallery).to_be_visible()
+                            expect(panel).to_have_attribute("data-mascot-focus", "group")
+                            gallery.locator("[data-library-close]").click()
+                            expect(gallery).not_to_be_visible()
+                            expect(panel).not_to_have_attribute("data-mascot-focus", "group")
+                            self.assertEqual(world.evaluate("(node) => node.offsetWidth"), original_width)
+                            page.emulate_media(reduced_motion="no-preference")
+                            toggle.focus()
+                            expect(pause).to_be_enabled()
+                            old = bee.get_attribute("style")
+                            page.wait_for_function("(old) => document.querySelector('[data-map-mascot=jatai]').getAttribute('style') !== old", arg=old, timeout=10000)
+                            pause.click()
+                            frozen = bee.get_attribute("style")
+                            page.wait_for_timeout(200)
+                            self.assertEqual(frozen, bee.get_attribute("style"))
+                            page.emulate_media(reduced_motion="reduce")
+                        browser.close()
+
     def test_real_playbook_navigation_from_role_to_validation_and_shortcuts(self):
         """Reproduce the reported mobile screenshot using the published source."""
         with TemporaryDirectory() as directory:
@@ -322,20 +432,21 @@ class NavigationHighlightTests(unittest.TestCase):
                         self.assertAlmostEqual(first["y"], second["y"], delta=1)
                         cards.nth(1).tap()
                         artifacts = page.locator('[data-map-library="playbook-artifacts"]')
-                        self.assertTrue(artifacts.is_visible())
+                        expect(artifacts).to_be_visible()
                         self.assertAlmostEqual(artifacts.bounding_box()["width"], 362, delta=2)
                         entity_dialog = page.locator('[data-entity-dialog]')
                         artifact = artifacts.locator('a[href*="artefatos/"]').first
                         artifact.tap()
-                        self.assertTrue(entity_dialog.locator('[data-entity-title]').is_visible())
-                        self.assertFalse(artifacts.is_visible())
+                        expect(entity_dialog.locator('[data-entity-title]')).to_be_visible()
+                        expect(artifacts).not_to_be_visible()
                         entity_dialog.locator('[data-entity-close]').tap()
-                        self.assertTrue(artifacts.is_visible())
+                        expect(artifacts).to_be_visible()
                         artifacts.locator('[data-library-close]').tap()
+                        expect(artifacts).not_to_be_visible()
                         # Enabler gallery and reverse activity link, including filtered map.
                         enabler_link.tap()
                         enablers = page.locator('[data-map-library="playbook-enablers"]')
-                        self.assertTrue(enablers.is_visible())
+                        expect(enablers).to_be_visible()
                         # Gallery and both profiles must have breathing room from the dialog border.
                         def assert_insets(content):
                             geometry = content.evaluate("""el => {
@@ -355,43 +466,51 @@ class NavigationHighlightTests(unittest.TestCase):
                         assert_insets(enablers.locator('[data-enabler-gallery]'))
                         enablers.locator('[data-enabler-gallery] [data-enabler-link="ai-assisted"]').tap()
                         ai_detail = entity_dialog.locator('[data-enabler-detail="ai-assisted"]')
-                        self.assertTrue(ai_detail.is_visible())
+                        expect(ai_detail).to_be_visible()
                         assert_insets(ai_detail)
                         entity_dialog.locator('[data-entity-close]').tap()
+                        expect(enablers).to_be_visible()
                         enablers.locator('[data-enabler-gallery] [data-enabler-link="jatai"]').tap()
                         detail = entity_dialog.locator('[data-enabler-detail="jatai"]')
-                        self.assertTrue(detail.is_visible())
+                        expect(detail).to_be_visible()
                         assert_insets(detail)
                         self.assertEqual(detail.locator('[data-map-activity]').count(), 28)
                         detail.locator('[data-enabler-highlight]').tap()
-                        self.assertFalse(enablers.is_visible())
-                        self.assertEqual(page.locator('.map-station.enabler-related').count(), 7)
-                        self.assertEqual(page.locator('.enabler-activity-unrelated').count(), 4)
+                        expect(enablers).not_to_be_visible()
+                        expect(page.locator('.map-station.enabler-related')).to_have_count(7)
+                        expect(page.locator('.enabler-activity-unrelated')).to_have_count(4)
                         page.locator('[data-enabler-clear]').tap()
-                        self.assertEqual(page.locator('.map-station.enabler-related').count(), 0)
+                        expect(page.locator('.map-station.enabler-related')).to_have_count(0)
                         enabler_link.tap()
                         enablers.locator('[data-enabler-gallery] [data-enabler-link="jatai"]').tap()
                         detail.locator('[data-map-activity="D.2"]').tap()
                         task = page.locator('[data-station-detail="D"] [data-search-activity="D.2"]')
                         task.wait_for()
                         self.assertTrue(task.locator('details').first.evaluate("node => node.open"))
-                        complementary = task.locator(".phase-complementary > summary")
-                        if complementary.count():
-                            complementary.tap()
-                        habilitadores = task.locator(".enabler-group details, .enabler-context-details details")
-                        self.assertFalse(habilitadores.evaluate("node => node.open"))
-                        habilitadores.locator("summary").tap()
-                        self.assertTrue(habilitadores.evaluate("node => node.open"))
-                        habilitadores.locator('[data-enabler-link="jatai"]').tap()
-                        self.assertTrue(detail.is_visible())
+                        if task.locator(".phase-focused-results").count():
+                            expect(task.locator(".enabler-context-details")).to_have_count(0)
+                            badge = task.locator('.enabler-badge[data-enabler-link="jatai"]')
+                            badge.tap()
+                            expect(page.locator("#responsibility-tooltip")).to_be_visible()
+                            badge.tap()
+                        else:
+                            habilitadores = task.locator(".enabler-group details")
+                            self.assertFalse(habilitadores.evaluate("node => node.open"))
+                            habilitadores.locator("summary").tap()
+                            expect(habilitadores).to_have_js_property("open", True)
+                            habilitadores.locator('[data-enabler-link="jatai"]').tap()
+                        expect(detail).to_be_visible()
                         entity_dialog.locator('[data-entity-close]').tap()
+                        expect(entity_dialog).not_to_be_visible()
                         page.get_by_role("button", name="Voltar ao índice").tap()
                         references = page.locator(".playbook-context-links a")
-                        self.assertEqual(references.count(), 2)
+                        expect(references).to_have_count(2)
+                        expect(references.first).to_be_visible()
                         references.filter(has_text="Glossário").tap()
                         glossary = page.locator('[data-map-library="playbook-book"]')
-                        self.assertTrue(glossary.is_visible())
+                        expect(glossary).to_be_visible()
                         glossary.locator("[data-library-close]").tap()
+                        expect(glossary).not_to_be_visible()
                         self.assertEqual(page.locator(".playbook-flow").count(), 0)
                         references.filter(has_text="Documentação do processo").tap()
                         page.wait_for_url("**/indice.html")
@@ -399,9 +518,9 @@ class NavigationHighlightTests(unittest.TestCase):
                         self.assertTrue(page.locator(".studio-global-bar").is_visible())
                         self.assertTrue(page.get_by_role("heading", name="Documentação do processo").is_visible())
                         page.get_by_role("link", name="Consultar fluxo operacional completo").first.tap()
-                        page.wait_for_url("**/mapa.html")
-                        self.assertIn("Condicional e reutilizável", page.locator("body").text_content())
-                        self.assertIn("Retorno e reteste", page.locator("body").text_content())
+                        page.wait_for_url("**/visao-geral.html")
+                        self.assertIn("Regras e relações do processo", page.locator("body").text_content())
+                        self.assertIn("BPMN de macroatividades", page.locator("body").text_content())
                         page.go_back()
                         page.wait_for_url("**/indice.html")
                         self.assertFalse(page.locator(".playbook-home").count())
@@ -433,11 +552,12 @@ class NavigationHighlightTests(unittest.TestCase):
                         finder.locator('input[name="q"]').fill('PRD')
                         finder.locator('.map-search-result').first.tap()
                         source = page.locator('[data-find-preview]').get_by_role('link', name='Abrir conteúdo')
-                        self.assertTrue(source.is_visible())
+                        expect(source).to_be_visible()
                         source.tap()
-                        self.assertTrue(entity_dialog.get_by_role('heading', name='PRD', exact=True).is_visible())
+                        expect(entity_dialog.get_by_role('heading', name='PRD', exact=True)).to_be_visible()
                         page.keyboard.press('Escape')
                         source.wait_for()
                         self.assertTrue(source.evaluate('node => node === document.activeElement'))
                         self.assertTrue(phase.locator('.phase-heading').is_visible())
                     browser.close()
+

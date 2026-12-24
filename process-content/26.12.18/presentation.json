@@ -1,0 +1,242 @@
+{
+  "shortTitles": {
+    "D": "Descobrir",
+    "A": "Analisar",
+    "P": "Projetar",
+    "S": "Setup",
+    "I": "Implementar",
+    "V": "Validar",
+    "R": "Disponibilizar"
+  },
+  "coordinates": {
+    "D": [
+      200,
+      222,
+      222
+    ],
+    "A": [
+      99,
+      396,
+      157
+    ],
+    "P": [
+      301,
+      396,
+      157
+    ],
+    "S": [
+      200,
+      558,
+      176
+    ],
+    "I": [
+      200,
+      778,
+      190
+    ],
+    "V": [
+      200,
+      998,
+      190
+    ],
+    "R": [
+      200,
+      1218,
+      190
+    ]
+  },
+  "world": {
+    "width": 400,
+    "height": 1252
+  },
+  "paths": [
+    [
+      "D",
+      "A",
+      "M200 222V233 Q200 246 186 246H113 Q99 246 99 260",
+      false
+    ],
+    [
+      "D",
+      "P",
+      "M200 222V233 Q200 246 214 246H287 Q301 246 301 260",
+      false
+    ],
+    [
+      "A",
+      "P",
+      "M181 349H219",
+      true
+    ],
+    [
+      "A",
+      "S",
+      "M99 396V406Q99 420 115 420H180Q200 420 200 436",
+      false
+    ],
+    [
+      "P",
+      "S",
+      "M301 396V406Q301 420 285 420H220Q200 420 200 436",
+      false
+    ],
+    [
+      "S",
+      "I",
+      "M200 558V601",
+      false
+    ],
+    [
+      "I",
+      "V",
+      "M200 778V821",
+      false
+    ],
+    [
+      "V",
+      "R",
+      "M200 998V1041",
+      false
+    ]
+  ],
+  "topology": {
+    "grupos_paralelos_macroatividades": [
+      [
+        "A",
+        "P"
+      ]
+    ],
+    "transicoes_macroatividades": [
+      [
+        "D",
+        "A"
+      ],
+      [
+        "D",
+        "P"
+      ],
+      [
+        "A",
+        "I"
+      ],
+      [
+        "P",
+        "I"
+      ],
+      [
+        "P",
+        "S"
+      ],
+      [
+        "S",
+        "I"
+      ],
+      [
+        "I",
+        "V"
+      ],
+      [
+        "V",
+        "R"
+      ],
+      [
+        "V",
+        "I"
+      ],
+      [
+        "V",
+        "A"
+      ],
+      [
+        "V",
+        "P"
+      ]
+    ],
+    "fluxo_principal_mapa": {
+      "etapas": [
+        {
+          "tipo": "grupo",
+          "flight_level_id": "FL3",
+          "titulo": "Iniciativa e solução",
+          "etapas": [
+            {
+              "macroatividade_id": "D"
+            }
+          ]
+        },
+        {
+          "tipo": "grupo",
+          "flight_level_id": "FL2",
+          "titulo": "Entrega de valor · Épico",
+          "etapas": [
+            {
+              "tipo": "paralelo",
+              "titulo": "Em paralelo",
+              "etapas": [
+                {
+                  "macroatividade_id": "A"
+                },
+                {
+                  "macroatividade_id": "P"
+                }
+              ]
+            },
+            {
+              "tipo": "subprocesso",
+              "flight_level_id": "FL1",
+              "titulo": "Construir e validar por incremento",
+              "etapas": [
+                {
+                  "macroatividade_id": "I"
+                },
+                {
+                  "macroatividade_id": "V"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "macroatividade_id": "R"
+        }
+      ],
+      "apoio": [
+        "S"
+      ]
+    }
+  },
+  "recordKinds": {
+    "initiative": "ART-002",
+    "epic": "ART-007",
+    "story": "ART-008",
+    "solution": "ART-003"
+  },
+  "reviews": {},
+  "glossaryLinks": {
+    "AI-Assisted": "ai-assisted",
+    "IA-assisted": "ai-assisted",
+    "Jataí": "jatai"
+  },
+  "projecao_grafo": {
+    "agregacoes": [
+      {
+        "origem": "S",
+        "destino": "execucao",
+        "relacoes": [
+          "S-I",
+          "S-V"
+        ],
+        "tipo": "habilitacao"
+      },
+      {
+        "origem": "execucao",
+        "destino": "versao",
+        "relacoes": [
+          "v-r"
+        ],
+        "tipo": "consolidacao",
+        "rotulo": "Itens selecionados"
+      }
+    ]
+  }
+}

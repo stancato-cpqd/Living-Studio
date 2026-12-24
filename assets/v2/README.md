@@ -1,6 +1,6 @@
 # Biblioteca visual v2
 
-Use `assets/v2/asset-manifest.json` como catálogo de referência na autoria de novas cenas. A pasta de personagens contém 13 IDs e dois arquivos por ID: `avatar.webp` para identificação do falante e `full-body.webp` para referência de corpo inteiro. O catálogo é autocontido, com os mesmos ambientes e catálogos complementares da v1.
+Use `assets/v2/asset-manifest.json` como catálogo de referência na autoria de novas cenas. A pasta de personagens contém 14 IDs e dois arquivos canônicos por ID: `avatar.webp` para identificação do falante e `full-body.webp` para referência de corpo inteiro. O catálogo é autocontido, com os mesmos ambientes e catálogos complementares da v1.
 
 ```sh
 python skills/soft-glass-journey-author/scripts/prepare_scene_generation.py jornada.json plano.json --catalog assets/v2/asset-manifest.json
@@ -29,3 +29,7 @@ Trabalho relacionado às issues [#28](https://github.com/stancato-cpqd/Living-St
 O [mapa versionado](../../process-content/0.12/role-map.json) associa os 13 IDs de papel aos IDs do manifesto. O Process Studio usa os avatares desse catálogo; Desenvolvedor oferece Front-end e Back-end. Revisor Técnico usa Arquiteto, Release usa DevOps (QA apoia a validação) e Implantação usa SRE como representação individual da interface externa. A associação é visual, não altera responsabilidade formal nem transforma a jornada em norma. A IA permanece personagem disponível fora dos papéis formais. Para outros processos/versões, não inferir associações.
 
 O Especialista em Segurança (`security-specialist`) e SRE (`sre`) tiveram avatar e corpo inteiro aprovados em 18/12/2026. As fichas em cada pasta registram origens, hashes e decisões. A biblioteca v1 e os snapshots autocontidos das skills continuam congelados. No site, a presença explícita de um novo ID no cenário seleciona a inclusão desses assets na cópia temporária do compilador; as jornadas antigas preservam seus assets e contratos. Novas cenas precisam de imagens e âncoras próprias ou balões destacados compatíveis; o cadastro não cria cenas.
+
+## Jataí
+
+`jatai-bee` representa visualmente o habilitador Jataí, não um papel formal. O corpo inteiro preserva a referência aprovada; o avatar é derivado da mesma identidade. A ficha registra as vistas frontal (repouso/atenção) e lateral (voo) como referências estáticas. O Process Studio usa essas imagens e o personagem `ai-agent` numa camada de apresentação animada, independente dos contratos de jornada e dos mapas de papéis. Os percursos são derivados das relações do habilitador em cada revisão; BMAD continua sendo um método de IA-assisted, não um papel nem um habilitador adicional.

@@ -1,0 +1,184 @@
+{
+  "processo_id": "CPQD-DESENVOLVER-SOFTWARE",
+  "versao": "26.12.18",
+  "habilitadores": [
+    {
+      "id": "ai-assisted",
+      "nome": "IA-assisted",
+      "descricao": "Desenvolvimento com apoio de inteligência artificial.",
+      "proposito": "Ampliar a capacidade humana e reduzir trabalho repetitivo sem transferir responsabilidades ou decisões para a IA.",
+      "capacidades": [
+        "Síntese e análise de informações",
+        "Exploração de alternativas e apoio à tomada de decisão",
+        "Produção e revisão assistida de artefatos",
+        "Automação de ações autorizadas"
+      ],
+      "beneficios": [
+        "Reduzir esforço operacional e retrabalho",
+        "Acelerar análises e elaboração de artefatos",
+        "Melhorar consistência e cobertura das revisões"
+      ],
+      "orientacao": "Usar recursos de IA autorizados com contexto adequado, verificar fontes, resultados e segurança. A pessoa responsável revisa evidências e mantém a autoridade de decisão; não fabricar resultados nem contornar controles.",
+      "indicadores": [
+        "Esforço por atividade",
+        "Cycle time e throughput",
+        "Defeitos por item de desenvolvimento",
+        "Qualidade e retrabalho dos artefatos"
+      ],
+      "icone": "sparkles",
+      "tom": "violet"
+    },
+    {
+      "id": "jatai",
+      "nome": "Jataí",
+      "descricao": "Plataforma de engenharia de software do CPQD que disponibiliza capacidades reutilizáveis; o IDP é um meio de acesso a essas capacidades, não a própria plataforma.",
+      "proposito": "Acelerar a construção e evolução de soluções por meio do reúso de capacidades tecnológicas existentes, evitando desenvolver novamente o que já atende às necessidades.",
+      "capacidades": [
+        "Componentes reutilizáveis",
+        "Padrões e templates",
+        "Automações disponibilizadas pela plataforma"
+      ],
+      "beneficios": [
+        "Reduzir desenvolvimento redundante",
+        "Promover padronização e manutenção sustentável",
+        "Reduzir esforço de integração quando houver capacidades compatíveis",
+        "Acelerar entregas sem dispensar critérios de qualidade e segurança"
+      ],
+      "orientacao": "Utilizar, quando aplicáveis, as capacidades, arquiteturas de referência, padrões, componentes, serviços e boas práticas disponibilizados pelo Jataí, respeitando as diretrizes corporativas e as necessidades da solução.",
+      "indicadores": [
+        "Taxa de reúso de capacidades aplicáveis",
+        "Esforço de implementação e integração",
+        "Cycle time e lead time de entrega",
+        "Retrabalho e defeitos de integração"
+      ],
+      "icone": "bee",
+      "tom": "amber"
+    }
+  ],
+  "orientacoes": {
+    "D": {
+      "ai-assisted": "Apoiar a investigação, a geração de alternativas e a síntese de evidências, preservando a decisão humana."
+    },
+    "A": {
+      "ai-assisted": "Apoiar a decomposição, a análise de requisitos e a identificação de lacunas."
+    },
+    "P": {
+      "ai-assisted": "Apoiar decisões arquiteturais, design e estratégia de testes, com revisão."
+    },
+    "S": {
+      "ai-assisted": "Apoiar a preparação de configurações, automações e contexto de trabalho autorizado."
+    },
+    "I": {
+      "ai-assisted": "Apoiar implementação, testes de construção, revisão e integração com evidências reais."
+    },
+    "V": {
+      "ai-assisted": "Apoiar a elaboração de casos, automação e análise dos resultados da validação."
+    },
+    "R": {
+      "ai-assisted": "Apoiar consolidação de evidências, versionamento e comunicação, sem autorizar release."
+    }
+  },
+  "ganhos": {
+    "D.2": {
+      "jatai": "Acelera a exploração de alternativas de solução ao disponibilizar um conjunto de capacidades tecnológicas prontas, reduzindo o esforço de investigação de alternativas técnicas e ampliando as possibilidades de composição de soluções."
+    },
+    "D.3": {
+      "jatai": "Acelera experimentos e provas de conceito por meio de componentes, serviços e ambientes reutilizáveis, reduzindo o esforço de construção de protótipos funcionais."
+    },
+    "A.2": {
+      "jatai": "Facilita a decomposição da entrega ao disponibilizar capacidades conhecidas, permitindo delimitar mais rapidamente o escopo de desenvolvimento novo."
+    },
+    "A.3": {
+      "jatai": "Reduz o esforço de especificação de funcionalidades transversais por meio de comportamentos e interfaces já documentados."
+    },
+    "A.4": {
+      "jatai": "Reduz o esforço de investigação técnica ao disponibilizar documentação, contratos de integração e histórico de decisões."
+    },
+    "P.1": {
+      "jatai": "Acelera a definição da arquitetura por meio de arquiteturas de referência, componentes integrados e decisões arquiteturais reutilizáveis."
+    },
+    "P.2": {
+      "jatai": "Acelera o design e a prototipação por meio de componentes visuais e padrões de interação reutilizáveis, promovendo consistência entre produtos."
+    },
+    "P.3": {
+      "jatai": "Reduz o esforço de projeto técnico ao disponibilizar exemplos de implementação, contratos de integração e componentes existentes."
+    },
+    "P.4": {
+      "jatai": "Facilita a identificação de cenários técnicos de teste por meio de interfaces e comportamentos documentados."
+    },
+    "S.1": {
+      "jatai": "Acelera a estruturação inicial do software por meio de templates, estruturas de código e configurações reutilizáveis."
+    },
+    "S.2": {
+      "jatai": "Reduz o esforço de preparação dos ambientes por meio de componentes de infraestrutura integrados e configurações reutilizáveis, como Helm Charts."
+    },
+    "S.3": {
+      "jatai": "Acelera a configuração das esteiras por meio de templates, configurações e automações reutilizáveis."
+    },
+    "S.4": {
+      "jatai": "Reduz o esforço de configuração e integração de mecanismos de segurança disponibilizados pela plataforma."
+    },
+    "S.5": {
+      "jatai": "Acelera a preparação do contexto para execução assistida por IA ao disponibilizar conhecimento estruturado, instruções e skills relacionadas à plataforma e aos produtos."
+    },
+    "I.1": {
+      "jatai": "Reduz o volume de código novo e o esforço de implementação ao disponibilizar funcionalidades prontas de autenticação, gestão de acesso, interfaces, analytics, serviços compartilhados e infraestrutura de IA."
+    },
+    "I.4": {
+      "jatai": "Acelera a integração por meio de mecanismos compartilhados de autenticação, gerenciamento de APIs e interoperabilidade."
+    },
+    "V.3": {
+      "jatai": "Facilita a investigação do comportamento da aplicação durante os testes por meio dos recursos integrados de observabilidade."
+    },
+    "V.5": {
+      "jatai": "Acelera o diagnóstico e a identificação de causas de falhas por meio de logs, métricas, traces e dashboards de observabilidade."
+    }
+  },
+  "orientacoes_processo": {
+    "D.2": {
+      "jatai": "SEC-02-ORIENT-JATAI-D-2"
+    },
+    "D.3": {
+      "jatai": "SEC-02-ORIENT-JATAI-D-3"
+    },
+    "D.4": {
+      "jatai": "SEC-02-ORIENT-JATAI-D-4"
+    },
+    "A.2": {
+      "jatai": "SEC-03-ORIENT-JATAI-A-2"
+    },
+    "A.3": {
+      "jatai": "SEC-03-ORIENT-JATAI-A-3"
+    },
+    "A.4": {
+      "jatai": "SEC-03-ORIENT-JATAI-A-4"
+    },
+    "P.1": {
+      "jatai": "SEC-04-ORIENT-JATAI-P-1"
+    },
+    "P.2": {
+      "jatai": "SEC-04-ORIENT-JATAI-P-2"
+    },
+    "P.3": {
+      "jatai": "SEC-04-ORIENT-JATAI-P-3"
+    },
+    "P.4": {
+      "jatai": "SEC-04-ORIENT-JATAI-P-4"
+    },
+    "S.2": {
+      "jatai": "SEC-33-ORIENT-JATAI-S-2"
+    },
+    "S.5": {
+      "jatai": "SEC-33-ORIENT-JATAI-S-5"
+    },
+    "I.1": {
+      "jatai": "SEC-05-ORIENT-JATAI-I-1"
+    },
+    "I.4": {
+      "jatai": "SEC-05-ORIENT-JATAI-I-4"
+    },
+    "V.5": {
+      "jatai": "SEC-06-ORIENT-JATAI-V-5"
+    }
+  }
+}

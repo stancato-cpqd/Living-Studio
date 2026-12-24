@@ -1,0 +1,25 @@
+/* Loaded only by the classic documentation, never by either map. */
+.classic-activity {
+  border-block-start: 1px solid var(--sg-border);
+  padding-block: 1.15rem;
+}
+.classic-activity h5 {
+  font-size: 1rem;
+  margin-block: 1rem .4rem;
+}
+.classic-detail {
+  margin-block: .6rem;
+  padding: .5rem .75rem;
+  border: 1px solid var(--sg-border);
+  border-radius: .5rem;
+}
+.classic-detail > summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.classic-reference {
+  overflow-wrap: anywhere;
+}
+.classic-activity .enabler-group {
+  margin-block: .8rem;
+}

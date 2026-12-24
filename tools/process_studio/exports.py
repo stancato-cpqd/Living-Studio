@@ -96,6 +96,8 @@ class ProcessExports:
             for key, row in reader.enablers.items():
                 parts.append("### " + markdown_text(row["nome"]))
                 parts.append(markdown_text(row["proposito"]))
+                if any(key in refs for refs in reader.enabler_process_guidance.values()):
+                    parts.append("**Orientações gerais de utilização** — " + markdown_text(row["orientacao"]))
                 for method in reader.enabler_methods.values():
                     if method["habilitador"] == key:
                         parts.extend(("#### " + markdown_text(method["nome"]), markdown_text(method["descricao"]),
@@ -131,8 +133,10 @@ class ProcessExports:
                     for enabler, entry in reader.enabler_guidance.get(target, {}).items():
                         if not macro and enabler == "ai-assisted":
                             continue  # already present in the source paragraph above
-                        parts.append("**" + markdown_text(reader.enablers[enabler]["nome"]) + "** — "
-                                     + markdown_text(entry["texto"]))
+                        title = reader.enablers[enabler]["nome"]
+                        if enabler in reader.enabler_gains.get(target, {}):
+                            title += " — ganho do habilitador"
+                        parts.append("**" + markdown_text(title) + "** — " + markdown_text(entry["texto"]))
                     for method in reader.enabler_methods.values():
                         if target in method["orientacoes"]:
                             parts.append("**" + markdown_text(method["nome"]) + "** — "

@@ -890,9 +890,9 @@ html .playbook-home .phase-activity-roles .phase-roles a.phase-role-executor {
   display: flex; gap: 8px; align-items: center; margin: 0 0 6px;
   font: 650 1rem/1.4 var(--font-sans); color: var(--sg-text);
 }
-.playbook-home .phase-activity :is(.phase-activity-roles,.activity-artifacts,.phase-focused-inputs,.phase-focused-results > .enabler-group) > :not(h4,.phase-focused-inputs,.enabler-group,.phase-complementary) { margin-inline-start: 26px; }
+.playbook-home .phase-activity :is(.phase-activity-roles,.activity-artifacts,.phase-focused-inputs,.phase-activity > details:has(> .phase-focused-results) > .enabler-group) > :not(h4,.phase-focused-inputs,.enabler-group,.phase-subsection) { margin-inline-start: 26px; }
 .playbook-home .phase-focused-inputs { margin: 0 0 12px; }
-.playbook-home .phase-focused-results > .enabler-group { margin: 12px 0; }
+
 .playbook-home .phase-activity .phase-subsection > summary { font-size: 1rem; }
 .playbook-home .phase-activity .enabler-guidance { border: 0; padding: 0; }
 .playbook-home .phase-activity .guide-links li { margin-block: 4px; }
@@ -910,26 +910,18 @@ html .playbook-home .phase-activity-roles .phase-roles a.phase-role-executor {
   border-color: var(--release-warning-border);
 }
 
-/* Execution focus: one complementary disclosure, with the same native keyboard
-   semantics as the established phase subsections. */
-.playbook-home .phase-activity .phase-focused-results .phase-complementary {
-  margin: 12px 0 0; border-top: 1px solid var(--sg-border);
-}
-.playbook-home .phase-complementary > summary { font-size: 1rem; flex-wrap: wrap; }
-.playbook-home .phase-complementary .phase-subsection-body { min-width: 0; }
+/* Execution focus: local disclosures use the established compact controls. */
 .playbook-home .phase-result-note { color: var(--sg-secondary); font-size: .875rem; }
-.playbook-home .phase-focused-results .phase-complementary .phase-count { margin-inline-start: 0; }
+.playbook-home .phase-more { margin-block: 0 6px; }
+.playbook-home .phase-more > summary { color: var(--sg-secondary); }
+.playbook-home .phase-more > summary::before {
+  content: "+"; width: auto; height: auto; border: 0; transform: none;
+  font-size: 1rem; line-height: 1;
+}
+.playbook-home .phase-more[open] > summary::before { content: "−"; transform: none; }
 
 /* Keep compact artifact links wrapping at the badge boundary. */
 .playbook-home .phase-focused-results .artifact-flow { padding-inline-start: 0; }
 .playbook-home .phase-focused-results .artifact-flow > li.compact-badge { padding-block: 6px; margin: 0; }
 .playbook-home .phase-focused-results .artifact-action { max-width: 100%; }
-.playbook-home .phase-complementary > .phase-subsection-body > :is(details, section) {
-  margin: 0; border-bottom: 1px solid var(--sg-border); padding: 0;
-}
-.playbook-home .phase-complementary > .phase-subsection-body > :last-child { border-bottom: 0; }
-.playbook-home .phase-complementary .phase-subsection > summary { font-size: .9375rem; font-weight: 500; }
-.playbook-home .phase-complementary .phase-subsection > summary > svg { display: none; }
-.playbook-home .phase-complementary .phase-subsection-body { padding-inline-start: 0; padding-block-end: 8px; }
-.playbook-home .phase-complementary > .phase-subsection-body { padding-inline-start: 26px; }
 .playbook-home .phase-document-link { font-size: .875rem; margin-block: 10px; }

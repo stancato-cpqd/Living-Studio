@@ -60,7 +60,50 @@ def index_enablers(model, profile):
         if not all(isinstance(v, str) and v.strip() for v in refs.values()):
             fail(f"{target}: orientação vazia")
         result[target] = {k: {"texto": v} for k, v in refs.items()}
+    # Gains are distinct from process instructions. Keep the legacy guidance
+    # projection for existing readers/journey links, but never mix the sources.
+    gains = profile.get("ganhos", {})
+    if not isinstance(gains, dict) or set(gains) - activities.keys():
+        fail("ganho em atividade inexistente")
+    gain_index = {}
+    for target, refs in gains.items():
+        if (not isinstance(refs, dict) or not refs or set(refs) - catalog.keys()
+                or "ai-assisted" in refs or set(refs) & result.get(target, {}).keys()):
+            fail(f"{target}: referência de ganho inválida ou duplicada")
+        if not all(isinstance(v, str) and v.strip() for v in refs.values()):
+            fail(f"{target}: ganho vazio")
+        gain_index[target] = {key: {"texto": value} for key, value in refs.items()}
+        result.setdefault(target, {}).update(gain_index[target])
+
     blocks = model["estrutura"]["blocos"]
+    process_refs = profile.get("orientacoes_processo", {})
+    if not isinstance(process_refs, dict) or set(process_refs) - activities.keys():
+        fail("orientação do processo em atividade inexistente")
+    process_index = {}
+    used_blocks = set()
+    for target, refs in process_refs.items():
+        if (not isinstance(refs, dict) or not refs or set(refs) - catalog.keys()
+                or "ai-assisted" in refs):
+            fail(f"{target}: referência de orientação do processo inválida")
+        for key, block_id in refs.items():
+            if (not isinstance(block_id, str) or block_id in used_blocks
+                    or block_id not in activities[target].get("conteudo_bloco_ids", [])):
+                fail(f"{target}: orientação deve apontar para um bloco próprio e ativo")
+            block = blocks.get(block_id, {})
+            text = block.get("texto", "").strip()
+            prefix = catalog[key]["nome"] + ":"
+            if block.get("tipo") != "paragrafo" or not text.startswith(prefix) or not text[len(prefix):].strip():
+                fail(f"{target}: orientação do processo sem texto ou identificação do habilitador")
+            used_blocks.add(block_id)
+            process_index.setdefault(target, {})[key] = {
+                "texto": text[len(prefix):].strip(), "bloco": block_id,
+            }
+
+    # Revisions with separated concepts must not keep old generic guidance
+    # for the same enabler, which would reintroduce misleading relationships.
+    separated = {key for refs in (*gain_index.values(), *process_index.values()) for key in refs}
+    if any(set(refs) & separated for refs in guidance.values()):
+        fail("habilitador com ganhos/orientações do processo e orientação legada duplicada")
     ai_blocks = {}
     for target, activity in activities.items():
         for block in activity.get("conteudo_bloco_ids", []):
@@ -78,7 +121,8 @@ def index_enablers(model, profile):
                        if key in result.get(a["atividade_id"], {})]
             if related or key in result.get(macro, {}):
                 inverse[key][macro] = related
-    return {"catalogo": catalog, "orientacoes": result, "inverso": dict(inverse), "blocos_ia": ai_blocks}
+    return {"catalogo": catalog, "orientacoes": result, "inverso": dict(inverse), "blocos_ia": ai_blocks,
+            "ganhos": gain_index, "orientacoes_processo": process_index}
 
 
 def enabler_icon(row):
@@ -102,7 +146,9 @@ def guidance_html(reader, page, target, *, exclude=(), macro=False, prefix=""):
         related = reader.enabler_inverse.get(key, {}).get(target, []) if macro else []
         if not entry and not related:
             continue
-        content = f'<p>{escape(entry["texto"])}</p>' if entry else ""
+        is_gain = key in reader.enabler_gains.get(target, {})
+        label = "<strong>Ganho:</strong> " if is_gain else ""
+        content = f'<p>{label}{escape(entry["texto"])}</p>' if entry else ""
         if related:
             count = len(related)
             content += f'<p class="enabler-count">{count} {"atividade relacionada" if count == 1 else "atividades relacionadas"}.</p>'
@@ -130,7 +176,8 @@ def catalog_html(reader, page):
         + "".join(f'<a href="{href(page, reader.enabler_pages[key])}#method-{method_id}">'
                   f'{escape(method["nome"])}</a>' for method_id, method in reader.enabler_methods.items()
                   if method["habilitador"] == key)
-        + f'<small>{sum(len(v) for v in reader.enabler_inverse.get(key, {}).values())} atividades relacionadas</small></article>'
+        + f'<small>{sum(len(v) for v in reader.enabler_inverse.get(key, {}).values())} '
+          f'{"atividades com ganho" if any(key in refs for refs in reader.enabler_gains.values()) else "atividades relacionadas"}</small></article>'
         for key, row in reader.enablers.items()
     ) + '</div>'
 
@@ -150,13 +197,36 @@ def detail_html(reader, page, key, *, map_links=False):
                 list_section("Contribuição esperada para a produtividade", row["beneficios"]),
                 f'<h3>Orientações de utilização</h3><p>{escape(row["orientacao"])}</p>',
                 method_details(reader, page, key, map_links=map_links)]
-    if inverse or not map_links:
+    process_guidance = reader.enabler_process_guidance
+    separated = (any(key in refs for refs in reader.enabler_gains.values())
+                 or any(key in refs for refs in process_guidance.values()))
+    if separated:
+        sections.append('<h3>Orientações do processo</h3>')
+        for macro, record in reader.macro_index.items():
+            related = [a["atividade_id"] for a in record["subatividades"]
+                       if key in process_guidance.get(a["atividade_id"], {})]
+            if not related:
+                continue
+            target = reader.section_pages[record["secao_id"]]
+            jump = f' data-map-jump="{escape(macro, quote=True)}"' if map_links else ""
+            sections.append(f'<section class="enabler-phase"><h4><a href="{href(page, target)}"{jump}>'
+                            f'{escape(reader.macros[macro]["nome"])}</a></h4>')
+            for activity in related:
+                entry = process_guidance[activity][key]
+                attrs = f'{jump} data-map-activity="{escape(activity, quote=True)}"' if map_links else ""
+                sections.append(f'<div class="enabler-activity"><a href="{href(page, target)}#{escape(entry["bloco"], quote=True)}"{attrs}>'
+                                f'{escape(activity)} · {escape(reader.activities[activity]["nome"])}</a>'
+                                f'<p>{escape(entry["texto"])}</p></div>')
+            sections.append('</section>')
+        sections.append('<h3>Ganhos do habilitador</h3>')
+    elif inverse or not map_links:
         sections.append('<h3>Aplicação no processo</h3>')
     if map_links and inverse:
         macros = " ".join(inverse)
         activity_ids = " ".join(a for values in inverse.values() for a in values)
         sections.append(f'<button class="theme-button" type="button" data-enabler-highlight="{key}" '
-                        f'data-enabler-macros="{escape(macros, quote=True)}" data-enabler-activities="{escape(activity_ids, quote=True)}">Destacar no mapa</button>')
+                        f'data-enabler-macros="{escape(macros, quote=True)}" data-enabler-activities="{escape(activity_ids, quote=True)}">'
+                        f'{"Destacar ganhos no mapa" if separated else "Destacar no mapa"}</button>')
     for macro, activities in inverse.items():
         target = reader.section_pages[reader.macro_index[macro]["secao_id"]]
         jump = f' data-map-jump="{escape(macro, quote=True)}"' if map_links else ""

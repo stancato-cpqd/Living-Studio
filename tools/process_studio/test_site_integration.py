@@ -46,10 +46,9 @@ class SiteIntegrationTests(unittest.TestCase):
         entry = "processes/emprestimos/2.0/index.html"
         self.assertIn(f'href="{entry}">Processos</a>', (output / "index.html").read_text(encoding="utf-8"))
         self.assertIn('href="../../../index.html">Jornadas</a>', (output / entry).read_text(encoding="utf-8"))
-        self.assertIn(
-            'href="../../../../index.html">Jornadas</a>',
-            (output / "processes/emprestimos/2.0/secoes/reservas.html").read_text(encoding="utf-8"),
-        )
+        classic = (output / "processes/emprestimos/2.0/secoes/reservas.html").read_text(encoding="utf-8")
+        self.assertNotIn('href="../../../../index.html">Jornadas</a>', classic)
+        self.assertIn('href="../indice.html" aria-current="page">Processos</a>', classic)
         self.assertIn('href="../../../../favicon.png"',
                       (output / "processes/emprestimos/2.0/secoes/reservas.html").read_text(encoding="utf-8"))
         self.assertTrue((output / "journeys").is_dir())
@@ -168,3 +167,4 @@ class SiteIntegrationTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
