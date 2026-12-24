@@ -364,7 +364,10 @@ html[data-sg-theme="light"] .map-station.is-related .station-label { --station-h
   animation: mascot-hover 2.7s ease-in-out infinite;
   transition: rotate .18s ease, scale .18s ease; pointer-events: none;
 }
-.map-mascot[data-map-mascot="ai-assisted"] img { animation-delay: -.9s; }
+.map-mascot[data-map-mascot="ai-assisted"] img {
+  /* Balance the taller robot silhouette without shrinking its pointer/touch target. */
+  width: 84%; height: 84%; animation-delay: -.9s;
+}
 .map-mascot.mascot-moving img { rotate: 9deg; }
 .map-mascot.mascot-left img { scale: -1 1; rotate: -9deg; }
 .map-mascot.mascot-attentive img { animation: none; rotate: 0deg; scale: 1; }

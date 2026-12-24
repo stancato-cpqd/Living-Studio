@@ -311,6 +311,12 @@ class NavigationHighlightTests(unittest.TestCase):
                             pause = page.locator("[data-mascots-pause]")
                             expect(bee).to_be_visible()
                             expect(ai).to_be_visible()
+                            # A smaller robot image keeps the same accessible 44px+ hit target.
+                            bee_image_width = bee.locator("img").bounding_box()["width"]
+                            ai_image_width = ai.locator("img").bounding_box()["width"]
+                            self.assertAlmostEqual(ai_image_width / bee_image_width, .84, delta=.02)
+                            self.assertAlmostEqual(ai.bounding_box()["width"], bee.bounding_box()["width"], delta=1)
+                            self.assertGreaterEqual(ai.bounding_box()["width"], 44)
                             expect(pause).to_be_disabled()
                             initial = bee.get_attribute("style")
                             world = page.locator(".map-world")
@@ -351,6 +357,9 @@ class NavigationHighlightTests(unittest.TestCase):
                             ai.focus()
                             page.keyboard.press("Enter")
                             expect(drawer.locator('[data-enabler-detail="ai-assisted"]')).to_be_visible()
+                            expect(ai).to_have_attribute("data-mascot-selected", "")
+                            self.assertAlmostEqual(ai.locator("img").bounding_box()["width"] /
+                                                   ai.bounding_box()["width"], .84, delta=.02)
                             page.keyboard.press("Escape")
                             expect(drawer).not_to_be_visible()
                             expect(panel).not_to_have_attribute("data-mascot-focus", "ai-assisted")
