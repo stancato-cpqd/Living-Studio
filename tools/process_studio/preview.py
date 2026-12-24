@@ -287,7 +287,7 @@ def card(page, target, identifier, title, description="", context="", *, icon=""
 
 def page_html(
     page, index, process, title, body, ancestors=(), identifier="", states=(),
-    *, navigation=(), stylesheets=(), scripts=(), header=None, map_return=False,
+    *, navigation=(), stylesheets=(), scripts=(), header=None, map_return=False, classic_index=None,
 ):
     crumbs = "".join(
         f'<li><a href="{href(page, target)}">{escape(name)}</a></li>'
@@ -309,7 +309,7 @@ def page_html(
     journeys_entry = next((target for name, target in navigation if name == "Jornadas"), None)
     back = (f'<a class="studio-tab studio-map-return" href="{href(page, index)}" aria-label="Voltar ao mapa" title="Voltar ao mapa">← <span>Voltar ao mapa</span><small>Mapa</small></a>' if map_return else "")
     topbar = header(nav, theme) if header else studio_header(
-        page, process_entry=index, journeys_entry=journeys_entry, active="Processos", settings=theme, actions=back,
+        page, process_entry=classic_index or index, journeys_entry=None if classic_index else journeys_entry, active="Processos", settings=theme, actions=back,
     ) + (f'<div class="topbar"><div class="topbar-inner">{nav}</div></div>' if nav else "")
     extra_scripts = "\n".join(f'<script defer src="{asset_href(page, name)}"></script>' for name in scripts)
     styles = "\n".join(
@@ -515,3 +515,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

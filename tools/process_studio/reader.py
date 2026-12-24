@@ -12,6 +12,7 @@ import unicodedata
 from urllib.parse import quote
 
 from tools.process_studio.artifact_types import artifact_icon, KINDS
+from tools.process_studio.classic import contain_links, macro_blocks
 from tools.process_studio.activity_focus import activity_focus, RESULT_OPERATIONS, DECISION_TYPES
 from tools.process_studio.responsibilities import LABELS, badges as responsibility_badges
 from tools.process_studio.adapter import ProcessInputError, read_process
@@ -340,17 +341,29 @@ class ProcessReader:
     def version_menu(self, route, *, compact=False):
         return self.registry.menu(self, route, compact=compact) if self.registry else ""
 
+    def is_classic(self, route):
+        return self.map_page is not None and route not in (self.index, self.map_page)
+
     def page(self, route, title, body, ancestors=(), identifier="", states=(), scripts=(), stylesheets=(), header=None):
         if route in self.files:
             raise ProcessInputError(f"Rota repetida: {route}")
         if route != self.index:
             body = self.version_menu(route) + body
-        self.files[route] = page_html(
+        classic = self.is_classic(route)
+        if classic:
+            ancestors = tuple((name, self.document_index if target == self.index else target)
+                              for name, target in ancestors)
+        if classic:
+            scripts = (*scripts, "classic.js")
+            stylesheets = (*stylesheets, "classic.css")
+        markup = page_html(
             route, self.index, self.process, title, body, ancestors, identifier,
             states or (label(self.process["estado"], PROCESS_STATES),),
             navigation=self.navigation, stylesheets=("reader.css", "artifact-conditions.css", *stylesheets), scripts=("process-reading.js", "artifact-conditions.js", *scripts),
             header=header, map_return=self.map_page is not None and route != self.index,
+            classic_index=self.document_index if classic else None,
         )
+        self.files[route] = contain_links(self, route, markup) if classic else markup
 
     def search_form(self, page, *, filters=False):
         kinds = ("Seção", "Trecho", "Atividade", "Artefato", "Papel", "Glossário") + (("Habilitador",) if self.enablers else ()) + (("Guia",) if self.guides else ())
@@ -677,9 +690,35 @@ class ProcessReader:
             groups.append(("Outras seções", ungrouped))
         exports = '<p>' + linked(page, self.exports.view, "Visualizar e baixar documentação") + '</p>'
         if page == self.document_index and self.map_page is not None:
-            exports += self.exports.figure(page, downloads=True)
-            exports += (f'<p><a href="{href(page, self.exports.archive)}" download>Baixar pacote completo (ZIP)</a> · '
-                        + linked(page, self.map_page, "Consultar fluxo operacional completo") + '</p>')
+            # The classic index is a directory, not a second copy of every catalogue.
+            # Keep the formal opening anchors but give each resource one destination.
+            macro_ids = [self.macro_index[k]["secao_id"] for k in self.macros if k in self.macro_index]
+            directory = section("Processo", '<p>' + linked(page, self.overview, "Consultar fluxo operacional completo") + '</p>'
+                + '<ul class="directory-grid">' + "".join(
+                    card(page, self.section_pages[k], k, self.sections[k]["titulo"]) for k in macro_ids
+                ) + '</ul>')
+            references = []
+            for title, keys in groups:
+                remaining = [k for k in keys if k not in macro_ids and k not in ("SEC-12", "SEC-36")]
+                if not remaining:
+                    continue
+                # Canonical routes for the catalogue and glossary; legacy source
+                # sections remain available from those destinations and exports.
+                references.append('<details><summary>' + escape(title) + '</summary><ul class="directory-grid">'
+                    + "".join(card(page, self.section_pages[k], k, self.sections[k]["titulo"])
+                              for k in remaining) + '</ul></details>')
+            resources = "".join(f'<li>{linked(page, target, title)}</li>'
+                                for title, target in self.navigation
+                                if title not in ("Índice", "Buscar", "Jornadas"))
+            exports = section("Exportar documentação", '<ul><li>'
+                + linked(page, self.exports.view, "Visualizar documentação completa")
+                + f'</li><li><a href="{href(page, self.exports.markdown)}" download>Baixar Markdown</a></li>'
+                + f'<li><a href="{href(page, self.exports.archive)}" download>Baixar pacote completo (ZIP)</a></li>'
+                + (f'<li><a href="{href(page, self.exports.bpmn)}" download>Baixar BPMN</a></li>' if self.exports.diagram else '')
+                + '</ul>')
+            return (self.search_form(page) + opening + directory
+                    + section("Catálogos e referências", '<ul class="directory-grid">' + resources + '</ul>')
+                    + section("Diretrizes e documentação de referência", "".join(references)) + exports)
         pillars = section("Habilitadores estratégicos", catalog_html(self, page)) if self.enablers else ""
         guides = section("Guias e técnicas", linked(page, self.guide_index, "Explorar catálogo de guias")) if self.guides else ""
         return self.search_form(page) + opening + pillars + guides + exports + "".join(
@@ -733,14 +772,19 @@ class ProcessReader:
             for identifier in ids:
                 if identifier in omit:
                     if pending:
-                        chunks.append(self.render_blocks(route, pending))
+                        chunks.append(macro_blocks(self, route, pending, macro_index))
                         pending = []
                     # Aliases are placed at the activity index, not at an empty inventory.
                     continue
+                elif self.blocks[identifier].get("estilo") == "Heading1":
+                    if pending:
+                        chunks.append(macro_blocks(self, route, pending, macro_index))
+                        pending = []
+                    chunks.append(f'<span id="{escape(identifier, quote=True)}" class="empty-block"></span>')
                 else:
                     pending.append(identifier)
             if pending:
-                chunks.append(self.render_blocks(route, pending))
+                chunks.append(macro_blocks(self, route, pending, macro_index))
             body = "".join(chunks)
         else:
             aliases = ""
@@ -752,7 +796,7 @@ class ProcessReader:
         toc = section("Atividades nesta seção", f"<ul>{links}</ul>") if links else ""
         if macro_index and self.map_page is not None:
             bpmn = linked(route, self.overview, "Ver BPMN de macroatividades")
-            toc = '<p>' + linked(route, self.index, "Voltar ao mapa") + ' · ' + bpmn + '</p>' + toc
+            toc = '<p>' + bpmn + '</p>' + toc
         return aliases + toc + f'<article class="panel document">{body}</article>'
 
     def glossary_definition(self, term):
@@ -1238,11 +1282,18 @@ class ProcessReader:
         for key, row in self.macro_index.items():
             objectives = " ".join(self.blocks[block].get("texto", "") for block in row.get("objetivo_bloco_ids", []))
             cards.append(card(self.overview, self.section_pages[row["secao_id"]], key, self.macros[key]["nome"], objectives))
-        exports = self.exports.figure(self.overview, downloads=True)
+        exports = self.exports.figure(self.overview)
         if not exports:
             exports = '<p>' + linked(self.overview, self.exports.view, "Visualizar e baixar documentação") + '</p>'
-        pillars = section("Habilitadores estratégicos", catalog_html(self, self.overview)) if self.enablers else ""
-        return pillars + exports + section("Macroatividades", '<ul class="directory-grid">' + "".join(cards) + "</ul>")
+        from tools.process_studio.process_map import rule_card
+        rules = "".join(rule_card(rule, self.block_link(self.overview, rule["bloco_id"])) for rule in self.map_rules)
+        graph = self.catalog.get("grafo_execucao", {})
+        policies = "".join(f"<li>{escape(t)}</li>" for t in graph.get("politica", {}).values())
+        relations = "".join(f'<li>{linked(self.overview, self.section_pages[self.macro_index[r["origem"]]["secao_id"]], self.macros[r["origem"]]["nome"])} → '
+                            f'{linked(self.overview, self.section_pages[self.macro_index[r["destino"]]["secao_id"]], self.macros[r["destino"]]["nome"])}'
+                            f' — {escape(r["tipo"])}: {escape(r["condicao"])}</li>' for r in graph.get("relacoes", []))
+        operational = section("Regras e relações do processo", ("<ul>" + rules + policies + relations + "</ul>") if rules or policies or relations else "")
+        return exports + operational + section("Macroatividades", '<ul class="directory-grid">' + "".join(cards) + "</ul>")
 
     def render(self):
         origin = ((self.process["nome"], self.index),)
@@ -1273,11 +1324,11 @@ class ProcessReader:
             body = self.document_body(route, row) + self.section_neighbors(route, before, after)
             self.page(route, row["titulo"], body, origin, key)
         self.exports.write(self)
-        self.page(self.artifact_index, "Catálogo de artefatos", self.catalog_body(), origin)
+        self.page(self.artifact_index, "Catálogo de artefatos", self.catalog_body()
+                  + ('<p>' + linked(self.artifact_index, self.section_pages["SEC-12"], "Referência formal e templates") + '</p>'
+                     if "SEC-12" in self.section_pages else ""), origin)
         self.page(self.role_index, "Papéis e responsabilidades", '<ul class="directory-grid">' + "".join(
-            card(self.role_index, self.role_pages[key], key, self.roles[key]["nome"]).replace(
-                '<span class="record-id">', self.role_portrait(self.role_index, key) + '<span class="record-id">', 1
-            )
+            card(self.role_index, self.role_pages[key], key, self.roles[key]["nome"])
             for key in sorted(self.roles, key=lambda key: fold(self.roles[key]["nome"]))
         ) + "</ul>", origin)
         self.page(self.glossary, "Glossário", self.glossary_body(), origin)
@@ -1314,7 +1365,7 @@ class ProcessReader:
         if self.raci_page is not None:
             assets += ("raci.css",)
         if self.map_page is not None:
-            assets += ("process-map.css", "process-map.js", "map-mascots.js", "playbook.css",
+            assets += ("classic.css", "classic.js", "process-map.css", "process-map.js", "map-mascots.js", "playbook.css",
                        "playbook-search.js", "playbook-search.css",
                        "playbook-library.js", "playbook-library.css", "playbook-terms.js", "process-onboarding.js",
                        "fonts/inter.woff2", "fonts/jetbrains-mono.woff2",
@@ -1354,3 +1405,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

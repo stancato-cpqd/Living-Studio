@@ -239,12 +239,12 @@ def _activity_rel_url(reader, activity_id):
     dest = reader.activity_index.get(activity_id)
     if dest:
         return _rel_from_family(reader, reader.section_pages[dest[0]]) + "#" + quote(dest[1], safe="")
-    return _rel_from_family(reader, reader.index)
+    return _rel_from_family(reader, reader.document_index)
 
 
 def _macro_rel_url(reader, macro_id):
     sec = reader.macro_index.get(macro_id, {}).get("secao_id")
-    target = reader.section_pages.get(sec, reader.index)
+    target = reader.section_pages.get(sec, reader.document_index)
     return _rel_from_family(reader, target)
 
 
@@ -345,7 +345,7 @@ def build_snapshot(reader):
         "Regra de transição": humanize_value(reader.process.get("regra_transicao")),
         "Modelo de execução": humanize_value(reader.process.get("modelo_execucao")),
     }
-    put("processo", reader.process["id"], reader.process["nome"], proc_fields, _rel_from_family(reader, reader.index))
+    put("processo", reader.process["id"], reader.process["nome"], proc_fields, _rel_from_family(reader, reader.document_index))
 
     # Map activity -> parent macro
     activity_parent = {}
@@ -591,7 +591,7 @@ def build_snapshot(reader):
             )
 
     # 8. Fluxos e conexões
-    map_url = _rel_from_family(reader, reader.map_page or reader.index)
+    map_url = _rel_from_family(reader, reader.overview)
     for key in FLOW_KEYS:
         val = reader.catalog.get(key)
         if not val:
@@ -1228,3 +1228,4 @@ def snapshot_script(snapshot):
     # Escape </script> defensively in case markdown content ever contains it.
     payload = payload.replace("</", "<\\/")
     return f"window.__livingStudioSnapshot&&window.__livingStudioSnapshot({payload});\n"
+

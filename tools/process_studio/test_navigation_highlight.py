@@ -518,9 +518,9 @@ class NavigationHighlightTests(unittest.TestCase):
                         self.assertTrue(page.locator(".studio-global-bar").is_visible())
                         self.assertTrue(page.get_by_role("heading", name="Documentação do processo").is_visible())
                         page.get_by_role("link", name="Consultar fluxo operacional completo").first.tap()
-                        page.wait_for_url("**/mapa.html")
-                        self.assertIn("Condicional e reutilizável", page.locator("body").text_content())
-                        self.assertIn("Retorno e reteste", page.locator("body").text_content())
+                        page.wait_for_url("**/visao-geral.html")
+                        self.assertIn("Regras e relações do processo", page.locator("body").text_content())
+                        self.assertIn("BPMN de macroatividades", page.locator("body").text_content())
                         page.go_back()
                         page.wait_for_url("**/indice.html")
                         self.assertFalse(page.locator(".playbook-home").count())
@@ -560,3 +560,4 @@ class NavigationHighlightTests(unittest.TestCase):
                         self.assertTrue(source.evaluate('node => node === document.activeElement'))
                         self.assertTrue(phase.locator('.phase-heading').is_visible())
                     browser.close()
+

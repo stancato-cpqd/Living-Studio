@@ -420,7 +420,7 @@
           `<li><span class="cl-status cl-status--${m.status}">${esc(m.statusLabel)}</span> ${esc(m.name)} <span class="cl-item-id">${esc(m.id)}</span></li>`
         ).join('') + '</ul>' : '';
         return `<li class="cl-impact-card cl-impact-card--${e.state}"><div class="cl-impact-head">`
-          + `<a href="${esc(e.url)}">${esc(e.title)}</a><span class="cl-impact-version">Vinculada à v${esc(e.processVersion)}</span></div>`
+          + `<span>${esc(e.title)}</span><span class="cl-impact-version">Vinculada à v${esc(e.processVersion)}</span></div>`
           + `<p class="cl-impact-valid">${esc(e.historicalNote)}</p><p class="cl-impact-note">${esc(e.note)}</p>${chips}</li>`;
       }).join('') + '</ul></section>'
     ) : '';
@@ -572,3 +572,4 @@
     }
   }
 })();
+
