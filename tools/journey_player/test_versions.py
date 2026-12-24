@@ -282,9 +282,13 @@ def assert_macro_hierarchy(page):
         assert abs(viewport.bounding_box()["height"] - initial_map["height"]) <= 1
 
 
-def assert_dialog_geometry(dialog, maximum, *, wait=False):
-    """Modal is centered, responsive and doesn't create horizontal page/reader overflow."""
-    expected = min(maximum, dialog.page.viewport_size["width"] - 28)
+def assert_dialog_geometry(dialog, maximum, *, wait=False, drawer=False):
+    """Validate centered modals or the explicit map-preserving enabler drawer."""
+    width = dialog.page.viewport_size["width"]
+    height = dialog.page.viewport_size["height"]
+    mobile = width < 840
+    rem = dialog.page.evaluate("parseFloat(getComputedStyle(document.documentElement).fontSize)")
+    expected = (width if mobile else min(width * .52, 35 * rem)) if drawer else min(maximum, width - 28)
     if wait:
         dialog.page.wait_for_function("""({selector,expected}) => {
           const modal = document.querySelector(selector);
@@ -292,18 +296,30 @@ def assert_dialog_geometry(dialog, maximum, *, wait=False):
         }""", arg={"selector": f'[data-map-library="{dialog.get_attribute("data-map-library")}"]' if dialog.get_attribute("data-map-library") else '[data-map-reader]', "expected": expected})
     geometry = dialog.evaluate("""node => {
       const r = node.getBoundingClientRect(), body = node.querySelector('.map-library-body, .map-search-body, [data-entity-body]');
-      return {width:r.width, left:r.left, right:innerWidth-r.right,
+      return {width:r.width, height:r.height, left:r.left, right:innerWidth-r.right,
+              top:r.top, bottom:innerHeight-r.bottom,
               overflow:body ? body.scrollWidth > body.clientWidth + 1 : false,
               pageOverflow:document.documentElement.scrollWidth > innerWidth + 1};
     }""")
     assert abs(geometry["width"] - expected) <= 2, geometry
-    assert min(geometry["left"], geometry["right"]) >= 12, geometry
-    assert abs(geometry["left"] - geometry["right"]) <= 2, geometry
+    if drawer:
+        assert abs(geometry["right"]) <= 2 and abs(geometry["bottom"]) <= 2, geometry
+        if mobile:
+            assert abs(geometry["left"]) <= 2, geometry
+            assert abs(geometry["height"] - height / 2) <= 2, geometry
+        else:
+            assert abs(geometry["top"]) <= 2, geometry
+            assert abs(geometry["height"] - height) <= 2, geometry
+    else:
+        assert min(geometry["left"], geometry["right"]) >= 12, geometry
+        assert abs(geometry["left"] - geometry["right"]) <= 2, geometry
     assert not geometry["overflow"] and not geometry["pageOverflow"], geometry
 
 
-def assert_entity_geometry(entity_dialog, *, expanded=False):
-    assert_dialog_geometry(entity_dialog, 1280 if expanded else 1050)
+def assert_entity_geometry(entity_dialog, *, expanded=False, drawer=False):
+    if drawer:
+        expect(entity_dialog).to_have_attribute("data-mascot-drawer", "")
+    assert_dialog_geometry(entity_dialog, 1280 if expanded else 1050, drawer=drawer and not expanded)
     assert entity_dialog.evaluate("""dialog => {
       const body = dialog.querySelector('[data-entity-body]');
       const header = dialog.querySelector('.entity-header');
@@ -320,24 +336,33 @@ def assert_entity_geometry(entity_dialog, *, expanded=False):
     }""")
 
 
+def mascot_for_link(link):
+    """Only a catalog entry represented by an actual map character opens its drawer."""
+    return link.evaluate("""node => [...document.querySelectorAll('[data-map-mascot]')]
+        .some(actor => new URL(actor.href).pathname === new URL(node.href).pathname)""")
+
+
 def assert_other_dialog_sizes(page):
     entity_dialog = page.locator('[data-entity-dialog]')
     enablers = page.locator('[data-map-library="playbook-enablers"]')
     if enablers.count():
+        has_mascots = page.locator("[data-map-mascot]").count() > 0
         page.locator('[data-map-library-open="playbook-enablers"]').click()
-        assert_dialog_geometry(enablers, 850)
+        assert_dialog_geometry(enablers, 850, drawer=has_mascots)
         origin = enablers.locator('[data-enabler-gallery] [data-enabler-link]').first
+        drawer = mascot_for_link(origin)
         origin.click()
-        assert_entity_geometry(entity_dialog)
+        assert_entity_geometry(entity_dialog, drawer=drawer)
         entity_dialog.locator('[data-entity-close]').click()
         expect(origin).to_be_focused()
-        assert_dialog_geometry(enablers, 850)
+        assert_dialog_geometry(enablers, 850, drawer=has_mascots)
         method_link = enablers.locator('[data-enabler-gallery] a[href$="#method-bmad"]')
         if method_link.count():
+            drawer = mascot_for_link(method_link)
             method_link.click()
             method = entity_dialog.locator('#method-bmad')
             expect(method).to_be_focused()
-            assert_entity_geometry(entity_dialog)
+            assert_entity_geometry(entity_dialog, drawer=drawer)
             assert method.locator('[data-map-activity="D.4"]').count() == 1
             entity_dialog.locator('[data-entity-close]').click()
             expect(method_link).to_be_focused()
@@ -575,8 +600,16 @@ def assert_focused_motion(page, file, width):
     assert_sticky_title(page.locator("[data-station-detail]:visible .phase-heading"), width)
     back.press("Enter")
     page.wait_for_function("""({initial,width}) => {
-      const restored = document.querySelector(width >= 840 ? '.map-sidebar' : '.map-viewport').getBoundingClientRect();
-      return Math.abs((width >= 840 ? restored.width : restored.height) - initial) <= 1;
+      const layout = document.querySelector('.map-layout');
+      const viewport = document.querySelector('.map-viewport');
+      const restored = (width >= 840 ? document.querySelector('.map-sidebar') : viewport).getBoundingClientRect();
+      // Geometry can be within 1px while the CSS transition is still running,
+      // especially in Chromium. Wait for its actual completion before sampling
+      // the stationary panels; do not wait for the animated map characters.
+      const layoutSettled = [layout, viewport].every(node =>
+        node.getAnimations().every(animation => animation.playState === 'finished' ||
+                                              animation.playState === 'idle'));
+      return layoutSettled && Math.abs((width >= 840 ? restored.width : restored.height) - initial) <= 1;
     }""", arg={"initial":initial,"width":width})
     assert first_phase.evaluate("link => link === document.activeElement")
     assert_sticky_directory(page, width)
@@ -606,8 +639,10 @@ def assert_sticky_directory(page, width):
         page.mouse.wheel(0, 10000)
         page.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
         assert page.evaluate("scrollY") == page_y
-        assert map_panel.bounding_box() == map_before
-        assert header.bounding_box() == header_before
+        map_after = map_panel.bounding_box()
+        header_after = header.bounding_box()
+        assert map_after == map_before, {"before": map_before, "after": map_after}
+        assert header_after == header_before, {"before": header_before, "after": header_after}
     picker.press("Enter")
     expect(header.locator(".release-options")).to_be_visible()
     assert header.locator(".release-options a").first.evaluate("""link => {
@@ -645,9 +680,12 @@ def assert_dialog_motion(page, file, width):
         if not dialog.count():
             continue
         page.locator(f'[data-map-library-open="{key}"]').click()
-        assert_dialog_geometry(dialog, 850)
-        dialog.locator(select).first.click()
-        assert_entity_geometry(entity_dialog)
+        is_enabler_drawer = key == "playbook-enablers" and page.locator("[data-map-mascot]").count() > 0
+        assert_dialog_geometry(dialog, 850, drawer=is_enabler_drawer)
+        origin = dialog.locator(select).first
+        drawer = is_enabler_drawer and mascot_for_link(origin)
+        origin.click()
+        assert_entity_geometry(entity_dialog, drawer=drawer)
         compact_width = entity_dialog.bounding_box()["width"]
         expand = entity_dialog.locator('[data-entity-expand]')
         expand.click()
@@ -657,13 +695,14 @@ def assert_dialog_motion(page, file, width):
             """expected => Math.abs(document.querySelector('[data-entity-dialog]').getBoundingClientRect().width - expected) <= 1""",
             arg=expanded_width,
         )
-        assert_entity_geometry(entity_dialog, expanded=True)
+        assert_entity_geometry(entity_dialog, expanded=True, drawer=drawer)
         expand.click()
         expect(expand).to_have_attribute("aria-pressed", "false")
         page.wait_for_function(
             """expected => Math.abs(document.querySelector('[data-entity-dialog]').getBoundingClientRect().width - expected) <= 1""",
             arg=compact_width,
         )
+        assert_entity_geometry(entity_dialog, drawer=drawer)
         entity_dialog.locator('[data-entity-close]').click()
         expect(dialog.locator(select).first).to_be_focused()
         dialog.locator('[data-library-close]').click()

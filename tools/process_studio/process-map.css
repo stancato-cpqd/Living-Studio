@@ -347,3 +347,72 @@ html[data-sg-theme="light"] .map-station.is-related .station-label { --station-h
   }
   html[data-sg-theme="light"] .playbook-home .station-label svg { filter: none; }
 }
+
+/* Characters are presentation overlays, not flow edges or formal roles. */
+.map-mascots { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.map-mascots[hidden] { display: none; }
+.map-mascot {
+  position: absolute; display: grid; place-items: center;
+  width: clamp(44px, 12cqw, 78px); height: clamp(44px, 12cqw, 78px);
+  transform: translate(-50%, -50%); pointer-events: auto; cursor: pointer;
+  border-radius: 50%; text-decoration: none; -webkit-tap-highlight-color: transparent;
+}
+.map-mascot[data-mascot-selected] { width: clamp(84px, 15cqw, 148px); height: clamp(84px, 15cqw, 148px); z-index: 1; }
+.map-mascot img {
+  width: 100%; height: 100%; object-fit: contain;
+  filter: drop-shadow(0 2px 5px #15101b50);
+  animation: mascot-hover 2.7s ease-in-out infinite;
+  transition: rotate .18s ease, scale .18s ease; pointer-events: none;
+}
+.map-mascot[data-map-mascot="ai-assisted"] img {
+  /* Balance the taller robot silhouette without shrinking its pointer/touch target. */
+  width: 84%; height: 84%; animation-delay: -.9s;
+}
+.map-mascot.mascot-moving img { rotate: 9deg; }
+.map-mascot.mascot-left img { scale: -1 1; rotate: -9deg; }
+.map-mascot.mascot-attentive img { animation: none; rotate: 0deg; scale: 1; }
+.map-mascot:is(:hover,:focus-visible) img, .mascot-paused img { animation-play-state: paused; }
+.map-mascot:focus-visible { outline: 2px solid var(--sg-primary); outline-offset: 2px; }
+.map-mascot-tooltip {
+  display: none; position: absolute; top: 100%; left: 50%; translate: -50% 0;
+  width: min(220px, 52cqw); padding: 8px 10px; font: 600 12px/1.35 var(--font-sans);
+  color: var(--sg-text); background: var(--sg-surface); border: 1px solid var(--sg-border);
+  box-shadow: 0 4px 14px #0003; border-radius: var(--radius-control); pointer-events: none;
+}
+.map-mascot-tooltip span { display: block; font-weight: 400; margin-top: 3px; }
+.map-mascot:is(:hover,:focus-visible):not([data-mascot-selected]) .map-mascot-tooltip { display: block; }
+/* Use the existing station connection marker; preserve the diffuse caption. */
+.map-station.mascot-visit-jatai::after { box-shadow: 0 0 0 2px #d99a2080; }
+.map-station.mascot-visit-ai-assisted::after { box-shadow: 0 0 0 2px #38b9d080; }
+.map-station.mascot-visit-jatai.mascot-visit-ai-assisted::after { box-shadow: 0 0 0 2px #d99a2080, 0 0 0 4px #38b9d080; }
+.map-station.mascot-related::after { outline: 2px solid var(--sg-primary); outline-offset: 5px; }
+@keyframes mascot-hover { 0%,100% { transform: translateY(-2px); } 50% { transform: translateY(3px); } }
+@media (prefers-reduced-motion: reduce) {
+  .map-mascot img { animation: none; transition: none; }
+}
+.map-mascot[data-mascot-edge="left"] .map-mascot-tooltip { left: 0; translate: 0; }
+.map-mascot[data-mascot-edge="right"] .map-mascot-tooltip { left: auto; right: 0; translate: 0; }
+.map-controls .map-mascot-toggle svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
+.map-mascot-pause::before { content: "Ⅱ"; }
+.map-mascot-pause[aria-pressed="true"]::before { content: "▶"; font-size: 15px; }
+
+/* Keep the map visible while the shared enabler gallery/card is open. */
+.playbook-home:has([data-map-mascots]) :is(.entity-dialog[data-mascot-drawer]:not(.entity-expanded),
+  [data-map-library="playbook-enablers"]):is(dialog) {
+  position: fixed; inset: 0 0 0 auto; margin: 0; border-radius: 20px 0 0 20px;
+  width: min(52vw, 35rem); max-width: 100vw;
+  height: 100dvh; max-height: 100dvh; min-height: 0;
+}
+.playbook-home:has([data-map-mascots]) :is(.entity-dialog[data-mascot-drawer], [data-map-library="playbook-enablers"])::backdrop {
+  backdrop-filter: none; background: #08051355;
+}
+@media (max-width: 839px) {
+  .playbook-home:has([data-map-mascots]) :is(.entity-dialog[data-mascot-drawer]:not(.entity-expanded),
+    [data-map-library="playbook-enablers"]):is(dialog) {
+    inset: auto 0 0; border-radius: 20px 20px 0 0;
+    width: 100vw; height: 50dvh; max-height: 50dvh;
+  }
+}
+.entity-glyph > .entity-mascot-avatar {
+  display: block; width: 56px; height: 56px; object-fit: contain;
+}

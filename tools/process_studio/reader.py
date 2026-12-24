@@ -23,6 +23,7 @@ from tools.process_studio.playbook import (
     artifact_cards, document_dialog, enabler_dialog, entity_dialog, glossary_dialog, header_for, map_layout, phase_detail, phase_navigation, role_dialog, role_profile, search_dialog, search_navigation,
     sidebar, sidebar_header, station_labels, RELATED_DOCUMENTATION,
 )
+from tools.process_studio.map_mascots import mascot_markup
 from tools.process_studio.process_map import build_map, main_flow_body, map_body, read_portraits
 from tools.process_studio.raci import matrix_body
 from tools.process_studio.preview import (
@@ -1192,9 +1193,10 @@ class ProcessReader:
         details = {key: phase_detail(self, key, index, len(nodes))
                    + phase_navigation(key, indexed, nodes, relations)
                    for index, key in enumerate(nodes, start=1) if key in self.macro_index}
+        mascot_controls, mascots = mascot_markup(self, map_projection)
         body = map_body(self.index, map_projection, nodes, {},
                         playbook_sidebar=sidebar(self, nodes), station_labels=labels, playbook_details=details,
-                        playbook_header=sidebar_header(self))
+                        playbook_header=sidebar_header(self), mascot_controls=mascot_controls, mascots=mascots)
         if self.enablers:
             status = ('<div class="enabler-map-status" data-enabler-map-status hidden>'
                       '<span data-enabler-map-label role="status"></span>'
@@ -1239,7 +1241,7 @@ class ProcessReader:
         origin = ((self.process["nome"], self.index),)
         if self.map_page is not None:
             self.page(self.index, self.process["nome"], self.playbook_body(),
-                      scripts=("process-map.js", "playbook-search.js", "playbook-library.js", "playbook-terms.js", "onboarding.js", "process-onboarding.js"),
+                      scripts=("process-map.js", "playbook-search.js", "playbook-library.js", "map-mascots.js", "playbook-terms.js", "onboarding.js", "process-onboarding.js"),
                       stylesheets=("process-map.css", "playbook.css", "playbook-search.css", "playbook-library.css", "onboarding.css"),
                       header=header_for(self))
         else:
@@ -1305,7 +1307,7 @@ class ProcessReader:
         if self.raci_page is not None:
             assets += ("raci.css",)
         if self.map_page is not None:
-            assets += ("process-map.css", "process-map.js", "playbook.css",
+            assets += ("process-map.css", "process-map.js", "map-mascots.js", "playbook.css",
                        "playbook-search.js", "playbook-search.css",
                        "playbook-library.js", "playbook-library.css", "playbook-terms.js", "process-onboarding.js",
                        "fonts/inter.woff2", "fonts/jetbrains-mono.woff2",

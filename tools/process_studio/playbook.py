@@ -10,6 +10,7 @@ from tools.process_studio.artifact_types import artifact_icon
 from tools.process_studio.activity_focus import activity_focus
 from tools.process_studio.guides import context_html as guide_context, links_html as guide_links
 from tools.process_studio.relevance import disclosure
+from tools.process_studio.map_mascots import mascot_avatar
 from tools.process_studio.enablers import catalog_html, detail_html, enabler_icon, guidance_html, guidance_group, method_support
 from tools.process_studio.preview import badge_context, PROCESS_STATES, artifact_action_badges, artifact_condition_legend, asset_href, href, label, ordered_macro_artifacts, paragraph
 
@@ -782,7 +783,7 @@ def enabler_dialog(reader):
     if not reader.enablers:
         return ""
     details = "".join(
-        entity_card("Habilitador", key, row["nome"], href(reader.index, reader.enabler_pages[key]), enabler_icon(row),
+        entity_card("Habilitador", key, row["nome"], href(reader.index, reader.enabler_pages[key]), mascot_avatar(reader, key) or enabler_icon(row),
                     detail_html(reader, reader.index, key, map_links=True),
                     attributes=f' data-enabler-detail="{escape(key, quote=True)}"')
         for key, row in reader.enablers.items())

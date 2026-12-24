@@ -24,8 +24,8 @@ class SharedCharactersTests(unittest.TestCase):
     def test_registered_images_and_legacy_identity(self):
         version, characters = read_catalog()
         self.assertEqual(version, self.map["libraryVersion"])
-        self.assertEqual(len(characters), 13)
-        for ident in ("security-specialist", "sre"):
+        self.assertEqual(len(characters), 14)
+        for ident in ("security-specialist", "sre", "jatai-bee"):
             row = characters[ident]
             for key in ("avatar", "body"):
                 with Image.open(asset_path(LIBRARY, row[key])) as im:
@@ -96,6 +96,8 @@ class SharedCharactersTests(unittest.TestCase):
 
     def test_explicit_selection_does_not_enlarge_existing_cast(self):
         self.assertEqual(selected_shared_characters({"beats": [{"speaker": "architect"}]}), ())
+        self.assertEqual(selected_shared_characters({"beats": [{"speaker": "jatai-bee"}]}), ("jatai-bee",))
+        self.assertNotIn("jatai-bee", {ident for ids in self.map["roles"].values() for ident in ids})
         self.assertEqual(selected_shared_characters({"beats": [{"speaker": "sre"}],
             "actorAvatars": {"x": "security-specialist"}}), ("security-specialist", "sre"))
 
