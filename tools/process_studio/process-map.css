@@ -381,10 +381,11 @@ html[data-sg-theme="light"] .map-station.is-related .station-label { --station-h
 }
 .map-mascot-tooltip span { display: block; font-weight: 400; margin-top: 3px; }
 .map-mascot:is(:hover,:focus-visible):not([data-mascot-selected]) .map-mascot-tooltip { display: block; }
-.map-station.mascot-visit-jatai .station-label { box-shadow: 0 0 0 2px #d99a2080; }
-.map-station.mascot-visit-ai-assisted .station-label { box-shadow: 0 0 0 2px #38b9d080; }
-.map-station.mascot-visit-jatai.mascot-visit-ai-assisted .station-label { box-shadow: 0 0 0 2px #d99a2080, 0 0 0 4px #38b9d080; }
-.map-station.mascot-related .station-label { outline: 2px solid var(--sg-primary); outline-offset: 2px; }
+/* Use the existing station connection marker; preserve the diffuse caption. */
+.map-station.mascot-visit-jatai::after { box-shadow: 0 0 0 2px #d99a2080; }
+.map-station.mascot-visit-ai-assisted::after { box-shadow: 0 0 0 2px #38b9d080; }
+.map-station.mascot-visit-jatai.mascot-visit-ai-assisted::after { box-shadow: 0 0 0 2px #d99a2080, 0 0 0 4px #38b9d080; }
+.map-station.mascot-related::after { outline: 2px solid var(--sg-primary); outline-offset: 5px; }
 @keyframes mascot-hover { 0%,100% { transform: translateY(-2px); } 50% { transform: translateY(3px); } }
 @media (prefers-reduced-motion: reduce) {
   .map-mascot img { animation: none; transition: none; }
