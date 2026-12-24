@@ -108,10 +108,28 @@ class InverseFocusTests(unittest.TestCase):
         self.assertIn('class="phase-role-accountable" aria-label="Revisor técnico, responde pelo resultado"',
                       files[r.index])
         self.assertIn('class="phase-role-executor"', files[r.index])
-        for historical in registry.readers.values():
-            if historical is not r:
-                self.assertIsNone(historical.raci_page)
-                self.assertNotIn('class="phase-role-accountable"', files[historical.index])
+        for version, edition in registry.readers.items():
+            # RACI must exist in the edition that introduced it and every
+            # published descendant, regardless of which edition is current.
+            ancestor = version
+            while ancestor and ancestor != VERSION:
+                ancestor = registry.rows[ancestor].get("previousVersion")
+            with self.subTest(version=version):
+                if ancestor == VERSION:
+                    self.assertIsNotNone(edition.raci_page)
+                    self.assertEqual(edition.accountable.keys(), edition.activities.keys())
+                    self.assertIn('href="' + href(edition.document_index, edition.raci_page) + '"',
+                                  files[edition.document_index])
+                    edition_matrix = files[edition.raci_page]
+                    self.assertEqual(edition_matrix.count('class="raci-mark raci-mark-a"'),
+                                     len(edition.activities) + 1)
+                    for aid in edition.activities:
+                        self.assertIn(f'id="raci-{aid}"', edition_matrix)
+                    self.assertIn('class="phase-role-accountable"', files[edition.index])
+                    self.assertIn('class="phase-role-executor"', files[edition.index])
+                else:
+                    self.assertIsNone(edition.raci_page)
+                    self.assertNotIn('class="phase-role-accountable"', files[edition.index])
 
     def test_artifact_results_keep_formal_assignments(self):
         from tools.process_studio.activity_focus import DECISION_TYPES
