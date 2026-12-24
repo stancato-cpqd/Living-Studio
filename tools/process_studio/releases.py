@@ -96,8 +96,9 @@ class PageAnchors(HTMLParser):
 def historical_notice(registry, reader, page, anchors):
     current = registry.readers[registry.current]
     candidate = current.index.parent / page.relative_to(reader.index.parent)
-    destination = candidate if candidate in anchors else current.index
-    fallback = href(page, current.index)
+    home = current.document_index if reader.is_classic(page) else current.index
+    destination = candidate if candidate in anchors else home
+    fallback = href(page, home)
     target = href(page, destination)
     fragments = {}
     if candidate in anchors:
@@ -205,7 +206,7 @@ class Registry:
                 selected = ' aria-current="true"' if edition == version else ''
                 description = escape(self.notes[edition]["summary"])
                 options.append(
-                    f'<li><a data-document-navigation data-release-switch href="{href(page, other.index)}"{selected}>'
+                    f'<li><a data-document-navigation data-release-switch href="{href(page, other.document_index if reader.is_classic(page) else other.index)}"{selected}>'
                     f'<span class="release-label"><strong>v{escape(edition)}</strong> '
                     f'<span class="release-status" data-release-state="{status}">{status}</span></span> '
                     f'<span class="release-description">{description}</span></a></li>'
@@ -224,7 +225,7 @@ class Registry:
             )
         if compact:
             return f'<nav class="release-nav release-nav--compact" aria-label="Versões">{switch}</nav>'
-        back = f'<a data-document-navigation href="{href(page, self.index)}">Ir para a vigente v{escape(self.current)}</a>' if self.current != version else ''
+        back = f'<a data-document-navigation href="{href(page, self.readers[self.current].document_index if reader.is_classic(page) else self.index)}">Ir para a vigente v{escape(self.current)}</a>' if self.current != version else ''
         return (f'<nav class="release-nav" aria-label="Versões">{switch}{back}'
                 f'<a data-document-navigation href="{href(page, target)}#v-{escape(version)}">Histórico de versões</a></nav>')
 
@@ -343,8 +344,7 @@ class Registry:
                 f'{metrics_html}'
                 f'{journeys_html}'
                 '<div class="cl-card-actions">'
-                f'<a class="cl-btn" data-release-switch href="{href(page, other.index)}">Abrir versão</a>'
-                f'<a class="cl-btn" data-release-switch href="{href(page, other.document_index)}">Documentação</a>'
+                f'<a class="cl-btn" data-release-switch href="{href(page, other.document_index)}">Abrir versão</a>'
                 '</div>'
                 f'{details_html}'
                 '</article>'
@@ -434,3 +434,4 @@ class Registry:
                 notice = historical_notice(self, reader, page, anchors)
                 files[page] = html.replace('<div class="shell">', notice + '<div class="shell">', 1)
         return files, sorted(assets)
+

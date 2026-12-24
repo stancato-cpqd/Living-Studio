@@ -72,6 +72,7 @@ Permitir autoria integral de jornadas por agentes com contratos compartilhados, 
 | F03 | Fonte editável e versionada no build de processos | [#95](https://github.com/stancato-cpqd/Living-Studio/issues/95) |
 | F04 | Ações de artefatos por etapa e ordem de aplicabilidade | [#98](https://github.com/stancato-cpqd/Living-Studio/issues/98) |
 | F15 | Matriz RACI e atribuições na leitura de atividades | [#145](https://github.com/stancato-cpqd/Living-Studio/issues/145) |
+| F16 | Documentação clássica: navegação isolada e revisão das 32 atividades | [#166](https://github.com/stancato-cpqd/Living-Studio/issues/166) |
 
 ## Política de manutenção
 
@@ -116,3 +117,4 @@ Revisão formal dos vínculos por atividade, regras estruturadas de exceção e 
 
 ### F14 — Leitura orientada à execução
 Simplificação visual das macroatividades e atividades, com foco nos responsáveis pela execução e nos resultados previstos; demais vínculos disponíveis sob demanda. Acompanha [#134](https://github.com/stancato-cpqd/Living-Studio/issues/134).
+

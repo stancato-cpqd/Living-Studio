@@ -81,10 +81,10 @@ class Releases(unittest.TestCase):
             self.assertIn(f'data-release-target="../../27.1.0/artefatos/{route.name}"', files[route])
             anchors = {current.index: PageAnchors(files[current.index]).ids}
             absent = historical_notice(reg, old, route, anchors)
-            self.assertIn('data-release-target="../../27.1.0/index.html"', absent)
+            self.assertIn('data-release-target="../../27.1.0/indice.html"', absent)
             self.assertIn('data-release-fragments="{}"', absent)
             history = files[reg.index.with_name("historico.html")]
-            for expected in ("Revisão temporária","Iniciativa de teste","Revisar ART-002","0.12/index.html"):
+            for expected in ("Revisão temporária","Iniciativa de teste","Revisar ART-002","0.12/indice.html"):
                 self.assertIn(expected,history)
             self.assertNotIn("27.2.0",history)
             self.assertNotIn("Iniciativa de teste",files[reg.readers["0.12"].search.with_name("indice-busca.json")])
@@ -100,3 +100,4 @@ class Releases(unittest.TestCase):
             self.assertIn('data-release-state="Publicada"', files[newer.index])
             self.assertIn("Versão publicada", files[newer.index])
             self.assertNotIn("data-release-notice", files[newer.index])
+
