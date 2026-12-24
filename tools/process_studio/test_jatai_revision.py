@@ -28,10 +28,16 @@ class TextContent(HTMLParser):
     def __init__(self, markup):
         super().__init__()
         self.parts = []
+        self.badges = {}
         self.feed(markup)
 
     def handle_data(self, data):
         self.parts.append(data)
+
+    def handle_starttag(self, tag, attrs):
+        data = dict(attrs)
+        if tag == "a" and "data-enabler-link" in data:
+            self.badges.setdefault(data["data-enabler-link"], []).append(data)
 
     def text(self):
         return " ".join("".join(self.parts).split())
@@ -95,11 +101,26 @@ class JataiRevisionTests(unittest.TestCase):
                 aid = item["atividade_id"]
                 fragment = phase.split(f'data-search-activity="{aid}"', 1)[1].split('</details></li>', 1)[0]
                 with self.subTest(activity=aid):
+                    parsed = TextContent(fragment)
+                    self.assertNotIn('class="enabler-context-details"', fragment)
+                    self.assertNotIn('class="enabler-guidance"', fragment)
+                    self.assertEqual(fragment.count('class="enabler-group"'), 1)
+                    self.assertEqual(set(parsed.badges), {"ai-assisted", "jatai"} if aid in GAINS else {"ai-assisted"})
+                    ai, = parsed.badges["ai-assisted"]
+                    self.assertEqual(json.loads(ai["data-badge-context"])[0]["description"],
+                                     e["orientacoes"][aid]["ai-assisted"]["texto"])
+                    self.assertTrue(ai["id"].endswith(e["orientacoes"][aid]["ai-assisted"]["blocos"][0]))
                     self.assertEqual('data-enabler-link="jatai"' in fragment, aid in GAINS)
                     if aid in ORIENTATIONS:
-                        self.assertIn(e["orientacoes_processo"][aid]["jatai"]["texto"], TextContent(fragment).text())
+                        entry = e["orientacoes_processo"][aid]["jatai"]
+                        self.assertEqual(parsed.text().count(entry["texto"]), 1)
+                        self.assertRegex(fragment, r'<li><p id="[^"]+' + entry["bloco"] + r'">.*?</p></li>')
                     if aid in GAINS:
-                        self.assertIn(escape(e["ganhos"][aid]["jatai"]["texto"]), fragment)
+                        gain = e["ganhos"][aid]["jatai"]["texto"]
+                        badge, = parsed.badges["jatai"]
+                        self.assertEqual(json.loads(badge["data-badge-context"]),
+                                         [{"operation": "Jataí — ganho", "description": gain}])
+                        self.assertNotIn(gain, parsed.text(), "Ganho aparece somente no tooltip da atividade")
         for page, map_links in ((r.enabler_pages["jatai"], False), (r.index, True)):
             detail = detail_html(r, page, "jatai", map_links=map_links)
             orientations, gains = detail.split("<h3>Orientações do processo</h3>", 1)[1].split(
@@ -120,6 +141,26 @@ class JataiRevisionTests(unittest.TestCase):
                 self.assertIn('data-map-activity="D.4"', orientations)
                 self.assertIn('data-map-activity="S.3"', gains)
                 self.assertIn("Destacar ganhos no mapa", gains)
+
+    def test_legacy_focused_versions_keep_original_tooltip_without_duplicate_section(self):
+        for version in ("26.12.16", "26.12.17"):
+            with self.subTest(version=version):
+                model, _ = read_process(ROOT / "process-content" / version / "process.json")
+                r = ProcessReader(model)
+                phase = phase_detail(r, "P", 3, len(r.macros))
+                fragment = phase.split('data-search-activity="P.1"', 1)[1].split('</details></li>', 1)[0]
+                parsed = TextContent(fragment)
+                badge, = parsed.badges["jatai"]
+                self.assertEqual(json.loads(badge["data-badge-context"]), [{
+                    "operation": "Jataí", "description": r.enabler_guidance["P.1"]["jatai"]["texto"],
+                }])
+                self.assertNotIn(r.enabler_guidance["P.1"]["jatai"]["texto"], parsed.text())
+                self.assertNotIn("Orientações dos habilitadores", fragment)
+                self.assertNotIn('class="enabler-context-details"', fragment)
+                ai, = parsed.badges["ai-assisted"]
+                self.assertTrue(ai["href"].endswith("#method-bmad--P.1"))
+                self.assertTrue(any(row["operation"] == "BMAD Method"
+                                    for row in json.loads(ai["data-badge-context"])))
 
     def test_documentation_and_search_include_both(self):
         paths = self.reader.render()
