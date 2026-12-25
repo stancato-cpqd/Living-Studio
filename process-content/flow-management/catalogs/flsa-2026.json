@@ -4,11 +4,11 @@
   "source": {
     "title": "Processo Desenvolver Software Atual - 2026.pdf",
     "sha256": "5a6fbd4d3bd3d6399319d7b8a51ee28e01ac85a486462cd7b14081e78a5c37d3",
-    "pages": "46–70"
+    "pages": "46–65"
   },
   "title": "Gestão do Fluxo",
-  "description": "Consulte a coordenação do trabalho nos níveis de gestão. O mapa continua representando a execução do processo; os quadros são referências consultivas e não substituem o Jira.",
-  "referenceStatus": "Referência documental • configuração Jira não validada",
+  "description": "Consulte a coordenação do trabalho nos níveis FL3, FL2 e FL1. Os quadros e status refletem a configuração atual do Jira; o mapa do processo continua separado dos workflows do Jira.",
+  "referenceStatus": "Configuração atual do Jira",
   "formalTitle": "Definição formal da versão selecionada",
   "formalSections": [
     "SEC-19",
@@ -29,7 +29,7 @@
   "groups": [
     {
       "id": "profile",
-      "title": "Configurações de referência",
+      "title": "Quadros atuais",
       "itemLabel": "Perfil"
     },
     {
@@ -87,8 +87,8 @@
     {
       "id": "products",
       "kind": "profile",
-      "title": "Foco em produtos",
-      "description": "Configuração DPS documentada no guia FLSA de 2026. Não confirma a configuração Jira atualmente instalada.",
+      "title": "Configuração atual",
+      "description": "Configuração única atual: quadro estratégico de iniciativas, quadro tático de épicos e quadro operacional de histórias, tarefas e falhas.",
       "sourcePages": [
         47,
         48,
@@ -99,16 +99,6 @@
         59,
         60,
         61
-      ]
-    },
-    {
-      "id": "projects",
-      "kind": "profile",
-      "title": "Demais projetos",
-      "description": "Referência de projetos: objetivos e resultados-chave, raias por iniciativa ou cliente; Kanban em ciclo Lean e Scrum em ciclo Ágil. A figura também registra uma variante comercial/contratual.",
-      "sourcePages": [
-        69,
-        70
       ]
     },
     {
@@ -145,7 +135,7 @@
       "id": "initiative",
       "kind": "item",
       "title": "Iniciativa",
-      "description": "Demanda de alto nível: oportunidade, ideia, melhoria ou feature; pode desdobrar-se em épicos.",
+      "description": "Demanda de alto nível no FL3. O cartão visível no quadro é a Iniciativa; o ticket Solução fica relacionado a ela.",
       "sourcePages": [
         47,
         48,
@@ -156,7 +146,15 @@
       "fields": [
         {
           "label": "Representação",
-          "text": "Cartão do quadro estratégico de produtos."
+          "text": "Cartão visível no quadro FL3; ticket Solução relacionado diretamente no Jira."
+        },
+        {
+          "label": "Retornos",
+          "text": "Antes de Em Execução, a Iniciativa pode retornar entre as etapas anteriores."
+        },
+        {
+          "label": "Fechamento",
+          "text": "Fechar quando todos os Épicos vinculados estiverem Fechados."
         }
       ]
     },
@@ -164,7 +162,7 @@
       "id": "epic",
       "kind": "item",
       "title": "Épico",
-      "description": "Conjunto maior de trabalho representando uma entrega de valor.",
+      "description": "Entrega de valor representada por cartão no FL2, relacionada diretamente à Iniciativa e à Solução.",
       "sourcePages": [
         47,
         48,
@@ -175,7 +173,11 @@
       "fields": [
         {
           "label": "Representação",
-          "text": "Pode desdobrar histórias/tarefas e relacionar falhas; não pressupõe hierarquia obrigatória na revisão formal."
+          "text": "Cartão do FL2. Relacionado diretamente à Iniciativa e à Solução; pode ser associado a uma Falha, sem vínculo obrigatório."
+        },
+        {
+          "label": "Fechamento",
+          "text": "Considerar Fechado após desenvolvimento e validação concluídos e release gerada. Produção não é pré-requisito; homologação com cliente é opcional."
         }
       ]
     },
@@ -183,7 +185,7 @@
       "id": "story",
       "kind": "item",
       "title": "História",
-      "description": "Requisito expresso da perspectiva de usuário.",
+      "description": "Requisito expresso da perspectiva de usuário, visível no Kanban FL1.",
       "sourcePages": [
         47,
         48,
@@ -194,7 +196,7 @@
       "fields": [
         {
           "label": "Representação",
-          "text": "Admite detalhamento por subtarefa ou checklist e vínculo de defeito."
+          "text": "Cartão do FL1; pode ter uma subtarefa do tipo Defeito."
         }
       ]
     },
@@ -213,7 +215,7 @@
       "fields": [
         {
           "label": "Representação",
-          "text": "Admite subtarefa ou checklist."
+          "text": "Cartão do FL1. Atividades de Setup e de Release também podem ser registradas como Tarefas."
         }
       ]
     },
@@ -221,7 +223,7 @@
       "id": "failure",
       "kind": "item",
       "title": "Falha",
-      "description": "Mau funcionamento em homologação ou produção.",
+      "description": "Ticket independente visível no mesmo Kanban FL1 que Histórias e Tarefas, usado para falhas/defeitos que não pertencem a uma História.",
       "sourcePages": [
         47,
         48,
@@ -232,7 +234,11 @@
       "fields": [
         {
           "label": "Representação",
-          "text": "Frequentemente expedite, mas a classe depende do contexto."
+          "text": "Começa em Iniciar; pode retornar a Aberta e voltar a Iniciar. Pode existir sem vínculo com Épico."
+        },
+        {
+          "label": "Classe de serviço",
+          "text": "A equipe escolhe a classe conforme o contexto; Falha não é Expedite automaticamente."
         }
       ]
     },
@@ -240,7 +246,7 @@
       "id": "defect",
       "kind": "item",
       "title": "Defeito",
-      "description": "Problema identificado em ciclo de testes.",
+      "description": "Ticket do tipo subtarefa dentro de uma História, usado para registrar defeito encontrado em testes.",
       "sourcePages": [
         47,
         48,
@@ -251,7 +257,11 @@
       "fields": [
         {
           "label": "Representação",
-          "text": "Na referência, fica no item de origem e não é cartão independente. A revisão formal admite registro próprio conforme aplicabilidade."
+          "text": "Subtarefa da História, com workflow próprio semelhante ao de História/Tarefa e estado adicional Rejeitado."
+        },
+        {
+          "label": "Retorno",
+          "text": "De Em Teste, pode ir para Rejeitado e retornar a A Fazer."
         }
       ]
     },
@@ -296,15 +306,16 @@
     {
       "id": "wf-operational",
       "kind": "workflow",
-      "title": "História e tarefa",
-      "description": "Sequência ilustrada na referência; permissão técnica não equivale a autorização normativa.",
+      "title": "História, Tarefa e Solução",
+      "description": "Workflow compartilhado por História, Tarefa e ticket Solução. Em FL1, Aberta corresponde a Backlog e Iniciar corresponde a A Fazer.",
       "sourcePages": [
         49,
         70
       ],
       "itemIds": [
         "story",
-        "task"
+        "task",
+        "solution"
       ],
       "states": [
         {
@@ -366,8 +377,8 @@
     {
       "id": "wf-failure",
       "kind": "workflow",
-      "title": "Falha",
-      "description": "A figura registra também a ida/volta entre Iniciar e Aberta (backlog).",
+      "title": "Falha — quadro operacional",
+      "description": "Ticket independente para falhas ou defeitos que não pertencem a uma História. Começa em Iniciar no mesmo Kanban de FL1; pode retornar a Aberta (Backlog) e voltar a Iniciar. Não exige vínculo com Épico.",
       "sourcePages": [
         49,
         70
@@ -439,8 +450,8 @@
     {
       "id": "wf-subtask",
       "kind": "workflow",
-      "title": "Subtarefa",
-      "description": "Sequência ilustrada na referência; permissão técnica não equivale a autorização normativa.",
+      "title": "Subtarefa — referência documental",
+      "description": "Workflow genérico reproduzido da referência. Não está associado aos tipos atuais Defeito ou Experimento e o atalho de fechamento não foi confirmado no Jira atual.",
       "sourcePages": [
         49,
         70
@@ -516,8 +527,8 @@
     {
       "id": "wf-defect",
       "kind": "workflow",
-      "title": "Defeito — demais projetos",
-      "description": "Sequência ilustrada na referência; permissão técnica não equivale a autorização normativa.",
+      "title": "Defeito — subtarefa da História",
+      "description": "Tipo de ticket subtarefa da História. Inclui o estado Rejeitado após Em Teste, com retorno a A Fazer. O atalho direto de Em Implementação para Fechado mostrado na referência não está confirmado na configuração atual.",
       "sourcePages": [
         70
       ],
@@ -548,6 +559,10 @@
         {
           "id": "cancel",
           "title": "Cancelado"
+        },
+        {
+          "id": "rejected",
+          "title": "Rejeitado"
         }
       ],
       "transitions": [
@@ -570,14 +585,22 @@
         {
           "from": "*",
           "to": "cancel"
+        },
+        {
+          "from": "s3",
+          "to": "rejected"
+        },
+        {
+          "from": "rejected",
+          "to": "s0"
         }
       ]
     },
     {
       "id": "wf-epic-products",
       "kind": "workflow",
-      "title": "Épico — produtos",
-      "description": "Sequência ilustrada na referência; permissão técnica não equivale a autorização normativa.",
+      "title": "Épico",
+      "description": "Workflow de Épico no FL2. Homologação com o cliente é opcional; quando não se aplicar, o fluxo pode seguir de Em Desenvolvimento para Para Produção. Cancelamento é possível de qualquer estado; Fechado pode ser alcançado de qualquer estado.",
       "sourcePages": [
         49
       ],
@@ -674,14 +697,18 @@
         {
           "from": "*",
           "to": "s9"
+        },
+        {
+          "from": "s4",
+          "to": "s7"
         }
       ]
     },
     {
       "id": "wf-initiative-products",
       "kind": "workflow",
-      "title": "Iniciativa — produtos",
-      "description": "O diagrama apresenta entradas de múltiplas origens e cancelamento. Os atalhos e suas condições ainda exigem reconciliação; não são recomendações de movimento.",
+      "title": "Iniciativa",
+      "description": "A Iniciativa é considerada comprometida ao entrar em Em Execução. Antes disso, pode retornar entre as etapas anteriores. É Fechada quando todos os Épicos vinculados estiverem Fechados.",
       "sourcePages": [
         49
       ],
@@ -742,234 +769,30 @@
         {
           "from": "*",
           "to": "cancel"
-        }
-      ]
-    },
-    {
-      "id": "wf-epic-projects",
-      "kind": "workflow",
-      "title": "Épico — demais projetos",
-      "description": "Sequência ilustrada na referência; permissão técnica não equivale a autorização normativa.",
-      "sourcePages": [
-        70
-      ],
-      "itemIds": [
-        "epic"
-      ],
-      "states": [
-        {
-          "id": "s0",
-          "title": "Aberta"
-        },
-        {
-          "id": "s1",
-          "title": "Iniciar"
-        },
-        {
-          "id": "s2",
-          "title": "Em análise"
-        },
-        {
-          "id": "s3",
-          "title": "Aguardando Aprovação"
-        },
-        {
-          "id": "s4",
-          "title": "Para design"
-        },
-        {
-          "id": "s5",
-          "title": "Em design"
-        },
-        {
-          "id": "s6",
-          "title": "Para desenvolvimento"
-        },
-        {
-          "id": "s7",
-          "title": "Em desenvolvimento"
-        },
-        {
-          "id": "s8",
-          "title": "Para homologação"
-        },
-        {
-          "id": "s9",
-          "title": "Em homologação"
-        },
-        {
-          "id": "s10",
-          "title": "Para produção"
-        },
-        {
-          "id": "s11",
-          "title": "Em produção"
-        },
-        {
-          "id": "s12",
-          "title": "Fechado"
-        },
-        {
-          "id": "cancel",
-          "title": "Cancelado"
-        }
-      ],
-      "transitions": [
-        {
-          "from": "s0",
-          "to": "s1"
         },
         {
           "from": "s1",
-          "to": "s2"
+          "to": "s0"
         },
         {
           "from": "s2",
-          "to": "s3"
-        },
-        {
-          "from": "s3",
-          "to": "s4"
-        },
-        {
-          "from": "s4",
-          "to": "s5"
-        },
-        {
-          "from": "s5",
-          "to": "s6"
-        },
-        {
-          "from": "s6",
-          "to": "s7"
-        },
-        {
-          "from": "s7",
-          "to": "s8"
-        },
-        {
-          "from": "s8",
-          "to": "s9"
-        },
-        {
-          "from": "s9",
-          "to": "s10"
-        },
-        {
-          "from": "s10",
-          "to": "s11"
-        },
-        {
-          "from": "s11",
-          "to": "s12"
-        },
-        {
-          "from": "*",
-          "to": "cancel"
-        }
-      ]
-    },
-    {
-      "id": "wf-initiative-projects",
-      "kind": "workflow",
-      "title": "Iniciativa — variante comercial",
-      "description": "Variante comercial/contratual ilustrada: o de-para de todas as colunas e atalhos não foi confirmado.",
-      "sourcePages": [
-        70
-      ],
-      "itemIds": [
-        "initiative"
-      ],
-      "states": [
-        {
-          "id": "s0",
-          "title": "Aberta"
-        },
-        {
-          "id": "s1",
-          "title": "Envio de Proposta"
-        },
-        {
-          "id": "s2",
-          "title": "Em negociação"
-        },
-        {
-          "id": "s3",
-          "title": "Pedido de Venda"
-        },
-        {
-          "id": "s4",
-          "title": "Transferência de Contrato"
-        },
-        {
-          "id": "s5",
-          "title": "Iniciar"
-        },
-        {
-          "id": "s6",
-          "title": "Planejamento"
-        },
-        {
-          "id": "s7",
-          "title": "Execução"
-        },
-        {
-          "id": "s8",
-          "title": "Encerramento"
-        },
-        {
-          "id": "s9",
-          "title": "Fechado"
-        },
-        {
-          "id": "cancel",
-          "title": "Cancelado"
-        }
-      ],
-      "transitions": [
-        {
-          "from": "s0",
           "to": "s1"
         },
         {
-          "from": "s1",
-          "to": "s2"
-        },
-        {
           "from": "s2",
-          "to": "s3"
+          "to": "s0"
         },
         {
           "from": "s3",
-          "to": "s4"
+          "to": "s2"
         },
         {
-          "from": "s4",
-          "to": "s5"
+          "from": "s3",
+          "to": "s1"
         },
         {
-          "from": "s5",
-          "to": "s6"
-        },
-        {
-          "from": "s6",
-          "to": "s7"
-        },
-        {
-          "from": "s7",
-          "to": "s8"
-        },
-        {
-          "from": "s8",
-          "to": "s9"
-        },
-        {
-          "from": "*",
-          "to": "cancel"
-        },
-        {
-          "from": "s7",
-          "to": "s6"
+          "from": "s3",
+          "to": "s0"
         }
       ]
     },
@@ -1137,7 +960,7 @@
       "id": "products-fl1-closed",
       "kind": "column",
       "title": "Fechado",
-      "description": "Item encerrado; cancelamento não significa conclusão.",
+      "description": "Coluna final. Tickets Cancelado permanecem aqui com o status Cancelado e não são tratados como concluídos.",
       "sourcePages": [
         49,
         58
@@ -1193,185 +1016,6 @@
         "products-fl1-to-test",
         "products-fl1-testing",
         "products-fl1-closed"
-      ]
-    },
-    {
-      "id": "projects-fl1-backlog",
-      "kind": "column",
-      "title": "Backlog",
-      "description": "Critério por coluna não especificado nesta referência.",
-      "sourcePages": [
-        69,
-        70
-      ],
-      "statusMappings": [
-        {
-          "workflowId": "wf-operational",
-          "stateIds": [
-            "s0"
-          ]
-        },
-        {
-          "workflowId": "wf-failure",
-          "stateIds": [
-            "backlog"
-          ]
-        }
-      ],
-      "markers": []
-    },
-    {
-      "id": "projects-fl1-ready",
-      "kind": "column",
-      "title": "A Fazer",
-      "description": "Critério por coluna não especificado nesta referência.",
-      "sourcePages": [
-        69,
-        70
-      ],
-      "statusMappings": [
-        {
-          "workflowId": "wf-operational",
-          "stateIds": [
-            "s1"
-          ]
-        },
-        {
-          "workflowId": "wf-failure",
-          "stateIds": [
-            "s0"
-          ]
-        }
-      ],
-      "markers": []
-    },
-    {
-      "id": "projects-fl1-implement",
-      "kind": "column",
-      "title": "Em Implementação",
-      "description": "Critério por coluna não especificado nesta referência.",
-      "sourcePages": [
-        69,
-        70
-      ],
-      "statusMappings": [
-        {
-          "workflowId": "wf-operational",
-          "stateIds": [
-            "s2"
-          ]
-        },
-        {
-          "workflowId": "wf-failure",
-          "stateIds": [
-            "s1"
-          ]
-        }
-      ],
-      "markers": []
-    },
-    {
-      "id": "projects-fl1-to-test",
-      "kind": "column",
-      "title": "Para Teste",
-      "description": "Critério por coluna não especificado nesta referência.",
-      "sourcePages": [
-        69,
-        70
-      ],
-      "statusMappings": [
-        {
-          "workflowId": "wf-operational",
-          "stateIds": [
-            "s3"
-          ]
-        },
-        {
-          "workflowId": "wf-failure",
-          "stateIds": [
-            "s2"
-          ]
-        }
-      ],
-      "markers": []
-    },
-    {
-      "id": "projects-fl1-testing",
-      "kind": "column",
-      "title": "Em Teste",
-      "description": "Critério por coluna não especificado nesta referência.",
-      "sourcePages": [
-        69,
-        70
-      ],
-      "statusMappings": [
-        {
-          "workflowId": "wf-operational",
-          "stateIds": [
-            "s4"
-          ]
-        },
-        {
-          "workflowId": "wf-failure",
-          "stateIds": [
-            "s3"
-          ]
-        }
-      ],
-      "markers": []
-    },
-    {
-      "id": "projects-fl1-closed",
-      "kind": "column",
-      "title": "Fechado",
-      "description": "Critério por coluna não especificado nesta referência.",
-      "sourcePages": [
-        69,
-        70
-      ],
-      "statusMappings": [
-        {
-          "workflowId": "wf-operational",
-          "stateIds": [
-            "s5",
-            "cancel"
-          ]
-        },
-        {
-          "workflowId": "wf-failure",
-          "stateIds": [
-            "s4",
-            "cancel"
-          ]
-        }
-      ],
-      "markers": [
-        "Encerramento; distinguir conclusão de cancelamento"
-      ]
-    },
-    {
-      "id": "projects-fl1",
-      "kind": "board",
-      "title": "Quadro operacional",
-      "description": "Kanban no ciclo Lean; Scrum no ciclo Ágil. O layout Scrum não está especificado.",
-      "sourcePages": [
-        69,
-        70
-      ],
-      "profileId": "projects",
-      "levelId": "fl1",
-      "itemIds": [
-        "story",
-        "task",
-        "failure"
-      ],
-      "columnIds": [
-        "projects-fl1-backlog",
-        "projects-fl1-ready",
-        "projects-fl1-implement",
-        "projects-fl1-to-test",
-        "projects-fl1-testing",
-        "projects-fl1-closed"
       ]
     },
     {
@@ -1508,7 +1152,7 @@
       "id": "products-fl2-to-hml",
       "kind": "column",
       "title": "Para Homologação",
-      "description": "Etapa do quadro de referência, não uma obrigação de movimento no modelo formal.",
+      "description": "Fila para homologação com o cliente quando essa validação se aplicar.",
       "sourcePages": [
         49,
         59,
@@ -1534,7 +1178,7 @@
       "id": "products-fl2-hml",
       "kind": "column",
       "title": "Em Homologação",
-      "description": "Etapa do quadro de referência, não uma obrigação de movimento no modelo formal.",
+      "description": "Homologação com o cliente, etapa opcional conforme a necessidade.",
       "sourcePages": [
         49,
         59,
@@ -1612,7 +1256,7 @@
       "id": "products-fl2-closed",
       "kind": "column",
       "title": "Fechado",
-      "description": "Etapa do quadro de referência, não uma obrigação de movimento no modelo formal.",
+      "description": "Coluna final. Tickets Cancelado permanecem aqui com o status Cancelado e não são tratados como concluídos.",
       "sourcePages": [
         49,
         59,
@@ -1630,8 +1274,8 @@
       "markers": [],
       "fields": [
         {
-          "label": "DoD documentado (referência)",
-          "text": "Referência histórica: implementação, testes, produção e aceite. Modelo formal: entrega integral do escopo, não necessariamente implantação."
+          "label": "Fechamento",
+          "text": "Considerar o Épico Fechado quando desenvolvimento e validação terminarem e a release for gerada. Implantação em produção não é pré-requisito; homologação com o cliente é opcional."
         }
       ]
     },
@@ -1758,8 +1402,8 @@
       "markers": [],
       "fields": [
         {
-          "label": "DoD documentado (referência)",
-          "text": "Pré-requisitos disponíveis."
+          "label": "Condição documentada",
+          "text": "Discovery concluído; ticket Solução Fechado; subtarefas Experimento Fechadas; Épicos abertos."
         }
       ]
     },
@@ -1783,8 +1427,8 @@
       "markers": [],
       "fields": [
         {
-          "label": "DoD documentado (referência)",
-          "text": "Épicos implementados e testados conforme requisitos."
+          "label": "Compromisso",
+          "text": "A Iniciativa passa a ser considerada comprometida ao entrar em Em Execução."
         }
       ]
     },
@@ -1792,7 +1436,7 @@
       "id": "products-fl3-closed",
       "kind": "column",
       "title": "Fechado",
-      "description": "Etapa do quadro de referência, não uma obrigação de movimento no modelo formal.",
+      "description": "Coluna final. Tickets Cancelado permanecem aqui com o status Cancelado e não são tratados como concluídos.",
       "sourcePages": [
         49,
         61
@@ -1812,8 +1456,8 @@
       ],
       "fields": [
         {
-          "label": "DoD documentado (referência)",
-          "text": "Iniciativa pronta para entrega; distinguir cancelamento. A figura usa Finalizado."
+          "label": "Fechamento",
+          "text": "A Iniciativa é Fechada quando todos os Épicos relacionados estão Fechados."
         }
       ]
     },
@@ -1838,431 +1482,6 @@
         "products-fl3-to-exec",
         "products-fl3-exec",
         "products-fl3-closed"
-      ]
-    },
-    {
-      "id": "projects-fl2-1",
-      "kind": "column",
-      "title": "Backlog",
-      "description": "Critério por coluna não especificado nesta referência.",
-      "sourcePages": [
-        69,
-        70
-      ],
-      "statusMappings": [
-        {
-          "workflowId": "wf-epic-projects",
-          "stateIds": [
-            "s0"
-          ]
-        }
-      ],
-      "markers": []
-    },
-    {
-      "id": "projects-fl2-2",
-      "kind": "column",
-      "title": "A fazer",
-      "description": "Critério por coluna não especificado nesta referência.",
-      "sourcePages": [
-        69,
-        70
-      ],
-      "statusMappings": [
-        {
-          "workflowId": "wf-epic-projects",
-          "stateIds": [
-            "s1"
-          ]
-        }
-      ],
-      "markers": []
-    },
-    {
-      "id": "projects-fl2-3",
-      "kind": "column",
-      "title": "Em análise",
-      "description": "Critério por coluna não especificado nesta referência.",
-      "sourcePages": [
-        69,
-        70
-      ],
-      "statusMappings": [
-        {
-          "workflowId": "wf-epic-projects",
-          "stateIds": [
-            "s2"
-          ]
-        }
-      ],
-      "markers": []
-    },
-    {
-      "id": "projects-fl2-4",
-      "kind": "column",
-      "title": "Aprovação",
-      "description": "Critério por coluna não especificado nesta referência.",
-      "sourcePages": [
-        69,
-        70
-      ],
-      "statusMappings": [
-        {
-          "workflowId": "wf-epic-projects",
-          "stateIds": [
-            "s3"
-          ]
-        }
-      ],
-      "markers": []
-    },
-    {
-      "id": "projects-fl2-5",
-      "kind": "column",
-      "title": "Para Design",
-      "description": "Critério por coluna não especificado nesta referência.",
-      "sourcePages": [
-        69,
-        70
-      ],
-      "statusMappings": [
-        {
-          "workflowId": "wf-epic-projects",
-          "stateIds": [
-            "s4"
-          ]
-        }
-      ],
-      "markers": []
-    },
-    {
-      "id": "projects-fl2-6",
-      "kind": "column",
-      "title": "Em Design",
-      "description": "Critério por coluna não especificado nesta referência.",
-      "sourcePages": [
-        69,
-        70
-      ],
-      "statusMappings": [
-        {
-          "workflowId": "wf-epic-projects",
-          "stateIds": [
-            "s5"
-          ]
-        }
-      ],
-      "markers": []
-    },
-    {
-      "id": "projects-fl2-7",
-      "kind": "column",
-      "title": "Para Desenvolvimento",
-      "description": "Critério por coluna não especificado nesta referência.",
-      "sourcePages": [
-        69,
-        70
-      ],
-      "statusMappings": [
-        {
-          "workflowId": "wf-epic-projects",
-          "stateIds": [
-            "s6"
-          ]
-        }
-      ],
-      "markers": []
-    },
-    {
-      "id": "projects-fl2-8",
-      "kind": "column",
-      "title": "Em Desenvolvimento",
-      "description": "Critério por coluna não especificado nesta referência.",
-      "sourcePages": [
-        69,
-        70
-      ],
-      "statusMappings": [
-        {
-          "workflowId": "wf-epic-projects",
-          "stateIds": [
-            "s7"
-          ]
-        }
-      ],
-      "markers": []
-    },
-    {
-      "id": "projects-fl2-9",
-      "kind": "column",
-      "title": "Para Homologação",
-      "description": "Critério por coluna não especificado nesta referência.",
-      "sourcePages": [
-        69,
-        70
-      ],
-      "statusMappings": [
-        {
-          "workflowId": "wf-epic-projects",
-          "stateIds": [
-            "s8"
-          ]
-        }
-      ],
-      "markers": []
-    },
-    {
-      "id": "projects-fl2-10",
-      "kind": "column",
-      "title": "Em Homologação",
-      "description": "Critério por coluna não especificado nesta referência.",
-      "sourcePages": [
-        69,
-        70
-      ],
-      "statusMappings": [
-        {
-          "workflowId": "wf-epic-projects",
-          "stateIds": [
-            "s9"
-          ]
-        }
-      ],
-      "markers": []
-    },
-    {
-      "id": "projects-fl2-11",
-      "kind": "column",
-      "title": "Para Produção",
-      "description": "Critério por coluna não especificado nesta referência.",
-      "sourcePages": [
-        69,
-        70
-      ],
-      "statusMappings": [
-        {
-          "workflowId": "wf-epic-projects",
-          "stateIds": [
-            "s10"
-          ]
-        }
-      ],
-      "markers": []
-    },
-    {
-      "id": "projects-fl2-12",
-      "kind": "column",
-      "title": "Em Produção",
-      "description": "Critério por coluna não especificado nesta referência.",
-      "sourcePages": [
-        69,
-        70
-      ],
-      "statusMappings": [
-        {
-          "workflowId": "wf-epic-projects",
-          "stateIds": [
-            "s11"
-          ]
-        }
-      ],
-      "markers": []
-    },
-    {
-      "id": "projects-fl2-13",
-      "kind": "column",
-      "title": "Fechado",
-      "description": "Critério por coluna não especificado nesta referência.",
-      "sourcePages": [
-        69,
-        70
-      ],
-      "statusMappings": [
-        {
-          "workflowId": "wf-epic-projects",
-          "stateIds": [
-            "s12",
-            "cancel"
-          ]
-        }
-      ],
-      "markers": []
-    },
-    {
-      "id": "projects-fl2",
-      "kind": "board",
-      "title": "Quadro tático",
-      "description": "Épicos em raias por iniciativa ou cliente; Tema opcional quando necessário.",
-      "sourcePages": [
-        69,
-        70
-      ],
-      "profileId": "projects",
-      "levelId": "fl2",
-      "itemIds": [
-        "epic"
-      ],
-      "columnIds": [
-        "projects-fl2-1",
-        "projects-fl2-2",
-        "projects-fl2-3",
-        "projects-fl2-4",
-        "projects-fl2-5",
-        "projects-fl2-6",
-        "projects-fl2-7",
-        "projects-fl2-8",
-        "projects-fl2-9",
-        "projects-fl2-10",
-        "projects-fl2-11",
-        "projects-fl2-12",
-        "projects-fl2-13"
-      ]
-    },
-    {
-      "id": "projects-fl3-1",
-      "kind": "column",
-      "title": "Elaborar Proposta",
-      "description": "De-para e critério não especificados com segurança nesta referência.",
-      "sourcePages": [
-        69,
-        70
-      ],
-      "statusMappings": [],
-      "markers": []
-    },
-    {
-      "id": "projects-fl3-2",
-      "kind": "column",
-      "title": "Envio de Proposta",
-      "description": "De-para e critério não especificados com segurança nesta referência.",
-      "sourcePages": [
-        69,
-        70
-      ],
-      "statusMappings": [],
-      "markers": []
-    },
-    {
-      "id": "projects-fl3-3",
-      "kind": "column",
-      "title": "Negociação",
-      "description": "De-para e critério não especificados com segurança nesta referência.",
-      "sourcePages": [
-        69,
-        70
-      ],
-      "statusMappings": [],
-      "markers": []
-    },
-    {
-      "id": "projects-fl3-4",
-      "kind": "column",
-      "title": "Pedido de Venda",
-      "description": "De-para e critério não especificados com segurança nesta referência.",
-      "sourcePages": [
-        69,
-        70
-      ],
-      "statusMappings": [],
-      "markers": []
-    },
-    {
-      "id": "projects-fl3-5",
-      "kind": "column",
-      "title": "Transferência",
-      "description": "De-para e critério não especificados com segurança nesta referência.",
-      "sourcePages": [
-        69,
-        70
-      ],
-      "statusMappings": [],
-      "markers": []
-    },
-    {
-      "id": "projects-fl3-6",
-      "kind": "column",
-      "title": "Iniciação",
-      "description": "De-para e critério não especificados com segurança nesta referência.",
-      "sourcePages": [
-        69,
-        70
-      ],
-      "statusMappings": [],
-      "markers": []
-    },
-    {
-      "id": "projects-fl3-7",
-      "kind": "column",
-      "title": "Planejamento",
-      "description": "De-para e critério não especificados com segurança nesta referência.",
-      "sourcePages": [
-        69,
-        70
-      ],
-      "statusMappings": [],
-      "markers": []
-    },
-    {
-      "id": "projects-fl3-8",
-      "kind": "column",
-      "title": "Execução e Controle",
-      "description": "De-para e critério não especificados com segurança nesta referência.",
-      "sourcePages": [
-        69,
-        70
-      ],
-      "statusMappings": [],
-      "markers": []
-    },
-    {
-      "id": "projects-fl3-9",
-      "kind": "column",
-      "title": "Encerramento",
-      "description": "De-para e critério não especificados com segurança nesta referência.",
-      "sourcePages": [
-        69,
-        70
-      ],
-      "statusMappings": [],
-      "markers": []
-    },
-    {
-      "id": "projects-fl3-10",
-      "kind": "column",
-      "title": "Fechado",
-      "description": "De-para e critério não especificados com segurança nesta referência.",
-      "sourcePages": [
-        69,
-        70
-      ],
-      "statusMappings": [],
-      "markers": []
-    },
-    {
-      "id": "projects-fl3",
-      "kind": "board",
-      "title": "Quadro estratégico — variante comercial",
-      "description": "Objetivos e resultados-chave podem relacionar-se com iniciativas ou diretamente com épicos. A figura mostra uma variante de iniciativa comercial/contratual; não presumir de-para exato.",
-      "sourcePages": [
-        69,
-        70
-      ],
-      "profileId": "projects",
-      "levelId": "fl3",
-      "itemIds": [
-        "initiative"
-      ],
-      "columnIds": [
-        "projects-fl3-1",
-        "projects-fl3-2",
-        "projects-fl3-3",
-        "projects-fl3-4",
-        "projects-fl3-5",
-        "projects-fl3-6",
-        "projects-fl3-7",
-        "projects-fl3-8",
-        "projects-fl3-9",
-        "projects-fl3-10"
       ]
     },
     {
@@ -2598,6 +1817,90 @@
         52,
         53
       ]
+    },
+    {
+      "id": "wf-experiment",
+      "kind": "workflow",
+      "title": "Experimento — subtarefa de Solução",
+      "description": "Workflow da subtarefa Experimento: Aberta, Em Progresso e Fechada; Cancelado é possível de qualquer estado.",
+      "sourcePages": [
+        49
+      ],
+      "itemIds": [
+        "experiment"
+      ],
+      "states": [
+        {
+          "id": "s0",
+          "title": "Aberta"
+        },
+        {
+          "id": "s1",
+          "title": "Em Progresso"
+        },
+        {
+          "id": "s2",
+          "title": "Fechada"
+        },
+        {
+          "id": "cancel",
+          "title": "Cancelado"
+        }
+      ],
+      "transitions": [
+        {
+          "from": "s0",
+          "to": "s1"
+        },
+        {
+          "from": "s1",
+          "to": "s2"
+        },
+        {
+          "from": "*",
+          "to": "cancel"
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "kind": "item",
+      "title": "Solução",
+      "description": "Ticket Jira relacionado diretamente à Iniciativa e aos Épicos, dentro do fluxo FL3. Usa o mesmo workflow de História e Tarefa.",
+      "sourcePages": [
+        47,
+        48
+      ],
+      "fields": [
+        {
+          "label": "Representação",
+          "text": "Ticket relacionado à Iniciativa e aos Épicos; não aparece como cartão no quadro FL3."
+        },
+        {
+          "label": "Ciclo de vida",
+          "text": "Criado em D.2 — Explorar alternativas. Em D.4 — Definir e Consolidar, é Fechado se aceita ou Cancelado se não aceita."
+        }
+      ]
+    },
+    {
+      "id": "experiment",
+      "kind": "item",
+      "title": "Experimento",
+      "description": "Ticket do tipo subtarefa dentro de Solução, usado para avaliar hipóteses e viabilidade.",
+      "sourcePages": [
+        47,
+        48
+      ],
+      "fields": [
+        {
+          "label": "Representação",
+          "text": "Subtarefa de Solução; não aparece como cartão no quadro FL3."
+        },
+        {
+          "label": "Estados",
+          "text": "Aberta, Em Progresso e Fechada; pode ser Cancelada de qualquer estado."
+        }
+      ]
     }
   ],
   "relations": [
@@ -2624,7 +1927,7 @@
     {
       "sourceId": "story",
       "targetId": "defect",
-      "label": "Registro relacionado"
+      "label": "Subtarefa do tipo Defeito"
     },
     {
       "sourceId": "story",
@@ -2647,22 +1950,7 @@
       "label": "Alternativa"
     },
     {
-      "sourceId": "projects-fl3",
-      "targetId": "wf-initiative-projects",
-      "label": "Workflow ilustrado; de-para pendente"
-    },
-    {
-      "sourceId": "projects-fl1",
-      "targetId": "wf-defect",
-      "label": "Detalhamento do item, não cartão autônomo"
-    },
-    {
       "sourceId": "products-fl1",
-      "targetId": "wf-subtask",
-      "label": "Detalhamento do item, não cartão autônomo"
-    },
-    {
-      "sourceId": "projects-fl1",
       "targetId": "wf-subtask",
       "label": "Detalhamento do item, não cartão autônomo"
     },
@@ -2757,64 +2045,19 @@
       "label": "Impedimentos"
     },
     {
-      "sourceId": "projects-fl1",
-      "targetId": "priority",
-      "label": "Política de priorização"
+      "sourceId": "initiative",
+      "targetId": "solution",
+      "label": "Ticket Solução vinculado à Iniciativa"
     },
     {
-      "sourceId": "projects-fl1",
-      "targetId": "wip-limit",
-      "label": "Política de capacidade"
+      "sourceId": "solution",
+      "targetId": "epic",
+      "label": "Épico vinculado à Solução"
     },
     {
-      "sourceId": "projects-fl1",
-      "targetId": "commitment",
-      "label": "Consultar condições e exceções"
-    },
-    {
-      "sourceId": "projects-fl1",
-      "targetId": "blocking",
-      "label": "Impedimentos"
-    },
-    {
-      "sourceId": "projects-fl2",
-      "targetId": "priority",
-      "label": "Política de priorização"
-    },
-    {
-      "sourceId": "projects-fl2",
-      "targetId": "wip-limit",
-      "label": "Política de capacidade"
-    },
-    {
-      "sourceId": "projects-fl2",
-      "targetId": "commitment",
-      "label": "Consultar condições e exceções"
-    },
-    {
-      "sourceId": "projects-fl2",
-      "targetId": "blocking",
-      "label": "Impedimentos"
-    },
-    {
-      "sourceId": "projects-fl3",
-      "targetId": "priority",
-      "label": "Política de priorização"
-    },
-    {
-      "sourceId": "projects-fl3",
-      "targetId": "wip-limit",
-      "label": "Política de capacidade"
-    },
-    {
-      "sourceId": "projects-fl3",
-      "targetId": "commitment",
-      "label": "Consultar condições e exceções"
-    },
-    {
-      "sourceId": "projects-fl3",
-      "targetId": "blocking",
-      "label": "Impedimentos"
+      "sourceId": "solution",
+      "targetId": "experiment",
+      "label": "Subtarefa de Experimento"
     }
   ],
   "contexts": [
@@ -2836,7 +2079,7 @@
     {
       "activityId": "D.4",
       "entityId": "epic",
-      "description": "Consultar desdobramento da iniciativa quando houver entrega de valor."
+      "description": "Épico aberto quando o ticket Solução é Fechado."
     },
     {
       "activityId": "A",
@@ -2846,12 +2089,12 @@
     {
       "activityId": "A.2",
       "entityId": "epic",
-      "description": "Consultar desdobramento em itens de desenvolvimento conforme aplicabilidade."
+      "description": "Épico cuja entrega de valor é decomposta em itens de desenvolvimento."
     },
     {
       "activityId": "A.2",
       "entityId": "story",
-      "description": "Consultar detalhamento de itens de trabalho."
+      "description": "História como tipo de Item de Desenvolvimento decomposto nesta atividade."
     },
     {
       "activityId": "A.5",
@@ -2862,11 +2105,6 @@
       "activityId": "P",
       "entityId": "fl2",
       "description": "Consultar análise e design; o trabalho formal pode ocorrer em paralelo."
-    },
-    {
-      "activityId": "S",
-      "entityId": "blocking",
-      "description": "Consultar bloqueios e prontidão quando lacuna de capacidade impede execução; sem coluna própria de setup."
     },
     {
       "activityId": "I",
@@ -2911,7 +2149,7 @@
     {
       "activityId": "V.4",
       "entityId": "products-fl1-testing",
-      "description": "Consultar referência de teste/aceite; aceite de cliente é condicional."
+      "description": "Validar com o cliente somente quando a participação do cliente for necessária."
     },
     {
       "activityId": "V.5",
@@ -2946,7 +2184,7 @@
     {
       "activityId": "A.3",
       "entityId": "story",
-      "description": "Consultar detalhamento do item quando aplicável; história é uma representação possível."
+      "description": "A atividade detalha requisitos e regras de negócio para Histórias; não inclui Tarefa como contexto."
     },
     {
       "activityId": "A.4",
@@ -2977,6 +2215,286 @@
       "activityId": "R.3",
       "entityId": "criteria",
       "description": "Consultar critérios formais de validação do conjunto da release."
+    },
+    {
+      "activityId": "D.2",
+      "entityId": "solution",
+      "description": "Ticket Solução criado nesta atividade; pertence ao fluxo FL3 e não é cartão do quadro."
+    },
+    {
+      "activityId": "D.3",
+      "entityId": "solution",
+      "description": "Ticket Solução em avaliação no FL3."
+    },
+    {
+      "activityId": "D.3",
+      "entityId": "experiment",
+      "description": "Subtarefas Experimento usadas na avaliação de hipóteses e viabilidade."
+    },
+    {
+      "activityId": "D.4",
+      "entityId": "solution",
+      "description": "Ticket Solução é Fechado se aceita ou Cancelado se não aceita."
+    },
+    {
+      "activityId": "A.2",
+      "entityId": "task",
+      "description": "Tarefa é um tipo possível de Item de Desenvolvimento decomposto nesta atividade."
+    },
+    {
+      "activityId": "A.4",
+      "entityId": "epic",
+      "description": "Épico cuja análise de riscos, dependências e impactos está em andamento."
+    },
+    {
+      "activityId": "P.1",
+      "entityId": "epic",
+      "description": "Épico ao qual a arquitetura se aplica."
+    },
+    {
+      "activityId": "P.2",
+      "entityId": "epic",
+      "description": "Épico ao qual a experiência do usuário se aplica."
+    },
+    {
+      "activityId": "P.3",
+      "entityId": "epic",
+      "description": "Épico ao qual o design técnico se aplica."
+    },
+    {
+      "activityId": "P.4",
+      "entityId": "epic",
+      "description": "Épico ao qual a estratégia e os cenários de teste se aplicam."
+    },
+    {
+      "activityId": "P.4",
+      "entityId": "story",
+      "description": "História relacionada à estratégia e aos cenários de teste."
+    },
+    {
+      "activityId": "S",
+      "entityId": "task",
+      "description": "O trabalho de Setup pode ser registrado como Tarefa no FL1."
+    },
+    {
+      "activityId": "S.1",
+      "entityId": "task",
+      "description": "Preparação de repositórios e estrutura pode ser registrada como Tarefa."
+    },
+    {
+      "activityId": "S.2",
+      "entityId": "task",
+      "description": "Preparação de ambientes e acessos pode ser registrada como Tarefa."
+    },
+    {
+      "activityId": "S.3",
+      "entityId": "task",
+      "description": "Configuração de CI/CD pode ser registrada como Tarefa."
+    },
+    {
+      "activityId": "S.4",
+      "entityId": "task",
+      "description": "Configuração de qualidade e segurança pode ser registrada como Tarefa."
+    },
+    {
+      "activityId": "S.5",
+      "entityId": "task",
+      "description": "Preparação de recursos de IA pode ser registrada como Tarefa."
+    },
+    {
+      "activityId": "I",
+      "entityId": "story",
+      "description": "História em trabalho no FL1; o quadro mantém seu fluxo e status."
+    },
+    {
+      "activityId": "I",
+      "entityId": "task",
+      "description": "Tarefa em trabalho no FL1; o quadro mantém seu fluxo e status."
+    },
+    {
+      "activityId": "I",
+      "entityId": "failure",
+      "description": "Falha em trabalho no FL1; o quadro mantém seu fluxo e status."
+    },
+    {
+      "activityId": "I.1",
+      "entityId": "story",
+      "description": "História em trabalho no FL1; o quadro mantém seu fluxo e status."
+    },
+    {
+      "activityId": "I.1",
+      "entityId": "task",
+      "description": "Tarefa em trabalho no FL1; o quadro mantém seu fluxo e status."
+    },
+    {
+      "activityId": "I.1",
+      "entityId": "failure",
+      "description": "Falha em trabalho no FL1; o quadro mantém seu fluxo e status."
+    },
+    {
+      "activityId": "I.2",
+      "entityId": "story",
+      "description": "História em trabalho no FL1; o quadro mantém seu fluxo e status."
+    },
+    {
+      "activityId": "I.2",
+      "entityId": "task",
+      "description": "Tarefa em trabalho no FL1; o quadro mantém seu fluxo e status."
+    },
+    {
+      "activityId": "I.2",
+      "entityId": "failure",
+      "description": "Falha em trabalho no FL1; o quadro mantém seu fluxo e status."
+    },
+    {
+      "activityId": "I.3",
+      "entityId": "story",
+      "description": "História em trabalho no FL1; o quadro mantém seu fluxo e status."
+    },
+    {
+      "activityId": "I.3",
+      "entityId": "task",
+      "description": "Tarefa em trabalho no FL1; o quadro mantém seu fluxo e status."
+    },
+    {
+      "activityId": "I.3",
+      "entityId": "failure",
+      "description": "Falha em trabalho no FL1; o quadro mantém seu fluxo e status."
+    },
+    {
+      "activityId": "I.4",
+      "entityId": "story",
+      "description": "História em trabalho no FL1; o quadro mantém seu fluxo e status."
+    },
+    {
+      "activityId": "I.4",
+      "entityId": "task",
+      "description": "Tarefa em trabalho no FL1; o quadro mantém seu fluxo e status."
+    },
+    {
+      "activityId": "I.4",
+      "entityId": "failure",
+      "description": "Falha em trabalho no FL1; o quadro mantém seu fluxo e status."
+    },
+    {
+      "activityId": "V",
+      "entityId": "story",
+      "description": "História em validação no FL1."
+    },
+    {
+      "activityId": "V",
+      "entityId": "task",
+      "description": "Tarefa em validação no FL1."
+    },
+    {
+      "activityId": "V",
+      "entityId": "failure",
+      "description": "Falha em validação no FL1."
+    },
+    {
+      "activityId": "V.1",
+      "entityId": "story",
+      "description": "História em validação no FL1."
+    },
+    {
+      "activityId": "V.1",
+      "entityId": "task",
+      "description": "Tarefa em validação no FL1."
+    },
+    {
+      "activityId": "V.1",
+      "entityId": "failure",
+      "description": "Falha em validação no FL1."
+    },
+    {
+      "activityId": "V.2",
+      "entityId": "story",
+      "description": "História em validação no FL1."
+    },
+    {
+      "activityId": "V.2",
+      "entityId": "task",
+      "description": "Tarefa em validação no FL1."
+    },
+    {
+      "activityId": "V.2",
+      "entityId": "failure",
+      "description": "Falha em validação no FL1."
+    },
+    {
+      "activityId": "V.3",
+      "entityId": "story",
+      "description": "História em validação no FL1."
+    },
+    {
+      "activityId": "V.3",
+      "entityId": "task",
+      "description": "Tarefa em validação no FL1."
+    },
+    {
+      "activityId": "V.3",
+      "entityId": "failure",
+      "description": "Falha em validação no FL1."
+    },
+    {
+      "activityId": "V.4",
+      "entityId": "story",
+      "description": "História em validação no FL1."
+    },
+    {
+      "activityId": "V.4",
+      "entityId": "task",
+      "description": "Tarefa em validação no FL1."
+    },
+    {
+      "activityId": "V.4",
+      "entityId": "failure",
+      "description": "Falha em validação no FL1."
+    },
+    {
+      "activityId": "V.5",
+      "entityId": "story",
+      "description": "História em validação no FL1."
+    },
+    {
+      "activityId": "V.5",
+      "entityId": "task",
+      "description": "Tarefa em validação no FL1."
+    },
+    {
+      "activityId": "V.5",
+      "entityId": "failure",
+      "description": "Falha em validação no FL1."
+    },
+    {
+      "activityId": "R",
+      "entityId": "task",
+      "description": "Trabalho de Release que pode ser registrado como Tarefa no FL1."
+    },
+    {
+      "activityId": "R.1",
+      "entityId": "task",
+      "description": "Trabalho de Release que pode ser registrado como Tarefa no FL1."
+    },
+    {
+      "activityId": "R.2",
+      "entityId": "task",
+      "description": "Trabalho de Release que pode ser registrado como Tarefa no FL1."
+    },
+    {
+      "activityId": "R.3",
+      "entityId": "task",
+      "description": "Trabalho de Release que pode ser registrado como Tarefa no FL1."
+    },
+    {
+      "activityId": "R.4",
+      "entityId": "task",
+      "description": "Trabalho de Release que pode ser registrado como Tarefa no FL1."
+    },
+    {
+      "activityId": "R.5",
+      "entityId": "task",
+      "description": "Trabalho de Release que pode ser registrado como Tarefa no FL1."
     }
   ],
   "references": [
@@ -3146,11 +2664,6 @@
       "targetId": "flsa"
     },
     {
-      "entityId": "projects",
-      "targetKind": "guide",
-      "targetId": "flsa"
-    },
-    {
       "entityId": "fl3",
       "targetKind": "guide",
       "targetId": "flsa"
@@ -3167,13 +2680,13 @@
     }
   ],
   "reconciliation": [
-    "O PDF usa A Fazer na tabela FL1 e Para Implementação na figura; o título de faixa da figura contém uma inconsistência de nível. A coluna final de FL3 aparece também como Finalizado.",
-    "O modelo formal tem Ideia, Solução e Experimento no contexto estratégico; não são automaticamente cartões Jira do quadro histórico.",
-    "O modelo formal permite épico direto, demanda simples e item independente com rastreabilidade; a relação de desdobramento não é obrigatória.",
-    "As colunas de refinamento, validação e disponibilização da revisão formal não são sinônimos automáticos dos estados Jira da referência de 2026.",
-    "Entregar o escopo integral encerra o épico no modelo formal; não impor implantação em produção nem associar uma release a um único status Jira.",
-    "Retornos de atividades e correções não significam voltar um cartão. Pontos de compromisso FL2/FL3 e atalhos dos workflows dependem da validação dos responsáveis.",
-    "Frequências e participantes do PDF são referência, não novas atribuições formais. A revisão selecionada contém suas próprias cadências e critérios.",
-    "A configuração real do Jira não foi acessada. De-paras ausentes, critérios da variante demais projetos e estados/atalhos não confirmados devem ser validados antes de qualquer uso normativo."
+    "O catálogo apresenta uma única configuração atual do fluxo de desenvolvimento, com os quadros FL3, FL2 e FL1.",
+    "D.1 contextualiza somente a Iniciativa. A Solução nasce em D.2, aparece na avaliação de D.3 e em D.4 é Fechada quando aceita ou Cancelada quando não aceita; fechar a Solução abre os Épicos relacionados. Experimentos são subtarefas de Solução.",
+    "No FL1, História e Tarefa mapeiam Aberta para Backlog e Iniciar para A Fazer; Falha inicia em Iniciar e pode voltar a Aberta e depois a Iniciar. Defeito é subtarefa da História com estado Rejeitado e retorno para A Fazer.",
+    "No FL2, o compromisso ocorre em A Fazer. O Épico pode ser Fechado de qualquer estado quando o desenvolvimento e a validação terminarem e a release for gerada; produção não é pré-requisito. Homologação com cliente é opcional e pode ser pulada.",
+    "No FL3, o compromisso ocorre em Em Execução. Antes disso, a Iniciativa pode retornar entre as etapas anteriores; Para Execução indica discovery concluído, Solução e Experimentos fechados, e Épicos abertos. A Iniciativa fecha quando todos os Épicos relacionados estão Fechados.",
+    "Cancelado pode ser alcançado de qualquer estado e permanece visível na coluna Fechado com status Cancelado, sem ser tratado como entrega concluída.",
+    "WIP é definido por cada equipe. As classes de serviço, indicadores e técnicas catalogados são válidos; as equipes complementam critérios por coluna. Cadências, frequências, facilitadores e participantes correspondem à configuração atual.",
+    "A referência mostra um atalho de subtarefa de Em Implementação para Fechado, mas sua presença na configuração atual não foi confirmada. O catálogo não apresenta esse atalho como regra atual."
   ]
 }
