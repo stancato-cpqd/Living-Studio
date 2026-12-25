@@ -2139,11 +2139,6 @@
       "description": "Consultar a representação da iniciativa quando aplicável."
     },
     {
-      "activityId": "D.3",
-      "entityId": "products-fl3-analysis",
-      "description": "Referência de análise e viabilidade; não determina status."
-    },
-    {
       "activityId": "D.4",
       "entityId": "epic",
       "description": "Épico aberto quando o ticket Solução é Fechado."
@@ -2175,28 +2170,8 @@
     },
     {
       "activityId": "I",
-      "entityId": "products-fl1-implement",
-      "description": "Consultar critérios do quadro de referência para construção, sem movimentação automática."
-    },
-    {
-      "activityId": "I.1",
-      "entityId": "products-fl1-implement",
-      "description": "Referência para implementação; aplicar as condições da atividade formal."
-    },
-    {
-      "activityId": "I.2",
-      "entityId": "products-fl1-implement",
-      "description": "Consultar critérios de testes de construção."
-    },
-    {
-      "activityId": "I.3",
-      "entityId": "products-fl1-implement",
-      "description": "Consultar critérios de revisão."
-    },
-    {
-      "activityId": "I.4",
-      "entityId": "products-fl1-to-test",
-      "description": "Consultar prontidão para teste, sem impor transição de Jira."
+      "entityId": "fl1",
+      "description": "Consultar o quadro operacional FL1 para coordenar o trabalho de implementação."
     },
     {
       "activityId": "V",
@@ -2204,24 +2179,9 @@
       "description": "Consultar coordenação da validação operacional."
     },
     {
-      "activityId": "V.1",
-      "entityId": "products-fl1-to-test",
-      "description": "Consultar preparação para testes."
-    },
-    {
       "activityId": "V.3",
       "entityId": "defect",
       "description": "Consultar distinção entre defeito de teste e falha no ambiente de execução."
-    },
-    {
-      "activityId": "V.4",
-      "entityId": "products-fl1-testing",
-      "description": "Validar com o cliente somente quando a participação do cliente for necessária."
-    },
-    {
-      "activityId": "V.5",
-      "entityId": "products-fl1-closed",
-      "description": "Consultar critérios de encerramento; distinguir cancelamento."
     },
     {
       "activityId": "R",
@@ -2239,11 +2199,6 @@
       "description": "Consultar conclusão por entrega integral, não simplesmente implantação."
     },
     {
-      "activityId": "D.2",
-      "entityId": "fl3",
-      "description": "Consultar o contexto estratégico; explorar soluções não determina status da iniciativa."
-    },
-    {
       "activityId": "A.1",
       "entityId": "epic",
       "description": "Consultar o conceito de entrega de valor; não exigir um novo épico para toda demanda."
@@ -2254,24 +2209,9 @@
       "description": "A atividade detalha requisitos e regras de negócio para Histórias; não inclui Tarefa como contexto."
     },
     {
-      "activityId": "A.4",
-      "entityId": "products-fl2-analysis",
-      "description": "Consultar critérios documentais de análise de viabilidade e impacto."
-    },
-    {
-      "activityId": "P.3",
-      "entityId": "products-fl2-analysis",
-      "description": "Consultar referência de análise/design; não impor ordem ou transição Jira."
-    },
-    {
       "activityId": "P.4",
       "entityId": "criteria",
       "description": "Consultar critérios e preparação de teste pertinentes ao item."
-    },
-    {
-      "activityId": "V.2",
-      "entityId": "products-fl1-testing",
-      "description": "Consultar automação prevista nos critérios de teste; não exige que o item já esteja em teste."
     },
     {
       "activityId": "R.1",
@@ -2286,7 +2226,7 @@
     {
       "activityId": "D.2",
       "entityId": "solution",
-      "description": "Ticket Solução criado nesta atividade; pertence ao fluxo FL3 e não é cartão do quadro."
+      "description": "Ticket Solução criado nesta atividade; não é cartão de quadro."
     },
     {
       "activityId": "D.3",
@@ -2366,17 +2306,17 @@
     {
       "activityId": "I",
       "entityId": "story",
-      "description": "História em trabalho no FL1; o quadro mantém seu fluxo e status."
+      "description": "História em trabalho nesta macroatividade."
     },
     {
       "activityId": "I",
       "entityId": "task",
-      "description": "Tarefa em trabalho no FL1; o quadro mantém seu fluxo e status."
+      "description": "Tarefa em trabalho nesta macroatividade."
     },
     {
       "activityId": "I",
       "entityId": "failure",
-      "description": "Falha em trabalho no FL1; o quadro mantém seu fluxo e status."
+      "description": "Falha em trabalho nesta macroatividade."
     },
     {
       "activityId": "I.1",
@@ -2441,17 +2381,17 @@
     {
       "activityId": "V",
       "entityId": "story",
-      "description": "História em validação no FL1."
+      "description": "História em validação nesta macroatividade."
     },
     {
       "activityId": "V",
       "entityId": "task",
-      "description": "Tarefa em validação no FL1."
+      "description": "Tarefa em validação nesta macroatividade."
     },
     {
       "activityId": "V",
       "entityId": "failure",
-      "description": "Falha em validação no FL1."
+      "description": "Falha em validação nesta macroatividade."
     },
     {
       "activityId": "V.1",
@@ -2557,6 +2497,11 @@
       "activityId": "R.5",
       "entityId": "task",
       "description": "Trabalho de Release que pode ser registrado como Tarefa no FL1."
+    },
+    {
+      "activityId": "S",
+      "entityId": "fl1",
+      "description": "Consultar o quadro operacional FL1 para coordenar o trabalho de Setup."
     }
   ],
   "references": [
@@ -2749,6 +2694,7 @@
     "No FL3, o compromisso ocorre em Em Execução. Antes disso, a Iniciativa pode retornar entre as etapas anteriores; Para Execução indica discovery concluído, Solução e Experimentos fechados, e Épicos abertos. A Iniciativa fecha quando todos os Épicos relacionados estão Fechados.",
     "Cancelado pode ser alcançado de qualquer estado e permanece visível na coluna Fechado com status Cancelado, sem ser tratado como entrega concluída.",
     "WIP é definido por cada equipe. As classes de serviço, indicadores e técnicas catalogados são válidos; as equipes complementam critérios por coluna. Cadências, frequências, facilitadores e participantes correspondem à configuração atual.",
-    "A referência mostra um atalho de subtarefa de Em Implementação para Fechado, mas sua presença na configuração atual não foi confirmada. O catálogo não apresenta esse atalho como regra atual."
+    "A referência mostra um atalho de subtarefa de Em Implementação para Fechado, mas sua presença na configuração atual não foi confirmada. O catálogo não apresenta esse atalho como regra atual.",
+    "O vínculo com FL1, FL2 ou FL3 é apresentado na macroatividade. As subatividades mantêm referências apenas aos itens de trabalho e critérios pertinentes, sem repetir níveis, quadros ou colunas/status."
   ]
 }
