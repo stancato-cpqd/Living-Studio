@@ -1,38 +1,55 @@
 # CI e publicação — Living Studio
 
-Objetivo: reduzir o tempo de feedback sem criar uma arquitetura incremental específica do GitHub Actions antes da migração ao Jenkins. O build permanece completo e utiliza o compilador histórico autorizado. Não há modificação de conteúdo, contrato ou golden.
+Objetivo: feedback crítico em até 60 segundos em ambiente preparado, sem sacrificar contratos, segurança, semântica do processo, versões publicadas ou o funcionamento essencial. Evolução da #118, acompanhada pela #170. Não é uma meta de cobertura nem um timeout que transforma falha em aprovação.
 
-## Perfis
+## Política
 
-| Perfil | Seleção | Validação |
+| Nível | Quando | Verificações |
 | --- | --- | --- |
-| quick (rápido) | Apenas documentação Markdown e instruções das skills explicitamente permitidas | Contratos + smoke Chromium/WebKit de todas as versões e jornadas |
-| targeted (direcionado) | Perfis editoriais, relevância e fluxo de artefatos ou respectivos arquivos específicos | Base + união dos grupos pertinentes |
-| complete (completo) | Motores, contratos, design-system, novas versões/jornadas, CI, demais caminhos ou impacto desconhecido | Base + todos os grupos existentes, quatro shards de versões (navegador × tema) |
+| Crítico | Todo PR e push | Casos negativos dos validadores, build único completo, integridade histórica e de publicação, abertura de todas as jornadas/versões em Chromium (claro/escuro, desktop/mobile), um percurso de uso real. |
+| Complementar | Impacto conhecido de artefatos, relevância ou editorial | Crítico + grupos pertinentes. Mudanças mistas recebem a união. |
+| Complementar completo | Motor, contratos, design system, novas jornadas/versões, CI, impacto desconhecido, execução manual e noturna | Crítico + regressão existente, inclusive WebKit, acessibilidade e quatro shards de versões. |
 
-A lista de caminhos é deliberadamente conservadora; ampliar somente com comprovação de cobertura. Alterações mistas recebem a união dos grupos ou completo quando necessário. Não usar marcadores de commit para dispensar testes. O perfil completo roda diariamente às 03h de Brasília (06h UTC), e em execução manual; a execução noturna não publica. As verificações visuais específicas preservam a matriz existente (inclusive 320/768/1440 em Chromium e 320/390/1440 em WebKit, onde aplicável). Smoke em 390/1440 com ambos os temas e navegadores é obrigatório em todos os perfis.
+O plano é escolhido por diff confiável, nunca por mensagem de commit. Somente os caminhos de baixo risco explicitamente enumerados em `tools/ci_pipeline.py` podem usar o gate crítico isolado. Não ampliar a lista sem demonstrar que o comportamento essencial é coberto. O horário noturno é 03h de Brasília (06h UTC); execuções manuais e noturnas não publicam. Somente push na main aprovado pode publicar.
 
-## Comandos portáveis
+Adicionar testes somente para contratos, regras de negócio, integridade, segurança, compatibilidade, acessibilidade ou comportamentos essenciais. Testar comportamento observável, não detalhes cosméticos, geometria ou implementação interna sem justificativa. Preferir fixtures pequenas, casos representativos e reutilização do site compilado. Testes especializados das skills mantêm seus gatilhos.
 
-A partir da raiz, com Python 3.13, histórico Git acessível e dependências do kit congelado:
+## Comandos portáveis (GitHub Actions / Jenkins)
+
+Usar Python 3.13, histórico Git acessível e dependências do compilador:
 
 ```bash
 git show 5c8c8b14563a28debb5a5d414252a1e588889fe4:kit/requirements.txt > .ci-requirements-journey.txt
 python -m pip install -r .ci-requirements-journey.txt
-python -m playwright install --with-deps chromium webkit
+python -m playwright install --with-deps chromium
 export CHROMIUM_PATH="$(python -c 'from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print(p.chromium.executable_path); p.stop()')"
 python tools/ci_pipeline.py plan --base "$LAST_VALIDATED_SHA"
-python tools/ci_pipeline.py build /tmp/living-studio-site --base "$LAST_VALIDATED_SHA"
-python tools/ci_pipeline.py run contracts /tmp/living-studio-site
-python tools/ci_pipeline.py plan --full
+python tools/ci_pipeline.py critical /tmp/living-studio-site --base "$LAST_VALIDATED_SHA"
 ```
 
-Para executar os grupos do plano, distribua os itens de `matrix.include` entre executores. Cada um instala somente os browsers declarados e recebe o mesmo diretório do build. Use uma pasta de saída nova. A opção `--full` não dispensa a verificação histórica quando há base disponível.
+A lista explícita `CRITICAL_TESTS` testa rejeições e invariantes básicas; o build valida as fontes reais, e `check_publication` compara o histórico e exige saídas não vazias. O smoke usa o mesmo site gerado; também percorre atividade → papel/artefato, busca, documentação, troca de versão, tema, reprodução e navegação entre módulos. O percurso roda por HTTP local; o gate de abertura usa dois pares representativos (desktop claro e mobile escuro); a matriz completa de quatro pares continua na regressão complementar. Use diretório de saída novo. O CLI admite base vazia em prévia local, que não valida imutabilidade histórica; não utilizar essa opção para publicar.
 
-No Jenkins, substituir apenas a orquestração YAML: usar SHA da última execução aprovada/publicada como base, armazenar o artefato (stash/unstash ou equivalente), executar os grupos em paralelo, publicar somente com todos os resultados bem-sucedidos. Manter isolamento por execução. Caso base ou diff não sejam confiáveis, executar completo. No GitHub, a base de push é o último push aprovado do workflow; se não encontrada, usa-se o commit anterior para integridade quando disponível mas executa-se integral. PR usa a base da integração. Pushes superados são cancelados; a regressão noturna tem fila independente.
+Para a regressão complementar, instalar os browsers declarados por cada grupo, compartilhar o diretório do build crítico e executar:
 
-## Ambiente e publicação
+```bash
+python tools/ci_pipeline.py plan --base "$LAST_VALIDATED_SHA" --full
+python tools/ci_pipeline.py run contracts /tmp/living-studio-site
+# Repetir run para os grupos do plano, em paralelo quando adequado.
+```
 
-O Actions compartilha o build como artefato por execução e usa cache de pip e dos binários Playwright por arquitetura, versão efetiva e navegadores. Bibliotecas nativas são instaladas com a rotina oficial do Playwright; Chromium é necessário para Mermaid na compilação. O deploy no Pages só ocorre após o build e todos os jobs da matriz passarem; o artefato publicado vem da mesma pasta que foi compartilhada com os testes. A CI imprime tempos por grupo/comando e resumo do perfil. A aprovação de um perfil seletivo não é aceite visual integral. Validação de contrato, publicação e aceite visual são distintos.
+Um único job faz as validações críticas; um job agregador leve, sem checkout nem instalação, consolida o resultado e impede merge/publicação caso uma regressão aplicável falhe. O gate de PR não precisa transferir um artefato quando não há regressão. O push usa o SHA do último push aprovado como base; se não há histórico de execuções, exige o commit anterior e o plano completo. Uma base ausente ou não ancestral bloqueia PR/push. Nunca substituir a base validada por uma base mais recente desconhecida. O deploy só usa o próprio artefato do gate e aguarda os grupos aplicáveis. No Jenkins manter o mesmo contrato usando os passos Python, o armazenamento de artefatos e um executor isolado previamente preparado.
 
-Não implementar cache de compiladores, build incremental, deduplicação extensiva ou dependências específicas do Jenkins agora. Medir os tempos reais e o consumo de runners antes de expandir otimizações.
+## Transição e medição (#170)
+
+Por padrão, `LIVING_STUDIO_CRITICAL_GATE` ausente/falso mantém o plano legado junto do novo (modo sombra). O build único alimenta ambos. O resumo registra o perfil e os grupos complementares e os logs registram `Critical duration` (contratos + build + smoke, sem setup). O tempo de job do Actions inclui checkout, preparação e uploads; tempo desde o disparo inclui fila. Não confundir as métricas.
+
+1. Comparar pelo menos dez execuções representativas (dados, UI local, mudanças mistas e alto risco); registrar conclusões, mediana e p95 de gate e job, cache frio/quente e custos de runner.
+2. Demonstrar falhas controladas: JSON inválido, referência de papel/atividade/artefato inválida, transição indevida, alteração em revisão publicada, saída ausente, erro JS de abertura e seletor de versão inoperante. Testes negativos existentes permanecem ativos. Não modificar goldens para obter aprovação.
+3. Após revisão, ajustar os required checks para o check estável `Quality gate`, que consolida build e regressão aplicável; conferir as regras reais de proteção da branch (o conector da análise não pôde lê-las). Remover a exigência de nomes de jobs opcionais/antigos, inclusive `plan`, se configurada.
+4. Definir a variável de repositório `LIVING_STUDIO_CRITICAL_GATE=true` para ativar o gate único em PRs comuns. Para reverter, remover a variável ou definir false. Nenhuma configuração de proteção ou variável é alterada automaticamente por este PR.
+
+Não apagar os testes complementares durante a comparação. Depois de evidência de equivalência, retirar checagens cosméticas redundantes e refatorar as compilações auxiliares (prioridade: versões, avisos, navegação, relevância e integração); preservar cobertura semântica e acessibilidade. Os 22 arquivos de testes do kit congelado não são alvo.
+
+O baseline observado no PR #158 foi 42,6s de build/publicação e 9,2s de smoke Chromium, além de ~35s de preparação do build. A meta de 60s requer medir o novo percurso, preparar o ambiente e reduzir overhead, não simplesmente desativar verificações. Usar ambiente imutável e isolado com dependências pré-instaladas quando viável; não executar código de PR público não confiável em runner persistente privilegiado. Sem build incremental ou cache de compiladores nesta etapa.
+
+Validação seletiva, publicação e aceite visual são distintos. Informar resultados efetivos e limitações; não declarar homologação antes de cumprir os critérios.

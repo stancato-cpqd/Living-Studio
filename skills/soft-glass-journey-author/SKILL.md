@@ -152,7 +152,7 @@ Preserve a versão exata de cada jornada e suas referências. O alerta de versã
 
 ## Política de CI e publicação
 
-Use a política única em [docs/CI.md](../../docs/CI.md) (na CI, `python tools/ci_pipeline.py plan`). O perfil é escolhido automaticamente por impacto, nunca por mensagem de commit ou pela vontade de pular testes. Preserve contratos, ambos os temas, desktop/mobile e o smoke de todas as jornadas e versões. Execute os grupos direcionados indicados pelo plano; diante de impacto desconhecido, motor, contrato, design system, versão nova ou alteração de CI, execute a regressão completa. A regressão completa também é noturna. Não confunda validação seletiva com aceite integral e informe o perfil e resultados efetivos. A publicação depende de todos os grupos selecionados aprovados; não recompile o artefato testado.
+Use a política única em [docs/CI.md](../../docs/CI.md). O gate crítico (`python tools/ci_pipeline.py critical`) valida contratos, build, publicação e smoke essencial. A regressão complementar é selecionada por impacto, sem marcadores de commit; motor, contratos, design system, nova versão/jornada, CI ou impacto desconhecido exigem regressão completa. Preserve ambos os temas e desktop/mobile, WebKit na regressão, compatibilidade histórica e acessibilidade. Adicione testes automatizados somente para risco significativo: contratos, semântica, integridade, segurança, compatibilidade ou comportamento essencial. Reutilize o build e os testes existentes. Não declare aceite visual ou aprovação integral com base apenas no gate crítico.
 
 ### Escala de janelas do Process Studio
 

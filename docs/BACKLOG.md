@@ -110,7 +110,7 @@ Catálogo, Markdown e ativos, vínculo contextual, busca e piloto FLSA. Acompanh
 Proteção contra acesso inadvertido por URL histórica, com navegação explícita para a versão vigente. Acompanha [#117](https://github.com/stancato-cpqd/Living-Studio/issues/117).
 
 ### F12 — Pipeline de entrega portável
-Build único, validação proporcional por impacto, regressão paralela e noturna; manter lógica portável para a futura migração ao Jenkins. Acompanha [#118](https://github.com/stancato-cpqd/Living-Studio/issues/118).
+Build único, validação proporcional por impacto, regressão paralela e noturna; manter lógica portável para a futura migração ao Jenkins. Acompanha [#118](https://github.com/stancato-cpqd/Living-Studio/issues/118) e a evolução para gate crítico leve [#170](https://github.com/stancato-cpqd/Living-Studio/issues/170).
 
 ### F13 — Papéis, artefatos e exceções do Desenvolver Software
 Revisão formal dos vínculos por atividade, regras estruturadas de exceção e apresentação de responsabilidades por operação. Acompanha [#121](https://github.com/stancato-cpqd/Living-Studio/issues/121).

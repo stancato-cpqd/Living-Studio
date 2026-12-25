@@ -25,6 +25,33 @@ GROUPS = {
     **{f"versions-{engine}-{theme}": engine for engine in ("chromium", "webkit") for theme in ("light", "dark")},
 }
 BASE_GROUPS = ("contracts", "smoke-chromium", "smoke-webkit")
+# Explicit regression cases, independent of the number of files in test_*.py.
+# Real published inputs are checked by build(); these protect the validators.
+CRITICAL_TESTS = (
+    "tools.test_ci_pipeline",
+    "tools.process_studio.test_adapter",
+    "tools.process_studio.test_bpmn",
+    "tools.process_studio.test_releases.Releases.test_numeric_order_and_invalid_registry",
+    "tools.process_studio.test_execution_graph.ExecutionGraphTests.test_reject_support_sequence_and_unrelated_aggregation",
+    "tools.process_studio.test_raci_continuity.RaciContinuityTests.test_registry_rejects_successor_without_explicit_raci",
+    "tools.process_studio.test_process_journey_links.FormalLinksTests.test_wrong_version_activity_role_artifact_and_cursor_are_rejected",
+    "tools.process_studio.test_process_journey_links.FormalLinksTests.test_human_decision_and_delegation",
+)
+# Only presentation-local files with an equivalent critical smoke are allowed
+# to use the fast gate alone. Unrecognised paths fail closed.
+PRESENTATION_FILES = {
+    "tools/process_studio/" + p for p in (
+        "playbook.py", "playbook.css", "process-map.js", "process-map.css",
+        "playbook-library.js", "playbook-library.css", "playbook-search.js",
+        "playbook-search.css", "classic.css", "reader.css", "preview.css",
+        "map-mascots.js", "process-onboarding.js", "playbook-terms.js",
+    )
+} | {
+    "tools/journey_player/" + p for p in (
+        "conversation.css", "scene_jira.css", "journey_selector.js",
+        "journey_entry.js", "journey-onboarding.js",
+    )
+}
 FAST_PATHS = {"README.md", "AGENTS.md", "skills/README.md", "journeys/README.md"}
 ARTIFACT_PATHS = {
     "tools/process_studio/artifact-conditions.css", "tools/process_studio/artifact-conditions.js",
@@ -33,7 +60,7 @@ ARTIFACT_PATHS = {
 }
 
 
-def classify(paths, force_full=False):
+def legacy_classify(paths, force_full=False):
     """Only explicit low-risk paths may use selective validation; unknown is full."""
     groups = set(BASE_GROUPS)
     if force_full or not paths:
@@ -54,7 +81,29 @@ def classify(paths, force_full=False):
             [group for group in GROUPS if group in groups])
 
 
-def plan(base, force_full=False):
+def classify(paths, force_full=False):
+    """Complementary groups only; the critical gate always runs."""
+    groups = set()
+    if force_full or not paths:
+        return "complete", list(GROUPS)
+    for path in paths:
+        if (path in FAST_PATHS or path in PRESENTATION_FILES
+                or (path.startswith("docs/") and path.endswith(".md"))
+                or re.fullmatch(r"skills/[^/]+/SKILL\.md", path)):
+            continue
+        if path in ARTIFACT_PATHS or re.fullmatch(r"process-content/operation-flows/[^/]+\.json", path):
+            groups.update(("artifact", "process-ui"))
+        elif re.fullmatch(r"process-content/relevance/[^/]+\.json", path):
+            groups.update(("relevance", "process-ui"))
+        elif re.fullmatch(r"process-content/editorial/[^/]+\.json", path):
+            groups.update(("process-ui", "relevance"))
+        else:
+            return "complete", list(GROUPS)
+    return ("targeted" if groups else "critical",
+            [group for group in GROUPS if group in groups])
+
+
+def plan(base, force_full=False, shadow=False):
     paths = []
     if base and not force_full:
         ancestor = subprocess.run(["git", "merge-base", "--is-ancestor", base, "HEAD"], cwd=ROOT)
@@ -64,7 +113,12 @@ def plan(base, force_full=False):
             if result.returncode == 0:
                 paths = [path for path in result.stdout.split("\0") if path]
     profile, groups = classify(paths, force_full)
+    previous_profile, previous_groups = legacy_classify(paths, force_full)
+    if shadow:
+        groups = [group for group in GROUPS if group in set(groups) | set(previous_groups)]
     return {"profile": profile, "paths": paths, "base": base,
+            "shadow": shadow, "legacy_profile": previous_profile,
+            "regression": bool(groups),
             "matrix": {"include": [{"group": group, "browsers": GROUPS[group]} for group in groups]}}
 
 
@@ -96,6 +150,15 @@ def build(site, base=""):
     current = root / registry["currentVersion"] / "index.html"
     assert 'class="playbook-home"' in current.read_text()
     assert 'studio-process-link' in (site / "journeys/antifraude-ownership-demo.html").read_text()
+
+
+def critical(site, base=""):
+    start = time.monotonic()
+    py("-m", "unittest", *CRITICAL_TESTS)
+    py("tools/test_visual_composition.py")
+    build(site, base)
+    py("tools/ci_smoke.py", site, "chromium", "--functional")
+    print(f"Critical duration: {time.monotonic()-start:.1f}s", flush=True)
 
 
 def run(group, site):
@@ -149,17 +212,23 @@ def main():
     p = subs.add_parser("plan")
     p.add_argument("--base", default="")
     p.add_argument("--full", action="store_true")
+    p.add_argument("--shadow", action="store_true")
     b = subs.add_parser("build")
     b.add_argument("site", type=Path)
     b.add_argument("--base", default="")
+    c = subs.add_parser("critical")
+    c.add_argument("site", type=Path)
+    c.add_argument("--base", default="")
     r = subs.add_parser("run")
     r.add_argument("group", choices=GROUPS)
     r.add_argument("site", type=Path)
     args = parser.parse_args()
     if args.action == "plan":
-        print(json.dumps(plan(args.base, args.full), ensure_ascii=False))
+        print(json.dumps(plan(args.base, args.full, args.shadow), ensure_ascii=False))
     elif args.action == "build":
         build(args.site.resolve(), args.base)
+    elif args.action == "critical":
+        critical(args.site.resolve(), args.base)
     else:
         run(args.group, args.site.resolve())
 

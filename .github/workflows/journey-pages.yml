@@ -17,13 +17,15 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  plan:
+  build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 10
+    env:
+      PYTHONUNBUFFERED: '1'
     outputs:
       profile: ${{ steps.plan.outputs.profile }}
       matrix: ${{ steps.plan.outputs.matrix }}
-      base: ${{ steps.plan.outputs.base }}
+      regression: ${{ steps.plan.outputs.regression }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -34,12 +36,18 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           # A PR synchronization also carries "before", which is the previous PR head.
           EVENT_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          LIGHT_GATE_APPROVED: ${{ vars.LIVING_STUDIO_CRITICAL_GATE }}
         run: |
           base="$EVENT_BASE"
           full=()
+          shadow=()
+          if [[ "$LIGHT_GATE_APPROVED" != true ]]; then
+            shadow=(--shadow)
+          fi
           if [[ "$GITHUB_EVENT_NAME" == push ]]; then
-            last=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/journey-pages.yml/runs?branch=main&event=push&status=success&per_page=1" --jq '.workflow_runs[0].head_sha // empty' || true)
-            if [[ -n "$last" ]] && git merge-base --is-ancestor "$last" HEAD; then
+            last=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/journey-pages.yml/runs?branch=main&event=push&status=success&per_page=1" --jq '.workflow_runs[0].head_sha // empty')
+            if [[ -n "$last" ]]; then
+              # Never silently drop the last successful historical baseline.
               base="$last"
             else
               full=(--full)
@@ -51,35 +59,38 @@ jobs:
             base=""
             full=(--full)
           fi
-          python tools/ci_pipeline.py plan --base "$base" "${full[@]}" > plan.json
+          if [[ "$GITHUB_EVENT_NAME" == pull_request || "$GITHUB_EVENT_NAME" == push ]]; then
+            if [[ -z "$base" ]] || ! git merge-base --is-ancestor "$base" HEAD; then
+              echo "::error::Não foi possível verificar a base histórica para a publicação"
+              exit 1
+            fi
+          fi
+          python tools/ci_pipeline.py plan --base "$base" "${full[@]}" "${shadow[@]}" > plan.json
           python - <<'PY'
           import json, os
           plan = json.load(open("plan.json"))
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
-              for k in ("profile", "base", "matrix"):
-                  print(k + "=" + (json.dumps(plan[k], separators=(",", ":")) if k == "matrix" else plan[k]), file=output)
+              for k in ("profile", "base", "matrix", "regression"):
+                  print(k + "=" + (json.dumps(plan[k], separators=(",", ":")) if k in ("matrix", "regression") else plan[k]), file=output)
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
               print("### Validation profile: " + plan["profile"], file=summary)
-              print("Groups: " + ", ".join(g["group"] for g in plan["matrix"]["include"]), file=summary)
+              print("Legacy profile: " + plan["legacy_profile"], file=summary)
+              print("Shadow mode: " + str(plan["shadow"]), file=summary)
+              print("Complementary groups: " + (", ".join(g["group"] for g in plan["matrix"]["include"]) or "none"), file=summary)
           print(json.dumps(plan, indent=2))
           PY
-  build:
-    needs: plan
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    env:
-      PYTHONUNBUFFERED: '1'
-      BASE_SHA: ${{ needs.plan.outputs.base }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
       - uses: ./.github/actions/prepare-ci
         with:
           browsers: chromium
-      - name: Compile complete site once and verify publication integrity
-        run: python tools/ci_pipeline.py build "$RUNNER_TEMP/journey-site" --base "$BASE_SHA"
+      - name: Critical gate (contracts, build, publication, browser smoke)
+        env:
+          BASE_SHA: ${{ steps.plan.outputs.base }}
+        run: |
+          set -o pipefail
+          python tools/ci_pipeline.py critical "$RUNNER_TEMP/journey-site" --base "$BASE_SHA" | tee "$RUNNER_TEMP/critical.log"
+          grep '^Critical duration:' "$RUNNER_TEMP/critical.log" >> "$GITHUB_STEP_SUMMARY"
       - name: Share exact site with validation jobs
+        if: steps.plan.outputs.regression == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: validated-site-input
@@ -88,18 +99,19 @@ jobs:
           retention-days: 2
           if-no-files-found: error
       - name: Prepare Pages artifact (deployment gated by all validation jobs)
-        if: github.ref == 'refs/heads/main' && github.event_name != 'schedule' && vars.JOURNEY_PAGES_ENABLED == 'true'
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push' && vars.JOURNEY_PAGES_ENABLED == 'true'
         uses: actions/upload-pages-artifact@v3
         with:
           path: ${{ runner.temp }}/journey-site
 
   validate:
-    needs: [plan, build]
+    needs: build
+    if: needs.build.outputs.regression == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 18
     strategy:
       fail-fast: false
-      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+      matrix: ${{ fromJSON(needs.build.outputs.matrix) }}
     name: Validate / ${{ matrix.group }}
     env:
       PYTHONUNBUFFERED: '1'
@@ -143,9 +155,31 @@ jobs:
           name: character-studio-candidate
           path: ${{ runner.temp }}/character-skill/skill.zip
 
-  deploy:
+  quality-gate:
+    name: Quality gate
     needs: [build, validate]
-    if: github.ref == 'refs/heads/main' && github.event_name != 'schedule' && vars.JOURNEY_PAGES_ENABLED == 'true'
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Require successful critical and applicable complementary checks
+        env:
+          BUILD_RESULT: ${{ needs.build.result }}
+          REGRESSION_REQUIRED: ${{ needs.build.outputs.regression }}
+          REGRESSION_RESULT: ${{ needs.validate.result }}
+        run: |
+          if [[ "$BUILD_RESULT" != success ]]; then
+            echo "::error::Critical gate did not pass: $BUILD_RESULT"
+            exit 1
+          fi
+          case "$REGRESSION_REQUIRED:$REGRESSION_RESULT" in
+            true:success|false:skipped) ;;
+            *) echo "::error::Unexpected complementary result: $REGRESSION_REQUIRED:$REGRESSION_RESULT"; exit 1 ;;
+          esac
+
+  deploy:
+    needs: [build, quality-gate]
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push' && vars.JOURNEY_PAGES_ENABLED == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
