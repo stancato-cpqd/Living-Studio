@@ -2223,11 +2223,6 @@
     },
     {
       "activityId": "D.3",
-      "entityId": "solution",
-      "description": "Ticket Solução em avaliação no FL3."
-    },
-    {
-      "activityId": "D.3",
       "entityId": "experiment",
       "description": "Subtarefas Experimento usadas na avaliação de hipóteses e viabilidade."
     },
@@ -2681,7 +2676,7 @@
   ],
   "reconciliation": [
     "O catálogo apresenta uma única configuração atual do fluxo de desenvolvimento, com os quadros FL3, FL2 e FL1.",
-    "D.1 contextualiza somente a Iniciativa. A Solução nasce em D.2, aparece na avaliação de D.3 e em D.4 é Fechada quando aceita ou Cancelada quando não aceita; fechar a Solução abre os Épicos relacionados. Experimentos são subtarefas de Solução.",
+    "D.1 contextualiza somente a Iniciativa. A Solução nasce em D.2 e em D.4 é Fechada quando aceita ou Cancelada quando não aceita; fechar a Solução abre os Épicos relacionados. Em D.3, Experimentos são subtarefas usadas na avaliação de hipóteses e viabilidade.",
     "No FL1, História e Tarefa mapeiam Aberta para Backlog e Iniciar para A Fazer; Falha inicia em Iniciar e pode voltar a Aberta e depois a Iniciar. Defeito é subtarefa da História com estado Rejeitado e retorno para A Fazer.",
     "No FL2, o compromisso ocorre em A Fazer. O Épico pode ser Fechado de qualquer estado quando o desenvolvimento e a validação terminarem e a release for gerada; produção não é pré-requisito. Homologação com cliente é opcional e pode ser pulada.",
     "No FL3, o compromisso ocorre em Em Execução. Antes disso, a Iniciativa pode retornar entre as etapas anteriores; Para Execução indica discovery concluído, Solução e Experimentos fechados, e Épicos abertos. A Iniciativa fecha quando todos os Épicos relacionados estão Fechados.",
