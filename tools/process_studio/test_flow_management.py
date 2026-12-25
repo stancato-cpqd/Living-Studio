@@ -7,6 +7,7 @@ import unittest
 
 from jsonschema import ValidationError
 from tools.process_studio.flow_management import FlowManagement, context_html, schema_validate
+from tools.process_studio.playbook import phase_flow_context
 
 
 def fixture():
@@ -84,6 +85,20 @@ class FlowManagementTests(unittest.TestCase):
         self.assertIn("Nova etapa", search["flow-c2"]["titulo"])
         self.assertIn("policy.html", flow.backlinks(flow.index, "section", "SEC"))
         self.assertIn("c2", {n["id"] for n in flow.relationship_graph()["nodes"]})
+
+    def test_playbook_context_uses_collapsed_native_section(self):
+        reader, binding, data = fixture()
+        reader.flow_management = FlowManagement(reader, binding, data)
+        for context_id, css in (("M.1", "phase-subsection"), ("M", "phase-section")):
+            with self.subTest(context_id=context_id):
+                html = phase_flow_context(reader, reader.index, context_id)
+                self.assertTrue(html.startswith(f'<details class="{css} flow-disclosure"><summary>'))
+                self.assertIn('<svg ', html)
+                self.assertIn('<span>Gestão</span>', html)
+                self.assertIn('class="phase-subsection-body"', html)
+                self.assertIn('href="gestao-fluxo/c.html"', html)
+        self.assertEqual(phase_flow_context(reader, reader.index, "M.2"), "")
+        self.assertIn('<details class="flow-context">', context_html(reader, reader.index, "M"))
 
     def test_integrity_and_revision(self):
         reader, binding, data = fixture()

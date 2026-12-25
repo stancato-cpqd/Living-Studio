@@ -184,7 +184,7 @@ class FlowManagement:
             return link(page, r.section_pages[r.macro_index[key]["secao_id"]], name)
         return r.activity_link(page, activity)
 
-    def context_html(self, page, activity):
+    def context_html(self, page, activity, *, render_section=None):
         direct = self.contexts.get(activity, ())
         parts = []
         if direct:
@@ -205,9 +205,11 @@ class FlowManagement:
                 parts.append('<p>Vínculos das subatividades</p>' + self.list_html(aggregate))
         if not parts:
             return ""
+        body = f'<p><small>{escape(self.data["referenceStatus"])}</small></p>' + "".join(parts)
+        if render_section is not None:
+            return render_section(self.data["title"], body)
         return (f'<details class="flow-context"><summary>{escape(self.data["title"])}</summary>'
-                f'<p><small>{escape(self.data["referenceStatus"])}</small></p>'
-                + "".join(parts) + '</details>')
+                + body + '</details>')
 
     def context_list(self, page, rows):
         return self.list_html(self.entity_link(page, row["entityId"]) + " — " + escape(row["description"])
@@ -402,9 +404,9 @@ def attach_flow_management(reader, binding_path):
     return flow
 
 
-def context_html(reader, page, activity):
+def context_html(reader, page, activity, *, render_section=None):
     flow = getattr(reader, "flow_management", None)
-    return flow.context_html(page, activity) if flow else ""
+    return flow.context_html(page, activity, render_section=render_section) if flow else ""
 
 
 def backlinks(reader, page, kind, key):
