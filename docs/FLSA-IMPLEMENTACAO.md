@@ -25,7 +25,7 @@ foi reescrita e nenhuma edição foi promovida. O PR continua candidato para rev
 
 ## Configuração e decisões confirmadas
 
-- Uma configuração única, com FL3, FL2 e FL1: 3 quadros, 22 colunas, 69 entidades
+- Uma configuração única, com FL3, FL2 e FL1: 3 quadros, 22 colunas, 70 entidades
   e 86 vínculos de contexto. Não há perfil alternativo.
 - No FL1, História e Tarefa mapeiam Aberta para Backlog e Iniciar para A Fazer.
   Falha começa em Iniciar e pode retornar a Aberta e depois a Iniciar. Falha
@@ -36,7 +36,7 @@ foi reescrita e nenhuma edição foi promovida. O PR continua candidato para rev
   Em Progresso e Fechada.
 - A Solução é criada em D.2 e termina em D.4: Fechada se aceita, Cancelada se não
   aceita. Ao fechar Solução, abre-se o Épico. Iniciativa e Épicos ficam vinculados
-  diretamente à Solução; Experimentos são subtarefas avaliadas em D.3.
+  diretamente à Solução; Experimentos são subtarefas avaliadas em D.3. Solução usa o workflow de História/Tarefa, mas não é cartão de quadro.
 - Em D.1, o contexto é somente Iniciativa. D.3 também mostra Experimento; D.4
   mostra Solução e Épico. A.2 mostra Épico, História e Tarefa; A.3 mostra
   somente História; A.4 mostra Épico.
