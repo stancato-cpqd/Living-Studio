@@ -641,6 +641,8 @@ html[data-sg-theme="light"] .phase-split { color: white; }
   text-decoration: none;
 }
 :is(.playbook-context-links, .playbook-support-links) a + a { border-top: 1px solid var(--sg-border); }
+/* Keep resource rows aligned when one item has no secondary count label. */
+.playbook-support-links a { min-height: 72px; }
 :is(.playbook-context-links, .playbook-support-links) a:hover { background: color-mix(in srgb, var(--playbook-accent) 8%, var(--sg-surface)); }
 :is(.playbook-context-links, .playbook-support-links) svg { width: 22px; height: 22px; flex: none; fill: none; stroke: var(--playbook-accent); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .playbook-reference-label { display: grid; gap: 3px; min-width: 0; flex: 1; }
