@@ -30,6 +30,7 @@ BASE_GROUPS = ("contracts", "smoke-chromium", "smoke-webkit")
 CRITICAL_TESTS = (
     "tools.test_ci_pipeline",
     "tools.process_studio.test_adapter",
+    "tools.process_studio.test_flow_management",
     "tools.process_studio.test_bpmn",
     "tools.process_studio.test_releases.Releases.test_numeric_order_and_invalid_registry",
     "tools.process_studio.test_execution_graph.ExecutionGraphTests.test_reject_support_sequence_and_unrelated_aggregation",

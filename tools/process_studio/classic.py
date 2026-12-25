@@ -8,6 +8,7 @@ from urllib.parse import urlsplit, unquote
 import re
 
 from tools.process_studio.activity_focus import activity_focus
+from tools.process_studio.flow_management import context_html as flow_context
 from tools.process_studio.playbook import phase_enabler_badges
 from tools.process_studio.preview import artifact_condition_legend, badge_context, href, paragraph
 from tools.process_studio.guides import context_html
@@ -47,7 +48,8 @@ def activity_html(reader, route, record):
     activity = reader.activities[aid]
     narrative, applicability, assisted, flows = reader.activity_parts(record["conteudo_bloco_ids"])
     if len(flows) != 1:
-        return reader.render_blocks(route, [record["heading_bloco_id"], *reader.activity_block_order(record["conteudo_bloco_ids"])])
+        return (reader.render_blocks(route, [record["heading_bloco_id"], *reader.activity_block_order(record["conteudo_bloco_ids"])])
+                + flow_context(reader, route, aid))
     flow_id = flows[0]
     focus = activity_focus(activity, reader.artifacts, reader.roles, reader.relevance.get(aid))
     heading = reader.block_html(route, record["heading_bloco_id"])
@@ -100,7 +102,7 @@ def activity_html(reader, route, record):
             + heading + description + responsibilities + orientation + paragraph(note)
             + f'<section id="{escape(flow_id, quote=True)}" class="activity-artifacts">'
             + result_body + legend + '</section>' + badges + ai_fallback
-            + disclosure("Mais detalhes", extras) + '</section>')
+            + disclosure("Mais detalhes", extras) + flow_context(reader, route, aid) + '</section>')
 
 
 def macro_blocks(reader, route, ids, record):

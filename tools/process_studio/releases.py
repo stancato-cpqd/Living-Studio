@@ -166,6 +166,10 @@ class Registry:
             if operation_flows.is_file():
                 from tools.process_studio.operation_flows import apply_operation_flows
                 reader.operation_flows = apply_operation_flows(reader, load(operation_flows))
+            flow_binding = path.parent / "flow-management" / f"{v}.json"
+            if flow_binding.is_file():
+                from tools.process_studio.flow_management import attach_flow_management
+                attach_flow_management(reader, flow_binding)
             reader.registry = self
             self.readers[v] = reader
             self.notes[v] = load(root / "changelog.json", "process-changelog")
@@ -205,8 +209,14 @@ class Registry:
                 status = self.status_label(edition)
                 selected = ' aria-current="true"' if edition == version else ''
                 description = escape(self.notes[edition]["summary"])
+                destination = other.document_index if reader.is_classic(page) else other.index
+                source_flow = getattr(reader, "flow_management", None)
+                target_flow = getattr(other, "flow_management", None)
+                if source_flow and target_flow and page.is_relative_to(source_flow.index.parent):
+                    entity = next((k for k, route in source_flow.pages.items() if route == page), None)
+                    destination = target_flow.pages.get(entity, target_flow.index)
                 options.append(
-                    f'<li><a data-document-navigation data-release-switch href="{href(page, other.document_index if reader.is_classic(page) else other.index)}"{selected}>'
+                    f'<li><a data-document-navigation data-release-switch href="{href(page, destination)}"{selected}>'
                     f'<span class="release-label"><strong>v{escape(edition)}</strong> '
                     f'<span class="release-status" data-release-state="{status}">{status}</span></span> '
                     f'<span class="release-description">{description}</span></a></li>'

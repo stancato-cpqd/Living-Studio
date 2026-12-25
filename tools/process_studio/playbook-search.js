@@ -18,7 +18,7 @@
   const next = bar.querySelector('[data-find-next]');
   const position = bar.querySelector('[data-find-position]');
   const storageKey = 'living-studio.playbook-search:' + location.pathname;
-  const types = ['Todos', 'Definição', 'IA', 'Fase', 'Regra', 'Atividade', 'Artefato', 'Papel', ...(home.querySelector('[data-enabler-gallery]') ? ['Habilitador'] : []), ...(home.querySelector('.playbook-guides') ? ['Guia'] : []), 'Critério', 'Seção', 'Trecho'];
+  const types = ['Todos', 'Definição', 'IA', 'Fase', 'Regra', 'Atividade', 'Artefato', 'Papel', ...(home.querySelector('[data-enabler-gallery]') ? ['Habilitador'] : []), ...(home.querySelector('.playbook-guides') ? ['Guia'] : []), ...(dialog.dataset.flowFilter ? [dialog.dataset.flowFilter] : []), 'Critério', 'Seção', 'Trecho'];
   const fold = text => text.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('pt-BR');
   const words = text => fold(text).match(/[\p{L}\p{N}]+/gu) || [];
   const shortText = text => text.replace(/\s+/g, ' ').trim();

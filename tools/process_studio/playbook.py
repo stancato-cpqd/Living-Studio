@@ -2,6 +2,7 @@
 
 from tools.studio_navigation import studio_header, tour_button
 from html import escape
+from tools.process_studio.flow_management import context_html as flow_context
 import json
 import re
 from urllib.parse import quote
@@ -354,6 +355,7 @@ def phase_detail(reader, key, position, total):
                        + phase_activity_roles(reader, identifier, key) + artifacts + enablers
                        + phase_subsection("Regras de exceção", "checklist", exceptions, collapsible=True)
                        + guides)
+        content += flow_context(reader, page, identifier)
         activities.append(
             f'<li class="phase-activity" data-search-activity="{escape(identifier)}">'
             f'<details><summary id="{phase_id}-task-heading-{escape(heading["id"])}"><span class="phase-step-number">{number}.</span><span>{escape(name)}</span></summary>'
@@ -479,7 +481,7 @@ def phase_detail(reader, key, position, total):
         overview_markup += activity_section
         activity_section = ""
     resources = ("".join(markup for _, markup in sorted(highlights, key=lambda group: group[0]))
-                 + enablers + macro_guides + guidance)
+                 + enablers + macro_guides + guidance + flow_context(reader, page, key))
     if reader.show_responsibility_badges:
         resources += (f'<p class="phase-document-link"><a href="{destination}" data-document-navigation>'
                       'Documentação da macroatividade</a></p>')
@@ -603,6 +605,10 @@ def sidebar(reader, nodes):
         support += reference(href(reader.index, reader.guide_index), "Guias e técnicas", "guide",
                              count=f"{len(reader.guides)} guias", kind="playbook-guides", document=True,
                              art=f'<span class="playbook-support-icon" aria-hidden="true">{icon("guide")}</span>')
+    flow = getattr(reader, "flow_management", None)
+    if flow:
+        support += reference(href(reader.index, flow.index), escape(flow.data["title"]), "flow",
+                             kind="playbook-flow-management", document=True)
     if support:
         support = (
             '<h2 id="playbook-resources-title">Explore os recursos</h2>'
@@ -625,8 +631,10 @@ def sidebar(reader, nodes):
 
 
 def search_dialog(reader):
+    flow = getattr(reader, "flow_management", None)
+    flow_filter = f' data-flow-filter="{escape(flow.data["title"], quote=True)}"' if flow else ""
     return f"""
-<dialog class="playbook-search" aria-label="Buscar no mapa" data-map-finder>
+<dialog class="playbook-search" aria-label="Buscar no mapa" data-map-finder{flow_filter}>
   <form class="map-search-form" role="search">
     {icon("D", size=20)}
     <input type="search" name="q" aria-label="Buscar no processo" placeholder="Buscar no processo…" autocomplete="off">
