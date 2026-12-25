@@ -39,7 +39,9 @@ foi reescrita e nenhuma edição foi promovida. O PR continua candidato para rev
   diretamente à Solução; Experimentos são subtarefas avaliadas em D.3. Solução usa o workflow de História/Tarefa, mas não é cartão de quadro.
 - O vínculo com nível de fluxo aparece somente na macroatividade: D → FL3;
   A e P → FL2; S, I e V → FL1; R → FL2. As subatividades não repetem nível,
-  quadro ou coluna/status. Em D.1 aparece Iniciativa; D.2, Solução; D.3,
+  quadro ou coluna/status. As descrições dos itens explicam em linguagem direta
+  por que cada ticket ou referência se relaciona àquela atividade, em vez de
+  apenas nomear o tipo. Em D.1 aparece Iniciativa; D.2, Solução; D.3,
   Experimento; D.4, Solução e Épico. A.2 mostra Épico, História e Tarefa;
   A.3 somente História; A.4, Épico.
 - P.1–P.4 mostram Épico; P.4 também mostra História. Setup pode ser registrado
@@ -73,8 +75,9 @@ regra atual para Defeito.
 ## Validação
 
 O JSON foi reaberto e seus vínculos de entidades, quadros, relações e contextos
-foram conferidos após as alterações; o nível FL foi movido para a macroatividade
-correspondente, e as subatividades não repetem referências a FL, quadros ou colunas/status. O resultado de 3 testes unitários descrito
+foram conferidos após as alterações; o nível FL aparece na macroatividade,
+as subatividades não repetem referências a FL, quadros ou colunas/status e as
+75 descrições explicam o vínculo de cada item com o trabalho da atividade. O resultado de 3 testes unitários descrito
 na abertura do PR é anterior a esta atualização e não foi repetido. Build
 completo, smoke de navegador, revisão visual e CI permanecem pendentes antes
 de merge/publicação. Seguir docs/CI.md (#170) e as regressões complementares
