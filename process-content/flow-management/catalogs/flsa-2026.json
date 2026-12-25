@@ -306,16 +306,15 @@
     {
       "id": "wf-operational",
       "kind": "workflow",
-      "title": "História, Tarefa e Solução",
-      "description": "Workflow compartilhado por História, Tarefa e ticket Solução. Em FL1, Aberta corresponde a Backlog e Iniciar corresponde a A Fazer.",
+      "title": "História e Tarefa",
+      "description": "Workflow compartilhado por História e Tarefa no quadro operacional FL1. Em FL1, Aberta corresponde a Backlog e Iniciar corresponde a A Fazer.",
       "sourcePages": [
         49,
         70
       ],
       "itemIds": [
         "story",
-        "task",
-        "solution"
+        "task"
       ],
       "states": [
         {
@@ -1901,6 +1900,74 @@
           "text": "Aberta, Em Progresso e Fechada; pode ser Cancelada de qualquer estado."
         }
       ]
+    },
+    {
+      "id": "wf-solution",
+      "kind": "workflow",
+      "title": "Solução",
+      "description": "Ticket Solução usa o mesmo workflow de História e Tarefa, sem aparecer como cartão no quadro FL3.",
+      "sourcePages": [
+        49
+      ],
+      "itemIds": [
+        "solution"
+      ],
+      "states": [
+        {
+          "id": "s0",
+          "title": "Aberta"
+        },
+        {
+          "id": "s1",
+          "title": "Iniciar"
+        },
+        {
+          "id": "s2",
+          "title": "Em implementação"
+        },
+        {
+          "id": "s3",
+          "title": "Para teste"
+        },
+        {
+          "id": "s4",
+          "title": "Em teste"
+        },
+        {
+          "id": "s5",
+          "title": "Fechado"
+        },
+        {
+          "id": "cancel",
+          "title": "Cancelado"
+        }
+      ],
+      "transitions": [
+        {
+          "from": "s0",
+          "to": "s1"
+        },
+        {
+          "from": "s1",
+          "to": "s2"
+        },
+        {
+          "from": "s2",
+          "to": "s3"
+        },
+        {
+          "from": "s3",
+          "to": "s4"
+        },
+        {
+          "from": "s4",
+          "to": "s5"
+        },
+        {
+          "from": "*",
+          "to": "cancel"
+        }
+      ]
     }
   ],
   "relations": [
@@ -2676,7 +2743,7 @@
   ],
   "reconciliation": [
     "O catálogo apresenta uma única configuração atual do fluxo de desenvolvimento, com os quadros FL3, FL2 e FL1.",
-    "D.1 contextualiza somente a Iniciativa. A Solução nasce em D.2 e em D.4 é Fechada quando aceita ou Cancelada quando não aceita; fechar a Solução abre os Épicos relacionados. Em D.3, Experimentos são subtarefas usadas na avaliação de hipóteses e viabilidade.",
+    "D.1 contextualiza somente a Iniciativa. A Solução nasce em D.2 e em D.4 é Fechada quando aceita ou Cancelada quando não aceita; fechar a Solução abre os Épicos relacionados. Solução usa o workflow de História/Tarefa, mas não é cartão de quadro. Em D.3, Experimentos são subtarefas usadas na avaliação de hipóteses e viabilidade.",
     "No FL1, História e Tarefa mapeiam Aberta para Backlog e Iniciar para A Fazer; Falha inicia em Iniciar e pode voltar a Aberta e depois a Iniciar. Defeito é subtarefa da História com estado Rejeitado e retorno para A Fazer.",
     "No FL2, o compromisso ocorre em A Fazer. O Épico pode ser Fechado de qualquer estado quando o desenvolvimento e a validação terminarem e a release for gerada; produção não é pré-requisito. Homologação com cliente é opcional e pode ser pulada.",
     "No FL3, o compromisso ocorre em Em Execução. Antes disso, a Iniciativa pode retornar entre as etapas anteriores; Para Execução indica discovery concluído, Solução e Experimentos fechados, e Épicos abertos. A Iniciativa fecha quando todos os Épicos relacionados estão Fechados.",
