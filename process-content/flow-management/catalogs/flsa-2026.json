@@ -2131,377 +2131,377 @@
     {
       "activityId": "D",
       "entityId": "fl3",
-      "description": "Consulte coordenação de oportunidades, sem impor item Jira à decisão."
+      "description": "No FL3, a oportunidade é acompanhada durante o discovery até a decisão sobre a solução. A Iniciativa representa essa frente no quadro estratégico."
     },
     {
       "activityId": "D.1",
       "entityId": "initiative",
-      "description": "Consultar a representação da iniciativa quando aplicável."
+      "description": "Quando a oportunidade se confirma, ela pode ser acompanhada como uma Iniciativa no FL3."
     },
     {
       "activityId": "D.4",
       "entityId": "epic",
-      "description": "Épico aberto quando o ticket Solução é Fechado."
+      "description": "Se a solução for aceita, o Épico relacionado é aberto para conduzir a entrega."
     },
     {
       "activityId": "A",
       "entityId": "fl2",
-      "description": "Consultar coordenação tática e definição de entrega de valor."
+      "description": "No FL2, a entrega de valor é analisada e desdobrada para que o trabalho possa seguir para desenvolvimento."
     },
     {
       "activityId": "A.2",
       "entityId": "epic",
-      "description": "Épico cuja entrega de valor é decomposta em itens de desenvolvimento."
+      "description": "A decomposição parte do Épico para manter os itens menores ligados à entrega de valor."
     },
     {
       "activityId": "A.2",
       "entityId": "story",
-      "description": "História como tipo de Item de Desenvolvimento decomposto nesta atividade."
+      "description": "Histórias descrevem partes da entrega pela necessidade do usuário."
     },
     {
       "activityId": "A.5",
       "entityId": "criteria",
-      "description": "Consultar critérios de prontidão e aceite."
+      "description": "Os critérios de aceite deixam claro como será avaliado o resultado esperado."
     },
     {
       "activityId": "P",
       "entityId": "fl2",
-      "description": "Consultar análise e design; o trabalho formal pode ocorrer em paralelo."
+      "description": "No FL2, o Épico recebe as definições necessárias para orientar a construção da entrega."
     },
     {
       "activityId": "I",
       "entityId": "fl1",
-      "description": "Consultar o quadro operacional FL1 para coordenar o trabalho de implementação."
+      "description": "O FL1 acompanha a implementação dos itens de desenvolvimento no quadro operacional."
     },
     {
       "activityId": "V",
       "entityId": "fl1",
-      "description": "Consultar coordenação da validação operacional."
+      "description": "No FL1, a validação acompanha se os itens implementados atendem ao resultado esperado."
     },
     {
       "activityId": "V.3",
       "entityId": "defect",
-      "description": "Consultar distinção entre defeito de teste e falha no ambiente de execução."
+      "description": "Quando o teste encontra um problema dentro da História, ele pode ser registrado como subtarefa Defeito; se rejeitado, retorna a A Fazer."
     },
     {
       "activityId": "R",
       "entityId": "fl2",
-      "description": "Consultar coordenação da entrega; release não equivale a Em Produção."
+      "description": "A release se articula à entrega representada pelo Épico no FL2; as atividades de preparação podem ser acompanhadas como Tarefas no FL1."
     },
     {
       "activityId": "R.4",
       "entityId": "criteria",
-      "description": "Consultar os critérios formais da release, incluindo autoridade de decisão."
+      "description": "Antes de disponibilizar, a equipe verifica os critérios e as condições de autorização aplicáveis."
     },
     {
       "activityId": "R.5",
       "entityId": "epic",
-      "description": "Consultar conclusão por entrega integral, não simplesmente implantação."
+      "description": "O Épico é considerado Fechado quando desenvolvimento e validação terminaram e a release foi gerada; não é preciso aguardar produção."
     },
     {
       "activityId": "A.1",
       "entityId": "epic",
-      "description": "Consultar o conceito de entrega de valor; não exigir um novo épico para toda demanda."
+      "description": "O Épico representa a entrega de valor que está sendo contextualizada; não é necessário criar um novo Épico para toda demanda."
     },
     {
       "activityId": "A.3",
       "entityId": "story",
-      "description": "A atividade detalha requisitos e regras de negócio para Histórias; não inclui Tarefa como contexto."
+      "description": "A História é o item usado aqui para detalhar requisitos e regras de negócio."
     },
     {
       "activityId": "P.4",
       "entityId": "criteria",
-      "description": "Consultar critérios e preparação de teste pertinentes ao item."
+      "description": "Os critérios ajudam a definir o que os cenários de teste precisam demonstrar."
     },
     {
       "activityId": "R.1",
       "entityId": "epic",
-      "description": "Consultar coordenação de entregas e seleção de itens; release tem escopo distinto."
+      "description": "O Épico ajuda a delimitar o que precisa estar pronto para compor a release."
     },
     {
       "activityId": "R.3",
       "entityId": "criteria",
-      "description": "Consultar critérios formais de validação do conjunto da release."
+      "description": "A validação da release usa os critérios definidos para confirmar que o conjunto está pronto."
     },
     {
       "activityId": "D.2",
       "entityId": "solution",
-      "description": "Ticket Solução criado nesta atividade; não é cartão de quadro."
+      "description": "É nesta etapa que nasce o ticket Solução, ligado à Iniciativa, para registrar a alternativa em exploração."
     },
     {
       "activityId": "D.3",
       "entityId": "experiment",
-      "description": "Subtarefas Experimento usadas na avaliação de hipóteses e viabilidade."
+      "description": "Os Experimentos são subtarefas da Solução. Eles reúnem evidências para avaliar as hipóteses e a viabilidade."
     },
     {
       "activityId": "D.4",
       "entityId": "solution",
-      "description": "Ticket Solução é Fechado se aceita ou Cancelado se não aceita."
+      "description": "Ao concluir esta etapa, a Solução é fechada se aceita ou cancelada se não for escolhida."
     },
     {
       "activityId": "A.2",
       "entityId": "task",
-      "description": "Tarefa é um tipo possível de Item de Desenvolvimento decomposto nesta atividade."
+      "description": "Tarefas representam trabalhos que não precisam ser descritos como uma História."
     },
     {
       "activityId": "A.4",
       "entityId": "epic",
-      "description": "Épico cuja análise de riscos, dependências e impactos está em andamento."
+      "description": "Riscos, dependências e impactos são avaliados no contexto do Épico afetado."
     },
     {
       "activityId": "P.1",
       "entityId": "epic",
-      "description": "Épico ao qual a arquitetura se aplica."
+      "description": "As decisões de arquitetura se aplicam ao Épico que será desenvolvido."
     },
     {
       "activityId": "P.2",
       "entityId": "epic",
-      "description": "Épico ao qual a experiência do usuário se aplica."
+      "description": "A experiência do usuário é projetada para a entrega representada pelo Épico."
     },
     {
       "activityId": "P.3",
       "entityId": "epic",
-      "description": "Épico ao qual o design técnico se aplica."
+      "description": "O design técnico detalha como será construída a entrega do Épico."
     },
     {
       "activityId": "P.4",
       "entityId": "epic",
-      "description": "Épico ao qual a estratégia e os cenários de teste se aplicam."
+      "description": "A estratégia de testes considera a entrega completa representada pelo Épico."
     },
     {
       "activityId": "P.4",
       "entityId": "story",
-      "description": "História relacionada à estratégia e aos cenários de teste."
+      "description": "Os cenários também cobrem as Histórias que compõem a entrega."
     },
     {
       "activityId": "S",
       "entityId": "task",
-      "description": "O trabalho de Setup pode ser registrado como Tarefa no FL1."
+      "description": "O Setup pode ser registrado como Tarefa para a equipe acompanhar sua execução."
     },
     {
       "activityId": "S.1",
       "entityId": "task",
-      "description": "Preparação de repositórios e estrutura pode ser registrada como Tarefa."
+      "description": "A preparação de repositórios e da estrutura pode ser acompanhada como Tarefa."
     },
     {
       "activityId": "S.2",
       "entityId": "task",
-      "description": "Preparação de ambientes e acessos pode ser registrada como Tarefa."
+      "description": "A preparação de ambientes e acessos pode ser acompanhada como Tarefa."
     },
     {
       "activityId": "S.3",
       "entityId": "task",
-      "description": "Configuração de CI/CD pode ser registrada como Tarefa."
+      "description": "A configuração da esteira de CI/CD pode ser acompanhada como Tarefa."
     },
     {
       "activityId": "S.4",
       "entityId": "task",
-      "description": "Configuração de qualidade e segurança pode ser registrada como Tarefa."
+      "description": "A configuração de ferramentas de qualidade e segurança pode ser acompanhada como Tarefa."
     },
     {
       "activityId": "S.5",
       "entityId": "task",
-      "description": "Preparação de recursos de IA pode ser registrada como Tarefa."
+      "description": "A preparação de recursos para uso de IA pode ser acompanhada como Tarefa."
     },
     {
       "activityId": "I",
       "entityId": "story",
-      "description": "História em trabalho nesta macroatividade."
+      "description": "A História acompanha uma mudança de produto descrita pela necessidade do usuário."
     },
     {
       "activityId": "I",
       "entityId": "task",
-      "description": "Tarefa em trabalho nesta macroatividade."
+      "description": "A Tarefa acompanha um trabalho de implementação que não precisa ser uma História."
     },
     {
       "activityId": "I",
       "entityId": "failure",
-      "description": "Falha em trabalho nesta macroatividade."
+      "description": "A Falha é tratada no mesmo quadro quando o problema não pertence a uma História."
     },
     {
       "activityId": "I.1",
       "entityId": "story",
-      "description": "História em trabalho no FL1; o quadro mantém seu fluxo e status."
+      "description": "A implementação da História segue no FL1, mantendo seus critérios e contexto de produto."
     },
     {
       "activityId": "I.1",
       "entityId": "task",
-      "description": "Tarefa em trabalho no FL1; o quadro mantém seu fluxo e status."
+      "description": "A equipe pode implementar o trabalho registrado como Tarefa no FL1."
     },
     {
       "activityId": "I.1",
       "entityId": "failure",
-      "description": "Falha em trabalho no FL1; o quadro mantém seu fluxo e status."
+      "description": "A correção da Falha também segue no FL1, mesmo sem vínculo com uma História."
     },
     {
       "activityId": "I.2",
       "entityId": "story",
-      "description": "História em trabalho no FL1; o quadro mantém seu fluxo e status."
+      "description": "Os testes de construção verificam o que foi implementado para a História."
     },
     {
       "activityId": "I.2",
       "entityId": "task",
-      "description": "Tarefa em trabalho no FL1; o quadro mantém seu fluxo e status."
+      "description": "As verificações de construção acompanham o resultado esperado da Tarefa."
     },
     {
       "activityId": "I.2",
       "entityId": "failure",
-      "description": "Falha em trabalho no FL1; o quadro mantém seu fluxo e status."
+      "description": "A construção da correção prepara a Falha para ser testada."
     },
     {
       "activityId": "I.3",
       "entityId": "story",
-      "description": "História em trabalho no FL1; o quadro mantém seu fluxo e status."
+      "description": "A revisão considera as alterações feitas na História e seus critérios."
     },
     {
       "activityId": "I.3",
       "entityId": "task",
-      "description": "Tarefa em trabalho no FL1; o quadro mantém seu fluxo e status."
+      "description": "A revisão considera as alterações feitas para concluir a Tarefa."
     },
     {
       "activityId": "I.3",
       "entityId": "failure",
-      "description": "Falha em trabalho no FL1; o quadro mantém seu fluxo e status."
+      "description": "A revisão considera a correção realizada para a Falha."
     },
     {
       "activityId": "I.4",
       "entityId": "story",
-      "description": "História em trabalho no FL1; o quadro mantém seu fluxo e status."
+      "description": "Depois da integração, a História segue para a etapa de validação do FL1."
     },
     {
       "activityId": "I.4",
       "entityId": "task",
-      "description": "Tarefa em trabalho no FL1; o quadro mantém seu fluxo e status."
+      "description": "Depois da integração, a Tarefa segue para a etapa de validação do FL1."
     },
     {
       "activityId": "I.4",
       "entityId": "failure",
-      "description": "Falha em trabalho no FL1; o quadro mantém seu fluxo e status."
+      "description": "Depois da integração, a Falha segue para validação no FL1."
     },
     {
       "activityId": "V",
       "entityId": "story",
-      "description": "História em validação nesta macroatividade."
+      "description": "A História é validada contra seus critérios de aceite."
     },
     {
       "activityId": "V",
       "entityId": "task",
-      "description": "Tarefa em validação nesta macroatividade."
+      "description": "A Tarefa é validada pelo resultado que deveria entregar."
     },
     {
       "activityId": "V",
       "entityId": "failure",
-      "description": "Falha em validação nesta macroatividade."
+      "description": "A Falha é validada para confirmar que o problema foi corrigido."
     },
     {
       "activityId": "V.1",
       "entityId": "story",
-      "description": "História em validação no FL1."
+      "description": "Os casos de teste da História partem de seus critérios de aceite."
     },
     {
       "activityId": "V.1",
       "entityId": "task",
-      "description": "Tarefa em validação no FL1."
+      "description": "Para a Tarefa, os casos cobrem o resultado esperado e seus efeitos relevantes."
     },
     {
       "activityId": "V.1",
       "entityId": "failure",
-      "description": "Falha em validação no FL1."
+      "description": "Para a Falha, os casos reproduzem o problema e verificam sua correção."
     },
     {
       "activityId": "V.2",
       "entityId": "story",
-      "description": "História em validação no FL1."
+      "description": "Os testes automatizados podem proteger os cenários da História contra regressões."
     },
     {
       "activityId": "V.2",
       "entityId": "task",
-      "description": "Tarefa em validação no FL1."
+      "description": "A automação pode cobrir verificações importantes associadas à Tarefa."
     },
     {
       "activityId": "V.2",
       "entityId": "failure",
-      "description": "Falha em validação no FL1."
+      "description": "A automação pode preservar a correção da Falha contra uma nova ocorrência."
     },
     {
       "activityId": "V.3",
       "entityId": "story",
-      "description": "História em validação no FL1."
+      "description": "A execução verifica se a História atende aos critérios definidos."
     },
     {
       "activityId": "V.3",
       "entityId": "task",
-      "description": "Tarefa em validação no FL1."
+      "description": "A execução verifica se a Tarefa produz o resultado esperado."
     },
     {
       "activityId": "V.3",
       "entityId": "failure",
-      "description": "Falha em validação no FL1."
+      "description": "A execução confirma se a Falha foi corrigida no ambiente pertinente."
     },
     {
       "activityId": "V.4",
       "entityId": "story",
-      "description": "História em validação no FL1."
+      "description": "Se a participação do cliente for necessária, a validação pode incluir a História."
     },
     {
       "activityId": "V.4",
       "entityId": "task",
-      "description": "Tarefa em validação no FL1."
+      "description": "Se a participação do cliente for necessária, a validação pode incluir a Tarefa."
     },
     {
       "activityId": "V.4",
       "entityId": "failure",
-      "description": "Falha em validação no FL1."
+      "description": "Se a participação do cliente for necessária, a validação pode incluir a Falha."
     },
     {
       "activityId": "V.5",
       "entityId": "story",
-      "description": "História em validação no FL1."
+      "description": "O resultado da validação orienta se a História pode ser encerrada ou precisa de ajustes."
     },
     {
       "activityId": "V.5",
       "entityId": "task",
-      "description": "Tarefa em validação no FL1."
+      "description": "O resultado da validação orienta se a Tarefa pode ser encerrada ou precisa de ajustes."
     },
     {
       "activityId": "V.5",
       "entityId": "failure",
-      "description": "Falha em validação no FL1."
+      "description": "O resultado da validação orienta se a Falha foi resolvida ou precisa de novo trabalho."
     },
     {
       "activityId": "R",
       "entityId": "task",
-      "description": "Trabalho de Release que pode ser registrado como Tarefa no FL1."
+      "description": "O trabalho de preparar uma release pode ser registrado como Tarefa no FL1."
     },
     {
       "activityId": "R.1",
       "entityId": "task",
-      "description": "Trabalho de Release que pode ser registrado como Tarefa no FL1."
+      "description": "O trabalho de preparação da release pode ser acompanhado como Tarefa."
     },
     {
       "activityId": "R.2",
       "entityId": "task",
-      "description": "Trabalho de Release que pode ser registrado como Tarefa no FL1."
+      "description": "A consolidação e o versionamento dos artefatos podem ser acompanhados como Tarefa."
     },
     {
       "activityId": "R.3",
       "entityId": "task",
-      "description": "Trabalho de Release que pode ser registrado como Tarefa no FL1."
+      "description": "As atividades necessárias para validar a release podem ser acompanhadas como Tarefa."
     },
     {
       "activityId": "R.4",
       "entityId": "task",
-      "description": "Trabalho de Release que pode ser registrado como Tarefa no FL1."
+      "description": "As verificações de disponibilização podem ser acompanhadas como Tarefa."
     },
     {
       "activityId": "R.5",
       "entityId": "task",
-      "description": "Trabalho de Release que pode ser registrado como Tarefa no FL1."
+      "description": "A disponibilização e a comunicação da versão podem ser acompanhadas como Tarefa."
     },
     {
       "activityId": "S",
       "entityId": "fl1",
-      "description": "Consultar o quadro operacional FL1 para coordenar o trabalho de Setup."
+      "description": "Quando a equipe precisa acompanhar o Setup, esse trabalho pode entrar no FL1 como Tarefa."
     }
   ],
   "references": [
