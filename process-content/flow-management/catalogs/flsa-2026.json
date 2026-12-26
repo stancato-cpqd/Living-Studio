@@ -178,6 +178,10 @@
         {
           "label": "Fechamento",
           "text": "Considerar Fechado após desenvolvimento e validação concluídos e release gerada. Produção não é pré-requisito; homologação com cliente é opcional."
+        },
+        {
+          "label": "Desdobramento",
+          "text": "Um Épico pode ser decomposto em Épicos menores. Cada Épico menor mantém vínculo direto com a mesma Iniciativa e com a mesma Solução do Épico de origem."
         }
       ]
     },
@@ -2125,6 +2129,11 @@
       "sourceId": "solution",
       "targetId": "experiment",
       "label": "Subtarefa de Experimento"
+    },
+    {
+      "sourceId": "epic",
+      "targetId": "epic",
+      "label": "Pode ser desdobrado em Épicos menores; mantém a mesma Iniciativa e Solução"
     }
   ],
   "contexts": [
@@ -2151,7 +2160,7 @@
     {
       "activityId": "A.2",
       "entityId": "epic",
-      "description": "A decomposição parte do Épico para manter os itens menores ligados à entrega de valor."
+      "description": "O Épico pode ser desdobrado em Épicos menores, Histórias e Tarefas. Cada Épico menor continua ligado diretamente à mesma Iniciativa e à mesma Solução."
     },
     {
       "activityId": "A.2",
@@ -2695,6 +2704,7 @@
     "Cancelado pode ser alcançado de qualquer estado e permanece visível na coluna Fechado com status Cancelado, sem ser tratado como entrega concluída.",
     "WIP é definido por cada equipe. As classes de serviço, indicadores e técnicas catalogados são válidos; as equipes complementam critérios por coluna. Cadências, frequências, facilitadores e participantes correspondem à configuração atual.",
     "A referência mostra um atalho de subtarefa de Em Implementação para Fechado, mas sua presença na configuração atual não foi confirmada. O catálogo não apresenta esse atalho como regra atual.",
-    "O vínculo com FL1, FL2 ou FL3 é apresentado na macroatividade. As subatividades mantêm referências apenas aos itens de trabalho e critérios pertinentes, sem repetir níveis, quadros ou colunas/status."
+    "O vínculo com FL1, FL2 ou FL3 é apresentado na macroatividade. As subatividades mantêm referências apenas aos itens de trabalho e critérios pertinentes, sem repetir níveis, quadros ou colunas/status.",
+    "Na decomposição de A.2, um Épico pode gerar Épicos menores, além de Histórias e Tarefas. Cada Épico menor mantém vínculos diretos com a mesma Iniciativa e a mesma Solução do Épico de origem."
   ]
 }
