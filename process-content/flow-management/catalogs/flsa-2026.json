@@ -132,10 +132,19 @@
       ]
     },
     {
+      "id": "idea",
+      "kind": "item",
+      "title": "Ideia",
+      "description": "Ticket Ideia, usado para registrar sinais de oportunidade e demandas antes da triagem. Não implica uma associação a quadro ou workflow ainda não documentado.",
+      "sourcePages": [],
+      "sourceNote": "Esclarecimento do responsável pelo processo — issue #176.",
+      "itemType": "ticket"
+    },
+    {
       "id": "initiative",
       "kind": "item",
       "title": "Iniciativa",
-      "description": "Demanda de alto nível no FL3. O cartão visível no quadro é a Iniciativa; o ticket Solução fica relacionado a ela.",
+      "description": "Ticket Jira que representa um problema ou uma oportunidade de negócio no FL3. O cartão visível no quadro é a Iniciativa; o ticket Solução fica relacionado a ela.",
       "sourcePages": [
         47,
         48,
@@ -156,7 +165,8 @@
           "label": "Fechamento",
           "text": "Fechar quando todos os Épicos vinculados estiverem Fechados."
         }
-      ]
+      ],
+      "itemType": "ticket"
     },
     {
       "id": "epic",
@@ -183,7 +193,8 @@
           "label": "Desdobramento",
           "text": "Um Épico pode ser decomposto em Épicos menores. Cada Épico menor mantém vínculo direto com a mesma Iniciativa e com a mesma Solução do Épico de origem."
         }
-      ]
+      ],
+      "itemType": "ticket"
     },
     {
       "id": "story",
@@ -202,7 +213,8 @@
           "label": "Representação",
           "text": "Cartão do FL1; pode ter uma subtarefa do tipo Defeito."
         }
-      ]
+      ],
+      "itemType": "ticket"
     },
     {
       "id": "task",
@@ -221,7 +233,8 @@
           "label": "Representação",
           "text": "Cartão do FL1. Atividades de Setup e de Release também podem ser registradas como Tarefas."
         }
-      ]
+      ],
+      "itemType": "ticket"
     },
     {
       "id": "failure",
@@ -244,13 +257,14 @@
           "label": "Classe de serviço",
           "text": "A equipe escolhe a classe conforme o contexto; Falha não é Expedite automaticamente."
         }
-      ]
+      ],
+      "itemType": "ticket"
     },
     {
       "id": "defect",
       "kind": "item",
       "title": "Defeito",
-      "description": "Ticket do tipo subtarefa dentro de uma História, usado para registrar defeito encontrado em testes.",
+      "description": "Subtarefa do tipo Defeito, vinculada a uma História, usada para registrar defeitos encontrados em testes. Não é cartão independente do FL1.",
       "sourcePages": [
         47,
         48,
@@ -267,13 +281,14 @@
           "label": "Retorno",
           "text": "De Em Teste, pode ir para Rejeitado e retornar a A Fazer."
         }
-      ]
+      ],
+      "itemType": "ticket"
     },
     {
       "id": "subtask",
       "kind": "item",
       "title": "Subtarefa",
-      "description": "Detalhamento facultativo do trabalho do item pai.",
+      "description": "Detalhamento facultativo do trabalho do item pai. Na Solução, a subtarefa genérica registra um Experimento para avaliar hipóteses e viabilidade; nem toda subtarefa é um Experimento.",
       "sourcePages": [
         47,
         48,
@@ -285,8 +300,21 @@
         {
           "label": "Representação",
           "text": "Não equivale a cartão independente do quadro."
+        },
+        {
+          "label": "Na Solução",
+          "text": "Subtarefa genérica vinculada à Solução, com estados Aberta, Em Progresso, Fechada ou Cancelada."
         }
-      ]
+      ],
+      "itemType": "ticket",
+      "legacyIds": [
+        "experiment"
+      ],
+      "aliases": [
+        "Experimento",
+        "Subtarefa genérica de Solução"
+      ],
+      "sourceNote": "Esclarecimento do responsável pelo processo — issue #176: Experimento é um uso da subtarefa genérica, não um tipo Jira independente."
     },
     {
       "id": "checklist",
@@ -305,7 +333,8 @@
           "label": "Representação",
           "text": "Não presumir tipo de issue Jira."
         }
-      ]
+      ],
+      "itemType": "checklist"
     },
     {
       "id": "wf-operational",
@@ -454,7 +483,7 @@
       "id": "wf-subtask",
       "kind": "workflow",
       "title": "Subtarefa — referência documental",
-      "description": "Workflow genérico reproduzido da referência. Não está associado aos tipos atuais Defeito ou Experimento e o atalho de fechamento não foi confirmado no Jira atual.",
+      "description": "Workflow genérico reproduzido da referência para detalhamento operacional; não corresponde ao workflow de Defeito nem ao da subtarefa genérica usada para Experimento de Solução. O atalho de fechamento não foi confirmado no Jira atual.",
       "sourcePages": [
         49,
         70
@@ -1019,6 +1048,10 @@
         "products-fl1-to-test",
         "products-fl1-testing",
         "products-fl1-closed"
+      ],
+      "relatedItemIds": [
+        "defect",
+        "subtask"
       ]
     },
     {
@@ -1485,6 +1518,10 @@
         "products-fl3-to-exec",
         "products-fl3-exec",
         "products-fl3-closed"
+      ],
+      "relatedItemIds": [
+        "solution",
+        "subtask"
       ]
     },
     {
@@ -1824,13 +1861,13 @@
     {
       "id": "wf-experiment",
       "kind": "workflow",
-      "title": "Experimento — subtarefa de Solução",
-      "description": "Workflow da subtarefa Experimento: Aberta, Em Progresso e Fechada; Cancelado é possível de qualquer estado.",
+      "title": "Subtarefa de Solução — Experimento",
+      "description": "Workflow da subtarefa genérica quando usada para Experimento de Solução: Aberta, Em Progresso e Fechada; Cancelado é possível de qualquer estado.",
       "sourcePages": [
         49
       ],
       "itemIds": [
-        "experiment"
+        "subtask"
       ],
       "states": [
         {
@@ -1882,28 +1919,13 @@
         {
           "label": "Ciclo de vida",
           "text": "Criado em D.2 — Explorar alternativas. Em D.4 — Definir e Consolidar, é Fechado se aceita ou Cancelado se não aceita."
-        }
-      ]
-    },
-    {
-      "id": "experiment",
-      "kind": "item",
-      "title": "Experimento",
-      "description": "Ticket do tipo subtarefa dentro de Solução, usado para avaliar hipóteses e viabilidade.",
-      "sourcePages": [
-        47,
-        48
-      ],
-      "fields": [
-        {
-          "label": "Representação",
-          "text": "Subtarefa de Solução; não aparece como cartão no quadro FL3."
         },
         {
-          "label": "Estados",
-          "text": "Aberta, Em Progresso e Fechada; pode ser Cancelada de qualquer estado."
+          "label": "Hipóteses",
+          "text": "As hipóteses são registradas na descrição do ticket Solução; não possuem tipo de ticket dedicado."
         }
-      ]
+      ],
+      "itemType": "ticket"
     },
     {
       "id": "wf-solution",
@@ -2127,8 +2149,8 @@
     },
     {
       "sourceId": "solution",
-      "targetId": "experiment",
-      "label": "Subtarefa de Experimento"
+      "targetId": "subtask",
+      "label": "Subtarefa genérica de Solução para Experimento"
     }
   ],
   "contexts": [
@@ -2234,8 +2256,8 @@
     },
     {
       "activityId": "D.3",
-      "entityId": "experiment",
-      "description": "Os Experimentos são subtarefas da Solução. Eles reúnem evidências para avaliar as hipóteses e a viabilidade."
+      "entityId": "subtask",
+      "description": "Os Experimentos são registrados como subtarefas genéricas da Solução. Eles reúnem evidências para avaliar as hipóteses e a viabilidade."
     },
     {
       "activityId": "D.4",
@@ -2506,6 +2528,11 @@
       "activityId": "S",
       "entityId": "fl1",
       "description": "Quando a equipe precisa acompanhar o Setup, esse trabalho pode entrar no FL1 como Tarefa."
+    },
+    {
+      "activityId": "D.3",
+      "entityId": "solution",
+      "description": "As hipóteses avaliadas são registradas na descrição do ticket Solução; não há ticket dedicado de Hipótese."
     }
   ],
   "references": [
@@ -2527,32 +2554,39 @@
     {
       "entityId": "initiative",
       "targetKind": "artifact",
-      "targetId": "ART-002"
+      "targetId": "ART-002",
+      "representation": "direct"
     },
     {
       "entityId": "epic",
       "targetKind": "artifact",
-      "targetId": "ART-007"
+      "targetId": "ART-007",
+      "representation": "direct"
     },
     {
       "entityId": "story",
       "targetKind": "artifact",
-      "targetId": "ART-008"
+      "targetId": "ART-008",
+      "representation": "direct"
     },
     {
       "entityId": "task",
       "targetKind": "artifact",
-      "targetId": "ART-008"
+      "targetId": "ART-008",
+      "representation": "direct"
     },
     {
       "entityId": "failure",
       "targetKind": "artifact",
-      "targetId": "ART-008"
+      "targetId": "ART-008",
+      "representation": "direct"
     },
     {
       "entityId": "defect",
       "targetKind": "artifact",
-      "targetId": "ART-040"
+      "targetId": "ART-040",
+      "representation": "subtask",
+      "parentId": "story"
     },
     {
       "entityId": "priority",
@@ -2688,6 +2722,31 @@
       "entityId": "fl1",
       "targetKind": "guide",
       "targetId": "flsa"
+    },
+    {
+      "entityId": "solution",
+      "targetKind": "artifact",
+      "targetId": "ART-003",
+      "representation": "direct"
+    },
+    {
+      "entityId": "subtask",
+      "targetKind": "artifact",
+      "targetId": "ART-006",
+      "representation": "subtask",
+      "parentId": "solution"
+    },
+    {
+      "entityId": "solution",
+      "targetKind": "artifact",
+      "targetId": "ART-005",
+      "representation": "description"
+    },
+    {
+      "entityId": "idea",
+      "targetKind": "artifact",
+      "targetId": "ART-001",
+      "representation": "direct"
     }
   ],
   "reconciliation": [
@@ -2700,6 +2759,14 @@
     "WIP é definido por cada equipe. As classes de serviço, indicadores e técnicas catalogados são válidos; as equipes complementam critérios por coluna. Cadências, frequências, facilitadores e participantes correspondem à configuração atual.",
     "A referência mostra um atalho de subtarefa de Em Implementação para Fechado, mas sua presença na configuração atual não foi confirmada. O catálogo não apresenta esse atalho como regra atual.",
     "O vínculo com FL1, FL2 ou FL3 é apresentado na macroatividade. As subatividades mantêm referências apenas aos itens de trabalho e critérios pertinentes, sem repetir níveis, quadros ou colunas/status.",
-    "Na decomposição de A.2, um Épico pode gerar Épicos menores, além de Histórias e Tarefas. Cada Épico menor mantém vínculos diretos com a mesma Iniciativa e a mesma Solução do Épico de origem."
-  ]
+    "Na decomposição de A.2, um Épico pode gerar Épicos menores, além de Histórias e Tarefas. Cada Épico menor mantém vínculos diretos com a mesma Iniciativa e a mesma Solução do Épico de origem.",
+    "Esclarecimento #176: Ideia é um ticket; Iniciativa representa a Oportunidade (problema ou oportunidade de negócio); Hipótese é registrada na descrição da Solução; Experimento usa a subtarefa genérica da Solução, e Defeito é subtarefa do tipo Defeito da História."
+  ],
+  "artifactPresentation": {
+    "ART-002": {
+      "expectedName": "Iniciativa",
+      "name": "Oportunidade",
+      "description": "Registro de um problema a ser resolvido ou de uma oportunidade de negócio a ser explorada, que justifique a descoberta de soluções capazes de gerar valor."
+    }
+  }
 }

@@ -10,6 +10,15 @@ def verify(site):
     registry = json.loads(Path("process-content/releases.json").read_text())
     process = site / "processes" / registry["processId"].lower()
     current = process / registry["currentVersion"]
+    # Verify the exact approved wording of the selected formal version, not a
+    # historical literal: editorial revisions may change the text, not the rule.
+    formal = json.loads((Path("process-content") / registry["currentVersion"] / "process.json").read_text(encoding="utf8"))
+    prd = next(row for row in formal["catalogo"]["artefatos"] if row["id"] == "ART-004")
+    d1 = next(row for row in prd["interacoes"] if row["atividade_id"] == "D.1")
+    prd_create = next(row for row in d1["ocorrencias"]
+                      if any(op["operacao"] == "C" for op in row["por_operacao"]))
+    prd_condition = next(op["condicao"] for op in prd_create["por_operacao"] if op["operacao"] == "C")
+    prd_context = prd_create["contexto"]
     historical = process / "26.12.15"
     journey_pages = sorted((site / "journeys").glob("*.html"))
     assert journey_pages
@@ -94,9 +103,32 @@ def verify(site):
                         expect(tooltip).to_be_visible()
                         return tooltip
 
+                    # Ticket badges use the same accessible context and fiche navigation.
+                    ticket_section = section.locator("details.flow-disclosure")
+                    if ticket_section.count():
+                        ticket_section.locator("summary").click()
+                        ticket = ticket_section.locator("a.flow-ticket-badge").first
+                        expect(ticket).to_be_visible()
+                        expect(ticket_section.locator(".flow-ticket-list")).to_have_css("flex-wrap", "wrap")
+                        name = ticket.locator("span").inner_text()
+                        capture("tickets-atividade-D1", ticket_section)
+                        tooltip = open_context(ticket)
+                        expect(tooltip).to_contain_text("D.1")
+                        capture("tooltip-ticket")
+                        if width < 500:
+                            ticket.tap()
+                        else:
+                            ticket.press("Enter")
+                        ticket_dialog = page.locator("[data-entity-dialog]")
+                        expect(ticket_dialog.locator("[data-entity-title]")).to_have_text(name)
+                        capture("ficha-ticket", ticket_dialog)
+                        ticket_dialog.locator("[data-entity-close]").click()
+                        expect(ticket).to_be_focused()
+                        ticket_section.locator("summary").click()
+
                     tooltip = open_context(normal)
                     expect(tooltip).to_contain_text("Criar")
-                    expect(tooltip).to_contain_text("Quando for necessário iniciar o PRD preliminar")
+                    expect(tooltip).to_contain_text(prd_condition)
                     capture("tooltip-resultado")
                     page.keyboard.press("Escape")
                     expect(tooltip).not_to_be_visible()
@@ -170,7 +202,8 @@ def verify(site):
                     assert profile.locator('[data-role-activity-detail="D.1"]').evaluate("e=>e.open")
                     result = profile.locator('[data-role-activity-detail="D.1"]')
                     expect(profile.get_by_role("heading", name="Responsabilidades por atividade")).to_be_visible()
-                    expect(result.locator(".role-activity-contexts")).to_contain_text("Iniciar PRD preliminar")
+                    expect(result.locator(".role-activity-contexts")).to_contain_text(prd_context)
+                    expect(result.locator(".role-activity-contexts")).to_contain_text(prd_condition)
                     expect(result.locator(".role-activity-contexts")).to_contain_text("Executa · Criar")
                     expect(result.locator(".role-activity-contexts")).to_contain_text("Condição")
                     assert result.locator("[data-responsibility], [data-badge-context]").count() == 0
@@ -192,6 +225,23 @@ def verify(site):
                     role_dialog.locator("[data-entity-close]").click()
                     expect(origin).to_be_focused()
                     assert section.locator(":scope > details").evaluate("node => node.open")
+
+                    # A formal artifact is never the Jira ticket representing it.
+                    opportunity = section.locator('a.artifact-result-link[href$="ART-002.html"]').first
+                    expect(opportunity).to_contain_text("Oportunidade")
+                    expect(opportunity.locator("svg")).to_have_class("artifact-kind-icon kind-registro")
+                    for artifact_id, ticket_id, text in (
+                        ("ART-002", "initiative", "Oportunidade"),
+                        ("ART-005", "solution", "sem ticket próprio"),
+                        ("ART-006", "subtask", "subtarefa de"),
+                        ("ART-040", "defect", "subtarefa de"),
+                    ):
+                        page.goto((current / f"artefatos/{artifact_id}.html").resolve().as_uri())
+                        mapping = page.locator(".focus-profile .flow-context").filter(has_text="Representação no Jira")
+                        expect(mapping.locator(f'a.flow-ticket-badge[href$="{ticket_id}.html"]')).to_be_visible()
+                        expect(page.locator("main")).to_contain_text(text)
+                        capture("representacao-" + artifact_id, mapping)
+                        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
 
                     # The artifact fiche exposes only the real responsible roles per producing
                     # activity; consultation is available in the collapsed complete record.

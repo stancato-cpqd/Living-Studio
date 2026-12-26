@@ -96,3 +96,18 @@ A referência histórica de 2026 distingue produtos e demais projetos; não
 representa configuração Jira em uso comprovada. Critérios e decisões divergentes
 dependem de aprovação normativa. Manter perfis separados e marcar registos não
 confirmados. Não acrescentar dados de negócio aos renderizadores.
+
+### Representação de artefatos no Jira (#176)
+
+As referências a artefatos podem declarar a representação Jira em `representation`:
+`direct` (ticket), `subtask` (subtarefa com `parentId` e relação explícita no
+catálogo) ou `description` (informação na descrição do ticket, sem ticket
+próprio). Os vínculos inversos e a seção Representação no Jira são derivados
+dessas referências. O ícone de ticket é reservado ao tipo Jira no contexto
+da Gestão do Fluxo; os registros formais mapeados mantêm o ícone de registro.
+`artifactPresentation` permite uma denominação de leitura com nome formal
+esperado e descrição, sem reescrever a fonte publicada ou seus IDs. A ficha
+identifica o nome formal quando difere. Uma denominação normativa nova exige
+revisão CalVer própria. `legacyIds` preserva rotas removidas sem cadastrar um
+tipo de ticket duplicado. A fonte complementar de esclarecimentos explícitos
+pode ser registrada em `sourceNote` sem atribuir páginas não documentadas.

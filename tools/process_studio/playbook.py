@@ -642,6 +642,8 @@ def sidebar(reader, nodes):
 def search_dialog(reader):
     flow = getattr(reader, "flow_management", None)
     flow_filter = f' data-flow-filter="{escape(flow.data["title"], quote=True)}"' if flow else ""
+    if flow and any(row.get("itemType") == "ticket" for row in flow.entities.values()):
+        flow_filter += ' data-ticket-filter=""'
     return f"""
 <dialog class="playbook-search" aria-label="Buscar no mapa" data-map-finder{flow_filter}>
   <form class="map-search-form" role="search">

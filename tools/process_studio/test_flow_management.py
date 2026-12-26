@@ -100,6 +100,61 @@ class FlowManagementTests(unittest.TestCase):
         self.assertEqual(phase_flow_context(reader, reader.index, "M.2"), "")
         self.assertIn('<details class="flow-context">', context_html(reader, reader.index, "M"))
 
+    def test_ticket_classification_context_and_reverse_reference(self):
+        reader, binding, data = fixture()
+        next(row for row in data["entities"] if row["id"] == "item")["itemType"] = "ticket"
+        data["entities"].append({"id": "check", "kind": "item", "itemType": "checklist",
+                                 "title": "Checklist", "description": "Descrição", "sourcePages": [1]})
+        data["contexts"].extend([
+            {"activityId": "M.1", "entityId": "item", "description": "Criar se necessário"},
+            {"activityId": "M.2", "entityId": "item", "description": "Consultar existente"},
+        ])
+        reader.artifacts["ART"] = {"nome": "Artefato"}
+        reader.artifact_pages["ART"] = reader.index.parent / "artefatos" / "ART.html"
+        data["references"].append({"entityId": "item", "targetKind": "artifact", "targetId": "ART"})
+        flow = FlowManagement(reader, binding, data)
+        macro = flow.context_html(reader.index, "M")
+        self.assertEqual(macro.count('class="flow-ticket-badge"'), 1)
+        self.assertEqual(macro.count('class="flow-ticket-list"'), 1)
+        self.assertIn("Criar se necessário", macro)
+        self.assertIn("Consultar existente", macro)
+        self.assertIn('data-badge-context=', flow.context_html(reader.index, "M.1"))
+        self.assertNotIn("flow-ticket-badge", flow.entity_link(reader.index, "check"))
+        self.assertIn("flow-ticket-badge", flow.board_html(flow.index, "b"))
+        self.assertIn("flow-ticket-badge", flow.backlinks(reader.index, "artifact", "ART"))
+        self.assertIn("ART.html", flow.detail(flow.pages["item"], "item"))
+        rows = {row["id"]: row for row in flow.search_rows()}
+        self.assertEqual(rows["flow-item"]["tipo"], "Ticket")
+        self.assertNotEqual(rows["flow-check"]["tipo"], "Ticket")
+
+    def test_related_tickets_are_distinct_from_visible_cards(self):
+        reader, binding, data = fixture()
+        items = {row["id"]: row for row in data["entities"]}
+        items["item"]["itemType"] = "ticket"
+        data["entities"].extend([
+            dict(items["item"], id="related", title="Relacionado"),
+            dict(items["item"], id="check", title="Checklist", itemType="checklist"),
+        ])
+        items["b"]["relatedItemIds"] = ["related"]
+        flow = FlowManagement(reader, binding, data)
+        board_html = flow.board_html(flow.index, "b")
+        visible, non_card = board_html.split("Tickets relacionados, não exibidos")
+        self.assertIn('item.html', visible)
+        self.assertNotIn('related.html', visible)
+        self.assertIn('related.html', non_card)
+        self.assertIn('related.html', flow.detail(flow.pages["l"], "l"))
+        self.assertIn({"sourceId": "b", "targetId": "related", "kind": "related-item"}, flow.relationship_graph()["edges"])
+        self.assertIn('Quadros relacionados (sem cartão independente)', flow.detail(flow.pages["related"], "related"))
+        overview = flow.overview(flow.index)
+        self.assertIn("Tipos de ticket", overview)
+        self.assertIn("Outras formas de detalhamento", overview)
+        self.assertEqual(next(row for row in flow.search_rows() if row["id"] == "flow-item")["grupoFluxo"], "Gestão")
+        for invalid in ("item", "check", "missing"):
+            bad = copy.deepcopy(data)
+            next(row for row in bad["entities"] if row["id"] == "b")["relatedItemIds"] = [invalid]
+            with self.assertRaises(ValueError):
+                FlowManagement(reader, binding, bad)
+
     def test_integrity_and_revision(self):
         reader, binding, data = fixture()
         with self.assertRaises(ValueError):
@@ -128,3 +183,62 @@ class FlowManagementTests(unittest.TestCase):
         for path in root.rglob("*.json"):
             schema_validate(json.loads(path.read_text(encoding="utf8")))
         # All source-specific references are checked by the normal Registry build.
+
+    def test_artifact_presentation_and_representation_modes(self):
+        reader, binding, data = fixture()
+        main = next(row for row in data["entities"] if row["id"] == "item")
+        main["itemType"] = "ticket"
+        data["entities"].append(dict(main, id="child", title="Subtarefa", legacyIds=["old-child"]))
+        data["relations"].append({"sourceId": "item", "targetId": "child", "label": "Subtarefa"})
+        for key in ("ART", "HYP", "EXP"):
+            reader.artifacts[key] = {"nome": key, "tipo_visual": "ticket" if key == "ART" else "registro"}
+            reader.artifact_pages[key] = reader.index.parent / "artefatos" / (key + ".html")
+        original = reader.artifacts["ART"]
+        data["artifactPresentation"] = {"ART": {"expectedName": "ART", "name": "Oportunidade",
+                                               "description": "Problema ou oportunidade"}}
+        data["references"].extend([
+            {"entityId": "item", "targetKind": "artifact", "targetId": "ART", "representation": "direct"},
+            {"entityId": "item", "targetKind": "artifact", "targetId": "HYP", "representation": "description"},
+            {"entityId": "child", "targetKind": "artifact", "targetId": "EXP",
+             "representation": "subtask", "parentId": "item"},
+        ])
+        flow = FlowManagement(reader, binding, data)
+        self.assertEqual(original["nome"], "ART")
+        self.assertEqual(original["tipo_visual"], "ticket")
+        self.assertEqual(reader.artifacts["ART"]["nome"], "Oportunidade")
+        self.assertEqual(reader.artifacts["ART"]["tipo_visual"], "registro")
+        self.assertIn("flow-ticket-badge", flow.artifact_mapping_html(flow.index, "ART"))
+        self.assertIn("sem ticket próprio", flow.artifact_mapping_html(flow.index, "HYP"))
+        self.assertIn("subtarefa de", flow.artifact_mapping_html(flow.index, "EXP"))
+        self.assertIn("item.html", flow.artifact_mapping_html(flow.index, "EXP"))
+        self.assertNotIn("flow-ticket-badge", flow.backlinks(flow.index, "artifact", "ART"))
+        self.assertIn("HYP.html", flow.detail(flow.pages["item"], "item"))
+        self.assertIn("EXP.html", flow.detail(flow.pages["child"], "child"))
+        self.assertIn("Oportunidade", next(row["texto"] for row in flow.search_rows() if row["id"] == "flow-item"))
+        self.assertEqual(flow.legacy_pages, {"old-child": "child"})
+        self.assertEqual(len(flow.relationship_graph()["artifactRepresentations"]), 3)
+        for wrong_parent in ("child", "missing", "p"):
+            bad = copy.deepcopy(data)
+            bad["artifactPresentation"] = {}
+            bad["references"][-1]["parentId"] = wrong_parent
+            with self.assertRaises(ValueError):
+                FlowManagement(reader, binding, bad)
+
+    def test_real_catalog_jira_representation(self):
+        root = Path(__file__).resolve().parents[2] / "process-content/flow-management/catalogs"
+        data = json.loads((root / "flsa-2026.json").read_text(encoding="utf8"))
+        entities = {row["id"]: row for row in data["entities"]}
+        self.assertNotIn("experiment", entities)
+        self.assertEqual(entities["idea"]["itemType"], "ticket")
+        self.assertEqual(entities["wf-experiment"]["itemIds"], ["subtask"])
+        self.assertEqual(entities["products-fl3"]["itemIds"], ["initiative"])
+        self.assertEqual(set(entities["products-fl3"]["relatedItemIds"]), {"solution", "subtask"})
+        mappings = {(row["targetId"], row["entityId"], row.get("representation"), row.get("parentId"))
+                    for row in data["references"] if row["targetKind"] == "artifact"}
+        self.assertIn(("ART-005", "solution", "description", None), mappings)
+        self.assertIn(("ART-006", "subtask", "subtask", "solution"), mappings)
+        self.assertIn(("ART-040", "defect", "subtask", "story"), mappings)
+        self.assertIn(("ART-001", "idea", "direct", None), mappings)
+        self.assertIn(("ART-002", "initiative", "direct", None), mappings)
+        self.assertIn(("ART-003", "solution", "direct", None), mappings)
+        self.assertEqual(data["artifactPresentation"]["ART-002"]["name"], "Oportunidade")
