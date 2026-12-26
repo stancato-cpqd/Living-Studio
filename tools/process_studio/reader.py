@@ -18,6 +18,7 @@ from tools.process_studio.responsibilities import LABELS, badges as responsibili
 from tools.process_studio.adapter import ProcessInputError, read_process
 from tools.character_library import LIBRARY, asset_path, process_role_characters
 from tools.process_studio.exports import ProcessExports
+from tools.process_studio.flow_management import context_html as flow_context, backlinks as flow_backlinks
 from tools.process_studio.guides import catalog_html as guides_catalog, detail_html as guide_detail, context_html as guide_context, links_html as guide_links_html
 from tools.process_studio.enablers import catalog_html, detail_html, guidance_html, guidance_group, title_link, AI_PREFIX, method_context
 from tools.process_studio.playbook import (
@@ -135,6 +136,7 @@ def contextual_role_descriptions(catalog, macro_index, blocks, roles):
 class ProcessReader:
     def __init__(self, model, map_profile=None, *, journeys_entry=None):
         self.registry = None
+        self.flow_management = None
         self.presentation = model.get("presentation", {})
         self.process = model["processo"]
         self.structure = model["estrutura"]
@@ -342,7 +344,9 @@ class ProcessReader:
         return self.registry.menu(self, route, compact=compact) if self.registry else ""
 
     def is_classic(self, route):
-        return self.map_page is not None and route not in (self.index, self.map_page)
+        flow = self.flow_management
+        return (self.map_page is not None and route not in (self.index, self.map_page)
+                and not (flow and route.is_relative_to(flow.index.parent)))
 
     def page(self, route, title, body, ancestors=(), identifier="", states=(), scripts=(), stylesheets=(), header=None):
         if route in self.files:
@@ -353,6 +357,8 @@ class ProcessReader:
         if classic:
             ancestors = tuple((name, self.document_index if target == self.index else target)
                               for name, target in ancestors)
+        if self.flow_management and "flow-management.css" not in stylesheets:
+            stylesheets = (*stylesheets, "flow-management.css")
         if classic:
             scripts = (*scripts, "classic.js")
             stylesheets = (*stylesheets, "classic.css")
@@ -367,7 +373,9 @@ class ProcessReader:
 
     def search_form(self, page, *, filters=False):
         kinds = ("Seção", "Trecho", "Atividade", "Artefato", "Papel", "Glossário") + (("Habilitador",) if self.enablers else ()) + (("Guia",) if self.guides else ())
-        options = "".join(f"<option>{kind}</option>" for kind in kinds)
+        if self.flow_management:
+            kinds += (self.flow_management.data["title"],)
+        options = "".join(f"<option>{escape(kind)}</option>" for kind in kinds)
         select = (
             '<div class="search-filter"><label for="kind">Tipo de resultado</label>'
             f'<select id="kind" name="tipo"><option value="">Todos</option>{options}</select></div>'
@@ -797,7 +805,9 @@ class ProcessReader:
         if macro_index and self.map_page is not None:
             bpmn = linked(route, self.overview, "Ver BPMN de macroatividades")
             toc = '<p>' + bpmn + '</p>' + toc
-        return aliases + toc + f'<article class="panel document">{body}</article>'
+        flow = flow_context(self, route, row["macroatividade_id"]) if macro_index else ""
+        flow += flow_backlinks(self, route, "section", row["id"])
+        return aliases + toc + f'<article class="panel document">{body}{flow}</article>'
 
     def glossary_definition(self, term):
         text = self.blocks[term["bloco_id"]].get("texto", "")
@@ -979,7 +989,7 @@ class ProcessReader:
             body += section("Regras de exceção relacionadas", f"<ul>{exceptional}</ul>" if exceptional else "")
             body += section("Artefatos relacionados", f"<ul>{related}</ul>" if related else "")
             body += guides
-        return body
+        return body + flow_backlinks(self, route, "artifact", key)
 
     def artifact_page(self, key, artifact, origin):
         route = self.artifact_pages[key]
@@ -1085,7 +1095,7 @@ class ProcessReader:
     def role_page(self, key, role, origin):
         route = self.role_pages[key]
         body, _ = role_profile(self, route, key)
-        self.page(route, role["nome"], self.role_portrait(route, key) + body,
+        self.page(route, role["nome"], self.role_portrait(route, key) + body + flow_backlinks(self, route, "role", key),
                   (*origin, ("Papéis", self.role_index)), key,
                   stylesheets=("playbook-library.css",) if self.map_page is not None else ())
 
@@ -1188,6 +1198,8 @@ class ProcessReader:
         for term in self.semantic.get("glossario", []):
             add("Glossário", term["id"], term["termo"], self.glossary_definition(term), self.glossary, term["id"],
                 tipo="Definição", grupo="Glossário")
+        if self.flow_management:
+            rows.extend(self.flow_management.search_rows())
         return rows
 
 
@@ -1255,6 +1267,7 @@ class ProcessReader:
             body = body.replace('<div class="map-viewport"', status + '<div class="map-viewport"', 1)
         return ('<div class="playbook-home">' + search_navigation() + body
                 + search_dialog(self) + role_dialog(self) + enabler_dialog(self) + artifact_cards(self)
+                + (self.flow_management.templates() if self.flow_management else "")
                 + entity_dialog() + glossary_dialog(self) + document_dialog() + '</div>'
                 '<div class="playbook-document" id="documentacao">' + self.index_body() + '</div>')
 
@@ -1335,14 +1348,16 @@ class ProcessReader:
         if self.enablers:
             self.page(self.enabler_index, "Habilitadores", catalog_html(self, self.enabler_index), origin)
             for key, row in self.enablers.items():
-                self.page(self.enabler_pages[key], row["nome"], detail_html(self, self.enabler_pages[key], key),
+                self.page(self.enabler_pages[key], row["nome"], detail_html(self, self.enabler_pages[key], key) + flow_backlinks(self, self.enabler_pages[key], "enabler", key),
                           (*origin, ("Habilitadores", self.enabler_index)))
         if self.guides:
             self.page(self.guide_index, "Guias e técnicas", guides_catalog(self, self.guide_index), origin)
             for key, row in self.guides.items():
                 route = self.guide_pages[key]
-                self.page(route, row["title"], guide_detail(self, route, key),
+                self.page(route, row["title"], guide_detail(self, route, key) + flow_backlinks(self, route, "guide", key),
                           (*origin, ("Guias e técnicas", self.guide_index)))
+        if self.flow_management:
+            self.flow_management.render(origin)
         for key, artifact in self.artifacts.items():
             self.artifact_page(key, artifact, origin)
         for key, role in self.roles.items():
@@ -1362,6 +1377,8 @@ class ProcessReader:
 
     def render_bundle(self):
         assets = ("reader.css", "artifact-conditions.css", "artifact-conditions.js", "changelog.css", "changelog.js", "search.js", "process-reading.js")
+        if self.flow_management:
+            assets += ("flow-management.css",)
         if self.raci_page is not None:
             assets += ("raci.css",)
         if self.map_page is not None:

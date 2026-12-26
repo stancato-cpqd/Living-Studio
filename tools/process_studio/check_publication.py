@@ -38,6 +38,17 @@ def check(site, base=""):
             for name in ["guias/index.html", *(f"guias/{g['id']}/{suffix}" for g in guides for suffix in ("index.html", "index.md"))]:
                 if not (root/v/name).stat().st_size:
                     raise ValueError(f"Guia não publicado: {v}/{name}")
+        flow_binding = path.parent / "flow-management" / f"{v}.json"
+        if flow_binding.is_file():
+            from tools.process_studio.flow_management import read_json, schema_validate
+            binding = read_json(flow_binding)
+            schema_validate(binding)
+            catalog = read_json(flow_binding.parent / "catalogs" / (binding["catalogId"] + ".json"))
+            schema_validate(catalog)
+            flows = root/v/"gestao-fluxo"
+            for name in ["index.html", "relacoes.json", *(e["id"] + ".html" for e in catalog["entities"])]:
+                if not (flows/name).stat().st_size:
+                    raise ValueError(f"Ficha de fluxo não publicada: {v}/{name}")
         # Check rendered reader outputs, not the archival source or changelog.
         editorial = path.parent / "editorial" / f"{v}.json"
         if editorial.is_file():

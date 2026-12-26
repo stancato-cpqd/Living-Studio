@@ -1,0 +1,61 @@
+/* Native consultative flow catalog. Existing map and activity layout are unchanged. */
+.flow-overview, .flow-detail {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.flow-overview h2, .flow-detail h3, .flow-board h3 { margin-block: var(--space-3) var(--space-1); }
+.flow-overview ul, .flow-detail ul, .flow-board ul, .flow-context ul {
+  padding-inline-start: 1.3rem;
+  margin-block: var(--space-2);
+}
+.flow-overview li + li, .flow-detail li + li, .flow-context li + li { margin-block-start: var(--space-1); }
+.flow-notice, .flow-formal, .flow-profile, .flow-group, .flow-board, .flow-context {
+  border: 1px solid var(--sg-border);
+  border-radius: var(--radius-control);
+  padding: var(--space-3);
+  background: var(--sg-surface);
+  overflow-wrap: anywhere;
+}
+.flow-notice, .flow-marker { border-inline-start: 3px solid var(--sg-primary); }
+.flow-marker {
+  padding-inline-start: var(--space-2);
+  font-weight: 600;
+  color: var(--sg-text);
+}
+.flow-source, .flow-board-hint { color: var(--sg-secondary); }
+.flow-overview .flow-profiles, .flow-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,18rem),1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.flow-overview .flow-profiles > li { margin: 0; }
+.flow-board { min-width: 0; }
+.flow-columns {
+  list-style: decimal inside;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(14rem, 1fr);
+  gap: var(--space-2);
+  padding: var(--space-1);
+  margin-block: var(--space-3);
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+}
+.flow-column {
+  padding: var(--space-3);
+  border: 1px solid var(--sg-border);
+  border-radius: var(--radius-control);
+  background: var(--sg-canvas);
+  min-width: 0;
+}
+.flow-column h4 { margin-block: var(--space-1) var(--space-2); }
+.flow-context { margin-block: var(--space-2); }
+.flow-context summary, .flow-notice summary { cursor: pointer; min-height: 44px; display: list-item; align-content: center; font-weight: 600; }
+.flow-context a, .flow-column a { overflow-wrap: anywhere; }
+@media (max-width: 680px) {
+  .flow-columns { grid-auto-flow: row; grid-auto-columns: auto; overflow: visible; }
+}

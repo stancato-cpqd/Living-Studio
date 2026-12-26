@@ -1,0 +1,414 @@
+"""Reference-only workflow catalog, independent of the formal execution graph."""
+from collections import defaultdict
+from html import escape
+import json
+from pathlib import Path
+from posixpath import relpath
+from urllib.parse import quote
+
+from jsonschema import Draft202012Validator
+
+CONTRACT = Path(__file__).resolve().parents[2] / "contracts/process-flow-management.schema.json"
+
+
+def unique_keys(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"Chave duplicada: {key}")
+        result[key] = value
+    return result
+
+
+def read_json(path):
+    return json.loads(path.read_text(encoding="utf8"), object_pairs_hook=unique_keys)
+
+
+def schema_validate(data):
+    Draft202012Validator(read_json(CONTRACT)).validate(data)
+
+
+def indexed(rows, name):
+    result = {row["id"]: row for row in rows}
+    if len(result) != len(rows):
+        raise ValueError(f"IDs duplicados: {name}")
+    return result
+
+
+def url(page, target):
+    return escape(relpath(target, page.parent), quote=True)
+
+
+def link(page, target, title):
+    return f'<a href="{url(page, target)}">{escape(title)}</a>'
+
+
+class FlowManagement:
+    """Validate referential integrity and derive all cross-links from a single catalog."""
+
+    def __init__(self, reader, binding, catalog):
+        schema_validate(binding)
+        schema_validate(catalog)
+        if (binding["processId"], binding["processVersion"], binding["catalogId"]) != (
+                reader.process["id"], reader.process["versao_proposta"], catalog["catalogId"]):
+            raise ValueError("Catálogo de gestão do fluxo incompatível com a revisão")
+        self.reader, self.data = reader, catalog
+        self.groups = indexed(catalog["groups"], "grupos")
+        self.entities = indexed(catalog["entities"], "entidades")
+        self.index = reader.index.parent / "gestao-fluxo" / "index.html"
+        folded = {key.casefold() for key in self.entities}
+        if "index" in folded or len(folded) != len(self.entities):
+            raise ValueError("ID reservado ou em conflito de maiúsculas/minúsculas")
+        self.pages = {key: self.index.parent / f"{key}.html" for key in self.entities}
+        self.by_kind = defaultdict(list)
+        self.boards_by_profile = defaultdict(list)
+        self.column_board = {}
+        self.states = {}
+        self.relationships = defaultdict(list)
+        self.contexts = defaultdict(list)
+        self.inverse = defaultdict(list)
+        self.refs = defaultdict(list)
+        self.ref_inverse = defaultdict(list)
+        for key, entity in self.entities.items():
+            kind = entity["kind"]
+            if kind not in self.groups:
+                raise ValueError(f"Grupo não declarado: {kind}")
+            self.by_kind[kind].append(key)
+            if kind == "workflow":
+                sd = indexed(entity["states"], key)
+                self.states[key] = sd
+                for edge in entity["transitions"]:
+                    if (edge["from"] not in sd and edge["from"] != "*") or edge["to"] not in sd:
+                        raise ValueError(f"Transição sem estado: {key}")
+        for key in self.by_kind["board"]:
+            board = self.entities[key]
+            self.require(board["profileId"], "profile")
+            self.require(board["levelId"], "level")
+            self.boards_by_profile[board["profileId"]].append(key)
+            for item in board["itemIds"]:
+                self.require(item, "item")
+            for column in board["columnIds"]:
+                self.require(column, "column")
+                if column in self.column_board:
+                    raise ValueError(f"Coluna pertence a mais de um quadro: {column}")
+                self.column_board[column] = key
+                seen = set()
+                for mapping in self.entities[column]["statusMappings"]:
+                    workflow = mapping["workflowId"]
+                    wf = self.require(workflow, "workflow")
+                    if workflow in seen or not set(wf["itemIds"]) <= set(board["itemIds"]):
+                        raise ValueError(f"Mapeamento incompatível com o quadro: {column}")
+                    seen.add(workflow)
+                    if not set(mapping["stateIds"]) <= self.states[workflow].keys():
+                        raise ValueError(f"Estado não declarado: {column}")
+        if set(self.column_board) != set(self.by_kind["column"]):
+            raise ValueError("Coluna sem quadro")
+        for key in self.by_kind["workflow"]:
+            for item in self.entities[key]["itemIds"]:
+                self.require(item, "item")
+        for profile, boards in self.boards_by_profile.items():
+            order = self.by_kind["level"]
+            boards.sort(key=lambda k: order.index(self.entities[k]["levelId"]))
+        for rel in catalog["relations"]:
+            a, b = rel["sourceId"], rel["targetId"]
+            self.require(a)
+            self.require(b)
+            if a == b:
+                raise ValueError(f"Relação reflexiva: {a}")
+            self.relationships[a].append((b, rel["label"]))
+            self.relationships[b].append((a, rel["label"] + " (relação inversa)"))
+        seen_contexts = set()
+        for row in catalog["contexts"]:
+            activity, entity = row["activityId"], row["entityId"]
+            if activity not in reader.macros and activity not in reader.activity_index:
+                raise ValueError(f"Contexto desconhecido: {activity}")
+            self.require(entity)
+            pair = (activity, entity)
+            if pair in seen_contexts:
+                raise ValueError(f"Vínculo contextual duplicado: {pair}")
+            seen_contexts.add(pair)
+            self.contexts[activity].append(row)
+            self.inverse[entity].append(row)
+        for key in catalog["formalSections"]:
+            self.reference("section", key)
+        for key in catalog["guides"]:
+            self.reference("guide", key)
+        for row in catalog["references"]:
+            self.require(row["entityId"])
+            self.reference(row["targetKind"], row["targetId"])
+            self.refs[row["entityId"]].append(row)
+            self.ref_inverse[(row["targetKind"], row["targetId"])].append(row["entityId"])
+
+    def require(self, key, kind=None):
+        entity = self.entities.get(key)
+        if entity is None or (kind is not None and entity["kind"] != kind):
+            raise ValueError(f"Entidade inexistente ou incompatível: {key} ({kind})")
+        return entity
+
+    def reference(self, kind, key):
+        r = self.reader
+        stores = {"section": (r.sections, r.section_pages, "titulo"),
+                  "guide": (r.guides, r.guide_pages, "title"),
+                  "artifact": (r.artifacts, r.artifact_pages, "nome"),
+                  "role": (r.roles, r.role_pages, "nome"),
+                  "enabler": (r.enablers, r.enabler_pages, "nome")}
+        rows, pages, label = stores[kind]
+        if key not in rows or key not in pages:
+            raise ValueError(f"Referência formal desconhecida: {kind}/{key}")
+        return pages[key], rows[key][label]
+
+    def entity_link(self, page, key, *, title=None):
+        entity = self.entities[key]
+        if title is None and entity["kind"] == "board":
+            title = f'{entity["title"]} · {self.entities[entity["profileId"]]["title"]}'
+        return link(page, self.pages[key], title or entity["title"])
+
+    def reference_link(self, page, kind, key):
+        target, name = self.reference(kind, key)
+        return link(page, target, name)
+
+    def activity_link(self, page, key):
+        r = self.reader
+        if key in r.macros:
+            macro, activity = key, None
+            name = r.macros[key]["nome"]
+        else:
+            section, _ = r.activity_index[key]
+            macro = next((m for m, row in r.macro_index.items() if row["secao_id"] == section), None)
+            activity = key
+            name = r.activities[key]["nome"]
+        if page == r.index and macro is not None:
+            from tools.process_studio.playbook import map_link
+            return map_link(r, macro, name, activity=activity, route=page)
+        if activity is None:
+            return link(page, r.section_pages[r.macro_index[key]["secao_id"]], name)
+        return r.activity_link(page, activity)
+
+    def context_html(self, page, activity, *, render_section=None):
+        direct = self.contexts.get(activity, ())
+        parts = []
+        if direct:
+            parts.append(self.context_list(page, direct))
+        if activity in self.reader.macros:
+            # Aggregate child contexts without copying their descriptions or counting
+            # the same entity twice. Keep the macro's own associations separate.
+            children = self.reader.macros[activity]["subatividades"]
+            seen = {row["entityId"] for row in direct}
+            aggregate = []
+            for child in children:
+                for row in self.contexts.get(child["id"], ()):
+                    key = row["entityId"]
+                    if key not in seen:
+                        aggregate.append(self.entity_link(page, key))
+                        seen.add(key)
+            if aggregate:
+                parts.append('<p>Vínculos das subatividades</p>' + self.list_html(aggregate))
+        if not parts:
+            return ""
+        body = f'<p><small>{escape(self.data["referenceStatus"])}</small></p>' + "".join(parts)
+        if render_section is not None:
+            return render_section(self.data["title"], body)
+        return (f'<details class="flow-context"><summary>{escape(self.data["title"])}</summary>'
+                + body + '</details>')
+
+    def context_list(self, page, rows):
+        return self.list_html(self.entity_link(page, row["entityId"]) + " — " + escape(row["description"])
+                              for row in rows)
+
+    @staticmethod
+    def list_html(items):
+        return '<ul>' + "".join(f"<li>{item}</li>" for item in items) + '</ul>'
+
+    def backlinks(self, page, kind, key):
+        related = self.ref_inverse.get((kind, key), ())
+        return (f'<section class="flow-context"><h3>{escape(self.data["title"])}</h3>'
+                + self.list_html(self.entity_link(page, e) for e in related) + "</section>") if related else ""
+
+    def source_html(self, entity):
+        source = self.data["source"]
+        pages = ", ".join(map(str, entity["sourcePages"]))
+        return f'<small class="flow-source">{escape(source["title"])} · pp. {pages}</small>'
+
+    def status_html(self, page, column):
+        rows = []
+        for mapping in column["statusMappings"]:
+            workflow = mapping["workflowId"]
+            labels = ", ".join(self.states[workflow][key]["title"] for key in mapping["stateIds"])
+            rows.append(self.entity_link(page, workflow) + ": " + escape(labels))
+        return ('<p><strong>Estados Jira de referência</strong></p>' + self.list_html(rows)
+                if rows else '<p><small>De-para de estados não documentado ou pendente de validação.</small></p>')
+
+    def board_html(self, page, key):
+        board = self.entities[key]
+        items = self.list_html(self.entity_link(page, e) for e in board["itemIds"])
+        columns = []
+        for column in board["columnIds"]:
+            row = self.entities[column]
+            markers = "".join(f'<p class="flow-marker">{escape(marker)}</p>' for marker in row["markers"])
+            criteria = "".join(f'<p><strong>{escape(f["label"])}</strong>: {escape(f["text"])}</p>'
+                               for f in row.get("fields", ()))
+            columns.append(f'<li class="flow-column"><h4>{self.entity_link(page, column)}</h4>'
+                           + markers + f'<p>{escape(row["description"])}</p>' + criteria
+                           + self.status_html(page, row) + '</li>')
+        return (f'<section class="flow-board"><h3>{self.entity_link(page, key)}</h3>'
+                f'<p>{escape(board["description"])}</p><p><strong>Itens visíveis</strong></p>{items}'
+                '<p class="flow-board-hint">Colunas em ordem de leitura; em telas pequenas, leia a lista vertical.</p>'
+                f'<ol class="flow-columns">{"".join(columns)}</ol></section>')
+
+    def overview(self, page):
+        data = self.data
+        formal = self.list_html(self.reference_link(page, "section", key) for key in data["formalSections"])
+        profiles = "".join(
+            f'<li class="flow-profile"><h3>{self.entity_link(page, key)}</h3>'
+            f'<p>{escape(self.entities[key]["description"])}</p>'
+            + self.list_html(self.entity_link(page, b, title=self.entities[self.entities[b]["levelId"]]["title"])
+                             for b in self.boards_by_profile[key]) + '</li>'
+            for key in self.by_kind["profile"])
+        groups = []
+        for kind, group in self.groups.items():
+            if kind in ("profile", "board", "column"):
+                continue
+            items = self.by_kind[kind]
+            if items:
+                groups.append(f'<section class="flow-group"><h2>{escape(group["title"])}</h2>'
+                              + self.list_html(self.entity_link(page, key) for key in items) + '</section>')
+        guides = self.list_html(self.reference_link(page, "guide", key) for key in data["guides"])
+        source = data["source"]
+        return (f'<div class="flow-overview"><p>{escape(data["description"])}</p>'
+                f'<p class="flow-notice">{escape(data["referenceStatus"])}</p>'
+                f'<section class="flow-formal"><h2>{escape(data["formalTitle"])}</h2>{formal}</section>'
+                '<h2>Configurações documentadas</h2><ul class="flow-profiles">' + profiles + '</ul>'
+                '<section><details class="flow-notice"><summary>Diferenças e validações pendentes</summary>'
+                + self.list_html(escape(note) for note in data["reconciliation"]) + '</details></section>'
+                '<div class="flow-groups">' + "".join(groups) + '</div>'
+                f'<section><h2>Guias e referências</h2>{guides}'
+                f'<p>{escape(source["title"])} · pp. {escape(source["pages"])}</p></section></div>')
+
+    def detail(self, page, key, *, in_dialog=False):
+        row = self.entities[key]
+        kind = row["kind"]
+        chunks = [f'<p class="flow-notice">{escape(self.data["referenceStatus"])}</p>',
+                  f'<p>{escape(row["description"])}</p>']
+        for field in row.get("fields", ()):
+            chunks.append(f'<p><strong>{escape(field["label"])}</strong>: {escape(field["text"])}</p>')
+        if kind == "profile":
+            if in_dialog:
+                chunks.append(self.list_html(self.entity_link(page, b) for b in self.boards_by_profile[key]))
+            else:
+                chunks.extend(self.board_html(page, b) for b in self.boards_by_profile[key])
+        elif kind == "board":
+            chunks.append('<p>Perfil: ' + self.entity_link(page, row["profileId"]) + ' · '
+                          + self.entity_link(page, row["levelId"]) + '</p>')
+            if in_dialog:
+                chunks.append(self.list_html(self.entity_link(page, c) for c in row["columnIds"]))
+                chunks.append(self.list_html(self.entity_link(page, i) for i in row["itemIds"]))
+            else:
+                chunks.append(self.board_html(page, key))
+        elif kind == "column":
+            chunks.append('<p>Quadro: ' + self.entity_link(page, self.column_board[key]) + '</p>')
+            chunks.extend(f'<p class="flow-marker">{escape(marker)}</p>' for marker in row["markers"])
+            chunks.append(self.status_html(page, row))
+        elif kind == "level":
+            chunks.append(self.list_html(self.entity_link(page, b) for b in self.by_kind["board"]
+                                         if self.entities[b]["levelId"] == key))
+        elif kind == "workflow":
+            chunks.append('<h3>Tipos aplicáveis</h3>' + self.list_html(self.entity_link(page, e) for e in row["itemIds"]))
+            states = self.states[key]
+            chunks.append('<h3>Estados documentados</h3>' + self.list_html(escape(s["title"]) for s in states.values()))
+            chunks.append('<h3>Transições ilustradas</h3>' + self.list_html(
+                escape(("Todos" if edge["from"] == "*" else states[edge["from"]]["title"]) + " → " + states[edge["to"]]["title"])
+                for edge in row["transitions"]))
+        elif kind == "item":
+            items = [e for k in ("board", "workflow") for e in self.by_kind[k] if key in self.entities[e]["itemIds"]]
+            if items:
+                chunks.append('<h3>Quadros e workflows</h3>' + self.list_html(self.entity_link(page, e) for e in items))
+        if self.relationships.get(key):
+            chunks.append('<h3>Relações</h3>' + self.list_html(
+                self.entity_link(page, e) + " — " + escape(label) for e, label in self.relationships[key]))
+        if self.inverse.get(key):
+            chunks.append('<h3>Contexto no processo</h3>' + self.list_html(
+                self.activity_link(page, c["activityId"]) + " — " + escape(c["description"]) for c in self.inverse[key]))
+        if self.refs.get(key):
+            chunks.append('<h3>Referências da versão formal</h3>' + self.list_html(
+                self.reference_link(page, ref["targetKind"], ref["targetId"]) for ref in self.refs[key]))
+        chunks.append(self.source_html(row))
+        return '<div class="flow-detail">' + "".join(chunks) + '</div>'
+
+    def search_rows(self):
+        rows = []
+        for key, row in self.entities.items():
+            label = self.groups[row["kind"]]["itemLabel"]
+            # State aliases, descriptions, criteria and contextual terms are indexed from data.
+            text = [row["description"], *row.get("aliases", ()), *row.get("markers", ())]
+            text.extend(f["text"] for f in row.get("fields", ()))
+            if row["kind"] == "column":
+                board = self.entities[self.column_board[key]]
+                text.extend((self.entities[board["profileId"]]["title"], self.entities[board["levelId"]]["title"]))
+                text.extend(self.states[m["workflowId"]][s]["title"] for m in row["statusMappings"] for s in m["stateIds"])
+            if row["kind"] == "workflow":
+                text.extend(s["title"] for s in row["states"])
+            title = row["title"]
+            if row["kind"] in ("column", "board"):
+                board = self.entities[self.column_board[key]] if row["kind"] == "column" else row
+                title = f'{title} · {self.entities[board["profileId"]]["title"]} · {self.entities[board["levelId"]]["title"]}'
+            rows.append({"tipo": self.data["title"], "id": "flow-" + key, "titulo": title,
+                         "texto": label + " · " + " ".join(text), "href": relpath(self.pages[key], self.reader.index.parent), "mapa": {}})
+        return rows
+
+    def relationship_graph(self):
+        """Optional future relation layer (#135); not the execution graph."""
+        nodes = [{"id": key, "kind": row["kind"], "title": row["title"]}
+                 for key, row in self.entities.items()]
+        edges = [dict(row, kind="reference") for row in self.data["relations"]]
+        for key in self.by_kind["board"]:
+            board = self.entities[key]
+            for target in (board["profileId"], board["levelId"], *board["itemIds"], *board["columnIds"]):
+                edges.append({"sourceId": key, "targetId": target, "kind": "contains"})
+        for key in self.by_kind["workflow"]:
+            for target in self.entities[key]["itemIds"]:
+                edges.append({"sourceId": key, "targetId": target, "kind": "item"})
+        for key in self.by_kind["column"]:
+            for mapping in self.entities[key]["statusMappings"]:
+                edges.append({"sourceId": key, "targetId": mapping["workflowId"], "kind": "state-mapping"})
+        contexts = [{"activityId": row["activityId"], "entityId": row["entityId"],
+                     "description": row["description"]} for row in self.data["contexts"]]
+        return {"processId": self.reader.process["id"], "processVersion": self.reader.process["versao_proposta"],
+                "nodes": nodes, "edges": edges, "contexts": contexts}
+
+    def templates(self):
+        from tools.process_studio.playbook import entity_card, icon
+        return "".join(entity_card(escape(self.groups[row["kind"]]["itemLabel"]), key, row["title"],
+                                   url(self.reader.index, self.pages[key]), icon("flow"),
+                                   self.detail(self.reader.index, key, in_dialog=True),
+                                   reference_label="Abrir ficha completa")
+                       for key, row in self.entities.items())
+
+    def render(self, origin):
+        r = self.reader
+        r.page(self.index, self.data["title"], self.overview(self.index), origin,
+               stylesheets=("flow-management.css",))
+        r.files[self.index.with_name("relacoes.json")] = json.dumps(self.relationship_graph(), ensure_ascii=False)
+        for key, page in self.pages.items():
+            r.page(page, self.entities[key]["title"], self.detail(page, key),
+                   (*origin, (self.data["title"], self.index)), stylesheets=("flow-management.css",))
+
+
+def attach_flow_management(reader, binding_path):
+    """Exact-version opt-in. Never inherit another revision's catalog implicitly."""
+    binding = read_json(binding_path)
+    schema_validate(binding)
+    catalog_path = binding_path.parent / "catalogs" / (binding["catalogId"] + ".json")
+    flow = FlowManagement(reader, binding, read_json(catalog_path))
+    reader.flow_management = flow
+    reader.navigation += ((flow.data["title"], flow.index),)
+    return flow
+
+
+def context_html(reader, page, activity, *, render_section=None):
+    flow = getattr(reader, "flow_management", None)
+    return flow.context_html(page, activity, render_section=render_section) if flow else ""
+
+
+def backlinks(reader, page, kind, key):
+    flow = getattr(reader, "flow_management", None)
+    return flow.backlinks(page, kind, key) if flow else ""

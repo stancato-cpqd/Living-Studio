@@ -73,3 +73,26 @@ Use `como_comecar` para um exemplo de adoção a partir dos insumos oficiais e `
 O perfil opcional `raci/<versão>.json` registra exatamente um papel A por atividade ou contexto. A versão deve corresponder à fonte do processo. O Process Studio deriva os executores R e suas condições das responsabilidades por operação e usa o mesmo A na atividade e na matriz da documentação clássica. As notas do perfil registram ressalvas de autoridade. C e I seguem a definir na matriz aprovada a partir de 26.12.16.
 
 A presença de RACI é opcional apenas para versões cuja predecessora publicada ainda não possui a matriz. Após sua introdução, cada sucessora publicada deve ter um perfil explícito em `raci/<versão>.json`; o registro de publicação bloqueia a ausência. Não use fallback para a matriz de outra versão. Compare os IDs de atividades/contextos e papéis, as responsabilidades por operação, os executores R/R* e as condições de autoridade. Quando não houver mudança de responsabilidade, preserve os A e as notas aprovados, alterando somente a identidade de versão. Se houver mudança, submeta a matriz atualizada à autoridade responsável pelo processo antes de publicar. Os perfis ficam fora dos diretórios históricos imutáveis; revisões anteriores à introdução da matriz não ganham RACI retroativamente.
+
+## Gestão do fluxo de trabalho (referência FLSA)
+
+O catálogo documental compartilhado `flow-management/catalogs/<catalogId>.json` segue
+`contracts/process-flow-management.schema.json`. Cada revisão habilitada declara
+explicitamente `flow-management/<versão>.json`, com identidade da revisão e ID do
+catálogo. A ausência de vínculo mantém a experiência anterior. Não inferir herança
+ou alterar as pastas publicadas: esse complemento consultivo não muda a semântica
+formal, o Jira, o grafo de execução nem o registro de releases.
+
+O catálogo descreve perfis, níveis, quadros, colunas em ordem, tipos de itens,
+estados e transições por workflow, mapeamentos por coluna, critérios, políticas,
+classes, cadências, métricas, técnicas, fontes e diferenças. IDs de estados são
+locais ao workflow. Relações e vínculos com atividades têm uma única origem; o
+leitor deriva inversas, agregações, busca e a projeção `gestao-fluxo/relacoes.json`.
+Referências de seções, artefatos e guias resolvem o conteúdo canônico da edição,
+sem copiar seus textos. Antes de reutilizar o catálogo em outra edição, revise
+todos os vínculos e diferenças e adicione o registro explícito.
+
+A referência histórica de 2026 distingue produtos e demais projetos; não
+representa configuração Jira em uso comprovada. Critérios e decisões divergentes
+dependem de aprovação normativa. Manter perfis separados e marcar registos não
+confirmados. Não acrescentar dados de negócio aos renderizadores.

@@ -1,0 +1,130 @@
+"""Cheap, observable contract tests: no compiler, browser, Git or full site."""
+import copy
+import json
+from pathlib import Path, PurePosixPath
+from types import SimpleNamespace
+import unittest
+
+from jsonschema import ValidationError
+from tools.process_studio.flow_management import FlowManagement, context_html, schema_validate
+from tools.process_studio.playbook import phase_flow_context
+
+
+def fixture():
+    reader = SimpleNamespace(
+        process={"id": "PROCESS", "versao_proposta": "1.2"},
+        index=PurePosixPath("processes/process/1.2/index.html"),
+        macros={"M": {"nome": "Macro", "subatividades": [{"id": "M.1"}, {"id": "M.2"}]}},
+        activities={"M.1": {"nome": "Atividade"}, "M.2": {"nome": "Outra"}},
+        activity_index={"M.1": ("SEC", "activity"), "M.2": ("SEC", "another")},
+        macro_index={"M": {"secao_id": "SEC"}},
+        sections={"SEC": {"titulo": "Definição formal"}},
+        section_pages={"SEC": PurePosixPath("processes/process/1.2/secoes/SEC.html")},
+        guides={"guide": {"title": "Guia"}},
+        guide_pages={"guide": PurePosixPath("processes/process/1.2/guias/guide/index.html")},
+        artifacts={}, artifact_pages={}, roles={}, role_pages={}, enablers={}, enabler_pages={},
+        activity_link=lambda page, activity: f'<a href="../secoes/SEC.html#activity">{activity}</a>',
+    )
+    def item(id, kind, **kwargs):
+        return {"id": id, "kind": kind, "title": id, "description": "Descrição", "sourcePages": [1], **kwargs}
+    items = [
+        item("p", "profile"), item("l", "level"), item("item", "item"),
+        item("w", "workflow", itemIds=["item"], states=[{"id": "a", "title": "Novo"}], transitions=[]),
+        item("c", "column", statusMappings=[{"workflowId": "w", "stateIds": ["a"]}], markers=[]),
+        item("b", "board", profileId="p", levelId="l", itemIds=["item"], columnIds=["c"]),
+        item("policy", "policy"), item("cadence", "cadence"), item("metric", "metric"),
+    ]
+    catalog = {
+        "schemaVersion": 1, "catalogId": "test", "title": "Gestão", "description": "Descrição",
+        "source": {"title": "Fonte", "sha256": "0"*64, "pages": "1"},
+        "referenceStatus": "Referência", "formalTitle": "Definição formal",
+        "formalSections": ["SEC"], "guides": ["guide"],
+        "groups": [{"id": k, "title": k, "itemLabel": k} for k in dict.fromkeys(i["kind"] for i in items)],
+        "entities": items, "relations": [{"sourceId": "c", "targetId": "policy", "label": "Aplica"}],
+        "contexts": [{"activityId": "M.1", "entityId": "c", "description": "Consultar"}],
+        "references": [{"entityId": "policy", "targetKind": "section", "targetId": "SEC"}],
+        "reconciliation": ["Pendente"],
+    }
+    binding = {"schemaVersion": 1, "processId": "PROCESS", "processVersion": "1.2", "catalogId": "test"}
+    return reader, binding, catalog
+
+
+class FlowManagementTests(unittest.TestCase):
+    def test_json_only_changes_propagate(self):
+        reader, binding, data = fixture()
+        initial = FlowManagement(reader, binding, data)
+        self.assertIn("Novo", initial.board_html(initial.index, "b"))
+        self.assertEqual(context_html(reader, reader.index, "M.1"), "")
+        amended = copy.deepcopy(data)
+        entities = {row["id"]: row for row in amended["entities"]}
+        entities["c"]["title"] = "Etapa renomeada <segura>"
+        entities["w"]["states"][0]["title"] = "Estado alterado"
+        entities["policy"]["title"] = "Política alterada"
+        entities["cadence"]["title"] = "Cadência alterada"
+        entities["metric"]["title"] = "Indicador alterado"
+        added = dict(entities["c"], id="c2", title="Nova etapa")
+        amended["entities"].append(added)
+        entities["b"]["columnIds"] = ["c2", "c"]
+        for key in ("policy", "cadence", "metric"):
+            amended["contexts"].append({"activityId": "M.1", "entityId": key, "description": "Consultar"})
+        flow = FlowManagement(reader, binding, amended)
+        reader.flow_management = flow
+        html = flow.board_html(flow.index, "b")
+        self.assertLess(html.index("Nova etapa"), html.index("Etapa renomeada"))
+        self.assertIn("Estado alterado", html)
+        self.assertNotIn("<segura>", html)
+        self.assertIn("&lt;segura&gt;", html)
+        context = flow.context_html(flow.index, "M.1")
+        for title in ("Etapa renomeada", "Política alterada", "Cadência alterada", "Indicador alterado"):
+            self.assertIn(title, context)
+        self.assertIn("M.1", flow.detail(flow.pages["c"], "c"))
+        self.assertEqual(flow.context_html(flow.index, "M.2"), "")
+        self.assertIn("Vínculos das subatividades", flow.context_html(flow.index, "M"))
+        search = {row["id"]: row for row in flow.search_rows()}
+        self.assertIn("Estado alterado", search["flow-c"]["texto"])
+        self.assertIn("Nova etapa", search["flow-c2"]["titulo"])
+        self.assertIn("policy.html", flow.backlinks(flow.index, "section", "SEC"))
+        self.assertIn("c2", {n["id"] for n in flow.relationship_graph()["nodes"]})
+
+    def test_playbook_context_uses_collapsed_native_section(self):
+        reader, binding, data = fixture()
+        reader.flow_management = FlowManagement(reader, binding, data)
+        for context_id, css in (("M.1", "phase-subsection"), ("M", "phase-section")):
+            with self.subTest(context_id=context_id):
+                html = phase_flow_context(reader, reader.index, context_id)
+                self.assertTrue(html.startswith(f'<details class="{css} flow-disclosure"><summary>'))
+                self.assertIn('<svg ', html)
+                self.assertIn('<span>Gestão</span>', html)
+                self.assertIn('class="phase-subsection-body"', html)
+                self.assertIn('href="gestao-fluxo/c.html"', html)
+        self.assertEqual(phase_flow_context(reader, reader.index, "M.2"), "")
+        self.assertIn('<details class="flow-context">', context_html(reader, reader.index, "M"))
+
+    def test_integrity_and_revision(self):
+        reader, binding, data = fixture()
+        with self.assertRaises(ValueError):
+            FlowManagement(reader, dict(binding, processVersion="9"), data)
+        for mutation in ("missing-column", "wrong-state", "bad-context", "duplicate", "bad-ref", "bad-transition"):
+            with self.subTest(mutation=mutation):
+                bad = copy.deepcopy(data)
+                es = {row["id"]: row for row in bad["entities"]}
+                if mutation == "missing-column":
+                    es["b"]["columnIds"].append("absent")
+                elif mutation == "wrong-state":
+                    es["c"]["statusMappings"][0]["stateIds"].append("absent")
+                elif mutation == "bad-context":
+                    bad["contexts"][0]["activityId"] = "unknown"
+                elif mutation == "duplicate":
+                    bad["entities"].append(es["item"])
+                elif mutation == "bad-ref":
+                    bad["references"][0]["targetId"] = "unknown"
+                else:
+                    es["w"]["transitions"].append({"from":"a", "to":"unknown"})
+                with self.assertRaises((ValueError, ValidationError)):
+                    FlowManagement(reader, binding, bad)
+
+    def test_reference_data_and_mappings_are_schema_valid(self):
+        root = Path(__file__).resolve().parents[2] / "process-content/flow-management"
+        for path in root.rglob("*.json"):
+            schema_validate(json.loads(path.read_text(encoding="utf8")))
+        # All source-specific references are checked by the normal Registry build.

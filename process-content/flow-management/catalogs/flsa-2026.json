@@ -1,0 +1,2705 @@
+{
+  "schemaVersion": 1,
+  "catalogId": "flsa-2026",
+  "source": {
+    "title": "Processo Desenvolver Software Atual - 2026.pdf",
+    "sha256": "5a6fbd4d3bd3d6399319d7b8a51ee28e01ac85a486462cd7b14081e78a5c37d3",
+    "pages": "46–65"
+  },
+  "title": "Gestão do Fluxo",
+  "description": "Consulte a coordenação do trabalho nos níveis FL3, FL2 e FL1. Os quadros e status refletem a configuração atual do Jira; o mapa do processo continua separado dos workflows do Jira.",
+  "referenceStatus": "Configuração atual do Jira",
+  "formalTitle": "Definição formal da versão selecionada",
+  "formalSections": [
+    "SEC-19",
+    "SEC-20",
+    "SEC-21",
+    "SEC-22",
+    "SEC-23",
+    "SEC-24",
+    "SEC-25",
+    "SEC-11"
+  ],
+  "guides": [
+    "flsa",
+    "kanban-quadros",
+    "cadencias",
+    "metricas-fluxo"
+  ],
+  "groups": [
+    {
+      "id": "profile",
+      "title": "Quadros atuais",
+      "itemLabel": "Perfil"
+    },
+    {
+      "id": "level",
+      "title": "Níveis de gestão",
+      "itemLabel": "Nível"
+    },
+    {
+      "id": "board",
+      "title": "Quadros",
+      "itemLabel": "Quadro"
+    },
+    {
+      "id": "column",
+      "title": "Colunas",
+      "itemLabel": "Coluna"
+    },
+    {
+      "id": "item",
+      "title": "Itens de trabalho",
+      "itemLabel": "Item"
+    },
+    {
+      "id": "workflow",
+      "title": "Fluxos de estados Jira",
+      "itemLabel": "Workflow"
+    },
+    {
+      "id": "policy",
+      "title": "Políticas e critérios",
+      "itemLabel": "Política"
+    },
+    {
+      "id": "class",
+      "title": "Classes de serviço",
+      "itemLabel": "Classe"
+    },
+    {
+      "id": "cadence",
+      "title": "Cadências",
+      "itemLabel": "Cadência"
+    },
+    {
+      "id": "metric",
+      "title": "Indicadores",
+      "itemLabel": "Indicador"
+    },
+    {
+      "id": "technique",
+      "title": "Técnicas de análise",
+      "itemLabel": "Técnica"
+    }
+  ],
+  "entities": [
+    {
+      "id": "products",
+      "kind": "profile",
+      "title": "Configuração atual",
+      "description": "Configuração única atual: quadro estratégico de iniciativas, quadro tático de épicos e quadro operacional de histórias, tarefas e falhas.",
+      "sourcePages": [
+        47,
+        48,
+        49,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61
+      ]
+    },
+    {
+      "id": "fl3",
+      "kind": "level",
+      "title": "FL3 — Estratégico / Discovery",
+      "description": "Coordenação de oportunidades, iniciativas e decisões estratégicas.",
+      "sourcePages": [
+        47,
+        48
+      ]
+    },
+    {
+      "id": "fl2",
+      "kind": "level",
+      "title": "FL2 — Tático / Upstream",
+      "description": "Coordenação e desdobramento da entrega de valor.",
+      "sourcePages": [
+        47,
+        48
+      ]
+    },
+    {
+      "id": "fl1",
+      "kind": "level",
+      "title": "FL1 — Operacional / Downstream",
+      "description": "Coordenação da construção e validação de itens menores.",
+      "sourcePages": [
+        47,
+        48
+      ]
+    },
+    {
+      "id": "initiative",
+      "kind": "item",
+      "title": "Iniciativa",
+      "description": "Demanda de alto nível no FL3. O cartão visível no quadro é a Iniciativa; o ticket Solução fica relacionado a ela.",
+      "sourcePages": [
+        47,
+        48,
+        49,
+        69,
+        70
+      ],
+      "fields": [
+        {
+          "label": "Representação",
+          "text": "Cartão visível no quadro FL3; ticket Solução relacionado diretamente no Jira."
+        },
+        {
+          "label": "Retornos",
+          "text": "Antes de Em Execução, a Iniciativa pode retornar entre as etapas anteriores."
+        },
+        {
+          "label": "Fechamento",
+          "text": "Fechar quando todos os Épicos vinculados estiverem Fechados."
+        }
+      ]
+    },
+    {
+      "id": "epic",
+      "kind": "item",
+      "title": "Épico",
+      "description": "Entrega de valor representada por cartão no FL2, relacionada diretamente à Iniciativa e à Solução.",
+      "sourcePages": [
+        47,
+        48,
+        49,
+        69,
+        70
+      ],
+      "fields": [
+        {
+          "label": "Representação",
+          "text": "Cartão do FL2. Relacionado diretamente à Iniciativa e à Solução; pode ser associado a uma Falha, sem vínculo obrigatório."
+        },
+        {
+          "label": "Fechamento",
+          "text": "Considerar Fechado após desenvolvimento e validação concluídos e release gerada. Produção não é pré-requisito; homologação com cliente é opcional."
+        },
+        {
+          "label": "Desdobramento",
+          "text": "Um Épico pode ser decomposto em Épicos menores. Cada Épico menor mantém vínculo direto com a mesma Iniciativa e com a mesma Solução do Épico de origem."
+        }
+      ]
+    },
+    {
+      "id": "story",
+      "kind": "item",
+      "title": "História",
+      "description": "Requisito expresso da perspectiva de usuário, visível no Kanban FL1.",
+      "sourcePages": [
+        47,
+        48,
+        49,
+        69,
+        70
+      ],
+      "fields": [
+        {
+          "label": "Representação",
+          "text": "Cartão do FL1; pode ter uma subtarefa do tipo Defeito."
+        }
+      ]
+    },
+    {
+      "id": "task",
+      "kind": "item",
+      "title": "Tarefa",
+      "description": "Decomposição granular de trabalho necessário.",
+      "sourcePages": [
+        47,
+        48,
+        49,
+        69,
+        70
+      ],
+      "fields": [
+        {
+          "label": "Representação",
+          "text": "Cartão do FL1. Atividades de Setup e de Release também podem ser registradas como Tarefas."
+        }
+      ]
+    },
+    {
+      "id": "failure",
+      "kind": "item",
+      "title": "Falha",
+      "description": "Ticket independente visível no mesmo Kanban FL1 que Histórias e Tarefas, usado para falhas/defeitos que não pertencem a uma História.",
+      "sourcePages": [
+        47,
+        48,
+        49,
+        69,
+        70
+      ],
+      "fields": [
+        {
+          "label": "Representação",
+          "text": "Começa em Iniciar; pode retornar a Aberta e voltar a Iniciar. Pode existir sem vínculo com Épico."
+        },
+        {
+          "label": "Classe de serviço",
+          "text": "A equipe escolhe a classe conforme o contexto; Falha não é Expedite automaticamente."
+        }
+      ]
+    },
+    {
+      "id": "defect",
+      "kind": "item",
+      "title": "Defeito",
+      "description": "Ticket do tipo subtarefa dentro de uma História, usado para registrar defeito encontrado em testes.",
+      "sourcePages": [
+        47,
+        48,
+        49,
+        69,
+        70
+      ],
+      "fields": [
+        {
+          "label": "Representação",
+          "text": "Subtarefa da História, com workflow próprio semelhante ao de História/Tarefa e estado adicional Rejeitado."
+        },
+        {
+          "label": "Retorno",
+          "text": "De Em Teste, pode ir para Rejeitado e retornar a A Fazer."
+        }
+      ]
+    },
+    {
+      "id": "subtask",
+      "kind": "item",
+      "title": "Subtarefa",
+      "description": "Detalhamento facultativo do trabalho do item pai.",
+      "sourcePages": [
+        47,
+        48,
+        49,
+        69,
+        70
+      ],
+      "fields": [
+        {
+          "label": "Representação",
+          "text": "Não equivale a cartão independente do quadro."
+        }
+      ]
+    },
+    {
+      "id": "checklist",
+      "kind": "item",
+      "title": "Checklist",
+      "description": "Alternativa de detalhamento quando prevista.",
+      "sourcePages": [
+        47,
+        48,
+        49,
+        69,
+        70
+      ],
+      "fields": [
+        {
+          "label": "Representação",
+          "text": "Não presumir tipo de issue Jira."
+        }
+      ]
+    },
+    {
+      "id": "wf-operational",
+      "kind": "workflow",
+      "title": "História e Tarefa",
+      "description": "Workflow compartilhado por História e Tarefa no quadro operacional FL1. Em FL1, Aberta corresponde a Backlog e Iniciar corresponde a A Fazer.",
+      "sourcePages": [
+        49,
+        70
+      ],
+      "itemIds": [
+        "story",
+        "task"
+      ],
+      "states": [
+        {
+          "id": "s0",
+          "title": "Aberta"
+        },
+        {
+          "id": "s1",
+          "title": "Iniciar"
+        },
+        {
+          "id": "s2",
+          "title": "Em implementação"
+        },
+        {
+          "id": "s3",
+          "title": "Para teste"
+        },
+        {
+          "id": "s4",
+          "title": "Em teste"
+        },
+        {
+          "id": "s5",
+          "title": "Fechado"
+        },
+        {
+          "id": "cancel",
+          "title": "Cancelado"
+        }
+      ],
+      "transitions": [
+        {
+          "from": "s0",
+          "to": "s1"
+        },
+        {
+          "from": "s1",
+          "to": "s2"
+        },
+        {
+          "from": "s2",
+          "to": "s3"
+        },
+        {
+          "from": "s3",
+          "to": "s4"
+        },
+        {
+          "from": "s4",
+          "to": "s5"
+        },
+        {
+          "from": "*",
+          "to": "cancel"
+        }
+      ]
+    },
+    {
+      "id": "wf-failure",
+      "kind": "workflow",
+      "title": "Falha — quadro operacional",
+      "description": "Ticket independente para falhas ou defeitos que não pertencem a uma História. Começa em Iniciar no mesmo Kanban de FL1; pode retornar a Aberta (Backlog) e voltar a Iniciar. Não exige vínculo com Épico.",
+      "sourcePages": [
+        49,
+        70
+      ],
+      "itemIds": [
+        "failure"
+      ],
+      "states": [
+        {
+          "id": "s0",
+          "title": "Iniciar"
+        },
+        {
+          "id": "s1",
+          "title": "Em implementação"
+        },
+        {
+          "id": "s2",
+          "title": "Para teste"
+        },
+        {
+          "id": "s3",
+          "title": "Em teste"
+        },
+        {
+          "id": "s4",
+          "title": "Fechado"
+        },
+        {
+          "id": "cancel",
+          "title": "Cancelado"
+        },
+        {
+          "id": "backlog",
+          "title": "Aberta"
+        }
+      ],
+      "transitions": [
+        {
+          "from": "s0",
+          "to": "s1"
+        },
+        {
+          "from": "s1",
+          "to": "s2"
+        },
+        {
+          "from": "s2",
+          "to": "s3"
+        },
+        {
+          "from": "s3",
+          "to": "s4"
+        },
+        {
+          "from": "*",
+          "to": "cancel"
+        },
+        {
+          "from": "s0",
+          "to": "backlog"
+        },
+        {
+          "from": "backlog",
+          "to": "s0"
+        }
+      ]
+    },
+    {
+      "id": "wf-subtask",
+      "kind": "workflow",
+      "title": "Subtarefa — referência documental",
+      "description": "Workflow genérico reproduzido da referência. Não está associado aos tipos atuais Defeito ou Experimento e o atalho de fechamento não foi confirmado no Jira atual.",
+      "sourcePages": [
+        49,
+        70
+      ],
+      "itemIds": [
+        "subtask"
+      ],
+      "states": [
+        {
+          "id": "s0",
+          "title": "A fazer"
+        },
+        {
+          "id": "s1",
+          "title": "Em implementação"
+        },
+        {
+          "id": "s2",
+          "title": "Para teste"
+        },
+        {
+          "id": "s3",
+          "title": "Em teste"
+        },
+        {
+          "id": "s4",
+          "title": "Fechado"
+        },
+        {
+          "id": "cancel",
+          "title": "Cancelado"
+        },
+        {
+          "id": "rejected",
+          "title": "Rejeitado"
+        }
+      ],
+      "transitions": [
+        {
+          "from": "s0",
+          "to": "s1"
+        },
+        {
+          "from": "s1",
+          "to": "s2"
+        },
+        {
+          "from": "s2",
+          "to": "s3"
+        },
+        {
+          "from": "s3",
+          "to": "s4"
+        },
+        {
+          "from": "*",
+          "to": "cancel"
+        },
+        {
+          "from": "s1",
+          "to": "s4"
+        },
+        {
+          "from": "s3",
+          "to": "rejected"
+        },
+        {
+          "from": "rejected",
+          "to": "s0"
+        }
+      ]
+    },
+    {
+      "id": "wf-defect",
+      "kind": "workflow",
+      "title": "Defeito — subtarefa da História",
+      "description": "Tipo de ticket subtarefa da História. Inclui o estado Rejeitado após Em Teste, com retorno a A Fazer. O atalho direto de Em Implementação para Fechado mostrado na referência não está confirmado na configuração atual.",
+      "sourcePages": [
+        70
+      ],
+      "itemIds": [
+        "defect"
+      ],
+      "states": [
+        {
+          "id": "s0",
+          "title": "A fazer"
+        },
+        {
+          "id": "s1",
+          "title": "Em implementação"
+        },
+        {
+          "id": "s2",
+          "title": "Para teste"
+        },
+        {
+          "id": "s3",
+          "title": "Em teste"
+        },
+        {
+          "id": "s4",
+          "title": "Fechado"
+        },
+        {
+          "id": "cancel",
+          "title": "Cancelado"
+        },
+        {
+          "id": "rejected",
+          "title": "Rejeitado"
+        }
+      ],
+      "transitions": [
+        {
+          "from": "s0",
+          "to": "s1"
+        },
+        {
+          "from": "s1",
+          "to": "s2"
+        },
+        {
+          "from": "s2",
+          "to": "s3"
+        },
+        {
+          "from": "s3",
+          "to": "s4"
+        },
+        {
+          "from": "*",
+          "to": "cancel"
+        },
+        {
+          "from": "s3",
+          "to": "rejected"
+        },
+        {
+          "from": "rejected",
+          "to": "s0"
+        }
+      ]
+    },
+    {
+      "id": "wf-epic-products",
+      "kind": "workflow",
+      "title": "Épico",
+      "description": "Workflow de Épico no FL2. Homologação com o cliente é opcional; quando não se aplicar, o fluxo pode seguir de Em Desenvolvimento para Para Produção. Cancelamento é possível de qualquer estado; Fechado pode ser alcançado de qualquer estado.",
+      "sourcePages": [
+        49
+      ],
+      "itemIds": [
+        "epic"
+      ],
+      "states": [
+        {
+          "id": "s0",
+          "title": "Aberta"
+        },
+        {
+          "id": "s1",
+          "title": "Iniciar"
+        },
+        {
+          "id": "s2",
+          "title": "Em análise"
+        },
+        {
+          "id": "s3",
+          "title": "Para desenvolvimento"
+        },
+        {
+          "id": "s4",
+          "title": "Em desenvolvimento"
+        },
+        {
+          "id": "s5",
+          "title": "Para homologação"
+        },
+        {
+          "id": "s6",
+          "title": "Em homologação"
+        },
+        {
+          "id": "s7",
+          "title": "Para produção"
+        },
+        {
+          "id": "s8",
+          "title": "Em produção"
+        },
+        {
+          "id": "s9",
+          "title": "Fechado"
+        },
+        {
+          "id": "cancel",
+          "title": "Cancelado"
+        }
+      ],
+      "transitions": [
+        {
+          "from": "s0",
+          "to": "s1"
+        },
+        {
+          "from": "s1",
+          "to": "s2"
+        },
+        {
+          "from": "s2",
+          "to": "s3"
+        },
+        {
+          "from": "s3",
+          "to": "s4"
+        },
+        {
+          "from": "s4",
+          "to": "s5"
+        },
+        {
+          "from": "s5",
+          "to": "s6"
+        },
+        {
+          "from": "s6",
+          "to": "s7"
+        },
+        {
+          "from": "s7",
+          "to": "s8"
+        },
+        {
+          "from": "s8",
+          "to": "s9"
+        },
+        {
+          "from": "*",
+          "to": "cancel"
+        },
+        {
+          "from": "*",
+          "to": "s9"
+        },
+        {
+          "from": "s4",
+          "to": "s7"
+        }
+      ]
+    },
+    {
+      "id": "wf-initiative-products",
+      "kind": "workflow",
+      "title": "Iniciativa",
+      "description": "A Iniciativa é considerada comprometida ao entrar em Em Execução. Antes disso, pode retornar entre as etapas anteriores. É Fechada quando todos os Épicos vinculados estiverem Fechados.",
+      "sourcePages": [
+        49
+      ],
+      "itemIds": [
+        "initiative"
+      ],
+      "states": [
+        {
+          "id": "s0",
+          "title": "Aberta"
+        },
+        {
+          "id": "s1",
+          "title": "Iniciar"
+        },
+        {
+          "id": "s2",
+          "title": "Em análise"
+        },
+        {
+          "id": "s3",
+          "title": "Aprovado para execução"
+        },
+        {
+          "id": "s4",
+          "title": "Em execução"
+        },
+        {
+          "id": "s5",
+          "title": "Fechado"
+        },
+        {
+          "id": "cancel",
+          "title": "Cancelado"
+        }
+      ],
+      "transitions": [
+        {
+          "from": "s0",
+          "to": "s1"
+        },
+        {
+          "from": "s1",
+          "to": "s2"
+        },
+        {
+          "from": "s2",
+          "to": "s3"
+        },
+        {
+          "from": "s3",
+          "to": "s4"
+        },
+        {
+          "from": "s4",
+          "to": "s5"
+        },
+        {
+          "from": "*",
+          "to": "cancel"
+        },
+        {
+          "from": "s1",
+          "to": "s0"
+        },
+        {
+          "from": "s2",
+          "to": "s1"
+        },
+        {
+          "from": "s2",
+          "to": "s0"
+        },
+        {
+          "from": "s3",
+          "to": "s2"
+        },
+        {
+          "from": "s3",
+          "to": "s1"
+        },
+        {
+          "from": "s3",
+          "to": "s0"
+        }
+      ]
+    },
+    {
+      "id": "products-fl1-backlog",
+      "kind": "column",
+      "title": "Backlog",
+      "description": "Itens ainda não programados para execução imediata.",
+      "sourcePages": [
+        49,
+        57
+      ],
+      "statusMappings": [
+        {
+          "workflowId": "wf-operational",
+          "stateIds": [
+            "s0"
+          ]
+        },
+        {
+          "workflowId": "wf-failure",
+          "stateIds": [
+            "backlog"
+          ]
+        }
+      ],
+      "markers": [],
+      "fields": [
+        {
+          "label": "DoD documentado",
+          "text": "História detalhada, critérios de aceitação e entendimento da história."
+        }
+      ]
+    },
+    {
+      "id": "products-fl1-ready",
+      "kind": "column",
+      "title": "A Fazer",
+      "description": "Itens escolhidos e priorizados, ainda não iniciados.",
+      "sourcePages": [
+        49,
+        57
+      ],
+      "statusMappings": [
+        {
+          "workflowId": "wf-operational",
+          "stateIds": [
+            "s1"
+          ]
+        },
+        {
+          "workflowId": "wf-failure",
+          "stateIds": [
+            "s0"
+          ]
+        }
+      ],
+      "markers": [
+        "Ponto de comprometimento documentado"
+      ],
+      "aliases": [
+        "Para Implementação"
+      ],
+      "fields": [
+        {
+          "label": "DoR documentado",
+          "text": "Selecionar itens que atendem à definição de pronto."
+        }
+      ]
+    },
+    {
+      "id": "products-fl1-implement",
+      "kind": "column",
+      "title": "Em Implementação",
+      "description": "Itens iniciados ou em andamento.",
+      "sourcePages": [
+        49,
+        57
+      ],
+      "statusMappings": [
+        {
+          "workflowId": "wf-operational",
+          "stateIds": [
+            "s2"
+          ]
+        },
+        {
+          "workflowId": "wf-failure",
+          "stateIds": [
+            "s1"
+          ]
+        }
+      ],
+      "markers": [],
+      "fields": [
+        {
+          "label": "DoD documentado",
+          "text": "Codificação finalizada, revisão de código e testes unitários; testes integrados no ambiente de integração com os critérios de aceite; roteiro de testes finalizado."
+        }
+      ]
+    },
+    {
+      "id": "products-fl1-to-test",
+      "kind": "column",
+      "title": "Para Teste",
+      "description": "Fila de itens implementados e prontos para teste.",
+      "sourcePages": [
+        49,
+        57
+      ],
+      "statusMappings": [
+        {
+          "workflowId": "wf-operational",
+          "stateIds": [
+            "s3"
+          ]
+        },
+        {
+          "workflowId": "wf-failure",
+          "stateIds": [
+            "s2"
+          ]
+        }
+      ],
+      "markers": [],
+      "fields": [
+        {
+          "label": "Prontidão documentada",
+          "text": "Implementação concluída e critérios da definição de pronto atendidos."
+        }
+      ]
+    },
+    {
+      "id": "products-fl1-testing",
+      "kind": "column",
+      "title": "Em Teste",
+      "description": "Teste sistêmico iniciado ao puxar o item da fila.",
+      "sourcePages": [
+        49,
+        58
+      ],
+      "statusMappings": [
+        {
+          "workflowId": "wf-operational",
+          "stateIds": [
+            "s4"
+          ]
+        },
+        {
+          "workflowId": "wf-failure",
+          "stateIds": [
+            "s3"
+          ]
+        }
+      ],
+      "markers": [],
+      "fields": [
+        {
+          "label": "DoD documentado",
+          "text": "Plano e cenários executados, automação e documentação, tratamento dos defeitos necessários ao aceite."
+        }
+      ]
+    },
+    {
+      "id": "products-fl1-closed",
+      "kind": "column",
+      "title": "Fechado",
+      "description": "Coluna final. Tickets Cancelado permanecem aqui com o status Cancelado e não são tratados como concluídos.",
+      "sourcePages": [
+        49,
+        58
+      ],
+      "statusMappings": [
+        {
+          "workflowId": "wf-operational",
+          "stateIds": [
+            "s5",
+            "cancel"
+          ]
+        },
+        {
+          "workflowId": "wf-failure",
+          "stateIds": [
+            "s4",
+            "cancel"
+          ]
+        }
+      ],
+      "markers": [
+        "Encerramento; distinguir conclusão de cancelamento"
+      ],
+      "fields": [
+        {
+          "label": "Fechamento documentado",
+          "text": "História testada e bugs encontrados tratados."
+        }
+      ]
+    },
+    {
+      "id": "products-fl1",
+      "kind": "board",
+      "title": "Quadro operacional",
+      "description": "Kanban consultivo de histórias, tarefas e falhas.",
+      "sourcePages": [
+        49,
+        56,
+        57,
+        58
+      ],
+      "profileId": "products",
+      "levelId": "fl1",
+      "itemIds": [
+        "story",
+        "task",
+        "failure"
+      ],
+      "columnIds": [
+        "products-fl1-backlog",
+        "products-fl1-ready",
+        "products-fl1-implement",
+        "products-fl1-to-test",
+        "products-fl1-testing",
+        "products-fl1-closed"
+      ]
+    },
+    {
+      "id": "products-fl2-backlog",
+      "kind": "column",
+      "title": "Backlog",
+      "description": "Etapa do quadro de referência, não uma obrigação de movimento no modelo formal.",
+      "sourcePages": [
+        49,
+        59,
+        60
+      ],
+      "statusMappings": [
+        {
+          "workflowId": "wf-epic-products",
+          "stateIds": [
+            "s0"
+          ]
+        }
+      ],
+      "markers": [],
+      "fields": [
+        {
+          "label": "DoD documentado (referência)",
+          "text": "Épico descrito e compreendido; critérios de aceite claros."
+        }
+      ]
+    },
+    {
+      "id": "products-fl2-ready",
+      "kind": "column",
+      "title": "A Fazer",
+      "description": "Etapa do quadro de referência, não uma obrigação de movimento no modelo formal.",
+      "sourcePages": [
+        49,
+        59,
+        60
+      ],
+      "statusMappings": [
+        {
+          "workflowId": "wf-epic-products",
+          "stateIds": [
+            "s1"
+          ]
+        }
+      ],
+      "markers": [],
+      "fields": [
+        {
+          "label": "DoD documentado (referência)",
+          "text": "Priorizado, pronto para análise e planejamento."
+        }
+      ]
+    },
+    {
+      "id": "products-fl2-analysis",
+      "kind": "column",
+      "title": "Em Análise/Design",
+      "description": "Etapa do quadro de referência, não uma obrigação de movimento no modelo formal.",
+      "sourcePages": [
+        49,
+        59,
+        60
+      ],
+      "statusMappings": [
+        {
+          "workflowId": "wf-epic-products",
+          "stateIds": [
+            "s2"
+          ]
+        }
+      ],
+      "markers": [],
+      "fields": [
+        {
+          "label": "DoD documentado (referência)",
+          "text": "Viabilidade, impacto, requisitos e estimativa; design detalhado e aprovado."
+        }
+      ]
+    },
+    {
+      "id": "products-fl2-to-dev",
+      "kind": "column",
+      "title": "Para Desenvolvimento",
+      "description": "Etapa do quadro de referência, não uma obrigação de movimento no modelo formal.",
+      "sourcePages": [
+        49,
+        59,
+        60
+      ],
+      "statusMappings": [
+        {
+          "workflowId": "wf-epic-products",
+          "stateIds": [
+            "s3"
+          ]
+        }
+      ],
+      "markers": [],
+      "fields": [
+        {
+          "label": "DoD documentado (referência)",
+          "text": "Requisitos, design, recursos e pré-requisitos disponíveis."
+        }
+      ]
+    },
+    {
+      "id": "products-fl2-dev",
+      "kind": "column",
+      "title": "Em Desenvolvimento",
+      "description": "Etapa do quadro de referência, não uma obrigação de movimento no modelo formal.",
+      "sourcePages": [
+        49,
+        59,
+        60
+      ],
+      "statusMappings": [
+        {
+          "workflowId": "wf-epic-products",
+          "stateIds": [
+            "s4"
+          ]
+        }
+      ],
+      "markers": [],
+      "fields": [
+        {
+          "label": "DoD documentado (referência)",
+          "text": "Implementação em andamento."
+        }
+      ]
+    },
+    {
+      "id": "products-fl2-to-hml",
+      "kind": "column",
+      "title": "Para Homologação",
+      "description": "Fila para homologação com o cliente quando essa validação se aplicar.",
+      "sourcePages": [
+        49,
+        59,
+        60
+      ],
+      "statusMappings": [
+        {
+          "workflowId": "wf-epic-products",
+          "stateIds": [
+            "s5"
+          ]
+        }
+      ],
+      "markers": [],
+      "fields": [
+        {
+          "label": "DoD documentado (referência)",
+          "text": "Desenvolvido, testes unitários realizados; pronto para homologação."
+        }
+      ]
+    },
+    {
+      "id": "products-fl2-hml",
+      "kind": "column",
+      "title": "Em Homologação",
+      "description": "Homologação com o cliente, etapa opcional conforme a necessidade.",
+      "sourcePages": [
+        49,
+        59,
+        60
+      ],
+      "statusMappings": [
+        {
+          "workflowId": "wf-epic-products",
+          "stateIds": [
+            "s6"
+          ]
+        }
+      ],
+      "markers": [],
+      "fields": [
+        {
+          "label": "DoD documentado (referência)",
+          "text": "Testes de aceite e integração; defeitos tratados."
+        }
+      ]
+    },
+    {
+      "id": "products-fl2-to-prod",
+      "kind": "column",
+      "title": "Para Produção",
+      "description": "Etapa do quadro de referência, não uma obrigação de movimento no modelo formal.",
+      "sourcePages": [
+        49,
+        59,
+        60
+      ],
+      "statusMappings": [
+        {
+          "workflowId": "wf-epic-products",
+          "stateIds": [
+            "s7"
+          ]
+        }
+      ],
+      "markers": [],
+      "fields": [
+        {
+          "label": "DoD documentado (referência)",
+          "text": "Aprovado em homologação e pronto para implantação."
+        }
+      ]
+    },
+    {
+      "id": "products-fl2-prod",
+      "kind": "column",
+      "title": "Em Produção",
+      "description": "Etapa do quadro de referência, não uma obrigação de movimento no modelo formal.",
+      "sourcePages": [
+        49,
+        59,
+        60
+      ],
+      "statusMappings": [
+        {
+          "workflowId": "wf-epic-products",
+          "stateIds": [
+            "s8"
+          ]
+        }
+      ],
+      "markers": [],
+      "fields": [
+        {
+          "label": "DoD documentado (referência)",
+          "text": "Implantado, sem problemas críticos relatados."
+        }
+      ]
+    },
+    {
+      "id": "products-fl2-closed",
+      "kind": "column",
+      "title": "Fechado",
+      "description": "Coluna final. Tickets Cancelado permanecem aqui com o status Cancelado e não são tratados como concluídos.",
+      "sourcePages": [
+        49,
+        59,
+        60
+      ],
+      "statusMappings": [
+        {
+          "workflowId": "wf-epic-products",
+          "stateIds": [
+            "s9",
+            "cancel"
+          ]
+        }
+      ],
+      "markers": [],
+      "fields": [
+        {
+          "label": "Fechamento",
+          "text": "Considerar o Épico Fechado quando desenvolvimento e validação terminarem e a release for gerada. Implantação em produção não é pré-requisito; homologação com o cliente é opcional."
+        }
+      ]
+    },
+    {
+      "id": "products-fl2",
+      "kind": "board",
+      "title": "Quadro tático",
+      "description": "Épicos; o ponto de compromisso não é inequívoco no documento.",
+      "sourcePages": [
+        49,
+        59,
+        60
+      ],
+      "profileId": "products",
+      "levelId": "fl2",
+      "itemIds": [
+        "epic"
+      ],
+      "columnIds": [
+        "products-fl2-backlog",
+        "products-fl2-ready",
+        "products-fl2-analysis",
+        "products-fl2-to-dev",
+        "products-fl2-dev",
+        "products-fl2-to-hml",
+        "products-fl2-hml",
+        "products-fl2-to-prod",
+        "products-fl2-prod",
+        "products-fl2-closed"
+      ]
+    },
+    {
+      "id": "products-fl3-backlog",
+      "kind": "column",
+      "title": "Backlog",
+      "description": "Etapa do quadro de referência, não uma obrigação de movimento no modelo formal.",
+      "sourcePages": [
+        49,
+        61
+      ],
+      "statusMappings": [
+        {
+          "workflowId": "wf-initiative-products",
+          "stateIds": [
+            "s0"
+          ]
+        }
+      ],
+      "markers": [],
+      "fields": [
+        {
+          "label": "DoD documentado (referência)",
+          "text": "Iniciativa descrita, problema ou objetivo quando possível."
+        }
+      ]
+    },
+    {
+      "id": "products-fl3-ready",
+      "kind": "column",
+      "title": "Para Análise/Discovery",
+      "description": "Etapa do quadro de referência, não uma obrigação de movimento no modelo formal.",
+      "sourcePages": [
+        49,
+        61
+      ],
+      "statusMappings": [
+        {
+          "workflowId": "wf-initiative-products",
+          "stateIds": [
+            "s1"
+          ]
+        }
+      ],
+      "markers": [],
+      "fields": [
+        {
+          "label": "DoD documentado (referência)",
+          "text": "Iniciativas priorizadas para análise."
+        }
+      ]
+    },
+    {
+      "id": "products-fl3-analysis",
+      "kind": "column",
+      "title": "Em Análise/Discovery",
+      "description": "Etapa do quadro de referência, não uma obrigação de movimento no modelo formal.",
+      "sourcePages": [
+        49,
+        61
+      ],
+      "statusMappings": [
+        {
+          "workflowId": "wf-initiative-products",
+          "stateIds": [
+            "s2"
+          ]
+        }
+      ],
+      "markers": [],
+      "fields": [
+        {
+          "label": "DoD documentado (referência)",
+          "text": "Avaliar viabilidade e impacto; decidir prosseguir, adiar ou cancelar; desdobrar épicos se prosseguir."
+        }
+      ]
+    },
+    {
+      "id": "products-fl3-to-exec",
+      "kind": "column",
+      "title": "Para Execução",
+      "description": "Etapa do quadro de referência, não uma obrigação de movimento no modelo formal.",
+      "sourcePages": [
+        49,
+        61
+      ],
+      "statusMappings": [
+        {
+          "workflowId": "wf-initiative-products",
+          "stateIds": [
+            "s3"
+          ]
+        }
+      ],
+      "markers": [],
+      "fields": [
+        {
+          "label": "Condição documentada",
+          "text": "Discovery concluído; ticket Solução Fechado; subtarefas Experimento Fechadas; Épicos abertos."
+        }
+      ]
+    },
+    {
+      "id": "products-fl3-exec",
+      "kind": "column",
+      "title": "Em Execução",
+      "description": "Etapa do quadro de referência, não uma obrigação de movimento no modelo formal.",
+      "sourcePages": [
+        49,
+        61
+      ],
+      "statusMappings": [
+        {
+          "workflowId": "wf-initiative-products",
+          "stateIds": [
+            "s4"
+          ]
+        }
+      ],
+      "markers": [],
+      "fields": [
+        {
+          "label": "Compromisso",
+          "text": "A Iniciativa passa a ser considerada comprometida ao entrar em Em Execução."
+        }
+      ]
+    },
+    {
+      "id": "products-fl3-closed",
+      "kind": "column",
+      "title": "Fechado",
+      "description": "Coluna final. Tickets Cancelado permanecem aqui com o status Cancelado e não são tratados como concluídos.",
+      "sourcePages": [
+        49,
+        61
+      ],
+      "statusMappings": [
+        {
+          "workflowId": "wf-initiative-products",
+          "stateIds": [
+            "s5",
+            "cancel"
+          ]
+        }
+      ],
+      "markers": [],
+      "aliases": [
+        "Finalizado"
+      ],
+      "fields": [
+        {
+          "label": "Fechamento",
+          "text": "A Iniciativa é Fechada quando todos os Épicos relacionados estão Fechados."
+        }
+      ]
+    },
+    {
+      "id": "products-fl3",
+      "kind": "board",
+      "title": "Quadro estratégico",
+      "description": "Iniciativas; opções anteriores ao comprometimento não são retorno indiscriminado.",
+      "sourcePages": [
+        49,
+        61
+      ],
+      "profileId": "products",
+      "levelId": "fl3",
+      "itemIds": [
+        "initiative"
+      ],
+      "columnIds": [
+        "products-fl3-backlog",
+        "products-fl3-ready",
+        "products-fl3-analysis",
+        "products-fl3-to-exec",
+        "products-fl3-exec",
+        "products-fl3-closed"
+      ]
+    },
+    {
+      "id": "priority",
+      "kind": "policy",
+      "title": "Priorização",
+      "description": "Priorizar por valor, urgência e critérios relevantes da equipe. Puxar trabalho conforme capacidade.",
+      "sourcePages": [
+        55
+      ]
+    },
+    {
+      "id": "wip-limit",
+      "kind": "policy",
+      "title": "Limites de WIP",
+      "description": "Definir limites conforme capacidade e liberar vaga antes de puxar novos itens. Não há valor numérico universal.",
+      "sourcePages": [
+        55
+      ]
+    },
+    {
+      "id": "commitment",
+      "kind": "policy",
+      "title": "Comprometimento e não retorno",
+      "description": "Após compromisso, não retroceder no quadro como regra de fluxo. Distinguir revisão/correção de atividade da movimentação de cartão; validar exceções e condições por perfil.",
+      "sourcePages": [
+        55,
+        56
+      ]
+    },
+    {
+      "id": "finish-first",
+      "kind": "policy",
+      "title": "Terminar antes de começar",
+      "description": "Atuar da direita para a esquerda, priorizando terminar trabalho já iniciado.",
+      "sourcePages": [
+        55
+      ]
+    },
+    {
+      "id": "blocking",
+      "kind": "policy",
+      "title": "Bloqueios",
+      "description": "Dependência externa ou interrupção para expedite pode caracterizar espera; teste interrompido com correção ativa não é necessariamente bloqueio.",
+      "sourcePages": [
+        55
+      ]
+    },
+    {
+      "id": "criteria",
+      "kind": "policy",
+      "title": "Definições de pronto e feito",
+      "description": "Critérios básicos por coluna podem ser complementados pela equipe; consultar critérios vigentes por épico, item e release. Não converter exemplos em gates obrigatórios.",
+      "sourcePages": [
+        56,
+        57,
+        58,
+        59,
+        60,
+        61
+      ]
+    },
+    {
+      "id": "visual",
+      "kind": "policy",
+      "title": "Visualização e feedback",
+      "description": "Padronizar colunas, avaliar cores, filtros e raias como apoio e ajustar políticas com feedback.",
+      "sourcePages": [
+        55
+      ]
+    },
+    {
+      "id": "expedite",
+      "kind": "class",
+      "title": "Expedite",
+      "description": "Exceção de prioridade; não dispensa controles técnicos, segurança ou autoridade de decisão da definição formal.",
+      "sourcePages": [
+        64,
+        65
+      ]
+    },
+    {
+      "id": "fixed-date",
+      "kind": "class",
+      "title": "Fixed date",
+      "description": "Data fixa relevante pode alterar a priorização; aplicar critérios negociados.",
+      "sourcePages": [
+        64,
+        65
+      ]
+    },
+    {
+      "id": "standard",
+      "kind": "class",
+      "title": "Padrão",
+      "description": "Classe regular de serviço.",
+      "sourcePages": [
+        64,
+        65
+      ]
+    },
+    {
+      "id": "intangible",
+      "kind": "class",
+      "title": "Intangível",
+      "description": "Custo de atraso menos evidente; não descartar automaticamente.",
+      "sourcePages": [
+        64,
+        65
+      ]
+    },
+    {
+      "id": "planning",
+      "kind": "cadence",
+      "title": "Planning",
+      "description": "Planejar entregas, prazos e capacidade.",
+      "sourcePages": [
+        62,
+        63
+      ],
+      "fields": [
+        {
+          "label": "Frequência documentada",
+          "text": "Após quebra dos épicos"
+        },
+        {
+          "label": "Facilitador documentado",
+          "text": "GF ou gestor de projetos"
+        },
+        {
+          "label": "Participantes documentados",
+          "text": "Gestor de produto, gestores/líderes, cliente"
+        }
+      ]
+    },
+    {
+      "id": "workshop",
+      "kind": "cadence",
+      "title": "Workshop de Histórias",
+      "description": "Compartilhar e refinar histórias e desafios.",
+      "sourcePages": [
+        62,
+        63
+      ],
+      "fields": [
+        {
+          "label": "Frequência documentada",
+          "text": "Sob demanda; 1h"
+        },
+        {
+          "label": "Facilitador documentado",
+          "text": "GF"
+        },
+        {
+          "label": "Participantes documentados",
+          "text": "Equipe"
+        }
+      ]
+    },
+    {
+      "id": "replenishment",
+      "kind": "cadence",
+      "title": "Replenishment",
+      "description": "Priorizar e reabastecer o quadro; analisar capacidade, WIP e vazão.",
+      "sourcePages": [
+        62,
+        63
+      ],
+      "fields": [
+        {
+          "label": "Frequência documentada",
+          "text": "Semanal ou quinzenal; 30min"
+        },
+        {
+          "label": "Facilitador documentado",
+          "text": "GF"
+        },
+        {
+          "label": "Participantes documentados",
+          "text": "Equipe"
+        }
+      ]
+    },
+    {
+      "id": "daily",
+      "kind": "cadence",
+      "title": "Daily",
+      "description": "Acompanhar fluxo, gargalos e próximas ações; questões técnicas depois.",
+      "sourcePages": [
+        62,
+        63
+      ],
+      "fields": [
+        {
+          "label": "Frequência documentada",
+          "text": "Diária; 10–20min"
+        },
+        {
+          "label": "Facilitador documentado",
+          "text": "GF ou líder"
+        },
+        {
+          "label": "Participantes documentados",
+          "text": "Equipe"
+        }
+      ]
+    },
+    {
+      "id": "review",
+      "kind": "cadence",
+      "title": "Review",
+      "description": "Verificar expectativas, satisfação e feedback das entregas.",
+      "sourcePages": [
+        62,
+        63
+      ],
+      "fields": [
+        {
+          "label": "Frequência documentada",
+          "text": "Após entregas; 1h"
+        },
+        {
+          "label": "Facilitador documentado",
+          "text": "GF"
+        },
+        {
+          "label": "Participantes documentados",
+          "text": "Gestores/líderes, cliente, analistas e interessados"
+        }
+      ]
+    },
+    {
+      "id": "retrospective",
+      "kind": "cadence",
+      "title": "Retrospectiva",
+      "description": "Analisar métricas, impedimentos e plano de melhoria.",
+      "sourcePages": [
+        62,
+        63
+      ],
+      "fields": [
+        {
+          "label": "Frequência documentada",
+          "text": "Após entrega ou a cada 20 dias; 1h"
+        },
+        {
+          "label": "Facilitador documentado",
+          "text": "GF"
+        },
+        {
+          "label": "Participantes documentados",
+          "text": "Líderes, equipe e interessados quando pertinente"
+        }
+      ]
+    },
+    {
+      "id": "cycle-time",
+      "kind": "metric",
+      "title": "Cycle Time",
+      "description": "Tempo decorrido no recorte medido; definir população, unidade e pontos de início/fim.",
+      "sourcePages": [
+        51,
+        52,
+        53
+      ],
+      "aliases": [
+        "Tempo de fluxo",
+        "Tempo de ciclo"
+      ]
+    },
+    {
+      "id": "throughput",
+      "kind": "metric",
+      "title": "Throughput",
+      "description": "Quantidade de itens concluídos por período.",
+      "sourcePages": [
+        51,
+        52,
+        53
+      ],
+      "aliases": [
+        "Vazão de fluxo"
+      ]
+    },
+    {
+      "id": "flow-efficiency",
+      "kind": "metric",
+      "title": "Flow Efficiency",
+      "description": "Eficiência de fluxo: distinguir trabalho ativo e espera conforme metodologia; sem fórmula institucional nova.",
+      "sourcePages": [
+        51,
+        52,
+        53
+      ],
+      "aliases": [
+        "Eficiência de fluxo",
+        "FE"
+      ]
+    },
+    {
+      "id": "wip",
+      "kind": "metric",
+      "title": "WIP",
+      "description": "Itens em progresso; observar capacidade, acúmulo e envelhecimento.",
+      "sourcePages": [
+        51,
+        52,
+        53
+      ]
+    },
+    {
+      "id": "cfd",
+      "kind": "technique",
+      "title": "CFD",
+      "description": "Diagrama de fluxo cumulativo para visualizar acúmulo, entradas, saídas e tendências.",
+      "sourcePages": [
+        51,
+        52,
+        53
+      ],
+      "aliases": [
+        "Cumulative Flow Diagram",
+        "Diagrama de fluxo cumulativo"
+      ]
+    },
+    {
+      "id": "monte-carlo",
+      "kind": "technique",
+      "title": "Monte Carlo",
+      "description": "Técnica de previsibilidade: How Many estima quantidade até uma data; When estima data para uma quantidade. Exemplos não são dados reais.",
+      "sourcePages": [
+        51,
+        52,
+        53
+      ]
+    },
+    {
+      "id": "wf-experiment",
+      "kind": "workflow",
+      "title": "Experimento — subtarefa de Solução",
+      "description": "Workflow da subtarefa Experimento: Aberta, Em Progresso e Fechada; Cancelado é possível de qualquer estado.",
+      "sourcePages": [
+        49
+      ],
+      "itemIds": [
+        "experiment"
+      ],
+      "states": [
+        {
+          "id": "s0",
+          "title": "Aberta"
+        },
+        {
+          "id": "s1",
+          "title": "Em Progresso"
+        },
+        {
+          "id": "s2",
+          "title": "Fechada"
+        },
+        {
+          "id": "cancel",
+          "title": "Cancelado"
+        }
+      ],
+      "transitions": [
+        {
+          "from": "s0",
+          "to": "s1"
+        },
+        {
+          "from": "s1",
+          "to": "s2"
+        },
+        {
+          "from": "*",
+          "to": "cancel"
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "kind": "item",
+      "title": "Solução",
+      "description": "Ticket Jira relacionado diretamente à Iniciativa e aos Épicos, dentro do fluxo FL3. Usa o mesmo workflow de História e Tarefa.",
+      "sourcePages": [
+        47,
+        48
+      ],
+      "fields": [
+        {
+          "label": "Representação",
+          "text": "Ticket relacionado à Iniciativa e aos Épicos; não aparece como cartão no quadro FL3."
+        },
+        {
+          "label": "Ciclo de vida",
+          "text": "Criado em D.2 — Explorar alternativas. Em D.4 — Definir e Consolidar, é Fechado se aceita ou Cancelado se não aceita."
+        }
+      ]
+    },
+    {
+      "id": "experiment",
+      "kind": "item",
+      "title": "Experimento",
+      "description": "Ticket do tipo subtarefa dentro de Solução, usado para avaliar hipóteses e viabilidade.",
+      "sourcePages": [
+        47,
+        48
+      ],
+      "fields": [
+        {
+          "label": "Representação",
+          "text": "Subtarefa de Solução; não aparece como cartão no quadro FL3."
+        },
+        {
+          "label": "Estados",
+          "text": "Aberta, Em Progresso e Fechada; pode ser Cancelada de qualquer estado."
+        }
+      ]
+    },
+    {
+      "id": "wf-solution",
+      "kind": "workflow",
+      "title": "Solução",
+      "description": "Ticket Solução usa o mesmo workflow de História e Tarefa, sem aparecer como cartão no quadro FL3.",
+      "sourcePages": [
+        49
+      ],
+      "itemIds": [
+        "solution"
+      ],
+      "states": [
+        {
+          "id": "s0",
+          "title": "Aberta"
+        },
+        {
+          "id": "s1",
+          "title": "Iniciar"
+        },
+        {
+          "id": "s2",
+          "title": "Em implementação"
+        },
+        {
+          "id": "s3",
+          "title": "Para teste"
+        },
+        {
+          "id": "s4",
+          "title": "Em teste"
+        },
+        {
+          "id": "s5",
+          "title": "Fechado"
+        },
+        {
+          "id": "cancel",
+          "title": "Cancelado"
+        }
+      ],
+      "transitions": [
+        {
+          "from": "s0",
+          "to": "s1"
+        },
+        {
+          "from": "s1",
+          "to": "s2"
+        },
+        {
+          "from": "s2",
+          "to": "s3"
+        },
+        {
+          "from": "s3",
+          "to": "s4"
+        },
+        {
+          "from": "s4",
+          "to": "s5"
+        },
+        {
+          "from": "*",
+          "to": "cancel"
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "sourceId": "initiative",
+      "targetId": "epic",
+      "label": "Desdobramento"
+    },
+    {
+      "sourceId": "epic",
+      "targetId": "story",
+      "label": "Desdobramento"
+    },
+    {
+      "sourceId": "epic",
+      "targetId": "task",
+      "label": "Desdobramento"
+    },
+    {
+      "sourceId": "epic",
+      "targetId": "failure",
+      "label": "Associação possível"
+    },
+    {
+      "sourceId": "story",
+      "targetId": "defect",
+      "label": "Subtarefa do tipo Defeito"
+    },
+    {
+      "sourceId": "story",
+      "targetId": "subtask",
+      "label": "Detalhamento opcional"
+    },
+    {
+      "sourceId": "task",
+      "targetId": "subtask",
+      "label": "Detalhamento opcional"
+    },
+    {
+      "sourceId": "failure",
+      "targetId": "subtask",
+      "label": "Detalhamento opcional"
+    },
+    {
+      "sourceId": "subtask",
+      "targetId": "checklist",
+      "label": "Alternativa"
+    },
+    {
+      "sourceId": "products-fl1",
+      "targetId": "wf-subtask",
+      "label": "Detalhamento do item, não cartão autônomo"
+    },
+    {
+      "sourceId": "wip-limit",
+      "targetId": "wip",
+      "label": "Monitoramento"
+    },
+    {
+      "sourceId": "priority",
+      "targetId": "replenishment",
+      "label": "Coordenação"
+    },
+    {
+      "sourceId": "blocking",
+      "targetId": "daily",
+      "label": "Coordenação"
+    },
+    {
+      "sourceId": "retrospective",
+      "targetId": "cfd",
+      "label": "Análise"
+    },
+    {
+      "sourceId": "retrospective",
+      "targetId": "cycle-time",
+      "label": "Análise"
+    },
+    {
+      "sourceId": "retrospective",
+      "targetId": "throughput",
+      "label": "Análise"
+    },
+    {
+      "sourceId": "products-fl1",
+      "targetId": "priority",
+      "label": "Política de priorização"
+    },
+    {
+      "sourceId": "products-fl1",
+      "targetId": "wip-limit",
+      "label": "Política de capacidade"
+    },
+    {
+      "sourceId": "products-fl1",
+      "targetId": "commitment",
+      "label": "Consultar condições e exceções"
+    },
+    {
+      "sourceId": "products-fl1",
+      "targetId": "blocking",
+      "label": "Impedimentos"
+    },
+    {
+      "sourceId": "products-fl2",
+      "targetId": "priority",
+      "label": "Política de priorização"
+    },
+    {
+      "sourceId": "products-fl2",
+      "targetId": "wip-limit",
+      "label": "Política de capacidade"
+    },
+    {
+      "sourceId": "products-fl2",
+      "targetId": "commitment",
+      "label": "Consultar condições e exceções"
+    },
+    {
+      "sourceId": "products-fl2",
+      "targetId": "blocking",
+      "label": "Impedimentos"
+    },
+    {
+      "sourceId": "products-fl3",
+      "targetId": "priority",
+      "label": "Política de priorização"
+    },
+    {
+      "sourceId": "products-fl3",
+      "targetId": "wip-limit",
+      "label": "Política de capacidade"
+    },
+    {
+      "sourceId": "products-fl3",
+      "targetId": "commitment",
+      "label": "Consultar condições e exceções"
+    },
+    {
+      "sourceId": "products-fl3",
+      "targetId": "blocking",
+      "label": "Impedimentos"
+    },
+    {
+      "sourceId": "initiative",
+      "targetId": "solution",
+      "label": "Ticket Solução vinculado à Iniciativa"
+    },
+    {
+      "sourceId": "solution",
+      "targetId": "epic",
+      "label": "Épico vinculado à Solução"
+    },
+    {
+      "sourceId": "solution",
+      "targetId": "experiment",
+      "label": "Subtarefa de Experimento"
+    }
+  ],
+  "contexts": [
+    {
+      "activityId": "D",
+      "entityId": "fl3",
+      "description": "No FL3, a oportunidade é acompanhada durante o discovery até a decisão sobre a solução. A Iniciativa representa essa frente no quadro estratégico."
+    },
+    {
+      "activityId": "D.1",
+      "entityId": "initiative",
+      "description": "Quando a oportunidade se confirma, ela pode ser acompanhada como uma Iniciativa no FL3."
+    },
+    {
+      "activityId": "D.4",
+      "entityId": "epic",
+      "description": "Se a solução for aceita, o Épico relacionado é aberto para conduzir a entrega."
+    },
+    {
+      "activityId": "A",
+      "entityId": "fl2",
+      "description": "No FL2, a entrega de valor é analisada e desdobrada para que o trabalho possa seguir para desenvolvimento."
+    },
+    {
+      "activityId": "A.2",
+      "entityId": "epic",
+      "description": "O Épico pode ser desdobrado em Épicos menores, Histórias e Tarefas. Cada Épico menor continua ligado diretamente à mesma Iniciativa e à mesma Solução."
+    },
+    {
+      "activityId": "A.2",
+      "entityId": "story",
+      "description": "Histórias descrevem partes da entrega pela necessidade do usuário."
+    },
+    {
+      "activityId": "A.5",
+      "entityId": "criteria",
+      "description": "Os critérios de aceite deixam claro como será avaliado o resultado esperado."
+    },
+    {
+      "activityId": "P",
+      "entityId": "fl2",
+      "description": "No FL2, o Épico recebe as definições necessárias para orientar a construção da entrega."
+    },
+    {
+      "activityId": "I",
+      "entityId": "fl1",
+      "description": "O FL1 acompanha a implementação dos itens de desenvolvimento no quadro operacional."
+    },
+    {
+      "activityId": "V",
+      "entityId": "fl1",
+      "description": "No FL1, a validação acompanha se os itens implementados atendem ao resultado esperado."
+    },
+    {
+      "activityId": "V.3",
+      "entityId": "defect",
+      "description": "Quando o teste encontra um problema dentro da História, ele pode ser registrado como subtarefa Defeito; se rejeitado, retorna a A Fazer."
+    },
+    {
+      "activityId": "R",
+      "entityId": "fl2",
+      "description": "A release se articula à entrega representada pelo Épico no FL2; as atividades de preparação podem ser acompanhadas como Tarefas no FL1."
+    },
+    {
+      "activityId": "R.4",
+      "entityId": "criteria",
+      "description": "Antes de disponibilizar, a equipe verifica os critérios e as condições de autorização aplicáveis."
+    },
+    {
+      "activityId": "R.5",
+      "entityId": "epic",
+      "description": "O Épico é considerado Fechado quando desenvolvimento e validação terminaram e a release foi gerada; não é preciso aguardar produção."
+    },
+    {
+      "activityId": "A.1",
+      "entityId": "epic",
+      "description": "O Épico representa a entrega de valor que está sendo contextualizada; não é necessário criar um novo Épico para toda demanda."
+    },
+    {
+      "activityId": "A.3",
+      "entityId": "story",
+      "description": "A História é o item usado aqui para detalhar requisitos e regras de negócio."
+    },
+    {
+      "activityId": "P.4",
+      "entityId": "criteria",
+      "description": "Os critérios ajudam a definir o que os cenários de teste precisam demonstrar."
+    },
+    {
+      "activityId": "R.1",
+      "entityId": "epic",
+      "description": "O Épico ajuda a delimitar o que precisa estar pronto para compor a release."
+    },
+    {
+      "activityId": "R.3",
+      "entityId": "criteria",
+      "description": "A validação da release usa os critérios definidos para confirmar que o conjunto está pronto."
+    },
+    {
+      "activityId": "D.2",
+      "entityId": "solution",
+      "description": "É nesta etapa que nasce o ticket Solução, ligado à Iniciativa, para registrar a alternativa em exploração."
+    },
+    {
+      "activityId": "D.3",
+      "entityId": "experiment",
+      "description": "Os Experimentos são subtarefas da Solução. Eles reúnem evidências para avaliar as hipóteses e a viabilidade."
+    },
+    {
+      "activityId": "D.4",
+      "entityId": "solution",
+      "description": "Ao concluir esta etapa, a Solução é fechada se aceita ou cancelada se não for escolhida."
+    },
+    {
+      "activityId": "A.2",
+      "entityId": "task",
+      "description": "Tarefas representam trabalhos que não precisam ser descritos como uma História."
+    },
+    {
+      "activityId": "A.4",
+      "entityId": "epic",
+      "description": "Riscos, dependências e impactos são avaliados no contexto do Épico afetado."
+    },
+    {
+      "activityId": "P.1",
+      "entityId": "epic",
+      "description": "As decisões de arquitetura se aplicam ao Épico que será desenvolvido."
+    },
+    {
+      "activityId": "P.2",
+      "entityId": "epic",
+      "description": "A experiência do usuário é projetada para a entrega representada pelo Épico."
+    },
+    {
+      "activityId": "P.3",
+      "entityId": "epic",
+      "description": "O design técnico detalha como será construída a entrega do Épico."
+    },
+    {
+      "activityId": "P.4",
+      "entityId": "epic",
+      "description": "A estratégia de testes considera a entrega completa representada pelo Épico."
+    },
+    {
+      "activityId": "P.4",
+      "entityId": "story",
+      "description": "Os cenários também cobrem as Histórias que compõem a entrega."
+    },
+    {
+      "activityId": "S",
+      "entityId": "task",
+      "description": "O Setup pode ser registrado como Tarefa para a equipe acompanhar sua execução."
+    },
+    {
+      "activityId": "S.1",
+      "entityId": "task",
+      "description": "A preparação de repositórios e da estrutura pode ser acompanhada como Tarefa."
+    },
+    {
+      "activityId": "S.2",
+      "entityId": "task",
+      "description": "A preparação de ambientes e acessos pode ser acompanhada como Tarefa."
+    },
+    {
+      "activityId": "S.3",
+      "entityId": "task",
+      "description": "A configuração da esteira de CI/CD pode ser acompanhada como Tarefa."
+    },
+    {
+      "activityId": "S.4",
+      "entityId": "task",
+      "description": "A configuração de ferramentas de qualidade e segurança pode ser acompanhada como Tarefa."
+    },
+    {
+      "activityId": "S.5",
+      "entityId": "task",
+      "description": "A preparação de recursos para uso de IA pode ser acompanhada como Tarefa."
+    },
+    {
+      "activityId": "I",
+      "entityId": "story",
+      "description": "A História acompanha uma mudança de produto descrita pela necessidade do usuário."
+    },
+    {
+      "activityId": "I",
+      "entityId": "task",
+      "description": "A Tarefa acompanha um trabalho de implementação que não precisa ser uma História."
+    },
+    {
+      "activityId": "I",
+      "entityId": "failure",
+      "description": "A Falha é tratada no mesmo quadro quando o problema não pertence a uma História."
+    },
+    {
+      "activityId": "I.1",
+      "entityId": "story",
+      "description": "A implementação da História segue no FL1, mantendo seus critérios e contexto de produto."
+    },
+    {
+      "activityId": "I.1",
+      "entityId": "task",
+      "description": "A equipe pode implementar o trabalho registrado como Tarefa no FL1."
+    },
+    {
+      "activityId": "I.1",
+      "entityId": "failure",
+      "description": "A correção da Falha também segue no FL1, mesmo sem vínculo com uma História."
+    },
+    {
+      "activityId": "I.2",
+      "entityId": "story",
+      "description": "Os testes de construção verificam o que foi implementado para a História."
+    },
+    {
+      "activityId": "I.2",
+      "entityId": "task",
+      "description": "As verificações de construção acompanham o resultado esperado da Tarefa."
+    },
+    {
+      "activityId": "I.2",
+      "entityId": "failure",
+      "description": "A construção da correção prepara a Falha para ser testada."
+    },
+    {
+      "activityId": "I.3",
+      "entityId": "story",
+      "description": "A revisão considera as alterações feitas na História e seus critérios."
+    },
+    {
+      "activityId": "I.3",
+      "entityId": "task",
+      "description": "A revisão considera as alterações feitas para concluir a Tarefa."
+    },
+    {
+      "activityId": "I.3",
+      "entityId": "failure",
+      "description": "A revisão considera a correção realizada para a Falha."
+    },
+    {
+      "activityId": "I.4",
+      "entityId": "story",
+      "description": "Depois da integração, a História segue para a etapa de validação do FL1."
+    },
+    {
+      "activityId": "I.4",
+      "entityId": "task",
+      "description": "Depois da integração, a Tarefa segue para a etapa de validação do FL1."
+    },
+    {
+      "activityId": "I.4",
+      "entityId": "failure",
+      "description": "Depois da integração, a Falha segue para validação no FL1."
+    },
+    {
+      "activityId": "V",
+      "entityId": "story",
+      "description": "A História é validada contra seus critérios de aceite."
+    },
+    {
+      "activityId": "V",
+      "entityId": "task",
+      "description": "A Tarefa é validada pelo resultado que deveria entregar."
+    },
+    {
+      "activityId": "V",
+      "entityId": "failure",
+      "description": "A Falha é validada para confirmar que o problema foi corrigido."
+    },
+    {
+      "activityId": "V.1",
+      "entityId": "story",
+      "description": "Os casos de teste da História partem de seus critérios de aceite."
+    },
+    {
+      "activityId": "V.1",
+      "entityId": "task",
+      "description": "Para a Tarefa, os casos cobrem o resultado esperado e seus efeitos relevantes."
+    },
+    {
+      "activityId": "V.1",
+      "entityId": "failure",
+      "description": "Para a Falha, os casos reproduzem o problema e verificam sua correção."
+    },
+    {
+      "activityId": "V.2",
+      "entityId": "story",
+      "description": "Os testes automatizados podem proteger os cenários da História contra regressões."
+    },
+    {
+      "activityId": "V.2",
+      "entityId": "task",
+      "description": "A automação pode cobrir verificações importantes associadas à Tarefa."
+    },
+    {
+      "activityId": "V.2",
+      "entityId": "failure",
+      "description": "A automação pode preservar a correção da Falha contra uma nova ocorrência."
+    },
+    {
+      "activityId": "V.3",
+      "entityId": "story",
+      "description": "A execução verifica se a História atende aos critérios definidos."
+    },
+    {
+      "activityId": "V.3",
+      "entityId": "task",
+      "description": "A execução verifica se a Tarefa produz o resultado esperado."
+    },
+    {
+      "activityId": "V.3",
+      "entityId": "failure",
+      "description": "A execução confirma se a Falha foi corrigida no ambiente pertinente."
+    },
+    {
+      "activityId": "V.4",
+      "entityId": "story",
+      "description": "Se a participação do cliente for necessária, a validação pode incluir a História."
+    },
+    {
+      "activityId": "V.4",
+      "entityId": "task",
+      "description": "Se a participação do cliente for necessária, a validação pode incluir a Tarefa."
+    },
+    {
+      "activityId": "V.4",
+      "entityId": "failure",
+      "description": "Se a participação do cliente for necessária, a validação pode incluir a Falha."
+    },
+    {
+      "activityId": "V.5",
+      "entityId": "story",
+      "description": "O resultado da validação orienta se a História pode ser encerrada ou precisa de ajustes."
+    },
+    {
+      "activityId": "V.5",
+      "entityId": "task",
+      "description": "O resultado da validação orienta se a Tarefa pode ser encerrada ou precisa de ajustes."
+    },
+    {
+      "activityId": "V.5",
+      "entityId": "failure",
+      "description": "O resultado da validação orienta se a Falha foi resolvida ou precisa de novo trabalho."
+    },
+    {
+      "activityId": "R",
+      "entityId": "task",
+      "description": "O trabalho de preparar uma release pode ser registrado como Tarefa no FL1."
+    },
+    {
+      "activityId": "R.1",
+      "entityId": "task",
+      "description": "O trabalho de preparação da release pode ser acompanhado como Tarefa."
+    },
+    {
+      "activityId": "R.2",
+      "entityId": "task",
+      "description": "A consolidação e o versionamento dos artefatos podem ser acompanhados como Tarefa."
+    },
+    {
+      "activityId": "R.3",
+      "entityId": "task",
+      "description": "As atividades necessárias para validar a release podem ser acompanhadas como Tarefa."
+    },
+    {
+      "activityId": "R.4",
+      "entityId": "task",
+      "description": "As verificações de disponibilização podem ser acompanhadas como Tarefa."
+    },
+    {
+      "activityId": "R.5",
+      "entityId": "task",
+      "description": "A disponibilização e a comunicação da versão podem ser acompanhadas como Tarefa."
+    },
+    {
+      "activityId": "S",
+      "entityId": "fl1",
+      "description": "Quando a equipe precisa acompanhar o Setup, esse trabalho pode entrar no FL1 como Tarefa."
+    }
+  ],
+  "references": [
+    {
+      "entityId": "fl3",
+      "targetKind": "section",
+      "targetId": "SEC-20"
+    },
+    {
+      "entityId": "fl2",
+      "targetKind": "section",
+      "targetId": "SEC-21"
+    },
+    {
+      "entityId": "fl1",
+      "targetKind": "section",
+      "targetId": "SEC-22"
+    },
+    {
+      "entityId": "initiative",
+      "targetKind": "artifact",
+      "targetId": "ART-002"
+    },
+    {
+      "entityId": "epic",
+      "targetKind": "artifact",
+      "targetId": "ART-007"
+    },
+    {
+      "entityId": "story",
+      "targetKind": "artifact",
+      "targetId": "ART-008"
+    },
+    {
+      "entityId": "task",
+      "targetKind": "artifact",
+      "targetId": "ART-008"
+    },
+    {
+      "entityId": "failure",
+      "targetKind": "artifact",
+      "targetId": "ART-008"
+    },
+    {
+      "entityId": "defect",
+      "targetKind": "artifact",
+      "targetId": "ART-040"
+    },
+    {
+      "entityId": "priority",
+      "targetKind": "section",
+      "targetId": "SEC-23"
+    },
+    {
+      "entityId": "wip-limit",
+      "targetKind": "section",
+      "targetId": "SEC-23"
+    },
+    {
+      "entityId": "commitment",
+      "targetKind": "section",
+      "targetId": "SEC-23"
+    },
+    {
+      "entityId": "finish-first",
+      "targetKind": "section",
+      "targetId": "SEC-23"
+    },
+    {
+      "entityId": "blocking",
+      "targetKind": "section",
+      "targetId": "SEC-23"
+    },
+    {
+      "entityId": "criteria",
+      "targetKind": "section",
+      "targetId": "SEC-25"
+    },
+    {
+      "entityId": "visual",
+      "targetKind": "section",
+      "targetId": "SEC-23"
+    },
+    {
+      "entityId": "expedite",
+      "targetKind": "section",
+      "targetId": "SEC-23"
+    },
+    {
+      "entityId": "fixed-date",
+      "targetKind": "section",
+      "targetId": "SEC-23"
+    },
+    {
+      "entityId": "standard",
+      "targetKind": "section",
+      "targetId": "SEC-23"
+    },
+    {
+      "entityId": "intangible",
+      "targetKind": "section",
+      "targetId": "SEC-23"
+    },
+    {
+      "entityId": "planning",
+      "targetKind": "section",
+      "targetId": "SEC-24"
+    },
+    {
+      "entityId": "workshop",
+      "targetKind": "section",
+      "targetId": "SEC-24"
+    },
+    {
+      "entityId": "replenishment",
+      "targetKind": "section",
+      "targetId": "SEC-24"
+    },
+    {
+      "entityId": "daily",
+      "targetKind": "section",
+      "targetId": "SEC-24"
+    },
+    {
+      "entityId": "review",
+      "targetKind": "section",
+      "targetId": "SEC-24"
+    },
+    {
+      "entityId": "retrospective",
+      "targetKind": "section",
+      "targetId": "SEC-24"
+    },
+    {
+      "entityId": "cycle-time",
+      "targetKind": "section",
+      "targetId": "SEC-11"
+    },
+    {
+      "entityId": "throughput",
+      "targetKind": "section",
+      "targetId": "SEC-11"
+    },
+    {
+      "entityId": "flow-efficiency",
+      "targetKind": "section",
+      "targetId": "SEC-11"
+    },
+    {
+      "entityId": "wip",
+      "targetKind": "section",
+      "targetId": "SEC-23"
+    },
+    {
+      "entityId": "cfd",
+      "targetKind": "guide",
+      "targetId": "metricas-fluxo"
+    },
+    {
+      "entityId": "monte-carlo",
+      "targetKind": "guide",
+      "targetId": "metricas-fluxo"
+    },
+    {
+      "entityId": "products",
+      "targetKind": "guide",
+      "targetId": "flsa"
+    },
+    {
+      "entityId": "fl3",
+      "targetKind": "guide",
+      "targetId": "flsa"
+    },
+    {
+      "entityId": "fl2",
+      "targetKind": "guide",
+      "targetId": "flsa"
+    },
+    {
+      "entityId": "fl1",
+      "targetKind": "guide",
+      "targetId": "flsa"
+    }
+  ],
+  "reconciliation": [
+    "O catálogo apresenta uma única configuração atual do fluxo de desenvolvimento, com os quadros FL3, FL2 e FL1.",
+    "D.1 contextualiza somente a Iniciativa. A Solução nasce em D.2 e em D.4 é Fechada quando aceita ou Cancelada quando não aceita; fechar a Solução abre os Épicos relacionados. Solução usa o workflow de História/Tarefa, mas não é cartão de quadro. Em D.3, Experimentos são subtarefas usadas na avaliação de hipóteses e viabilidade.",
+    "No FL1, História e Tarefa mapeiam Aberta para Backlog e Iniciar para A Fazer; Falha inicia em Iniciar e pode voltar a Aberta e depois a Iniciar. Defeito é subtarefa da História com estado Rejeitado e retorno para A Fazer.",
+    "No FL2, o compromisso ocorre em A Fazer. O Épico pode ser Fechado de qualquer estado quando o desenvolvimento e a validação terminarem e a release for gerada; produção não é pré-requisito. Homologação com cliente é opcional e pode ser pulada.",
+    "No FL3, o compromisso ocorre em Em Execução. Antes disso, a Iniciativa pode retornar entre as etapas anteriores; Para Execução indica discovery concluído, Solução e Experimentos fechados, e Épicos abertos. A Iniciativa fecha quando todos os Épicos relacionados estão Fechados.",
+    "Cancelado pode ser alcançado de qualquer estado e permanece visível na coluna Fechado com status Cancelado, sem ser tratado como entrega concluída.",
+    "WIP é definido por cada equipe. As classes de serviço, indicadores e técnicas catalogados são válidos; as equipes complementam critérios por coluna. Cadências, frequências, facilitadores e participantes correspondem à configuração atual.",
+    "A referência mostra um atalho de subtarefa de Em Implementação para Fechado, mas sua presença na configuração atual não foi confirmada. O catálogo não apresenta esse atalho como regra atual.",
+    "O vínculo com FL1, FL2 ou FL3 é apresentado na macroatividade. As subatividades mantêm referências apenas aos itens de trabalho e critérios pertinentes, sem repetir níveis, quadros ou colunas/status.",
+    "Na decomposição de A.2, um Épico pode gerar Épicos menores, além de Histórias e Tarefas. Cada Épico menor mantém vínculos diretos com a mesma Iniciativa e a mesma Solução do Épico de origem."
+  ]
+}

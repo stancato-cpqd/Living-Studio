@@ -161,6 +161,9 @@
       else node.removeAttribute('aria-current');
     }
     const detail = details.find(card => card.dataset.stationDetail === selected);
+    // Flow guidance starts collapsed each time a macroactivity is entered.
+    if (previous !== current) detail?.querySelectorAll('details.flow-disclosure[open]')
+      .forEach(group => { group.open = false; });
     const related = new Set([...detail?.querySelectorAll('[data-relation-other]') || []].map(row => row.dataset.relationOther));
     for (const node of stations.values()) {
       node.classList.toggle('is-related', related.has(node.dataset.station));
@@ -189,6 +192,14 @@
     manualZoom = false;
     focusStation(animate);
   }
+
+  // Reopening an activity begins with its flow guidance collapsed.
+  selection.addEventListener('toggle', event => {
+    if (event.target.matches('.phase-activity > details') && !event.target.open) {
+      event.target.querySelectorAll('details.flow-disclosure[open]')
+        .forEach(group => { group.open = false; });
+    }
+  }, true);
 
   toolbar.hidden = false;
   reduced.addEventListener('change', () => {
@@ -323,9 +334,9 @@
           }
           return false;
         };
-        const groups = new Set([...scope.querySelectorAll('details.phase-relevance, .phase-activity details.phase-subsection')]);
+        const groups = new Set([...scope.querySelectorAll('details.phase-relevance, .phase-activity details.phase-subsection, details.flow-disclosure')]);
         // Block-level search results may themselves be inside a disclosure.
-        const parentGroup = scope.closest('details.phase-relevance, .phase-activity details.phase-subsection');
+        const parentGroup = scope.closest('details.phase-relevance, .phase-activity details.phase-subsection, details.flow-disclosure');
         if (parentGroup) groups.add(parentGroup);
         for (const group of groups) {
           const content = group.querySelector(':scope > :not(summary)');
