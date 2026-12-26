@@ -94,6 +94,29 @@ def verify(site):
                         expect(tooltip).to_be_visible()
                         return tooltip
 
+                    # Ticket badges use the same accessible context and fiche navigation.
+                    ticket_section = section.locator("details.flow-disclosure")
+                    if ticket_section.count():
+                        ticket_section.locator("summary").click()
+                        ticket = ticket_section.locator("a.flow-ticket-badge").first
+                        expect(ticket).to_be_visible()
+                        expect(ticket_section.locator(".flow-ticket-list")).to_have_css("flex-wrap", "wrap")
+                        name = ticket.locator("span").inner_text()
+                        capture("tickets-atividade-D1", ticket_section)
+                        tooltip = open_context(ticket)
+                        expect(tooltip).to_contain_text("D.1")
+                        capture("tooltip-ticket")
+                        if width < 500:
+                            ticket.tap()
+                        else:
+                            ticket.press("Enter")
+                        ticket_dialog = page.locator("[data-entity-dialog]")
+                        expect(ticket_dialog.locator("[data-entity-title]")).to_have_text(name)
+                        capture("ficha-ticket", ticket_dialog)
+                        ticket_dialog.locator("[data-entity-close]").click()
+                        expect(ticket).to_be_focused()
+                        ticket_section.locator("summary").click()
+
                     tooltip = open_context(normal)
                     expect(tooltip).to_contain_text("Criar")
                     expect(tooltip).to_contain_text("Quando for necessário iniciar o PRD preliminar")

@@ -80,6 +80,29 @@ def functional_smoke(browser, site):
         page.locator(".studio-map-return").click()
         page.wait_for_url("**/index.html")
 
+        # Search tickets both in their own category and in the encompassing
+        # flow catalog, including the independent classic search page.
+        binding_path = Path("process-content/flow-management") / f"{current}.json"
+        if binding_path.is_file():
+            from urllib.parse import urlencode
+            binding = json.loads(binding_path.read_text(encoding="utf-8"))
+            catalog = json.loads((binding_path.parent / "catalogs" / (binding["catalogId"] + ".json")).read_text(encoding="utf-8"))
+            ticket = next((e for e in catalog["entities"] if e.get("itemType") == "ticket"), None)
+            if ticket:
+                href_suffix = f"gestao-fluxo/{ticket['id']}.html"
+                for category in ("Ticket", catalog["title"]):
+                    params = urlencode({"q": ticket["title"], "tipo": category})
+                    page.goto(index.replace("index.html", "busca.html") + "?" + params)
+                    expect(page.locator(f'#search-results a[href$="{href_suffix}"]').first).to_be_visible()
+                page.goto(index + "?skipTour=1")
+                page.locator("[data-map-search]").click()
+                finder = page.locator("[data-map-finder]")
+                finder.locator("input[name=q]").fill(ticket["title"])
+                for category in ("Ticket", catalog["title"]):
+                    finder.locator(".map-search-filters").get_by_role("button", name=category, exact=True).click()
+                    expect(finder.locator(f'[data-result$="{href_suffix}"]').first).to_be_visible()
+                finder.locator("[data-search-close]").click()
+
         picker = page.locator(".playbook-panel-header .release-picker")
         picker.locator("summary").click()
         alternate = picker.locator("a[data-release-switch]:not([aria-current])").first

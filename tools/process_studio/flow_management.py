@@ -87,6 +87,10 @@ class FlowManagement:
             self.boards_by_profile[board["profileId"]].append(key)
             for item in board["itemIds"]:
                 self.require(item, "item")
+            for item in board.get("relatedItemIds", ()):
+                related = self.require(item, "item")
+                if item in board["itemIds"] or related.get("itemType") != "ticket":
+                    raise ValueError(f"Ticket relacionado incompatível com o quadro: {key}/{item}")
             for column in board["columnIds"]:
                 self.require(column, "column")
                 if column in self.column_board:
@@ -198,30 +202,49 @@ class FlowManagement:
             return link(page, r.section_pages[r.macro_index[key]["secao_id"]], name)
         return r.activity_link(page, activity)
 
+    def is_ticket(self, key):
+        return self.entities[key].get("itemType") == "ticket"
+
+    def ticket_list(self, page, keys, *, details=None):
+        links = [self.entity_link(page, key, details=(details or {}).get(key))
+                 for key in dict.fromkeys(keys)]
+        return self.list_html(links, css="flow-ticket-list") if links else ""
+
+    def entity_list(self, page, keys):
+        keys = list(keys)
+        tickets = [key for key in keys if self.is_ticket(key)]
+        other = [key for key in keys if not self.is_ticket(key)]
+        return (self.ticket_list(page, tickets)
+                + (self.list_html(self.entity_link(page, key) for key in other) if other else ""))
+
     def context_html(self, page, activity, *, render_section=None):
         direct = self.contexts.get(activity, ())
-        parts = []
-        child_contexts = defaultdict(list)
+        ticket_details = {}
+        direct_other = []
+        child_other = {}
+        for row in direct:
+            key = row["entityId"]
+            if self.is_ticket(key):
+                ticket_details.setdefault(key, []).append({"operation": activity, "description": row["description"]})
+            else:
+                direct_other.append(row)
+        seen = {row["entityId"] for row in direct}
         if activity in self.reader.macros:
             for child in self.reader.macros[activity]["subatividades"]:
                 for row in self.contexts.get(child["id"], ()):
-                    child_contexts[row["entityId"]].append({"operation": child["id"], "description": row["description"]})
-        if direct:
-            parts.append(self.context_list(page, direct, child_contexts=child_contexts))
-        if activity in self.reader.macros:
-            # Aggregate child contexts without copying their descriptions or counting
-            # the same entity twice. Keep the macro's own associations separate.
-            children = self.reader.macros[activity]["subatividades"]
-            seen = {row["entityId"] for row in direct}
-            aggregate = {}
-            for child in children:
-                for row in self.contexts.get(child["id"], ()):
                     key = row["entityId"]
-                    if key not in seen:
-                        aggregate.setdefault(key, []).append({"operation": child["id"], "description": row["description"]})
-            if aggregate:
-                parts.append('<p>Vínculos das subatividades</p>' + self.list_html(
-                    self.entity_link(page, key, details=details) for key, details in aggregate.items()))
+                    if self.is_ticket(key):
+                        ticket_details.setdefault(key, []).append({"operation": child["id"], "description": row["description"]})
+                    elif key not in seen:
+                        child_other.setdefault(key, None)
+        parts = []
+        if direct_other:
+            parts.append(self.list_html(self.entity_link(page, row["entityId"]) + " — " + escape(row["description"])
+                                        for row in direct_other))
+        if ticket_details:
+            parts.append('<p><strong>Tickets relacionados</strong></p>' + self.ticket_list(page, ticket_details, details=ticket_details))
+        if child_other:
+            parts.append('<p>Vínculos das subatividades</p>' + self.entity_list(page, child_other))
         if not parts:
             return ""
         body = f'<p><small>{escape(self.data["referenceStatus"])}</small></p>' + "".join(parts)
@@ -230,23 +253,22 @@ class FlowManagement:
         return (f'<details class="flow-context"><summary>{escape(self.data["title"])}</summary>'
                 + body + '</details>')
 
-    def context_list(self, page, rows, *, child_contexts=None):
-        def contextual_link(row):
-            key = row["entityId"]
-            if self.entities[key].get("itemType") == "ticket":
-                return self.entity_link(page, key, details=[{"operation": row["activityId"], "description": row["description"]},
-                                                            *(child_contexts or {}).get(key, ())])
-            return self.entity_link(page, key) + " — " + escape(row["description"])
-        return self.list_html(contextual_link(row) for row in rows)
-
     @staticmethod
-    def list_html(items):
-        return '<ul>' + "".join(f"<li>{item}</li>" for item in items) + '</ul>'
+    def list_html(items, *, css=None):
+        attr = f' class="{escape(css, quote=True)}"' if css else ""
+        return f'<ul{attr}>' + "".join(f"<li>{item}</li>" for item in items) + '</ul>'
 
     def backlinks(self, page, kind, key):
         related = self.ref_inverse.get((kind, key), ())
         return (f'<section class="flow-context"><h3>{escape(self.data["title"])}</h3>'
-                + self.list_html(self.entity_link(page, e) for e in related) + "</section>") if related else ""
+                + self.entity_list(page, related) + "</section>") if related else ""
+
+    def board_items_html(self, page, board):
+        visible = self.entity_list(page, board["itemIds"])
+        related = self.entity_list(page, board.get("relatedItemIds", ()))
+        return ('<p><strong>Itens visíveis</strong></p>' + visible
+                + ('<p><strong>Tickets relacionados, não exibidos como cartões independentes</strong></p>' + related
+                   if related else ""))
 
     def source_html(self, entity):
         source = self.data["source"]
@@ -264,7 +286,7 @@ class FlowManagement:
 
     def board_html(self, page, key):
         board = self.entities[key]
-        items = self.list_html(self.entity_link(page, e) for e in board["itemIds"])
+        items = self.board_items_html(page, board)
         columns = []
         for column in board["columnIds"]:
             row = self.entities[column]
@@ -275,7 +297,7 @@ class FlowManagement:
                            + markers + f'<p>{escape(row["description"])}</p>' + criteria
                            + self.status_html(page, row) + '</li>')
         return (f'<section class="flow-board"><h3>{self.entity_link(page, key)}</h3>'
-                f'<p>{escape(board["description"])}</p><p><strong>Itens visíveis</strong></p>{items}'
+                f'<p>{escape(board["description"])}</p>{items}'
                 '<p class="flow-board-hint">Colunas em ordem de leitura; em telas pequenas, leia a lista vertical.</p>'
                 f'<ol class="flow-columns">{"".join(columns)}</ol></section>')
 
@@ -293,9 +315,19 @@ class FlowManagement:
             if kind in ("profile", "board", "column"):
                 continue
             items = self.by_kind[kind]
-            if items:
+            if kind == "item":
+                tickets = [key for key in items if self.is_ticket(key)]
+                others = [key for key in items if not self.is_ticket(key)]
+                if tickets:
+                    groups.append('<section class="flow-group"><h2>Tipos de ticket</h2>'
+                                  + self.ticket_list(page, tickets) + '</section>')
+                if others:
+                    title = "Outras formas de detalhamento" if tickets else group["title"]
+                    groups.append(f'<section class="flow-group"><h2>{escape(title)}</h2>'
+                                  + self.entity_list(page, others) + '</section>')
+            elif items:
                 groups.append(f'<section class="flow-group"><h2>{escape(group["title"])}</h2>'
-                              + self.list_html(self.entity_link(page, key) for key in items) + '</section>')
+                              + self.entity_list(page, items) + '</section>')
         guides = self.list_html(self.reference_link(page, "guide", key) for key in data["guides"])
         source = data["source"]
         return (f'<div class="flow-overview"><p>{escape(data["description"])}</p>'
@@ -325,7 +357,7 @@ class FlowManagement:
                           + self.entity_link(page, row["levelId"]) + '</p>')
             if in_dialog:
                 chunks.append(self.list_html(self.entity_link(page, c) for c in row["columnIds"]))
-                chunks.append(self.list_html(self.entity_link(page, i) for i in row["itemIds"]))
+                chunks.append(self.board_items_html(page, row))
             else:
                 chunks.append(self.board_html(page, key))
         elif kind == "column":
@@ -333,10 +365,12 @@ class FlowManagement:
             chunks.extend(f'<p class="flow-marker">{escape(marker)}</p>' for marker in row["markers"])
             chunks.append(self.status_html(page, row))
         elif kind == "level":
-            chunks.append(self.list_html(self.entity_link(page, b) for b in self.by_kind["board"]
-                                         if self.entities[b]["levelId"] == key))
+            for board_id in self.by_kind["board"]:
+                board = self.entities[board_id]
+                if board["levelId"] == key:
+                    chunks.append(f'<h3>{self.entity_link(page, board_id)}</h3>' + self.board_items_html(page, board))
         elif kind == "workflow":
-            chunks.append('<h3>Tipos aplicáveis</h3>' + self.list_html(self.entity_link(page, e) for e in row["itemIds"]))
+            chunks.append('<h3>Tipos aplicáveis</h3>' + self.entity_list(page, row["itemIds"]))
             states = self.states[key]
             chunks.append('<h3>Estados documentados</h3>' + self.list_html(escape(s["title"]) for s in states.values()))
             chunks.append('<h3>Transições ilustradas</h3>' + self.list_html(
@@ -345,7 +379,10 @@ class FlowManagement:
         elif kind == "item":
             items = [e for k in ("board", "workflow") for e in self.by_kind[k] if key in self.entities[e]["itemIds"]]
             if items:
-                chunks.append('<h3>Quadros e workflows</h3>' + self.list_html(self.entity_link(page, e) for e in items))
+                chunks.append('<h3>Quadros e workflows</h3>' + self.entity_list(page, items))
+            related_boards = [b for b in self.by_kind["board"] if key in self.entities[b].get("relatedItemIds", ())]
+            if related_boards:
+                chunks.append('<h3>Quadros relacionados (sem cartão independente)</h3>' + self.entity_list(page, related_boards))
         if self.relationships.get(key):
             chunks.append('<h3>Relações</h3>' + self.list_html(
                 self.entity_link(page, e) + " — " + escape(label) for e, label in self.relationships[key]))
@@ -376,7 +413,8 @@ class FlowManagement:
                 board = self.entities[self.column_board[key]] if row["kind"] == "column" else row
                 title = f'{title} · {self.entities[board["profileId"]]["title"]} · {self.entities[board["levelId"]]["title"]}'
             rows.append({"tipo": "Ticket" if row.get("itemType") == "ticket" else self.data["title"], "id": "flow-" + key, "titulo": title,
-                         "texto": label + " · " + " ".join(text), "href": relpath(self.pages[key], self.reader.index.parent), "mapa": {}})
+                         "texto": label + " · " + " ".join(text), "href": relpath(self.pages[key], self.reader.index.parent),
+                         "grupoFluxo": self.data["title"], "mapa": {"grupo": self.data["title"]}})
         return rows
 
     def relationship_graph(self):
@@ -388,6 +426,8 @@ class FlowManagement:
             board = self.entities[key]
             for target in (board["profileId"], board["levelId"], *board["itemIds"], *board["columnIds"]):
                 edges.append({"sourceId": key, "targetId": target, "kind": "contains"})
+            for target in board.get("relatedItemIds", ()):
+                edges.append({"sourceId": key, "targetId": target, "kind": "related-item"})
         for key in self.by_kind["workflow"]:
             for target in self.entities[key]["itemIds"]:
                 edges.append({"sourceId": key, "targetId": target, "kind": "item"})

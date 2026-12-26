@@ -61,7 +61,7 @@
 }
 
 /* Ticket references share the existing glyph and contextual link interaction. */
-a.flow-ticket-badge {
+a.flow-ticket-badge, .flow-ticket-result {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
@@ -79,4 +79,24 @@ a.flow-ticket-badge {
 .flow-ticket-badge .artifact-kind-icon { width: 1em; height: 1em; flex: none; }
 .flow-ticket-badge span { min-width: 0; overflow-wrap: anywhere; }
 a.flow-ticket-badge:hover, a.flow-ticket-badge:focus-visible { border-color: var(--sg-primary); text-decoration: underline; }
-.flow-ticket-result { border: 1px solid var(--sg-border); border-radius: 999px; padding: 0 var(--space-2); width: fit-content; }
+.flow-ticket-result { width: fit-content; }
+ul.flow-ticket-list, .flow-context ul.flow-ticket-list, .flow-overview ul.flow-ticket-list,
+.flow-detail ul.flow-ticket-list, .flow-board ul.flow-ticket-list, .flow-disclosure ul.flow-ticket-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  list-style: none;
+  padding: 0;
+  margin-block: var(--space-2);
+}
+ul.flow-ticket-list > li, .flow-context ul.flow-ticket-list > li,
+.flow-detail ul.flow-ticket-list > li, .flow-disclosure ul.flow-ticket-list > li,
+.flow-overview ul.flow-ticket-list > li, .flow-board ul.flow-ticket-list > li {
+  margin: 0;
+  max-width: 100%;
+  min-width: 0;
+}
+@media (pointer: coarse) {
+  a.flow-ticket-badge { min-height: 44px; box-sizing: border-box; }
+}

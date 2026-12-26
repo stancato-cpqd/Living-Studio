@@ -115,6 +115,7 @@ class FlowManagementTests(unittest.TestCase):
         flow = FlowManagement(reader, binding, data)
         macro = flow.context_html(reader.index, "M")
         self.assertEqual(macro.count('class="flow-ticket-badge"'), 1)
+        self.assertEqual(macro.count('class="flow-ticket-list"'), 1)
         self.assertIn("Criar se necessário", macro)
         self.assertIn("Consultar existente", macro)
         self.assertIn('data-badge-context=', flow.context_html(reader.index, "M.1"))
@@ -125,6 +126,34 @@ class FlowManagementTests(unittest.TestCase):
         rows = {row["id"]: row for row in flow.search_rows()}
         self.assertEqual(rows["flow-item"]["tipo"], "Ticket")
         self.assertNotEqual(rows["flow-check"]["tipo"], "Ticket")
+
+    def test_related_tickets_are_distinct_from_visible_cards(self):
+        reader, binding, data = fixture()
+        items = {row["id"]: row for row in data["entities"]}
+        items["item"]["itemType"] = "ticket"
+        data["entities"].extend([
+            dict(items["item"], id="related", title="Relacionado"),
+            dict(items["item"], id="check", title="Checklist", itemType="checklist"),
+        ])
+        items["b"]["relatedItemIds"] = ["related"]
+        flow = FlowManagement(reader, binding, data)
+        board_html = flow.board_html(flow.index, "b")
+        visible, non_card = board_html.split("Tickets relacionados, não exibidos")
+        self.assertIn('item.html', visible)
+        self.assertNotIn('related.html', visible)
+        self.assertIn('related.html', non_card)
+        self.assertIn('related.html', flow.detail(flow.pages["l"], "l"))
+        self.assertIn({"sourceId": "b", "targetId": "related", "kind": "related-item"}, flow.relationship_graph()["edges"])
+        self.assertIn('Quadros relacionados (sem cartão independente)', flow.detail(flow.pages["related"], "related"))
+        overview = flow.overview(flow.index)
+        self.assertIn("Tipos de ticket", overview)
+        self.assertIn("Outras formas de detalhamento", overview)
+        self.assertEqual(next(row for row in flow.search_rows() if row["id"] == "flow-item")["grupoFluxo"], "Gestão")
+        for invalid in ("item", "check", "missing"):
+            bad = copy.deepcopy(data)
+            next(row for row in bad["entities"] if row["id"] == "b")["relatedItemIds"] = [invalid]
+            with self.assertRaises(ValueError):
+                FlowManagement(reader, binding, bad)
 
     def test_integrity_and_revision(self):
         reader, binding, data = fixture()

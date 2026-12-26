@@ -1027,6 +1027,10 @@
         "products-fl1-to-test",
         "products-fl1-testing",
         "products-fl1-closed"
+      ],
+      "relatedItemIds": [
+        "defect",
+        "subtask"
       ]
     },
     {
@@ -1493,6 +1497,10 @@
         "products-fl3-to-exec",
         "products-fl3-exec",
         "products-fl3-closed"
+      ],
+      "relatedItemIds": [
+        "solution",
+        "experiment"
       ]
     },
     {

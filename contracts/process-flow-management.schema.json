@@ -311,6 +311,15 @@
                   "ticket",
                   "checklist"
                 ]
+              },
+              "relatedItemIds": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]*$"
+                },
+                "minItems": 1,
+                "uniqueItems": true
               }
             },
             "additionalProperties": false,
@@ -448,6 +457,20 @@
                   "properties": {
                     "kind": {
                       "const": "item"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "required": [
+                    "relatedItemIds"
+                  ]
+                },
+                "then": {
+                  "properties": {
+                    "kind": {
+                      "const": "board"
                     }
                   }
                 }
