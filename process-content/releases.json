@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "processId": "CPQD-DESENVOLVER-SOFTWARE",
   "versioning": "calver",
-  "currentVersion": "26.12.16",
+  "currentVersion": "26.12.18",
   "versions": [
     {
       "version": "0.12",
