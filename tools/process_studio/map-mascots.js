@@ -12,7 +12,8 @@
   const stations = new Map([...world.querySelectorAll('[data-station]')].map(n => [n.dataset.station, n]));
   const actors = [...layer.querySelectorAll('[data-map-mascot]')].map(link => ({
     link, image: link.querySelector('img'), points: JSON.parse(link.dataset.mascotRoute),
-    index: 0, progress: 0, dwell: 0, x: null, y: null, hover: false, pressed: false, selected: false,
+    index: 0, progress: 0, dwell: 0, wait: 0, motion: null, remaining: [], direction: 1,
+    x: null, y: null, hover: false, pressed: false, selected: false,
   }));
   let visible = true, paused = false, frame = 0, last = 0, active = null;
   let focusMode = null;
@@ -38,6 +39,78 @@
     actor.link.querySelector('.map-mascot-tooltip span').textContent = point.label;
     for (const station of stations.values()) station.classList.toggle(visitClass(actor), station.dataset.station === point.station && visible);
   }
+  const random = (min, max) => min + Math.random() * (max - min);
+  const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+  const bounded = (x, y) => ({x: clamp(x, 9, 91), y: clamp(y, 2.5, 97.5)});
+  const ease = t => t * t * (3 - 2 * t);
+  const isBee = actor => actor.link.dataset.mapMascot === 'jatai';
+  const restTime = actor => isBee(actor) ? random(1100, 3000) : random(1800, 3800);
+
+  function nextStation(actor) {
+    // Visit each applicable station once per round, without following the process order.
+    if (!actor.remaining.length) {
+      actor.remaining = actor.points.map((_, index) => index).filter(index => index !== actor.index);
+    }
+    if (!actor.remaining.length) return actor.index;
+    return actor.remaining.splice(Math.floor(Math.random() * actor.remaining.length), 1)[0];
+  }
+
+  function flight(actor, next) {
+    const a = actor.points[actor.index], b = actor.points[next];
+    const ratio = world.clientWidth / (world.clientHeight || 1) || 1;
+    const dx = b.x - a.x, dy = (b.y - a.y) / ratio;
+    const length = Math.hypot(dx, dy) || 1;
+    const bend = clamp(length * .35, 5, isBee(actor) ? 19 : 12);
+    const side = Math.random() < .5 ? -1 : 1;
+    const bow = (fraction, amount) => bounded(
+      a.x + dx * fraction - dy / length * amount,
+      a.y + (b.y - a.y) * fraction + dx / length * amount * ratio);
+    const c = bow(.28, side * random(.65, 1.2) * bend);
+    const d = bow(.72, side * random(-.65, 1.1) * bend);
+    return {
+      next, orbit: false,
+      duration: clamp(Math.hypot(dx, b.y - a.y) * random(85, 125) * (isBee(actor) ? .85 : 1.15), 2400, 10000),
+      sample(t) {
+        const s = 1 - t;
+        return {x: s ** 3 * a.x + 3 * s ** 2 * t * c.x + 3 * s * t ** 2 * d.x + t ** 3 * b.x,
+                y: s ** 3 * a.y + 3 * s ** 2 * t * c.y + 3 * s * t ** 2 * d.y + t ** 3 * b.y};
+      }
+    };
+  }
+
+  function orbit(actor, next) {
+    const b = actor.points[next], station = stations.get(b.station);
+    const width = world.clientWidth, height = world.clientHeight;
+    const scene = station?.querySelector('.scene');
+    if (!scene || !width || !height) return null;
+    // Station anchors are at their bottom center. Use the actual illustration center
+    // (not the label) and untransformed layout sizes so zoom does not affect the path.
+    const cx = 100 * station.offsetLeft / width;
+    const cy = 100 * (station.offsetTop - station.offsetHeight + scene.offsetTop + scene.offsetHeight / 2) / height;
+    const ux = (b.x - cx) * width / 100, uy = (b.y - cy) * height / 100;
+    if (Math.hypot(ux, uy) < 4) return null;
+    const flatten = random(.48, .68), direction = Math.random() < .5 ? -1 : 1;
+    return {
+      next, orbit: true, duration: isBee(actor) ? random(2300, 3600) : random(3400, 4900),
+      sample(t) {
+        const angle = direction * Math.PI * 2 * t;
+        const point = bounded(cx + 100 * (ux * Math.cos(angle) - uy * flatten * Math.sin(angle)) / width,
+          cy + 100 * (uy * Math.cos(angle) + ux * flatten * Math.sin(angle)) / height);
+        // Back half of the oval is covered by the station artwork; front half is visible.
+        return {...point, behind: point.y < cy && t > .015 && t < .985};
+      }
+    };
+  }
+
+  function finishVisit(actor, next) {
+    actor.index = next; actor.progress = 0; actor.dwell = 0; actor.motion = null;
+    actor.wait = restTime(actor);
+    position(actor, actor.points[next].x, actor.points[next].y);
+    actor.link.classList.remove('mascot-behind');
+    visit(actor, actor.points[next]);
+    imageState(actor, 'Body');
+  }
+
   function step(now) {
     frame = 0;
     if (blocked()) { last = 0; return; }
@@ -45,24 +118,30 @@
     last = now;
     for (const actor of actors) {
       if (actor.hover || actor.pressed || actor.selected || actor.link.matches(':focus-visible')) continue;
-      const a = actor.points[actor.index];
-      if (actor.points.length < 2 || actor.dwell < 2200) {
-        actor.dwell += dt;
-        imageState(actor, 'Body');
-        continue;
+      if (!actor.motion) {
+        if (actor.dwell < actor.wait) {
+          actor.dwell += dt;
+          imageState(actor, 'Body');
+          continue;
+        }
+        const next = nextStation(actor);
+        actor.motion = next === actor.index ? orbit(actor, next) : flight(actor, next);
+        if (!actor.motion) { finishVisit(actor, next); continue; }
       }
-      const next = (actor.index + 1) % actor.points.length;
-      const b = actor.points[next];
-      const duration = Math.max(2500, Math.min(8500, Math.hypot(b.x - a.x, b.y - a.y) * 100));
-      actor.progress = Math.min(1, actor.progress + dt / duration);
-      // Smooth acceleration/deceleration, without treating the movement as a process transition.
-      const t = actor.progress * actor.progress * (3 - 2 * actor.progress);
-      position(actor, a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t);
-      imageState(actor, 'Travel', b.x - a.x);
+      const motion = actor.motion;
+      actor.progress = Math.min(1, actor.progress + dt / motion.duration);
+      const t = ease(actor.progress);
+      const point = motion.sample(t);
+      const tangent = motion.sample(Math.min(1, t + .008)).x - motion.sample(Math.max(0, t - .008)).x;
+      if (Math.abs(tangent) > .025) actor.direction = Math.sign(tangent);
+      position(actor, point.x, point.y);
+      actor.link.classList.toggle('mascot-behind', !!point.behind);
+      imageState(actor, 'Travel', actor.direction);
       if (actor.progress === 1) {
-        actor.index = next; actor.progress = 0; actor.dwell = 0;
-        visit(actor, b);
-        imageState(actor, 'Body');
+        // Occasionally circle an applicable station before settling at its visit point.
+        const loop = !motion.orbit && Math.random() < (isBee(actor) ? .55 : .35) ? orbit(actor, motion.next) : null;
+        if (loop) { actor.motion = loop; actor.progress = 0; }
+        else finishVisit(actor, motion.next);
       }
     }
     frame = requestAnimationFrame(step);
@@ -140,6 +219,7 @@
   });
   for (const actor of actors) {
     const first = actor.points[0];
+    actor.wait = restTime(actor);
     position(actor, first.x, first.y);
     visit(actor, first);
     // Preload the posture changes so the card never waits on image decode.
