@@ -157,10 +157,24 @@ class FlowManagement:
             raise ValueError(f"Referência formal desconhecida: {kind}/{key}")
         return pages[key], rows[key][label]
 
-    def entity_link(self, page, key, *, title=None):
+    def entity_label(self, row):
+        if row.get("itemType") == "ticket":
+            return "Ticket"
+        if row.get("itemType") == "checklist":
+            return "Checklist"
+        return self.groups[row["kind"]]["itemLabel"]
+
+    def entity_link(self, page, key, *, title=None, details=None):
         entity = self.entities[key]
         if title is None and entity["kind"] == "board":
             title = f'{entity["title"]} · {self.entities[entity["profileId"]]["title"]}'
+        if entity.get("itemType") == "ticket":
+            from tools.process_studio.artifact_types import artifact_icon
+            from tools.process_studio.preview import badge_context
+            context = details or [{"operation": entity["title"], "description": entity["description"]}]
+            return (f'<a class="flow-ticket-badge" href="{url(page, self.pages[key])}"{badge_context(context)}>'
+                    + artifact_icon({"tipo_visual": "ticket"})
+                    + f'<span>{escape(title or entity["title"])}</span></a>')
         return link(page, self.pages[key], title or entity["title"])
 
     def reference_link(self, page, kind, key):
@@ -187,22 +201,27 @@ class FlowManagement:
     def context_html(self, page, activity, *, render_section=None):
         direct = self.contexts.get(activity, ())
         parts = []
+        child_contexts = defaultdict(list)
+        if activity in self.reader.macros:
+            for child in self.reader.macros[activity]["subatividades"]:
+                for row in self.contexts.get(child["id"], ()):
+                    child_contexts[row["entityId"]].append({"operation": child["id"], "description": row["description"]})
         if direct:
-            parts.append(self.context_list(page, direct))
+            parts.append(self.context_list(page, direct, child_contexts=child_contexts))
         if activity in self.reader.macros:
             # Aggregate child contexts without copying their descriptions or counting
             # the same entity twice. Keep the macro's own associations separate.
             children = self.reader.macros[activity]["subatividades"]
             seen = {row["entityId"] for row in direct}
-            aggregate = []
+            aggregate = {}
             for child in children:
                 for row in self.contexts.get(child["id"], ()):
                     key = row["entityId"]
                     if key not in seen:
-                        aggregate.append(self.entity_link(page, key))
-                        seen.add(key)
+                        aggregate.setdefault(key, []).append({"operation": child["id"], "description": row["description"]})
             if aggregate:
-                parts.append('<p>Vínculos das subatividades</p>' + self.list_html(aggregate))
+                parts.append('<p>Vínculos das subatividades</p>' + self.list_html(
+                    self.entity_link(page, key, details=details) for key, details in aggregate.items()))
         if not parts:
             return ""
         body = f'<p><small>{escape(self.data["referenceStatus"])}</small></p>' + "".join(parts)
@@ -211,9 +230,14 @@ class FlowManagement:
         return (f'<details class="flow-context"><summary>{escape(self.data["title"])}</summary>'
                 + body + '</details>')
 
-    def context_list(self, page, rows):
-        return self.list_html(self.entity_link(page, row["entityId"]) + " — " + escape(row["description"])
-                              for row in rows)
+    def context_list(self, page, rows, *, child_contexts=None):
+        def contextual_link(row):
+            key = row["entityId"]
+            if self.entities[key].get("itemType") == "ticket":
+                return self.entity_link(page, key, details=[{"operation": row["activityId"], "description": row["description"]},
+                                                            *(child_contexts or {}).get(key, ())])
+            return self.entity_link(page, key) + " — " + escape(row["description"])
+        return self.list_html(contextual_link(row) for row in rows)
 
     @staticmethod
     def list_html(items):
@@ -337,7 +361,7 @@ class FlowManagement:
     def search_rows(self):
         rows = []
         for key, row in self.entities.items():
-            label = self.groups[row["kind"]]["itemLabel"]
+            label = self.entity_label(row)
             # State aliases, descriptions, criteria and contextual terms are indexed from data.
             text = [row["description"], *row.get("aliases", ()), *row.get("markers", ())]
             text.extend(f["text"] for f in row.get("fields", ()))
@@ -351,7 +375,7 @@ class FlowManagement:
             if row["kind"] in ("column", "board"):
                 board = self.entities[self.column_board[key]] if row["kind"] == "column" else row
                 title = f'{title} · {self.entities[board["profileId"]]["title"]} · {self.entities[board["levelId"]]["title"]}'
-            rows.append({"tipo": self.data["title"], "id": "flow-" + key, "titulo": title,
+            rows.append({"tipo": "Ticket" if row.get("itemType") == "ticket" else self.data["title"], "id": "flow-" + key, "titulo": title,
                          "texto": label + " · " + " ".join(text), "href": relpath(self.pages[key], self.reader.index.parent), "mapa": {}})
         return rows
 
@@ -377,8 +401,10 @@ class FlowManagement:
 
     def templates(self):
         from tools.process_studio.playbook import entity_card, icon
-        return "".join(entity_card(escape(self.groups[row["kind"]]["itemLabel"]), key, row["title"],
-                                   url(self.reader.index, self.pages[key]), icon("flow"),
+        from tools.process_studio.artifact_types import artifact_icon
+        return "".join(entity_card(escape(self.entity_label(row)), key, row["title"],
+                                   url(self.reader.index, self.pages[key]),
+                                   artifact_icon({"tipo_visual": "ticket"}) if row.get("itemType") == "ticket" else icon("flow"),
                                    self.detail(self.reader.index, key, in_dialog=True),
                                    reference_label="Abrir ficha completa")
                        for key, row in self.entities.items())

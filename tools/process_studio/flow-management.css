@@ -59,3 +59,24 @@
 @media (max-width: 680px) {
   .flow-columns { grid-auto-flow: row; grid-auto-columns: auto; overflow: visible; }
 }
+
+/* Ticket references share the existing glyph and contextual link interaction. */
+a.flow-ticket-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  max-width: 100%;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--sg-border);
+  border-radius: 999px;
+  background: var(--sg-surface);
+  color: var(--sg-primary);
+  font-size: .875em;
+  font-weight: 600;
+  text-decoration: none;
+  vertical-align: middle;
+}
+.flow-ticket-badge .artifact-kind-icon { width: 1em; height: 1em; flex: none; }
+.flow-ticket-badge span { min-width: 0; overflow-wrap: anywhere; }
+a.flow-ticket-badge:hover, a.flow-ticket-badge:focus-visible { border-color: var(--sg-primary); text-decoration: underline; }
+.flow-ticket-result { border: 1px solid var(--sg-border); border-radius: 999px; padding: 0 var(--space-2); width: fit-content; }

@@ -156,7 +156,8 @@
           "label": "Fechamento",
           "text": "Fechar quando todos os Épicos vinculados estiverem Fechados."
         }
-      ]
+      ],
+      "itemType": "ticket"
     },
     {
       "id": "epic",
@@ -183,7 +184,8 @@
           "label": "Desdobramento",
           "text": "Um Épico pode ser decomposto em Épicos menores. Cada Épico menor mantém vínculo direto com a mesma Iniciativa e com a mesma Solução do Épico de origem."
         }
-      ]
+      ],
+      "itemType": "ticket"
     },
     {
       "id": "story",
@@ -202,7 +204,8 @@
           "label": "Representação",
           "text": "Cartão do FL1; pode ter uma subtarefa do tipo Defeito."
         }
-      ]
+      ],
+      "itemType": "ticket"
     },
     {
       "id": "task",
@@ -221,7 +224,8 @@
           "label": "Representação",
           "text": "Cartão do FL1. Atividades de Setup e de Release também podem ser registradas como Tarefas."
         }
-      ]
+      ],
+      "itemType": "ticket"
     },
     {
       "id": "failure",
@@ -244,7 +248,8 @@
           "label": "Classe de serviço",
           "text": "A equipe escolhe a classe conforme o contexto; Falha não é Expedite automaticamente."
         }
-      ]
+      ],
+      "itemType": "ticket"
     },
     {
       "id": "defect",
@@ -267,7 +272,8 @@
           "label": "Retorno",
           "text": "De Em Teste, pode ir para Rejeitado e retornar a A Fazer."
         }
-      ]
+      ],
+      "itemType": "ticket"
     },
     {
       "id": "subtask",
@@ -286,7 +292,8 @@
           "label": "Representação",
           "text": "Não equivale a cartão independente do quadro."
         }
-      ]
+      ],
+      "itemType": "ticket"
     },
     {
       "id": "checklist",
@@ -305,7 +312,8 @@
           "label": "Representação",
           "text": "Não presumir tipo de issue Jira."
         }
-      ]
+      ],
+      "itemType": "checklist"
     },
     {
       "id": "wf-operational",
@@ -1883,7 +1891,8 @@
           "label": "Ciclo de vida",
           "text": "Criado em D.2 — Explorar alternativas. Em D.4 — Definir e Consolidar, é Fechado se aceita ou Cancelado se não aceita."
         }
-      ]
+      ],
+      "itemType": "ticket"
     },
     {
       "id": "experiment",
@@ -1903,7 +1912,8 @@
           "label": "Estados",
           "text": "Aberta, Em Progresso e Fechada; pode ser Cancelada de qualquer estado."
         }
-      ]
+      ],
+      "itemType": "ticket"
     },
     {
       "id": "wf-solution",
@@ -2688,6 +2698,16 @@
       "entityId": "fl1",
       "targetKind": "guide",
       "targetId": "flsa"
+    },
+    {
+      "entityId": "solution",
+      "targetKind": "artifact",
+      "targetId": "ART-003"
+    },
+    {
+      "entityId": "experiment",
+      "targetKind": "artifact",
+      "targetId": "ART-006"
     }
   ],
   "reconciliation": [

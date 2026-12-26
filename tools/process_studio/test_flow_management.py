@@ -100,6 +100,32 @@ class FlowManagementTests(unittest.TestCase):
         self.assertEqual(phase_flow_context(reader, reader.index, "M.2"), "")
         self.assertIn('<details class="flow-context">', context_html(reader, reader.index, "M"))
 
+    def test_ticket_classification_context_and_reverse_reference(self):
+        reader, binding, data = fixture()
+        next(row for row in data["entities"] if row["id"] == "item")["itemType"] = "ticket"
+        data["entities"].append({"id": "check", "kind": "item", "itemType": "checklist",
+                                 "title": "Checklist", "description": "Descrição", "sourcePages": [1]})
+        data["contexts"].extend([
+            {"activityId": "M.1", "entityId": "item", "description": "Criar se necessário"},
+            {"activityId": "M.2", "entityId": "item", "description": "Consultar existente"},
+        ])
+        reader.artifacts["ART"] = {"nome": "Artefato"}
+        reader.artifact_pages["ART"] = reader.index.parent / "artefatos" / "ART.html"
+        data["references"].append({"entityId": "item", "targetKind": "artifact", "targetId": "ART"})
+        flow = FlowManagement(reader, binding, data)
+        macro = flow.context_html(reader.index, "M")
+        self.assertEqual(macro.count('class="flow-ticket-badge"'), 1)
+        self.assertIn("Criar se necessário", macro)
+        self.assertIn("Consultar existente", macro)
+        self.assertIn('data-badge-context=', flow.context_html(reader.index, "M.1"))
+        self.assertNotIn("flow-ticket-badge", flow.entity_link(reader.index, "check"))
+        self.assertIn("flow-ticket-badge", flow.board_html(flow.index, "b"))
+        self.assertIn("flow-ticket-badge", flow.backlinks(reader.index, "artifact", "ART"))
+        self.assertIn("ART.html", flow.detail(flow.pages["item"], "item"))
+        rows = {row["id"]: row for row in flow.search_rows()}
+        self.assertEqual(rows["flow-item"]["tipo"], "Ticket")
+        self.assertNotEqual(rows["flow-check"]["tipo"], "Ticket")
+
     def test_integrity_and_revision(self):
         reader, binding, data = fixture()
         with self.assertRaises(ValueError):

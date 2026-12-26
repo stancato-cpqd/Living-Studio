@@ -305,6 +305,12 @@
                 },
                 "minItems": 0,
                 "uniqueItems": true
+              },
+              "itemType": {
+                "enum": [
+                  "ticket",
+                  "checklist"
+                ]
               }
             },
             "additionalProperties": false,
@@ -429,6 +435,20 @@
                     "required": [
                       "itemIds"
                     ]
+                  }
+                }
+              },
+              {
+                "if": {
+                  "required": [
+                    "itemType"
+                  ]
+                },
+                "then": {
+                  "properties": {
+                    "kind": {
+                      "const": "item"
+                    }
                   }
                 }
               }

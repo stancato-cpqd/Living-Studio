@@ -18,7 +18,7 @@
   const next = bar.querySelector('[data-find-next]');
   const position = bar.querySelector('[data-find-position]');
   const storageKey = 'living-studio.playbook-search:' + location.pathname;
-  const types = ['Todos', 'Definição', 'IA', 'Fase', 'Regra', 'Atividade', 'Artefato', 'Papel', ...(home.querySelector('[data-enabler-gallery]') ? ['Habilitador'] : []), ...(home.querySelector('.playbook-guides') ? ['Guia'] : []), ...(dialog.dataset.flowFilter ? [dialog.dataset.flowFilter] : []), 'Critério', 'Seção', 'Trecho'];
+  const types = ['Todos', 'Definição', 'IA', 'Fase', 'Regra', 'Atividade', 'Artefato', 'Papel', ...(home.querySelector('[data-enabler-gallery]') ? ['Habilitador'] : []), ...(home.querySelector('.playbook-guides') ? ['Guia'] : []), ...(dialog.dataset.flowFilter ? [dialog.dataset.flowFilter, "Ticket"] : []), 'Critério', 'Seção', 'Trecho'];
   const fold = text => text.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('pt-BR');
   const words = text => fold(text).match(/[\p{L}\p{N}]+/gu) || [];
   const shortText = text => text.replace(/\s+/g, ' ').trim();
@@ -84,6 +84,7 @@
       const title = info.titulo || row.titulo;
       const text = info.texto || row.texto;
       const options = info.ia ? [kind, 'IA'] : [kind];
+      if (kind === 'Ticket' && dialog.dataset.flowFilter) options.push(dialog.dataset.flowFilter);
       if (filter !== 'Todos' && !options.includes(filter)) continue;
       const label = fold(title);
       const id = fold(row.id);
@@ -248,7 +249,7 @@
         button.dataset.result = result.row.href;
         const title = element('strong');
         highlight(title, result.title, terms);
-        button.append(element('small', '', result.kind), title);
+        button.append(element('small', result.kind === 'Ticket' ? 'flow-ticket-result' : '', result.kind), title);
         if (result.text) {
           const detail = element('span');
           highlight(detail, result.text, terms, true);

@@ -375,6 +375,8 @@ class ProcessReader:
         kinds = ("Seção", "Trecho", "Atividade", "Artefato", "Papel", "Glossário") + (("Habilitador",) if self.enablers else ()) + (("Guia",) if self.guides else ())
         if self.flow_management:
             kinds += (self.flow_management.data["title"],)
+            if any(row.get("itemType") == "ticket" for row in self.flow_management.entities.values()):
+                kinds += ("Ticket",)
         options = "".join(f"<option>{escape(kind)}</option>" for kind in kinds)
         select = (
             '<div class="search-filter"><label for="kind">Tipo de resultado</label>'
