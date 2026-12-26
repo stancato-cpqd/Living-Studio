@@ -2129,11 +2129,6 @@
       "sourceId": "solution",
       "targetId": "experiment",
       "label": "Subtarefa de Experimento"
-    },
-    {
-      "sourceId": "epic",
-      "targetId": "epic",
-      "label": "Pode ser desdobrado em Épicos menores; mantém a mesma Iniciativa e Solução"
     }
   ],
   "contexts": [
