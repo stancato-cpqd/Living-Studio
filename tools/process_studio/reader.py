@@ -940,6 +940,9 @@ class ProcessReader:
             "" if input_only else '<p class="focus-profile-empty">Sem atividade de geração ou transformação prevista.</p>')
 
     def artifact_content(self, route, key, artifact, *, in_dialog=False):
+        mapping = self.flow_management.artifact_mapping_html(route, key) if self.flow_management else ""
+        formal_name = artifact.get("nome_formal")
+        provenance = paragraph(f"Nome na versão formal publicada: {formal_name}.") if formal_name else ""
         back = href(route, self.artifact_index) if not in_dialog else None
         activity_ids = dict.fromkeys(item["atividade_id"] for item in artifact.get("interacoes", []))
         activities = "".join(
@@ -966,7 +969,7 @@ class ProcessReader:
                 self.profile_disclosure("Conteúdo mínimo", text_list(artifact.get("conteudo_minimo", [])))
                 + self.profile_disclosure("Critérios de suficiência", text_list(artifact.get("criterios_suficiencia", [])))
                 + self.profile_disclosure("Aplicabilidade", paragraph(artifact.get("aplicabilidade")))
-                + self.profile_disclosure("Representação", paragraph(artifact.get("representacoes")))
+                + self.profile_disclosure("Representação na fonte formal" if mapping else "Representação", paragraph(artifact.get("representacoes")))
                 + self.profile_disclosure("Fonte oficial sugerida", paragraph(artifact.get("fonte_oficial_sugerida", {}).get("orientacao")))
                 + self.profile_disclosure("Artefatos relacionados", items(related))
                 + self.profile_disclosure("Regras de exceção", items(exceptional))
@@ -975,7 +978,7 @@ class ProcessReader:
                     items(role_rows) + items(activities) + artifact_condition_legend(activities))
                 + self.journey_backlinks(route, self.journey_artifacts.get(key))
             )
-            body = ('<div class="focus-profile">' + paragraph(artifact.get("finalidade"))
+            body = ('<div class="focus-profile">' + paragraph(artifact.get("finalidade")) + mapping + provenance
                     + section("Onde é gerado ou transformado", self.artifact_result_activities(route, artifact))
                     + section("Onde é entrada", self.artifact_result_activities(route, artifact, input_only=True))
                     + self.profile_disclosure("Mais detalhes", more)
@@ -990,7 +993,7 @@ class ProcessReader:
             body += section("Atividades relacionadas", f"<ul>{activities}</ul>" + artifact_condition_legend(activities) if activities else "")
             body += section("Regras de exceção relacionadas", f"<ul>{exceptional}</ul>" if exceptional else "")
             body += section("Artefatos relacionados", f"<ul>{related}</ul>" if related else "")
-            body += guides
+            body += guides + mapping + provenance
         return body + flow_backlinks(self, route, "artifact", key)
 
     def artifact_page(self, key, artifact, origin):
@@ -1178,6 +1181,9 @@ class ProcessReader:
         for key, row in self.artifacts.items():
             content = " ".join((row.get("finalidade", ""), row.get("aplicabilidade", ""),
                                 *row.get("conteudo_minimo", []), *row.get("criterios_suficiencia", [])))
+            if self.flow_management:
+                content += " " + self.flow_management.artifact_search_text(key)
+            content += " " + row.get("nome_formal", "")
             add("Artefato", key, row["nome"], content, self.artifact_pages[key])
         for key, row in self.roles.items():
             add("Papel", key, row["nome"], "", self.role_pages[key])

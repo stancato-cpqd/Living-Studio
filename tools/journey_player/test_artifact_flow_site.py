@@ -216,6 +216,23 @@ def verify(site):
                     expect(origin).to_be_focused()
                     assert section.locator(":scope > details").evaluate("node => node.open")
 
+                    # A formal artifact is never the Jira ticket representing it.
+                    opportunity = section.locator('a.artifact-result-link[href$="ART-002.html"]').first
+                    expect(opportunity).to_contain_text("Oportunidade")
+                    expect(opportunity.locator("svg")).to_have_class("artifact-kind-icon kind-registro")
+                    for artifact_id, ticket_id, text in (
+                        ("ART-002", "initiative", "Oportunidade"),
+                        ("ART-005", "solution", "sem ticket próprio"),
+                        ("ART-006", "subtask", "subtarefa de"),
+                        ("ART-040", "defect", "subtarefa de"),
+                    ):
+                        page.goto((current / f"artefatos/{artifact_id}.html").resolve().as_uri())
+                        mapping = page.locator(".focus-profile .flow-context").filter(has_text="Representação no Jira")
+                        expect(mapping.locator(f'a.flow-ticket-badge[href$="{ticket_id}.html"]')).to_be_visible()
+                        expect(page.locator("main")).to_contain_text(text)
+                        capture("representacao-" + artifact_id, mapping)
+                        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
+
                     # The artifact fiche exposes only the real responsible roles per producing
                     # activity; consultation is available in the collapsed complete record.
                     page.goto((current / "artefatos/ART-004.html").resolve().as_uri())

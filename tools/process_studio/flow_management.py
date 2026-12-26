@@ -60,6 +60,14 @@ class FlowManagement:
         if "index" in folded or len(folded) != len(self.entities):
             raise ValueError("ID reservado ou em conflito de maiúsculas/minúsculas")
         self.pages = {key: self.index.parent / f"{key}.html" for key in self.entities}
+        self.legacy_pages = {}
+        for key, entity in self.entities.items():
+            for alias in entity.get("legacyIds", ()):
+                if alias.casefold() in folded or alias.casefold() == "index":
+                    raise ValueError(f"ID legado em conflito: {alias}")
+                folded.add(alias.casefold())
+                self.legacy_pages[alias] = key
+        self.artifact_mappings = defaultdict(list)
         self.by_kind = defaultdict(list)
         self.boards_by_profile = defaultdict(list)
         self.column_board = {}
@@ -142,6 +150,32 @@ class FlowManagement:
             self.reference(row["targetKind"], row["targetId"])
             self.refs[row["entityId"]].append(row)
             self.ref_inverse[(row["targetKind"], row["targetId"])].append(row["entityId"])
+            if representation := row.get("representation"):
+                if not self.is_ticket(row["entityId"]):
+                    raise ValueError("Representação Jira exige ticket")
+                if representation == "subtask":
+                    parent = row["parentId"]
+                    if not self.is_ticket(self.require(parent, "item")["id"]) or parent == row["entityId"]:
+                        raise ValueError("Subtarefa exige ticket pai distinto")
+                    if not any(rel["sourceId"] == parent and rel["targetId"] == row["entityId"]
+                               for rel in catalog["relations"]):
+                        raise ValueError("Subtarefa sem relação com o ticket pai")
+                mappings = self.artifact_mappings[row["targetId"]]
+                if any(old["entityId"] == row["entityId"] for old in mappings):
+                    raise ValueError("Representação Jira duplicada")
+                mappings.append(row)
+        # Read-time presentation only: keep the published formal catalog and IDs intact.
+        for key, rows in self.artifact_mappings.items():
+            artifact = reader.artifacts[key]
+            if artifact.get("tipo_visual") == "ticket":
+                reader.artifacts[key] = dict(artifact, tipo_visual="registro")
+        for key, profile in catalog.get("artifactPresentation", {}).items():
+            self.reference("artifact", key)
+            artifact = reader.artifacts[key]
+            if key not in self.artifact_mappings or artifact["nome"] != profile["expectedName"]:
+                raise ValueError(f"Apresentação de artefato incompatível: {key}")
+            reader.artifacts[key] = dict(artifact, nome=profile["name"], finalidade=profile["description"],
+                                         nome_formal=artifact["nome"])
 
     def require(self, key, kind=None):
         entity = self.entities.get(key)
@@ -258,8 +292,37 @@ class FlowManagement:
         attr = f' class="{escape(css, quote=True)}"' if css else ""
         return f'<ul{attr}>' + "".join(f"<li>{item}</li>" for item in items) + '</ul>'
 
+    def representation_label(self, row):
+        mode = row["representation"]
+        return {"direct": "Representado por", "subtask": "Registrado como subtarefa de",
+                "description": "Registrado na descrição de"}[mode]
+
+    def artifact_mapping_html(self, page, key):
+        rows = self.artifact_mappings.get(key, ())
+        if not rows:
+            return ""
+        items = []
+        for row in rows:
+            badge = self.entity_link(page, row["entityId"])
+            if row["representation"] == "subtask":
+                items.append(badge + " — subtarefa de " + self.entity_link(page, row["parentId"]))
+            elif row["representation"] == "description":
+                items.append("Na descrição de " + badge + " — sem ticket próprio")
+            else:
+                items.append(badge)
+        return '<section class="flow-context"><h3>Representação no Jira</h3>' + self.list_html(items, css="flow-ticket-list") + "</section>"
+
+    def artifact_search_text(self, key):
+        return " ".join(self.entities[row["entityId"]]["title"] + " — " +
+                        (("subtarefa de " + self.entities[row["parentId"]]["title"]) if "parentId" in row
+                         else self.representation_label(row))
+                        for row in self.artifact_mappings.get(key, ()))
+
     def backlinks(self, page, kind, key):
         related = self.ref_inverse.get((kind, key), ())
+        if kind == "artifact":
+            mapped = {row["entityId"] for row in self.artifact_mappings.get(key, ())}
+            related = [item for item in related if item not in mapped]
         return (f'<section class="flow-context"><h3>{escape(self.data["title"])}</h3>'
                 + self.entity_list(page, related) + "</section>") if related else ""
 
@@ -273,7 +336,9 @@ class FlowManagement:
     def source_html(self, entity):
         source = self.data["source"]
         pages = ", ".join(map(str, entity["sourcePages"]))
-        return f'<small class="flow-source">{escape(source["title"])} · pp. {pages}</small>'
+        citation = (f'{escape(source["title"])} · pp. {pages}' if pages else "")
+        note = escape(entity.get("sourceNote", ""))
+        return f'<small class="flow-source">{" · ".join(filter(None, (citation, note)))}</small>'
 
     def status_html(self, page, column):
         rows = []
@@ -389,9 +454,25 @@ class FlowManagement:
         if self.inverse.get(key):
             chunks.append('<h3>Contexto no processo</h3>' + self.list_html(
                 self.activity_link(page, c["activityId"]) + " — " + escape(c["description"]) for c in self.inverse[key]))
-        if self.refs.get(key):
+        refs = self.refs.get(key, ())
+        mappings = [ref for ref in refs if ref.get("representation")]
+        if mappings:
+            items = []
+            for ref in mappings:
+                from tools.process_studio.artifact_types import artifact_icon
+                artifact_id = ref["targetId"]
+                target, title = self.reference("artifact", artifact_id)
+                artifact = (f'<a href="{url(page, target)}">' + artifact_icon(self.reader.artifacts[artifact_id])
+                            + f'<span>{escape(title)}</span></a>')
+                mode = ref["representation"]
+                suffix = (" — registro na descrição deste ticket" if mode == "description" else
+                          " — subtarefa de " + self.entity_link(page, ref["parentId"]) if mode == "subtask" else "")
+                items.append(artifact + suffix)
+            chunks.append('<h3>Artefatos representados</h3>' + self.list_html(items))
+        other_refs = [ref for ref in refs if not ref.get("representation")]
+        if other_refs:
             chunks.append('<h3>Referências da versão formal</h3>' + self.list_html(
-                self.reference_link(page, ref["targetKind"], ref["targetId"]) for ref in self.refs[key]))
+                self.reference_link(page, ref["targetKind"], ref["targetId"]) for ref in other_refs))
         chunks.append(self.source_html(row))
         return '<div class="flow-detail">' + "".join(chunks) + '</div>'
 
@@ -402,6 +483,8 @@ class FlowManagement:
             # State aliases, descriptions, criteria and contextual terms are indexed from data.
             text = [row["description"], *row.get("aliases", ()), *row.get("markers", ())]
             text.extend(f["text"] for f in row.get("fields", ()))
+            text.extend(self.reader.artifacts[ref["targetId"]]["nome"]
+                        for ref in self.refs.get(key, ()) if ref.get("representation"))
             if row["kind"] == "column":
                 board = self.entities[self.column_board[key]]
                 text.extend((self.entities[board["profileId"]]["title"], self.entities[board["levelId"]]["title"]))
@@ -436,7 +519,8 @@ class FlowManagement:
                 edges.append({"sourceId": key, "targetId": mapping["workflowId"], "kind": "state-mapping"})
         contexts = [{"activityId": row["activityId"], "entityId": row["entityId"],
                      "description": row["description"]} for row in self.data["contexts"]]
-        return {"processId": self.reader.process["id"], "processVersion": self.reader.process["versao_proposta"],
+        return {"artifactRepresentations": [dict(row) for rows in self.artifact_mappings.values() for row in rows],
+                "processId": self.reader.process["id"], "processVersion": self.reader.process["versao_proposta"],
                 "nodes": nodes, "edges": edges, "contexts": contexts}
 
     def templates(self):
@@ -454,6 +538,11 @@ class FlowManagement:
         r.page(self.index, self.data["title"], self.overview(self.index), origin,
                stylesheets=("flow-management.css",))
         r.files[self.index.with_name("relacoes.json")] = json.dumps(self.relationship_graph(), ensure_ascii=False)
+        for alias, key in self.legacy_pages.items():
+            page = self.index.parent / f"{alias}.html"
+            r.page(page, self.entities[key]["title"],
+                   '<p>Consulte a ficha do tipo de ticket correspondente.</p>' + self.entity_link(page, key),
+                   (*origin, (self.data["title"], self.index)), stylesheets=("flow-management.css",))
         for key, page in self.pages.items():
             r.page(page, self.entities[key]["title"], self.detail(page, key),
                    (*origin, (self.data["title"], self.index)), stylesheets=("flow-management.css",))
