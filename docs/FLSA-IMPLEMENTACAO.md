@@ -42,8 +42,9 @@ foi reescrita e nenhuma edição foi promovida. O PR continua candidato para rev
   quadro ou coluna/status. As descrições dos itens explicam em linguagem direta
   por que cada ticket ou referência se relaciona àquela atividade, em vez de
   apenas nomear o tipo. Em D.1 aparece Iniciativa; D.2, Solução; D.3,
-  Experimento; D.4, Solução e Épico. A.2 mostra Épico, História e Tarefa;
-  A.3 somente História; A.4, Épico.
+  Experimento; D.4, Solução e Épico. A.2 mostra Épico, História e Tarefa. O Épico
+  pode ser desdobrado em Épicos menores, cada um ligado à mesma Iniciativa e
+  Solução do Épico de origem. A.3 mostra somente História; A.4, Épico.
 - P.1–P.4 mostram Épico; P.4 também mostra História. Setup pode ser registrado
   como Tarefa em S e S.1–S.5. I e I.1–I.4, e V e V.1–V.5, mostram História,
   Tarefa e Falha; V.3 também mostra Defeito. V.4 depende de participação
@@ -77,7 +78,9 @@ regra atual para Defeito.
 O JSON foi reaberto e seus vínculos de entidades, quadros, relações e contextos
 foram conferidos após as alterações; o nível FL aparece na macroatividade,
 as subatividades não repetem referências a FL, quadros ou colunas/status e as
-75 descrições explicam o vínculo de cada item com o trabalho da atividade. O resultado de 3 testes unitários descrito
+75 descrições explicam o vínculo de cada item com o trabalho da atividade. A.2
+  também registra o desdobramento de Épicos e a manutenção dos vínculos à mesma
+  Iniciativa e Solução. O resultado de 3 testes unitários descrito
 na abertura do PR é anterior a esta atualização e não foi repetido. Build
 completo, smoke de navegador, revisão visual e CI permanecem pendentes antes
 de merge/publicação. Seguir docs/CI.md (#170) e as regressões complementares
