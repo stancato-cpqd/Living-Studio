@@ -10,6 +10,15 @@ def verify(site):
     registry = json.loads(Path("process-content/releases.json").read_text())
     process = site / "processes" / registry["processId"].lower()
     current = process / registry["currentVersion"]
+    # Verify the exact approved wording of the selected formal version, not a
+    # historical literal: editorial revisions may change the text, not the rule.
+    formal = json.loads((Path("process-content") / registry["currentVersion"] / "process.json").read_text(encoding="utf8"))
+    prd = next(row for row in formal["catalogo"]["artefatos"] if row["id"] == "ART-004")
+    d1 = next(row for row in prd["interacoes"] if row["atividade_id"] == "D.1")
+    prd_create = next(row for row in d1["ocorrencias"]
+                      if any(op["operacao"] == "C" for op in row["por_operacao"]))
+    prd_condition = next(op["condicao"] for op in prd_create["por_operacao"] if op["operacao"] == "C")
+    prd_context = prd_create["contexto"]
     historical = process / "26.12.15"
     journey_pages = sorted((site / "journeys").glob("*.html"))
     assert journey_pages
@@ -119,7 +128,7 @@ def verify(site):
 
                     tooltip = open_context(normal)
                     expect(tooltip).to_contain_text("Criar")
-                    expect(tooltip).to_contain_text("Quando for necessário iniciar o PRD preliminar")
+                    expect(tooltip).to_contain_text(prd_condition)
                     capture("tooltip-resultado")
                     page.keyboard.press("Escape")
                     expect(tooltip).not_to_be_visible()
@@ -193,7 +202,8 @@ def verify(site):
                     assert profile.locator('[data-role-activity-detail="D.1"]').evaluate("e=>e.open")
                     result = profile.locator('[data-role-activity-detail="D.1"]')
                     expect(profile.get_by_role("heading", name="Responsabilidades por atividade")).to_be_visible()
-                    expect(result.locator(".role-activity-contexts")).to_contain_text("Iniciar PRD preliminar")
+                    expect(result.locator(".role-activity-contexts")).to_contain_text(prd_context)
+                    expect(result.locator(".role-activity-contexts")).to_contain_text(prd_condition)
                     expect(result.locator(".role-activity-contexts")).to_contain_text("Executa · Criar")
                     expect(result.locator(".role-activity-contexts")).to_contain_text("Condição")
                     assert result.locator("[data-responsibility], [data-badge-context]").count() == 0
