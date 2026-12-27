@@ -111,3 +111,42 @@ identifica o nome formal quando difere. Uma denominação normativa nova exige
 revisão CalVer própria. `legacyIds` preserva rotas removidas sem cadastrar um
 tipo de ticket duplicado. A fonte complementar de esclarecimentos explícitos
 pode ser registrada em `sourceNote` sem atribuir páginas não documentadas.
+
+## Catálogo de processos independentes (fundação #179)
+
+Para homologação local, `--registry` aceita um manifesto separado conforme
+`contracts/process-catalog.schema.json`. Exemplo de estrutura (o segundo
+registro é apenas ilustrativo):
+
+```json
+{
+  "schemaVersion": 1,
+  "processes": [
+    {"processId": "CPQD-DESENVOLVER-SOFTWARE", "registry": "releases.json"},
+    {"processId": "EXEMPLO", "registry": "families/exemplo/releases.json"}
+  ]
+}
+```
+
+Cada registro mantém o schema v1 de releases, sua própria pasta de versões e
+perfis externos (`raci/`, `relevance/`, `flow-management/`, etc.). A primeira
+família mantém a pasta, os IDs e URLs históricos. Não mover seus snapshots.
+A lista contém somente famílias com ao menos uma revisão publicada e vigente;
+cadastre uma minuta inicial fora do manifesto até a aprovação. Não compartilhe
+a mesma raiz de conteúdo entre famílias; perfis são resolvidos pela raiz da
+família e revisão vinculada. A fonte formal, o perfil de mapa da revisão
+(pode ter estações sem arte), changelog e extensões declaradas seguem os
+contratos existentes.
+
+```sh
+python tools/build_journey_site.py --registry process-content/catalog.json --output /tmp/living-studio-multi
+python -m tools.process_studio.check_publication /tmp/living-studio-multi --registry process-content/catalog.json
+python -m unittest tools.process_studio.test_catalog
+```
+
+O exemplo não é um manifesto público ativo. O CI de publicação continua
+partindo de `process-content/releases.json`; ativar o catálogo real depende
+dos incrementos restantes da #179 (generalização semântica/presentation,
+homologação de segundo domínio e CI) e de aprovação. O check com base Git
+protege as famílias previamente publicadas, sem alterar vigências. O build
+local não equivale à autorização de publicação.

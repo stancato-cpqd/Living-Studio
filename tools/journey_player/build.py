@@ -407,16 +407,13 @@ def build_journeys(source, output, *, process_entry=None, process_reader=None):
                 if links:
                     if process_reader is None:
                         if standalone_registry is None:
-                            from tools.process_studio.releases import Registry
-                            standalone_registry = Registry(ROOT / "process-content/releases.json")
+                            from tools.process_studio.catalog import ProcessCatalog
+                            standalone_registry = ProcessCatalog(ROOT / "process-content/releases.json")
                         registry = standalone_registry
                     else:
                         registry = process_reader
-                    if hasattr(registry, "readers"):
-                        if links["processId"] == registry.identity:
-                            reader = registry.readers.get(links["processVersion"])
-                            if reader is None:
-                                raise ValueError("Revisão vinculada indisponível")
+                    if hasattr(registry, "lookup"):
+                        reader = registry.lookup(links)
                     else:
                         reader = registry
                 # Validate before compilation and use the exact validated
@@ -462,7 +459,8 @@ def build_journeys(source, output, *, process_entry=None, process_reader=None):
             json.dumps(flow_reports, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     for journey_id, page in pages.items():
         page = apply_journey_selector(page, cards, journey_id)
-        page = apply_process_link(page, process_entry)
+        entry = process_reader.journey_entry(journey_id) if hasattr(process_reader, "journey_entry") else process_entry
+        page = apply_process_link(page, entry)
         if scene_links[journey_id]:
             page = decorate_scene_links(page, journey_id, scene_links[journey_id])
             if hasattr(process_reader, "decorate"):

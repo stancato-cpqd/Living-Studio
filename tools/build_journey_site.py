@@ -71,10 +71,10 @@ def write_site_update(output):
 
 def build(source, output, *, process_source=None, map_profile=None, process_release=None, registry=None):
     if registry:
-        from tools.process_studio.releases import Registry
+        from tools.process_studio.catalog import ProcessCatalog
         if process_source or process_release or map_profile or output.exists():
             raise ValueError("Use o registro isoladamente com uma pasta nova")
-        readers = Registry(registry)
+        readers = ProcessCatalog(registry)
         output.parent.mkdir(parents=True, exist_ok=True)
         with TemporaryDirectory(dir=output.parent) as temp:
             staged = Path(temp) / "site"
@@ -82,9 +82,11 @@ def build(source, output, *, process_source=None, map_profile=None, process_rele
             files, assets = readers.render()
             write_process_files(staged, files, extra_assets=assets)
             write_site_update(staged)
-            write_process_redirect(staged, readers.index)
+            for family in readers.registries.values():
+                write_process_redirect(staged, family.index)
             staged.rename(output)
-        print(f"{count} jornadas, {len(readers.readers)} versões.")
+        print(f"{count} jornadas, {len(readers.registries)} processos, "
+              f"{sum(len(f.readers) for f in readers.registries.values())} versões.")
         return
     if process_source is None:
         if map_profile is not None:

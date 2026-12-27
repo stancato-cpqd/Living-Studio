@@ -55,3 +55,34 @@ A decisão de produto substitui o redirecionamento da raiz descrito na fundaçã
 `tools/build_journey_site.py` monta uma página institucional com busca e um card por identidade de processo, apontando à revisão vigente. O catálogo de jornadas é uma projeção dos pacotes efetivamente compilados e dos vínculos formais validados, sem duplicar a entidade ou alterar a versão referenciada pelo roteiro. Jornadas livres permanecem acessíveis por busca, seletor do player e URL direta; um build standalone continua apresentando suas jornadas. A busca deriva do índice formal da revisão vigente e do conteúdo narrativo publicado, com um resultado por entidade. A retomada da última jornada publicada é opcional, nunca redirecionamento. Queries e fragmentos de bookmarks da raiz são preservados ao escolher uma jornada (o parâmetro `q` pertence à busca institucional). O retorno explícito ao início no cabeçalho é a única nova exceção ao isolamento da documentação clássica.
 
 A evolução para relacionamento muitos-para-muitos com vínculos de revisão exatos fica na #187. O catálogo não é proprietário do replay e não exige a evolução do motor para o lançamento.
+
+## Catálogo de famílias de processo (#179, incremento 1)
+
+O registro singular de releases v1 continua sendo a fonte de publicação de uma
+identidade e de seu histórico. Não é necessário migrar as revisões atuais,
+duplicar os JSONs nem modificar o contrato de replay. O novo contrato
+[`process-catalog.schema.json`](../contracts/process-catalog.schema.json)
+compõe famílias independentes, cada qual referenciada por ID e caminho relativo
+ao seu próprio registro v1. O ID deve coincidir exatamente com a fonte; IDs
+que gerariam a mesma URL e raízes de conteúdo compartilhadas são rejeitados.
+As revisões e os IDs locais podem coincidir entre famílias.
+
+O build aceita ambos os formatos em `--registry`. Para um catálogo, monta
+um Registry por família, resolve vínculos de jornadas pelo par exato
+processId/processVersion, agrega as projeções sem sobrescrever rotas e gera
+um redirecionamento vigente por identidade. A entrada institucional deriva
+um card por família; o histórico, busca local e referências reversas são
+isolados. Uma jornada livre em catálogo múltiplo tem a entrada institucional
+como destino global; uma vinculada mantém a revisão formal na cena e oferece
+acesso à vigente de sua própria família.
+
+Somente famílias publicáveis são listadas; minutas iniciais não entram no
+catálogo e revisões draft/review da família não são projetadas. O checker de
+publicação aceita o mesmo catálogo e verifica as saídas e os históricos
+publicados de cada família. O registro público, versões e snapshots atuais
+permanecem intactos; o teste do catálogo usa fontes fictícias temporárias.
+
+**Próximos incrementos:** generalizar regras particulares nos renderizadores,
+perfis de papel/arte/fluxo e testes de CI/browser para habilitar publicação
+multi-processo real, depois alinhar autoria formal (#189). Esta fundação
+não habilita uma jornada vinculada a múltiplos processos (#187).
