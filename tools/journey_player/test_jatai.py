@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[2]
 def main(site):
     url = (site / "journeys" / f"{JOURNEY_ID}.html").resolve().as_uri()
     plan = json.loads((ROOT / "examples/jatai.scene-generation.json").read_text(encoding="utf-8"))
-    manifest = json.loads((ROOT / "journeys" / JOURNEY_ID / "visual-manifest.json").read_text(encoding="utf-8"))
+    manifest = json.loads((ROOT / "archive/journey-regression" / JOURNEY_ID / "visual-manifest.json").read_text(encoding="utf-8"))
     scene_ids = {beat: shot["id"] for shot in plan for beat in shot["beats"]}
     assert {beat: ref["imageId"] for beat, ref in manifest["beats"].items()} == scene_ids
     expected_scenes = {

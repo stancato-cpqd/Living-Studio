@@ -98,6 +98,18 @@ jobs:
           include-hidden-files: true
           retention-days: 2
           if-no-files-found: error
+      - name: Compile archived regression fixtures separately
+        if: steps.plan.outputs.regression == 'true'
+        run: python tools/ci_pipeline.py build-historical "$RUNNER_TEMP/journey-site-historical"
+      - name: Share archived regression fixtures (never deployed)
+        if: steps.plan.outputs.regression == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: historical-site-input
+          path: ${{ runner.temp }}/journey-site-historical
+          include-hidden-files: true
+          retention-days: 2
+          if-no-files-found: error
       - name: Prepare Pages artifact (deployment gated by all validation jobs)
         if: github.ref == 'refs/heads/main' && github.event_name == 'push' && vars.JOURNEY_PAGES_ENABLED == 'true'
         uses: actions/upload-pages-artifact@v3
@@ -127,6 +139,11 @@ jobs:
         with:
           name: validated-site-input
           path: ${{ runner.temp }}/journey-site
+      - uses: actions/download-artifact@v4
+        if: matrix.group == 'artifact' || matrix.group == 'journey-a' || matrix.group == 'journey-b' || matrix.group == 'compiler'
+        with:
+          name: historical-site-input
+          path: ${{ runner.temp }}/journey-site-historical
       - name: Execute portable test group
         env:
           PROCESS_BADGE_SCREENSHOTS: ${{ matrix.group == 'artifact' && github.event_name == 'pull_request' && format('{0}/process-badge-screenshots', runner.temp) || '' }}
@@ -141,7 +158,7 @@ jobs:
           retention-days: 7
       - name: Conferir baseline visual publicada (issue 28)
         if: matrix.group == 'compiler' && github.event_name == 'pull_request' && github.head_ref == 'feat/28-visual-composition-contract'
-        run: python tools/visual_baseline_audit.py "$RUNNER_TEMP/journey-site" --compare-live --output "$RUNNER_TEMP/visual-audit"
+        run: python tools/visual_baseline_audit.py "$RUNNER_TEMP/journey-site-historical" --compare-live --output "$RUNNER_TEMP/visual-audit"
       - name: Empacotar Character Studio candidata
         if: matrix.group == 'compiler' && github.event_name == 'pull_request' && github.head_ref == 'feat/20-character-studio-composition'
         run: |

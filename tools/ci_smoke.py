@@ -129,13 +129,20 @@ def functional_smoke(browser, site):
         page.locator("#journeySwitch").click()
         selector = page.locator("#journeySelector")
         expect(selector).to_be_visible(timeout=5000)
-        other = selector.locator(".journey-card:not([aria-current])").first
-        other_id = other.get_attribute("data-journey-id")
-        assert other_id, "Seletor sem jornada alternativa"
-        other.click()
-        page.wait_for_url(f"**/journeys/{other_id}.html*")
-        expect(page.locator("#stage")).to_be_visible(timeout=5000)
-        dismiss_journey_tour(page)
+        others = selector.locator(".journey-card:not([aria-current])")
+        if others.count():
+            other = others.first
+            other_id = other.get_attribute("data-journey-id")
+            assert other_id, "Seletor sem ID de jornada alternativa"
+            other.click()
+            page.wait_for_url(f"**/journeys/{other_id}.html*")
+            expect(page.locator("#stage")).to_be_visible(timeout=5000)
+            dismiss_journey_tour(page)
+        else:
+            expect(selector.locator(".journey-card")).to_have_count(1)
+            expect(selector.locator(".journey-card[aria-current]")).to_have_count(1)
+            selector.get_by_role("button", name="Fechar seletor").click()
+            expect(selector).to_be_hidden()
         page.get_by_role("link", name="Processos", exact=True).click()
         page.wait_for_url("**/processes/**/index.html*")
         expect(page.locator(".playbook-panel-header .release-nav")).to_be_visible(timeout=5000)

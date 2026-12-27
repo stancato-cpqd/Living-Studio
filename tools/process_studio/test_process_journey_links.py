@@ -10,7 +10,7 @@ from tools.process_studio.adapter import read_process
 from tools.process_studio.reader import ProcessReader
 
 ROOT = Path(__file__).resolve().parents[2]
-PILOT = ROOT / "journeys/jatai-autosservico-cap01-piloto/journey.json"
+PILOT = ROOT / "archive/journey-regression/jatai-autosservico-cap01-piloto/journey.json"
 
 
 class FormalLinksTests(unittest.TestCase):

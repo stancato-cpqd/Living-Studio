@@ -31,6 +31,7 @@ CRITICAL_TESTS = (
     "tools.test_ci_pipeline",
     "tools.process_studio.test_adapter",
     "tools.process_studio.test_flow_management",
+    "tools.journey_player.test_flow_validation",
     "tools.process_studio.test_bpmn",
     "tools.process_studio.test_releases.Releases.test_numeric_order_and_invalid_registry",
     "tools.process_studio.test_execution_graph.ExecutionGraphTests.test_reject_support_sequence_and_unrelated_aggregation",
@@ -150,7 +151,17 @@ def build(site, base=""):
     assert (root / registry["currentVersion"] / "visao-geral.html").stat().st_size
     current = root / registry["currentVersion"] / "index.html"
     assert 'class="playbook-home"' in current.read_text()
-    assert 'studio-process-link' in (site / "journeys/antifraude-ownership-demo.html").read_text()
+    journeys = sorted((site / "journeys").glob("*.html"))
+    reports = json.loads((site / "journeys/flsa-validation.json").read_text())
+    assert journeys and {p.stem for p in journeys} == set(reports)
+    assert any('studio-process-link' in p.read_text() for p in journeys)
+    assert any(row["status"] == "validated" for row in reports.values())
+
+
+def build_historical(site):
+    """Compile archived fixtures in a separate non-deployable output tree."""
+    py("tools/build_journey_site.py", "--source", "archive/journey-regression",
+       "--output", site, "--registry", "process-content/releases.json")
 
 
 def critical(site, base=""):
@@ -163,6 +174,9 @@ def critical(site, base=""):
 
 
 def run(group, site):
+    historical = site.with_name(site.name + "-historical")
+    if group in ("artifact", "journey-a", "journey-b") and not historical.is_dir():
+        raise ValueError(f"Compile as fixtures históricas: build-historical {historical}")
     if group == "contracts":
         modules = sorted(p.stem for p in (ROOT / "tools/process_studio").glob("test_*.py")
                          if p.stem not in BROWSER_MODULES)
@@ -177,18 +191,20 @@ def run(group, site):
         journey("versions", site, "--engine", engine, "--theme", theme)
     elif group == "artifact":
         journey("artifact_flow_site", site)
-        journey("artifact_trace", site)
+        journey("artifact_trace", historical)
     elif group == "relevance":
         journey("relevance", site)
     elif group == "release":
         journey("release_notice", site)
         journey("site_update", site)
     elif group == "journey-a":
-        for name in ("conversation", "theme", "onboarding", "journey_selector"):
-            journey(name, site)
+        journey("theme", site)
+        for name in ("conversation", "onboarding", "journey_selector"):
+            journey(name, historical)
     elif group == "journey-b":
+        journey("flsa_replay", site)
         for name in ("prerendered", "jatai", "formal_process", "scene_jira", "narrator"):
-            journey(name, site)
+            journey(name, historical)
     elif group == "compiler":
         py("tools/journey_player/test_shared_cast.py")
         with tempfile.TemporaryDirectory() as temp:
@@ -220,6 +236,8 @@ def main():
     c = subs.add_parser("critical")
     c.add_argument("site", type=Path)
     c.add_argument("--base", default="")
+    h = subs.add_parser("build-historical")
+    h.add_argument("site", type=Path)
     r = subs.add_parser("run")
     r.add_argument("group", choices=GROUPS)
     r.add_argument("site", type=Path)
@@ -228,6 +246,8 @@ def main():
         print(json.dumps(plan(args.base, args.full, args.shadow), ensure_ascii=False))
     elif args.action == "build":
         build(args.site.resolve(), args.base)
+    elif args.action == "build-historical":
+        build_historical(args.site.resolve())
     elif args.action == "critical":
         critical(args.site.resolve(), args.base)
     else:

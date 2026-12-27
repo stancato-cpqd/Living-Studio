@@ -12,7 +12,8 @@ from tempfile import TemporaryDirectory
 from engine.compiler import COMPILER_REVISIONS, prepare_compiler, selected_shared_characters
 from engine.prerendered import apply_visual_package
 from tools.studio_navigation import favicon_link, studio_header, theme_button, tour_button
-from tools.journey_player.process_links import decorate_scene_links, resolve_scene_links, sidecar_path
+from tools.journey_player.process_links import decorate_scene_links, resolve_scene_links, sidecar_path, read_scene_links
+from tools.journey_player.flow_validation import validate_jira_flow
 
 ROOT = Path(__file__).resolve().parents[2]
 PLAYER_PRESENTATION = Path(__file__).resolve().parent
@@ -60,7 +61,7 @@ def compiler_revision(path):
     return data, COMPILER_REVISIONS[key]
 
 
-def compile_journey(path, workspace):
+def compile_journey(path, workspace, flow=None):
     data, selection = compiler_revision(path)
     compiler = prepare_compiler(selection, workspace, selected_shared_characters(data["scenario"]))
     with TemporaryDirectory(dir=workspace) as temp:
@@ -70,7 +71,16 @@ def compile_journey(path, workspace):
         # The pinned author CLI detects packages by the .journey.json suffix.
         # Adapt the folder format at this boundary, not inside the compiler.
         compiler_input = path.resolve()
-        if path.name == "journey.json":
+        if flow is not None:
+            from tools.journey_player.flow_profile import install_replay_profile
+            ref = install_replay_profile(compiler, flow)
+            options = data.get("options", {})
+            if options.get("workflow") not in (None, ref):
+                raise ValueError("Jornada FLSA não pode substituir o workflow da revisão vinculada")
+            compiler_input = work / "input.journey.json"
+            compiler_input.write_text(json.dumps({**data, "options": {**options, "workflow": ref}},
+                                                ensure_ascii=False), encoding="utf-8")
+        elif path.name == "journey.json":
             compiler_input = work / "input.journey.json"
             compiler_input.write_bytes(path.read_bytes())
         result = subprocess.run(
@@ -413,6 +423,8 @@ def build_journeys(source, output, *, process_entry=None, process_reader=None):
     pages = {}
     covers = {}
     scene_links = {}
+    flow_reports = {}
+    standalone_registry = None
     character_images = load_character_images(CHARACTER_LIBRARY)
     with TemporaryDirectory(prefix="journey-compilers-") as temp:
         workspace = Path(temp)
@@ -423,14 +435,43 @@ def build_journeys(source, output, *, process_entry=None, process_reader=None):
                 raise ValueError(f"{path}: arquivo de vínculos sem uma jornada correspondente")
         for path in journeys:
             try:
-                scenario, report, page = compile_journey(path, workspace)
+                data, _ = compiler_revision(path)
+                scenario = data["scenario"]
+                if not isinstance(scenario.get("id"), str) or not re.fullmatch(r"[a-z0-9]+(?:[-_][a-z0-9]+)*", scenario["id"]):
+                    raise ValueError("ID inválido para URL")
+                links = read_scene_links(sidecar_path(path), scenario)
+                reader = None
+                if links:
+                    if process_reader is None:
+                        if standalone_registry is None:
+                            from tools.process_studio.releases import Registry
+                            standalone_registry = Registry(ROOT / "process-content/releases.json")
+                        registry = standalone_registry
+                    else:
+                        registry = process_reader
+                    if hasattr(registry, "readers"):
+                        if links["processId"] == registry.identity:
+                            reader = registry.readers.get(links["processVersion"])
+                            if reader is None:
+                                raise ValueError("Revisão vinculada indisponível")
+                    else:
+                        reader = registry
+                # Validate before compilation and use the exact validated
+                # catalog to derive the temporary replay profile.
+                if process_reader is None:
+                    flow_reports[scenario["id"]] = validate_jira_flow(scenario, reader, (links or {}).get("jiraTransitions"))
+                else:
+                    route = PurePosixPath("journeys", scenario["id"] + ".html")
+                    scene_links[scenario["id"]] = resolve_scene_links(sidecar_path(path), scenario, process_reader, route,
+                                                                       flow_reports=flow_reports)
+                scenario, report, page = compile_journey(path, workspace, getattr(reader, "flow_management", None))
                 journey_id = report["id"]
                 if not re.fullmatch(r"[a-z0-9]+(?:[-_][a-z0-9]+)*", journey_id):
                     raise ValueError(f"ID inválido para URL: {journey_id}")
                 if journey_id in pages:
                     raise ValueError(f"ID duplicado: {journey_id}")
-                route = PurePosixPath("journeys", journey_id + ".html")
-                scene_links[journey_id] = resolve_scene_links(sidecar_path(path), scenario, process_reader, route)
+                if process_reader is None:
+                    scene_links[journey_id] = []
                 if path.name == "journey.json":
                     page = apply_visual_package(page, path.parent, journey_id)
                 page = apply_character_images(page, character_images)
@@ -451,6 +492,11 @@ def build_journeys(source, output, *, process_entry=None, process_reader=None):
 
     output.mkdir(parents=True)
     (output / "journeys").mkdir()
+    # Machine-readable evidence for every journey, including historical and
+    # unlinked journeys that must not be presented as FLSA-validated.
+    if flow_reports:
+        (output / "journeys" / "flsa-validation.json").write_text(
+            json.dumps(flow_reports, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     for journey_id, page in pages.items():
         page = apply_journey_selector(page, cards, journey_id)
         page = apply_process_link(page, process_entry)

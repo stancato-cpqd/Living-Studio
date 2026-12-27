@@ -9,6 +9,7 @@ from tools.process_studio.adapter import array_at, invalid, object_at, text_at, 
 from tools.process_studio.preview import STATIC, href, asset_href
 from tools.process_studio.enablers import enabler_icon
 from tools.journey_player.process_validation import FORMAT, validate_formal_links
+from tools.journey_player.flow_validation import validate_jira_flow
 from tools.journey_player.formal_process_views import activity_contexts, synchronous_map
 from tools.journey_player.artifact_trace import trace_data, trace_markup, trace_dialog
 
@@ -62,9 +63,11 @@ def read_scene_links(source, scenario):
     return data
 
 
-def resolve_scene_links(source, scenario, reader, journey_route):
+def resolve_scene_links(source, scenario, reader, journey_route, *, flow_reports=None):
     data = read_scene_links(source, scenario)
     if data is None or reader is None:
+        if flow_reports is not None:
+            flow_reports[scenario["id"]] = validate_jira_flow(scenario, None, (data or {}).get("jiraTransitions"))
         return []
     if hasattr(reader, "resolve"):
         reader = reader.resolve(data, scenario, journey_route)
@@ -73,6 +76,9 @@ def resolve_scene_links(source, scenario, reader, journey_route):
     if selected != expected:
         raise ValueError(f"{source}: processo e versão esperados {selected[0]} v{selected[1]}; "
                          f"o build recebeu {expected[0]} v{expected[1]}")
+    flow_report = validate_jira_flow(scenario, reader, data.get("jiraTransitions"))
+    if flow_reports is not None:
+        flow_reports[scenario["id"]] = flow_report
     formal = data.get("format") == FORMAT
     findings = []
     if data.get("format") is not None and not formal:
