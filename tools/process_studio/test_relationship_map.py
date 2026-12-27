@@ -47,6 +47,24 @@ class RelationshipMapTests(unittest.TestCase):
                     self.assertTrue(all(record["source"] for record in edge["records"]))
                 self.assertEqual(model, project(reader))
 
+    def test_visuals_reuse_revision_assets_without_mixing_artifacts_and_tickets(self):
+        from tools.process_studio.relationship_visuals import SYMBOLS, mascot_assets
+        for reader in self.registry.readers.values():
+            nodes = project(reader)["nodes"]
+            for node in nodes:
+                visual = node["visual"]
+                self.assertIn(visual["symbol"], SYMBOLS)
+                if node["kind"] == "artifact":
+                    self.assertTrue(visual["symbol"].startswith("artifact-"))
+                    self.assertNotEqual(visual["symbol"], "ticket")
+                if node["kind"] == "ticket":
+                    self.assertEqual(visual["symbol"], "ticket")
+                    self.assertTrue(visual["badge"])
+                if node["kind"] == "role":
+                    self.assertEqual(len(visual["portraits"]), len(reader.portraits.get(node["id"], [])))
+                if node["kind"] == "enabler" and node["id"] in mascot_assets(reader):
+                    self.assertTrue(visual["portraits"][0].endswith(".webp"))
+
     def test_optional_layers_preserve_formal_bindings(self):
         reader = self.registry.readers[self.registry.current]
         flow = reader.flow_management
@@ -222,6 +240,10 @@ class RelationshipMapTests(unittest.TestCase):
                     self.assertNotIn("26.12.2/mapa-3d.html", html)
                     for node in graph["nodes"]:
                         self.assertTrue((page.parent / node["url"].split("#")[0]).is_file(), node)
+                        for portrait in node["visual"].get("portraits", []):
+                            self.assertTrue((page.parent / portrait).is_file(), node)
+                        self.assertTrue((preview / "processes/static/relationship-map/symbols" /
+                                         (node["visual"]["symbol"] + ".svg")).is_file(), node)
                     for other in registry.readers:
                         if other != version:
                             self.assertIn(f"../{other}/mapa-3d.html", html)

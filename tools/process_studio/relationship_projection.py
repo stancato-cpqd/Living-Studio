@@ -7,6 +7,7 @@ from urllib.parse import quote
 from tools.process_studio.preview import href
 from tools.process_studio.relationship_graph import RelationshipGraph
 from tools.process_studio.relationship_layers import project_layers
+from tools.process_studio.relationship_visuals import apply_visuals
 
 PAGE = "mapa-3d.html"
 FLOW_LABELS = {
@@ -191,4 +192,5 @@ def project(reader):
             relate("transition", f"macro:{start}", f"macro:{end}", "catalogo.transicoes_macroatividades",
                    directed=True)
     project_layers(graph, reader, route, activity_keys)
+    apply_visuals(graph, reader, route)
     return graph.export()

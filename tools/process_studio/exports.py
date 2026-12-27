@@ -62,13 +62,28 @@ class ProcessExports:
         self.image = root / "processo-bpmn.svg"
         self.diagram = Diagram(catalog, macros) if macros else None
 
+    def diagram_transitions(self):
+        """Describe the actual BPMN edges, not the legacy macro ID mapping."""
+        def name(key):
+            node = self.diagram.nodes[key]
+            if node.kind == "parallelGateway":
+                direction = self.diagram.directions.get(key, node.name)
+                return {"Diverging": "Abertura paralela", "Converging": "Junção paralela"}.get(
+                    direction, node.name)
+            return node.name
+        return [
+            f"{name(source)} → {name(target)}" +
+            (f" (condição: {self.diagram.conditions[source, target]})"
+             if (source, target) in self.diagram.conditions else "")
+            for source, target in self.diagram.flows
+        ]
+
     def figure(self, route, *, downloads=False):
         if self.diagram is None:
             return ""
         image, bpmn = href(route, self.image), href(route, self.bpmn)
         transitions = "".join(
-            f"<li>{escape(self.diagram.names.get(source, 'Paralelo'))} → "
-            f"{escape(self.diagram.names.get(target, 'Paralelo'))}</li>" for source, target in self.diagram.flows
+            f"<li>{escape(row)}</li>" for row in self.diagram_transitions()
         )
         tasks = "".join(f"<li>{escape(name)}</li>" for name in self.diagram.names.values())
         transitions = f"<p>Transições</p><ul>{transitions}</ul>" if transitions else ""
@@ -120,6 +135,8 @@ class ProcessExports:
             files[self.bpmn], files[self.image] = self.diagram.render(process["nome"])
             parts.extend(("## BPMN de macroatividades", f"![Diagrama BPMN]({self.image.name})",
                           self.diagram.note, f"[Baixar BPMN]({self.bpmn.name})"))
+            if transitions := self.diagram_transitions():
+                parts.extend(("### Transições do BPMN", "\n".join("- " + markdown_text(row) for row in transitions)))
             body.append(self.figure(self.view))
         body.append('<article class="panel document">')
         for key in keys:

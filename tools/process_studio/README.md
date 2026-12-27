@@ -80,14 +80,17 @@ Abra `/processes/cpqd-desenvolver-software/<versão>/mapa-3d.html`. O seletor pe
 
 Para consultar habilitadores, busque pelo nome ou ID ou use **Exibir todos** com a camada **Habilitadores** ativa. Os conectores distinguem **Orientações de habilitadores** (legado), **Ganhos de habilitadores** e **Orientações do processo**, indicando as fontes reais sem duplicar registros. A ficha do nó leva à documentação do habilitador na mesma revisão.
 
-O build padrão omite a prévia e suas dependências. O build integra a prévia pelo `ProcessCatalog`, sem alterar o catálogo nem a publicação. A arquitetura tem três fronteiras:
+O build padrão omite a prévia e suas dependências. O build integra a prévia pelo `ProcessCatalog`, sem alterar o catálogo nem a publicação. A arquitetura separa modelo e apresentação:
 
 - `relationship_projection.py`: único adaptador do leitor validado por revisão; distingue vínculos declarados de projeções derivadas e preserva operações, contextos, RACI e fontes.
 - `relationship_graph.py`: modelo de leitura normalizado (schemaVersion, processId, processVersion, nós com tipo e ID e arestas agrupadas com registros de origem). IDs de nós são locais à revisão; não combinar grafos de famílias diferentes sem qualificação. Não é um novo contrato normativo.
 - `relationship_layers.py`: projeção opcional de guias, catálogos FLSA (tickets distintos de artefatos, quadros, workflows, estados, referências) e jornadas vinculadas à revisão exata. Usa os catálogos validados e o mapeamento de eventos do motor de jornadas; não infere vínculos nem altera conteúdo publicado.
+- `relationship_visuals.py`: símbolos do design system e retratos da biblioteca versionada (incluindo personagens dos habilitadores somente se configurados); metadados exclusivamente visuais.
 - `relationship_map.py` e `relationship_map/`: geração de páginas opt-in e recursos compartilhados; `graph-view.js` calcula layout e visibilidade, `canvas-view.js` projeta/desenha e seleciona por posição, e `relationship-map.js` controla interação, filtros e fichas. Nenhum desses módulos interpreta JSON normativo.
 
-A responsabilidade final tem conector próprio e não implica execução. Ganhos não são obrigações. Relações de artefatos não significam necessariamente dependência causal. Novas camadas podem ser adaptadas ao mesmo modelo sem alterar o motor; a integração de Gestão de Fluxo, tickets e guias, agregação de grupos e análise de impacto permanecem fora deste incremento. A issue #138 continua sendo a referência para mudanças normativas.
+A responsabilidade final tem conector próprio e não implica execução. Ganhos não são obrigações. Relações de artefatos não significam necessariamente dependência causal. Novas camadas podem ser adaptadas ao mesmo modelo sem alterar o motor; os agrupamentos são apenas visuais, sem criar vínculos; análise de impacto normativo permanece fora deste incremento. A issue #138 continua sendo a referência para mudanças normativas.
+
+A barra de visões temáticas, legenda clicável, agrupamentos por tipo e proximidade, foco e zoom semântico permitem alternar entre visão geral e detalhes. Agrupamentos não representam entidades normativas; clique ou amplie para ver seus membros. Os estilos de relações distinguem as famílias, enquanto a seta conserva a direção formal.
 
 A transformação e o isolamento do build são verificados por `python -m unittest tools.process_studio.test_relationship_map`; o grupo complementar process-ui executa a regressão de browser `test_relationship_map_browser` em Chromium/WebKit. A prévia continua sem links nas páginas públicas e não é artefato de deploy.
 

@@ -16,7 +16,7 @@
   <header class="map-header">
     <div>
       <p class="process-name">$process</p>
-      <h1>Mapa do Processo</h1>
+      <h1>Mapa de relacionamentos</h1>
     </div>
     <div class="actions">
       <a href="$back">Voltar ao mapa ilustrado</a>
@@ -43,6 +43,19 @@
     </details>
     <section class="panel graph" aria-label="Visualização do mapa">
       <div class="graph-toolbar">
+        <label class="view-choice" for="view-theme">Visão
+          <select id="view-theme">
+            <option value="overview">Visão geral</option>
+            <option value="process">Processo</option>
+            <option value="artifacts">Artefatos e Jira</option>
+            <option value="roles">Papéis e responsabilidades</option>
+            <option value="flow">Gestão do fluxo</option>
+            <option value="support">Habilitadores e guias</option>
+            <option value="journeys">Jornadas</option>
+            <option value="all">Todas as camadas</option>
+            <option value="custom" disabled>Personalizada</option>
+          </select>
+        </label>
         <div class="actions" aria-label="Projeção" role="group">
           <button data-mode="3d" aria-pressed="true" type="button">3D</button>
           <button data-mode="2d" aria-pressed="false" type="button">2D</button>
@@ -51,8 +64,10 @@
           <button id="all-nodes" aria-pressed="false" type="button">Exibir todos</button>
           <button id="isolate" aria-pressed="false" type="button" disabled>Isolar seleção</button>
           <label class="check"><input id="labels" type="checkbox" checked> Rótulos</label>
+          <label class="check"><input id="groups" type="checkbox" checked> Agrupar</label>
         </div>
       </div>
+      <div id="quick-legend" class="quick-legend" role="group" aria-label="Legenda interativa de camadas"></div>
       <div class="viewport">
         <canvas aria-hidden="true"></canvas>
         <div class="hover-card" aria-hidden="true" hidden></div>
@@ -67,6 +82,7 @@
           <button data-camera="fullscreen" type="button" hidden>Tela cheia</button>
         </div>
         <p id="counts" class="muted" role="status"></p>
+        <p id="group-count" class="muted" hidden></p>
         <a id="inspect-selection" href="#selection" hidden>Consultar seleção</a>
         <p class="gesture muted">Arraste para girar em 3D. Use Shift + arraste ou as setas do teclado para deslocar. Role ou faça pinça para ampliar.</p>
       </footer>

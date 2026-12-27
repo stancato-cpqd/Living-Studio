@@ -6,6 +6,7 @@ from string import Template
 
 from tools.process_studio.preview import href
 from tools.process_studio.relationship_projection import PAGE, project
+from tools.process_studio.relationship_visuals import mascot_assets, write_symbols
 
 ASSETS = Path(__file__).with_name("relationship_map")
 STATIC = PurePosixPath("processes/static/relationship-map")
@@ -18,9 +19,15 @@ def write_preview(output, catalog):
     for asset in ASSETS.iterdir():
         if asset.suffix in (".js", ".css"):
             (static / asset.name).write_bytes(asset.read_bytes())
+    write_symbols(static / "symbols")
     for family in catalog.registries.values():
         for version, reader in family.readers.items():
             route = reader.index.with_name(PAGE)
+            for target, source in mascot_assets(reader).values():
+                asset = output / target
+                if not asset.exists():
+                    asset.parent.mkdir(parents=True, exist_ok=True)
+                    asset.write_bytes(source.read_bytes())
             editions = []
             for edition, other in family.readers.items():
                 label = f"{edition} · {'Vigente' if edition == family.current else 'Histórica'}"
