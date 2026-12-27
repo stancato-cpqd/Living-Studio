@@ -147,6 +147,9 @@ class ClassicTests(unittest.TestCase):
                     u = urlsplit(a["href"])
                     target = PurePosixPath(normpath(str(page.parent / unquote(u.path)))) if u.path else page
                     self.assertFalse(u.scheme or u.netloc, (page, a))
+                    if target == PurePosixPath("index.html"):
+                        self.assertIn("studio-home-link", a.get("class", ""), (page, a))
+                        continue
                     self.assertIn(target, files, (page, a))
                     if target in map_routes:
                         self.assertEqual(target, reader.index)

@@ -48,3 +48,10 @@ A base de referência é `6c08df3` (PR #76). O [ADR 002](ADR-002-KIT-LEGADO.md) 
 ## Revisões de processo (#107)
 
 O build --registry cria um leitor por revisão publicada, compila cada jornada uma vez e registra referências reversas antes de renderizar o conjunto. A entrada global abre currentVersion. Links contextuais preservam processId e processVersion. Versões históricas compartilham apresentação e preservam conteúdo. Veja [publicação](../process-content/README.md).
+
+## Entrada institucional (#182)
+
+A decisão de produto substitui o redirecionamento da raiz descrito na fundação:
+`tools/build_journey_site.py` monta uma página institucional com busca e um card por identidade de processo, apontando à revisão vigente. O catálogo de jornadas é uma projeção dos pacotes efetivamente compilados e dos vínculos formais validados, sem duplicar a entidade ou alterar a versão referenciada pelo roteiro. Jornadas livres permanecem acessíveis por busca, seletor do player e URL direta; um build standalone continua apresentando suas jornadas. A busca deriva do índice formal da revisão vigente e do conteúdo narrativo publicado, com um resultado por entidade. A retomada da última jornada publicada é opcional, nunca redirecionamento. Queries e fragmentos de bookmarks da raiz são preservados ao escolher uma jornada (o parâmetro `q` pertence à busca institucional). O retorno explícito ao início no cabeçalho é a única nova exceção ao isolamento da documentação clássica.
+
+A evolução para relacionamento muitos-para-muitos com vínculos de revisão exatos fica na #187. O catálogo não é proprietário do replay e não exige a evolução do motor para o lançamento.

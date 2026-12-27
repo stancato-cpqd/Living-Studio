@@ -552,7 +552,8 @@ def header_for(reader):
                   f'aria-label="Buscar no processo" title="Buscar (Ctrl ou ⌘ + K)">{icon("D")}</a>')
         journeys = next((target for name, target in reader.navigation if name == "Jornadas"), None)
         return studio_header(reader.index, process_entry=reader.index, journeys_entry=journeys,
-                             active="Processos", settings=theme, actions=search, help_button=tour_button(process=True))
+                             active="Processos", settings=theme, actions=search, help_button=tour_button(process=True),
+                             home_entry=journeys)
     return header
 
 

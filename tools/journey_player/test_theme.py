@@ -47,8 +47,8 @@ try:
         page = browser.new_page(color_scheme="light")
         page.add_init_script("try { localStorage.setItem('living-studio.onboarding.process.v1', 'seen'); } catch {}")
         page.goto(base + "/?skipTour=1")
-        page.wait_for_url("**/journeys/*.html?skipTour=1")
-        page.click("#soundSettings")
+        page.locator("#journeyEntry").wait_for()
+        page.click("#theme")
         page.locator(".sg-theme-dialog").get_by_text("Escuro", exact=True).click()
         assert page.locator("html").get_attribute("data-sg-theme") == "dark"
         for path in sorted((root / "journeys").glob("*.html")):
@@ -73,16 +73,16 @@ try:
             page.evaluate("document.getElementById('soundSettings').click()")
             theme.get_by_text("Escuro", exact=True).click()
         page.goto(base + "/?skipTour=1")
-        page.wait_for_url("**/journeys/*.html?skipTour=1")
+        page.locator("#journeyEntry").wait_for()
         assert page.locator("html").get_attribute("data-sg-theme") == "dark"
-        page.click("#soundSettings")
+        page.click("#theme")
         page.locator(".sg-theme-dialog").get_by_text("Sistema", exact=True).click()
         page.emulate_media(color_scheme="dark")
         page.wait_for_function("document.documentElement.dataset.sgTheme === 'dark'")
         page.emulate_media(color_scheme="light")
         page.wait_for_function("document.documentElement.dataset.sgTheme === 'light'")
         # Integrated publication: both modules use the same global bar and theme.
-        process_tab = page.locator('.studio-global-nav a', has_text="Processos")
+        process_tab = page.locator("[data-entry-map]")
         if process_tab.count():
             page.locator('.sg-theme-dialog button').click()
             process_tab.click()
@@ -145,6 +145,8 @@ try:
             page.locator(".sg-theme-dialog").get_by_text("Escuro", exact=True).click()
             page.locator(".sg-theme-dialog button").click()
             page.locator('.studio-global-nav').get_by_text("Jornadas", exact=True).click()
+            page.locator("#journeyEntry").wait_for()
+            page.locator("#entry-catalog [data-entry-journey]").first.click()
             page.wait_for_url("**/journeys/*.html")
             assert page.locator('html').get_attribute('data-sg-theme') == "dark"
             assert page.locator('.studio-global-nav [aria-current="page"]').inner_text() == "Jornadas"

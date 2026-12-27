@@ -19,6 +19,9 @@ def verify(page, width, height, theme):
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.goto(base + "/?skipTour=1")
+    assert page.locator("#journeyEntry").is_visible()
+    assert not page.locator("#entry-resume").is_visible()
+    page.locator(f"#entry-catalog [data-entry-journey='{default}']").click()
     page.wait_for_url(f"**/journeys/{default}.html?skipTour=1")
     # Opening the selector interrupts playback; closing it does not reset the scene.
     page.locator("#play").click()
@@ -63,14 +66,23 @@ def verify(page, width, height, theme):
     assert page.locator("#scenarioTitle").is_visible()
     assert page.locator("#scenarioTitle").inner_text() == "Planejamento de Pessoas"
     page.wait_for_function("localStorage.getItem('living-studio.last-journey') === 'planejamento-pessoas-importado'")
-    page.goto(base + "/index.html?skipTour=1")
-    page.wait_for_url(f"**/journeys/{other}.html?skipTour=1")
+    page.goto(base + "/index.html?skipTour=1#test-fragment")
+    assert page.locator("#journeyEntry").is_visible()
+    assert page.locator("#entry-resume-link strong").inner_text() == "Planejamento de Pessoas"
+    page.locator("#entry-resume-link").click()
+    page.wait_for_url(f"**/journeys/{other}.html?skipTour=1#test-fragment")
     page.goto(base + f"/journeys/{default}.html?skipTour=1")
     assert page.evaluate("localStorage.getItem('living-studio.last-journey')") == default
     # An archived/missing journey ID must never cause a broken navigation.
     page.evaluate("localStorage.setItem('living-studio.last-journey', 'not-published')")
     page.goto(base + "/?skipTour=1")
-    page.wait_for_url(f"**/journeys/{default}.html?skipTour=1")
+    assert page.locator("#journeyEntry").is_visible()
+    assert not page.locator("#entry-resume").is_visible()
+    search = page.locator("#entry-search")
+    search.fill("alocacao")
+    assert page.locator("#entry-results-list .entry-result").filter(has_text="Planejamento de Pessoas").is_visible()
+    search.fill("zzzz-nao-existe")
+    assert page.locator("#entry-status").inner_text() == "Nenhum processo ou jornada encontrado."
     assert not errors, errors
     print(f"Selector: {width}x{height}, {theme}, OK", flush=True)
 

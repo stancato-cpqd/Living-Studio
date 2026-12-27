@@ -14,6 +14,7 @@ from engine.prerendered import apply_visual_package
 from tools.studio_navigation import favicon_link, studio_header, theme_button, tour_button
 from tools.journey_player.process_links import decorate_scene_links, resolve_scene_links, sidecar_path, read_scene_links
 from tools.journey_player.flow_validation import validate_jira_flow
+from tools.journey_player.institutional_entry import journey_metadata
 
 ROOT = Path(__file__).resolve().parents[2]
 PLAYER_PRESENTATION = Path(__file__).resolve().parent
@@ -324,7 +325,7 @@ def extract_cover(page, scene=None):
 
 
 def journey_cards(cards, current_id=None):
-    """One card template for the selector and the no-JS entry fallback."""
+    """Cards for the existing player selector."""
     items = []
     prefix = "../" if current_id is not None else ""
     for title, description, journey_id, cover_url, theme, source_title, source_description, *edition in sorted(
@@ -362,45 +363,6 @@ def apply_journey_selector(page, cards, current_id):
     return page.replace(marker, selector.encode("utf-8") + marker, 1)
 
 
-def write_entry(output, cards, *, process_entry=None):
-    """The root is a redirect to a player, not a separate catalog screen."""
-    theme_css = (DESIGN_SYSTEM / "themes.css").read_text(encoding="utf-8")
-    theme_js = (DESIGN_SYSTEM / "theme.js").read_text(encoding="utf-8")
-    card_css = (DESIGN_SYSTEM / "journey_selector.css").read_text(encoding="utf-8")
-    entry_script = (PLAYER_PRESENTATION / "journey_entry.js").read_text(encoding="utf-8")
-    if cards:
-        targets = "".join(
-            f'<a data-journey-id="{card[2]}" href="journeys/{card[2]}.html" hidden></a>'
-            for card in sorted(cards, key=lambda card: card[0].casefold())
-        )
-        # No intermediate catalog flash or eager cover downloads during redirect.
-        body = targets + "<noscript><h1>Living Studio</h1>" + journey_cards(cards) + "</noscript>"
-    else:
-        body = "<h1>Living Studio</h1><p>Nenhuma jornada publicada.</p>"
-    if process_entry is not None:
-        link = f'<p><a href="{escape(process_entry.as_posix(), quote=True)}">Processos</a></p>'
-        if cards:
-            body = body.replace("</noscript>", link + "</noscript>")
-        else:
-            body += link
-    (output / "index.html").write_text(f"""<!doctype html>
-<html lang="pt-BR">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Living Studio</title>
-{favicon_link(PurePosixPath("index.html"))}
-<style>{theme_css}\n{card_css}
-* {{ box-sizing:border-box; }}
-body {{ margin:0; background:var(--sg-canvas); color:var(--sg-text); font:1rem/1.5 system-ui,sans-serif; }}
-main {{ width:min(760px,100% - 32px); margin:2rem auto; }}
-</style>
-<script>{theme_js}</script>
-<main id="journeyEntry">{body}</main>
-<script>{entry_script}</script>
-</html>
-""", encoding="utf-8")
-
-
 def apply_process_link(page, process_entry):
     head = b"</head>"
     marker = b'<div class="shell">'
@@ -413,7 +375,8 @@ def apply_process_link(page, process_entry):
         raise ValueError("O player não possui os pontos de integração da navegação global")
     bar = studio_header(PurePosixPath("journeys/player.html"), process_entry=process_entry,
                         journeys_entry=PurePosixPath("index.html"), active="Jornadas",
-                        settings=theme_button("soundSettings"), help_button=tour_button()).encode()
+                        settings=theme_button("soundSettings"), help_button=tour_button(),
+                        home_entry=PurePosixPath("index.html")).encode()
     styles = (DESIGN_SYSTEM / "studio_navigation.css").read_bytes()
     return page.replace(marker, bar + marker, 1).replace(head, b"<style>" + styles + b"</style>" + head, 1)
 
@@ -485,8 +448,8 @@ def build_journeys(source, output, *, process_entry=None, process_reader=None):
                     extension, image = cover
                     cover_url = f"covers/{journey_id}.{extension}"
                     covers[cover_url] = image
-                version = getattr(process_reader, "linked", {}).get(journey_id)
-                cards.append((title, description, journey_id, cover_url, theme, scenario["title"], scenario.get("description") or "", version))
+                version = links["processVersion"] if links and process_reader is not None else None
+                cards.append((title, description, journey_id, cover_url, theme, scenario["title"], scenario.get("description") or "", version, journey_metadata(scenario, links)))
             except (OSError, ValueError, subprocess.CalledProcessError) as exc:
                 raise SystemExit(f"{path}: {exc}") from exc
 
