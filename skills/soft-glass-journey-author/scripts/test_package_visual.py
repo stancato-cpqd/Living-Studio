@@ -1,4 +1,4 @@
-"""Exercise the packaging path with the published pilot and a minimal compiler-data fixture."""
+"""Exercise the packaging path with the archived regression pilot and a minimal compiler-data fixture."""
 import json
 from pathlib import Path
 import shutil
@@ -8,7 +8,7 @@ from zipfile import ZipFile
 from package_visual import package
 
 ROOT = Path(__file__).resolve().parents[3]
-SOURCE = ROOT / "journeys/piloto-visual-arquitetura"
+SOURCE = ROOT / "archive/journey-regression/piloto-visual-arquitetura"
 
 def main():
     with TemporaryDirectory() as temp:

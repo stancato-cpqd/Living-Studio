@@ -5,6 +5,8 @@ on:
     paths:
       - 'skills/soft-glass-journey-author/**'
       - 'contracts/visual-composition/**'
+      - 'archive/journey-regression/desenvolver-software.journey.json'
+      - 'archive/journey-regression/piloto-visual-arquitetura/**'
       - 'engine/prerendered.py'
       - 'tools/journey_player/prerendered_bubbles.*'
       - '.github/workflows/journey-author-composition.yml'
@@ -13,6 +15,8 @@ on:
     paths:
       - 'skills/soft-glass-journey-author/**'
       - 'contracts/visual-composition/**'
+      - 'archive/journey-regression/desenvolver-software.journey.json'
+      - 'archive/journey-regression/piloto-visual-arquitetura/**'
       - 'engine/prerendered.py'
       - 'tools/journey_player/prerendered_bubbles.*'
       - '.github/workflows/journey-author-composition.yml'
