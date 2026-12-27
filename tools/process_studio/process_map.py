@@ -325,6 +325,7 @@ def edge_markup(edge, index):
         kind += " map-edge--conditional"
     marker_start = ' marker-start="url(#map-arrow)"' if edge.get("bidirectional") else ""
     if edge.get("contextual"): kind += " map-edge--contextual"
+    if edge.get("kind") == "ciclo": kind += " map-edge--cycle"
     members = f' data-members="{escape(" ".join(edge["members"]))}"' if edge.get("members") else ""
     label = edge.get("label")
     annotation = (f'<text class="map-edge-label" x="{label["x"]}" y="{label["y"]}">{escape(label["text"])}</text>' if label else '')
@@ -476,6 +477,8 @@ def map_body(route, profile, nodes, rule_sources, *, playbook_sidebar=None, stat
                 "e linhas tracejadas indicam retornos. As regras descrevem as decisões do processo.")
     if profile.get("context_relations"):
         note = "Linhas contínuas: sequência ou consolidação de candidata. Linhas pontilhadas: habilitação condicional. Selecione uma estação para ver as relações individuais e retornos."
+        if any(r["tipo"] == "ciclo" for r in profile["context_relations"]):
+            note = "Linhas contínuas: sequência, ciclo normal e consolidação. Linhas pontilhadas: apoio. Selecione uma estação para consultar retornos excepcionais e seus gatilhos."
     if not connections:
         connections.append("<li>Nenhuma conexão definida.</li>")
     playbook_controls = """

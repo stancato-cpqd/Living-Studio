@@ -124,7 +124,13 @@ export function createCanvasView(canvas, nodes, positions, invalidate = () => {}
       ctx.globalAlpha = (active ? .98 : selection ? .075 : visibleEdges.length > 150 ? .13 : .65)
         * Math.min(opacity(edge.start), opacity(edge.end));
       ctx.lineWidth = active ? 2.8 : aggregated ? 1.4 : 1.25;
-      ctx.setLineDash(style.dash.length ? style.dash : edge.directed && !aggregated ? [] : [3, 4]);
+      // Typed cycle graphs distinguish exceptional returns, support and
+      // routine iterations without changing the historical graph palette.
+      const classification = edge.kind === 'transition' ? edge.records[0]?.fields['Classificação'] : null;
+      ctx.setLineDash(classification === 'Retorno excepcional' ? [7, 5]
+        : classification === 'Apoio' ? [2, 4]
+        : classification === 'Ciclo normal' ? []
+        : style.dash.length ? style.dash : edge.directed && !aggregated ? [] : [3, 4]);
       ctx.beginPath();
       points.forEach((p, i) => i ? ctx.lineTo(p.x,p.y) : ctx.moveTo(p.x,p.y));
       ctx.stroke();
