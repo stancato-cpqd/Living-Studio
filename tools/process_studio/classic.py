@@ -171,6 +171,11 @@ class ClassicLinks(HTMLParser):
                 absolute = PurePosixPath(normpath(str(self.page.parent / unquote(parsed.path))))
                 editions = tuple(self.reader.registry.readers.values()) if self.reader.registry else (self.reader,)
                 allowed = any(absolute.is_relative_to(edition.index.parent) for edition in editions)
+                # Only the dedicated institutional home action may exit to the root.
+                # Other external/cross-module narrative links remain inert.
+                is_home = "studio-home-link" in values.get("class", "").split()
+                home = next((target for name, target in self.reader.navigation if name == "Jornadas"), None)
+                allowed = allowed or (is_home and absolute == home and not parsed.query and not parsed.fragment)
                 # Only the dedicated header action may target the interactive map.
                 is_return = "studio-map-return" in values.get("class", "").split()
                 destination = None

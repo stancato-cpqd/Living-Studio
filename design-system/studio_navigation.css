@@ -41,3 +41,11 @@ html:has(.studio-global-bar) { scroll-padding-top: calc(var(--studio-bar-height)
     height: calc(100dvh - var(--studio-bar-height) - 24px);
   }
 }
+/* Institutional home is an explicit destination, including on narrow screens. */
+.studio-global-bar .studio-home-link { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; color: inherit; text-decoration: none; flex-shrink: 0; }
+.studio-global-bar .studio-home-link:hover { color: var(--sg-primary); }
+.studio-global-bar .studio-home-link svg { flex-shrink: 0; }
+@media (max-width: 480px) {
+  .studio-global-bar .studio-home-link { justify-content: center; min-width: 32px; }
+  .studio-global-bar .studio-home-link span { display: none; }
+}

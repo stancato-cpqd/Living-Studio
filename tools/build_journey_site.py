@@ -11,7 +11,8 @@ from uuid import uuid4
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from tools.journey_player.build import build_journeys, write_entry
+from tools.journey_player.build import build_journeys
+from tools.journey_player.institutional_entry import write_entry
 from tools.process_studio.apply_release import apply_publication_state
 from tools.process_studio.preview import href, write_process_files
 from tools.process_studio.adapter import read_process
@@ -22,7 +23,7 @@ from tools.studio_navigation import FAVICON, favicon_link
 def write_journey_site(source, output, process_reader=None):
     process_entry = process_reader.index if process_reader is not None else None
     cards = build_journeys(source, output, process_entry=process_entry, process_reader=process_reader)
-    write_entry(output, cards, process_entry=process_entry)
+    write_entry(output, cards, process_reader=process_reader)
     (output / FAVICON).write_bytes((ROOT / "design-system" / FAVICON).read_bytes())
     (output / ".nojekyll").touch()
     return len(cards)
@@ -57,7 +58,7 @@ def write_site_update(output):
     for page in output.rglob("*.html"):
         content = page.read_bytes()
         if b"</head>" not in content:
-            continue  # The root entry redirects to a journey and has an implicit head.
+            continue  # Legacy pages without an explicit head.
         directory = page.parent.relative_to(output).as_posix()
         assets = (
             f'<link rel="stylesheet" href="{relpath("site-update.css", directory)}?v={version}">\n'

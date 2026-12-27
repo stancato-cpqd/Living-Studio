@@ -100,7 +100,7 @@ python tools/build_journey_site.py --process-source /caminho/processo.json --map
 python -m http.server 8765 --bind 127.0.0.1 --directory /caminho/previa
 ```
 
-Abra `http://127.0.0.1:8765/living-studio/`. A raiz mantém o redirecionamento existente, incluindo query e fragmento. O cabeçalho do player oferece **Processos**, e a navegação do leitor oferece **Jornadas**. O retorno usa a raiz do site, que abre a última jornada disponível. Os links entre módulos são relativos ao mesmo site e funcionam sob um prefixo de URL.
+Abra `http://127.0.0.1:8765/living-studio/`. A raiz apresenta a entrada institucional (#182), com o card do processo, jornadas publicadas vinculadas e busca. O cabeçalho do player oferece **Processos**, e a navegação do mapa oferece **Jornadas**. O retorno explícito ao início pelo cabeçalho também está disponível no leitor clássico; apenas o retorno ao mapa e ao início são exceções à navegação isolada do clássico. A última jornada pode ser retomada opcionalmente. Os links entre módulos são relativos ao mesmo site e funcionam sob um prefixo de URL.
 
 A opção `--process-source` habilita a integração. O build padrão do catálogo de jornadas continua disponível com apenas `--output`. Gere a prévia integrada fora do Git e sirva no loopback. No build de publicação do Pages, o GitHub Actions fornece o JSON, o perfil e o registro de publicação a partir de `process-content/`.
 
@@ -110,7 +110,7 @@ A opção `--process-source` habilita a integração. O build padrão do catálo
 2. Renderizar a hierarquia, os fluxos informacionais, os papéis, os artefatos, as entradas, as saídas, os indicadores, as políticas e o glossário com o [Design System e o tema](../../design-system/README.md). Os modos estruturados preservados pelo adaptador orientam a resolução das referências. Quando declaradas no catálogo, as transições também alimentam o mapa.
 3. Resolver personagens, cenários e demais referências visuais pelos manifestos da biblioteca compartilhada com versão explícita. Um papel pode referenciar vários personagens. Resolver a identidade visual fora do conteúdo formal mantém estáveis as responsabilidades do processo.
 4. Resolver links para jornadas pelo ID do catálogo publicado. Prever vínculos opcionais a uma versão exata de processo e, quando aplicável, a IDs de atividades ou subprocessos. A relação poderá ser mantida como metadado de integração sem migrar o contrato de replay. Validar vínculos e versões sem depender deles para reproduzir uma jornada.
-5. Quando houver conteúdo verificável, revisar a ativação da rota de Processos e a navegação para Jornadas e Configurações Gerais. Preservar o redirecionamento da raiz, URLs legadas e preferências armazenadas. Testar links em publicação com prefixo, referências ausentes, versões anteriores e navegação de ida e volta.
+5. Quando houver conteúdo verificável, revisar a ativação da rota de Processos e a navegação para Jornadas e Configurações Gerais. Preservar a entrada institucional da raiz, URLs legadas e preferências armazenadas. Testar links em publicação com prefixo, referências ausentes, versões anteriores e navegação de ida e volta.
 
 O mapa editorial da skill Process Designer continua ligado ao roteiro e ao handoff de autoria. Consulte o [ADR 003](../../docs/ADR-003-PLATAFORMA.md).
 

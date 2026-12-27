@@ -26,7 +26,7 @@ def functional_smoke(browser, site):
     registry = json.loads(Path("process-content/releases.json").read_text(encoding="utf-8"))
     family = f"processes/{registry['processId'].lower()}"
     current = registry["currentVersion"]
-    # HTTP (not file://): search, navigation, storage and the root redirect
+    # HTTP (not file://): search, navigation, storage and institutional entry
     # must work under a Pages-style path prefix.
     server = ThreadingHTTPServer(("127.0.0.1", 0),
                                  partial(QuietHandler, directory=str(site.parent)))
@@ -44,7 +44,20 @@ def functional_smoke(browser, site):
             localStorage.setItem('living-studio.onboarding.process.v1', 'seen');
         """)
         index = f"{base}/{family}/{current}/index.html"
-        page.goto(index + "?skipTour=1")
+        page.goto(base + "/?skipTour=1")
+        expect(page.locator("#journeyEntry")).to_be_visible()
+        expect(page.locator("[data-entry-process]")).to_have_count(1)
+        expect(page.locator("#entry-resume")).to_be_hidden()
+        search = page.locator("#entry-search")
+        search.fill("confirmando salas por mensagens")
+        expect(page.locator("#entry-results-list .entry-result").filter(has_text="Reserva de salas")).to_have_count(1)
+        expect(page.locator("#entry-results-list .entry-match[href*='cena=B-001']")).to_be_visible()
+        search.fill("zz-impossivel-182")
+        expect(page.locator("#entry-status")).to_have_text("Nenhum processo ou jornada encontrado.")
+        search.press("Escape")
+        expect(page.locator("#entry-catalog")).to_be_visible()
+        page.locator("[data-entry-map]").click()
+        page.wait_for_url(index)
         # Select an activity with both role and artifact links using the
         # generated DOM; no specific role, phase or CalVer is required.
         selection = page.locator("[data-station-detail]").evaluate_all("""panels => {
@@ -77,8 +90,10 @@ def functional_smoke(browser, site):
         page.get_by_role("button", name="Voltar ao índice").click()
         page.locator(".playbook-context-links").get_by_text("Documentação do processo", exact=True).click()
         page.wait_for_url("**/indice.html")
-        page.locator(".studio-map-return").click()
-        page.wait_for_url("**/index.html")
+        page.get_by_role("link", name="Início do Living Studio").click()
+        expect(page.locator("#journeyEntry")).to_be_visible()
+        page.locator("[data-entry-map]").click()
+        page.wait_for_url(index)
 
         # Search tickets both in their own category and in the encompassing
         # flow catalog, including the independent classic search page.
@@ -118,6 +133,9 @@ def functional_smoke(browser, site):
         page.locator(".sg-theme-dialog button").click()
 
         page.get_by_role("link", name="Jornadas", exact=True).click()
+        expect(page.locator("#journeyEntry")).to_be_visible()
+        expect(page.locator("html")).to_have_attribute("data-sg-theme", "dark")
+        page.locator("#entry-catalog [data-entry-journey]").first.click()
         page.wait_for_url("**/journeys/*.html*")
         expect(page.locator("#stage")).to_be_visible(timeout=5000)
         expect(page.locator("html")).to_have_attribute("data-sg-theme", "dark", timeout=5000)
@@ -143,6 +161,11 @@ def functional_smoke(browser, site):
             expect(selector.locator(".journey-card[aria-current]")).to_have_count(1)
             selector.get_by_role("button", name="Fechar seletor").click()
             expect(selector).to_be_hidden()
+        page.get_by_role("link", name="Início do Living Studio").click()
+        expect(page.locator("#entry-resume-link")).to_be_visible()
+        page.locator("#entry-resume-link").click()
+        page.wait_for_url("**/journeys/*.html*")
+        dismiss_journey_tour(page)
         page.get_by_role("link", name="Processos", exact=True).click()
         page.wait_for_url("**/processes/**/index.html*")
         expect(page.locator(".playbook-panel-header .release-nav")).to_be_visible(timeout=5000)
@@ -151,6 +174,51 @@ def functional_smoke(browser, site):
               flush=True)
     finally:
         context.close()
+        server.shutdown()
+        server.server_close()
+
+
+def mobile_entry_smoke(browser, site):
+    """A narrow touch viewport, under a prefix, including storage and no-JS fallback."""
+    server = ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=str(site.parent)))
+    Thread(target=server.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{server.server_port}/{site.name}"
+    try:
+        context = browser.new_context(viewport={"width": 320, "height": 844}, has_touch=True, color_scheme="dark")
+        page = context.new_page()
+        page.set_default_timeout(5000)
+        page.add_init_script("localStorage.setItem('living-studio.onboarding.process.v1', 'seen');")
+        errors = []
+        page.on("pageerror", lambda exc: errors.append(str(exc)))
+        page.goto(base + "/?skipTour=1")
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
+        expect(page.locator("#entry-resume")).to_be_hidden()
+        page.locator("#entry-search").fill("confirmando salas por mensagens")
+        expect(page.locator("#entry-results-list .entry-result")).to_have_count(1)
+        page.locator("#entry-search").press("Enter")
+        expect(page.locator("#entry-results-list .entry-result")).to_be_focused()
+        page.locator("#entry-results-list .entry-result").press("Enter")
+        page.wait_for_url("**/journeys/*.html?skipTour=1")
+        dismiss_journey_tour(page)
+        page.get_by_role("link", name="Início do Living Studio").click()
+        expect(page.locator("#entry-resume-link")).to_be_visible()
+        page.evaluate("localStorage.setItem('living-studio.last-journey', 'archived-id')")
+        page.reload()
+        expect(page.locator("#entry-resume")).to_be_hidden()
+        page.locator("[data-entry-map]").click()
+        expect(page.locator(".playbook-home")).to_be_visible()
+        page.get_by_role("link", name="Início do Living Studio").click()
+        expect(page.locator("#entry-catalog")).to_be_visible()
+        assert not errors, errors
+        context.close()
+        context = browser.new_context(java_script_enabled=False)
+        page = context.new_page()
+        page.goto(base + "/")
+        expect(page.locator("[data-entry-map]")).to_be_visible()
+        expect(page.locator("#entry-catalog [data-entry-journey]")).to_be_visible()
+        context.close()
+        print("Entrada mobile: busca, teclado, retorno, retomada, ID arquivado e links sem JS OK", flush=True)
+    finally:
         server.shutdown()
         server.server_close()
 
@@ -175,6 +243,12 @@ def verify(site, engine, functional=False):
                 page.set_default_navigation_timeout(15000)
                 errors = []
                 page.on("pageerror", lambda exc: errors.append(str(exc)))
+                page.goto((site / "index.html").resolve().as_uri())
+                expect(page.locator("#journeyEntry")).to_be_visible()
+                expect(page.locator("#entry-search")).to_be_visible()
+                expect(page.locator("html")).to_have_attribute("data-sg-theme", theme)
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
+                assert not errors, errors
                 for path in journeys + [p.with_name("index.html") for p in releases]:
                     page.goto(path.resolve().as_uri() + "?skipTour=1")
                     is_journey = path in journeys
@@ -186,6 +260,7 @@ def verify(site, engine, functional=False):
                 print(engine, theme, width, len(journeys), len(releases), flush=True)
             if functional:
                 functional_smoke(browser, site)
+                mobile_entry_smoke(browser, site)
         finally:
             browser.close()
 

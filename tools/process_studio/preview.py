@@ -310,7 +310,7 @@ def page_html(
     journeys_entry = next((target for name, target in navigation if name == "Jornadas"), None)
     back = (f'<a class="studio-tab studio-map-return" href="{href(page, index)}" aria-label="Voltar ao mapa" title="Voltar ao mapa">← <span>Voltar ao mapa</span><small>Mapa</small></a>' if map_return else "")
     topbar = header(nav, theme) if header else studio_header(
-        page, process_entry=classic_index or index, journeys_entry=None if classic_index else journeys_entry, active="Processos", settings=theme, actions=back,
+        page, process_entry=classic_index or index, journeys_entry=None if classic_index else journeys_entry, active="Processos", settings=theme, actions=back, home_entry=journeys_entry,
     ) + (f'<div class="topbar"><div class="topbar-inner">{nav}</div></div>' if nav else "")
     extra_scripts = "\n".join(f'<script defer src="{asset_href(page, name)}"></script>' for name in scripts)
     styles = "\n".join(
