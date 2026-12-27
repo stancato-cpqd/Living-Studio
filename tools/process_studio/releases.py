@@ -25,10 +25,12 @@ def load(path, schema=None):
 
 def published(data):
     rows = {}
+    normalized = set()
     for row in data["versions"]:
         v = segment(row["version"])
-        if v in rows:
-            raise ValueError("Versão repetida: " + v)
+        if v.casefold() in normalized or v.casefold() == "index.html":
+            raise ValueError("Versão repetida ou reservada: " + v)
+        normalized.add(v.casefold())
         if data["versioning"] == "calver" and not row.get("legacy"):
             if not re.fullmatch(r"[0-9]{2}\.(?:[1-9]|1[0-2])\.(?:0|[1-9][0-9]*)", v):
                 raise ValueError("CalVer inválido: " + v)
@@ -135,6 +137,8 @@ class Registry:
         data = load(path, "process-releases")
         self.current = data["currentVersion"]
         self.identity = segment(data["processId"])
+        if self.identity.casefold() == "static":
+            raise ValueError("Identidade de processo reservada: " + self.identity)
         self.rows = published(data)
         validate_raci_continuity(self.rows, path.parent)
         self.states = release_states(self.rows, self.current)
@@ -146,16 +150,18 @@ class Registry:
             model, _ = read_process(root / "process.json")
             process = model["processo"]
             profile = root / "map.json"
-            ref = load(profile)["processo"]
+            has_map = profile.is_file()
+            ref = load(profile).get("processo") if has_map else None
             expected = self.identity, v
-            if (process["id"], process["versao_proposta"]) != expected or (ref["id"], ref["versao"]) != expected:
+            if (process["id"], process["versao_proposta"]) != expected or (has_map and (
+                    not isinstance(ref, dict) or (ref.get("id"), ref.get("versao")) != expected)):
                 raise ValueError(f"Fonte ou mapa divergente em {v}")
             for file in row.get("required", ()):
                 if not (root / file).is_file():
                     raise ValueError(f"{v}: falta {file}")
             process["estado"] = self.states[v]
-            reader = ProcessReader(model, profile, journeys_entry=PurePosixPath("index.html"))
-            if reader.roles and (not model.get("role-map") or not reader.role_characters):
+            reader = ProcessReader(model, profile if has_map else None, journeys_entry=PurePosixPath("index.html"))
+            if reader.roles and ("role-map" in model or "role-map.json" in row.get("required", ())) and not reader.role_characters:
                 raise ValueError(f"{v}: mapa de personagens ausente ou incompatível")
             if not row.get("legacy") and reader.presentation.get("reviews"):
                 raise ValueError("Não transportar exceções do piloto")
@@ -176,13 +182,18 @@ class Registry:
             self.notes[v] = load(root / "changelog.json", "process-changelog")
         self.index = self.readers[self.current].index
 
-    def resolve(self, data, scenario, route):
+    def lookup(self, data):
         v = data["processVersion"]
         if data["processId"] != self.identity or v not in self.readers:
-            raise ValueError(f"{scenario['id']}: processo ou versão indisponível {v}")
+            raise ValueError(f"Processo ou versão indisponível: {data['processId']} {v}")
+        return self.readers[v]
+
+    def resolve(self, data, scenario, route):
+        reader = self.lookup(data)
+        v = data["processVersion"]
         self.linked[scenario["id"]] = v
         self.references[scenario["id"]] = data, scenario, route
-        return self.readers[v]
+        return reader
 
     def decorate(self, page, key):
         v = self.linked[key]

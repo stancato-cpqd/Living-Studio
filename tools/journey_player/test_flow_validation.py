@@ -109,7 +109,6 @@ class FlowValidationTests(unittest.TestCase):
 
     def test_active_journey_finishes_all_three_levels_without_production(self):
         from tools.journey_player.flow_profile import replay_profile
-        import subprocess
         path = ROOT / "journeys/reserva-salas-flsa.journey.json"
         scenario = json.loads(path.read_text())["scenario"]
         reports = {}
@@ -124,12 +123,95 @@ class FlowValidationTests(unittest.TestCase):
             row = final[key]
             self.assertEqual(self.reader.flow_management.states[row["workflowId"]][row["stateId"]]["title"], "Fechado")
         self.assertFalse(any(r.get("columnId") == "products-fl2-prod" for r in rows.values()))
-        baseline = json.loads(subprocess.check_output(["git", "show", "5c8c8b14563a28debb5a5d414252a1e588889fe4:kit/workflows/cpqd.json"], cwd=ROOT))
-        profile = replay_profile(self.reader.flow_management, baseline)
+        profile = replay_profile(self.reader.flow_management)
         self.assertIn(("development", "done"), profile["levels"]["FL2"]["transitions"])
         self.assertNotIn(("backlog", "implementation"), profile["levels"]["FL1"]["transitions"])
         committed = [c["id"] for c in profile["levels"]["FL3"]["columns"] if c.get("commit")]
         self.assertEqual(committed, ["execution"])
+
+    def test_independent_workflow_and_compiler_without_cpqd_vocabulary(self):
+        from tools.process_studio.test_flow_management import fixture
+        from tools.process_studio.flow_management import attach_flow_management
+        from tools.journey_player.flow_profile import replay_profile
+        from tools.journey_player.build import compile_journey
+        import subprocess
+
+        reader, binding, catalog = fixture()
+        # Deliberately reuse the active version and catalog ID in another family.
+        reader.process = {"id": "SERVICOS", "versao_proposta": "26.12.18"}
+        reader.navigation = ()
+        binding.update(processId="SERVICOS", processVersion="26.12.18", catalogId="flsa-2026")
+        catalog["catalogId"] = "flsa-2026"
+        entities = {e["id"]: e for e in catalog["entities"]}
+        entities["item"].update(id="request", itemType="ticket")
+        entities["w"].update(itemIds=["request"], states=[
+            {"id": "new", "title": "Recebido"}, {"id": "work", "title": "Atendimento"},
+            {"id": "resolved", "title": "Entregue"}],
+            transitions=[{"from": "new", "to": "work"}, {"from": "work", "to": "resolved"}])
+        entities["c"].update(title="Fila", statusMappings=[{"workflowId": "w", "stateIds": ["new"]}])
+        for key, state, title in (("working", "work", "Atendimento"), ("closed", "resolved", "Entregue")):
+            catalog["entities"].append(dict(entities["c"], id=key, title=title,
+                statusMappings=[{"workflowId": "w", "stateIds": [state]}]))
+        entities["b"].update(itemIds=["request"], columnIds=["c", "working", "closed"])
+        policy = {"schemaVersion": 1, "id": "service-replay", "processId": "SERVICOS",
+                  "catalogId": "flsa-2026", "revisions": ["26.12.18"], "validationLabel": "Serviços",
+                  "terminology": "generic@1", "metricsLevel": "OPS",
+                  "boards": {"b": {"level": "OPS", "label": "Atendimento", "parentLevel": None,
+                     "columns": {"c": {"id": "queue"}, "working": {"id": "doing", "commit": True},
+                                 "closed": {"id": "done"}}}}}
+        events = [event("a", "issue.create", id="REQ", kind="request"),
+                  event("b", "issue.move", id="REQ", to="doing"),
+                  event("c", "issue.move", id="REQ", to="Entregue")]
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            def write(relative, data):
+                path = root / relative
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(json.dumps(data))
+                return path
+            binding_path = write("26.12.18.json", binding)
+            write("catalogs/flsa-2026.json", catalog)
+            attach_flow_management(reader, binding_path)
+            self.assertIsNone(reader.flow_management.replay_policy)
+            self.assertEqual(validate_jira_flow({"events": []}, reader)["reason"],
+                             "revision-without-replay-profile")
+            with self.assertRaisesRegex(ValueError, "perfil de replay explícito"):
+                validate_jira_flow({"events": events}, reader)
+            policy_path = write("replay/flsa-2026.json", policy)
+            flow = attach_flow_management(reader, binding_path)
+            profile = replay_profile(flow)
+            self.assertEqual(set(profile["levels"]), {"OPS"})
+            self.assertEqual(profile["levels"]["OPS"]["transitions"], [("doing", "done"), ("queue", "doing")])
+            self.assertEqual(profile["levels"]["OPS"]["columns"][0]["requires"], [])
+            self.assertEqual(validate_jira_flow({"events": events}, reader)["events"]["c"]["stateId"], "resolved")
+            with self.assertRaisesRegex(ValueError, "transição incompatível"):
+                validate_jira_flow({"events": [events[0], events[2]]}, reader)
+            with self.assertRaisesRegex(ValueError, "evento sem mapeamento"):
+                validate_jira_flow({"events": [events[0], event("z", "initiative.cancel", id="REQ")]}, reader)
+
+            # The same canonical compiler supports a genuinely different kind
+            # and number of levels, not just the sidecar validator.
+            scenario = json.loads(subprocess.check_output(["git", "show",
+                "5c8c8b14563a28debb5a5d414252a1e588889fe4:kit/scenarios/single-level.demo.json"], cwd=ROOT))
+            for i, target in enumerate(("doing", "done"), 4):
+                scenario["events"].append({"id": f"E-00{i}", "day": i, "type": "issue.move",
+                    "actor": {"id": "produto", "kind": "human"},
+                    "payload": {"id": "INI-V01", "to": target}})
+                scenario["beats"].append({"id": f"B-{i+1}", "chapter": "discovery",
+                    "speaker": "product-lead", "text": f"Etapa {target}", "throughEvent": f"E-00{i}"})
+            package = write("service.journey.json", {"format": "soft-glass.journey/1",
+                                                      "scenario": scenario, "documents": {}})
+            self.assertEqual(validate_jira_flow(scenario, reader)["events"]["E-005"]["stateId"], "resolved")
+            _, report, page = compile_journey(package, root, flow)
+            self.assertEqual(report["status"], "valid")
+            self.assertEqual(report["profiles"]["terminology"], "generic@1")
+            self.assertTrue(report["profiles"]["workflow"].startswith("process-replay-"))
+            self.assertIn(b"Atendimento", page)
+            self.assertEqual(set(replay_profile(self.reader.flow_management)["levels"]), {"FL1", "FL2", "FL3"})
+            policy["processId"] = self.registry.identity
+            policy_path.write_text(json.dumps(policy))
+            with self.assertRaisesRegex(ValueError, "identidade"):
+                attach_flow_management(reader, binding_path)
 
     def test_every_published_example_preserves_revision(self):
         for path in sorted([*ROOT.glob("journeys/*.journey.json"), *ROOT.glob("journeys/*/journey.json"),

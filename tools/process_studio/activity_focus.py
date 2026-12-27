@@ -12,33 +12,6 @@ DECISION_TYPES = frozenset((
     "registra_e_confere",
 ))
 
-# Necessary operational handoffs that the generic editorial profile ranks secondary.
-# Presentation-only overrides; never change applicability or invent an input.
-HANDOFF_INPUTS = {
-    "S.3": {"ART-021", "ART-022"},
-    "S.4": {"ART-022"},
-    "S.5": {"ART-022"},
-    "I.4": {"ART-027", "ART-036"},
-    "V.3": {"ART-032", "ART-037"},
-    "R.4": {"ART-024"},
-    "R.5": {"ART-032", "ART-044", "ART-047"},
-}
-
-
-# Keep a central existing record visible when it is transformed by the
-# activity, rather than repeating it under inputs or hiding it in overflow.
-PRIMARY_TRANSFORMATIONS = {
-    "D.3": {"ART-003", "ART-005"},
-    "A.3": {"ART-008"},
-    "A.4": {"ART-007", "ART-009"},
-    "P.3": {"ART-008", "ART-009"},
-    "I.1": {"ART-008"},
-    "I.4": {"ART-008", "ART-028"},
-    "V.5": {"ART-039"},
-    "R.5": {"ART-042", "ART-048"},
-}
-
-
 def flow_kind(flow, codes):
     """Information direction is independent of operations (especially V)."""
     directions = set(flow.get("papeis_fluxo", ()))
@@ -49,8 +22,9 @@ def flow_kind(flow, codes):
     return "reference"
 
 
-def activity_focus(activity, artifacts, roles, relevance=None, *, limit=3):
+def activity_focus(activity, artifacts, roles, relevance=None, *, limit=3, policy=None):
     """Partition all links without changing the catalog or relevance profile."""
+    policy = policy or {}
     aid = activity["id"]
     artifact_ids = list(dict.fromkeys(row["artefato_id"]
                                      for row in activity.get("fluxo_artefatos", ())))
@@ -92,10 +66,10 @@ def activity_focus(activity, artifacts, roles, relevance=None, *, limit=3):
     kinds = {key: flow_kind(flows[key], actions[key]) for key in artifact_ids}
     results = [key for key in artifact_ids if kinds[key] == "result"]
     inputs = [key for key in artifact_ids if kinds[key] == "input"]
-    main_inputs = primary | required | HANDOFF_INPUTS.get(aid, set())
+    main_inputs = primary | required | set(policy.get("inputs", ()))
     # Stable presentation precedence: relevance, creation/publication, source order.
     # The visual cap is not a reclassification of the versioned editorial profile.
-    results.sort(key=lambda key: (key not in PRIMARY_TRANSFORMATIONS.get(aid, ()),
+    results.sort(key=lambda key: (key not in policy.get("results", ()),
                                   key not in primary, not bool(actions[key] & {"C", "P"})))
     return {
         "executors": [key for key in roles if key in executors],

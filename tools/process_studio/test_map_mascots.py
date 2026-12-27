@@ -1,7 +1,7 @@
 """Validate the presentation-only mascot routes and publication."""
 import json
 from html.parser import HTMLParser
-from pathlib import PurePosixPath
+from pathlib import Path, PurePosixPath
 from types import SimpleNamespace
 import unittest
 
@@ -21,9 +21,12 @@ class Links(HTMLParser):
 
 class MascotTests(unittest.TestCase):
     def setUp(self):
+        from tools.process_studio.adapter import read_process
+        config = read_process(Path(__file__).resolve().parents[2] / "process-content/0.12/process.json")[0]["experience"]
         root = PurePosixPath("processes/sample/1")
         self.reader = SimpleNamespace(
             index=root / "index.html", files={},
+            mascot_profiles=config["mascots"],
             enablers={"jatai": {"nome": "Jataí"}, "ai-assisted": {"nome": "IA-assisted"}},
             enabler_inverse={"jatai": {"B": ["B.1"], "A": []}, "ai-assisted": {"C": ["C.1"]}},
             enabler_guidance={"A": {"jatai": {"texto": "Reusar <componentes>."}}},

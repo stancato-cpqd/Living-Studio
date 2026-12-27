@@ -138,6 +138,8 @@ class ProcessReader:
         self.registry = None
         self.flow_management = None
         self.presentation = model.get("presentation", {})
+        self.experience = model.get("experience", {})
+        self.mascot_profiles = self.experience.get("mascots", {})
         self.process = model["processo"]
         self.structure = model["estrutura"]
         self.catalog = model["catalogo"]
@@ -159,6 +161,7 @@ class ProcessReader:
             row["atividade_id"]: (macro["secao_id"], row["heading_bloco_id"])
             for macro in self.macro_index.values() for row in macro["subatividades"]
         }
+        self.enabler_ai_blocks = model.get("habilitadores", {}).get("blocos_ia", {})
         self.activity_detail_ids = set()
         for macro in self.macro_index.values():
             for activity in macro["subatividades"]:
@@ -189,7 +192,6 @@ class ProcessReader:
         self.enabler_inverse = enablers.get("inverso", {})
         self.enabler_gains = enablers.get("ganhos", {})
         self.enabler_process_guidance = enablers.get("orientacoes_processo", {})
-        self.enabler_ai_blocks = enablers.get("blocos_ia", {})
         self.enabler_index = root / "habilitadores" / "index.html"
         self.enabler_pages = {key: self.enabler_index.parent / (segment(key) + ".html") for key in self.enablers}
         # Insert new orientations immediately after the original IA block, or before
@@ -486,7 +488,7 @@ class ProcessReader:
                 flows.append(key)
             elif text.startswith("aplicabilidade:"):
                 applicability.append(key)
-            elif AI_PREFIX.match(text):
+            elif key in self.enabler_ai_blocks:
                 assisted.append(key)
             else:
                 narrative.append(key)
@@ -521,7 +523,8 @@ class ProcessReader:
                 flush()
                 target, macro = self.enabler_after[key]
                 if not (macro and (page == self.index or self.show_responsibility_badges)):
-                    content = guidance_html(self, page, target, exclude=() if macro else ("ai-assisted",),
+                    exclude = tuple(k for k, entry in self.enabler_guidance.get(target, {}).items() if entry.get("blocos")) if not macro else ()
+                    content = guidance_html(self, page, target, exclude=exclude,
                                             macro=macro, prefix=id_prefix)
                     output.append(guidance_group("".join(enabler_items) + content, level=3 if macro else 4))
                     enabler_items.clear()
@@ -907,7 +910,7 @@ class ProcessReader:
         rows = []
         key = artifact["id"]
         for aid in dict.fromkeys(i["atividade_id"] for i in artifact.get("interacoes", [])):
-            focus = activity_focus(self.activities[aid], self.artifacts, self.roles, self.relevance.get(aid))
+            focus = self.focus_activity(aid)
             eligible = focus["inputs"] if input_only else focus["results"] + focus["other_results"]
             if key not in eligible:
                 continue
@@ -1318,6 +1321,11 @@ class ProcessReader:
                             f' — {escape(r["tipo"])}: {escape(r["condicao"])}</li>' for r in graph.get("relacoes", []))
         operational = section("Regras e relações do processo", ("<ul>" + rules + policies + relations + "</ul>") if rules or policies or relations else "")
         return exports + operational + section("Macroatividades", '<ul class="directory-grid">' + "".join(cards) + "</ul>")
+
+    def focus_activity(self, aid):
+        return activity_focus(self.activities[aid], self.artifacts, self.roles,
+                              self.relevance.get(aid),
+                              policy=self.experience.get("activityFocus", {}).get(aid))
 
     def render(self):
         origin = ((self.process["nome"], self.index),)

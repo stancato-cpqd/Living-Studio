@@ -72,14 +72,15 @@ def compile_journey(path, workspace, flow=None):
         # The pinned author CLI detects packages by the .journey.json suffix.
         # Adapt the folder format at this boundary, not inside the compiler.
         compiler_input = path.resolve()
-        if flow is not None:
+        if flow is not None and flow.replay_policy is not None:
             from tools.journey_player.flow_profile import install_replay_profile
             ref = install_replay_profile(compiler, flow)
             options = data.get("options", {})
-            if options.get("workflow") not in (None, ref):
-                raise ValueError("Jornada FLSA não pode substituir o workflow da revisão vinculada")
+            legacy = flow.replay_policy.get("legacyWorkflowRefs", {}).get(flow.reader.process["versao_proposta"])
+            if options.get("workflow") not in (None, ref, legacy):
+                raise ValueError("Jornada vinculada não pode substituir o workflow da revisão vinculada")
             compiler_input = work / "input.journey.json"
-            compiler_input.write_text(json.dumps({**data, "options": {**options, "workflow": ref}},
+            compiler_input.write_text(json.dumps({**data, "options": {"terminology": flow.replay_policy["terminology"], **options, "workflow": ref}},
                                                 ensure_ascii=False), encoding="utf-8")
         elif path.name == "journey.json":
             compiler_input = work / "input.journey.json"
@@ -407,16 +408,13 @@ def build_journeys(source, output, *, process_entry=None, process_reader=None):
                 if links:
                     if process_reader is None:
                         if standalone_registry is None:
-                            from tools.process_studio.releases import Registry
-                            standalone_registry = Registry(ROOT / "process-content/releases.json")
+                            from tools.process_studio.catalog import ProcessCatalog
+                            standalone_registry = ProcessCatalog(ROOT / "process-content/releases.json")
                         registry = standalone_registry
                     else:
                         registry = process_reader
-                    if hasattr(registry, "readers"):
-                        if links["processId"] == registry.identity:
-                            reader = registry.readers.get(links["processVersion"])
-                            if reader is None:
-                                raise ValueError("Revisão vinculada indisponível")
+                    if hasattr(registry, "lookup"):
+                        reader = registry.lookup(links)
                     else:
                         reader = registry
                 # Validate before compilation and use the exact validated
@@ -462,7 +460,8 @@ def build_journeys(source, output, *, process_entry=None, process_reader=None):
             json.dumps(flow_reports, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     for journey_id, page in pages.items():
         page = apply_journey_selector(page, cards, journey_id)
-        page = apply_process_link(page, process_entry)
+        entry = process_reader.journey_entry(journey_id) if hasattr(process_reader, "journey_entry") else process_entry
+        page = apply_process_link(page, entry)
         if scene_links[journey_id]:
             page = decorate_scene_links(page, journey_id, scene_links[journey_id])
             if hasattr(process_reader, "decorate"):

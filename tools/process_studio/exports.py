@@ -131,7 +131,7 @@ class ProcessExports:
                 if block in reader.enabler_after:
                     target, macro = reader.enabler_after[block]
                     for enabler, entry in reader.enabler_guidance.get(target, {}).items():
-                        if not macro and enabler == "ai-assisted":
+                        if not macro and entry.get("blocos"):
                             continue  # already present in the source paragraph above
                         title = reader.enablers[enabler]["nome"]
                         if enabler in reader.enabler_gains.get(target, {}):

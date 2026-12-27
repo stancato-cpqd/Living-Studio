@@ -37,14 +37,20 @@
     const name = actor.link.getAttribute('aria-label').replace('Abrir ficha de ', '');
     actor.link.title = name + ' — ' + point.label;
     actor.link.querySelector('.map-mascot-tooltip span').textContent = point.label;
-    for (const station of stations.values()) station.classList.toggle(visitClass(actor), station.dataset.station === point.station && visible);
+    for (const station of stations.values()) {
+      station.classList.toggle(visitClass(actor), station.dataset.station === point.station && visible);
+      const shadows = actors.filter(item => station.classList.contains(visitClass(item)))
+        .map((item, i) => `0 0 0 ${2 * (i + 1)}px ${item.link.dataset.mascotHighlight}`);
+      if (shadows.length) station.style.setProperty('--mascot-visit-shadow', shadows.join(', '));
+      else station.style.removeProperty('--mascot-visit-shadow');
+    }
   }
   const random = (min, max) => min + Math.random() * (max - min);
   const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
   const bounded = (x, y) => ({x: clamp(x, 9, 91), y: clamp(y, 2.5, 97.5)});
   const ease = t => t * t * (3 - 2 * t);
-  const isBee = actor => actor.link.dataset.mapMascot === 'jatai';
-  const restTime = actor => isBee(actor) ? random(1100, 3000) : random(1800, 3800);
+  const isAgile = actor => actor.link.dataset.mascotMotion === 'agile';
+  const restTime = actor => isAgile(actor) ? random(1100, 3000) : random(1800, 3800);
 
   function nextStation(actor) {
     // Visit each applicable station once per round, without following the process order.
@@ -60,7 +66,7 @@
     const ratio = world.clientWidth / (world.clientHeight || 1) || 1;
     const dx = b.x - a.x, dy = (b.y - a.y) / ratio;
     const length = Math.hypot(dx, dy) || 1;
-    const bend = clamp(length * .35, 5, isBee(actor) ? 19 : 12);
+    const bend = clamp(length * .35, 5, isAgile(actor) ? 19 : 12);
     const side = Math.random() < .5 ? -1 : 1;
     const bow = (fraction, amount) => bounded(
       a.x + dx * fraction - dy / length * amount,
@@ -69,7 +75,7 @@
     const d = bow(.72, side * random(-.65, 1.1) * bend);
     return {
       next, orbit: false,
-      duration: clamp(Math.hypot(dx, b.y - a.y) * random(85, 125) * (isBee(actor) ? .85 : 1.15), 2400, 10000),
+      duration: clamp(Math.hypot(dx, b.y - a.y) * random(85, 125) * (isAgile(actor) ? .85 : 1.15), 2400, 10000),
       sample(t) {
         const s = 1 - t;
         return {x: s ** 3 * a.x + 3 * s ** 2 * t * c.x + 3 * s * t ** 2 * d.x + t ** 3 * b.x,
@@ -91,7 +97,7 @@
     if (Math.hypot(ux, uy) < 4) return null;
     const flatten = random(.48, .68), direction = Math.random() < .5 ? -1 : 1;
     return {
-      next, orbit: true, duration: isBee(actor) ? random(2300, 3600) : random(3400, 4900),
+      next, orbit: true, duration: isAgile(actor) ? random(2300, 3600) : random(3400, 4900),
       sample(t) {
         const angle = direction * Math.PI * 2 * t;
         const point = bounded(cx + 100 * (ux * Math.cos(angle) - uy * flatten * Math.sin(angle)) / width,
@@ -139,7 +145,7 @@
       imageState(actor, 'Travel', actor.direction);
       if (actor.progress === 1) {
         // Occasionally circle an applicable station before settling at its visit point.
-        const loop = !motion.orbit && Math.random() < (isBee(actor) ? .55 : .35) ? orbit(actor, motion.next) : null;
+        const loop = !motion.orbit && Math.random() < (isAgile(actor) ? .55 : .35) ? orbit(actor, motion.next) : null;
         if (loop) { actor.motion = loop; actor.progress = 0; }
         else finishVisit(actor, motion.next);
       }

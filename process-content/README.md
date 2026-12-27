@@ -111,3 +111,97 @@ identifica o nome formal quando difere. Uma denominação normativa nova exige
 revisão CalVer própria. `legacyIds` preserva rotas removidas sem cadastrar um
 tipo de ticket duplicado. A fonte complementar de esclarecimentos explícitos
 pode ser registrada em `sourceNote` sem atribuir páginas não documentadas.
+
+## Catálogo de processos independentes (fundação #179)
+
+Para homologação local, `--registry` aceita um manifesto separado conforme
+`contracts/process-catalog.schema.json`. Exemplo de estrutura (o segundo
+registro é apenas ilustrativo):
+
+```json
+{
+  "schemaVersion": 1,
+  "processes": [
+    {"processId": "CPQD-DESENVOLVER-SOFTWARE", "registry": "releases.json"},
+    {"processId": "EXEMPLO", "registry": "families/exemplo/releases.json"}
+  ]
+}
+```
+
+Cada registro mantém o schema v1 de releases, sua própria pasta de versões e
+perfis externos (`raci/`, `relevance/`, `flow-management/`, etc.). A primeira
+família mantém a pasta, os IDs e URLs históricos. Não mover seus snapshots.
+A lista contém somente famílias com ao menos uma revisão publicada e vigente;
+cadastre uma minuta inicial fora do manifesto até a aprovação. Não compartilhe
+a mesma raiz de conteúdo entre famílias; perfis são resolvidos pela raiz da
+família e revisão vinculada. A fonte formal, changelog e extensões declaradas seguem os contratos
+existentes. O mapa pode usar estações sem arte; o perfil visual é opcional
+conforme o incremento descrito abaixo.
+
+```sh
+python tools/build_journey_site.py --registry process-content/catalog.json --output /tmp/living-studio-multi
+python -m tools.process_studio.check_publication /tmp/living-studio-multi --registry process-content/catalog.json
+python -m unittest tools.process_studio.test_catalog
+```
+
+O exemplo não é um manifesto público ativo. O CI de publicação continua
+partindo de `process-content/releases.json`; ativar o catálogo real depende
+dos incrementos restantes da #179 (generalização semântica/presentation,
+homologação de segundo domínio e CI) e de aprovação. O check com base Git
+protege as famílias previamente publicadas, sem alterar vigências. O build
+local não equivale à autorização de publicação.
+
+### Perfil de experiência por processo e revisão (#179, incremento 2)
+
+`experience.json`, opcional na raiz de cada família, segue
+`contracts/process-experience.schema.json`. Identifica a família e associa
+revisões exatas (`revisions`) a políticas nomeadas (`profiles`); revisões sem
+associação não herdam política alguma. O mesmo perfil pode ser reutilizado
+explicitamente entre revisões. Ao mudar a política para uma revisão nova,
+crie outro perfil e associe a revisão; não altere silenciosamente o anterior.
+
+- `activityFocus`: por atividade, lista referências formais de entradas a
+  destacar (`inputs`) e resultados a priorizar (`results`). O adaptador
+  rejeita referências inexistentes ou de direção incorreta. A política é
+  editorial: não cria, remove ou reclassifica operações, condições ou papéis.
+  Na ausência dela o algoritmo genérico usa relevância, obrigatoriedade,
+  operações declaradas e ordem da fonte.
+- `mascots`: opcional por habilitador. Declara personagem da biblioteca
+  (`character`), lado da estação (`side`), variantes WebP locais opcionais
+  (`travel`, `attention`), movimento (`agile` ou `steady`), escala, atraso de
+  animação e cor do destaque. Itinerário é derivado dos vínculos reais do
+  habilitador. Um mesmo ID de habilitador em outro processo não ativa
+  personagem algum. Sem configuração, não há mascote nem controles.
+- Habilitadores não exigem IA-assisted. Qualquer catálogo dedicado usa as
+  fichas e relações declaradas; a extração histórica de parágrafos
+  AI/IA-assisted do processo requer a ficha correspondente explicitamente
+  cadastrada. Ícone `blocks` e tom `neutral` são opções genéricas.
+- `map.json` e `role-map.json` são opcionais para novas famílias, salvo quando
+  explicitamente declarados em `required`. Sem mapa, use a geometria derivada
+  da fonte; sem associação de personagens, papéis continuam consultáveis
+  por nome. Identidades e versões de perfis fornecidos são verificadas.
+  Os snapshots e as extensões obrigatórias do processo vigente permanecem.
+
+A política de experiência de Desenvolver Software foi extraída da implementação
+para as revisões publicadas existentes, sem modificar os JSONs formais. Não ativar o catálogo público antes da homologação.
+
+### Perfil de replay da Gestão do Fluxo
+
+A existência de `flow-management/<versão>.json` não implica que o catálogo
+de referência possa ser usado como workflow do player. Para habilitá-lo,
+crie `flow-management/replay/<catalogId>.json` na mesma família, conforme
+o [schema](../contracts/process-flow-replay.schema.json). Declare o
+`processId`, `catalogId` e as revisões exatas em `revisions`. Cada board
+precisa de um nível e de metadados de suas colunas: IDs, aliases, requisitos
+e flags suportados pelo contrato de workflow v1. Os tipos de ticket,
+rótulos, ordem das colunas e transições são derivados do próprio catálogo.
+Declare `metricsLevel` e a referência registrada de `terminology`.
+`excludedStates`, `workflowByParent`, `createEvents` e
+`transitionEvents` são opcionais e representam convenções explícitas.
+Sem perfil, um catálogo pode ser consultado na documentação, mas eventos de
+ticket vinculados a ele são rejeitados; sem catálogo, os fluxos ilustrativos
+do contrato legado continuam disponíveis. Use um novo ID de catálogo/perfil
+para evoluir regras de revisões futuras; não reescreva políticas históricas.
+
+O perfil existente de FLSA é específico de Desenvolver Software. Uma família
+com o mesmo ID local de catálogo ou de coluna não herda essa política.

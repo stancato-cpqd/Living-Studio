@@ -554,6 +554,8 @@ def attach_flow_management(reader, binding_path):
     schema_validate(binding)
     catalog_path = binding_path.parent / "catalogs" / (binding["catalogId"] + ".json")
     flow = FlowManagement(reader, binding, read_json(catalog_path))
+    from tools.journey_player.flow_profile import load_replay_policy
+    flow.replay_policy = load_replay_policy(flow, binding_path)
     reader.flow_management = flow
     reader.navigation += ((flow.data["title"], flow.index),)
     return flow

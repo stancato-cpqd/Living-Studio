@@ -55,11 +55,13 @@ def process_description(reader):
 
 
 def catalog_model(cards, process_reader):
-    # Registry currently covers one process identity. The projection uses a list
-    # of identities and the journey's explicit bindings; no ownership assumption.
-    readers = [] if process_reader is None else [
-        process_reader.readers[process_reader.current] if hasattr(process_reader, "readers") else process_reader
-    ]
+    # One card for each current reader, independent of the journey bindings.
+    if hasattr(process_reader, "current_readers"):
+        readers = process_reader.current_readers
+    else:
+        readers = [] if process_reader is None else [
+            process_reader.readers[process_reader.current] if hasattr(process_reader, "readers") else process_reader
+        ]
     processes = []
     for reader in readers:
         passages = [{"text": " ".join((row["titulo"], row["texto"])),

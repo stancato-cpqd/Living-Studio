@@ -1,0 +1,247 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "processId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "catalogId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "revisions": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "validationLabel": {
+      "type": "string",
+      "minLength": 1
+    },
+    "metricsLevel": {
+      "type": "string",
+      "minLength": 1
+    },
+    "boards": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "level": {
+            "type": "string",
+            "minLength": 1
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "parentLevel": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "columns": {
+            "type": "object",
+            "minProperties": 3,
+            "additionalProperties": {
+              "type": "object",
+              "required": [
+                "id"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+                },
+                "aliases": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "requires": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "group": {
+                  "type": "string"
+                },
+                "wip": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "childPolicy": {
+                  "enum": [
+                    "active",
+                    "allDone"
+                  ]
+                },
+                "commit": {
+                  "type": "boolean"
+                },
+                "discovery": {
+                  "type": "boolean"
+                },
+                "cancel": {
+                  "type": "boolean"
+                },
+                "testing": {
+                  "type": "boolean"
+                },
+                "decompositionClosed": {
+                  "type": "boolean"
+                },
+                "noOpenDefects": {
+                  "type": "boolean"
+                },
+                "requiredGate": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "level",
+          "label",
+          "parentLevel",
+          "columns"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "excludedStates": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "uniqueItems": true,
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "workflowByParent": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "createEvents": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "item": {
+            "type": "string",
+            "minLength": 1
+          },
+          "parentField": {
+            "type": "string",
+            "minLength": 1
+          },
+          "parentItem": {
+            "type": "string",
+            "minLength": 1
+          },
+          "transient": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "item"
+        ],
+        "additionalProperties": false,
+        "dependentRequired": {
+          "parentField": [
+            "parentItem"
+          ],
+          "parentItem": [
+            "parentField"
+          ],
+          "transient": [
+            "parentField"
+          ]
+        }
+      }
+    },
+    "transitionEvents": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "item": {
+            "type": "string",
+            "minLength": 1
+          },
+          "targets": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "rejectedTargets": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "compressed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "item",
+          "targets"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "terminology": {
+      "type": "string",
+      "minLength": 1
+    },
+    "legacyWorkflowRefs": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "processId",
+    "catalogId",
+    "revisions",
+    "id",
+    "validationLabel",
+    "metricsLevel",
+    "boards",
+    "terminology"
+  ],
+  "additionalProperties": false
+}

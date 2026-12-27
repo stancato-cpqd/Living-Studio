@@ -34,6 +34,7 @@ CRITICAL_TESTS = (
     "tools.journey_player.test_flow_validation",
     "tools.process_studio.test_bpmn",
     "tools.process_studio.test_releases.Releases.test_numeric_order_and_invalid_registry",
+    "tools.process_studio.test_catalog",
     "tools.process_studio.test_execution_graph.ExecutionGraphTests.test_reject_support_sequence_and_unrelated_aggregation",
     "tools.process_studio.test_raci_continuity.RaciContinuityTests.test_registry_rejects_successor_without_explicit_raci",
     "tools.process_studio.test_process_journey_links.FormalLinksTests.test_wrong_version_activity_role_artifact_and_cursor_are_rejected",

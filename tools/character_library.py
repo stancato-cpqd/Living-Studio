@@ -23,11 +23,17 @@ def asset_path(library, relative):
 
 def process_role_characters(process, roles, library=LIBRARY, mapping=None):
     """Resolve only the exact process/version, and reject stale or incomplete mappings."""
-    mapping = mapping or json.loads((library / "process-role-map.json").read_text(encoding="utf-8"))
-    if (mapping["processId"], mapping["processVersion"]) != (process["id"], process["versao_proposta"]):
+    explicit = mapping is not None
+    if not explicit:
+        mapping = json.loads((library / "process-role-map.json").read_text(encoding="utf-8"))
+    if not isinstance(mapping, dict):
+        raise ValueError("Mapeamento de papéis incompatível com processo ou biblioteca")
+    if (mapping.get("processId"), mapping.get("processVersion")) != (process["id"], process["versao_proposta"]):
+        if explicit:
+            raise ValueError("Mapeamento de papéis incompatível com processo ou versão")
         return {}
     version, characters = read_catalog(library)
-    if mapping["libraryVersion"] != version or set(mapping["roles"]) != set(roles):
+    if mapping.get("libraryVersion") != version or not isinstance(mapping.get("roles"), dict) or set(mapping["roles"]) != set(roles):
         raise ValueError("Mapeamento de papéis incompatível com processo ou biblioteca")
     result = {}
     for role, ids in mapping["roles"].items():

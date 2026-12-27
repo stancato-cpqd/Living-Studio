@@ -654,7 +654,7 @@ def read_process(source):
     for name in ("presentation", "role-map"):
         file = source.with_name(name + ".json")
         if file.exists():
-            model[name] = json.loads(file.read_text(), object_pairs_hook=unique_keys, parse_constant=reject_constant)
+            model[name] = object_at(json.loads(file.read_text(), object_pairs_hook=unique_keys, parse_constant=reject_constant), "/" + name)
     role_profiles = source.parent.parent / "role-profiles" / (source.parent.name + ".json")
     if role_profiles.is_file():
         profile = json.loads(role_profiles.read_text(encoding="utf-8-sig"),
@@ -686,6 +686,14 @@ def read_process(source):
         model["raci"] = validate_raci(model, json.loads(
             raci_raw.decode("utf-8-sig"), object_pairs_hook=unique_keys, parse_constant=reject_constant))
         model["sha256_raci"] = report["sha256_raci"] = sha256(raci_raw).hexdigest()
+    experience = source.parent.parent / "experience.json"
+    if experience.is_file():
+        from tools.process_studio.experience import validate_experience
+        experience_raw = experience.read_bytes()
+        model["experience"] = validate_experience(model, json.loads(
+            experience_raw.decode("utf-8-sig"), object_pairs_hook=unique_keys, parse_constant=reject_constant))
+        if model["experience"]:
+            model["sha256_experience"] = report["sha256_experience"] = sha256(experience_raw).hexdigest()
     digest = sha256(raw).hexdigest()
     model["sha256_origem"] = report["sha256_origem"] = digest
     return model, report

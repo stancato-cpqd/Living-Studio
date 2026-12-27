@@ -1,26 +1,20 @@
-"""Validate Jira replay events against the exact revision's FLSA catalog.
+"""Validate replay events against the exact revision's flow catalog.
 
 The replay contract remains versioned independently. Its board column aliases
 are a compatibility vocabulary, not a second set of workflow transitions.
 """
 from pathlib import Path
 
-# The historical reducer accepts these IDs as well as its column labels.
-# Resolve those aliases to stable catalog column IDs; rules come from FLSA.
-LEGACY_COLUMNS = {
-    "FL3": dict(zip(("backlog", "ready-discovery", "discovery", "ready-execution", "execution", "done"),
-                    ("backlog", "ready", "analysis", "to-exec", "exec", "closed"))),
-    "FL2": dict(zip(("backlog", "ready", "design", "ready-development", "development",
-                     "ready-homologation", "homologation", "ready-production", "production", "done"),
-                    ("backlog", "ready", "analysis", "to-dev", "dev", "to-hml", "hml",
-                     "to-prod", "prod", "closed"))),
-    "FL1": dict(zip(("backlog", "ready", "implementation", "ready-test", "testing", "done"),
-                    ("backlog", "ready", "implement", "to-test", "testing", "closed"))),
-}
+# Event operations supported by the pinned replay; domain-specific event
+# meanings require explicit policy, never a name-based convention.
+CREATE_EVENTS = {"solution.propose", "defect.find", "experiment.record"}
+TRANSITION_EVENTS = {"initiative.cancel", "solution.decide", "defect.resolve"}
+SPECIAL_EVENTS = CREATE_EVENTS | TRANSITION_EVENTS
+RELATED_EVENTS = {"block.set", "block.clear", "evidence.record", "gate.open", "gate.decide"}
 
 
-def fail(event, message):
-    raise ValueError(f"FLSA {event['id']}: {message}")
+def is_flow_event(kind):
+    return kind.startswith("issue.") or kind in SPECIAL_EVENTS | RELATED_EVENTS
 
 
 def attach_revision_catalog(reader, process_source):
@@ -41,17 +35,28 @@ def validate_jira_flow(scenario, reader, annotations=None):
     flow = getattr(reader, "flow_management", None) if reader is not None else None
     annotations = annotations if annotations is not None else {}
     if not isinstance(annotations, dict):
-        raise ValueError("FLSA: jiraTransitions deve ser um objeto")
+        raise ValueError("Gestão do fluxo: jiraTransitions deve ser um objeto")
     if flow is None:
         if annotations:
-            raise ValueError("FLSA: jiraTransitions exige catálogo da revisão vinculada")
+            raise ValueError("Gestão do fluxo: jiraTransitions exige catálogo da revisão vinculada")
         return {"status": "not-applicable", "reason": "revision-without-catalog" if reader else "unlinked", "events": {}}
+    policy = getattr(flow, "replay_policy", None)
+    if policy is None:
+        if annotations or any(is_flow_event(e["type"]) for e in scenario.get("events", [])):
+            raise ValueError("Gestão do fluxo: eventos exigem perfil de replay explícito da revisão")
+        return {"status": "not-applicable", "reason": "revision-without-replay-profile", "events": {}}
+    def fail(event, message):
+        raise ValueError(f"{policy['validationLabel']} {event['id']}: {message}")
+
     tickets, result, consumed, gates = {}, {}, set(), {}
-    configured = scenario.get("config", {}).get("workflow")
+    from tools.journey_player.flow_profile import replay_profile
+    projected = replay_profile(flow)
+    create_events = policy.get("createEvents", {})
+    transition_events = policy.get("transitionEvents", {})
     workflows = {k: flow.entities[k] for k in flow.by_kind["workflow"]}
     boards = {k: flow.entities[k] for k in flow.by_kind["board"]}
 
-    def create(e, ident, item, parent=None, experiment=False):
+    def create(e, ident, item, parent=None):
         if ident in tickets:
             fail(e, f"ticket duplicado {ident}")
         entity = flow.entities.get(item, {})
@@ -59,9 +64,9 @@ def validate_jira_flow(scenario, reader, annotations=None):
             fail(e, f"tipo de ticket desconhecido {item}")
         candidates = [k for k, row in workflows.items() if item in row["itemIds"]]
         if len(candidates) != 1:
-            # Subtarefa genérica uses the experiment workflow only under Solução.
-            candidates = [k for k in candidates if (k == "wf-experiment") == (experiment or
-                          tickets.get(parent, {}).get("itemId") == "solution")]
+            choices = policy.get("workflowByParent", {}).get(item, {})
+            selected = choices.get(tickets.get(parent, {}).get("itemId"), choices.get("default"))
+            candidates = [k for k in candidates if k == selected]
         if len(candidates) != 1:
             fail(e, f"workflow não confirmado ou ambíguo para {item}")
         wf = candidates[0]
@@ -80,7 +85,7 @@ def validate_jira_flow(scenario, reader, annotations=None):
             m["workflowId"] == ticket["workflowId"] and state in m["stateIds"]
             for m in flow.entities[key]["statusMappings"])]
         if len(found) > 1:
-            raise ValueError("FLSA: estado mapeado a múltiplas colunas")
+            raise ValueError("Gestão do fluxo: estado mapeado a múltiplas colunas")
         return next(iter(found), None)
 
     def state_named(e, ticket, title):
@@ -92,31 +97,30 @@ def validate_jira_flow(scenario, reader, annotations=None):
 
     def destination(e, ticket, value):
         board = boards.get(ticket["boardId"], {})
-        # Custom replay profiles may rename an ID but not its FLSA column.
-        level = board.get("levelId", "").upper()
         label = value
-        if configured:
-            matches = [c["label"] for l in configured["levels"].values()
-                       if ticket["itemId"] in l.get("kinds", []) for c in l["columns"]
-                       if value in (c["id"], c["label"], *c.get("aliases", []))]
-            if len(matches) == 1:
+        spec = policy["boards"].get(ticket["boardId"])
+        if spec:
+            aliases = projected["levels"][spec["level"]]["columns"]
+            matches = [key for key, col in zip(board["columnIds"], aliases)
+                       if value.casefold() in {v.casefold() for v in (col["id"], col["label"], *col["aliases"])}]
+            if len(matches) > 1:
+                fail(e, f"coluna ambígua: {value}")
+            if matches:
                 label = matches[0]
-        else:
-            suffix = LEGACY_COLUMNS.get(level, {}).get(value)
-            candidate = f"{ticket['boardId']}-{suffix}"
-            if suffix and candidate in board.get("columnIds", []):
-                label = candidate
         columns = [key for key in board.get("columnIds", []) if label.casefold() in
                    (key.casefold(), flow.entities[key]["title"].casefold())]
         if columns:
             states = [s for s in flow.states[ticket["workflowId"]] if column(ticket, s) == columns[0]]
             # issue.move ends in the ordinary closed status; cancellation is a
             # distinct event, even though both Jira statuses share one column.
-            states = [s for s in states if flow.states[ticket["workflowId"]][s]["title"].casefold() != "cancelado"]
+            states = [s for s in states if s not in policy.get("excludedStates", {}).get(ticket["workflowId"], [])]
             if len(states) == 1:
                 return states[0]
             fail(e, f"coluna sem estado Jira inequívoco: {value}")
-        return state_named(e, ticket, label)
+        state = state_named(e, ticket, label)
+        if state in policy.get("excludedStates", {}).get(ticket["workflowId"], []):
+            fail(e, "estado não autorizado em movimento ordinário")
+        return state
 
     def move(e, ticket, target, *, compressed=False):
         path = annotations.get(e["id"], [target])
@@ -147,31 +151,23 @@ def validate_jira_flow(scenario, reader, annotations=None):
             continue
         if kind == "issue.create":
             ticket = create(e, ident, p["kind"], p.get("parent"))
-            # The pinned board replay always creates in its first column. A
-            # Failure begins in Iniciar, not Backlog; do not silently relabel it.
-            if ticket["boardId"]:
-                if configured:
-                    levels = [l for l in configured["levels"].values() if p["kind"] in l.get("kinds", [])]
-                    if len(levels) != 1 or destination(e, ticket, levels[0]["columns"][0]["label"]) != ticket["stateId"]:
-                        fail(e, "estado inicial Jira incompatível com a coluna inicial do replay")
-                elif column(ticket, ticket["stateId"]) != boards[ticket["boardId"]]["columnIds"][0]:
-                    fail(e, "estado inicial Jira incompatível com a coluna inicial do replay")
-        elif kind == "solution.propose":
-            ticket = create(e, ident, "solution")
-        elif kind == "defect.find":
-            if tickets.get(p["parent"], {}).get("itemId") != "story":
-                fail(e, "Defeito exige História como pai")
-            ticket = create(e, ident, "defect", p["parent"])
-        elif kind == "experiment.record":
-            if tickets.get(p["solution"], {}).get("itemId") != "solution":
-                fail(e, "Experimento exige Solução")
-            # The old event has no ticket ID; a result is not a move.
-            ticket = create(e, e["id"], "subtask", p["solution"], experiment=True)
-            tickets.pop(e["id"])
-            result[e["id"]] = {"itemId": ticket["itemId"], "workflowId": ticket["workflowId"],
-                               "relatedTicketId": p["solution"]}
-            continue
-        elif kind.startswith("issue.") or kind in ("initiative.cancel", "solution.decide", "defect.resolve", "block.set", "block.clear", "evidence.record", "gate.open", "gate.decide"):
+            if ticket["boardId"] and column(ticket, ticket["stateId"]) != boards[ticket["boardId"]]["columnIds"][0]:
+                fail(e, "estado inicial Jira incompatível com a coluna inicial do replay")
+        elif kind in create_events:
+            spec = create_events[kind]
+            parent = p.get(spec.get("parentField"))
+            if "parentItem" in spec and tickets.get(parent, {}).get("itemId") != spec["parentItem"]:
+                fail(e, f"evento exige pai do tipo {spec['parentItem']}")
+            if spec.get("transient"):
+                ticket = create(e, e["id"], spec["item"], parent)
+                tickets.pop(e["id"])
+                result[e["id"]] = {"itemId": ticket["itemId"], "workflowId": ticket["workflowId"],
+                                   "relatedTicketId": parent}
+                continue
+            ticket = create(e, ident, spec["item"], parent)
+        elif is_flow_event(kind):
+            if kind in SPECIAL_EVENTS and kind not in transition_events:
+                fail(e, f"evento sem mapeamento no perfil: {kind}")
             if kind == "gate.open":
                 ident = p["issue"]
                 gates[p["id"]] = ident
@@ -188,16 +184,15 @@ def validate_jira_flow(scenario, reader, annotations=None):
                 edges = workflows[ticket["workflowId"]]["transitions"]
                 if not any(edge["from"] in (ticket["stateId"], "*") and edge["to"] == target for edge in edges):
                     fail(e, "gate aponta para transição incompatível")
-            elif kind == "initiative.cancel":
-                if ticket["itemId"] != "initiative":
-                    fail(e, "cancelamento de iniciativa exige Iniciativa")
-                path = move(e, ticket, state_named(e, ticket, "Cancelado"))
-            elif kind in ("solution.decide", "defect.resolve"):
-                expected = "solution" if kind == "solution.decide" else "defect"
-                if ticket["itemId"] != expected:
-                    fail(e, f"evento exige {expected}")
-                target = state_named(e, ticket, "Cancelado" if p.get("decision") == "rejected" else "Fechado")
-                path = move(e, ticket, target, compressed=True)
+            elif kind in transition_events:
+                spec = transition_events[kind]
+                if ticket["itemId"] != spec["item"]:
+                    fail(e, f"evento exige {spec['item']}")
+                targets = spec.get("rejectedTargets", spec["targets"]) if p.get("decision") == "rejected" else spec["targets"]
+                target = targets.get(ticket["workflowId"])
+                if target is None:
+                    fail(e, "evento sem destino declarado no workflow")
+                path = move(e, ticket, target, compressed=spec.get("compressed", False))
         else:
             continue
         result[e["id"]] = dict(ticket, ticketId=ident, columnId=column(ticket, ticket["stateId"]))
@@ -212,7 +207,7 @@ def validate_jira_flow(scenario, reader, annotations=None):
                 record = result[created["id"]]
                 result[e["id"]] = {k: record[k] for k in ("ticketId", "itemId", "workflowId")}
     if set(annotations) != consumed:
-        raise ValueError(f"FLSA: jiraTransitions sem evento condensado: {sorted(set(annotations) - consumed)}")
+        raise ValueError(f"{policy['validationLabel']}: jiraTransitions sem evento condensado: {sorted(set(annotations) - consumed)}")
     return {"status": "validated", "catalogId": flow.data["catalogId"],
             "processId": reader.process["id"], "processVersion": reader.process["versao_proposta"],
             "events": result}

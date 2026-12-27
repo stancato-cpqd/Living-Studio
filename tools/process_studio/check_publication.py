@@ -2,31 +2,97 @@
 import json
 from pathlib import Path
 import subprocess
-import sys
+import argparse
 from tools.process_studio.preview import PROCESS_STATES
 from tools.process_studio.releases import published, load, release_states
+from tools.process_studio.catalog import registry_paths
 
 
-def check(site, base=""):
-    path = Path("process-content/releases.json")
-    data = load(path,"process-releases")
-    versions = published(data)
+def check(site, base="", registry=Path("process-content/releases.json")):
+    paths = registry_paths(registry)
     if base and base.strip("0"):
-        old = subprocess.run(["git","show",f"{base}:{path}"],capture_output=True)
-        if old.returncode == 0:
-            previous = json.loads(old.stdout)
-            if previous["processId"] != data["processId"]:
-                raise ValueError("Identidade do processo alterada")
-            for v, row in published(previous).items():
-                if versions.get(v) != row:
-                    raise ValueError(f"Registro publicado alterado: {v}")
-                subprocess.run(["git","diff","--exit-code","--quiet",base,"HEAD","--",f"process-content/{v}"],check=True)
-        else:
-            subprocess.run(["git","rev-parse","--verify",base],check=True)
+        check_history(paths, registry, base)
+    expected = {identity.lower() for identity in paths}
+    actual = {p.name for p in (site / "processes").iterdir() if p.is_dir() and p.name != "static"}
+    if actual != expected:
+        raise ValueError("Conjunto de processos publicado diverge do catálogo")
+    for path in paths.values():
+        check_family(site, path)
+
+
+def read_at_head(path):
+    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else None
+
+
+def check_history(paths, registry, base):
+    """Protect every previously published family at its original content root.
+
+    A first catalog may reference the existing singular release registry; once
+    the catalog exists, the same path must continue to describe its families.
+    """
+    repo = Path(subprocess.check_output(["git", "rev-parse", "--show-toplevel"], text=True).strip())
+    subprocess.run(["git", "rev-parse", "--verify", base], check=True)
+    catalog_path = Path(registry).resolve().relative_to(repo)
+    legacy = Path("process-content/releases.json")
+
+    def read_at(path):
+        result = subprocess.run(["git", "show", f"{base}:{path.as_posix()}"], capture_output=True)
+        return json.loads(result.stdout) if result.returncode == 0 else None
+
+    previous = read_at(catalog_path)
+    if previous is None and catalog_path != legacy:
+        catalog_path, previous = legacy, read_at(legacy)
+    if previous is None:
+        return
+    if "processes" in previous:
+        families = [(row["processId"], catalog_path.parent / row["registry"])
+                    for row in previous["processes"]]
+    else:
+        families = [(previous["processId"], catalog_path)]
+    for identity, old_path in families:
+        if identity not in paths or paths[identity].resolve() != (repo / old_path).resolve():
+            raise ValueError(f"Registro histórico removido ou movido: {identity}")
+        old_data = read_at(old_path)
+        if old_data is None or old_data["processId"] != identity:
+            raise ValueError(f"Registro histórico indisponível: {identity}")
+        versions = published(load(paths[identity], "process-releases"))
+        for v, row in published(old_data).items():
+            if versions.get(v) != row:
+                raise ValueError(f"Registro publicado alterado: {identity}/{v}")
+            subprocess.run(["git", "diff", "--exit-code", "--quiet", base, "HEAD", "--",
+                            (old_path.parent / v).as_posix()], check=True)
+            # A replay policy may be shared by explicitly listed revisions.
+            # Protect effective published policy while allowing an unchanged
+            # policy to opt into a later revision (the first migration is allowed).
+            binding_path = old_path.parent / "flow-management" / f"{v}.json"
+            binding = read_at(binding_path)
+            if binding:
+                policy_path = binding_path.parent / "replay" / (binding["catalogId"] + ".json")
+                previous_policy = read_at(policy_path)
+                if previous_policy and v in previous_policy["revisions"]:
+                    current_binding = read_at_head(repo / binding_path)
+                    current_policy = read_at_head(repo / policy_path)
+                    def effective(policy):
+                        if not policy or v not in policy["revisions"]:
+                            return None
+                        return ({k: value for k, value in policy.items() if k not in ("revisions", "legacyWorkflowRefs")},
+                                policy.get("legacyWorkflowRefs", {}).get(v))
+                    catalog_path = binding_path.parent / "catalogs" / (binding["catalogId"] + ".json")
+                    if (current_binding != binding or effective(current_policy) != effective(previous_policy)
+                            or read_at_head(repo / catalog_path) != read_at(catalog_path)):
+                        raise ValueError(f"Política de replay publicada alterada: {identity}/{v}")
+
+
+def check_family(site, path):
+    data = load(path, "process-releases")
+    versions = published(data)
     states = release_states(versions, data["currentVersion"])
     root = site/"processes"/data["processId"].lower()
     if {p.name for p in root.iterdir() if p.is_dir()} != versions.keys():
         raise ValueError("Conjunto publicado diverge do registro")
+    redirect = f'content="0; url={data["currentVersion"]}/index.html"'
+    if redirect not in (root / "index.html").read_text(encoding="utf8"):
+        raise ValueError("Redirecionamento vigente inválido")
     for v in versions:
         for name in ("index.html","indice.html","historico.html","documentacao.md","documentacao.zip",
                      "processo.bpmn","indice-busca.json","mapa.html","documentacao.html","processo-bpmn.svg"):
@@ -68,5 +134,10 @@ def check(site, base=""):
             raise ValueError("Estado de publicação incorreto")
 
 
-if __name__=="__main__":
-    check(Path(sys.argv[1]),*sys.argv[2:])
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("site", type=Path)
+    parser.add_argument("base", nargs="?", default="")
+    parser.add_argument("--registry", type=Path, default=Path("process-content/releases.json"))
+    args = parser.parse_args()
+    check(args.site, args.base, args.registry)

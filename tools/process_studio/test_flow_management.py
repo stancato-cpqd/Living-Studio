@@ -5,7 +5,7 @@ from pathlib import Path, PurePosixPath
 from types import SimpleNamespace
 import unittest
 
-from jsonschema import ValidationError
+from jsonschema import Draft202012Validator, ValidationError
 from tools.process_studio.flow_management import FlowManagement, context_html, schema_validate
 from tools.process_studio.playbook import phase_flow_context
 
@@ -180,8 +180,11 @@ class FlowManagementTests(unittest.TestCase):
 
     def test_reference_data_and_mappings_are_schema_valid(self):
         root = Path(__file__).resolve().parents[2] / "process-content/flow-management"
-        for path in root.rglob("*.json"):
+        for path in [*root.glob("*.json"), *(root / "catalogs").glob("*.json")]:
             schema_validate(json.loads(path.read_text(encoding="utf8")))
+        schema = json.loads((root.parents[1] / "contracts/process-flow-replay.schema.json").read_text())
+        for path in (root / "replay").glob("*.json"):
+            Draft202012Validator(schema).validate(json.loads(path.read_text(encoding="utf8")))
         # All source-specific references are checked by the normal Registry build.
 
     def test_artifact_presentation_and_representation_modes(self):

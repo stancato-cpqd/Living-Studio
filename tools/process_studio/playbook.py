@@ -8,7 +8,6 @@ import re
 from urllib.parse import quote
 
 from tools.process_studio.artifact_types import artifact_icon
-from tools.process_studio.activity_focus import activity_focus
 from tools.process_studio.guides import context_html as guide_context, links_html as guide_links
 from tools.process_studio.relevance import disclosure
 from tools.process_studio.map_mascots import mascot_avatar
@@ -255,8 +254,7 @@ def phase_focused_activity(reader, key, identifier, prefix, flow_id, description
                            orientation, exceptions, guides):
     """Keep execution visible and disclose additional context in its own section."""
     activity = reader.activities[identifier]
-    focus = activity_focus(activity, reader.artifacts, reader.roles,
-                           reader.relevance.get(identifier))
+    focus = reader.focus_activity(identifier)
 
     def role_group(title, role_ids, *, accountable=None, note=None):
         links = phase_role_links(reader, role_ids, identifier, key, classify=False, accountable=accountable)

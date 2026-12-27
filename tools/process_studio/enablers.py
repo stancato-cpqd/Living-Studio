@@ -7,6 +7,7 @@ import re
 from tools.process_studio.preview import href
 
 DRAWINGS = {
+    "blocks": '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="8.5" y="14" width="7" height="7" rx="1"/>',
     "sparkles": '<path d="M9 2l1.8 5.2L16 9l-5.2 1.8L9 16l-1.8-5.2L2 9l5.2-1.8ZM19 12v6m-3-3h6M19 2v4m-2-2h4"/>',
     "bee": '<ellipse cx="12" cy="14" rx="4" ry="6"/><path d="M8 12C1 13 1 4 5 5c3 0 5 4 5 4m6 3c7 1 7-8 3-7-3 0-5 4-5 4M8.3 13h7.4m-7.2 3.5h7M10 8 8 4m6 4 2-4m-4 16v2"/>',
 }
@@ -41,13 +42,19 @@ def index_enablers(model, profile):
                 fail(f"{key}: lista {field} inválida")
         if row.get("icone") not in DRAWINGS:
             fail(f"{key}: ícone desconhecido")
-        if row.get("tom") not in ("violet", "amber"):
+        if row.get("tom") not in ("violet", "amber", "neutral"):
             fail(f"{key}: tom desconhecido")
         catalog[key] = row
-    if "ai-assisted" not in catalog:
-        fail("o catálogo deve preservar IA-assisted")
     macros = {m["macroatividade_id"]: m for m in model["indices_semanticos"].get("macroatividades", [])}
     activities = {a["atividade_id"]: a for m in macros.values() for a in m["subatividades"]}
+    blocks = model["estrutura"]["blocos"]
+    # The legacy extraction convention is opt-in via its declared enabler and
+    # existing source paragraphs. A same-named enabler without those paragraphs
+    # is treated like any other declared capability.
+    legacy_ai_targets = {target for target, activity in activities.items()
+                         if "ai-assisted" in catalog and any(
+                             AI_PREFIX.match(blocks[b].get("texto", "").strip())
+                             for b in activity.get("conteudo_bloco_ids", ()))}
     guidance = profile.get("orientacoes", {})
     if not isinstance(guidance, dict) or set(guidance) - (macros.keys() | activities.keys()):
         fail("orientação em atividade ou macroatividade inexistente")
@@ -55,7 +62,7 @@ def index_enablers(model, profile):
     for target, refs in guidance.items():
         if not isinstance(refs, dict) or not refs or set(refs) - catalog.keys():
             fail(f"{target}: referência de habilitador inválida")
-        if target in activities and "ai-assisted" in refs:
+        if target in legacy_ai_targets and "ai-assisted" in refs:
             fail(f"{target}: IA-assisted já é extraída dos blocos formais")
         if not all(isinstance(v, str) and v.strip() for v in refs.values()):
             fail(f"{target}: orientação vazia")
@@ -68,14 +75,13 @@ def index_enablers(model, profile):
     gain_index = {}
     for target, refs in gains.items():
         if (not isinstance(refs, dict) or not refs or set(refs) - catalog.keys()
-                or "ai-assisted" in refs or set(refs) & result.get(target, {}).keys()):
+                or (target in legacy_ai_targets and "ai-assisted" in refs) or set(refs) & result.get(target, {}).keys()):
             fail(f"{target}: referência de ganho inválida ou duplicada")
         if not all(isinstance(v, str) and v.strip() for v in refs.values()):
             fail(f"{target}: ganho vazio")
         gain_index[target] = {key: {"texto": value} for key, value in refs.items()}
         result.setdefault(target, {}).update(gain_index[target])
 
-    blocks = model["estrutura"]["blocos"]
     process_refs = profile.get("orientacoes_processo", {})
     if not isinstance(process_refs, dict) or set(process_refs) - activities.keys():
         fail("orientação do processo em atividade inexistente")
@@ -83,7 +89,7 @@ def index_enablers(model, profile):
     used_blocks = set()
     for target, refs in process_refs.items():
         if (not isinstance(refs, dict) or not refs or set(refs) - catalog.keys()
-                or "ai-assisted" in refs):
+                or (target in legacy_ai_targets and "ai-assisted" in refs)):
             fail(f"{target}: referência de orientação do processo inválida")
         for key, block_id in refs.items():
             if (not isinstance(block_id, str) or block_id in used_blocks
@@ -108,7 +114,7 @@ def index_enablers(model, profile):
     for target, activity in activities.items():
         for block in activity.get("conteudo_bloco_ids", []):
             text = blocks[block].get("texto", "").strip()
-            if AI_PREFIX.match(text):
+            if "ai-assisted" in catalog and AI_PREFIX.match(text):
                 ai_blocks[block] = target
                 entry = result.setdefault(target, {}).setdefault("ai-assisted", {"texto": "", "blocos": []})
                 entry["blocos"].append(block)
