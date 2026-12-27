@@ -148,7 +148,7 @@ canvas:active { cursor: grabbing; }
   pointer-events: none;
 }
 
-.marker { width: 10px; height: 10px; background: var(--node-color); flex: 0 0 10px; }
+.marker { width: 10px; height: 10px; background: var(--node-color, var(--color-blue)); flex: 0 0 10px; }
 [data-kind="macro"] { --node-color: var(--color-violet); }
 [data-kind="activity"] { --node-color: var(--color-blue); border-radius: 50%; }
 [data-kind="context"] { --node-color: var(--color-pink); transform: rotate(45deg) scale(.85); }

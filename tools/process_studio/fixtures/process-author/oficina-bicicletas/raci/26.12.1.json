@@ -1,0 +1,18 @@
+{
+  "processId": "oficina-bicicletas",
+  "processVersion": "26.12.1",
+  "accountable": {
+    "REC.1": "RES",
+    "AVAL.1": "RES",
+    "REPAR.1": "RES",
+    "ENTR.1": "RES",
+    "ENTR.2": "RES"
+  },
+  "notes": {
+    "REC.1": "Proposta fictícia de responsabilidade pelo resultado; confirmação normativa pendente.",
+    "AVAL.1": "Proposta fictícia de responsabilidade pelo resultado; confirmação normativa pendente.",
+    "REPAR.1": "Proposta fictícia de responsabilidade pelo resultado; confirmação normativa pendente.",
+    "ENTR.1": "Proposta fictícia de responsabilidade pelo resultado; confirmação normativa pendente.",
+    "ENTR.2": "Proposta fictícia de responsabilidade pelo resultado; confirmação normativa pendente."
+  }
+}

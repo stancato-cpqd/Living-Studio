@@ -1,0 +1,578 @@
+{
+  "format": "soft-glass.process-links/2",
+  "processId": "CPQD-DESENVOLVER-SOFTWARE",
+  "processVersion": "26.12.18",
+  "journeyId": "reserva-salas-flsa",
+  "scope": [
+    {
+      "activityId": "D.1",
+      "status": "represented",
+      "reason": "Atividade demonstrada no recorte fictício."
+    },
+    {
+      "activityId": "D.2",
+      "status": "represented",
+      "reason": "Atividade demonstrada no recorte fictício."
+    },
+    {
+      "activityId": "D.3",
+      "status": "represented",
+      "reason": "Atividade demonstrada no recorte fictício."
+    },
+    {
+      "activityId": "D.4",
+      "status": "represented",
+      "reason": "Atividade demonstrada no recorte fictício."
+    },
+    {
+      "activityId": "A.1",
+      "status": "represented",
+      "reason": "Atividade demonstrada no recorte fictício."
+    },
+    {
+      "activityId": "A.2",
+      "status": "represented",
+      "reason": "Atividade demonstrada no recorte fictício."
+    },
+    {
+      "activityId": "A.5",
+      "status": "represented",
+      "reason": "Atividade demonstrada no recorte fictício."
+    },
+    {
+      "activityId": "P.1",
+      "status": "represented",
+      "reason": "Atividade demonstrada no recorte fictício."
+    },
+    {
+      "activityId": "P.3",
+      "status": "represented",
+      "reason": "Atividade demonstrada no recorte fictício."
+    },
+    {
+      "activityId": "P.4",
+      "status": "represented",
+      "reason": "Atividade demonstrada no recorte fictício."
+    },
+    {
+      "activityId": "S.2",
+      "status": "represented",
+      "reason": "Atividade demonstrada no recorte fictício."
+    },
+    {
+      "activityId": "I.1",
+      "status": "represented",
+      "reason": "Atividade demonstrada no recorte fictício."
+    },
+    {
+      "activityId": "I.2",
+      "status": "represented",
+      "reason": "Atividade demonstrada no recorte fictício."
+    },
+    {
+      "activityId": "I.3",
+      "status": "represented",
+      "reason": "Atividade demonstrada no recorte fictício."
+    },
+    {
+      "activityId": "I.4",
+      "status": "represented",
+      "reason": "Atividade demonstrada no recorte fictício."
+    },
+    {
+      "activityId": "V.3",
+      "status": "represented",
+      "reason": "Atividade demonstrada no recorte fictício."
+    },
+    {
+      "activityId": "V.5",
+      "status": "represented",
+      "reason": "Atividade demonstrada no recorte fictício."
+    },
+    {
+      "activityId": "R.1",
+      "status": "represented",
+      "reason": "Atividade demonstrada no recorte fictício."
+    },
+    {
+      "activityId": "R.2",
+      "status": "represented",
+      "reason": "Atividade demonstrada no recorte fictício."
+    },
+    {
+      "activityId": "R.3",
+      "status": "represented",
+      "reason": "Atividade demonstrada no recorte fictício."
+    },
+    {
+      "activityId": "R.4",
+      "status": "represented",
+      "reason": "Atividade demonstrada no recorte fictício."
+    },
+    {
+      "activityId": "R.5",
+      "status": "represented",
+      "reason": "Atividade demonstrada no recorte fictício."
+    }
+  ],
+  "actorRoles": {
+    "produto": "RS",
+    "analista": "AN",
+    "arquiteto": "AR",
+    "dev": "DEV",
+    "qa": "QA",
+    "fluxo": "GF",
+    "plataforma": "PL"
+  },
+  "instances": {
+    "INI-001": "ART-002",
+    "SOL-001": "ART-003",
+    "DOC-001": "ART-004",
+    "EPI-001": "ART-007",
+    "HIS-001": "ART-008",
+    "DOC-002": "ART-016",
+    "DOC-003": "ART-039",
+    "DOC-004": "ART-042",
+    "DOC-005": "ART-047"
+  },
+  "contextualInstances": {},
+  "jiraTransitions": {
+    "EV-009": [
+      "s1",
+      "s2",
+      "s3",
+      "s4",
+      "s5"
+    ],
+    "EV-043": [
+      "s1",
+      "s2",
+      "s3",
+      "s4"
+    ]
+  },
+  "scenes": [
+    {
+      "beatId": "B-001",
+      "activityId": "D.1",
+      "roleId": null,
+      "artifactIds": [
+        "ART-001",
+        "ART-002"
+      ],
+      "actions": []
+    },
+    {
+      "beatId": "B-002",
+      "activityId": "D.1",
+      "roleId": "RS",
+      "artifactIds": [
+        "ART-002"
+      ],
+      "actions": [
+        {
+          "eventId": "EV-001",
+          "instanceId": "INI-001",
+          "operation": "C"
+        }
+      ]
+    },
+    {
+      "beatId": "B-003",
+      "activityId": "D.1",
+      "roleId": null,
+      "artifactIds": [
+        "ART-002"
+      ],
+      "actions": []
+    },
+    {
+      "beatId": "B-004",
+      "activityId": "D.1",
+      "roleId": null,
+      "artifactIds": [
+        "ART-002"
+      ],
+      "actions": []
+    },
+    {
+      "beatId": "B-005",
+      "activityId": "D.2",
+      "roleId": "RS",
+      "artifactIds": [
+        "ART-003",
+        "ART-005"
+      ],
+      "actions": [
+        {
+          "eventId": "EV-007",
+          "instanceId": "SOL-001",
+          "operation": "C"
+        }
+      ]
+    },
+    {
+      "beatId": "B-006",
+      "activityId": "D.3",
+      "roleId": null,
+      "artifactIds": [
+        "ART-003",
+        "ART-005",
+        "ART-006"
+      ],
+      "actions": []
+    },
+    {
+      "beatId": "B-007",
+      "activityId": "D.4",
+      "roleId": "RS",
+      "artifactIds": [
+        "ART-003",
+        "ART-006"
+      ],
+      "actions": []
+    },
+    {
+      "beatId": "B-008",
+      "activityId": "D.4",
+      "roleId": null,
+      "artifactIds": [
+        "ART-004",
+        "ART-003"
+      ],
+      "actions": [
+        {
+          "eventId": "EV-010",
+          "instanceId": "DOC-001",
+          "operation": "C"
+        },
+        {
+          "eventId": "EV-011",
+          "instanceId": "DOC-001",
+          "operation": "V"
+        }
+      ]
+    },
+    {
+      "beatId": "B-009",
+      "activityId": "D.4",
+      "roleId": null,
+      "artifactIds": [
+        "ART-007",
+        "ART-003"
+      ],
+      "actions": [
+        {
+          "eventId": "EV-012",
+          "instanceId": "EPI-001",
+          "operation": "C"
+        }
+      ]
+    },
+    {
+      "beatId": "B-010",
+      "activityId": "D.4",
+      "roleId": null,
+      "artifactIds": [
+        "ART-002",
+        "ART-003",
+        "ART-004",
+        "ART-007"
+      ],
+      "actions": []
+    },
+    {
+      "beatId": "B-011",
+      "activityId": "A.1",
+      "roleId": null,
+      "artifactIds": [
+        "ART-007",
+        "ART-004"
+      ],
+      "actions": []
+    },
+    {
+      "beatId": "B-012",
+      "activityId": "A.2",
+      "roleId": null,
+      "artifactIds": [
+        "ART-007",
+        "ART-008"
+      ],
+      "actions": []
+    },
+    {
+      "beatId": "B-013",
+      "activityId": "A.2",
+      "roleId": null,
+      "artifactIds": [
+        "ART-007",
+        "ART-008"
+      ],
+      "actions": [
+        {
+          "eventId": "EV-021",
+          "instanceId": "HIS-001",
+          "operation": "C"
+        }
+      ]
+    },
+    {
+      "beatId": "B-014",
+      "activityId": "A.5",
+      "roleId": null,
+      "artifactIds": [
+        "ART-008",
+        "ART-010"
+      ],
+      "actions": []
+    },
+    {
+      "beatId": "B-015",
+      "activityId": "P.1",
+      "roleId": "AR",
+      "artifactIds": [
+        "ART-016",
+        "ART-007"
+      ],
+      "actions": [
+        {
+          "eventId": "EV-025",
+          "instanceId": "DOC-002",
+          "operation": "C"
+        }
+      ]
+    },
+    {
+      "beatId": "B-016",
+      "activityId": "P.3",
+      "roleId": null,
+      "artifactIds": [
+        "ART-016",
+        "ART-008"
+      ],
+      "actions": []
+    },
+    {
+      "beatId": "B-017",
+      "activityId": "P.4",
+      "roleId": null,
+      "artifactIds": [
+        "ART-008",
+        "ART-033",
+        "ART-034"
+      ],
+      "actions": []
+    },
+    {
+      "beatId": "B-018",
+      "activityId": "S.2",
+      "roleId": null,
+      "artifactIds": [
+        "ART-022",
+        "ART-026"
+      ],
+      "actions": []
+    },
+    {
+      "beatId": "B-019",
+      "activityId": "I.1",
+      "roleId": null,
+      "artifactIds": [
+        "ART-008"
+      ],
+      "actions": []
+    },
+    {
+      "beatId": "B-020",
+      "activityId": "I.1",
+      "roleId": null,
+      "artifactIds": [
+        "ART-008"
+      ],
+      "actions": []
+    },
+    {
+      "beatId": "B-021",
+      "activityId": "I.1",
+      "roleId": null,
+      "artifactIds": [
+        "ART-008"
+      ],
+      "actions": []
+    },
+    {
+      "beatId": "B-022",
+      "activityId": "I.1",
+      "roleId": "DEV",
+      "artifactIds": [
+        "ART-008",
+        "ART-027"
+      ],
+      "actions": []
+    },
+    {
+      "beatId": "B-023",
+      "activityId": "I.2",
+      "roleId": null,
+      "artifactIds": [
+        "ART-008",
+        "ART-036"
+      ],
+      "actions": []
+    },
+    {
+      "beatId": "B-024",
+      "activityId": "I.3",
+      "roleId": null,
+      "artifactIds": [
+        "ART-027",
+        "ART-028"
+      ],
+      "actions": []
+    },
+    {
+      "beatId": "B-025",
+      "activityId": "I.4",
+      "roleId": null,
+      "artifactIds": [
+        "ART-008",
+        "ART-029",
+        "ART-032"
+      ],
+      "actions": []
+    },
+    {
+      "beatId": "B-026",
+      "activityId": "V.3",
+      "roleId": "QA",
+      "artifactIds": [
+        "ART-008",
+        "ART-035"
+      ],
+      "actions": []
+    },
+    {
+      "beatId": "B-027",
+      "activityId": "V.3",
+      "roleId": null,
+      "artifactIds": [
+        "ART-008",
+        "ART-039"
+      ],
+      "actions": []
+    },
+    {
+      "beatId": "B-028",
+      "activityId": "V.3",
+      "roleId": null,
+      "artifactIds": [
+        "ART-008",
+        "ART-039"
+      ],
+      "actions": []
+    },
+    {
+      "beatId": "B-029",
+      "activityId": "V.3",
+      "roleId": "QA",
+      "artifactIds": [
+        "ART-008",
+        "ART-039"
+      ],
+      "actions": [
+        {
+          "eventId": "EV-044",
+          "instanceId": "DOC-003",
+          "operation": "C"
+        }
+      ]
+    },
+    {
+      "beatId": "B-030",
+      "activityId": "V.5",
+      "roleId": null,
+      "artifactIds": [
+        "ART-008",
+        "ART-039"
+      ],
+      "actions": []
+    },
+    {
+      "beatId": "B-031",
+      "activityId": "R.1",
+      "roleId": null,
+      "artifactIds": [
+        "ART-042",
+        "ART-008"
+      ],
+      "actions": [
+        {
+          "eventId": "EV-049",
+          "instanceId": "DOC-004",
+          "operation": "C"
+        }
+      ]
+    },
+    {
+      "beatId": "B-032",
+      "activityId": "R.2",
+      "roleId": null,
+      "artifactIds": [
+        "ART-042",
+        "ART-044",
+        "ART-046"
+      ],
+      "actions": []
+    },
+    {
+      "beatId": "B-033",
+      "activityId": "R.3",
+      "roleId": "QA",
+      "artifactIds": [
+        "ART-042",
+        "ART-047"
+      ],
+      "actions": [
+        {
+          "eventId": "EV-050",
+          "instanceId": "DOC-005",
+          "operation": "C"
+        }
+      ]
+    },
+    {
+      "beatId": "B-034",
+      "activityId": "R.4",
+      "roleId": null,
+      "artifactIds": [
+        "ART-042",
+        "ART-047",
+        "ART-048"
+      ],
+      "actions": []
+    },
+    {
+      "beatId": "B-035",
+      "activityId": "R.5",
+      "roleId": null,
+      "artifactIds": [
+        "ART-007",
+        "ART-042",
+        "ART-047",
+        "ART-048"
+      ],
+      "actions": []
+    },
+    {
+      "beatId": "B-036",
+      "activityId": "R.5",
+      "roleId": null,
+      "artifactIds": [
+        "ART-007",
+        "ART-042"
+      ],
+      "actions": []
+    }
+  ]
+}

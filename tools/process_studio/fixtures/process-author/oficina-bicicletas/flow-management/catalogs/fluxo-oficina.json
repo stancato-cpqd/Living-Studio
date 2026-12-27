@@ -1,0 +1,281 @@
+{
+  "schemaVersion": 1,
+  "catalogId": "fluxo-oficina",
+  "title": "Gestão local do atendimento",
+  "description": "Referência local opcional de acompanhamento de pedidos.",
+  "referenceStatus": "Proposta fictícia, não aprovada",
+  "formalTitle": "Atender consertos de bicicletas (minuta fictícia)",
+  "source": {
+    "title": "Briefing fictício de homologação",
+    "sha256": "4c8697355fa075c334f7dcdf76f8c0c7e1d41b9b6a58bc30122730a43104096a",
+    "pages": "Sem paginação; briefing textual."
+  },
+  "formalSections": [
+    "sec-aval",
+    "sec-entr"
+  ],
+  "guides": [
+    "registro-conferencia"
+  ],
+  "groups": [
+    {
+      "id": "profile",
+      "title": "Perfis",
+      "itemLabel": "Perfil"
+    },
+    {
+      "id": "level",
+      "title": "Níveis",
+      "itemLabel": "Nível"
+    },
+    {
+      "id": "board",
+      "title": "Quadros",
+      "itemLabel": "Quadro"
+    },
+    {
+      "id": "column",
+      "title": "Colunas",
+      "itemLabel": "Coluna"
+    },
+    {
+      "id": "item",
+      "title": "Tipos de registros",
+      "itemLabel": "Tipo"
+    },
+    {
+      "id": "workflow",
+      "title": "Fluxos",
+      "itemLabel": "Fluxo"
+    },
+    {
+      "id": "policy",
+      "title": "Políticas propostas",
+      "itemLabel": "Política"
+    }
+  ],
+  "entities": [
+    {
+      "id": "perfil-local",
+      "kind": "profile",
+      "title": "Oficina comunitária",
+      "description": "Organização visual opcional dos pedidos.",
+      "sourcePages": [],
+      "sourceNote": "Proposta ilustrativa baseada no briefing fictício de homologação."
+    },
+    {
+      "id": "nivel-atendimento",
+      "kind": "level",
+      "title": "Atendimento",
+      "description": "Um nível local, sem hierarquia de desenvolvimento de software.",
+      "sourcePages": [],
+      "sourceNote": "Proposta ilustrativa baseada no briefing fictício de homologação."
+    },
+    {
+      "id": "pedido",
+      "kind": "item",
+      "title": "Pedido de conserto",
+      "description": "Registro de acompanhamento, distinto do resultado técnico.",
+      "sourcePages": [],
+      "sourceNote": "Proposta ilustrativa baseada no briefing fictício de homologação.",
+      "itemType": "ticket"
+    },
+    {
+      "id": "wf-pedido",
+      "kind": "workflow",
+      "title": "Encaminhamento do pedido",
+      "description": "Estados locais para acompanhamento.",
+      "sourcePages": [],
+      "sourceNote": "Proposta ilustrativa baseada no briefing fictício de homologação.",
+      "itemIds": [
+        "pedido"
+      ],
+      "states": [
+        {
+          "id": "novo",
+          "title": "Recebido"
+        },
+        {
+          "id": "avaliacao",
+          "title": "Em avaliação"
+        },
+        {
+          "id": "reparo",
+          "title": "Em reparo"
+        },
+        {
+          "id": "conferencia",
+          "title": "Em conferência"
+        },
+        {
+          "id": "devolvido",
+          "title": "Devolvido"
+        }
+      ],
+      "transitions": [
+        {
+          "from": "novo",
+          "to": "avaliacao"
+        },
+        {
+          "from": "avaliacao",
+          "to": "reparo"
+        },
+        {
+          "from": "avaliacao",
+          "to": "conferencia"
+        },
+        {
+          "from": "reparo",
+          "to": "conferencia"
+        },
+        {
+          "from": "conferencia",
+          "to": "devolvido"
+        }
+      ]
+    },
+    {
+      "id": "quadro-local",
+      "kind": "board",
+      "title": "Quadro opcional de pedidos",
+      "description": "Visão de acompanhamento dos encaminhamentos.",
+      "sourcePages": [],
+      "sourceNote": "Proposta ilustrativa baseada no briefing fictício de homologação.",
+      "profileId": "perfil-local",
+      "levelId": "nivel-atendimento",
+      "columnIds": [
+        "col-novo",
+        "col-avaliacao",
+        "col-reparo",
+        "col-conferencia",
+        "col-devolvido"
+      ],
+      "itemIds": [
+        "pedido"
+      ]
+    },
+    {
+      "id": "col-novo",
+      "kind": "column",
+      "title": "Recebido",
+      "description": "Estado visual do encaminhamento; não substitui evidência formal.",
+      "sourcePages": [],
+      "sourceNote": "Proposta ilustrativa baseada no briefing fictício de homologação.",
+      "statusMappings": [
+        {
+          "workflowId": "wf-pedido",
+          "stateIds": [
+            "novo"
+          ]
+        }
+      ],
+      "markers": []
+    },
+    {
+      "id": "col-avaliacao",
+      "kind": "column",
+      "title": "Em avaliação",
+      "description": "Estado visual do encaminhamento; não substitui evidência formal.",
+      "sourcePages": [],
+      "sourceNote": "Proposta ilustrativa baseada no briefing fictício de homologação.",
+      "statusMappings": [
+        {
+          "workflowId": "wf-pedido",
+          "stateIds": [
+            "avaliacao"
+          ]
+        }
+      ],
+      "markers": []
+    },
+    {
+      "id": "col-reparo",
+      "kind": "column",
+      "title": "Em reparo",
+      "description": "Estado visual do encaminhamento; não substitui evidência formal.",
+      "sourcePages": [],
+      "sourceNote": "Proposta ilustrativa baseada no briefing fictício de homologação.",
+      "statusMappings": [
+        {
+          "workflowId": "wf-pedido",
+          "stateIds": [
+            "reparo"
+          ]
+        }
+      ],
+      "markers": []
+    },
+    {
+      "id": "col-conferencia",
+      "kind": "column",
+      "title": "Em conferência",
+      "description": "Estado visual do encaminhamento; não substitui evidência formal.",
+      "sourcePages": [],
+      "sourceNote": "Proposta ilustrativa baseada no briefing fictício de homologação.",
+      "statusMappings": [
+        {
+          "workflowId": "wf-pedido",
+          "stateIds": [
+            "conferencia"
+          ]
+        }
+      ],
+      "markers": []
+    },
+    {
+      "id": "col-devolvido",
+      "kind": "column",
+      "title": "Devolvido",
+      "description": "Estado visual do encaminhamento; não substitui evidência formal.",
+      "sourcePages": [],
+      "sourceNote": "Proposta ilustrativa baseada no briefing fictício de homologação.",
+      "statusMappings": [
+        {
+          "workflowId": "wf-pedido",
+          "stateIds": [
+            "devolvido"
+          ]
+        }
+      ],
+      "markers": []
+    },
+    {
+      "id": "politica-registro",
+      "kind": "policy",
+      "title": "Separar estado e resultado",
+      "description": "O quadro não comprova segurança nem execução. Consultar registros formais.",
+      "sourcePages": [],
+      "sourceNote": "Proposta ilustrativa baseada no briefing fictício de homologação."
+    }
+  ],
+  "relations": [
+    {
+      "sourceId": "quadro-local",
+      "targetId": "politica-registro",
+      "label": "Consultar política de registro"
+    }
+  ],
+  "contexts": [
+    {
+      "activityId": "AVAL.1",
+      "entityId": "col-avaliacao",
+      "description": "Acompanhar o encaminhamento sem inferir resultado."
+    },
+    {
+      "activityId": "ENTR.1",
+      "entityId": "col-conferencia",
+      "description": "Consultar o registro de conferência."
+    }
+  ],
+  "references": [
+    {
+      "entityId": "politica-registro",
+      "targetKind": "guide",
+      "targetId": "registro-conferencia"
+    }
+  ],
+  "reconciliation": [
+    "Validar autoridade e nomenclatura com a oficina antes de adoção."
+  ]
+}

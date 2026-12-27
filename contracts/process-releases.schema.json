@@ -50,6 +50,7 @@
             "items": {
               "enum": [
                 "presentation.json",
+                "map.json",
                 "role-map.json",
                 "enablers.json",
                 "artifact-types.json",

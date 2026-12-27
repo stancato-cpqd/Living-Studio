@@ -190,6 +190,22 @@
       ],
       "status": "visual-identity-approved; static asset",
       "animation": "none"
+    },
+    {
+      "id": "jatai-bee",
+      "role": "Jataí (habilitador)",
+      "color": "#D99A20",
+      "body": "assets/characters/jatai-bee/full-body.webp",
+      "avatar": "assets/characters/jatai-bee/avatar.webp",
+      "source": "assets/characters/jatai-bee/identity.md",
+      "dimensions": [
+        800,
+        731
+      ],
+      "status": "visual-identity-approved; static asset",
+      "animation": "none",
+      "displayScale": 0.43,
+      "design": "compact floating robotic bee, amber shell, graphite visor, frosted wings"
     }
   ],
   "scenes": [

@@ -27,7 +27,7 @@ def tour_button(*, process=False):
             f'aria-label="Ajuda" title="Rever tutorial">{HELP}</button>')
 
 
-def studio_header(page, *, process_entry=None, journeys_entry=None, active, settings, actions="", help_button=""):
+def studio_header(page, *, process_entry=None, journeys_entry=None, active, settings, actions="", help_button="", home_entry=None):
     def item(label, target):
         current = ' aria-current="page"' if label == active else ""
         if target is None:
@@ -36,8 +36,12 @@ def studio_header(page, *, process_entry=None, journeys_entry=None, active, sett
         cls = "studio-tab studio-process-link" if label == "Processos" else "studio-tab"
         return f'<a class="{cls}" href="{url}"{current}>{label}</a>'
 
+    brand = '<span class="studio-global-brand">CPQD</span>'
+    if home_entry is not None:
+        url = escape(relpath(home_entry, page.parent), quote=True)
+        brand = (f'<a class="studio-global-brand studio-home-link" href="{url}" aria-label="Início do Living Studio" title="Início do Living Studio">'
+                 '<svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10h-6v-6H9v6H3z"/></svg><span>CPQD</span></a>')
     return (f'<header class="studio-global-bar" data-studio="{active}">'
-            '<span class="studio-global-brand">CPQD</span>'
-            '<nav aria-label="Navegação global" class="studio-global-nav">'
+            + brand + '<nav aria-label="Navegação global" class="studio-global-nav">'
             + item("Processos", process_entry) + item("Jornadas", journeys_entry)
             + f'</nav><div class="studio-global-actions">{actions}{help_button}{settings}</div></header>')

@@ -242,6 +242,7 @@ html[data-sg-theme="dark"] .action-published { color: #f6c8e8; background: #5635
 
 /* Strategic enablers share the same outline icon language in both themes. */
 .enabler-icon { flex: 0 0 auto; vertical-align: middle; width: 1.35em; height: 1.35em; }
+.enabler-neutral { color: var(--sg-secondary); }
 .enabler-violet { color: #a78bfa; }
 .enabler-amber { color: #fbbf24; }
 html[data-sg-theme="light"] .enabler-violet { color: #6d28d9; }

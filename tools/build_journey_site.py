@@ -11,7 +11,8 @@ from uuid import uuid4
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from tools.journey_player.build import build_journeys, write_entry
+from tools.journey_player.build import build_journeys
+from tools.journey_player.institutional_entry import write_entry
 from tools.process_studio.apply_release import apply_publication_state
 from tools.process_studio.preview import href, write_process_files
 from tools.process_studio.adapter import read_process
@@ -22,7 +23,7 @@ from tools.studio_navigation import FAVICON, favicon_link
 def write_journey_site(source, output, process_reader=None):
     process_entry = process_reader.index if process_reader is not None else None
     cards = build_journeys(source, output, process_entry=process_entry, process_reader=process_reader)
-    write_entry(output, cards, process_entry=process_entry)
+    write_entry(output, cards, process_reader=process_reader)
     (output / FAVICON).write_bytes((ROOT / "design-system" / FAVICON).read_bytes())
     (output / ".nojekyll").touch()
     return len(cards)
@@ -57,7 +58,7 @@ def write_site_update(output):
     for page in output.rglob("*.html"):
         content = page.read_bytes()
         if b"</head>" not in content:
-            continue  # The root entry redirects to a journey and has an implicit head.
+            continue  # Legacy pages without an explicit head.
         directory = page.parent.relative_to(output).as_posix()
         assets = (
             f'<link rel="stylesheet" href="{relpath("site-update.css", directory)}?v={version}">\n'
@@ -73,23 +74,25 @@ def build(source, output, *, process_source=None, map_profile=None, process_rele
     if preview_relationship_map and registry is None:
         raise ValueError("--preview-relationship-map requer --registry")
     if registry:
-        from tools.process_studio.releases import Registry
+        from tools.process_studio.catalog import ProcessCatalog
         if process_source or process_release or map_profile or output.exists():
             raise ValueError("Use o registro isoladamente com uma pasta nova")
-        readers = Registry(registry)
+        readers = ProcessCatalog(registry)
         output.parent.mkdir(parents=True, exist_ok=True)
         with TemporaryDirectory(dir=output.parent) as temp:
             staged = Path(temp) / "site"
             count = write_journey_site(source, staged, readers)
             files, assets = readers.render()
             write_process_files(staged, files, extra_assets=assets)
-            write_site_update(staged)
-            write_process_redirect(staged, readers.index)
             if preview_relationship_map:
                 from tools.process_studio.relationship_map import write_preview
                 write_preview(staged, readers)
+            write_site_update(staged)
+            for family in readers.registries.values():
+                write_process_redirect(staged, family.index)
             staged.rename(output)
-        print(f"{count} jornadas, {len(readers.readers)} versões.")
+        print(f"{count} jornadas, {len(readers.registries)} processos, "
+              f"{sum(len(f.readers) for f in readers.registries.values())} versões.")
         return
     if process_source is None:
         if map_profile is not None:
@@ -105,6 +108,8 @@ def build(source, output, *, process_source=None, map_profile=None, process_rele
         if process_release is not None:
             apply_publication_state(model["processo"], process_release)
         reader = ProcessReader(model, map_profile, journeys_entry=PurePosixPath("index.html"))
+        from tools.journey_player.flow_validation import attach_revision_catalog
+        attach_revision_catalog(reader, process_source)
         output.parent.mkdir(parents=True, exist_ok=True)
         # Expose the combined directory only after both modules have been written.
         with TemporaryDirectory(prefix=".living-studio-", dir=output.parent) as temporary:

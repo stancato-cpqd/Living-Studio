@@ -19,7 +19,7 @@ def schemas():
     with TemporaryDirectory() as work:
         compiler = prepare_compiler(COMPILER_REVISIONS[("soft-glass.journey/1", 1, "1.2")], Path(work))
         schema = json.loads((compiler.parent.parent / "contracts/scenario.schema.json").read_text())
-        scenario = json.loads((ROOT / "journeys/piloto-narrador.journey.json").read_text())["scenario"]
+        scenario = json.loads((ROOT / "archive/journey-regression/piloto-narrador.journey.json").read_text())["scenario"]
         validator = Draft202012Validator(schema)
         validator.validate(scenario)
         for kind, speaker in [("narration", "product-lead"), ("dialogue", None), ("invalid", None)]:
@@ -87,10 +87,10 @@ def detached_visual():
         root = Path(temp)
         folder = root / "source" / "pilot-detached-narrator"
         (folder / "scenes").mkdir(parents=True)
-        package = json.loads((ROOT / "journeys/piloto-narrador.journey.json").read_text())
+        package = json.loads((ROOT / "archive/journey-regression/piloto-narrador.journey.json").read_text())
         package["scenario"].update(id=folder.name, speechBubble="detached")
         (folder / "journey.json").write_text(json.dumps(package, ensure_ascii=False))
-        source = next((ROOT / "journeys/piloto-visual-arquitetura/scenes").glob("*.webp"))
+        source = next((ROOT / "archive/journey-regression/piloto-visual-arquitetura/scenes").glob("*.webp"))
         target = folder / "scenes/narration-r1.webp"
         target.write_bytes(source.read_bytes())
         with Image.open(target) as image:

@@ -17,10 +17,25 @@ class ActivityFocusTests(unittest.TestCase):
         cls.artifacts = {a["id"]: a for a in catalog["artefatos"]}
         cls.roles = [r["id"] for r in catalog["papeis"]]
         cls.activities = {a["id"]: a for m in catalog["macroatividades"] for a in m["subatividades"]}
+        from tools.process_studio.adapter import read_process
+        cls.policy = read_process(ROOT / VERSION / "process.json")[0]["experience"]["activityFocus"]
         cls.relevance = json.loads((ROOT / "relevance" / f"{VERSION}.json").read_text(encoding="utf-8"))["contexts"]
 
     def focus(self, aid):
-        return activity_focus(self.activities[aid], self.artifacts, self.roles, self.relevance[aid])
+        return activity_focus(self.activities[aid], self.artifacts, self.roles, self.relevance[aid], policy=self.policy.get(aid))
+
+    def test_local_ids_do_not_inherit_another_process_focus(self):
+        # R.5 / ART-047 happen to match the historical software identifiers.
+        activity = {"id": "R.5", "fluxo_artefatos": [
+            {"artefato_id": "ART-047", "papeis_fluxo": ["entrada"]}]}
+        artifacts = {"ART-047": {"interacoes": []}}
+        relevance = {"artifacts": {"primary": [], "secondary": ["ART-047"]}}
+        default = activity_focus(activity, artifacts, (), relevance)
+        self.assertEqual(default["inputs"], [])
+        self.assertEqual(default["other_inputs"], ["ART-047"])
+        explicit = activity_focus(activity, artifacts, (), relevance, policy={"inputs": ["ART-047"]})
+        self.assertEqual(explicit["inputs"], ["ART-047"])
+        self.assertEqual(explicit["other_inputs"], [])
 
     def test_partitions_every_link_and_role_without_duplication(self):
         self.assertEqual(len(self.activities), 32)
@@ -108,16 +123,34 @@ class InverseFocusTests(unittest.TestCase):
         self.assertIn('class="phase-role-accountable" aria-label="Revisor técnico, responde pelo resultado"',
                       files[r.index])
         self.assertIn('class="phase-role-executor"', files[r.index])
-        for historical in registry.readers.values():
-            if historical is not r:
-                self.assertIsNone(historical.raci_page)
-                self.assertNotIn('class="phase-role-accountable"', files[historical.index])
+        for version, edition in registry.readers.items():
+            # RACI must exist in the edition that introduced it and every
+            # published descendant, regardless of which edition is current.
+            ancestor = version
+            while ancestor and ancestor != VERSION:
+                ancestor = registry.rows[ancestor].get("previousVersion")
+            with self.subTest(version=version):
+                if ancestor == VERSION:
+                    self.assertIsNotNone(edition.raci_page)
+                    self.assertEqual(edition.accountable.keys(), edition.activities.keys())
+                    self.assertIn('href="' + href(edition.document_index, edition.raci_page) + '"',
+                                  files[edition.document_index])
+                    edition_matrix = files[edition.raci_page]
+                    self.assertEqual(edition_matrix.count('class="raci-mark raci-mark-a"'),
+                                     len(edition.activities) + 1)
+                    for aid in edition.activities:
+                        self.assertIn(f'id="raci-{aid}"', edition_matrix)
+                    self.assertIn('class="phase-role-accountable"', files[edition.index])
+                    self.assertIn('class="phase-role-executor"', files[edition.index])
+                else:
+                    self.assertIsNone(edition.raci_page)
+                    self.assertNotIn('class="phase-role-accountable"', files[edition.index])
 
     def test_artifact_results_keep_formal_assignments(self):
         from tools.process_studio.activity_focus import DECISION_TYPES
         r = self.reader
         for aid, activity in r.activities.items():
-            focus = activity_focus(activity, r.artifacts, r.roles, r.relevance.get(aid))
+            focus = r.focus_activity(aid)
             for key in focus["results"] + focus["other_results"]:
                 for rid in r.roles:
                     actual = r.result_responsibilities(rid, aid, key)

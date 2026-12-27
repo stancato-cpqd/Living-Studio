@@ -1,4 +1,4 @@
 interface:
-  display_name: "Soft Glass Workflow Designer"
-  short_description: "Modele quadros, estados e transições para jornadas"
-  default_prompt: "Avalie se minha jornada precisa de quadro visível e proponha um workflow compatível quando fizer sentido."
+  display_name: "Living Studio Workflow Designer"
+  short_description: "Modele gestão de fluxo formal ou simulação"
+  default_prompt: "Avalie se o processo ou jornada precisa de Gestão do Fluxo ou quadro de simulação e proponha uma configuração explícita."

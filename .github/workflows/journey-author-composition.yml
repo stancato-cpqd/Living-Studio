@@ -5,6 +5,8 @@ on:
     paths:
       - 'skills/soft-glass-journey-author/**'
       - 'contracts/visual-composition/**'
+      - 'archive/journey-regression/desenvolver-software.journey.json'
+      - 'archive/journey-regression/piloto-visual-arquitetura/**'
       - 'engine/prerendered.py'
       - 'tools/journey_player/prerendered_bubbles.*'
       - '.github/workflows/journey-author-composition.yml'
@@ -13,6 +15,8 @@ on:
     paths:
       - 'skills/soft-glass-journey-author/**'
       - 'contracts/visual-composition/**'
+      - 'archive/journey-regression/desenvolver-software.journey.json'
+      - 'archive/journey-regression/piloto-visual-arquitetura/**'
       - 'engine/prerendered.py'
       - 'tools/journey_player/prerendered_bubbles.*'
       - '.github/workflows/journey-author-composition.yml'
@@ -30,7 +34,7 @@ jobs:
       - name: Validate editorial sidecar
         run: |
           python skills/soft-glass-journey-author/scripts/validate_shared.py --check
-          python skills/soft-glass-journey-author/scripts/test_composition.py journeys/desenvolver-software.journey.json
+          python skills/soft-glass-journey-author/scripts/test_composition.py archive/journey-regression/desenvolver-software.journey.json
           cmp contracts/visual-composition/composition.schema.json skills/soft-glass-journey-author/references/composition.schema.json
       - name: Verify bundled site validator
         run: |

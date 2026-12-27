@@ -13,7 +13,7 @@ Proposta de revisão da versão 26.12.16 para a [issue #133](https://github.com/
 
 O inventário da base contém 34 seções, 3.168 blocos ativos, 12 papéis, 48 artefatos, 162 verbetes, 19 guias e 2 habilitadores. Além das mudanças documentadas no CSV, falta revisar as orientações e os critérios específicos ainda pendentes, as fichas de papéis e os demais textos ativos da documentação, do glossário, dos guias e da interface. As narrações já publicadas requerem revisão editorial das respectivas jornadas em seu fluxo de versionamento.
 
-O registro mantém **26.12.16** como versão vigente enquanto **26.12.17** está em revisão. Para conferir o texto novo, simule a promoção em um registro local, conforme o [fluxo de publicação](../process-content/README.md#publicação-multiversão). A promoção depende de aceite editorial e funcional dos responsáveis pelo processo.
+O registro mantém **26.12.16** como versão vigente. A **26.12.17** fica disponível para consulta no seletor de versões. O [fluxo de publicação](../process-content/README.md#publicação-multiversão) define como alterar a versão vigente.
 
 ## Narrações para revisar na próxima versão da jornada piloto
 

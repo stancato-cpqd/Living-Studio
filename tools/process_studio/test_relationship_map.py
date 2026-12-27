@@ -1,10 +1,14 @@
 import json
 from pathlib import Path
 import tempfile
+import shutil
 import unittest
 
 from tools.process_studio.relationship_map import PAGE, project, write_preview
-from tools.process_studio.releases import Registry
+from tools.process_studio.catalog import ProcessCatalog
+from tools.process_studio.authoring import simulated_registry, validate_manifest, write
+from tools.process_studio.relationship_graph import RelationshipGraph
+from tools.build_journey_site import build
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -13,12 +17,14 @@ ROOT = Path(__file__).resolve().parents[2]
 class RelationshipMapTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.registry = Registry(ROOT / "process-content" / "releases.json")
+        cls.catalog = ProcessCatalog(ROOT / "process-content" / "releases.json")
+        cls.registry, = cls.catalog.registries.values()
 
     def test_revisions_include_every_entity_and_close_every_edge(self):
         for version, reader in self.registry.readers.items():
             with self.subTest(version=version):
                 model = project(reader)
+                self.assertEqual((model["processId"], model["processVersion"]), (reader.process["id"], version))
                 nodes = {row["key"]: row for row in model["nodes"]}
                 self.assertEqual(len(nodes), len(reader.macros) + len(reader.activities) +
                                  len(reader.roles) + len(reader.artifacts) + len(reader.enablers))
@@ -42,18 +48,30 @@ class RelationshipMapTests(unittest.TestCase):
                 for key, node in enablers.items():
                     self.assertEqual(node["url"], f"habilitadores/{key}.html")
                     self.assertEqual(node["fields"]["Propósito"], reader.enablers[key]["proposito"])
-                expected = {(f"enabler:{key}", f"{'macro' if target in reader.macros else 'activity'}:{target}"): entry
-                            for target, entries in reader.enabler_guidance.items() for key, entry in entries.items()}
-                edges = {(edge["start"], edge["end"]): edge for edge in model["edges"]
-                         if edge["kind"] == "enabler-guidance"}
-                self.assertEqual(edges.keys(), expected.keys())
-                for endpoints, entry in expected.items():
-                    edge = edges[endpoints]
-                    self.assertFalse(edge["directed"])
-                    record, = edge["records"]
-                    self.assertEqual(record["fields"]["Orientação"], entry["texto"])
-                    self.assertEqual(record["fields"].get("Blocos de origem"), entry.get("blocos"))
-                    self.assertTrue(record["source"].startswith("process.json" if entry.get("blocos") else "enablers.json"))
+                for kind, index, field in (
+                    ("enabler-guidance", reader.enabler_guidance, "Orientação"),
+                    ("enabler-gain", reader.enabler_gains, "Ganho"),
+                    ("enabler-process-guidance", reader.enabler_process_guidance, "Orientação do processo"),
+                ):
+                    expected = {(f"enabler:{key}",
+                                 next(node["key"] for node in model["nodes"]
+                                      if node["id"] == target and node["kind"] in ("activity", "macro", "context"))): entry
+                                for target, entries in index.items() for key, entry in entries.items()
+                                if kind != "enabler-guidance" or key not in reader.enabler_gains.get(target, {})}
+                    edges = {(edge["start"], edge["end"]): edge for edge in model["edges"] if edge["kind"] == kind}
+                    self.assertEqual(edges.keys(), expected.keys())
+                    for endpoints, entry in expected.items():
+                        edge = edges[endpoints]
+                        self.assertFalse(edge["directed"])
+                        record, = edge["records"]
+                        self.assertEqual(record["fields"][field], entry["texto"])
+                        self.assertEqual(record["fields"].get("Blocos de origem"), entry.get("blocos"))
+                        if kind == "enabler-gain":
+                            self.assertIn("ganhos[", record["source"])
+                        elif kind == "enabler-process-guidance":
+                            self.assertIn(entry["bloco"], record["source"])
+                        else:
+                            self.assertTrue(record["source"].startswith("process.json" if entry.get("blocos") else "enablers.json"))
 
     def test_preserves_operation_context_and_directed_input(self):
         reader = self.registry.readers[self.registry.current]
@@ -72,7 +90,20 @@ class RelationshipMapTests(unittest.TestCase):
         self.assertTrue(any(record["fields"].get("Responsabilidade") == "executa"
                             and record["fields"].get("Artefato") == "ART-001"
                             for record in assignment["records"]))
-        self.assertTrue(any(record["source"] == "raci.accountable[D.1]" for record in assignment["records"]))
+        self.assertFalse(any(record["source"].startswith("raci.") for record in assignment["records"]))
+        self.assertTrue(any(record["basis"] == "derived" for record in assignment["records"]))
+        for version, current in self.registry.readers.items():
+            graph = project(current)
+            actual = {(edge["start"], edge["end"]) for edge in graph["edges"]
+                      if edge["kind"] == "accountability"}
+            expected = {(f"role:{rid}", next(node["key"] for node in graph["nodes"]
+                                             if node["id"] == aid and node["kind"] in ("activity", "context")))
+                        for aid, rid in current.accountable.items()}
+            self.assertEqual(actual, expected, version)
+            by_activity = {edge["end"].split(":", 1)[1]: edge["records"][0]["fields"]
+                           for edge in graph["edges"] if edge["kind"] == "accountability"}
+            for aid, note in current.raci_notes.items():
+                self.assertEqual(by_activity[aid]["Nota de responsabilidade"], note)
 
     def test_preview_only_creates_its_own_routes(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -81,7 +112,7 @@ class RelationshipMapTests(unittest.TestCase):
                 index = output / reader.index
                 index.parent.mkdir(parents=True)
                 index.write_text("Página existente", encoding="utf-8")
-            write_preview(output, self.registry)
+            write_preview(output, self.catalog)
             for version, reader in self.registry.readers.items():
                 with self.subTest(version=version):
                     self.assertEqual((output / reader.index).read_text(encoding="utf-8"), "Página existente")
@@ -89,6 +120,71 @@ class RelationshipMapTests(unittest.TestCase):
                     self.assertIn('content="noindex, nofollow"', page)
                     embedded = page.split('<script id="graph-data" type="application/json">')[1].split("</script>")[0]
                     self.assertEqual(json.loads(embedded), project(reader))
+
+    def test_independent_family_preview_and_public_build_isolation(self):
+        # Use the already-approved authoring fixture, simulated in temporary storage
+        # (never promote the source registry). The IDs/architecture differ from CPQD.
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            family = root / "oficina"
+            shutil.copytree(ROOT / "tools/process_studio/fixtures/process-author/oficina-bicicletas", family)
+            write(family / "releases.json", simulated_registry(family, validate_manifest(family)))
+            from tools.process_studio.test_catalog import family as make_family
+            make_family(root / "events", "eventos", "Eventos")
+            catalog_path = root / "catalog.json"
+            write(catalog_path, {"schemaVersion": 1, "processes": [
+                {"processId": "oficina-bicicletas", "registry": "oficina/releases.json"},
+                {"processId": "eventos", "registry": "events/releases.json"},
+            ]})
+            catalog = ProcessCatalog(catalog_path)
+            source = root / "journeys"
+            source.mkdir()
+            public, preview = root / "public", root / "preview"
+            build(source, public, registry=catalog_path)
+            build(source, preview, registry=catalog_path, preview_relationship_map=True)
+            def files(directory):
+                return {p.relative_to(directory) for p in directory.rglob("*") if p.is_file()}
+            public_files = files(public)
+            added = files(preview) - public_files
+            self.assertEqual({p for p in added if p.suffix == ".html"},
+                             {Path(r.index.with_name(PAGE)) for f in catalog.registries.values() for r in f.readers.values()})
+            self.assertFalse(any("relationship-map" in str(p) or p.name == PAGE for p in public_files))
+            self.assertTrue(all((preview / p).exists() for p in public_files))
+            # Ignore only the intentionally unique build marker.
+            old_version = json.loads((public / "site-version.json").read_text())["version"].encode()
+            new_version = json.loads((preview / "site-version.json").read_text())["version"].encode()
+            for path in public_files:
+                self.assertEqual((public / path).read_bytes().replace(old_version, b"BUILD"),
+                                 (preview / path).read_bytes().replace(new_version, b"BUILD"), str(path))
+            for identity, registry in catalog.registries.items():
+                for version, reader in registry.readers.items():
+                    page = preview / reader.index.with_name(PAGE)
+                    html = page.read_text()
+                    graph = project(reader)
+                    self.assertEqual(graph["processId"], identity)
+                    self.assertEqual(graph["processVersion"], version)
+                    self.assertTrue(graph["nodes"])
+                    self.assertFalse(any(n["id"] == "D.1" for n in graph["nodes"]))
+                    self.assertNotIn("26.12.2/mapa-3d.html", html)
+                    for node in graph["nodes"]:
+                        self.assertTrue((page.parent / node["url"].split("#")[0]).is_file(), node)
+                    for other in registry.readers:
+                        if other != version:
+                            self.assertIn(f"../{other}/mapa-3d.html", html)
+
+    def test_graph_builder_rejects_orphans_and_deduplicates_records(self):
+        graph = RelationshipGraph("local", "1")
+        key = graph.node("macro", "M", "Macro", "index.html", {})
+        with self.assertRaises(ValueError):
+            graph.node("macro", "M", "Outra", "index.html", {})
+        with self.assertRaises(ValueError):
+            graph.relate("hierarchy", key, "activity:missing", "source")
+        child = graph.node("activity", "A", "Atividade", "index.html", {})
+        for _ in range(2):
+            graph.relate("hierarchy", key, child, "source", directed=True)
+        graph.relate("hierarchy", key, child, "other", directed=True, basis="derived")
+        edge, = graph.export()["edges"]
+        self.assertEqual(len(edge["records"]), 2)
 
 
 if __name__ == "__main__":

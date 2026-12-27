@@ -369,7 +369,9 @@
         home.dispatchEvent(new CustomEvent('playbook:activate', {detail: {
           estacao: phase.dataset.stationDetail, atividade: activity, bloco: block,
         }}));
-        if (link.matches('[data-station-open]')) phase.querySelectorAll('details').forEach(item => { item.open = true; });
+        if (link.matches('[data-station-open]')) phase.querySelectorAll('details').forEach(item => {
+          item.open = !item.matches('.flow-disclosure');
+        });
         return;
       }
     }

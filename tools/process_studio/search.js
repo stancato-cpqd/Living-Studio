@@ -89,7 +89,7 @@
     meta.className = 'record-id';
     meta.textContent = row.tipo + ' · ' + row.id;
     const title = document.createElement('span');
-    title.className = 'card-title';
+    title.className = row.tipo === 'Ticket' ? 'card-title flow-ticket-result' : 'card-title';
     title.textContent = row.titulo;
     a.append(meta, title);
     if (row.texto) {
@@ -119,7 +119,7 @@
     })
     .then(rows => {
       const results = rows
-        .filter(row => !filter?.value || row.tipo === filter.value)
+        .filter(row => !filter?.value || row.tipo === filter.value || row.grupoFluxo === filter.value)
         .map(row => ({row, rank: score(row)}))
         .filter(entry => entry.rank !== null)
         .sort((a, b) => a.rank - b.rank);

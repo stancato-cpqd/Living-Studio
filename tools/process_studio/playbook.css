@@ -46,7 +46,11 @@ body:has(.playbook-home) .page-heading { display: none; }
   min-height: calc(100svh - var(--studio-bar-height) - var(--playbook-find-height));
 }
 @media (min-width: 840px) {
+  body:has(.playbook-home) .shell { padding-block-end: 0; }
   .playbook-home .map-layout {
+    block-size: calc(100dvh - var(--studio-bar-height) - var(--playbook-find-height) - var(--release-notice-height));
+    min-block-size: 0;
+    grid-template-rows: minmax(0, 1fr);
     transition: grid-template-columns 440ms cubic-bezier(.2, .65, .25, 1);
   }
   .playbook-home .map-layout:has([data-map-selection]:not([hidden])) {
@@ -55,8 +59,13 @@ body:has(.playbook-home) .page-heading { display: none; }
   .playbook-home .map-sidebar {
     position: relative;
     z-index: 1;
+    overscroll-behavior-y: contain;
     margin-inline-start: -10px;
     box-shadow: -8px 0 24px #10082824;
+  }
+  .playbook-home .map-layout .map-viewport {
+    block-size: 100%;
+    min-block-size: 0;
   }
   .playbook-home .map-layout:has(.map-sidebar[hidden]) {
     transition: none;
@@ -169,7 +178,6 @@ body:has(.playbook-home) .page-heading { display: none; }
   border-bottom: 0;
   border-start-start-radius: 24px;
   background: linear-gradient(145deg, #302048f7, #140d2afa 60%);
-  max-height: calc(100svh - var(--studio-bar-height) - var(--playbook-find-height));
   overflow: auto;
   scrollbar-width: thin;
   scrollbar-color: #7b6899 transparent;
@@ -183,7 +191,7 @@ body:has(.playbook-home) .page-heading { display: none; }
   padding: 0;
 }
 .playbook-home .map-sidebar:has([data-map-selection]:not([hidden])) .playbook-directory { display: none; }
-.playbook-home :is(.phase-heading, .playbook-directory h1) {
+.playbook-home .phase-heading {
   position: sticky;
   z-index: 1;
   inset-block-start: var(--playbook-title-top);
@@ -191,9 +199,10 @@ body:has(.playbook-home) .page-heading { display: none; }
   padding: 6px var(--playbook-sidebar-gutter);
   background: var(--sg-canvas);
 }
-.playbook-home :is(.playbook-directory, [data-station-detail]) :is(a, button, summary, [id]):not(.playbook-back) {
+.playbook-home [data-station-detail] :is(a, button, summary, [id]):not(.playbook-back) {
   scroll-margin-block-start: 4.5rem;
 }
+.playbook-directory a { scroll-margin-block-start: 8rem; }
 .playbook-home .playbook-back {
   display: grid;
   flex: none;
@@ -399,8 +408,8 @@ html[data-sg-theme="light"] .phase-split { color: white; }
 .map-definition-tooltip strong { display: block; color: var(--playbook-accent); }
 
 .playbook-home a { color: inherit; }
-.playbook-directory h1 {
-  margin-block: -6px 4px;
+.playbook-panel-header h1 {
+  margin: 2px 0 0;
   font: 700 1.375rem/1.2 var(--font-sans);
   letter-spacing: -.04em;
 }
@@ -419,6 +428,18 @@ html[data-sg-theme="light"] .phase-split { color: white; }
   justify-content: space-between;
   gap: 4px 12px;
   min-width: 0;
+}
+.map-sidebar:has(:is([data-map-selection], [data-find-preview]):not([hidden])) .playbook-panel-header h1 {
+  display: none;
+}
+.map-sidebar:not(:has(:is([data-map-selection], [data-find-preview]):not([hidden]))) .playbook-panel-header {
+  position: sticky;
+  z-index: 2;
+  inset-block-start: var(--playbook-title-top);
+  margin-block-start: calc(-1 * var(--playbook-sidebar-top-padding));
+  margin-inline: calc(-1 * var(--playbook-sidebar-gutter));
+  padding: 12px var(--playbook-sidebar-gutter);
+  background: var(--sg-canvas);
 }
 .playbook-panel-header .release-nav { position: static; margin: 0; max-width: 100%; }
 .playbook-panel-header .release-picker > summary {
@@ -592,8 +613,8 @@ html[data-sg-theme="light"] .phase-split { color: white; }
   }
   .playbook-home .map-sidebar {
     --playbook-sidebar-gutter: 1rem;
+    --playbook-sidebar-top-padding: 1rem;
     --playbook-title-top: calc(var(--studio-bar-height) + var(--release-notice-height) + var(--playbook-find-height));
-    max-height: none;
     overflow: visible;
     padding: var(--playbook-sidebar-gutter);
     border-inline-start: 0;
@@ -620,6 +641,8 @@ html[data-sg-theme="light"] .phase-split { color: white; }
   text-decoration: none;
 }
 :is(.playbook-context-links, .playbook-support-links) a + a { border-top: 1px solid var(--sg-border); }
+/* Keep resource rows aligned when one item has no secondary count label. */
+.playbook-support-links a { min-height: 72px; }
 :is(.playbook-context-links, .playbook-support-links) a:hover { background: color-mix(in srgb, var(--playbook-accent) 8%, var(--sg-surface)); }
 :is(.playbook-context-links, .playbook-support-links) svg { width: 22px; height: 22px; flex: none; fill: none; stroke: var(--playbook-accent); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .playbook-reference-label { display: grid; gap: 3px; min-width: 0; flex: 1; }
@@ -869,9 +892,9 @@ html .playbook-home .phase-activity-roles .phase-roles a.phase-role-executor {
   display: flex; gap: 8px; align-items: center; margin: 0 0 6px;
   font: 650 1rem/1.4 var(--font-sans); color: var(--sg-text);
 }
-.playbook-home .phase-activity :is(.phase-activity-roles,.activity-artifacts,.phase-focused-inputs,.phase-focused-results > .enabler-group) > :not(h4,.phase-focused-inputs,.enabler-group,.phase-complementary) { margin-inline-start: 26px; }
+.playbook-home .phase-activity :is(.phase-activity-roles,.activity-artifacts,.phase-focused-inputs,.phase-activity > details:has(> .phase-focused-results) > .enabler-group) > :not(h4,.phase-focused-inputs,.enabler-group,.phase-subsection) { margin-inline-start: 26px; }
 .playbook-home .phase-focused-inputs { margin: 0 0 12px; }
-.playbook-home .phase-focused-results > .enabler-group { margin: 12px 0; }
+
 .playbook-home .phase-activity .phase-subsection > summary { font-size: 1rem; }
 .playbook-home .phase-activity .enabler-guidance { border: 0; padding: 0; }
 .playbook-home .phase-activity .guide-links li { margin-block: 4px; }
@@ -888,31 +911,19 @@ html .playbook-home .phase-activity-roles .phase-roles a.phase-role-executor {
 .playbook-panel-header .release-picker:has(> summary [data-release-state="Histórica"]) > summary {
   border-color: var(--release-warning-border);
 }
-@media (min-width: 840px) {
-  .playbook-home .map-layout { min-height: calc(100svh - var(--studio-bar-height) - var(--playbook-find-height) - var(--release-notice-height)); }
-  .playbook-home .map-viewport { height: calc(100svh - var(--studio-bar-height) - var(--playbook-find-height) - var(--release-notice-height)); }
-}
 
-/* Execution focus: one complementary disclosure, with the same native keyboard
-   semantics as the established phase subsections. */
-.playbook-home .phase-activity .phase-focused-results .phase-complementary {
-  margin: 12px 0 0; border-top: 1px solid var(--sg-border);
-}
-.playbook-home .phase-complementary > summary { font-size: 1rem; flex-wrap: wrap; }
-.playbook-home .phase-complementary .phase-subsection-body { min-width: 0; }
+/* Execution focus: local disclosures use the established compact controls. */
 .playbook-home .phase-result-note { color: var(--sg-secondary); font-size: .875rem; }
-.playbook-home .phase-focused-results .phase-complementary .phase-count { margin-inline-start: 0; }
+.playbook-home .phase-more { margin-block: 0 6px; }
+.playbook-home .phase-more > summary { color: var(--sg-secondary); }
+.playbook-home .phase-more > summary::before {
+  content: "+"; width: auto; height: auto; border: 0; transform: none;
+  font-size: 1rem; line-height: 1;
+}
+.playbook-home .phase-more[open] > summary::before { content: "−"; transform: none; }
 
 /* Keep compact artifact links wrapping at the badge boundary. */
 .playbook-home .phase-focused-results .artifact-flow { padding-inline-start: 0; }
 .playbook-home .phase-focused-results .artifact-flow > li.compact-badge { padding-block: 6px; margin: 0; }
 .playbook-home .phase-focused-results .artifact-action { max-width: 100%; }
-.playbook-home .phase-complementary > .phase-subsection-body > :is(details, section) {
-  margin: 0; border-bottom: 1px solid var(--sg-border); padding: 0;
-}
-.playbook-home .phase-complementary > .phase-subsection-body > :last-child { border-bottom: 0; }
-.playbook-home .phase-complementary .phase-subsection > summary { font-size: .9375rem; font-weight: 500; }
-.playbook-home .phase-complementary .phase-subsection > summary > svg { display: none; }
-.playbook-home .phase-complementary .phase-subsection-body { padding-inline-start: 0; padding-block-end: 8px; }
-.playbook-home .phase-complementary > .phase-subsection-body { padding-inline-start: 26px; }
 .playbook-home .phase-document-link { font-size: .875rem; margin-block: 10px; }

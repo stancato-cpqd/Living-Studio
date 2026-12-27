@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "processId",
+    "revisions",
+    "profiles"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "processId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "revisions": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "minLength": 1
+      },
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "profiles": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "minLength": 1
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "activityFocus": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "minProperties": 1,
+              "properties": {
+                "inputs": {
+                  "$ref": "#/$defs/ids"
+                },
+                "results": {
+                  "$ref": "#/$defs/ids"
+                }
+              }
+            }
+          },
+          "mascots": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "character",
+                "side",
+                "motion",
+                "scale",
+                "animationDelay",
+                "highlight"
+              ],
+              "properties": {
+                "character": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "side": {
+                  "enum": [
+                    -1,
+                    1
+                  ]
+                },
+                "motion": {
+                  "enum": [
+                    "agile",
+                    "steady"
+                  ]
+                },
+                "scale": {
+                  "type": "integer",
+                  "minimum": 50,
+                  "maximum": 100
+                },
+                "animationDelay": {
+                  "type": "number",
+                  "minimum": -3,
+                  "maximum": 0
+                },
+                "highlight": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{8}$"
+                },
+                "travel": {
+                  "$ref": "#/$defs/variant"
+                },
+                "attention": {
+                  "$ref": "#/$defs/variant"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "ids": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "variant": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]*\\.webp$"
+    }
+  }
+}

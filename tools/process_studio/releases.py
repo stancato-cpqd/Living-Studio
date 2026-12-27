@@ -9,7 +9,7 @@ import re
 
 from jsonschema import Draft202012Validator
 from tools.process_studio.adapter import read_process, unique_keys, reject_constant
-from tools.process_studio.preview import href, segment
+from tools.process_studio.preview import PROCESS_STATES, href, segment
 from tools.process_studio.reader import ProcessReader
 
 
@@ -25,10 +25,12 @@ def load(path, schema=None):
 
 def published(data):
     rows = {}
+    normalized = set()
     for row in data["versions"]:
         v = segment(row["version"])
-        if v in rows:
-            raise ValueError("Versão repetida: " + v)
+        if v.casefold() in normalized or v.casefold() == "index.html":
+            raise ValueError("Versão repetida ou reservada: " + v)
+        normalized.add(v.casefold())
         if data["versioning"] == "calver" and not row.get("legacy"):
             if not re.fullmatch(r"[0-9]{2}\.(?:[1-9]|1[0-2])\.(?:0|[1-9][0-9]*)", v):
                 raise ValueError("CalVer inválido: " + v)
@@ -53,6 +55,32 @@ def published(data):
 
 
 
+
+def validate_raci_continuity(versions, directory):
+    """Never silently drop an approved RACI in a published successor."""
+    for version, row in versions.items():
+        previous = row.get("previousVersion")
+        if not previous:
+            continue
+        previous_profile = directory / "raci" / f"{previous}.json"
+        successor_profile = directory / "raci" / f"{version}.json"
+        if previous_profile.is_file() and not successor_profile.is_file():
+            raise ValueError(
+                f"{version}: falta raci/{version}.json; a predecessora {previous} possui RACI. "
+                "Revise e cadastre um perfil explícito para a sucessora antes de publicar."
+            )
+
+
+def release_states(versions, current):
+    editions = list(versions)
+    position = editions.index(current)
+    return {
+        **dict.fromkeys(editions[:position], "published"),
+        current: "processo_vigente",
+        **dict.fromkeys(editions[position + 1:], "historical"),
+    }
+
+
 class PageAnchors(HTMLParser):
     """Read actual generated destination IDs, not guesses about future routes."""
 
@@ -70,8 +98,9 @@ class PageAnchors(HTMLParser):
 def historical_notice(registry, reader, page, anchors):
     current = registry.readers[registry.current]
     candidate = current.index.parent / page.relative_to(reader.index.parent)
-    destination = candidate if candidate in anchors else current.index
-    fallback = href(page, current.index)
+    home = current.document_index if reader.is_classic(page) else current.index
+    destination = candidate if candidate in anchors else home
+    fallback = href(page, home)
     target = href(page, destination)
     fragments = {}
     if candidate in anchors:
@@ -89,6 +118,7 @@ def historical_notice(registry, reader, page, anchors):
                 fragments[heading] = href(page, new_page) + "#" + quote(new_heading, safe="")
     mapping = escape(json.dumps(fragments, ensure_ascii=False, sort_keys=True), quote=True)
     version = escape(reader.process["versao_proposta"])
+    displayed_version = "" if reader.is_classic(page) else f"v{version} · "
     return (
         f'<aside class="release-notice" aria-label="Versão anterior" data-release-notice '
         f'data-release-index="{fallback}" data-release-target="{target}" '
@@ -96,7 +126,7 @@ def historical_notice(registry, reader, page, anchors):
         '<svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8">'
         '<path d="M12 3 2 20h20L12 3Z" stroke-linejoin="round"/><path d="M12 9v5m0 3v1" stroke-linecap="round"/></svg>'
         '<div class="release-notice-copy"><strong>Você está consultando uma versão anterior</strong>'
-        f'<span>v{version} · Versão vigente: v{escape(registry.current)}</span></div>'
+        f'<span>{displayed_version}Versão vigente: v{escape(registry.current)}</span></div>'
         f'<a class="release-notice-action" data-document-navigation href="{target}">Acessar versão vigente <span aria-hidden="true">→</span></a>'
         '<button type="button" class="release-notice-close" aria-label="Dispensar aviso de versão anterior">×</button></aside>'
     )
@@ -107,7 +137,11 @@ class Registry:
         data = load(path, "process-releases")
         self.current = data["currentVersion"]
         self.identity = segment(data["processId"])
+        if self.identity.casefold() == "static":
+            raise ValueError("Identidade de processo reservada: " + self.identity)
         self.rows = published(data)
+        validate_raci_continuity(self.rows, path.parent)
+        self.states = release_states(self.rows, self.current)
         self.readers, self.notes, self.linked, self.references = {}, {}, {}, {}
         for v, row in self.rows.items():
             root = path.parent / v
@@ -116,16 +150,18 @@ class Registry:
             model, _ = read_process(root / "process.json")
             process = model["processo"]
             profile = root / "map.json"
-            ref = load(profile)["processo"]
+            has_map = profile.is_file()
+            ref = load(profile).get("processo") if has_map else None
             expected = self.identity, v
-            if (process["id"], process["versao_proposta"]) != expected or (ref["id"], ref["versao"]) != expected:
+            if (process["id"], process["versao_proposta"]) != expected or (has_map and (
+                    not isinstance(ref, dict) or (ref.get("id"), ref.get("versao")) != expected)):
                 raise ValueError(f"Fonte ou mapa divergente em {v}")
             for file in row.get("required", ()):
                 if not (root / file).is_file():
                     raise ValueError(f"{v}: falta {file}")
-            process["estado"] = "processo_vigente" if v == self.current else "historical"
-            reader = ProcessReader(model, profile, journeys_entry=PurePosixPath("index.html"))
-            if reader.roles and (not model.get("role-map") or not reader.role_characters):
+            process["estado"] = self.states[v]
+            reader = ProcessReader(model, profile if has_map else None, journeys_entry=PurePosixPath("index.html"))
+            if reader.roles and ("role-map" in model or "role-map.json" in row.get("required", ())) and not reader.role_characters:
                 raise ValueError(f"{v}: mapa de personagens ausente ou incompatível")
             if not row.get("legacy") and reader.presentation.get("reviews"):
                 raise ValueError("Não transportar exceções do piloto")
@@ -137,18 +173,27 @@ class Registry:
             if operation_flows.is_file():
                 from tools.process_studio.operation_flows import apply_operation_flows
                 reader.operation_flows = apply_operation_flows(reader, load(operation_flows))
+            flow_binding = path.parent / "flow-management" / f"{v}.json"
+            if flow_binding.is_file():
+                from tools.process_studio.flow_management import attach_flow_management
+                attach_flow_management(reader, flow_binding)
             reader.registry = self
             self.readers[v] = reader
             self.notes[v] = load(root / "changelog.json", "process-changelog")
         self.index = self.readers[self.current].index
 
-    def resolve(self, data, scenario, route):
+    def lookup(self, data):
         v = data["processVersion"]
         if data["processId"] != self.identity or v not in self.readers:
-            raise ValueError(f"{scenario['id']}: processo ou versão indisponível {v}")
+            raise ValueError(f"Processo ou versão indisponível: {data['processId']} {v}")
+        return self.readers[v]
+
+    def resolve(self, data, scenario, route):
+        reader = self.lookup(data)
+        v = data["processVersion"]
         self.linked[scenario["id"]] = v
         self.references[scenario["id"]] = data, scenario, route
-        return self.readers[v]
+        return reader
 
     def decorate(self, page, key):
         v = self.linked[key]
@@ -156,25 +201,34 @@ class Registry:
         url = href(route, self.readers[v].index)
         info = f'<a class="edition-link" href="{url}">Processo v{escape(v)}</a>'
         if v != self.current:
-            info += f' Versão histórica · <a href="{href(route,self.index)}">Vigente v{escape(self.current)}</a>'
+            info += f' {PROCESS_STATES[self.states[v]]} · <a href="{href(route,self.index)}">Vigente v{escape(self.current)}</a>'
         page = page.replace(b'<h2 id="sceneProcessTitle">Processo nesta cena</h2>',
                             ('<h2 id="sceneProcessTitle">Processo nesta cena</h2><div>'+info+'</div>').encode())
         return page.replace('>Processo nesta cena</button>'.encode(),
                             f'>Processo nesta cena · v{escape(v)}</button>'.encode())
 
+    def status_label(self, version):
+        return PROCESS_STATES[self.states[version]].removeprefix("Versão ").capitalize()
+
     def menu(self, reader, page, *, compact=False):
         version = reader.process["versao_proposta"]
-        current_status = "Vigente" if version == self.current else "Histórica"
+        current_status = self.status_label(version)
         target = reader.index.with_name("historico.html")
         switch = ""
         if compact or len(self.readers) > 1:
             options = []
             for edition, other in self.readers.items():
-                status = "Vigente" if edition == self.current else "Histórica"
+                status = self.status_label(edition)
                 selected = ' aria-current="true"' if edition == version else ''
                 description = escape(self.notes[edition]["summary"])
+                destination = other.document_index if reader.is_classic(page) else other.index
+                source_flow = getattr(reader, "flow_management", None)
+                target_flow = getattr(other, "flow_management", None)
+                if source_flow and target_flow and page.is_relative_to(source_flow.index.parent):
+                    entity = next((k for k, route in source_flow.pages.items() if route == page), None)
+                    destination = target_flow.pages.get(entity, target_flow.index)
                 options.append(
-                    f'<li><a data-document-navigation data-release-switch href="{href(page, other.index)}"{selected}>'
+                    f'<li><a data-document-navigation data-release-switch href="{href(page, destination)}"{selected}>'
                     f'<span class="release-label"><strong>v{escape(edition)}</strong> '
                     f'<span class="release-status" data-release-state="{status}">{status}</span></span> '
                     f'<span class="release-description">{description}</span></a></li>'
@@ -193,7 +247,7 @@ class Registry:
             )
         if compact:
             return f'<nav class="release-nav release-nav--compact" aria-label="Versões">{switch}</nav>'
-        back = f'<a data-document-navigation href="{href(page, self.index)}">Ir para a vigente v{escape(self.current)}</a>' if self.current != version else ''
+        back = f'<a data-document-navigation href="{href(page, self.readers[self.current].document_index if reader.is_classic(page) else self.index)}">Ir para a vigente v{escape(self.current)}</a>' if self.current != version else ''
         return (f'<nav class="release-nav" aria-label="Versões">{switch}{back}'
                 f'<a data-document-navigation href="{href(page, target)}#v-{escape(version)}">Histórico de versões</a></nav>')
 
@@ -220,7 +274,7 @@ class Registry:
         for v, other in self.readers.items():
             row, notes = self.rows[v], self.notes[v]
             is_current = v == self.current
-            status = "Vigente" if is_current else "Histórica"
+            status = self.status_label(v)
             state_cls = "cl-version-state--current" if is_current else "cl-version-state--historical"
             previous = row.get("previousVersion")
             links = [f'<a href="{href(page, route)}">{escape(scenario["title"])}</a>'
@@ -312,8 +366,7 @@ class Registry:
                 f'{metrics_html}'
                 f'{journeys_html}'
                 '<div class="cl-card-actions">'
-                f'<a class="cl-btn" data-release-switch href="{href(page, other.index)}">Abrir versão</a>'
-                f'<a class="cl-btn" data-release-switch href="{href(page, other.document_index)}">Documentação</a>'
+                f'<a class="cl-btn" data-release-switch href="{href(page, other.document_index)}">Abrir versão</a>'
                 '</div>'
                 f'{details_html}'
                 '</article>'
@@ -392,14 +445,18 @@ class Registry:
         anchors = {path: PageAnchors(html).ids for path, html in files.items()
                    if path.suffix == ".html" and isinstance(html, str)}
         for version, reader in self.readers.items():
-            if version == self.current:
+            if self.states[version] != "historical":
                 continue
             for page in anchors:
                 if not page.is_relative_to(reader.index.parent):
                     continue
                 html = files[page]
-                if '<div class="shell">' not in html:
+                # Both the original reader and the classic responsive layout
+                # use this shell. Keep the historical notice above either.
+                shell = re.search(r'<div class="shell(?: classic-shell)?">', html)
+                if not shell:
                     continue
                 notice = historical_notice(self, reader, page, anchors)
-                files[page] = html.replace('<div class="shell">', notice + '<div class="shell">', 1)
+                files[page] = html[:shell.start()] + notice + html[shell.start():]
         return files, sorted(assets)
+

@@ -17,7 +17,7 @@ from tools.process_studio.adapter import ProcessInputError, read_process
 DESIGN_SYSTEM = Path(__file__).resolve().parents[2] / "design-system"
 STATIC = PurePosixPath("processes", "static")
 PLAYBOOK_ASSETS = {
-    "reader.css", "artifact-conditions.css", "artifact-conditions.js", "changelog.css", "changelog.js", "playbook.css", "process-map.js", "process-reading.js", "playbook-search.js", "playbook-search.css",
+    "reader.css", "artifact-conditions.css", "artifact-conditions.js", "changelog.css", "changelog.js", "playbook.css", "process-map.js", "map-mascots.js", "process-reading.js", "playbook-search.js", "playbook-search.css",
     "playbook-library.js", "playbook-library.css", "playbook-terms.js", "role-team.webp",
 }
 FLOW_LABELS = {
@@ -209,6 +209,7 @@ def ordered_macro_artifacts(macro, artifacts, contexts=(), operations=None):
 PROCESS_STATES = {
     "minuta_process_as_code_em_validacao": "Minuta em validação",
     "historical": "Versão histórica",
+    "published": "Versão publicada",
     "processo_vigente": "Versão vigente",
 }
 ARTIFACT_STATES = {
@@ -286,7 +287,8 @@ def card(page, target, identifier, title, description="", context="", *, icon=""
 
 def page_html(
     page, index, process, title, body, ancestors=(), identifier="", states=(),
-    *, navigation=(), stylesheets=(), scripts=(), header=None, map_return=False,
+    *, navigation=(), stylesheets=(), scripts=(), header=None, map_return=False, classic_index=None,
+    classic_navigation="", classic_version="",
 ):
     crumbs = "".join(
         f'<li><a href="{href(page, target)}">{escape(name)}</a></li>'
@@ -308,13 +310,17 @@ def page_html(
     journeys_entry = next((target for name, target in navigation if name == "Jornadas"), None)
     back = (f'<a class="studio-tab studio-map-return" href="{href(page, index)}" aria-label="Voltar ao mapa" title="Voltar ao mapa">← <span>Voltar ao mapa</span><small>Mapa</small></a>' if map_return else "")
     topbar = header(nav, theme) if header else studio_header(
-        page, process_entry=index, journeys_entry=journeys_entry, active="Processos", settings=theme, actions=back,
+        page, process_entry=classic_index or index, journeys_entry=None if classic_index else journeys_entry, active="Processos", settings=theme, actions=back, home_entry=journeys_entry,
     ) + (f'<div class="topbar"><div class="topbar-inner">{nav}</div></div>' if nav else "")
     extra_scripts = "\n".join(f'<script defer src="{asset_href(page, name)}"></script>' for name in scripts)
     styles = "\n".join(
         f'<link rel="stylesheet" href="{asset_href(page, name)}">'
         for name in ("tokens.css", "themes.css", "preview.css", "studio_navigation.css", *stylesheets)
     )
+    classic_class = ' class="classic-reader"' if classic_index else ""
+    heading_meta = (classic_version or f'<div class="heading-meta"><span class="edition">v{escape(process["versao_proposta"])}</span>{badges}</div>') if classic_index else (
+        f'<div class="heading-meta">{metadata}<span class="edition">v{escape(process["versao_proposta"])}</span>{badges}</div>')
+    layout_class = "shell classic-shell" if classic_navigation else "shell"
     return f"""<!doctype html>
 <html lang="pt-BR">
 <head>
@@ -327,14 +333,15 @@ def page_html(
 <script src="{href(page, STATIC / 'theme.js')}"></script>
 {extra_scripts}
 </head>
-<body>
+<body{classic_class}>
 <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
 {topbar}
-<div class="shell">
+<div class="{layout_class}">
   {breadcrumb}
+  {classic_navigation}
   <main id="conteudo" tabindex="-1" data-process-root="{href(page, index)}">
     <header class="page-heading">
-      <div class="heading-meta">{metadata}<span class="edition">v{escape(process["versao_proposta"])}</span>{badges}</div>
+      {heading_meta}
       <h1>{escape(title)}</h1>
     </header>
     {body}
@@ -514,3 +521,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

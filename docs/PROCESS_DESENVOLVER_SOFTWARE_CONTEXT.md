@@ -1,0 +1,40 @@
+# Desenvolver Software — contexto específico das skills
+
+Este documento é contextual e não é um modelo para novos processos. As regras
+normativas são a fonte e os perfis da revisão exata de **CPQD-DESENVOLVER-SOFTWARE**.
+A vigência é resolvida no catálogo; consultar `process-content/README.md` e os
+changelogs para diferenças. O conteúdo a seguir resume orientações históricas
+antes dispersas nas skills; não propaga automaticamente IDs para sucessoras.
+
+- Na v0.12, Ideia (ART-001) é entrada externa consultada em D.1; triagem e
+  manutenção de ideias estão fora do processo. Iniciativa (ART-002) é criada
+  em D.1, consultada em D.2 e atualizada em D.4 conforme decisão. Não transferir
+  a criação para F.1 nem inferir outras operações. Os totais de 48 artefatos e
+  32 subatividades descrevem revisões específicas, não requisitos de plataforma.
+- Nas revisões com grafo tipado a partir de 26.12.13, entendimento e decisão
+  são essenciais com Discovery proporcional; Setup compartilhado é acionado
+  por lacuna. QA define estratégia; execução de validação pode ser atribuída
+  a profissional competente/autorizado, incluindo cliente em V.4 quando
+  pertinente. GF autoriza a release de itens selecionados, distinta de
+  validação de item e implantação. Épico fechado por entrega integral do
+  software, não implantação. Preserve condições e evidências da fonte e não
+  invente reexecução de Setup ou conclusão para preencher uma narrativa.
+- IA-assisted e Jataí são pilares do processo; IDP não é terceiro habilitador
+  nesse recorte. Jataí produto em evolução não evidencia reúso da plataforma.
+  Não atribuir ferramenta própria de testes ou responsabilidade por release.
+  Orientações da equipe são blocos formais referenciados e ganhos concretos
+  (qualitativos) são relações distintas; não duplicar no mapa. BMAD Method é
+  método opcional sob IA-assisted nas revisões que o declaram.
+- FLSA, Jira, níveis FL, critérios, tipos de tickets, estados/aliases e
+  mascotes são específicos das vinculações de cada revisão. O catálogo FLSA
+  de 2026 é uma referência, não prova de configuração real de Jira.
+  Consulte `flow-management/` e o perfil de replay local; o contrato /2
+  e o motor não inferem estados intermediários.
+- Segurança e SRE são identidades da biblioteca compartilhada, não papéis
+  obrigatórios de novos processos. Preserve o mapa de papéis e as referências
+  de cada revisão, sem renomear a definição para encaixá-la no elenco.
+
+As instruções de interface, navegação, densidade, tooltips, condições e testes
+residem nos renderizadores e na documentação técnica ativa
+[`tools/process_studio/README.md`](../tools/process_studio/README.md),
+[`design-system/`](../design-system/) e [CI](CI.md), não nas skills de autoria.

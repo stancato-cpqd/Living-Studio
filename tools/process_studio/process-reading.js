@@ -98,6 +98,9 @@
 
   const releasePicker = main.querySelector('.release-picker');
   function closeReleasePickerOutside(event) {
+    // WebKit can focus the page before dispatching a click on a version link.
+    // Let the click decide whether a pointer interaction is outside the picker.
+    if (event.type === 'focusin' && pointerNavigation) return;
     if (releasePicker?.open && !releasePicker.contains(event.target)) releasePicker.open = false;
   }
   if (releasePicker) {

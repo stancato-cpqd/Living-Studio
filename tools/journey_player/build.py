@@ -12,7 +12,9 @@ from tempfile import TemporaryDirectory
 from engine.compiler import COMPILER_REVISIONS, prepare_compiler, selected_shared_characters
 from engine.prerendered import apply_visual_package
 from tools.studio_navigation import favicon_link, studio_header, theme_button, tour_button
-from tools.journey_player.process_links import decorate_scene_links, resolve_scene_links, sidecar_path
+from tools.journey_player.process_links import decorate_scene_links, resolve_scene_links, sidecar_path, read_scene_links
+from tools.journey_player.flow_validation import validate_jira_flow
+from tools.journey_player.institutional_entry import journey_metadata
 
 ROOT = Path(__file__).resolve().parents[2]
 PLAYER_PRESENTATION = Path(__file__).resolve().parent
@@ -60,7 +62,7 @@ def compiler_revision(path):
     return data, COMPILER_REVISIONS[key]
 
 
-def compile_journey(path, workspace):
+def compile_journey(path, workspace, flow=None):
     data, selection = compiler_revision(path)
     compiler = prepare_compiler(selection, workspace, selected_shared_characters(data["scenario"]))
     with TemporaryDirectory(dir=workspace) as temp:
@@ -70,7 +72,17 @@ def compile_journey(path, workspace):
         # The pinned author CLI detects packages by the .journey.json suffix.
         # Adapt the folder format at this boundary, not inside the compiler.
         compiler_input = path.resolve()
-        if path.name == "journey.json":
+        if flow is not None and flow.replay_policy is not None:
+            from tools.journey_player.flow_profile import install_replay_profile
+            ref = install_replay_profile(compiler, flow)
+            options = data.get("options", {})
+            legacy = flow.replay_policy.get("legacyWorkflowRefs", {}).get(flow.reader.process["versao_proposta"])
+            if options.get("workflow") not in (None, ref, legacy):
+                raise ValueError("Jornada vinculada não pode substituir o workflow da revisão vinculada")
+            compiler_input = work / "input.journey.json"
+            compiler_input.write_text(json.dumps({**data, "options": {"terminology": flow.replay_policy["terminology"], **options, "workflow": ref}},
+                                                ensure_ascii=False), encoding="utf-8")
+        elif path.name == "journey.json":
             compiler_input = work / "input.journey.json"
             compiler_input.write_bytes(path.read_bytes())
         result = subprocess.run(
@@ -314,7 +326,7 @@ def extract_cover(page, scene=None):
 
 
 def journey_cards(cards, current_id=None):
-    """One card template for the selector and the no-JS entry fallback."""
+    """Cards for the existing player selector."""
     items = []
     prefix = "../" if current_id is not None else ""
     for title, description, journey_id, cover_url, theme, source_title, source_description, *edition in sorted(
@@ -352,45 +364,6 @@ def apply_journey_selector(page, cards, current_id):
     return page.replace(marker, selector.encode("utf-8") + marker, 1)
 
 
-def write_entry(output, cards, *, process_entry=None):
-    """The root is a redirect to a player, not a separate catalog screen."""
-    theme_css = (DESIGN_SYSTEM / "themes.css").read_text(encoding="utf-8")
-    theme_js = (DESIGN_SYSTEM / "theme.js").read_text(encoding="utf-8")
-    card_css = (DESIGN_SYSTEM / "journey_selector.css").read_text(encoding="utf-8")
-    entry_script = (PLAYER_PRESENTATION / "journey_entry.js").read_text(encoding="utf-8")
-    if cards:
-        targets = "".join(
-            f'<a data-journey-id="{card[2]}" href="journeys/{card[2]}.html" hidden></a>'
-            for card in sorted(cards, key=lambda card: card[0].casefold())
-        )
-        # No intermediate catalog flash or eager cover downloads during redirect.
-        body = targets + "<noscript><h1>Living Studio</h1>" + journey_cards(cards) + "</noscript>"
-    else:
-        body = "<h1>Living Studio</h1><p>Nenhuma jornada publicada.</p>"
-    if process_entry is not None:
-        link = f'<p><a href="{escape(process_entry.as_posix(), quote=True)}">Processos</a></p>'
-        if cards:
-            body = body.replace("</noscript>", link + "</noscript>")
-        else:
-            body += link
-    (output / "index.html").write_text(f"""<!doctype html>
-<html lang="pt-BR">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Living Studio</title>
-{favicon_link(PurePosixPath("index.html"))}
-<style>{theme_css}\n{card_css}
-* {{ box-sizing:border-box; }}
-body {{ margin:0; background:var(--sg-canvas); color:var(--sg-text); font:1rem/1.5 system-ui,sans-serif; }}
-main {{ width:min(760px,100% - 32px); margin:2rem auto; }}
-</style>
-<script>{theme_js}</script>
-<main id="journeyEntry">{body}</main>
-<script>{entry_script}</script>
-</html>
-""", encoding="utf-8")
-
-
 def apply_process_link(page, process_entry):
     head = b"</head>"
     marker = b'<div class="shell">'
@@ -403,7 +376,8 @@ def apply_process_link(page, process_entry):
         raise ValueError("O player não possui os pontos de integração da navegação global")
     bar = studio_header(PurePosixPath("journeys/player.html"), process_entry=process_entry,
                         journeys_entry=PurePosixPath("index.html"), active="Jornadas",
-                        settings=theme_button("soundSettings"), help_button=tour_button()).encode()
+                        settings=theme_button("soundSettings"), help_button=tour_button(),
+                        home_entry=PurePosixPath("index.html")).encode()
     styles = (DESIGN_SYSTEM / "studio_navigation.css").read_bytes()
     return page.replace(marker, bar + marker, 1).replace(head, b"<style>" + styles + b"</style>" + head, 1)
 
@@ -413,6 +387,8 @@ def build_journeys(source, output, *, process_entry=None, process_reader=None):
     pages = {}
     covers = {}
     scene_links = {}
+    flow_reports = {}
+    standalone_registry = None
     character_images = load_character_images(CHARACTER_LIBRARY)
     with TemporaryDirectory(prefix="journey-compilers-") as temp:
         workspace = Path(temp)
@@ -423,14 +399,40 @@ def build_journeys(source, output, *, process_entry=None, process_reader=None):
                 raise ValueError(f"{path}: arquivo de vínculos sem uma jornada correspondente")
         for path in journeys:
             try:
-                scenario, report, page = compile_journey(path, workspace)
+                data, _ = compiler_revision(path)
+                scenario = data["scenario"]
+                if not isinstance(scenario.get("id"), str) or not re.fullmatch(r"[a-z0-9]+(?:[-_][a-z0-9]+)*", scenario["id"]):
+                    raise ValueError("ID inválido para URL")
+                links = read_scene_links(sidecar_path(path), scenario)
+                reader = None
+                if links:
+                    if process_reader is None:
+                        if standalone_registry is None:
+                            from tools.process_studio.catalog import ProcessCatalog
+                            standalone_registry = ProcessCatalog(ROOT / "process-content/releases.json")
+                        registry = standalone_registry
+                    else:
+                        registry = process_reader
+                    if hasattr(registry, "lookup"):
+                        reader = registry.lookup(links)
+                    else:
+                        reader = registry
+                # Validate before compilation and use the exact validated
+                # catalog to derive the temporary replay profile.
+                if process_reader is None:
+                    flow_reports[scenario["id"]] = validate_jira_flow(scenario, reader, (links or {}).get("jiraTransitions"))
+                else:
+                    route = PurePosixPath("journeys", scenario["id"] + ".html")
+                    scene_links[scenario["id"]] = resolve_scene_links(sidecar_path(path), scenario, process_reader, route,
+                                                                       flow_reports=flow_reports)
+                scenario, report, page = compile_journey(path, workspace, getattr(reader, "flow_management", None))
                 journey_id = report["id"]
                 if not re.fullmatch(r"[a-z0-9]+(?:[-_][a-z0-9]+)*", journey_id):
                     raise ValueError(f"ID inválido para URL: {journey_id}")
                 if journey_id in pages:
                     raise ValueError(f"ID duplicado: {journey_id}")
-                route = PurePosixPath("journeys", journey_id + ".html")
-                scene_links[journey_id] = resolve_scene_links(sidecar_path(path), scenario, process_reader, route)
+                if process_reader is None:
+                    scene_links[journey_id] = []
                 if path.name == "journey.json":
                     page = apply_visual_package(page, path.parent, journey_id)
                 page = apply_character_images(page, character_images)
@@ -444,16 +446,22 @@ def build_journeys(source, output, *, process_entry=None, process_reader=None):
                     extension, image = cover
                     cover_url = f"covers/{journey_id}.{extension}"
                     covers[cover_url] = image
-                version = getattr(process_reader, "linked", {}).get(journey_id)
-                cards.append((title, description, journey_id, cover_url, theme, scenario["title"], scenario.get("description") or "", version))
+                version = links["processVersion"] if links and process_reader is not None else None
+                cards.append((title, description, journey_id, cover_url, theme, scenario["title"], scenario.get("description") or "", version, journey_metadata(scenario, links)))
             except (OSError, ValueError, subprocess.CalledProcessError) as exc:
                 raise SystemExit(f"{path}: {exc}") from exc
 
     output.mkdir(parents=True)
     (output / "journeys").mkdir()
+    # Machine-readable evidence for every journey, including historical and
+    # unlinked journeys that must not be presented as FLSA-validated.
+    if flow_reports:
+        (output / "journeys" / "flsa-validation.json").write_text(
+            json.dumps(flow_reports, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     for journey_id, page in pages.items():
         page = apply_journey_selector(page, cards, journey_id)
-        page = apply_process_link(page, process_entry)
+        entry = process_reader.journey_entry(journey_id) if hasattr(process_reader, "journey_entry") else process_entry
+        page = apply_process_link(page, entry)
         if scene_links[journey_id]:
             page = decorate_scene_links(page, journey_id, scene_links[journey_id])
             if hasattr(process_reader, "decorate"):

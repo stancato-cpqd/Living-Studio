@@ -1,0 +1,4 @@
+interface:
+  display_name: "Living Studio Process Author"
+  short_description: "Crie ou revise processos formais versionados"
+  default_prompt: "Quero criar um novo processo no Living Studio. Ajude a definir o escopo, modelar e validar uma minuta sem publicar."

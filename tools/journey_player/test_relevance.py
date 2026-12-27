@@ -44,7 +44,19 @@ def verify(site):
                                 assert panel.is_visible()
                                 # Keep only one activity expanded at a time. Resolving handles once
                                 # avoids re-querying a large document for every nested operation.
-                                groups = panel.locator("details.phase-relevance, details.phase-complementary, .phase-complementary details").element_handles()
+                                assert panel.evaluate("""p => [...p.querySelectorAll('.phase-activity > details')].every(a => {
+                                    const flow = a.querySelector(':scope > .phase-focused-results');
+                                    if (!flow) return true;
+                                    return !a.querySelector('.phase-complementary') &&
+                                        [...a.querySelectorAll('details[data-activity-more]')].every(d =>
+                                            !d.open && (d.dataset.activityMore === 'inputs'
+                                                ? d.parentElement.matches('.phase-focused-inputs')
+                                                : d.parentElement === flow)) &&
+                                        [...a.querySelectorAll('details.phase-subsection')].every(d =>
+                                            !d.open && (d.parentElement === a || d.parentElement === flow ||
+                                                        (d.parentElement.matches('.guide-links') && d.parentElement.parentElement === a)));
+                                })"""), station
+                                groups = panel.locator("details.phase-relevance, .phase-activity details.phase-subsection").element_handles()
                                 assert groups
                                 print(f"  {station}: {len(groups)} grupos encontrados", flush=True)
                                 for index, group in enumerate(groups):
@@ -65,15 +77,20 @@ def verify(site):
                                     }""")
                                     context = (version.parent.name, theme, width, station, index)
                                     assert not content.is_visible(), context
-                                    complementary = group.evaluate("g => g.classList.contains(\"phase-complementary\")")
-                                    nested = group.evaluate("g => !!g.parentElement.closest('.phase-complementary')")
+                                    more = group.evaluate("g => g.hasAttribute('data-activity-more')")
+                                    relevance = group.evaluate("g => g.classList.contains('phase-relevance')")
                                     label = summary.inner_text()
-                                    assert label.startswith("Mais detalhes" if complementary else "Outros ") or nested, context
+                                    if more:
+                                        assert label.startswith("Mais "), context
+                                    elif relevance:
+                                        assert label.startswith("Outros "), context
                                     assert summary.evaluate("e => document.activeElement === e"), context
                                     page.keyboard.press("Enter")
                                     assert group.evaluate("g => g.open && g.scrollWidth <= g.clientWidth + 1"), context
                                     assert content.is_visible(), context
-                                    if not complementary and not nested:
+                                    if more:
+                                        assert summary.inner_text().startswith("Menos "), context
+                                    elif relevance:
                                         assert summary.inner_text() == "Recolher", context
                                     else:
                                         assert summary.inner_text() == label, context
@@ -83,7 +100,7 @@ def verify(site):
                                 # Deep contextual activation must reveal a secondary match.
                                 print(f"  {station}: busca contextual", flush=True)
                                 group = panel.locator('.phase-activity details.phase-relevance[data-relevance=roles], '
-                                                      '.phase-activity .phase-complementary details:has(.artifact-result-link)').first
+                                                      '.phase-activity details[data-activity-more=results]').first
                                 if group.count():
                                     role = group.locator("[data-map-role] > span, .artifact-result-link > span").first.text_content().strip()
                                     assert role, (station, "nome de papel vazio")
@@ -98,7 +115,7 @@ def verify(site):
                                         {"station": station, "aid": aid, "terms": terms})
                                     assert group.evaluate("(e) => e.open"), (station, aid, role, errors)
                                     panel.evaluate("""p => {
-                                        for (const g of p.querySelectorAll("details.phase-relevance, details.phase-complementary, .phase-complementary details")) g.open = false;
+                                        for (const g of p.querySelectorAll("details.phase-relevance, .phase-activity details.phase-subsection")) g.open = false;
                                         for (const a of p.querySelectorAll(".phase-activity > details")) a.open = false;
                                     }""")
                                 # Reset by the actual UI control, without attempting to scroll

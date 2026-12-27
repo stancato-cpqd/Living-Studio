@@ -4,6 +4,7 @@ import json
 import sys
 import threading
 from functools import partial
+from urllib.parse import urlsplit
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from playwright.sync_api import sync_playwright
 
@@ -46,8 +47,8 @@ try:
         page = browser.new_page(color_scheme="light")
         page.add_init_script("try { localStorage.setItem('living-studio.onboarding.process.v1', 'seen'); } catch {}")
         page.goto(base + "/?skipTour=1")
-        page.wait_for_url("**/journeys/*.html?skipTour=1")
-        page.click("#soundSettings")
+        page.locator("#journeyEntry").wait_for()
+        page.click("#theme")
         page.locator(".sg-theme-dialog").get_by_text("Escuro", exact=True).click()
         assert page.locator("html").get_attribute("data-sg-theme") == "dark"
         for path in sorted((root / "journeys").glob("*.html")):
@@ -72,16 +73,16 @@ try:
             page.evaluate("document.getElementById('soundSettings').click()")
             theme.get_by_text("Escuro", exact=True).click()
         page.goto(base + "/?skipTour=1")
-        page.wait_for_url("**/journeys/*.html?skipTour=1")
+        page.locator("#journeyEntry").wait_for()
         assert page.locator("html").get_attribute("data-sg-theme") == "dark"
-        page.click("#soundSettings")
+        page.click("#theme")
         page.locator(".sg-theme-dialog").get_by_text("Sistema", exact=True).click()
         page.emulate_media(color_scheme="dark")
         page.wait_for_function("document.documentElement.dataset.sgTheme === 'dark'")
         page.emulate_media(color_scheme="light")
         page.wait_for_function("document.documentElement.dataset.sgTheme === 'light'")
         # Integrated publication: both modules use the same global bar and theme.
-        process_tab = page.locator('.studio-global-nav a', has_text="Processos")
+        process_tab = page.locator("[data-entry-map]")
         if process_tab.count():
             page.locator('.sg-theme-dialog button').click()
             process_tab.click()
@@ -98,7 +99,30 @@ try:
                 assert page.locator('.playbook-context-links').get_by_text(name, exact=True).count() == 1
             assert page.locator('.playbook-context-links a').count() == 2
             assert page.locator('.playbook-flow').count() == 0
-            assert page.locator('.playbook-support-links a').count() == 2
+            # Verify resource availability, not a frozen total: new versioned
+            # resources can be added without breaking the global theme smoke.
+            resources = page.locator('.playbook-support-links')
+            for name in ("Habilitadores", "Guias e técnicas"):
+                assert resources.get_by_text(name, exact=True).count() == 1
+            version = Path(urlsplit(page.url).path).parent.name
+            flow_root = source.parent / "process-content" / "flow-management"
+            binding = flow_root / f"{version}.json"
+            flow_link = resources.locator("a.playbook-flow-management")
+            if binding.is_file():
+                catalog_id = json.loads(binding.read_text(encoding="utf-8"))["catalogId"]
+                catalog = json.loads((flow_root / "catalogs" / f"{catalog_id}.json").read_text(encoding="utf-8"))
+                assert flow_link.count() == 1
+                assert flow_link.get_by_text(catalog["title"], exact=True).count() == 1
+                map_url = page.url
+                flow_link.click()
+                page.wait_for_url("**/gestao-fluxo/index.html")
+                assert page.locator("h1").inner_text() == catalog["title"]
+                assert page.locator("html").get_attribute("data-sg-theme") == "dark"
+                page.locator('.studio-map-return').click()
+                page.wait_for_url(map_url)
+                assert page.locator(".playbook-home").count() == 1
+            else:
+                assert flow_link.count() == 0
             assert page.locator('.map-controls [data-map-action="pause"]').count() == 0
             assert page.locator('.map-controls [data-map-action="zoom-in"]').is_visible()
             page.set_viewport_size({"width": 390, "height": 844})
@@ -121,6 +145,8 @@ try:
             page.locator(".sg-theme-dialog").get_by_text("Escuro", exact=True).click()
             page.locator(".sg-theme-dialog button").click()
             page.locator('.studio-global-nav').get_by_text("Jornadas", exact=True).click()
+            page.locator("#journeyEntry").wait_for()
+            page.locator("#entry-catalog [data-entry-journey]").first.click()
             page.wait_for_url("**/journeys/*.html")
             assert page.locator('html').get_attribute('data-sg-theme') == "dark"
             assert page.locator('.studio-global-nav [aria-current="page"]').inner_text() == "Jornadas"

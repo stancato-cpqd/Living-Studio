@@ -2,15 +2,16 @@
 
 from tools.studio_navigation import studio_header, tour_button
 from html import escape
+from tools.process_studio.flow_management import context_html as flow_context
 import json
 import re
 from urllib.parse import quote
 
 from tools.process_studio.artifact_types import artifact_icon
-from tools.process_studio.activity_focus import activity_focus
 from tools.process_studio.guides import context_html as guide_context, links_html as guide_links
 from tools.process_studio.relevance import disclosure
-from tools.process_studio.enablers import catalog_html, detail_html, enabler_icon, guidance_html, guidance_group, method_support
+from tools.process_studio.map_mascots import mascot_avatar
+from tools.process_studio.enablers import catalog_html, detail_html, enabler_icon, guidance_html, guidance_group, method_anchor, method_support
 from tools.process_studio.preview import badge_context, PROCESS_STATES, artifact_action_badges, artifact_condition_legend, asset_href, href, label, ordered_macro_artifacts, paragraph
 
 
@@ -132,6 +133,14 @@ def phase_subsection(title, symbol, content, *, css="phase-subsection", collapsi
             f'<div class="phase-subsection-body">{content}</div></section>')
 
 
+def phase_flow_context(reader, page, context_id):
+    """Use the same native disclosure hierarchy as every other playbook section."""
+    css = "phase-section" if context_id in reader.macros else "phase-subsection"
+    return flow_context(reader, page, context_id,
+                        render_section=lambda title, body: phase_subsection(
+                            title, "flow", body, css=f"{css} flow-disclosure", collapsible=True))
+
+
 def phase_guides(reader, page, ids):
     # Preserve the existing guide section contract for links and tests.
     markup = guide_links(reader, page, ids)
@@ -153,21 +162,36 @@ def phase_enablers(content, *, is_macro=False):
             '</section>')
 
 
-def phase_enabler_badges(reader, page, target):
-    """Compact locally applicable enablers; full guidance remains in the disclosure."""
+def phase_enabler_badges(reader, page, target, *, prefix=""):
+    """One badge per applicable enabler; its tooltip carries the local context."""
     links = []
     for key, row in reader.enablers.items():
-        entry = reader.enabler_guidance.get(target, {}).get(key)
+        # In split revisions, a process instruction alone must never create a
+        # badge or appear in the Jataí tooltip. Legacy guidance stays version-bound.
+        gain = reader.enabler_gains.get(target, {}).get(key)
+        entry = gain or reader.enabler_guidance.get(target, {}).get(key)
         if not entry:
             continue
-        details = [{"operation": row["nome"], "description": entry["texto"]}]
-        for method in reader.enabler_methods.values():
-            if method["habilitador"] == key and target in method["orientacoes"]:
+        operation = row["nome"] + (" — ganho" if gain else "")
+        details = [{"operation": operation, "description": entry["texto"]}]
+        destination = href(page, reader.enabler_pages[key])
+        methods = []
+        for method_id, method in reader.enabler_methods.items():
+            if not gain and method["habilitador"] == key and target in method["orientacoes"]:
+                methods.append(method_id)
                 details.append({"operation": method["nome"], "responsibility": method_support(method, target),
                                 "description": method["orientacoes"][target]})
+        # Retain the direct contextual method link in the existing badge rather
+        # than in a second disclosure. Multiple methods remain in the parent fiche.
+        if len(methods) == 1:
+            destination += "#" + method_anchor(methods[0], target)
+        block_ids = entry.get("blocos", ())
+        anchor_id = block_ids[0] if block_ids else f"enabler-{target}-{key}"
+        anchor = f' id="{escape(prefix + anchor_id, quote=True)}"'
+        aliases = "".join(f'<span id="{escape(prefix + block, quote=True)}"></span>' for block in block_ids[1:])
         links.append(f'<a class="enabler-badge enabler-{row["tom"]}" data-enabler-link="{key}" '
-                     f'href="{href(page, reader.enabler_pages[key])}"{badge_context(details)}>'
-                     f'{enabler_icon(row)}<span>{escape(row["nome"])}</span></a>')
+                     f'href="{destination}"{anchor}{badge_context(details)}>'
+                     f'{aliases}{enabler_icon(row)}<span>{escape(row["nome"])}</span></a>')
     if not links:
         return ""
     return (f'<section class="enabler-group"><h4>{icon("blocks", size=18)}Habilitadores</h4>'
@@ -227,11 +251,10 @@ def phase_navigation(key, order, nodes, relations):
 
 
 def phase_focused_activity(reader, key, identifier, prefix, flow_id, description, applies,
-                           orientation, enablers, exceptions, guides):
-    """Keep execution in view and the complete source context one level deeper."""
+                           orientation, exceptions, guides):
+    """Keep execution visible and disclose additional context in its own section."""
     activity = reader.activities[identifier]
-    focus = activity_focus(activity, reader.artifacts, reader.roles,
-                           reader.relevance.get(identifier))
+    focus = reader.focus_activity(identifier)
 
     def role_group(title, role_ids, *, accountable=None, note=None):
         links = phase_role_links(reader, role_ids, identifier, key, classify=False, accountable=accountable)
@@ -239,10 +262,17 @@ def phase_focused_activity(reader, key, identifier, prefix, flow_id, description
         return (f'<div class="phase-activity-roles"><h4>{icon("roles")}{title}</h4>{links}{detail}</div>'
                 if links else "")
 
-    def artifact_group(title, ids):
-        return phase_subsection(title, "artifact", reader.flow_html(
-            reader.index, activity, heading=False, artifact_ids=ids, result_text=True),
-            collapsible=True, count=len(ids))
+    def more_artifacts(kind, ids, *, input_text=False):
+        if not ids:
+            return ""
+        content = reader.flow_html(reader.index, activity, heading=False,
+                                   artifact_ids=ids, result_text=not input_text, input_text=input_text)
+        noun = ("entrada" if input_text else "artefato") + ("s" if len(ids) != 1 else "")
+        condition = ", conforme aplicabilidade" if input_text else ""
+        return (f'<details class="phase-relevance phase-more" data-activity-more="{kind}">'
+                f'<summary><span class="relevance-closed">Mais {len(ids)} {noun}{condition}</span>'
+                f'<span class="relevance-open">Menos {"entradas" if input_text else "artefatos"}</span></summary>'
+                f'{content}</details>')
 
     accountable = reader.accountable.get(identifier)
     executors = focus["executors"]
@@ -264,33 +294,26 @@ def phase_focused_activity(reader, key, identifier, prefix, flow_id, description
         flow_note = None
     inputs = reader.flow_html(reader.index, activity, heading=False,
                               artifact_ids=focus["inputs"], input_text=True)
-    input_markup = (f'<section class="phase-focused-inputs"><h4 class="artifact-heading">{icon("artifact", size=18)}Entradas</h4>{inputs}</section>'
-                    if inputs else "")
-    complementary = (
-        artifact_group("Outros artefatos resultantes", focus["other_results"])
-        + phase_subsection("Outras entradas, conforme aplicabilidade", "artifact",
-                           reader.flow_html(reader.index, activity, heading=False,
-                                            artifact_ids=focus["other_inputs"], input_text=True), collapsible=True)
-        + phase_subsection("Referências contextuais", "artifact",
-                           reader.flow_html(reader.index, activity, heading=False,
-                                            artifact_ids=focus["other_artifacts"], input_text=True), collapsible=True)
-        + phase_subsection("Aplicabilidade", "filter", applies, collapsible=True)
-        + phase_subsection("Orientações", "checklist", paragraph(flow_note) + orientation, collapsible=True)
-        + enablers.replace('class="enabler-group"', 'class="enabler-context-details"').replace(
-            '<span>Habilitadores</span>', '<span>Orientações dos habilitadores</span>')
-        + phase_subsection("Regras de exceção", "checklist", exceptions, collapsible=True)
-        + guides
-    )
+    more_inputs = more_artifacts("inputs", focus["other_inputs"], input_text=True)
+    input_markup = (f'<section class="phase-focused-inputs"><h4 class="artifact-heading">{icon("artifact", size=18)}Entradas</h4>'
+                    f'{inputs}{more_inputs}</section>' if inputs or more_inputs else "")
+    references = phase_subsection("Referências contextuais", "artifact",
+                                  reader.flow_html(reader.index, activity, heading=False,
+                                                   artifact_ids=focus["other_artifacts"], input_text=True),
+                                  collapsible=True)
     # Inputs follow the explicit information direction; collaboration stays in the complete record.
     anchor = escape(prefix + flow_id, quote=True)
     return (description + main_roles + decision_roles
             + f'<section id="{anchor}" class="activity-artifacts phase-focused-results">'
-              + input_markup
-              + f'<h4 class="artifact-heading">{icon("artifact")}Artefatos resultantes</h4>{results}'
-            + phase_enabler_badges(reader, reader.index, identifier)
-            + phase_subsection("Mais detalhes", "checklist", complementary,
-                               css="phase-subsection phase-complementary", collapsible=True)
-            + '</section>')
+            + input_markup
+            + f'<h4 class="artifact-heading">{icon("artifact")}Artefatos resultantes</h4>{results}'
+            + more_artifacts("results", focus["other_results"])
+            + references + '</section>'
+            + phase_enabler_badges(reader, reader.index, identifier, prefix=prefix)
+            + phase_subsection("Aplicabilidade", "filter", applies, collapsible=True)
+            + phase_subsection("Orientações", "checklist", paragraph(flow_note) + orientation, collapsible=True)
+            + phase_subsection("Regras de exceção", "checklist", exceptions, collapsible=True)
+            + guides)
 
 
 def phase_detail(reader, key, position, total):
@@ -320,15 +343,17 @@ def phase_detail(reader, key, position, total):
         # The label is rendered once, as the subsection heading; keep the source paragraph ID.
         applies = re.sub(r'(<p id="[^"]+">)(?:<strong>Aplicabilidade:?</strong>|Aplicabilidade:)\s*:?\s*',
                          r'\1', applies, flags=re.IGNORECASE)
-        ai = "".join(reader.block_html(page, aid, id_prefix=prefix) for aid in assisted)
-        enablers = phase_enablers(ai + guidance_html(reader, page, identifier,
-                                   exclude=("ai-assisted",) if assisted else (), prefix=prefix))
         exceptions = reader.exception_details(page, identifier, prefix=prefix)
         guides = phase_guides(reader, page, reader.guide_links.get(identifier, ()))
         if reader.show_responsibility_badges and len(flows) == 1:
             content = phase_focused_activity(reader, key, identifier, prefix, flows[0],
-                                             description, applies, orientation, enablers, exceptions, guides)
+                                             description, applies, orientation, exceptions, guides)
         else:
+            # Older layouts without contextual tooltips retain their historical
+            # reading experience and full guidance.
+            ai = "".join(reader.block_html(page, aid, id_prefix=prefix) for aid in assisted)
+            enablers = phase_enablers(ai + guidance_html(reader, page, identifier,
+                                       exclude=("ai-assisted",) if assisted else (), prefix=prefix))
             artifacts = local(flows).replace('<h4 class="artifact-heading">', f'<h4 class="artifact-heading">{icon("artifact")}')
             content = (description
                        + phase_subsection("Aplicabilidade", "filter", applies)
@@ -336,6 +361,7 @@ def phase_detail(reader, key, position, total):
                        + phase_activity_roles(reader, identifier, key) + artifacts + enablers
                        + phase_subsection("Regras de exceção", "checklist", exceptions, collapsible=True)
                        + guides)
+        content += phase_flow_context(reader, page, identifier)
         activities.append(
             f'<li class="phase-activity" data-search-activity="{escape(identifier)}">'
             f'<details><summary id="{phase_id}-task-heading-{escape(heading["id"])}"><span class="phase-step-number">{number}.</span><span>{escape(name)}</span></summary>'
@@ -461,7 +487,7 @@ def phase_detail(reader, key, position, total):
         overview_markup += activity_section
         activity_section = ""
     resources = ("".join(markup for _, markup in sorted(highlights, key=lambda group: group[0]))
-                 + enablers + macro_guides + guidance)
+                 + enablers + macro_guides + guidance + phase_flow_context(reader, page, key))
     if reader.show_responsibility_badges:
         resources += (f'<p class="phase-document-link"><a href="{destination}" data-document-navigation>'
                       'Documentação da macroatividade</a></p>')
@@ -524,7 +550,8 @@ def header_for(reader):
                   f'aria-label="Buscar no processo" title="Buscar (Ctrl ou ⌘ + K)">{icon("D")}</a>')
         journeys = next((target for name, target in reader.navigation if name == "Jornadas"), None)
         return studio_header(reader.index, process_entry=reader.index, journeys_entry=journeys,
-                             active="Processos", settings=theme, actions=search, help_button=tour_button(process=True))
+                             active="Processos", settings=theme, actions=search, help_button=tour_button(process=True),
+                             home_entry=journeys)
     return header
 
 
@@ -535,7 +562,8 @@ def sidebar_header(reader):
         version = escape(reader.process["versao_proposta"])
         state = escape(label(reader.process["estado"], PROCESS_STATES))
         menu = f'<span class="release-label"><strong>v{version}</strong> <span class="release-status">{state}</span></span>'
-    return f'<header class="playbook-panel-header"><p class="playbook-meta">{name}</p>{menu}</header>'
+    return (f'<header class="playbook-panel-header"><div><p class="playbook-meta">{name}</p>'
+            f'<h1>Explore o playbook</h1></div>{menu}</header>')
 
 
 def sidebar(reader, nodes):
@@ -584,6 +612,11 @@ def sidebar(reader, nodes):
         support += reference(href(reader.index, reader.guide_index), "Guias e técnicas", "guide",
                              count=f"{len(reader.guides)} guias", kind="playbook-guides", document=True,
                              art=f'<span class="playbook-support-icon" aria-hidden="true">{icon("guide")}</span>')
+    flow = getattr(reader, "flow_management", None)
+    if flow:
+        support += reference(href(reader.index, flow.index), escape(flow.data["title"]), None,
+                             kind="playbook-flow-management", document=True,
+                             art=f'<span class="playbook-support-icon" aria-hidden="true">{icon("flow")}</span>')
     if support:
         support = (
             '<h2 id="playbook-resources-title">Explore os recursos</h2>'
@@ -595,7 +628,6 @@ def sidebar(reader, nodes):
                            count="Índice, leitura completa e downloads", document=True)
     return f"""
 <div class="playbook-directory">
-  <h1>Explore o playbook</h1>
   <ol class="playbook-phases">{"".join(phases)}</ol>
   <h2>Explore por perspectiva</h2>
   <div class="playbook-perspectives">{roles}{artifacts}</div>
@@ -607,8 +639,12 @@ def sidebar(reader, nodes):
 
 
 def search_dialog(reader):
+    flow = getattr(reader, "flow_management", None)
+    flow_filter = f' data-flow-filter="{escape(flow.data["title"], quote=True)}"' if flow else ""
+    if flow and any(row.get("itemType") == "ticket" for row in flow.entities.values()):
+        flow_filter += ' data-ticket-filter=""'
     return f"""
-<dialog class="playbook-search" aria-label="Buscar no mapa" data-map-finder>
+<dialog class="playbook-search" aria-label="Buscar no mapa" data-map-finder{flow_filter}>
   <form class="map-search-form" role="search">
     {icon("D", size=20)}
     <input type="search" name="q" aria-label="Buscar no processo" placeholder="Buscar no processo…" autocomplete="off">
@@ -782,7 +818,7 @@ def enabler_dialog(reader):
     if not reader.enablers:
         return ""
     details = "".join(
-        entity_card("Habilitador", key, row["nome"], href(reader.index, reader.enabler_pages[key]), enabler_icon(row),
+        entity_card("Habilitador", key, row["nome"], href(reader.index, reader.enabler_pages[key]), mascot_avatar(reader, key) or enabler_icon(row),
                     detail_html(reader, reader.index, key, map_links=True),
                     attributes=f' data-enabler-detail="{escape(key, quote=True)}"')
         for key, row in reader.enablers.items())

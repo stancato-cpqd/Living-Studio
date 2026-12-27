@@ -44,12 +44,12 @@ class SiteIntegrationTests(unittest.TestCase):
         output = self.root / "combined"
         build(self.source, output, process_source=self.process)
         entry = "processes/emprestimos/2.0/index.html"
-        self.assertIn(f'href="{entry}">Processos</a>', (output / "index.html").read_text(encoding="utf-8"))
+        self.assertIn(f'data-entry-map href="{entry}">Explorar processo', (output / "index.html").read_text(encoding="utf-8"))
         self.assertIn('href="../../../index.html">Jornadas</a>', (output / entry).read_text(encoding="utf-8"))
-        self.assertIn(
-            'href="../../../../index.html">Jornadas</a>',
-            (output / "processes/emprestimos/2.0/secoes/reservas.html").read_text(encoding="utf-8"),
-        )
+        classic = (output / "processes/emprestimos/2.0/secoes/reservas.html").read_text(encoding="utf-8")
+        self.assertNotIn('href="../../../../index.html">Jornadas</a>', classic)
+        self.assertIn('href="../../../../index.html" aria-label="Início do Living Studio"', classic)
+        self.assertIn('href="../indice.html" aria-current="page">Processos</a>', classic)
         self.assertIn('href="../../../../favicon.png"',
                       (output / "processes/emprestimos/2.0/secoes/reservas.html").read_text(encoding="utf-8"))
         self.assertTrue((output / "journeys").is_dir())
@@ -59,6 +59,35 @@ class SiteIntegrationTests(unittest.TestCase):
         self.assertRegex(version, r"^[a-f0-9]{32}$")
         self.assertIn(f'src="../../../site-update.js?v={version}" data-site-version="{version}"',
                       (output / entry).read_text(encoding="utf-8"))
+        self.assertIn(f'src="site-update.js?v={version}" data-site-version="{version}"',
+                      (output / "index.html").read_text(encoding="utf-8"))
+
+    def test_institutional_catalog_uses_formal_identity_not_title_or_current_version(self):
+        from tools.journey_player.institutional_entry import catalog_model, write_entry, journey_metadata
+        model, _ = read_process(self.process)
+        reader = ProcessReader(model)
+        def card(key, bindings):
+            meta = journey_metadata({"beats": [{"id": "B-01", "text": "Teste de narrativa"}]}, None)
+            meta["bindings"] = bindings
+            return ("Empréstimos", "Uma demonstração", key, "", "violet", "Título", "Descrição", None, meta)
+        cards = [card("historical", [{"processId": "emprestimos", "processVersion": "1.0"}]),
+                 card("free", []), card("other", [{"processId": "outro", "processVersion": "2.0"}])]
+        processes, journeys = catalog_model(cards, reader)
+        self.assertEqual(len(processes), 1)
+        self.assertEqual(len(journeys), 3)
+        self.assertEqual(processes[0]["version"], "2.0")
+        historical = next(j for j in journeys if j["id"] == "historical")
+        self.assertEqual(historical["contexts"][0]["version"], "1.0")
+        self.assertEqual(historical["passages"][0]["href"], "journeys/historical.html?cena=B-01")
+        output = self.root / "catalog"
+        output.mkdir()
+        write_entry(output, cards, process_reader=reader)
+        html = (output / "index.html").read_text(encoding="utf-8")
+        self.assertEqual(html.count('data-entry-journey="historical"'), 1)
+        self.assertNotIn('data-entry-journey="free"', html)
+        self.assertNotIn('data-entry-journey="other"', html)
+        self.assertIn('Processo v1.0', html)
+        self.assertIn('data-entry-map href="processes/emprestimos/2.0/index.html"', html)
 
     def test_failed_combined_build_leaves_no_incomplete_site(self):
         output = self.root / "failed"
@@ -168,3 +197,4 @@ class SiteIntegrationTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+

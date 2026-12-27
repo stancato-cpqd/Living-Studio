@@ -1,0 +1,1383 @@
+{
+  "schema_version": "1.0.0",
+  "processo": {
+    "id": "oficina-bicicletas",
+    "nome": "Atender consertos de bicicletas (minuta fictícia)",
+    "versao_proposta": "26.12.1",
+    "estado": "minuta"
+  },
+  "estrutura": {
+    "navegacao": [
+      {
+        "id": "nav",
+        "titulo": "Atendimento",
+        "secao_ids": [
+          "sec-rec",
+          "sec-aval",
+          "sec-repar",
+          "sec-entr",
+          "referencias"
+        ]
+      }
+    ],
+    "abertura": {
+      "id": "abertura",
+      "titulo": "Minuta fictícia",
+      "bloco_ids": [
+        "boas-vindas"
+      ]
+    },
+    "secoes": [
+      {
+        "id": "sec-rec",
+        "titulo": "Receber o pedido",
+        "macroatividade_id": "REC",
+        "bloco_ids": [
+          "REC-objetivo-heading",
+          "REC-objetivo",
+          "REC-criterios-heading",
+          "REC-criterios",
+          "REC-atividades-heading",
+          "REC.1-heading",
+          "REC.1-desc",
+          "REC.1-artefatos"
+        ]
+      },
+      {
+        "id": "sec-aval",
+        "titulo": "Avaliar segurança",
+        "macroatividade_id": "AVAL",
+        "bloco_ids": [
+          "AVAL-objetivo-heading",
+          "AVAL-objetivo",
+          "AVAL-criterios-heading",
+          "AVAL-criterios",
+          "AVAL-atividades-heading",
+          "AVAL.1-heading",
+          "AVAL.1-desc",
+          "AVAL.1-artefatos"
+        ]
+      },
+      {
+        "id": "sec-repar",
+        "titulo": "Executar reparo",
+        "macroatividade_id": "REPAR",
+        "bloco_ids": [
+          "REPAR-objetivo-heading",
+          "REPAR-objetivo",
+          "REPAR-criterios-heading",
+          "REPAR-criterios",
+          "REPAR-atividades-heading",
+          "REPAR.1-heading",
+          "REPAR.1-desc",
+          "REPAR.1-artefatos",
+          "REPAR.1-app"
+        ]
+      },
+      {
+        "id": "sec-entr",
+        "titulo": "Conferir e entregar",
+        "macroatividade_id": "ENTR",
+        "bloco_ids": [
+          "ENTR-objetivo-heading",
+          "ENTR-objetivo",
+          "ENTR-criterios-heading",
+          "ENTR-criterios",
+          "ENTR-atividades-heading",
+          "ENTR.1-heading",
+          "ENTR.1-desc",
+          "ENTR.1-artefatos",
+          "ENTR.2-heading",
+          "ENTR.2-desc",
+          "ENTR.2-artefatos"
+        ]
+      },
+      {
+        "id": "referencias",
+        "titulo": "Glossário e critérios de acompanhamento",
+        "bloco_ids": [
+          "G-01-def",
+          "G-02-def",
+          "G-03-def",
+          "G-04-def",
+          "indicador-heading",
+          "indicador-texto",
+          "politica-heading",
+          "politica-texto"
+        ]
+      }
+    ],
+    "blocos": {
+      "boas-vindas": {
+        "id": "boas-vindas",
+        "secao_id": "abertura",
+        "tipo": "paragrafo",
+        "estilo": "Normal",
+        "texto": "Exemplo fictício para homologação do Living Studio; não corresponde a norma, aprovação ou procedimento de segurança de uma oficina real."
+      },
+      "REC-objetivo-heading": {
+        "id": "REC-objetivo-heading",
+        "secao_id": "sec-rec",
+        "tipo": "paragrafo",
+        "estilo": "Heading2",
+        "texto": "Objetivo"
+      },
+      "REC-objetivo": {
+        "id": "REC-objetivo",
+        "secao_id": "sec-rec",
+        "tipo": "paragrafo",
+        "estilo": "Normal",
+        "texto": "Identificar a bicicleta e a necessidade relatada."
+      },
+      "REC-criterios-heading": {
+        "id": "REC-criterios-heading",
+        "secao_id": "sec-rec",
+        "tipo": "paragrafo",
+        "estilo": "Heading2",
+        "texto": "Critérios de conclusão"
+      },
+      "REC-criterios": {
+        "id": "REC-criterios",
+        "secao_id": "sec-rec",
+        "tipo": "paragrafo",
+        "estilo": "Normal",
+        "texto": "O pedido contém identificação e necessidade relatada."
+      },
+      "REC-atividades-heading": {
+        "id": "REC-atividades-heading",
+        "secao_id": "sec-rec",
+        "tipo": "paragrafo",
+        "estilo": "Heading2",
+        "texto": "Atividades"
+      },
+      "REC.1-desc": {
+        "id": "REC.1-desc",
+        "secao_id": "sec-rec",
+        "tipo": "paragrafo",
+        "estilo": "Normal",
+        "texto": "Registre a necessidade relatada e a identificação da bicicleta em um pedido de conserto."
+      },
+      "REC.1-heading": {
+        "id": "REC.1-heading",
+        "secao_id": "sec-rec",
+        "tipo": "paragrafo",
+        "estilo": "Heading3",
+        "texto": "Registrar pedido"
+      },
+      "REC.1-artefatos": {
+        "id": "REC.1-artefatos",
+        "secao_id": "sec-rec",
+        "tipo": "referencia_estruturada",
+        "modo": "fluxo_subatividade",
+        "referencia_catalogo": {
+          "atividade_id": "REC.1"
+        }
+      },
+      "AVAL-objetivo-heading": {
+        "id": "AVAL-objetivo-heading",
+        "secao_id": "sec-aval",
+        "tipo": "paragrafo",
+        "estilo": "Heading2",
+        "texto": "Objetivo"
+      },
+      "AVAL-objetivo": {
+        "id": "AVAL-objetivo",
+        "secao_id": "sec-aval",
+        "tipo": "paragrafo",
+        "estilo": "Normal",
+        "texto": "Registrar avaliação e decidir se há condições de prosseguir, sem confundir avaliação preliminar com certificação."
+      },
+      "AVAL-criterios-heading": {
+        "id": "AVAL-criterios-heading",
+        "secao_id": "sec-aval",
+        "tipo": "paragrafo",
+        "estilo": "Heading2",
+        "texto": "Critérios de conclusão"
+      },
+      "AVAL-criterios": {
+        "id": "AVAL-criterios",
+        "secao_id": "sec-aval",
+        "tipo": "paragrafo",
+        "estilo": "Normal",
+        "texto": "Avaliação e encaminhamento estão documentados."
+      },
+      "AVAL-atividades-heading": {
+        "id": "AVAL-atividades-heading",
+        "secao_id": "sec-aval",
+        "tipo": "paragrafo",
+        "estilo": "Heading2",
+        "texto": "Atividades"
+      },
+      "AVAL.1-desc": {
+        "id": "AVAL.1-desc",
+        "secao_id": "sec-aval",
+        "tipo": "paragrafo",
+        "estilo": "Normal",
+        "texto": "Registre a avaliação do mecânico. Se não houver condições de prosseguir, registre a justificativa de devolução. Não execute reparo sem avaliação suficiente."
+      },
+      "AVAL.1-heading": {
+        "id": "AVAL.1-heading",
+        "secao_id": "sec-aval",
+        "tipo": "paragrafo",
+        "estilo": "Heading3",
+        "texto": "Avaliar e encaminhar"
+      },
+      "AVAL.1-artefatos": {
+        "id": "AVAL.1-artefatos",
+        "secao_id": "sec-aval",
+        "tipo": "referencia_estruturada",
+        "modo": "fluxo_subatividade",
+        "referencia_catalogo": {
+          "atividade_id": "AVAL.1"
+        }
+      },
+      "REPAR-objetivo-heading": {
+        "id": "REPAR-objetivo-heading",
+        "secao_id": "sec-repar",
+        "tipo": "paragrafo",
+        "estilo": "Heading2",
+        "texto": "Objetivo"
+      },
+      "REPAR-objetivo": {
+        "id": "REPAR-objetivo",
+        "secao_id": "sec-repar",
+        "tipo": "paragrafo",
+        "estilo": "Normal",
+        "texto": "Realizar apenas o reparo considerado viável, conforme avaliação."
+      },
+      "REPAR-criterios-heading": {
+        "id": "REPAR-criterios-heading",
+        "secao_id": "sec-repar",
+        "tipo": "paragrafo",
+        "estilo": "Heading2",
+        "texto": "Critérios de conclusão"
+      },
+      "REPAR-criterios": {
+        "id": "REPAR-criterios",
+        "secao_id": "sec-repar",
+        "tipo": "paragrafo",
+        "estilo": "Normal",
+        "texto": "A execução e seu resultado estão documentados, inclusive se não for possível concluir."
+      },
+      "REPAR-atividades-heading": {
+        "id": "REPAR-atividades-heading",
+        "secao_id": "sec-repar",
+        "tipo": "paragrafo",
+        "estilo": "Heading2",
+        "texto": "Atividades"
+      },
+      "REPAR.1-desc": {
+        "id": "REPAR.1-desc",
+        "secao_id": "sec-repar",
+        "tipo": "paragrafo",
+        "estilo": "Normal",
+        "texto": "Consulte a avaliação e registre o que foi efetivamente reparado ou o motivo de não concluir. Encaminhe à conferência."
+      },
+      "REPAR.1-heading": {
+        "id": "REPAR.1-heading",
+        "secao_id": "sec-repar",
+        "tipo": "paragrafo",
+        "estilo": "Heading3",
+        "texto": "Executar e registrar"
+      },
+      "REPAR.1-artefatos": {
+        "id": "REPAR.1-artefatos",
+        "secao_id": "sec-repar",
+        "tipo": "referencia_estruturada",
+        "modo": "fluxo_subatividade",
+        "referencia_catalogo": {
+          "atividade_id": "REPAR.1"
+        }
+      },
+      "REPAR.1-app": {
+        "id": "REPAR.1-app",
+        "secao_id": "sec-repar",
+        "tipo": "paragrafo",
+        "estilo": "Normal",
+        "texto": "Aplicabilidade: somente quando a avaliação indicar condições para prosseguir."
+      },
+      "ENTR-objetivo-heading": {
+        "id": "ENTR-objetivo-heading",
+        "secao_id": "sec-entr",
+        "tipo": "paragrafo",
+        "estilo": "Heading2",
+        "texto": "Objetivo"
+      },
+      "ENTR-objetivo": {
+        "id": "ENTR-objetivo",
+        "secao_id": "sec-entr",
+        "tipo": "paragrafo",
+        "estilo": "Normal",
+        "texto": "Conferir o resultado disponível e devolver a bicicleta com informação adequada."
+      },
+      "ENTR-criterios-heading": {
+        "id": "ENTR-criterios-heading",
+        "secao_id": "sec-entr",
+        "tipo": "paragrafo",
+        "estilo": "Heading2",
+        "texto": "Critérios de conclusão"
+      },
+      "ENTR-criterios": {
+        "id": "ENTR-criterios",
+        "secao_id": "sec-entr",
+        "tipo": "paragrafo",
+        "estilo": "Normal",
+        "texto": "A devolução tem resultado, justificativa quando necessária e registro de entrega."
+      },
+      "ENTR-atividades-heading": {
+        "id": "ENTR-atividades-heading",
+        "secao_id": "sec-entr",
+        "tipo": "paragrafo",
+        "estilo": "Heading2",
+        "texto": "Atividades"
+      },
+      "ENTR.1-desc": {
+        "id": "ENTR.1-desc",
+        "secao_id": "sec-entr",
+        "tipo": "paragrafo",
+        "estilo": "Normal",
+        "texto": "Confira o registro da avaliação e, quando existir, o registro do reparo. Registre a conclusão: reparo conferido ou devolução sem reparo concluído, com justificativa. Distinga explicitamente o encaminhamento informado do resultado efetivamente conferido; registre a razão da devolução e não deduza aprovação de uma coluna de quadro."
+      },
+      "ENTR.1-heading": {
+        "id": "ENTR.1-heading",
+        "secao_id": "sec-entr",
+        "tipo": "paragrafo",
+        "estilo": "Heading3",
+        "texto": "Conferir resultado"
+      },
+      "ENTR.1-artefatos": {
+        "id": "ENTR.1-artefatos",
+        "secao_id": "sec-entr",
+        "tipo": "referencia_estruturada",
+        "modo": "fluxo_subatividade",
+        "referencia_catalogo": {
+          "atividade_id": "ENTR.1"
+        }
+      },
+      "ENTR.2-desc": {
+        "id": "ENTR.2-desc",
+        "secao_id": "sec-entr",
+        "tipo": "paragrafo",
+        "estilo": "Normal",
+        "texto": "Informe o resultado à pessoa solicitante e registre a devolução da bicicleta. Não prometa segurança ou funcionamento sem evidências suficientes."
+      },
+      "ENTR.2-heading": {
+        "id": "ENTR.2-heading",
+        "secao_id": "sec-entr",
+        "tipo": "paragrafo",
+        "estilo": "Heading3",
+        "texto": "Registrar entrega"
+      },
+      "ENTR.2-artefatos": {
+        "id": "ENTR.2-artefatos",
+        "secao_id": "sec-entr",
+        "tipo": "referencia_estruturada",
+        "modo": "fluxo_subatividade",
+        "referencia_catalogo": {
+          "atividade_id": "ENTR.2"
+        }
+      },
+      "G-01-def": {
+        "id": "G-01-def",
+        "secao_id": "referencias",
+        "tipo": "paragrafo",
+        "estilo": "Normal",
+        "texto": "Pedido de conserto: Registro da necessidade relatada e da bicicleta recebida."
+      },
+      "G-02-def": {
+        "id": "G-02-def",
+        "secao_id": "referencias",
+        "tipo": "paragrafo",
+        "estilo": "Normal",
+        "texto": "Avaliação: Registro do encaminhamento após examinar a situação; não constitui certificação externa."
+      },
+      "G-03-def": {
+        "id": "G-03-def",
+        "secao_id": "referencias",
+        "tipo": "paragrafo",
+        "estilo": "Normal",
+        "texto": "Conferência: Verificação do resultado disponível antes de informar a devolução."
+      },
+      "G-04-def": {
+        "id": "G-04-def",
+        "secao_id": "referencias",
+        "tipo": "paragrafo",
+        "estilo": "Normal",
+        "texto": "Devolução justificada: Entrega da bicicleta quando não se concluiu o reparo, informando o resultado e a razão."
+      },
+      "indicador-heading": {
+        "id": "indicador-heading",
+        "secao_id": "referencias",
+        "tipo": "paragrafo",
+        "estilo": "Heading2",
+        "texto": "Indicador proposto"
+      },
+      "indicador-texto": {
+        "id": "indicador-texto",
+        "secao_id": "referencias",
+        "tipo": "paragrafo",
+        "estilo": "Normal",
+        "texto": "Propor a proporção de pedidos devolvidos com resultado documentado: contar devoluções com registro de resultado e dividir pelo total de devoluções no período. Não há dados nem meta definida."
+      },
+      "politica-heading": {
+        "id": "politica-heading",
+        "secao_id": "referencias",
+        "tipo": "paragrafo",
+        "estilo": "Heading2",
+        "texto": "Regra de prudência proposta"
+      },
+      "politica-texto": {
+        "id": "politica-texto",
+        "secao_id": "referencias",
+        "tipo": "paragrafo",
+        "estilo": "Normal",
+        "texto": "Não representar avaliação, reparo ou conferência como garantia técnica. Dúvidas de segurança permanecem sem conclusão até decisão competente; devolver com justificativa quando não for possível prosseguir."
+      }
+    }
+  },
+  "catalogo": {
+    "titulo": "Atender consertos de bicicletas",
+    "macroatividades": [
+      {
+        "id": "REC",
+        "nome": "Receber o pedido",
+        "natureza": "fluxo_principal",
+        "escopo_execucao": "item",
+        "subatividades": [
+          {
+            "id": "REC.1",
+            "nome": "Registrar pedido",
+            "resultado_esperado": "Registre a necessidade relatada e a identificação da bicicleta em um pedido de conserto.",
+            "fluxo_artefatos": [
+              {
+                "artefato_id": "PED",
+                "papeis_fluxo": [
+                  "saida"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "AVAL",
+        "nome": "Avaliar segurança",
+        "natureza": "fluxo_principal",
+        "escopo_execucao": "item",
+        "subatividades": [
+          {
+            "id": "AVAL.1",
+            "nome": "Avaliar e encaminhar",
+            "resultado_esperado": "Registre a avaliação do mecânico. Se não houver condições de prosseguir, registre a justificativa de devolução. Não execute reparo sem avaliação suficiente.",
+            "fluxo_artefatos": [
+              {
+                "artefato_id": "PED",
+                "papeis_fluxo": [
+                  "entrada"
+                ]
+              },
+              {
+                "artefato_id": "AVS",
+                "papeis_fluxo": [
+                  "saida"
+                ]
+              }
+            ],
+            "guias": [
+              "registro-conferencia"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "REPAR",
+        "nome": "Executar reparo",
+        "natureza": "fluxo_principal",
+        "escopo_execucao": "item",
+        "subatividades": [
+          {
+            "id": "REPAR.1",
+            "nome": "Executar e registrar",
+            "resultado_esperado": "Consulte a avaliação e registre o que foi efetivamente reparado ou o motivo de não concluir. Encaminhe à conferência.",
+            "fluxo_artefatos": [
+              {
+                "artefato_id": "AVS",
+                "papeis_fluxo": [
+                  "entrada"
+                ]
+              },
+              {
+                "artefato_id": "REP",
+                "papeis_fluxo": [
+                  "saida"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "ENTR",
+        "nome": "Conferir e entregar",
+        "natureza": "fluxo_principal",
+        "escopo_execucao": "item",
+        "subatividades": [
+          {
+            "id": "ENTR.1",
+            "nome": "Conferir resultado",
+            "resultado_esperado": "Confira o registro da avaliação e, quando existir, o registro do reparo. Registre a conclusão: reparo conferido ou devolução sem reparo concluído, com justificativa. Distinga explicitamente o encaminhamento informado do resultado efetivamente conferido; registre a razão da devolução e não deduza aprovação de uma coluna de quadro.",
+            "fluxo_artefatos": [
+              {
+                "artefato_id": "AVS",
+                "papeis_fluxo": [
+                  "entrada"
+                ]
+              },
+              {
+                "artefato_id": "REP",
+                "papeis_fluxo": [
+                  "entrada"
+                ]
+              },
+              {
+                "artefato_id": "CONF",
+                "papeis_fluxo": [
+                  "saida"
+                ]
+              }
+            ],
+            "guias": [
+              "registro-conferencia"
+            ]
+          },
+          {
+            "id": "ENTR.2",
+            "nome": "Registrar entrega",
+            "resultado_esperado": "Informe o resultado à pessoa solicitante e registre a devolução da bicicleta. Não prometa segurança ou funcionamento sem evidências suficientes.",
+            "fluxo_artefatos": [
+              {
+                "artefato_id": "PED",
+                "papeis_fluxo": [
+                  "entrada"
+                ]
+              },
+              {
+                "artefato_id": "CONF",
+                "papeis_fluxo": [
+                  "entrada"
+                ]
+              },
+              {
+                "artefato_id": "DEV",
+                "papeis_fluxo": [
+                  "saida"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "papeis": [
+      {
+        "id": "ATD",
+        "nome": "Atendente"
+      },
+      {
+        "id": "MEC",
+        "nome": "Mecânico"
+      },
+      {
+        "id": "RES",
+        "nome": "Responsável pela oficina"
+      }
+    ],
+    "artefatos": [
+      {
+        "id": "PED",
+        "nome": "Pedido de conserto",
+        "categoria_id": "CAT-ATD",
+        "tipo": "Registro de atendimento",
+        "finalidade": "Identificar a necessidade relatada e o objeto recebido.",
+        "conteudo_minimo": [
+          "Identificação da bicicleta",
+          "Necessidade relatada"
+        ],
+        "papeis": [
+          {
+            "papel_id": "ATD",
+            "contribuicao": "Atua segundo as operações previstas."
+          },
+          {
+            "papel_id": "MEC",
+            "contribuicao": "Atua segundo as operações previstas."
+          }
+        ],
+        "interacoes": [
+          {
+            "atividade_id": "REC.1",
+            "papeis_fluxo": [
+              "saida"
+            ],
+            "ocorrencias": [
+              {
+                "operacoes": [
+                  "C"
+                ],
+                "condicional": false,
+                "papel_ids": [
+                  "ATD"
+                ],
+                "contexto": "Registre o pedido.",
+                "por_operacao": [
+                  {
+                    "operacao": "C",
+                    "condicional": false,
+                    "responsabilidades": [
+                      {
+                        "papel_id": "ATD",
+                        "tipo": "executa"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "atividade_id": "AVAL.1",
+            "papeis_fluxo": [
+              "entrada"
+            ],
+            "ocorrencias": [
+              {
+                "operacoes": [
+                  "U"
+                ],
+                "condicional": false,
+                "papel_ids": [
+                  "MEC"
+                ],
+                "contexto": "Consulte o pedido.",
+                "por_operacao": [
+                  {
+                    "operacao": "U",
+                    "condicional": false,
+                    "responsabilidades": [
+                      {
+                        "papel_id": "MEC",
+                        "tipo": "executa"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "atividade_id": "ENTR.2",
+            "papeis_fluxo": [
+              "entrada"
+            ],
+            "ocorrencias": [
+              {
+                "operacoes": [
+                  "U"
+                ],
+                "condicional": false,
+                "papel_ids": [
+                  "ATD"
+                ],
+                "contexto": "Identifique o pedido na devolução.",
+                "por_operacao": [
+                  {
+                    "operacao": "U",
+                    "condicional": false,
+                    "responsabilidades": [
+                      {
+                        "papel_id": "ATD",
+                        "tipo": "executa"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "macro_ids": [
+          "REC",
+          "AVAL",
+          "ENTR"
+        ],
+        "criterios_suficiencia": [
+          "Identificação da bicicleta",
+          "Necessidade relatada"
+        ]
+      },
+      {
+        "id": "AVS",
+        "nome": "Registro de avaliação",
+        "categoria_id": "CAT-ATD",
+        "tipo": "Registro de atendimento",
+        "finalidade": "Registrar avaliação e encaminhamento proposto.",
+        "conteudo_minimo": [
+          "Avaliação registrada",
+          "Encaminhamento e justificativa se não prosseguir"
+        ],
+        "papeis": [
+          {
+            "papel_id": "MEC",
+            "contribuicao": "Atua segundo as operações previstas."
+          },
+          {
+            "papel_id": "RES",
+            "contribuicao": "Atua segundo as operações previstas."
+          }
+        ],
+        "interacoes": [
+          {
+            "atividade_id": "AVAL.1",
+            "papeis_fluxo": [
+              "saida"
+            ],
+            "ocorrencias": [
+              {
+                "operacoes": [
+                  "C"
+                ],
+                "condicional": false,
+                "papel_ids": [
+                  "MEC"
+                ],
+                "contexto": "Registre avaliação e encaminhamento.",
+                "por_operacao": [
+                  {
+                    "operacao": "C",
+                    "condicional": false,
+                    "responsabilidades": [
+                      {
+                        "papel_id": "MEC",
+                        "tipo": "executa"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "atividade_id": "REPAR.1",
+            "papeis_fluxo": [
+              "entrada"
+            ],
+            "ocorrencias": [
+              {
+                "operacoes": [
+                  "U"
+                ],
+                "condicional": false,
+                "papel_ids": [
+                  "MEC"
+                ],
+                "contexto": "Consulte avaliação antes de reparar.",
+                "por_operacao": [
+                  {
+                    "operacao": "U",
+                    "condicional": false,
+                    "responsabilidades": [
+                      {
+                        "papel_id": "MEC",
+                        "tipo": "executa"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "atividade_id": "ENTR.1",
+            "papeis_fluxo": [
+              "entrada"
+            ],
+            "ocorrencias": [
+              {
+                "operacoes": [
+                  "U"
+                ],
+                "condicional": false,
+                "papel_ids": [
+                  "RES"
+                ],
+                "contexto": "Confira o encaminhamento.",
+                "por_operacao": [
+                  {
+                    "operacao": "U",
+                    "condicional": false,
+                    "responsabilidades": [
+                      {
+                        "papel_id": "RES",
+                        "tipo": "executa"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "macro_ids": [
+          "AVAL",
+          "REPAR",
+          "ENTR"
+        ],
+        "criterios_suficiencia": [
+          "Avaliação registrada",
+          "Encaminhamento e justificativa se não prosseguir"
+        ]
+      },
+      {
+        "id": "REP",
+        "nome": "Registro de reparo",
+        "categoria_id": "CAT-ATD",
+        "tipo": "Registro de atendimento",
+        "finalidade": "Evidenciar a execução, quando ocorrer, ou a tentativa interrompida.",
+        "conteudo_minimo": [
+          "Ação executada ou tentativa",
+          "Resultado e motivo se interrompida"
+        ],
+        "papeis": [
+          {
+            "papel_id": "MEC",
+            "contribuicao": "Atua segundo as operações previstas."
+          },
+          {
+            "papel_id": "RES",
+            "contribuicao": "Atua segundo as operações previstas."
+          }
+        ],
+        "interacoes": [
+          {
+            "atividade_id": "REPAR.1",
+            "papeis_fluxo": [
+              "saida"
+            ],
+            "ocorrencias": [
+              {
+                "operacoes": [
+                  "C"
+                ],
+                "condicional": false,
+                "papel_ids": [
+                  "MEC"
+                ],
+                "contexto": "Registre o resultado efetivo.",
+                "por_operacao": [
+                  {
+                    "operacao": "C",
+                    "condicional": false,
+                    "responsabilidades": [
+                      {
+                        "papel_id": "MEC",
+                        "tipo": "executa"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "atividade_id": "ENTR.1",
+            "papeis_fluxo": [
+              "entrada"
+            ],
+            "ocorrencias": [
+              {
+                "operacoes": [
+                  "U"
+                ],
+                "condicional": true,
+                "papel_ids": [
+                  "RES"
+                ],
+                "contexto": "Confira o registro disponível.",
+                "por_operacao": [
+                  {
+                    "operacao": "U",
+                    "condicional": true,
+                    "responsabilidades": [
+                      {
+                        "papel_id": "RES",
+                        "tipo": "executa"
+                      }
+                    ],
+                    "condicao": "Se houve execução ou tentativa de reparo registrada."
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "macro_ids": [
+          "REPAR",
+          "ENTR"
+        ],
+        "criterios_suficiencia": [
+          "Ação executada ou tentativa",
+          "Resultado e motivo se interrompida"
+        ]
+      },
+      {
+        "id": "CONF",
+        "nome": "Registro de conferência",
+        "categoria_id": "CAT-ATD",
+        "tipo": "Registro de atendimento",
+        "finalidade": "Documentar a conclusão da conferência para orientar a devolução.",
+        "conteudo_minimo": [
+          "Conclusão da conferência",
+          "Justificativa quando o reparo não foi concluído"
+        ],
+        "papeis": [
+          {
+            "papel_id": "RES",
+            "contribuicao": "Atua segundo as operações previstas."
+          },
+          {
+            "papel_id": "ATD",
+            "contribuicao": "Atua segundo as operações previstas."
+          }
+        ],
+        "interacoes": [
+          {
+            "atividade_id": "ENTR.1",
+            "papeis_fluxo": [
+              "saida"
+            ],
+            "ocorrencias": [
+              {
+                "operacoes": [
+                  "C"
+                ],
+                "condicional": false,
+                "papel_ids": [
+                  "RES"
+                ],
+                "contexto": "Documente a conclusão da conferência.",
+                "por_operacao": [
+                  {
+                    "operacao": "C",
+                    "condicional": false,
+                    "responsabilidades": [
+                      {
+                        "papel_id": "RES",
+                        "tipo": "executa"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "atividade_id": "ENTR.2",
+            "papeis_fluxo": [
+              "entrada"
+            ],
+            "ocorrencias": [
+              {
+                "operacoes": [
+                  "U"
+                ],
+                "condicional": false,
+                "papel_ids": [
+                  "ATD"
+                ],
+                "contexto": "Informe o resultado documentado.",
+                "por_operacao": [
+                  {
+                    "operacao": "U",
+                    "condicional": false,
+                    "responsabilidades": [
+                      {
+                        "papel_id": "ATD",
+                        "tipo": "executa"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "macro_ids": [
+          "ENTR"
+        ],
+        "criterios_suficiencia": [
+          "Conclusão da conferência",
+          "Justificativa quando o reparo não foi concluído"
+        ]
+      },
+      {
+        "id": "DEV",
+        "nome": "Registro de devolução",
+        "categoria_id": "CAT-ATD",
+        "tipo": "Registro de atendimento",
+        "finalidade": "Identificar o resultado informado e o encerramento do atendimento.",
+        "conteudo_minimo": [
+          "Resultado comunicado",
+          "Registro da devolução"
+        ],
+        "papeis": [
+          {
+            "papel_id": "ATD",
+            "contribuicao": "Atua segundo as operações previstas."
+          }
+        ],
+        "interacoes": [
+          {
+            "atividade_id": "ENTR.2",
+            "papeis_fluxo": [
+              "saida"
+            ],
+            "ocorrencias": [
+              {
+                "operacoes": [
+                  "C"
+                ],
+                "condicional": false,
+                "papel_ids": [
+                  "ATD"
+                ],
+                "contexto": "Registre a devolução efetiva.",
+                "por_operacao": [
+                  {
+                    "operacao": "C",
+                    "condicional": false,
+                    "responsabilidades": [
+                      {
+                        "papel_id": "ATD",
+                        "tipo": "executa"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "macro_ids": [
+          "ENTR"
+        ],
+        "criterios_suficiencia": [
+          "Resultado comunicado",
+          "Registro da devolução"
+        ]
+      }
+    ],
+    "categorias": [
+      {
+        "id": "CAT-ATD",
+        "nome": "Atendimento"
+      }
+    ],
+    "operacoes": [
+      {
+        "id": "C",
+        "nome": "Criar"
+      },
+      {
+        "id": "U",
+        "nome": "Consultar"
+      }
+    ],
+    "transicoes_macroatividades": [
+      [
+        "REC",
+        "AVAL"
+      ],
+      [
+        "AVAL",
+        "REPAR"
+      ],
+      [
+        "AVAL",
+        "ENTR"
+      ],
+      [
+        "REPAR",
+        "ENTR"
+      ]
+    ],
+    "regras_mapa_macroatividades": [
+      {
+        "macroatividade_id": "AVAL",
+        "tipo": "condicional",
+        "titulo": "Reparar ou devolver",
+        "descricao": "Prosseguir somente se a avaliação indicar condições; caso contrário preparar devolução justificada.",
+        "bloco_id": "AVAL-objetivo"
+      }
+    ],
+    "fluxo_principal_mapa": {
+      "etapas": [
+        {
+          "macroatividade_id": "REC"
+        },
+        {
+          "macroatividade_id": "AVAL"
+        },
+        {
+          "macroatividade_id": "REPAR"
+        },
+        {
+          "macroatividade_id": "ENTR"
+        }
+      ],
+      "apoio": []
+    },
+    "grafo_execucao": {
+      "schema_version": 1,
+      "relacoes": [
+        {
+          "id": "chegada-avaliacao",
+          "origem": "REC",
+          "destino": "AVAL",
+          "tipo": "sequencia",
+          "condicao": "Pedido identificável."
+        },
+        {
+          "id": "avaliacao-reparo",
+          "origem": "AVAL",
+          "destino": "REPAR",
+          "tipo": "sequencia",
+          "condicao": "Avaliação indica condições de prosseguir."
+        },
+        {
+          "id": "avaliacao-devolucao",
+          "origem": "AVAL",
+          "destino": "ENTR",
+          "tipo": "sequencia",
+          "condicao": "Avaliação indica que não há condições de prosseguir; justificativa registrada."
+        },
+        {
+          "id": "reparo-conferencia",
+          "origem": "REPAR",
+          "destino": "ENTR",
+          "tipo": "sequencia",
+          "condicao": "Resultado da execução ou da tentativa registrado."
+        }
+      ],
+      "bpmn": {
+        "notes": "Fluxo descritivo de atendimento. A avaliação determina se o reparo é viável; conferir e devolver em ambos os casos.",
+        "nodes": [
+          {
+            "id": "inicio",
+            "kind": "startEvent",
+            "label": "Pedido recebido",
+            "column": 0,
+            "row": 0
+          },
+          {
+            "id": "receber",
+            "macro": "REC",
+            "column": 0,
+            "row": 1
+          },
+          {
+            "id": "avaliar",
+            "macro": "AVAL",
+            "column": 0,
+            "row": 2
+          },
+          {
+            "id": "decisao",
+            "kind": "exclusiveGateway",
+            "label": "Há condições de reparar?",
+            "direction": "Diverging",
+            "column": 0,
+            "row": 3
+          },
+          {
+            "id": "reparar",
+            "macro": "REPAR",
+            "column": 1,
+            "row": 4
+          },
+          {
+            "id": "juncao",
+            "kind": "exclusiveGateway",
+            "label": "Encaminhamento registrado",
+            "direction": "Converging",
+            "column": 0,
+            "row": 5
+          },
+          {
+            "id": "entregar",
+            "macro": "ENTR",
+            "column": 0,
+            "row": 6
+          },
+          {
+            "id": "fim",
+            "kind": "endEvent",
+            "label": "Bicicleta devolvida",
+            "column": 0,
+            "row": 7
+          }
+        ],
+        "flows": [
+          {
+            "source": "inicio",
+            "target": "receber"
+          },
+          {
+            "source": "receber",
+            "target": "avaliar"
+          },
+          {
+            "source": "avaliar",
+            "target": "decisao"
+          },
+          {
+            "source": "decisao",
+            "target": "reparar",
+            "condition": "Sim"
+          },
+          {
+            "source": "decisao",
+            "target": "juncao",
+            "condition": "Não: justificar"
+          },
+          {
+            "source": "reparar",
+            "target": "juncao"
+          },
+          {
+            "source": "juncao",
+            "target": "entregar"
+          },
+          {
+            "source": "entregar",
+            "target": "fim"
+          }
+        ]
+      }
+    }
+  },
+  "indices_semanticos": {
+    "macroatividades": [
+      {
+        "macroatividade_id": "REC",
+        "secao_id": "sec-rec",
+        "objetivo_bloco_ids": [
+          "REC-objetivo"
+        ],
+        "subatividades": [
+          {
+            "atividade_id": "REC.1",
+            "heading_bloco_id": "REC.1-heading",
+            "conteudo_bloco_ids": [
+              "REC.1-desc",
+              "REC.1-artefatos"
+            ],
+            "catalogo_macroatividade_id": "REC"
+          }
+        ]
+      },
+      {
+        "macroatividade_id": "AVAL",
+        "secao_id": "sec-aval",
+        "objetivo_bloco_ids": [
+          "AVAL-objetivo"
+        ],
+        "subatividades": [
+          {
+            "atividade_id": "AVAL.1",
+            "heading_bloco_id": "AVAL.1-heading",
+            "conteudo_bloco_ids": [
+              "AVAL.1-desc",
+              "AVAL.1-artefatos"
+            ],
+            "catalogo_macroatividade_id": "AVAL"
+          }
+        ]
+      },
+      {
+        "macroatividade_id": "REPAR",
+        "secao_id": "sec-repar",
+        "objetivo_bloco_ids": [
+          "REPAR-objetivo"
+        ],
+        "subatividades": [
+          {
+            "atividade_id": "REPAR.1",
+            "heading_bloco_id": "REPAR.1-heading",
+            "conteudo_bloco_ids": [
+              "REPAR.1-desc",
+              "REPAR.1-artefatos",
+              "REPAR.1-app"
+            ],
+            "catalogo_macroatividade_id": "REPAR"
+          }
+        ]
+      },
+      {
+        "macroatividade_id": "ENTR",
+        "secao_id": "sec-entr",
+        "objetivo_bloco_ids": [
+          "ENTR-objetivo"
+        ],
+        "subatividades": [
+          {
+            "atividade_id": "ENTR.1",
+            "heading_bloco_id": "ENTR.1-heading",
+            "conteudo_bloco_ids": [
+              "ENTR.1-desc",
+              "ENTR.1-artefatos"
+            ],
+            "catalogo_macroatividade_id": "ENTR"
+          },
+          {
+            "atividade_id": "ENTR.2",
+            "heading_bloco_id": "ENTR.2-heading",
+            "conteudo_bloco_ids": [
+              "ENTR.2-desc",
+              "ENTR.2-artefatos"
+            ],
+            "catalogo_macroatividade_id": "ENTR"
+          }
+        ]
+      }
+    ],
+    "glossario": [
+      {
+        "id": "G-01",
+        "termo": "Pedido de conserto",
+        "secao_id": "referencias",
+        "bloco_id": "G-01-def"
+      },
+      {
+        "id": "G-02",
+        "termo": "Avaliação",
+        "secao_id": "referencias",
+        "bloco_id": "G-02-def"
+      },
+      {
+        "id": "G-03",
+        "termo": "Conferência",
+        "secao_id": "referencias",
+        "bloco_id": "G-03-def"
+      },
+      {
+        "id": "G-04",
+        "termo": "Devolução justificada",
+        "secao_id": "referencias",
+        "bloco_id": "G-04-def"
+      }
+    ]
+  },
+  "recursos": {
+    "imagens": []
+  }
+}

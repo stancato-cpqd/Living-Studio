@@ -1,4 +1,4 @@
 interface:
-  display_name: "Soft Glass Process Designer"
-  short_description: "Estruture casos e processos para jornadas Living Studio"
-  default_prompt: "Tenho uma ideia de jornada. Proponha um caso e um mapa de processo com premissas e lacunas explícitas."
+  display_name: "Living Studio Process Designer"
+  short_description: "Modele processos formais ou recortes de jornadas"
+  default_prompt: "Ajude a modelar o processo ou recorte de jornada, identificando o modo, as fontes e as lacunas."

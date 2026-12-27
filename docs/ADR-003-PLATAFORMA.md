@@ -48,3 +48,86 @@ A base de referência é `6c08df3` (PR #76). O [ADR 002](ADR-002-KIT-LEGADO.md) 
 ## Revisões de processo (#107)
 
 O build --registry cria um leitor por revisão publicada, compila cada jornada uma vez e registra referências reversas antes de renderizar o conjunto. A entrada global abre currentVersion. Links contextuais preservam processId e processVersion. Versões históricas compartilham apresentação e preservam conteúdo. Veja [publicação](../process-content/README.md).
+
+## Entrada institucional (#182)
+
+A decisão de produto substitui o redirecionamento da raiz descrito na fundação:
+`tools/build_journey_site.py` monta uma página institucional com busca e um card por identidade de processo, apontando à revisão vigente. O catálogo de jornadas é uma projeção dos pacotes efetivamente compilados e dos vínculos formais validados, sem duplicar a entidade ou alterar a versão referenciada pelo roteiro. Jornadas livres permanecem acessíveis por busca, seletor do player e URL direta; um build standalone continua apresentando suas jornadas. A busca deriva do índice formal da revisão vigente e do conteúdo narrativo publicado, com um resultado por entidade. A retomada da última jornada publicada é opcional, nunca redirecionamento. Queries e fragmentos de bookmarks da raiz são preservados ao escolher uma jornada (o parâmetro `q` pertence à busca institucional). O retorno explícito ao início no cabeçalho é a única nova exceção ao isolamento da documentação clássica.
+
+A evolução para relacionamento muitos-para-muitos com vínculos de revisão exatos fica na #187. O catálogo não é proprietário do replay e não exige a evolução do motor para o lançamento.
+
+## Catálogo de famílias de processo (#179, incremento 1)
+
+O registro singular de releases v1 continua sendo a fonte de publicação de uma
+identidade e de seu histórico. Não é necessário migrar as revisões atuais,
+duplicar os JSONs nem modificar o contrato de replay. O novo contrato
+[`process-catalog.schema.json`](../contracts/process-catalog.schema.json)
+compõe famílias independentes, cada qual referenciada por ID e caminho relativo
+ao seu próprio registro v1. O ID deve coincidir exatamente com a fonte; IDs
+que gerariam a mesma URL e raízes de conteúdo compartilhadas são rejeitados.
+As revisões e os IDs locais podem coincidir entre famílias.
+
+O build aceita ambos os formatos em `--registry`. Para um catálogo, monta
+um Registry por família, resolve vínculos de jornadas pelo par exato
+processId/processVersion, agrega as projeções sem sobrescrever rotas e gera
+um redirecionamento vigente por identidade. A entrada institucional deriva
+um card por família; o histórico, busca local e referências reversas são
+isolados. Uma jornada livre em catálogo múltiplo tem a entrada institucional
+como destino global; uma vinculada mantém a revisão formal na cena e oferece
+acesso à vigente de sua própria família.
+
+Somente famílias publicáveis são listadas; minutas iniciais não entram no
+catálogo e revisões draft/review da família não são projetadas. O checker de
+publicação aceita o mesmo catálogo e verifica as saídas e os históricos
+publicados de cada família. O registro público, versões e snapshots atuais
+permanecem intactos; o teste do catálogo usa fontes fictícias temporárias.
+
+**Próximos incrementos:** generalizar regras particulares nos renderizadores,
+perfis de papel/arte/fluxo e testes de CI/browser para habilitar publicação
+multi-processo real, depois alinhar autoria formal (#189). Esta fundação
+não habilita uma jornada vinculada a múltiplos processos (#187).
+
+### Generalização da apresentação (incremento 2)
+
+O perfil opcional [de experiência](../contracts/process-experience.schema.json)
+separa escolhas editoriais da semântica formal. A raiz de cada família
+seleciona explicitamente a política de foco de artefatos e os mascotes por
+revisão. Sem associação, o mapa usa apenas o comportamento genérico; os
+renderizadores não consultam IDs de negócio para selecionar prioridades,
+personagens, ritmos ou cores. O catálogo de habilitadores e o mapeamento
+de papéis não impõem os recursos de Desenvolver Software a outras famílias.
+Os contratos de replay congelados continuam independentes.
+
+## Projeção do fluxo no replay (#179, incremento 3)
+
+A Gestão do Fluxo é uma referência opcional. Para simular tickets de uma
+revisão que a possui, vincule um perfil declarativo local
+[`process-flow-replay.schema.json`](../contracts/process-flow-replay.schema.json).
+O adaptador seleciona a política pelo processo, catálogo e revisão explícita;
+não importa o workflow CPQD como base, não transforma nomes de negócio em
+regras implícitas e não altera o compilador congelado. As transições vêm
+exclusivamente do catálogo; o perfil fornece IDs/aliases, níveis, requisitos
+de replay, estados excluídos de movimentos ordinários, resolução contextual de
+workflow e semântica de eventos especializados do contrato existente.
+
+O perfil derivado é instalado somente no compilador temporário com referência
+namespaced pelo triplo processo/revisão/catálogo. O perfil FLSA existente
+mantém os IDs, colunas, critérios e comportamento prévios; os aliases
+históricos de seleção são reconhecidos apenas nas revisões declaradas.
+Processos sem catálogo continuam compatíveis; um catálogo de referência sem
+perfil não autoriza eventos de tickets vinculados. O contrato 1.x ainda define
+os tipos de eventos e as limitações do redutor; novos tipos de eventos, criação
+de cartões sem nível, e jornadas multiprocesso não são parte deste incremento.
+
+## Autoria formal independente (#189)
+
+Process Author coordena a definição formal e sua revisão; Journey Author
+coordena a narrativa. O handoff `process-authoring.schema.json` separa fontes,
+propostas, decisões, lacunas, gates e evidência técnica dos arquivos
+publicáveis. A prévia de autoria usa o catálogo ativo e uma cópia isolada do
+registro candidato, simulando publicação apenas para testar o build e
+checker canônicos. Não é artefato de deploy: relatório fica fora de site,
+com autorização de publicação falsa, e nenhuma fonte/registro oficial é
+modificado. O fluxo de promoção permanece separado e sujeito a aprovação.
+A fixture de oficina de bicicletas sob `tools/process_studio/fixtures/process-author/`
+exercita duas revisões e jornada histórica sem ativar nova família real.

@@ -1,18 +1,15 @@
+import { indexGraph, layout, visibility } from './graph-view.js';
+import { createCanvasView } from './canvas-view.js';
+
 (() => {
   'use strict';
 
   const $ = selector => document.querySelector(selector);
   const graph = JSON.parse($('#graph-data').textContent);
-  const nodes = new Map(graph.nodes.map(node => [node.key, node]));
-  const edges = new Map(graph.edges.map(edge => [edge.key, edge]));
-  const adjacent = new Map(graph.nodes.map(node => [node.key, []]));
-  for (const edge of edges.values()) {
-    adjacent.get(edge.start).push(edge);
-    if (edge.end !== edge.start) adjacent.get(edge.end).push(edge);
-  }
+  const index = indexGraph(graph);
+  const { nodes, edges, adjacent } = index;
 
   const canvas = $('canvas');
-  const context = canvas.getContext('2d');
   const detail = $('#detail');
   const hover = $('.hover-card');
   const expanded = new Set();
@@ -20,12 +17,11 @@
   const initialCamera = { ...camera };
   const nodeFilters = addFilters('#node-types', graph.nodeTypes, true);
   const edgeFilters = addFilters('#edge-types', graph.edgeTypes, false);
-  const positions = layout();
-  const parallels = new Map();
+  const view = createCanvasView(canvas, nodes, layout(graph));
   const pointers = new Map();
   let selection, mode = '3d', showAll = false, isolate = false;
-  let visibleNodes, visibleEdges, emphasis;
-  let width, height, pixelRatio, frame, drawnNodes = [], drawnEdges = [], drawnLabels = [];
+  let visibleNodes, visibleEdges, emphasis, parallels;
+  let width, height, pixelRatio, frame;
   let moved = false;
 
   function el(tag, text, props) {
@@ -59,76 +55,12 @@
     }));
   }
 
-  function layout() {
-    const result = new Map();
-    const ring = (rows, radius, offset, depth) => rows.forEach((node, index) => {
-      const angle = offset + index * 2 * Math.PI / rows.length;
-      result.set(node.key, {
-        x: radius * Math.cos(angle), y: radius * Math.sin(angle) * .73,
-        z: depth * Math.cos(angle * 2),
-      });
-    });
-    const kind = type => graph.nodes.filter(node => node.kind === type);
-    const macros = kind('macro');
-    ring(macros, 165, -Math.PI / 2, 35);
-    for (const macro of macros) {
-      const parent = result.get(macro.key);
-      const children = kind('activity').filter(node => node.parents.includes(macro.id));
-      const heading = Math.atan2(parent.y, parent.x);
-      children.forEach((node, index) => {
-        const angle = heading + (index - (children.length - 1) / 2) * .52;
-        result.set(node.key, {
-          x: parent.x + 72 * Math.cos(angle), y: parent.y + 61 * Math.sin(angle),
-          z: parent.z + 26 + (index % 2) * 34,
-        });
-      });
-    }
-    ring(kind('context'), 93, -.35, 74);
-    ring(kind('enabler'), 130, .12, 117);
-    ring(kind('role'), 305, -.2, 100);
-    const artifacts = kind('artifact');
-    ring(artifacts.filter((_, index) => index % 2 === 0), 390, 0, 158);
-    ring(artifacts.filter((_, index) => index % 2 === 1), 460, .11, 110);
-    return result;
-  }
-
   function refresh() {
-    const candidates = new Set();
-    const allowedEdge = edge => edgeFilters.get(edge.kind).checked;
-    const allowedNode = key => nodeFilters.get(nodes.get(key).kind).checked;
-    const selectedEdge = edges.get(selection);
-    const seeds = selectedEdge ? [selectedEdge.start, selectedEdge.end] : selection ? [selection] : [];
-    emphasis = new Set(seeds);
-
-    for (const key of seeds) {
-      if (!allowedNode(key)) continue;
-      for (const edge of adjacent.get(key)) {
-        if (allowedEdge(edge)) emphasis.add(edge.start === key ? edge.end : edge.start);
-      }
-    }
-    for (const node of nodes.values()) {
-      if (showAll || node.kind === 'macro' || node.parents.some(parent => expanded.has(parent))) {
-        candidates.add(node.key);
-        if (!showAll && node.kind !== 'macro') {
-          for (const edge of adjacent.get(node.key)) {
-            const related = nodes.get(edge.start === node.key ? edge.end : edge.start);
-            if (allowedEdge(edge) && ['role', 'artifact', 'enabler'].includes(related.kind)) {
-              candidates.add(related.key);
-            }
-          }
-        }
-      }
-    }
-    emphasis.forEach(key => candidates.add(key));
-    visibleNodes = [...candidates].filter(key => allowedNode(key) && (!isolate || emphasis.has(key)));
-    const keys = new Set(visibleNodes);
-    visibleEdges = graph.edges.filter(edge => allowedEdge(edge) && keys.has(edge.start) && keys.has(edge.end));
-    parallels.clear();
-    for (const edge of visibleEdges) {
-      const pair = [edge.start, edge.end].sort().join('|');
-      if (!parallels.has(pair)) parallels.set(pair, []);
-      parallels.get(pair).push(edge.key);
-    }
+    const enabled = filters => new Set([...filters].filter(([, input]) => input.checked).map(([kind]) => kind));
+    ({ visibleNodes, visibleEdges, emphasis, parallels } = visibility(graph, index, {
+      selection, showAll, expanded, isolate,
+      enabledNodes: enabled(nodeFilters), enabledEdges: enabled(edgeFilters),
+    }));
     $('#counts').textContent = `${visibleNodes.length}/${nodes.size} nós · ${visibleEdges.length}/${edges.size} conexões visíveis`;
     $('#all-nodes').setAttribute('aria-pressed', showAll);
     $('#isolate').disabled = !selection;
@@ -199,7 +131,7 @@
       for (const record of edge.records) {
         const article = el('article');
         appendFields(article, record.fields);
-        article.append(el('p', record.source));
+        article.append(el('p', (record.basis === 'derived' ? 'Projeção derivada · ' : 'Registro declarado · ') + record.source));
         detail.append(article);
       }
       return;
@@ -264,156 +196,10 @@
     if (!frame) frame = requestAnimationFrame(draw);
   }
 
-  function project(point, scale) {
-    const center = positions.get(camera.target) || { x: 0, y: 0, z: 0 };
-    const px = point.x - center.x, py = point.y - center.y, pz = point.z - center.z;
-    if (mode === '2d') {
-      return { x: width / 2 + camera.x + px * scale, y: height / 2 + camera.y + py * scale, z: 0, scale: 1 };
-    }
-    const sinYaw = Math.sin(camera.yaw), cosYaw = Math.cos(camera.yaw);
-    const sinPitch = Math.sin(camera.pitch), cosPitch = Math.cos(camera.pitch);
-    const x = px * cosYaw + pz * sinYaw;
-    const depth = pz * cosYaw - px * sinYaw;
-    const y = py * cosPitch - depth * sinPitch;
-    const z = py * sinPitch + depth * cosPitch;
-    const factor = 1100 / (1100 - z);
-    return { x: width / 2 + camera.x + x * scale * factor,
-      y: height / 2 + camera.y + y * scale * factor, z, scale: factor };
-  }
-
-  function curve(edge, a, b) {
-    const pair = [edge.start, edge.end].sort();
-    const siblings = parallels.get(pair.join('|'));
-    const offset = (siblings.indexOf(edge.key) - (siblings.length - 1) / 2) * 12;
-    if (edge.start === edge.end) {
-      return [a, { x: a.x - 36, y: a.y - 30 - offset }, { x: a.x, y: a.y - 37 - offset },
-        { x: a.x + 36, y: a.y - 30 - offset }, a];
-    }
-    const length = Math.hypot(b.x - a.x, b.y - a.y) || 1;
-    const skew = offset * (edge.start === pair[0] ? 1 : -1);
-    const cx = (a.x + b.x) / 2 - (b.y - a.y) / length * skew;
-    const cy = (a.y + b.y) / 2 + (b.x - a.x) / length * skew;
-    return [0, .2, .4, .6, .8, 1].map(t => ({
-      x: (1 - t) ** 2 * a.x + 2 * t * (1 - t) * cx + t ** 2 * b.x,
-      y: (1 - t) ** 2 * a.y + 2 * t * (1 - t) * cy + t ** 2 * b.y,
-    }));
-  }
-
   function draw() {
     frame = null;
-    if (!context || !width || !height) return;
-    const styles = getComputedStyle(document.documentElement);
-    const color = key => styles.getPropertyValue(`--color-${key}`).trim();
-    const theme = key => styles.getPropertyValue(`--map-${key}`).trim();
-    const colors = { macro: color('violet'), activity: color('blue'), context: color('pink'),
-      role: color('peach'), artifact: color('mint'), enabler: color('indigo') };
-    const showLabels = $('#labels').checked;
-    const scale = Math.min(width / 950, height / 730) * camera.zoom * (showAll || expanded.size || selection ? 1 : 1.65);
-    const placed = new Map(visibleNodes.map(key => {
-      const point = project(positions.get(key), scale);
-      point.radius = Math.max(6, (nodes.get(key).kind === 'macro' ? 11 : 7) * point.scale);
-      return [key, point];
-    }));
-    context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
-    context.clearRect(0, 0, width, height);
-    drawnEdges = visibleEdges.map(edge => {
-      const active = edge.key === selection || edge.start === selection || edge.end === selection;
-      return { edge, active, points: curve(edge, placed.get(edge.start), placed.get(edge.end)) };
-    }).sort((a, b) => Number(a.active) - Number(b.active));
-    for (const { edge, active, points } of drawnEdges) {
-      context.strokeStyle = active ? theme('focus') : theme('secondary');
-      context.fillStyle = context.strokeStyle;
-      context.globalAlpha = active ? .95 : selection ? .13 : visibleEdges.length > 100 ? .19 : .55;
-      context.lineWidth = active ? 2.1 : 1.15;
-      context.setLineDash(edge.directed ? [] : [3, 4]);
-      context.beginPath();
-      points.forEach((point, index) => index ? context.lineTo(point.x, point.y) : context.moveTo(point.x, point.y));
-      context.stroke();
-      if (edge.directed && (active || visibleEdges.length < 100)) {
-        const a = points.at(-2), b = points.at(-1);
-        const angle = Math.atan2(b.y - a.y, b.x - a.x);
-        const radius = placed.get(edge.end).radius + 2;
-        const x = b.x - Math.cos(angle) * radius, y = b.y - Math.sin(angle) * radius;
-        context.beginPath();
-        context.moveTo(x, y);
-        for (const offset of [-.48, .48]) {
-          context.lineTo(x - 8 * Math.cos(angle + offset), y - 8 * Math.sin(angle + offset));
-        }
-        context.fill();
-      }
-    }
-    context.setLineDash([]);
-    drawnNodes = [...placed].sort((a, b) => a[1].z - b[1].z);
-    drawnLabels = [];
-    for (const [key, point] of drawnNodes) {
-      const node = nodes.get(key);
-      const { x, y, radius } = point;
-      const active = emphasis.has(key);
-      context.globalAlpha = !selection || active ? 1 : .29;
-      context.fillStyle = colors[node.kind];
-      context.strokeStyle = key === selection ? theme('focus') : theme('text');
-      context.lineWidth = key === selection ? 3 : 1;
-      context.beginPath();
-      const sides = { macro: 4, role: 3, context: 4, artifact: 6, enabler: 5 }[node.kind];
-      if (sides) {
-        const offset = node.kind === 'macro' ? Math.PI / 4 : -Math.PI / 2;
-        for (let index = 0; index < sides; index++) {
-          const angle = offset + 2 * Math.PI * index / sides;
-          context.lineTo(x + radius * Math.cos(angle), y + radius * Math.sin(angle));
-        }
-        context.closePath();
-      } else context.arc(x, y, radius, 0, 2 * Math.PI);
-      context.fill();
-      context.stroke();
-    }
-    for (const [key, { x, y, radius }] of [...drawnNodes].sort((a, b) =>
-      Number(b[0] === selection) - Number(a[0] === selection) ||
-      Number(nodes.get(b[0]).kind === 'macro') - Number(nodes.get(a[0]).kind === 'macro'))) {
-      const node = nodes.get(key);
-      if (!showLabels || (visibleNodes.length > 40 && key !== selection && node.kind !== 'macro')) continue;
-      context.font = `${node.kind === 'macro' ? 650 : 550} 12px system-ui`;
-      const label = key === selection || (node.kind === 'macro' && width > 485) ? node.name : node.id;
-      const max = Math.min(context.measureText(label).width, width - 16);
-      const left = Math.max(8, Math.min(x - max / 2, width - max - 8));
-      const top = y + radius + 5;
-      if (top < 0 || top + 16 > height || x < 0 || x > width) continue;
-      if (drawnLabels.some(box => left < box.right && left + max > box.left && top < box.top + 16 && top + 16 > box.top)) continue;
-      drawnLabels.push({ key, left, right: left + max, top });
-      context.globalAlpha = selection && !emphasis.has(key) ? .59 : 1;
-      context.fillStyle = theme('surface');
-      context.fillRect(left - 3, top, max + 6, 16);
-      context.fillStyle = theme('text');
-      context.fillText(label, left, top + 12, max);
-    }
-    context.globalAlpha = 1;
-  }
-
-  function distanceToSegment(x, y, a, b) {
-    const dx = b.x - a.x, dy = b.y - a.y;
-    const length = dx * dx + dy * dy;
-    const fraction = length ? Math.min(1, Math.max(0, ((x - a.x) * dx + (y - a.y) * dy) / length)) : 0;
-    return Math.hypot(x - a.x - dx * fraction, y - a.y - dy * fraction);
-  }
-
-  function hit(event) {
-    const { left, top } = canvas.getBoundingClientRect();
-    const x = event.clientX - left, y = event.clientY - top;
-    for (let index = drawnNodes.length - 1; index >= 0; index--) {
-      const [key, point] = drawnNodes[index];
-      if (Math.hypot(x - point.x, y - point.y) < point.radius + 4) return key;
-    }
-    const label = drawnLabels.find(box => x >= box.left && x <= box.right && y >= box.top && y <= box.top + 16);
-    if (label) return label.key;
-    let closest, distance = 8;
-    for (const { edge, points } of drawnEdges) {
-      for (let i = 1; i < points.length; i++) {
-        const next = distanceToSegment(x, y, points[i - 1], points[i]);
-        if (next >= distance) continue;
-        closest = edge.key;
-        distance = next;
-      }
-    }
-    return closest;
+    view.draw({ width, height, pixelRatio, mode, camera, showAll, expanded, selection,
+      showLabels: $('#labels').checked, visibleNodes, visibleEdges, emphasis, parallels });
   }
 
   function zoom(factor) {
@@ -436,7 +222,7 @@
     const current = { x: event.clientX, y: event.clientY };
     const previous = pointers.get(event.pointerId);
     if (!previous) {
-      const key = hit(event);
+      const key = view.hit(event);
       const edge = edges.get(key);
       hover.hidden = !key;
       if (key) hover.textContent = edge
@@ -465,7 +251,7 @@
   canvas.addEventListener('pointerup', event => {
     pointers.delete(event.pointerId);
     if (!moved) {
-      const key = hit(event);
+      const key = view.hit(event);
       if (key) select(key);
     }
   });

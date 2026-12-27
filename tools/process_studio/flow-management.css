@@ -1,0 +1,102 @@
+/* Native consultative flow catalog. Existing map and activity layout are unchanged. */
+.flow-overview, .flow-detail {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.flow-overview h2, .flow-detail h3, .flow-board h3 { margin-block: var(--space-3) var(--space-1); }
+.flow-overview ul, .flow-detail ul, .flow-board ul, .flow-context ul {
+  padding-inline-start: 1.3rem;
+  margin-block: var(--space-2);
+}
+.flow-overview li + li, .flow-detail li + li, .flow-context li + li { margin-block-start: var(--space-1); }
+.flow-notice, .flow-formal, .flow-profile, .flow-group, .flow-board, .flow-context {
+  border: 1px solid var(--sg-border);
+  border-radius: var(--radius-control);
+  padding: var(--space-3);
+  background: var(--sg-surface);
+  overflow-wrap: anywhere;
+}
+.flow-notice, .flow-marker { border-inline-start: 3px solid var(--sg-primary); }
+.flow-marker {
+  padding-inline-start: var(--space-2);
+  font-weight: 600;
+  color: var(--sg-text);
+}
+.flow-source, .flow-board-hint { color: var(--sg-secondary); }
+.flow-overview .flow-profiles, .flow-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,18rem),1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.flow-overview .flow-profiles > li { margin: 0; }
+.flow-board { min-width: 0; }
+.flow-columns {
+  list-style: decimal inside;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(14rem, 1fr);
+  gap: var(--space-2);
+  padding: var(--space-1);
+  margin-block: var(--space-3);
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+}
+.flow-column {
+  padding: var(--space-3);
+  border: 1px solid var(--sg-border);
+  border-radius: var(--radius-control);
+  background: var(--sg-canvas);
+  min-width: 0;
+}
+.flow-column h4 { margin-block: var(--space-1) var(--space-2); }
+.flow-context { margin-block: var(--space-2); }
+.flow-context summary, .flow-notice summary { cursor: pointer; min-height: 44px; display: list-item; align-content: center; font-weight: 600; }
+.flow-context a, .flow-column a { overflow-wrap: anywhere; }
+@media (max-width: 680px) {
+  .flow-columns { grid-auto-flow: row; grid-auto-columns: auto; overflow: visible; }
+}
+
+/* Ticket references share the existing glyph and contextual link interaction. */
+a.flow-ticket-badge, .flow-ticket-result {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  max-width: 100%;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--sg-border);
+  border-radius: 999px;
+  background: var(--sg-surface);
+  color: var(--sg-primary);
+  font-size: .875em;
+  font-weight: 600;
+  text-decoration: none;
+  vertical-align: middle;
+}
+.flow-ticket-badge .artifact-kind-icon { width: 1em; height: 1em; flex: none; }
+.flow-ticket-badge span { min-width: 0; overflow-wrap: anywhere; }
+a.flow-ticket-badge:hover, a.flow-ticket-badge:focus-visible { border-color: var(--sg-primary); text-decoration: underline; }
+.flow-ticket-result { width: fit-content; }
+ul.flow-ticket-list, .flow-context ul.flow-ticket-list, .flow-overview ul.flow-ticket-list,
+.flow-detail ul.flow-ticket-list, .flow-board ul.flow-ticket-list, .flow-disclosure ul.flow-ticket-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  list-style: none;
+  padding: 0;
+  margin-block: var(--space-2);
+}
+ul.flow-ticket-list > li, .flow-context ul.flow-ticket-list > li,
+.flow-detail ul.flow-ticket-list > li, .flow-disclosure ul.flow-ticket-list > li,
+.flow-overview ul.flow-ticket-list > li, .flow-board ul.flow-ticket-list > li {
+  margin: 0;
+  max-width: 100%;
+  min-width: 0;
+}
+@media (pointer: coarse) {
+  a.flow-ticket-badge { min-height: 44px; box-sizing: border-box; }
+}

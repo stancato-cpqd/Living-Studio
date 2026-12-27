@@ -1,0 +1,19 @@
+{
+  "title": "Separação das orientações do processo e dos ganhos do Jataí",
+  "summary": "Revisão das 32 atividades com orientações específicas incorporadas ao processo e ganhos de produtividade associados ao habilitador Jataí.",
+  "motivation": "Distinguir o que a equipe precisa fazer em relação à plataforma do que a plataforma proporciona como ganho concreto, evitando repetir padrões transversais e atribuir ferramentas de teste ou responsabilidades de release ao Jataí.",
+  "highlights": [
+    "15 atividades com orientações específicas do processo; 18 com ganhos concretos do Jataí.",
+    "Ficha Jataí diferencia orientações do processo e ganhos de produtividade, com vínculos derivados das fontes e navegação para as atividades.",
+    "Padrões transversais permanecem na orientação geral; testes usam documentação e observabilidade quando aplicáveis, sem atribuir ferramenta de teste à plataforma.",
+    "Sem associações específicas para Disponibilizar Release; IA-assisted e seus métodos permanecem preservados."
+  ],
+  "impacts": [
+    "IDs, operações, papéis, autoridade e vínculos históricos preservados.",
+    "As associações de ganhos do Jataí passam a representar apenas contribuição à produtividade, não obrigação de adoção."
+  ],
+  "transition": [
+    "Consultar as orientações da atividade para saber o que avaliar ou executar em relação ao Jataí e o habilitador para conhecer o ganho esperado.",
+    "As jornadas históricas mantêm suas revisões exatas; a versão vigente permanece 26.12.16 até promoção explícita."
+  ]
+}

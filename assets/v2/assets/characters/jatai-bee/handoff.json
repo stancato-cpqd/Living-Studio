@@ -1,0 +1,58 @@
+{
+  "format": "soft-glass.authoring-handoff/1",
+  "journeyId": "process-studio-jatai",
+  "contractVersion": "0.2",
+  "baselineSha256": "7653b48fa8a520cd70810c7c4f76193ae431243e14a6151483bff4cdd7945f8f",
+  "producer": "soft-glass-character-studio",
+  "artifact": {
+    "kind": "character",
+    "id": "jatai-bee",
+    "revision": 1,
+    "ref": "identity.md",
+    "status": "candidate"
+  },
+  "inputs": [
+    "ai-agent"
+  ],
+  "decisions": [
+    {
+      "subject": "Identidade visual",
+      "value": "Primeira opção robótica escolhida pelo usuário",
+      "source": "user",
+      "state": "confirmed"
+    },
+    {
+      "subject": "Cadastro",
+      "value": "Biblioteca v2, personagem estático, sem papel formal; vistas usadas na camada animada do mapa sem alterar os contratos.",
+      "source": "user",
+      "state": "confirmed"
+    },
+    {
+      "subject": "Contexto editorial",
+      "value": "Process Studio; journeyId identifica este handoff, não uma jornada publicada.",
+      "source": "agent-proposal",
+      "state": "proposed"
+    }
+  ],
+  "gaps": [
+    {
+      "need": "Aceite visual das referências derivadas e escala no mapa",
+      "status": "open",
+      "owner": "user"
+    },
+    {
+      "need": "Regressão e aceite funcional/visual da movimentação, interação e drawer no mapa.",
+      "status": "open",
+      "owner": "product"
+    }
+  ],
+  "validation": {
+    "status": "passed",
+    "evidence": [
+      "Contrato compartilhado 0.2 e 28 referências históricas verificados",
+      "WebP RGBA com canal alfa 0–255; dimensões e hashes na ficha",
+      "Inspeção em fundos claro e escuro",
+      "Seleção opt-in e instalação de assets pelo código do compilador verificadas isoladamente"
+    ]
+  }
+}

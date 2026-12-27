@@ -21,6 +21,7 @@ Permitir autoria integral de jornadas por agentes com contratos compartilhados, 
 | A08 | Integração e QA da jornada | [#22](https://github.com/stancato-cpqd/Living-Studio/issues/22) |
 | A09 | Ajustes nas skills existentes | [#23](https://github.com/stancato-cpqd/Living-Studio/issues/23) |
 | A10 | Repositório centralizado de projeto | [#24](https://github.com/stancato-cpqd/Living-Studio/issues/24) |
+| A11 | Process Author e autoria formal independente | [#189](https://github.com/stancato-cpqd/Living-Studio/issues/189) |
 
 ### B — Capacidade visual e motor
 
@@ -72,6 +73,9 @@ Permitir autoria integral de jornadas por agentes com contratos compartilhados, 
 | F03 | Fonte editável e versionada no build de processos | [#95](https://github.com/stancato-cpqd/Living-Studio/issues/95) |
 | F04 | Ações de artefatos por etapa e ordem de aplicabilidade | [#98](https://github.com/stancato-cpqd/Living-Studio/issues/98) |
 | F15 | Matriz RACI e atribuições na leitura de atividades | [#145](https://github.com/stancato-cpqd/Living-Studio/issues/145) |
+| F17 | Entrada institucional orientada a processos e busca | [#182](https://github.com/stancato-cpqd/Living-Studio/issues/182) |
+| F18 | Motor de jornadas multiprocesso | [#187](https://github.com/stancato-cpqd/Living-Studio/issues/187) |
+| F16 | Documentação clássica: navegação isolada e revisão das 32 atividades | [#166](https://github.com/stancato-cpqd/Living-Studio/issues/166) |
 
 ## Política de manutenção
 
@@ -109,10 +113,11 @@ Catálogo, Markdown e ativos, vínculo contextual, busca e piloto FLSA. Acompanh
 Proteção contra acesso inadvertido por URL histórica, com navegação explícita para a versão vigente. Acompanha [#117](https://github.com/stancato-cpqd/Living-Studio/issues/117).
 
 ### F12 — Pipeline de entrega portável
-Build único, validação proporcional por impacto, regressão paralela e noturna; manter lógica portável para a futura migração ao Jenkins. Acompanha [#118](https://github.com/stancato-cpqd/Living-Studio/issues/118).
+Build único, validação proporcional por impacto, regressão paralela e noturna; manter lógica portável para a futura migração ao Jenkins. Acompanha [#118](https://github.com/stancato-cpqd/Living-Studio/issues/118) e a evolução para gate crítico leve [#170](https://github.com/stancato-cpqd/Living-Studio/issues/170).
 
 ### F13 — Papéis, artefatos e exceções do Desenvolver Software
 Revisão formal dos vínculos por atividade, regras estruturadas de exceção e apresentação de responsabilidades por operação. Acompanha [#121](https://github.com/stancato-cpqd/Living-Studio/issues/121).
 
 ### F14 — Leitura orientada à execução
 Simplificação visual das macroatividades e atividades, com foco nos responsáveis pela execução e nos resultados previstos; demais vínculos disponíveis sob demanda. Acompanha [#134](https://github.com/stancato-cpqd/Living-Studio/issues/134).
+
