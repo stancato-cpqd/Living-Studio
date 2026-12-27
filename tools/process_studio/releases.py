@@ -440,9 +440,12 @@ class Registry:
                 if not page.is_relative_to(reader.index.parent):
                     continue
                 html = files[page]
-                if '<div class="shell">' not in html:
+                # Both the original reader and the classic responsive layout
+                # use this shell. Keep the historical notice above either.
+                shell = re.search(r'<div class="shell(?: classic-shell)?">', html)
+                if not shell:
                     continue
                 notice = historical_notice(self, reader, page, anchors)
-                files[page] = html.replace('<div class="shell">', notice + '<div class="shell">', 1)
+                files[page] = html[:shell.start()] + notice + html[shell.start():]
         return files, sorted(assets)
 
