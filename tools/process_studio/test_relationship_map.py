@@ -9,6 +9,7 @@ from tools.process_studio.relationship_map import PAGE, project, write_preview
 from tools.process_studio.catalog import ProcessCatalog
 from tools.process_studio.authoring import simulated_registry, validate_manifest, write
 from tools.process_studio.relationship_graph import RelationshipGraph
+from tools.process_studio.process_map import relationship_map_link
 from tools.build_journey_site import build
 
 
@@ -213,8 +214,10 @@ class RelationshipMapTests(unittest.TestCase):
             source = root / "journeys"
             source.mkdir()
             public, preview = root / "public", root / "preview"
-            build(source, public, registry=catalog_path)
-            build(source, preview, registry=catalog_path, preview_relationship_map=True)
+            build(source, public, registry=catalog_path, preview_relationship_map=False)
+            build(source, preview, registry=catalog_path)
+            links = {Path(r.index): relationship_map_link(r.index).encode()
+                     for f in catalog.registries.values() for r in f.readers.values()}
             def files(directory):
                 return {p.relative_to(directory) for p in directory.rglob("*") if p.is_file()}
             public_files = files(public)
@@ -223,7 +226,7 @@ class RelationshipMapTests(unittest.TestCase):
                              {Path(r.index.with_name(PAGE)) for f in catalog.registries.values() for r in f.readers.values()})
             self.assertFalse(any("relationship-map" in str(p) or p.name == PAGE for p in public_files))
             self.assertTrue(all((preview / p).exists() for p in public_files))
-            # Ignore only the intentionally unique build marker and ZIP timestamps.
+            # Ignore only the new entry link, unique build marker and ZIP timestamps.
             old_version = json.loads((public / "site-version.json").read_text())["version"].encode()
             new_version = json.loads((preview / "site-version.json").read_text())["version"].encode()
             for path in public_files:
@@ -241,8 +244,15 @@ class RelationshipMapTests(unittest.TestCase):
                                 self.assertEqual(getattr(a, attr), getattr(b, attr), f"{path}/{name}: {attr}")
                             self.assertEqual(old.read(name), new.read(name), f"{path}/{name}")
                 else:
-                    self.assertEqual((public / path).read_bytes().replace(old_version, b"BUILD"),
-                                     (preview / path).read_bytes().replace(new_version, b"BUILD"), str(path))
+                    old = (public / path).read_bytes()
+                    new = (preview / path).read_bytes()
+                    if path in links:
+                        self.assertNotIn(b"data-map-3d-link", old)
+                        self.assertEqual(new.count(links[path]), 1)
+                        self.assertIn(b'href="mapa-3d.html"', links[path])
+                        new = new.replace(links[path], b"", 1)
+                    self.assertEqual(old.replace(old_version, b"BUILD"),
+                                     new.replace(new_version, b"BUILD"), str(path))
             for identity, registry in catalog.registries.items():
                 for version, reader in registry.readers.items():
                     page = preview / reader.index.with_name(PAGE)

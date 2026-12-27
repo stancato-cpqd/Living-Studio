@@ -155,6 +155,8 @@ def build(site, base=""):
     assert (root / registry["currentVersion"] / "visao-geral.html").stat().st_size
     current = root / registry["currentVersion"] / "index.html"
     assert 'class="playbook-home"' in current.read_text()
+    assert 'data-map-3d-link href="mapa-3d.html"' in current.read_text()
+    assert current.with_name("mapa-3d.html").stat().st_size
     journeys = sorted((site / "journeys").glob("*.html"))
     reports = json.loads((site / "journeys/flsa-validation.json").read_text())
     assert journeys and {p.stem for p in journeys} == set(reports)

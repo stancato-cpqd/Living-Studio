@@ -5,11 +5,10 @@ The reader is the only compatibility boundary; no JSON source is rewritten.
 from urllib.parse import quote
 
 from tools.process_studio.preview import href
-from tools.process_studio.relationship_graph import RelationshipGraph
+from tools.process_studio.relationship_graph import PAGE, RelationshipGraph
 from tools.process_studio.relationship_layers import project_layers
 from tools.process_studio.relationship_visuals import apply_visuals
 
-PAGE = "mapa-3d.html"
 FLOW_LABELS = {
     "entrada": "Entrada", "saida": "Saída", "intermediario": "Intermediário",
     "referencia_contextual": "Referência contextual",

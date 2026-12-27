@@ -1,4 +1,4 @@
-"""Exercise the opt-in route in real browsers without changing deploy output."""
+"""Exercise the published route and entry link in real browsers."""
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import os
@@ -30,7 +30,7 @@ class RelationshipMapBrowserTests(unittest.TestCase):
             root = Path(temp)
             source = ROOT / "journeys"
             site = root / "preview"
-            build(source, site, registry=registry, preview_relationship_map=True)
+            build(source, site, registry=registry)
             server = ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=str(root)))
             thread = Thread(target=server.serve_forever, daemon=True)
             thread.start()
@@ -55,7 +55,12 @@ class RelationshipMapBrowserTests(unittest.TestCase):
                                         page.set_default_timeout(8000)
                                         errors = []
                                         page.on("pageerror", lambda exc: errors.append(str(exc)))
-                                        page.goto(url)
+                                        page.goto(url.removesuffix("mapa-3d.html") + "index.html")
+                                        entry = page.get_by_role("link", name="Abrir mapa 3D")
+                                        expect(entry).to_have_attribute("href", "mapa-3d.html")
+                                        expect(entry).to_be_visible()
+                                        entry.click()
+                                        page.wait_for_url(url)
                                         expect(page.locator("#counts")).to_contain_text("nós")
                                         expect(page.locator("html")).to_have_attribute("data-sg-theme", theme)
                                         self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"))
@@ -108,6 +113,10 @@ class RelationshipMapBrowserTests(unittest.TestCase):
                                         page.wait_for_url(f"**/{historical}/mapa-3d.html")
                                         expect(page.locator("#counts")).to_contain_text("nós")
                                         expect(page.get_by_role("link", name="Voltar ao mapa ilustrado")).to_have_attribute("href", "index.html")
+                                        page.get_by_role("link", name="Voltar ao mapa ilustrado").click()
+                                        page.wait_for_url(f"**/{historical}/index.html")
+                                        page.get_by_role("link", name="Abrir mapa 3D").click()
+                                        page.wait_for_url(f"**/{historical}/mapa-3d.html")
                                         self.assertFalse(errors, errors)
                                     finally:
                                         context.close()

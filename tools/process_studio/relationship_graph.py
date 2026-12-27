@@ -1,5 +1,7 @@
 """Normalized, revision-scoped read model; independent of ProcessReader and HTML."""
 
+PAGE = "mapa-3d.html"
+
 NODE_TYPES = {
     "macro": "Macroatividades", "activity": "Subatividades", "context": "Contextos adicionais",
     "role": "Papéis", "artifact": "Artefatos", "enabler": "Habilitadores",
