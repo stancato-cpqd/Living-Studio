@@ -96,6 +96,25 @@ revisão. Sem associação, o mapa usa apenas o comportamento genérico; os
 renderizadores não consultam IDs de negócio para selecionar prioridades,
 personagens, ritmos ou cores. O catálogo de habilitadores e o mapeamento
 de papéis não impõem os recursos de Desenvolver Software a outras famílias.
-Os contratos de replay congelados continuam independentes; a generalização
-de aliases e regras de gestão do fluxo do player será tratada em incremento
-posterior, com compatibilidade explícita do compilador.
+Os contratos de replay congelados continuam independentes.
+
+## Projeção do fluxo no replay (#179, incremento 3)
+
+A Gestão do Fluxo é uma referência opcional. Para simular tickets de uma
+revisão que a possui, vincule um perfil declarativo local
+[`process-flow-replay.schema.json`](../contracts/process-flow-replay.schema.json).
+O adaptador seleciona a política pelo processo, catálogo e revisão explícita;
+não importa o workflow CPQD como base, não transforma nomes de negócio em
+regras implícitas e não altera o compilador congelado. As transições vêm
+exclusivamente do catálogo; o perfil fornece IDs/aliases, níveis, requisitos
+de replay, estados excluídos de movimentos ordinários, resolução contextual de
+workflow e semântica de eventos especializados do contrato existente.
+
+O perfil derivado é instalado somente no compilador temporário com referência
+namespaced pelo triplo processo/revisão/catálogo. O perfil FLSA existente
+mantém os IDs, colunas, critérios e comportamento prévios; os aliases
+históricos de seleção são reconhecidos apenas nas revisões declaradas.
+Processos sem catálogo continuam compatíveis; um catálogo de referência sem
+perfil não autoriza eventos de tickets vinculados. O contrato 1.x ainda define
+os tipos de eventos e as limitações do redutor; novos tipos de eventos, criação
+de cartões sem nível, e jornadas multiprocesso não são parte deste incremento.

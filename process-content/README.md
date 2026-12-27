@@ -183,7 +183,25 @@ crie outro perfil e associe a revisão; não altere silenciosamente o anterior.
   Os snapshots e as extensões obrigatórias do processo vigente permanecem.
 
 A política de experiência de Desenvolver Software foi extraída da implementação
-para as revisões publicadas existentes, sem modificar os JSONs formais. A
-adaptação do replay legado FLSA (aliases, tipos e eventos do compilador) é
-uma frente separada: não confundir convenções de simulação com o modelo
-genérico de processo. Não ativar o catálogo público antes da homologação.
+para as revisões publicadas existentes, sem modificar os JSONs formais. Não ativar o catálogo público antes da homologação.
+
+### Perfil de replay da Gestão do Fluxo
+
+A existência de `flow-management/<versão>.json` não implica que o catálogo
+de referência possa ser usado como workflow do player. Para habilitá-lo,
+crie `flow-management/replay/<catalogId>.json` na mesma família, conforme
+o [schema](../contracts/process-flow-replay.schema.json). Declare o
+`processId`, `catalogId` e as revisões exatas em `revisions`. Cada board
+precisa de um nível e de metadados de suas colunas: IDs, aliases, requisitos
+e flags suportados pelo contrato de workflow v1. Os tipos de ticket,
+rótulos, ordem das colunas e transições são derivados do próprio catálogo.
+Declare `metricsLevel` e a referência registrada de `terminology`.
+`excludedStates`, `workflowByParent`, `createEvents` e
+`transitionEvents` são opcionais e representam convenções explícitas.
+Sem perfil, um catálogo pode ser consultado na documentação, mas eventos de
+ticket vinculados a ele são rejeitados; sem catálogo, os fluxos ilustrativos
+do contrato legado continuam disponíveis. Use um novo ID de catálogo/perfil
+para evoluir regras de revisões futuras; não reescreva políticas históricas.
+
+O perfil existente de FLSA é específico de Desenvolver Software. Uma família
+com o mesmo ID local de catálogo ou de coluna não herda essa política.

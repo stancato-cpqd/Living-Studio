@@ -66,9 +66,9 @@ o workflow de Experimento, não uma instância ou movimento inventado.
 O build gera `journeys/flsa-validation.json` com o resultado de cada jornada
 e, quando aplicável, os vínculos de eventos aos IDs do catálogo, estados e
 colunas. `not-applicable` indica que a jornada não seleciona revisão com
-catálogo, não que tenha sido homologada no FLSA. As jornadas históricas
+catálogo ou perfil de replay aplicável, não que tenha sido homologada no FLSA. As jornadas históricas
 arquivadas continuam vinculadas às suas revisões originais; migrá-las requer revisão explícita dos
-vínculos e das evidências de eventos condensados. O perfil de replay é projetado dos quadros e estados do catálogo resolvido para uma cópia temporária do compilador. A validação por tipo de ticket continua obrigatória, pois a projeção usa colunas compartilhadas. A apresentação preserva as limitações do replay original para estados sem coluna e eventos condensados. Reserva de salas é o exemplo ativo vinculado à revisão 26.12.18.
+vínculos e das evidências de eventos condensados. O perfil de replay é projetado dos quadros e estados do catálogo resolvido para uma cópia temporária do compilador, mediante política declarativa local [process-flow-replay.schema.json](process-flow-replay.schema.json), explicitamente vinculada à revisão. O nome flsa-validation.json permanece por compatibilidade; o relatório também suporta outros catálogos. A validação por tipo de ticket continua obrigatória, pois a projeção usa colunas compartilhadas. A apresentação preserva as limitações do replay original para estados sem coluna e eventos condensados. Reserva de salas é o exemplo ativo vinculado à revisão 26.12.18.
 
 Para inspecionar a compatibilidade das jornadas existentes antes de uma
 migração, sem alterar a revisão vinculada, use:
@@ -77,6 +77,6 @@ migração, sem alterar a revisão vinculada, use:
 python -m tools.journey_player.audit_flows --registry process-content/releases.json --version 26.12.18
 ```
 
-A auditoria é explicitamente contrafactual: a revisão indicada é a de destino,
+Em catálogo multiprocesso, acrescente `--process <ID exato>`; a versão isolada não identifica uma família. A auditoria é explicitamente contrafactual: a revisão indicada é a de destino,
 não a revisão histórica do roteiro. Ela retorna código não zero se houver
 incompatibilidade e informa o primeiro evento a revisar por jornada.

@@ -20,6 +20,10 @@ def check(site, base="", registry=Path("process-content/releases.json")):
         check_family(site, path)
 
 
+def read_at_head(path):
+    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else None
+
+
 def check_history(paths, registry, base):
     """Protect every previously published family at its original content root.
 
@@ -57,6 +61,26 @@ def check_history(paths, registry, base):
                 raise ValueError(f"Registro publicado alterado: {identity}/{v}")
             subprocess.run(["git", "diff", "--exit-code", "--quiet", base, "HEAD", "--",
                             (old_path.parent / v).as_posix()], check=True)
+            # A replay policy may be shared by explicitly listed revisions.
+            # Protect effective published policy while allowing an unchanged
+            # policy to opt into a later revision (the first migration is allowed).
+            binding_path = old_path.parent / "flow-management" / f"{v}.json"
+            binding = read_at(binding_path)
+            if binding:
+                policy_path = binding_path.parent / "replay" / (binding["catalogId"] + ".json")
+                previous_policy = read_at(policy_path)
+                if previous_policy and v in previous_policy["revisions"]:
+                    current_binding = read_at_head(repo / binding_path)
+                    current_policy = read_at_head(repo / policy_path)
+                    def effective(policy):
+                        if not policy or v not in policy["revisions"]:
+                            return None
+                        return ({k: value for k, value in policy.items() if k not in ("revisions", "legacyWorkflowRefs")},
+                                policy.get("legacyWorkflowRefs", {}).get(v))
+                    catalog_path = binding_path.parent / "catalogs" / (binding["catalogId"] + ".json")
+                    if (current_binding != binding or effective(current_policy) != effective(previous_policy)
+                            or read_at_head(repo / catalog_path) != read_at(catalog_path)):
+                        raise ValueError(f"Política de replay publicada alterada: {identity}/{v}")
 
 
 def check_family(site, path):

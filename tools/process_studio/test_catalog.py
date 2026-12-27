@@ -206,11 +206,25 @@ class CatalogTests(unittest.TestCase):
             git("init", "-q")
             git("config", "user.name", "Fixture")
             git("config", "user.email", "fixture@example.invalid")
+            binding = {"processId": "eventos", "processVersion": "26.12.0", "catalogId": "local"}
+            write(self.root / "events/flow-management/26.12.0.json", binding)
+            policy_path = self.root / "events/flow-management/replay/local.json"
+            policy = {"revisions": ["26.12.0"], "id": "local", "metricsLevel": "OPS"}
+            write(policy_path, policy)
             git("add", ".")
             git("commit", "-qm", "Baseline catalog")
             base = git("rev-parse", "HEAD")
             paths = registry_paths(self.path)
             check_history(paths, self.path, base)
+
+            # A shared replay policy can opt into a later revision, but existing
+            # effective settings cannot be rewritten or inherited implicitly.
+            write(policy_path, {**policy, "revisions": ["26.12.0", "26.12.1"]})
+            check_history(paths, self.path, base)
+            write(policy_path, {**policy, "metricsLevel": "OTHER"})
+            with self.assertRaisesRegex(ValueError, "Política de replay publicada alterada"):
+                check_history(paths, self.path, base)
+            write(policy_path, policy)
 
             # Independent currentVersion is movable, published snapshots aren't.
             second = self.root / "events/releases.json"

@@ -72,14 +72,15 @@ def compile_journey(path, workspace, flow=None):
         # The pinned author CLI detects packages by the .journey.json suffix.
         # Adapt the folder format at this boundary, not inside the compiler.
         compiler_input = path.resolve()
-        if flow is not None:
+        if flow is not None and flow.replay_policy is not None:
             from tools.journey_player.flow_profile import install_replay_profile
             ref = install_replay_profile(compiler, flow)
             options = data.get("options", {})
-            if options.get("workflow") not in (None, ref):
-                raise ValueError("Jornada FLSA não pode substituir o workflow da revisão vinculada")
+            legacy = flow.replay_policy.get("legacyWorkflowRefs", {}).get(flow.reader.process["versao_proposta"])
+            if options.get("workflow") not in (None, ref, legacy):
+                raise ValueError("Jornada vinculada não pode substituir o workflow da revisão vinculada")
             compiler_input = work / "input.journey.json"
-            compiler_input.write_text(json.dumps({**data, "options": {**options, "workflow": ref}},
+            compiler_input.write_text(json.dumps({**data, "options": {"terminology": flow.replay_policy["terminology"], **options, "workflow": ref}},
                                                 ensure_ascii=False), encoding="utf-8")
         elif path.name == "journey.json":
             compiler_input = work / "input.journey.json"
