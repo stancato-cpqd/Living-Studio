@@ -3,6 +3,7 @@ from pathlib import Path
 import tempfile
 import shutil
 import unittest
+from zipfile import ZipFile
 
 from tools.process_studio.relationship_map import PAGE, project, write_preview
 from tools.process_studio.catalog import ProcessCatalog
@@ -222,12 +223,26 @@ class RelationshipMapTests(unittest.TestCase):
                              {Path(r.index.with_name(PAGE)) for f in catalog.registries.values() for r in f.readers.values()})
             self.assertFalse(any("relationship-map" in str(p) or p.name == PAGE for p in public_files))
             self.assertTrue(all((preview / p).exists() for p in public_files))
-            # Ignore only the intentionally unique build marker.
+            # Ignore only the intentionally unique build marker and ZIP timestamps.
             old_version = json.loads((public / "site-version.json").read_text())["version"].encode()
             new_version = json.loads((preview / "site-version.json").read_text())["version"].encode()
             for path in public_files:
-                self.assertEqual((public / path).read_bytes().replace(old_version, b"BUILD"),
-                                 (preview / path).read_bytes().replace(new_version, b"BUILD"), str(path))
+                if path.suffix == ".zip":
+                    # Two builds can straddle a DOS time tick. Compare every
+                    # archive entry, its contents and non-time metadata instead
+                    # of treating the generated timestamp as a product change.
+                    with ZipFile(public / path) as old, ZipFile(preview / path) as new:
+                        self.assertEqual(old.namelist(), new.namelist(), str(path))
+                        self.assertEqual(old.comment, new.comment, str(path))
+                        for name in old.namelist():
+                            a, b = old.getinfo(name), new.getinfo(name)
+                            for attr in ("compress_type", "external_attr", "internal_attr",
+                                         "flag_bits", "comment", "extra", "CRC", "file_size", "compress_size"):
+                                self.assertEqual(getattr(a, attr), getattr(b, attr), f"{path}/{name}: {attr}")
+                            self.assertEqual(old.read(name), new.read(name), f"{path}/{name}")
+                else:
+                    self.assertEqual((public / path).read_bytes().replace(old_version, b"BUILD"),
+                                     (preview / path).read_bytes().replace(new_version, b"BUILD"), str(path))
             for identity, registry in catalog.registries.items():
                 for version, reader in registry.readers.items():
                     page = preview / reader.index.with_name(PAGE)
