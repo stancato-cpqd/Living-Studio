@@ -6,16 +6,16 @@ are a compatibility vocabulary, not a second set of workflow transitions.
 from pathlib import Path
 
 # The historical reducer accepts these IDs as well as its column labels.
-# Resolve IDs to labels only; all state and transition rules come from FLSA.
+# Resolve those aliases to stable catalog column IDs; rules come from FLSA.
 LEGACY_COLUMNS = {
     "FL3": dict(zip(("backlog", "ready-discovery", "discovery", "ready-execution", "execution", "done"),
-                    ("Backlog", "Para Análise/Discovery", "Em Análise/Discovery", "Para Execução", "Em Execução", "Fechado"))),
+                    ("backlog", "ready", "analysis", "to-exec", "exec", "closed"))),
     "FL2": dict(zip(("backlog", "ready", "design", "ready-development", "development",
                      "ready-homologation", "homologation", "ready-production", "production", "done"),
-                    ("Backlog", "A Fazer", "Em Análise/Design", "Para Desenvolvimento", "Em Desenvolvimento",
-                     "Para Homologação", "Em Homologação", "Para Produção", "Em Produção", "Fechado"))),
+                    ("backlog", "ready", "analysis", "to-dev", "dev", "to-hml", "hml",
+                     "to-prod", "prod", "closed"))),
     "FL1": dict(zip(("backlog", "ready", "implementation", "ready-test", "testing", "done"),
-                    ("Backlog", "A Fazer", "Em Implementação", "Para Teste", "Em Teste", "Fechado"))),
+                    ("backlog", "ready", "implement", "to-test", "testing", "closed"))),
 }
 
 
@@ -46,7 +46,7 @@ def validate_jira_flow(scenario, reader, annotations=None):
         if annotations:
             raise ValueError("FLSA: jiraTransitions exige catálogo da revisão vinculada")
         return {"status": "not-applicable", "reason": "revision-without-catalog" if reader else "unlinked", "events": {}}
-    tickets, result, consumed = {}, {}, set()
+    tickets, result, consumed, gates = {}, {}, set(), {}
     configured = scenario.get("config", {}).get("workflow")
     workflows = {k: flow.entities[k] for k in flow.by_kind["workflow"]}
     boards = {k: flow.entities[k] for k in flow.by_kind["board"]}
@@ -102,7 +102,10 @@ def validate_jira_flow(scenario, reader, annotations=None):
             if len(matches) == 1:
                 label = matches[0]
         else:
-            label = LEGACY_COLUMNS.get(level, {}).get(value, value)
+            suffix = LEGACY_COLUMNS.get(level, {}).get(value)
+            candidate = f"{ticket['boardId']}-{suffix}"
+            if suffix and candidate in board.get("columnIds", []):
+                label = candidate
         columns = [key for key in board.get("columnIds", []) if label.casefold() in
                    (key.casefold(), flow.entities[key]["title"].casefold())]
         if columns:
@@ -168,9 +171,12 @@ def validate_jira_flow(scenario, reader, annotations=None):
             result[e["id"]] = {"itemId": ticket["itemId"], "workflowId": ticket["workflowId"],
                                "relatedTicketId": p["solution"]}
             continue
-        elif kind.startswith("issue.") or kind in ("initiative.cancel", "solution.decide", "defect.resolve", "block.set", "block.clear", "evidence.record", "gate.open"):
+        elif kind.startswith("issue.") or kind in ("initiative.cancel", "solution.decide", "defect.resolve", "block.set", "block.clear", "evidence.record", "gate.open", "gate.decide"):
             if kind == "gate.open":
                 ident = p["issue"]
+                gates[p["id"]] = ident
+            elif kind == "gate.decide":
+                ident = gates.get(p["id"])
             if ident not in tickets:
                 fail(e, f"ticket inexistente {ident}")
             ticket = tickets[ident]
