@@ -43,7 +43,6 @@ Permitir autoria integral de jornadas por agentes com contratos compartilhados, 
 | C05 | Dispositivos e acessibilidade (G11, G13–G16) | [#34](https://github.com/stancato-cpqd/Living-Studio/issues/34) |
 | C06 | Métricas e biblioteca avançadas | [#35](https://github.com/stancato-cpqd/Living-Studio/issues/35) |
 | C07 | Separar arquitetura ativa do kit legado | [#45](https://github.com/stancato-cpqd/Living-Studio/issues/45) |
-
 | C08 | Homologação institucional do Living Studio | [#183](https://github.com/stancato-cpqd/Living-Studio/issues/183) |
 
 ### D — Evoluções futuras
@@ -64,7 +63,6 @@ Permitir autoria integral de jornadas por agentes com contratos compartilhados, 
 | E06 | Seletor visual de jornadas integrado ao player | [#73](https://github.com/stancato-cpqd/Living-Studio/issues/73) |
 | E07 | Narrador cinematográfico nas jornadas | [#74](https://github.com/stancato-cpqd/Living-Studio/issues/74) |
 | E08 | Aviso de nova publicação do site | [#123](https://github.com/stancato-cpqd/Living-Studio/issues/123) |
-
 | E09 | Entrada institucional para Processos e Jornadas | [#182](https://github.com/stancato-cpqd/Living-Studio/issues/182) |
 
 ### F — Plataforma de processos e jornadas
@@ -77,7 +75,6 @@ Permitir autoria integral de jornadas por agentes com contratos compartilhados, 
 | F04 | Ações de artefatos por etapa e ordem de aplicabilidade | [#98](https://github.com/stancato-cpqd/Living-Studio/issues/98) |
 | F15 | Matriz RACI e atribuições na leitura de atividades | [#145](https://github.com/stancato-cpqd/Living-Studio/issues/145) |
 | F16 | Documentação clássica: navegação isolada e revisão das 32 atividades | [#166](https://github.com/stancato-cpqd/Living-Studio/issues/166) |
-
 | F17 | Integração do motor de jornadas ao catálogo FLSA | [#174](https://github.com/stancato-cpqd/Living-Studio/issues/174) |
 | F18 | Tickets como entidades navegáveis | [#176](https://github.com/stancato-cpqd/Living-Studio/issues/176) |
 | F19 | Compactação e navegação de consulta do Clássico | [#180](https://github.com/stancato-cpqd/Living-Studio/issues/180) |
