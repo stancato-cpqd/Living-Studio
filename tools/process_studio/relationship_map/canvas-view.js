@@ -46,11 +46,20 @@ export function createCanvasView(canvas, nodes, positions) {
     const color = key => styles.getPropertyValue(`--color-${key}`).trim();
     const theme = key => styles.getPropertyValue(`--map-${key}`).trim();
     const colors = { macro: color('violet'), activity: color('blue'), context: color('pink'),
-      role: color('peach'), artifact: color('mint'), enabler: color('indigo') };
-    const scale = Math.min(width / 950, height / 730) * camera.zoom * (showAll || expanded.size || selection ? 1 : 1.65);
+      role: color('peach'), artifact: color('mint'), enabler: color('indigo'),
+      ticket: color('warning'), 'flow-entity': color('info'), 'flow-state': color('success'),
+      guide: color('danger'), section: theme('secondary'), journey: color('primary') };
+    // Frame the visible catalog rather than assuming a fixed six-layer radius.
+    const extent = visibleNodes.reduce((bounds, key) => {
+      const point = project(positions.get(key), 1, { ...state, camera: { ...camera, x: 0, y: 0 } });
+      return [Math.max(bounds[0], Math.abs(point.x - width / 2)),
+        Math.max(bounds[1], Math.abs(point.y - height / 2))];
+    }, [230, 170]);
+    const scale = Math.min(Math.max(1, width - 48) / (2 * extent[0]),
+      Math.max(1, height - 64) / (2 * extent[1])) * camera.zoom;
     const placed = new Map(visibleNodes.map(key => {
       const point = project(positions.get(key), scale, state);
-      point.radius = Math.max(6, (nodes.get(key).kind === 'macro' ? 11 : 7) * point.scale);
+      point.radius = Math.max(4, (nodes.get(key).kind === 'macro' ? 11 : visibleNodes.length > 120 ? 4.5 : 7) * point.scale);
       return [key, point];
     }));
     context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
@@ -93,7 +102,7 @@ export function createCanvasView(canvas, nodes, positions) {
       context.strokeStyle = key === selection ? theme('focus') : theme('text');
       context.lineWidth = key === selection ? 3 : 1;
       context.beginPath();
-      const sides = { macro: 4, role: 3, context: 4, artifact: 6, enabler: 5 }[node.kind];
+      const sides = { macro: 4, role: 3, context: 4, artifact: 6, enabler: 5, ticket: 4, 'flow-entity': 6, guide: 4, section: 4, journey: 5 }[node.kind];
       if (sides) {
         const offset = node.kind === 'macro' ? Math.PI / 4 : -Math.PI / 2;
         for (let index = 0; index < sides; index++) {

@@ -48,9 +48,16 @@ import { createCanvasView } from './canvas-view.js';
         marker.setAttribute('aria-hidden', 'true');
         label.append(marker);
       }
-      label.append(text);
+      const count = (markers ? graph.nodes : graph.edges).filter(row => row.kind === kind).length;
+      input.disabled = count === 0;
+      input.checked = count > 0;
+      label.append(`${text} (${count})`);
       $(selector).append(label);
-      input.addEventListener('change', () => refresh());
+      input.addEventListener('change', () => {
+        if (markers && input.checked) showAll = true;
+        renderMatches();
+        refresh();
+      });
       return [kind, input];
     }));
   }
@@ -62,7 +69,7 @@ import { createCanvasView } from './canvas-view.js';
       enabledNodes: enabled(nodeFilters), enabledEdges: enabled(edgeFilters),
     }));
     $('#counts').textContent = `${visibleNodes.length}/${nodes.size} nós · ${visibleEdges.length}/${edges.size} conexões visíveis`;
-    $('#all-nodes').setAttribute('aria-pressed', showAll);
+    $('#all-nodes').setAttribute('aria-pressed', showAll && [...nodeFilters.values()].every(input => input.disabled || input.checked));
     $('#isolate').disabled = !selection;
     $('#isolate').setAttribute('aria-pressed', isolate);
     $('#inspect-selection').hidden = !selection;
@@ -81,6 +88,12 @@ import { createCanvasView } from './canvas-view.js';
 
   function select(key, { center = false, focus = false } = {}) {
     selection = key;
+    if (nodes.has(key)) nodeFilters.get(nodes.get(key).kind).checked = true;
+    else if (edges.has(key)) {
+      const edge = edges.get(key);
+      edgeFilters.get(edge.kind).checked = true;
+      for (const endpoint of [edge.start, edge.end]) nodeFilters.get(nodes.get(endpoint).kind).checked = true;
+    }
     if (center && nodes.has(key)) {
       camera.target = key;
       camera.x = camera.y = 0;
@@ -179,8 +192,8 @@ import { createCanvasView } from './canvas-view.js';
   const fold = value => value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim();
   function renderMatches() {
     const term = fold($('#search').value);
-    const results = term ? graph.nodes.filter(node => fold(`${node.id} ${node.name}`).includes(term))
-      : showAll ? graph.nodes : [];
+    const results = term ? graph.nodes.filter(node => fold(`${node.id} ${node.name} ${graph.nodeTypes[node.kind]}`).includes(term))
+      : showAll ? graph.nodes.filter(node => nodeFilters.get(node.kind).checked) : [];
     $('#match-count').textContent = term ? `${results.length} resultado(s)` : showAll ? `${results.length} nós` : '';
     $('#matches').replaceChildren(...results.map(node => {
       const row = el('li');
@@ -305,16 +318,37 @@ import { createCanvasView } from './canvas-view.js';
   });
   $('#revision').addEventListener('change', event => location.assign(event.target.value));
   $('#all-nodes').addEventListener('click', () => {
-    showAll = !showAll;
+    showAll = !(showAll && [...nodeFilters.values()].every(input => input.disabled || input.checked));
+    if (showAll) {
+      isolate = false;
+      selection = undefined;
+      for (const input of nodeFilters.values()) input.checked = !input.disabled;
+      Object.assign(camera, initialCamera);
+    }
     renderMatches();
     refresh();
   });
+  $('#layer-only').addEventListener('change', event => {
+    const kind = event.target.value;
+    if (!kind) return;
+    for (const [type, input] of nodeFilters) input.checked = type === kind;
+    selection = undefined;
+    isolate = false;
+    showAll = true;
+    Object.assign(camera, initialCamera);
+    renderMatches();
+    refresh();
+    event.target.value = '';
+  });
+  for (const [kind, label] of Object.entries(graph.nodeTypes)) {
+    if (!nodeFilters.get(kind).disabled) $('#layer-only').append(el('option', label, { value: kind }));
+  }
   $('#isolate').addEventListener('click', () => { isolate = !isolate; refresh(); });
   $('#reset').addEventListener('click', () => {
     showAll = isolate = false;
     selection = undefined;
     expanded.clear();
-    for (const input of [...nodeFilters.values(), ...edgeFilters.values(), $('#labels')]) input.checked = true;
+    for (const input of [...nodeFilters.values(), ...edgeFilters.values(), $('#labels')]) input.checked = !input.disabled;
     $('#search').value = '';
     $('#search').dispatchEvent(new Event('input'));
     Object.assign(camera, initialCamera);

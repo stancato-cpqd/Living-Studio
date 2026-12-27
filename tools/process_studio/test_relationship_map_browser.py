@@ -28,8 +28,7 @@ class RelationshipMapBrowserTests(unittest.TestCase):
         historical = next(v for v in family.readers if v != family.current)
         with TemporaryDirectory() as temp:
             root = Path(temp)
-            source = root / "empty-journeys"
-            source.mkdir()
+            source = ROOT / "journeys"
             site = root / "preview"
             build(source, site, registry=registry, preview_relationship_map=True)
             server = ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=str(root)))
@@ -84,6 +83,14 @@ class RelationshipMapBrowserTests(unittest.TestCase):
                                         page.locator("#matches button").first.click()
                                         expect(page.locator("#detail h2")).to_contain_text("D.1")
                                         expect(page.locator('#detail details[data-group="accountability"]')).to_be_visible()
+                                        page.locator("#layer-only").select_option("ticket")
+                                        expect(page.locator("#counts")).to_contain_text("9/")
+                                        page.locator("#search").fill("initiative")
+                                        page.locator("#matches button").first.click()
+                                        expect(page.locator('#detail details[data-group="jira-representation"]')).to_be_visible()
+                                        page.locator("#search").fill("reserva-salas-flsa")
+                                        page.locator("#matches button").first.click()
+                                        expect(page.locator('#detail details[data-group="journey-reference"]')).to_be_visible()
                                         page.locator("#revision").select_option(label=f"{historical} · Histórica")
                                         page.wait_for_url(f"**/{historical}/mapa-3d.html")
                                         expect(page.locator("#counts")).to_contain_text("nós")

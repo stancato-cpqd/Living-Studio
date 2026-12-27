@@ -26,8 +26,16 @@ class RelationshipMapTests(unittest.TestCase):
                 model = project(reader)
                 self.assertEqual((model["processId"], model["processVersion"]), (reader.process["id"], version))
                 nodes = {row["key"]: row for row in model["nodes"]}
-                self.assertEqual(len(nodes), len(reader.macros) + len(reader.activities) +
+                base = {key for key, node in nodes.items() if node["kind"] in
+                        ("macro", "activity", "context", "role", "artifact", "enabler")}
+                self.assertEqual(len(base), len(reader.macros) + len(reader.activities) +
                                  len(reader.roles) + len(reader.artifacts) + len(reader.enablers))
+                self.assertEqual({n["id"] for n in nodes.values() if n["kind"] == "guide"}, set(reader.guides))
+                flow = reader.flow_management
+                self.assertEqual({n["id"] for n in nodes.values() if n["kind"] in ("ticket", "flow-entity")},
+                                 set(flow.entities) if flow else set())
+                self.assertEqual({n["id"] for n in nodes.values() if n["kind"] == "flow-state"},
+                                 {f"{wf}/{s}" for wf, states in flow.states.items() for s in states} if flow else set())
                 self.assertEqual(nodes["context:F.1"]["parents"], [])
                 self.assertEqual(nodes["context:A.X"]["parents"], ["A", "P"])
                 self.assertNotIn("macro:A.X", nodes)
@@ -38,6 +46,52 @@ class RelationshipMapTests(unittest.TestCase):
                     self.assertTrue(edge["records"])
                     self.assertTrue(all(record["source"] for record in edge["records"]))
                 self.assertEqual(model, project(reader))
+
+    def test_optional_layers_preserve_formal_bindings(self):
+        reader = self.registry.readers[self.registry.current]
+        flow = reader.flow_management
+        model = project(reader)
+        nodes = {node["key"]: node for node in model["nodes"]}
+        edges = {(e["kind"], e["start"], e["end"]): e for e in model["edges"]}
+        self.assertIn("ticket:initiative", nodes)
+        self.assertIn("artifact:ART-002", nodes)
+        self.assertNotIn("ticket:ART-002", nodes)
+        for row in flow.data["references"]:
+            kind = "ticket" if flow.is_ticket(row["entityId"]) else "flow-entity"
+            category = "jira-representation" if row.get("representation") else "flow-reference"
+            self.assertIn((category, f"{kind}:{row['entityId']}", f"{row['targetKind']}:{row['targetId']}"), edges)
+        expected = {(f"{'macro' if r['activityId'] in reader.macros else 'activity'}:{r['activityId']}",
+                     f"{'ticket' if flow.is_ticket(r['entityId']) else 'flow-entity'}:{r['entityId']}")
+                    for r in flow.data["contexts"]}
+        self.assertEqual({(e["start"], e["end"]) for e in model["edges"] if e["kind"] == "flow-context"}, expected)
+        self.assertIn(("guide-reference", "activity:A.5", "guide:bdd"), edges)
+        self.assertIn(("column-state", "flow-entity:products-fl1-backlog", "flow-state:wf-operational/s0"), edges)
+        self.assertIn(("workflow-transition", "flow-entity:wf-operational", "flow-state:wf-operational/cancel"), edges)
+
+    def test_journey_edges_are_scoped_to_the_exact_revision(self):
+        from pathlib import PurePosixPath
+        from tools.journey_player.process_links import resolve_scene_links, sidecar_path
+        catalog = ProcessCatalog(ROOT / "process-content/releases.json")
+        family, = catalog.registries.values()
+        source = ROOT / "journeys/reserva-salas-flsa.journey.json"
+        scenario = json.loads(source.read_text())["scenario"]
+        data = json.loads(sidecar_path(source).read_text())
+        route = PurePosixPath("journeys", scenario["id"] + ".html")
+        resolve_scene_links(sidecar_path(source), scenario, catalog, route)
+        key = "journey:" + scenario["id"]
+        for version, reader in family.readers.items():
+            graph = project(reader)
+            journey = [n for n in graph["nodes"] if n["kind"] == "journey"]
+            if version != data["processVersion"]:
+                self.assertFalse(journey)
+                continue
+            self.assertEqual([n["key"] for n in journey], [key])
+            edges = {e["end"] for e in graph["edges"] if e["start"] == key}
+            self.assertEqual({e for e in edges if e.startswith("activity:")},
+                             {f"activity:{scene['activityId']}" for scene in data["scenes"] if scene["activityId"]})
+            self.assertIn("ticket:initiative", edges)
+            self.assertIn("flow-entity:wf-operational", edges)
+            self.assertIn("artifact:ART-002", edges)
 
     def test_enablers_link_to_their_documented_contexts(self):
         for version, reader in self.registry.readers.items():

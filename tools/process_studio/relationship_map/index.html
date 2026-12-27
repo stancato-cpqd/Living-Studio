@@ -29,11 +29,14 @@
     <details class="panel filters" open>
       <summary>Explorar</summary>
       <div class="filter-body">
-        <label for="search">Buscar nó por nome ou ID</label>
+        <label for="search">Buscar por nome, ID ou camada</label>
         <input id="search" type="search" placeholder="Ex. PRD, DEV ou D.1" aria-controls="matches">
         <p id="match-count" class="muted" role="status"></p>
         <ul id="matches" class="matches" aria-label="Resultados da busca"></ul>
-        <fieldset id="node-types"><legend>Camadas</legend></fieldset>
+        <fieldset id="node-types"><legend>Camadas</legend>
+          <label for="layer-only">Exibir uma camada</label>
+          <select id="layer-only"><option value="">Selecionar camada</option></select>
+        </fieldset>
         <fieldset id="edge-types"><legend>Conectores</legend></fieldset>
         <button id="reset" type="button">Restaurar visão geral</button>
       </div>

@@ -86,7 +86,7 @@ export function layout(graph) {
     for (const type of Object.keys(graph.nodeTypes)) {
       const unplaced = kind(type).filter(node => !result.has(node.key));
       if (unplaced.length) {
-        ring(unplaced, 510 + 35 * offset, offset * .35, 120);
+        ring(unplaced, 510 + 90 * offset, offset * .35, 120);
         offset++;
       }
     }

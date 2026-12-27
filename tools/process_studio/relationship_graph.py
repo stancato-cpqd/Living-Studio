@@ -3,6 +3,9 @@
 NODE_TYPES = {
     "macro": "Macroatividades", "activity": "Subatividades", "context": "Contextos adicionais",
     "role": "Papéis", "artifact": "Artefatos", "enabler": "Habilitadores",
+    "ticket": "Tickets Jira (tipos)", "flow-entity": "Gestão do fluxo (FLSA)",
+    "flow-state": "Estados de workflow", "guide": "Guias e técnicas",
+    "section": "Seções de referência", "journey": "Jornadas",
 }
 EDGE_TYPES = {
     "hierarchy": "Hierarquia", "transition": "Transições", "flow": "Fluxo informacional",
@@ -11,6 +14,11 @@ EDGE_TYPES = {
     "dependency": "Relações entre artefatos", "enabler-guidance": "Orientações de habilitadores",
     "enabler-gain": "Ganhos de habilitadores", "enabler-process-guidance": "Orientações do processo",
     "accountability": "Responsabilidade final (RACI)",
+    "guide-reference": "Referências de guias", "flow-relation": "Relações FLSA",
+    "flow-context": "Contexto FLSA no processo", "flow-reference": "Referências FLSA",
+    "jira-representation": "Representação Jira", "workflow-state": "Estados de workflow",
+    "workflow-transition": "Transições de workflow", "column-state": "Colunas e estados",
+    "journey-reference": "Referências de jornadas",
 }
 
 class RelationshipGraph:

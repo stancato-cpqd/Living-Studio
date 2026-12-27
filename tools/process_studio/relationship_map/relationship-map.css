@@ -169,3 +169,12 @@ canvas:active { cursor: grabbing; }
   .gesture { display: none; }
   .detail { max-height: none; }
 }
+
+#layer-only { width: 100%; margin: 4px 0 8px; }
+.check:has(input:disabled) { opacity: .55; cursor: default; }
+[data-kind="ticket"] { --node-color: var(--color-warning); transform: rotate(45deg) scale(.85); }
+[data-kind="flow-entity"] { --node-color: var(--color-info); clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); }
+[data-kind="flow-state"] { --node-color: var(--color-success); border-radius: 50%; }
+[data-kind="guide"] { --node-color: var(--color-danger); transform: rotate(45deg) scale(.85); }
+[data-kind="section"] { --node-color: var(--map-secondary); transform: rotate(45deg) scale(.85); }
+[data-kind="journey"] { --node-color: var(--color-primary); clip-path: polygon(50% 0, 100% 38%, 81% 100%, 19% 100%, 0 38%); }
