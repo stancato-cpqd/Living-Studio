@@ -90,15 +90,25 @@ def browser_checks(output):
                                 activity.locator("details > summary").first.click()
                                 dialog = page.locator("[data-entity-dialog]")
                                 for link in ('[data-map-role="ATD"]', 'a[href="artefatos/PED.html"]'):
-                                    activity.locator(link).first.click()
+                                    origin = activity.locator(link).first
+                                    origin.click()
                                     expect(dialog.locator("[data-entity-title]")).to_be_visible()
                                     dialog.locator("[data-entity-close]").click()
+                                    expect(dialog).not_to_be_visible()
+                                    # The native dialog close event runs asynchronously. Wait for
+                                    # the app to finish cleanup and restore the origin's focus,
+                                    # otherwise it can steal focus from the next keyboard action.
+                                    expect(dialog.locator("[data-entity-title]")).to_have_count(0)
+                                    expect(origin).to_be_focused()
                                     expect(activity).to_be_visible()
                                 # Keyboard access to actual map search; not just a DOM existence check.
                                 search = page.locator("[data-map-search]").first
                                 search.focus()
+                                expect(search).to_be_focused()
                                 search.press("Enter")
                                 finder = page.locator("[data-map-finder]")
+                                expect(finder).to_be_visible()
+                                expect(finder.locator("input[name=q]")).to_be_focused()
                                 finder.locator("input[name=q]").fill("Pedido de conserto")
                                 expect(finder.locator("[data-result]").first).to_be_visible()
                                 finder.locator("[data-search-close]").click()
