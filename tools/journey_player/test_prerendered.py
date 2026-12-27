@@ -31,7 +31,7 @@ def main(site):
         root = Path(temp)
         folder = root / "source" / "pilot"
         (folder / "scenes").mkdir(parents=True)
-        shutil.copyfile(ROOT / "journeys/desenvolver-software.journey.json", folder / "journey.json")
+        shutil.copyfile(ROOT / "archive/journey-regression/desenvolver-software.journey.json", folder / "journey.json")
         images = []
         beats = {}
         for i, beat in enumerate(("B-008", "B-009"), 1):
@@ -85,7 +85,7 @@ def main(site):
         verify_player(pagefile)
 
     pilot = site / "journeys" / (PILOT + ".html")
-    if (ROOT / "journeys" / PILOT).is_dir():
+    if (ROOT / "archive/journey-regression" / PILOT).is_dir():
         published = data_from(pilot.read_bytes())
         for key in ("beats", "beatIds", "beatDimensions", "cast", "actorAvatars"):
             assert base[key] == published[key], key

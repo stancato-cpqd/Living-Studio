@@ -95,7 +95,7 @@ def verify_page(page, site, base, path, theme, version):
 
 def verify(site):
     version = json.loads((site / "site-version.json").read_bytes())["version"]
-    journey = site / "journeys" / "antifraude-ownership-demo.html"
+    journey = next(iter(sorted((site / "journeys").glob("*.html"))))
     registry = json.loads(Path("process-content/releases.json").read_bytes())
     family = site / "processes" / registry["processId"].lower()
     historical = next(row["version"] for row in registry["versions"]

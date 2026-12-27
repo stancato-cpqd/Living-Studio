@@ -77,7 +77,7 @@ class FlowValidationTests(unittest.TestCase):
         self.assertEqual(rows["d"]["stateId"], "cancel")
 
     def test_real_journey_with_explicit_catalog_selection(self):
-        path = ROOT / "journeys/desenvolver-software.journey.json"
+        path = ROOT / "archive/journey-regression/desenvolver-software.journey.json"
         scenario = json.loads(path.read_text())["scenario"]
         # Historical source is never changed. This fixture exercises a future
         # explicit revision selection and the condensed replay events.
@@ -107,8 +107,33 @@ class FlowValidationTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "EV-023"):
                 resolve_scene_links(source, broken, self.registry, route)
 
+    def test_active_journey_finishes_all_three_levels_without_production(self):
+        from tools.journey_player.flow_profile import replay_profile
+        import subprocess
+        path = ROOT / "journeys/reserva-salas-flsa.journey.json"
+        scenario = json.loads(path.read_text())["scenario"]
+        reports = {}
+        resolved = resolve_scene_links(sidecar_path(path), scenario, self.registry,
+                                       PurePosixPath("journeys/reserva-salas-flsa.html"), flow_reports=reports)
+        self.assertTrue(resolved["rows"])
+        report = reports[scenario["id"]]
+        self.assertEqual(report["status"], "validated")
+        rows = report["events"]
+        final = {r["ticketId"]: r for r in rows.values() if "ticketId" in r}
+        for key in ("INI-001", "EPI-001", "HIS-001", "SOL-001", "DEF-001"):
+            row = final[key]
+            self.assertEqual(self.reader.flow_management.states[row["workflowId"]][row["stateId"]]["title"], "Fechado")
+        self.assertFalse(any(r.get("columnId") == "products-fl2-prod" for r in rows.values()))
+        baseline = json.loads(subprocess.check_output(["git", "show", "5c8c8b14563a28debb5a5d414252a1e588889fe4:kit/workflows/cpqd.json"], cwd=ROOT))
+        profile = replay_profile(self.reader.flow_management, baseline)
+        self.assertIn(("development", "done"), profile["levels"]["FL2"]["transitions"])
+        self.assertNotIn(("backlog", "implementation"), profile["levels"]["FL1"]["transitions"])
+        committed = [c["id"] for c in profile["levels"]["FL3"]["columns"] if c.get("commit")]
+        self.assertEqual(committed, ["execution"])
+
     def test_every_published_example_preserves_revision(self):
-        for path in sorted([*ROOT.glob("journeys/*.journey.json"), *ROOT.glob("journeys/*/journey.json")]):
+        for path in sorted([*ROOT.glob("journeys/*.journey.json"), *ROOT.glob("journeys/*/journey.json"),
+                            *ROOT.glob("archive/journey-regression/*.journey.json"), *ROOT.glob("archive/journey-regression/*/journey.json")]):
             scenario = json.loads(path.read_text())["scenario"]
             source = sidecar_path(path)
             readers = self.registry if source.exists() else None

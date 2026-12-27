@@ -67,10 +67,8 @@ O build gera `journeys/flsa-validation.json` com o resultado de cada jornada
 e, quando aplicável, os vínculos de eventos aos IDs do catálogo, estados e
 colunas. `not-applicable` indica que a jornada não seleciona revisão com
 catálogo, não que tenha sido homologada no FLSA. As jornadas históricas
-continuam vinculadas à revisão 0.12; migrá-las requer revisão explícita dos
-vínculos e das evidências de eventos condensados. Perfis de replay continuam
-sujeitos às restrições do compilador original, mesmo quando o FLSA permite
-uma transição adicional.
+arquivadas continuam vinculadas às suas revisões originais; migrá-las requer revisão explícita dos
+vínculos e das evidências de eventos condensados. O perfil de replay é projetado dos quadros e estados do catálogo resolvido para uma cópia temporária do compilador. A validação por tipo de ticket continua obrigatória, pois a projeção usa colunas compartilhadas. A apresentação preserva as limitações do replay original para estados sem coluna e eventos condensados. Reserva de salas é o exemplo ativo vinculado à revisão 26.12.18.
 
 Para inspecionar a compatibilidade das jornadas existentes antes de uma
 migração, sem alterar a revisão vinculada, use:

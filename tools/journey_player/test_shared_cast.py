@@ -18,7 +18,7 @@ def cast(html):
 
 
 def main():
-    package = json.loads((ROOT / 'journeys/piloto-narrador.journey.json').read_text())
+    package = json.loads((ROOT / 'archive/journey-regression/piloto-narrador.journey.json').read_text())
     # This smoke test targets cast resolution, independently of Mermaid/Chromium.
     package['documents'] = {key: doc.replace('```mermaid', '```text') for key, doc in package['documents'].items()}
     with TemporaryDirectory() as tmp:

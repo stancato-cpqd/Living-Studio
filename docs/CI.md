@@ -33,6 +33,7 @@ Para a regressão complementar, instalar os browsers declarados por cada grupo, 
 
 ```bash
 python tools/ci_pipeline.py plan --base "$LAST_VALIDATED_SHA" --full
+python tools/ci_pipeline.py build-historical /tmp/living-studio-site-historical
 python tools/ci_pipeline.py run contracts /tmp/living-studio-site
 # Repetir run para os grupos do plano, em paralelo quando adequado.
 ```
@@ -41,7 +42,7 @@ Um único job faz as validações críticas; um job agregador leve, sem checkout
 
 ## Transição e medição (#170)
 
-Por padrão, `LIVING_STUDIO_CRITICAL_GATE` ausente/falso mantém o plano legado junto do novo (modo sombra). O build único alimenta ambos. O resumo registra o perfil e os grupos complementares e os logs registram `Critical duration` (contratos + build + smoke, sem setup). O tempo de job do Actions inclui checkout, preparação e uploads; tempo desde o disparo inclui fila. Não confundir as métricas.
+Por padrão, `LIVING_STUDIO_CRITICAL_GATE` ausente/falso mantém o plano legado junto do novo (modo sombra). O build público alimenta ambos; o build separado de fixtures históricas só atende às regressões e nunca é publicado. O resumo registra o perfil e os grupos complementares e os logs registram `Critical duration` (contratos + build + smoke, sem setup). O tempo de job do Actions inclui checkout, preparação e uploads; tempo desde o disparo inclui fila. Não confundir as métricas.
 
 1. Comparar pelo menos dez execuções representativas (dados, UI local, mudanças mistas e alto risco); registrar conclusões, mediana e p95 de gate e job, cache frio/quente e custos de runner.
 2. Demonstrar falhas controladas: JSON inválido, referência de papel/atividade/artefato inválida, transição indevida, alteração em revisão publicada, saída ausente, erro JS de abertura e seletor de versão inoperante. Testes negativos existentes permanecem ativos. Não modificar goldens para obter aprovação.

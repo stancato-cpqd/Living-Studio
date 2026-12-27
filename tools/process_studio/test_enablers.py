@@ -13,7 +13,7 @@ from tools.journey_player.process_validation import validate_formal_links
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / "process-content/0.12/process.json"
-PILOT = ROOT / "journeys/jatai-autosservico-cap01-piloto"
+PILOT = ROOT / "archive/journey-regression/jatai-autosservico-cap01-piloto"
 
 
 class EnablerTests(unittest.TestCase):

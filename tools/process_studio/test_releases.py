@@ -63,8 +63,8 @@ class Releases(unittest.TestCase):
             reg = Registry(path)
             self.assertEqual(set(reg.readers),{"27.1.0","0.12"})
             from pathlib import PurePosixPath
-            for p in [ROOT/"journeys/desenvolver-software.journey.json",
-                      ROOT/"journeys/jatai-autosservico-cap01-piloto/journey.json"]:
+            for p in [ROOT/"archive/journey-regression/desenvolver-software.journey.json",
+                      ROOT/"archive/journey-regression/jatai-autosservico-cap01-piloto/journey.json"]:
                 scenario = json.loads(p.read_text())["scenario"]
                 resolve_scene_links(sidecar_path(p),scenario,reg,PurePosixPath("journeys",scenario["id"]+".html"))
             self.assertEqual(list(reg.linked.values()),["0.12"]*2)
