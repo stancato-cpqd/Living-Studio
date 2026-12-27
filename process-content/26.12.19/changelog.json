@@ -5,7 +5,9 @@
   "highlights": [
     "Rastreabilidade de testes automatizados em V.2 quando a cobertura for afetada.",
     "Evidências de tentativas instáveis, revalidação e tratamento de defeitos existentes.",
-    "Responsabilidade técnica de QA, aceite externo autorizado e coordenação do fluxo separados."
+    "Responsabilidade técnica de QA, aceite externo autorizado e coordenação do fluxo separados.",
+    "Revisão das 32 atividades: condições de aplicabilidade e correções no ciclo do item são normais; Setup é apoio; retornos excepcionais exigem gatilhos materiais.",
+    "Migração das 24 regras operacionais anteriores para operações normais condicionais, preservando responsabilidades, evidências e encaminhamentos; grafo e BPMN distinguem os ciclos."
   ],
   "impacts": [
     "Preserva as sete macroatividades, 32 atividades, IDs, matriz A, contratos de fluxo Jira e versões históricas.",
@@ -13,6 +15,7 @@
   ],
   "transition": [
     "Consultar as regras de V.2–V.5 e os registros ART-038 a ART-041; não criar evidências ou tickets duplicados.",
-    "Aplicar a revisão somente após aprovação e promoção explícitas."
+    "Aplicar a revisão somente após aprovação e promoção explícitas.",
+    "Não reabrir Discovery, Analisar ou Projetar por defeito comum. Reavaliar a candidata após correção e manter autorização da release."
   ]
 }

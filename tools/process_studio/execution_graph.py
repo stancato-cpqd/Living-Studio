@@ -1,6 +1,6 @@
 """Optional typed execution graph, separate from a version's presentation projection."""
 
-KINDS = {'sequencia', 'retorno', 'acionamento', 'habilitacao', 'consolidacao'}
+KINDS = {'sequencia', 'retorno', 'ciclo', 'acionamento', 'habilitacao', 'consolidacao'}
 SCOPES = {'solucao','entrega_ou_item','capacidade_compartilhada','item','versao_software'}
 
 
@@ -51,6 +51,10 @@ def validate_execution_graph(catalog, macros):
             raise ValueError('Habilitação deve partir de uma capacidade')
         if r['tipo'] == 'acionamento' and r['destino'] not in support:
             raise ValueError('Acionamento precisa apontar para habilitação')
+        if r['tipo'] == 'ciclo' and (
+                macros[r['origem']]['escopo_execucao'] != macros[r['destino']]['escopo_execucao']
+                or {r['origem'], r['destino']} & support):
+            raise ValueError('Ciclo normal deve permanecer no mesmo escopo de trabalho')
 
 
     # A formal record's participants must cover every declared operation.
@@ -189,6 +193,22 @@ def layout_execution(profile, catalog, presentation):
         if a.get('rotulo') and a['tipo']!='habilitacao':
             edge['label']={'text':a['rotulo'],'x':max(sx,tx)+9,'y':mid-3}
         edges.append(edge)
+    # A normal backward cycle between vertically adjacent members of the same
+    # work group is a solid path, distinct from a contextual exceptional return.
+    for relation in catalog['grafo_execucao']['relacoes']:
+        if relation['tipo'] != 'ciclo':
+            continue
+        source, target = relation['origem'], relation['destino']
+        a, b = by_id[source], by_id[target]
+        if source == target or owner.get(source) != owner.get(target):
+            continue  # Internal release cycles are described in the contextual list.
+        if a['x'] == b['x'] and 0 < a['y'] - b['y'] <= 235:
+            x = a['x'] - station_width / 2
+            side = x - 24
+            sy, ty = a['y'] - station_width * .46, b['y'] - station_width * .46
+            edges.append({'from': source, 'to': target,
+                          'path': f'M{x} {sy} H{side} V{ty} H{x}',
+                          'return': False, 'conditional': False, 'kind': 'ciclo'})
     # Individual lateral enablement routes share a corridor; show only in focus.
     contextual=[]
     for relation in catalog['grafo_execucao']['relacoes']:

@@ -151,9 +151,12 @@ def project(reader):
                         "Atividade": aid, "Artefato": artifact, "Operação": operation_name(op["operacao"]),
                         "Contexto": occurrence.get("contexto"), "Condição": op.get("condicao"),
                         "Condicional": op.get("condicional", occurrence.get("condicional")),
+                        "Regra de origem": occurrence.get("regra_origem"),
                         "Fluxo operacional": op.get("fluxo_operacao") or getattr(reader, "operation_flows", {}).get(
                             "operations", {}).get(f"{artifact}/{aid}/{idx}", {}).get(op["operacao"]),
                     }
+                    if not fields["Regra de origem"]:
+                        fields.pop("Regra de origem")
                     responsibilities = op.get("responsabilidades", ())
                     if responsibilities:
                         fields["Papéis"] = [f"{r['papel_id']} · {r['tipo'].replace('_', ' ')}" for r in responsibilities]
@@ -182,10 +185,14 @@ def project(reader):
                    })
 
     if "grafo_execucao" in catalog:
+        typed_cycles = any(row["tipo"] == "ciclo" for row in catalog["grafo_execucao"]["relacoes"])
         for row in catalog["grafo_execucao"]["relacoes"]:
+            fields = {"Tipo": row["tipo"], "Condição": row.get("condicao")}
+            if typed_cycles:
+                fields["Classificação"] = {"ciclo": "Ciclo normal", "retorno": "Retorno excepcional",
+                    "acionamento": "Apoio", "habilitacao": "Apoio"}.get(row["tipo"], "Fluxo normal")
             relate("transition", f"macro:{row['origem']}", f"macro:{row['destino']}",
-                   f"catalogo.grafo_execucao.relacoes[{row['id']}]",
-                   {"Tipo": row["tipo"], "Condição": row.get("condicao")}, directed=True)
+                   f"catalogo.grafo_execucao.relacoes[{row['id']}]", fields, directed=True)
     else:
         for start, end in catalog.get("transicoes_macroatividades", ()):
             relate("transition", f"macro:{start}", f"macro:{end}", "catalogo.transicoes_macroatividades",

@@ -111,5 +111,83 @@ class ExecutionGraphTests(unittest.TestCase):
         self.assertIn(("fix-candidate","release"),pairs)
 
 
+class ConditionalFlowReviewTests(unittest.TestCase):
+    """Exercise review candidate without publishing or replacing the registry."""
+    @classmethod
+    def setUpClass(cls):
+        from tools.process_studio.adapter import read_process
+        from tools.process_studio.reader import ProcessReader
+        from tools.process_studio.operation_flows import apply_operation_flows
+        from tools.process_studio.relevance import validate_relevance
+        from tools.process_studio.flow_management import attach_flow_management
+        root = ROOT / "process-content"
+        cls.previous = json.loads((root / "26.12.18/process.json").read_text())["catalogo"]
+        model, _ = read_process(root / "26.12.19/process.json")
+        cls.reader = ProcessReader(model, root / "26.12.19/map.json")
+        cls.reader.relevance = validate_relevance(cls.reader, json.loads(
+            (root / "relevance/26.12.19.json").read_text()))
+        cls.reader.operation_flows = apply_operation_flows(cls.reader, json.loads(
+            (root / "operation-flows/26.12.19.json").read_text()))
+        attach_flow_management(cls.reader, root / "flow-management/26.12.19.json")
+
+    def test_migrated_operations_preserve_responsibility_and_evidence(self):
+        from tools.process_studio.preview import artifact_action_badges
+        r = self.reader
+        old = {rule["id"]: rule for rule in self.previous["excecoes_operacionais"]}
+        migrated = {}
+        for artifact in r.artifacts.values():
+            for interaction in artifact["interacoes"]:
+                for occurrence in interaction["ocorrencias"]:
+                    if rule_id := occurrence.get("regra_origem"):
+                        self.assertNotIn(rule_id, migrated)
+                        migrated[rule_id] = (artifact, interaction, occurrence)
+        self.assertEqual(set(migrated), set(old) | {"EX-V.4-040-1-A"})
+        self.assertFalse(r.catalog["excecoes_operacionais"])
+        for key, (artifact, interaction, occurrence) in migrated.items():
+            op, = occurrence["por_operacao"]
+            self.assertTrue(op["condicional"])
+            self.assertEqual(op["fluxo_operacao"], "normal")
+            if key in old:
+                # The #148 candidate refined QA responsibilities; preserve all other
+                # responsibility assignments and review the candidate's QA evidence.
+                rule = old[key]
+                self.assertEqual(artifact["id"], rule["artefato_id"])
+                self.assertEqual(interaction["atividade_id"], rule["atividade_id"])
+                self.assertEqual(op["operacao"], rule["operacao"])
+                if not key.startswith(("EX-V.4", "EX-V.5")):
+                    self.assertEqual(op["responsabilidades"], rule["responsabilidades"])
+            self.assertIn("Evidência:", occurrence["contexto"])
+            self.assertNotIn("artifact-action-alternative", artifact_action_badges(
+                artifact, interaction["atividade_id"], r.operations))
+
+    def test_review_cycle_and_cross_scope_return_projections(self):
+        from tools.process_studio.relationship_projection import project
+        from tools.process_studio.bpmn import Diagram
+        r = self.reader
+        relations = {row["id"]: row for row in r.catalog["grafo_execucao"]["relacoes"]}
+        self.assertEqual(relations["V-I"]["tipo"], "ciclo")
+        self.assertEqual(relations["R-R"]["tipo"], "ciclo")
+        for key in ("V-A", "V-P", "I-A", "I-P", "A-D", "P-D", "R-I"):
+            self.assertEqual(relations[key]["tipo"], "retorno")
+        self.assertNotEqual(relations["V-A"]["condicao"], relations["V-P"]["condicao"])
+        self.assertEqual(relations["R-setup-request"]["tipo"], "acionamento")
+        changed = copy.deepcopy(r.catalog)
+        next(x for x in changed["grafo_execucao"]["relacoes"] if x["id"] == "V-A")["tipo"] = "ciclo"
+        with self.assertRaisesRegex(ValueError, "mesmo escopo"):
+            validate_execution_graph(changed, r.macros)
+        layout = layout_execution(r.map_profile, r.catalog, r.presentation["projecao_grafo"])
+        cycle = next(e for e in layout["edges"] if (e["from"], e["to"]) == ("V", "I"))
+        self.assertFalse(cycle["return"] or cycle["conditional"])
+        graph = project(r)
+        edge = next(e for e in graph["edges"] if e["kind"] == "transition"
+                    and e["start"] == "macro:V" and e["end"] == "macro:I")
+        self.assertEqual(edge["records"][0]["fields"]["Classificação"], "Ciclo normal")
+        xml, _ = Diagram(r.catalog, r.macros).render("Desenvolver Software")
+        self.assertIn(b"Reabrir Analisar/Projetar", xml)
+        self.assertIn(b"Corrigir no ciclo do item", xml)
+        self.assertIn(r.catalog["grafo_execucao"]["politica"]["ciclos"],
+                      r.flow_management.overview(r.flow_management.index))
+
+
 if __name__ == "__main__":
     unittest.main()

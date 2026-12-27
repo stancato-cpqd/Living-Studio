@@ -369,6 +369,11 @@ class FlowManagement:
     def overview(self, page):
         data = self.data
         formal = self.list_html(self.reference_link(page, "section", key) for key in data["formalSections"])
+        # Formal process policy belongs to the exact revision, not the shared
+        # Jira catalog or its replay rules.
+        cycle_policy = getattr(self.reader, "catalog", {}).get("grafo_execucao", {}).get("politica", {}).get("ciclos")
+        if cycle_policy:
+            formal += f'<p>{escape(cycle_policy)}</p>'
         profiles = "".join(
             f'<li class="flow-profile"><h3>{self.entity_link(page, key)}</h3>'
             f'<p>{escape(self.entities[key]["description"])}</p>'
