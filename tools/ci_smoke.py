@@ -207,6 +207,14 @@ def mobile_entry_smoke(browser, site):
         expect(page.locator("#entry-resume")).to_be_hidden()
         page.locator("[data-entry-map]").click()
         expect(page.locator(".playbook-home")).to_be_visible()
+        # The help button mounts asynchronously. Verify the *complete* header
+        # at the narrowest supported viewport, not just its initial layout.
+        expect(page.locator("[data-process-tour]")).to_be_visible()
+        for control in (".studio-home-link", "[data-map-search]", "[data-process-tour]", "#theme"):
+            expect(page.locator(control)).to_be_visible()
+            assert page.locator(control).evaluate("el => {const r = el.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + 1}")
+        assert page.locator(".studio-global-bar").evaluate("el => el.scrollWidth <= el.clientWidth")
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
         page.get_by_role("link", name="Início do Living Studio").click()
         expect(page.locator("#entry-catalog")).to_be_visible()
         assert not errors, errors
