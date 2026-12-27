@@ -55,6 +55,8 @@ class RelationshipMapBrowserTests(unittest.TestCase):
                                         page.set_default_timeout(8000)
                                         errors = []
                                         page.on("pageerror", lambda exc: errors.append(str(exc)))
+                                        # Match the smoke suite: the navigation test runs after onboarding.
+                                        page.add_init_script("localStorage.setItem('living-studio.onboarding.process.v1', 'seen');")
                                         page.goto(url.removesuffix("mapa-3d.html") + "index.html")
                                         entry = page.get_by_role("link", name="Abrir mapa 3D")
                                         expect(entry).to_have_attribute("href", "mapa-3d.html")
