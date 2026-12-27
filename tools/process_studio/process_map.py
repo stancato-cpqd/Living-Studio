@@ -410,7 +410,7 @@ def main_flow_body(route, layout, nodes, flow, rules, rule_sources, level_links,
 def relationship_map_link(route):
     target = href(route, route.with_name(RELATIONSHIP_MAP_PAGE))
     return (f'<a class="theme-button map-3d-link" data-map-3d-link href="{target}" '
-            'aria-label="Abrir mapa 3D" title="Abrir mapa 3D">3D</a>')
+            'data-document-navigation aria-label="Abrir mapa 3D" title="Abrir mapa 3D">3D</a>')
 
 
 def map_body(route, profile, nodes, rule_sources, *, playbook_sidebar=None, station_labels=None, playbook_details=None, playbook_header="", mascot_controls="", mascots="", relationship_map=False):
