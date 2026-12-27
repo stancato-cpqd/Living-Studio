@@ -434,10 +434,10 @@ class Registry:
             stylesheets=("changelog.css",), scripts=("changelog.js",),
         )
 
-    def render(self):
+    def render(self, *, relationship_map=False):
         files, assets = {}, set()
         for reader in self.readers.values():
-            _, bundle, static = reader.render_bundle()
+            _, bundle, static = reader.render_bundle(relationship_map=relationship_map)
             if files.keys() & bundle.keys():
                 raise ValueError("Rotas duplicadas no registro")
             files.update(bundle)

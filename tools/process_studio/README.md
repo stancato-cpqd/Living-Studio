@@ -67,6 +67,33 @@ O build gera essas saídas na rota `processes/<id>/<versão>/` a partir do conte
 
 O `processo.bpmn` inclui geometria BPMN DI e usa `isExecutable="false"`. Se `fluxo_principal_mapa` estiver declarado, usa a sequência e os paralelos desse recorte. Macroatividades de apoio aparecem isoladas. Na ausência desse campo, usa transições explícitas com saída e entrada inequívocas. A ordem de leitura, as relações entre artefatos e regras textuais não estabelecem fluxo de controle. Um BPMN operacional exige a modelagem da sequência entre subatividades, dos eventos, das condições e das responsabilidades de execução.
 
+## Mapa de relacionamentos em 3D
+
+O mapa da [issue #135](https://github.com/stancato-cpqd/Living-Studio/issues/135) usa uma rota por revisão publicada, acessível pelo botão discreto **3D** nos controles do mapa ilustrado. Para testar localmente, gere o site e sirva a saída pelo loopback. Escolha uma pasta de saída nova.
+
+```sh
+python tools/build_journey_site.py --registry process-content/releases.json --output /caminho/para/previa
+python -m http.server 8765 --bind 127.0.0.1 --directory /caminho/para/previa
+```
+
+Abra `/processes/cpqd-desenvolver-software/<versão>/mapa-3d.html`. O seletor permite trocar a revisão dentro da mesma família, e o retorno leva ao mapa ilustrado da revisão exata. O build também aceita um catálogo multiprocesso; cada família recebe rotas próprias e somente revisões publicadas. Comece pelas macroatividades ou busque por um ID como `ART-004`. A ficha permite seguir cada conexão e consultar os registros de origem, inclusive quando uma camada ou um conector estiver oculto. As setas indicam transições, hierarquia, fluxos com entrada ou saída declarada e o sentido do registro nas relações entre artefatos.
+
+Para consultar habilitadores, busque pelo nome ou ID ou use **Exibir todos** com a camada **Habilitadores** ativa. Os conectores distinguem **Orientações de habilitadores** (legado), **Ganhos de habilitadores** e **Orientações do processo**, indicando as fontes reais sem duplicar registros. A ficha do nó leva à documentação do habilitador na mesma revisão.
+
+O build com `--registry` integra o mapa e seu atalho por padrão pelo `ProcessCatalog`, sem alterar o catálogo nem promover versões. A opção `--no-relationship-map` omite ambos; `--preview-relationship-map` permanece compatível. A arquitetura separa modelo e apresentação:
+
+- `relationship_projection.py`: único adaptador do leitor validado por revisão; distingue vínculos declarados de projeções derivadas e preserva operações, contextos, RACI e fontes.
+- `relationship_graph.py`: modelo de leitura normalizado (schemaVersion, processId, processVersion, nós com tipo e ID e arestas agrupadas com registros de origem). IDs de nós são locais à revisão; não combinar grafos de famílias diferentes sem qualificação. Não é um novo contrato normativo.
+- `relationship_layers.py`: projeção opcional de guias, catálogos FLSA (tickets distintos de artefatos, quadros, workflows, estados, referências) e jornadas vinculadas à revisão exata. Usa os catálogos validados e o mapeamento de eventos do motor de jornadas; não infere vínculos nem altera conteúdo publicado.
+- `relationship_visuals.py`: símbolos do design system e retratos da biblioteca versionada (incluindo personagens dos habilitadores somente se configurados); metadados exclusivamente visuais.
+- `relationship_map.py` e `relationship_map/`: geração de páginas por revisão e recursos compartilhados; `graph-view.js` calcula layout e visibilidade, `canvas-view.js` projeta/desenha e seleciona por posição, e `relationship-map.js` controla interação, filtros e fichas. Nenhum desses módulos interpreta JSON normativo.
+
+A responsabilidade final tem conector próprio e não implica execução. Ganhos não são obrigações. Relações de artefatos não significam necessariamente dependência causal. Novas camadas podem ser adaptadas ao mesmo modelo sem alterar o motor; os agrupamentos são apenas visuais, sem criar vínculos; análise de impacto normativo permanece fora deste incremento. A issue #138 continua sendo a referência para mudanças normativas.
+
+A barra de visões temáticas, legenda clicável, agrupamentos por tipo e proximidade, foco e zoom semântico permitem alternar entre visão geral e detalhes. Agrupamentos não representam entidades normativas; clique ou amplie para ver seus membros. Os estilos de relações distinguem as famílias, enquanto a seta conserva a direção formal.
+
+A transformação e o isolamento do build são verificados por `python -m unittest tools.process_studio.test_relationship_map`; o grupo complementar process-ui executa a regressão de browser `test_relationship_map_browser` em Chromium/WebKit. O build oficial inclui o mapa e a regressão verifica a navegação de ida e volta na revisão exata.
+
 ## Mapa ilustrado local
 
 O leitor gera a aba **Mapa** quando o JSON contém macroatividades. As estações seguem a ordem de `catalogo.macroatividades` e apontam para as seções do índice semântico quando disponíveis. Quando o catálogo declara o campo opcional `transicoes_macroatividades`, o mapa desenha os pares direcionados `[origem, destino]` exatamente como foram declarados, usando IDs de macroatividades. Mais de um destino na mesma origem forma uma ramificação. Arestas para uma estação anterior e ciclos na própria estação são tracejados. Cada par deve ser único e seus dois IDs precisam existir no catálogo.

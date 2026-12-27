@@ -26,7 +26,7 @@ from tools.process_studio.playbook import (
     sidebar, sidebar_header, station_labels, RELATED_DOCUMENTATION,
 )
 from tools.process_studio.map_mascots import mascot_markup
-from tools.process_studio.process_map import build_map, main_flow_body, map_body, read_portraits
+from tools.process_studio.process_map import build_map, main_flow_body, map_body, read_portraits, relationship_map_link
 from tools.process_studio.raci import matrix_body
 from tools.process_studio.preview import (
     ARTIFACT_STATES, PROCESS_STATES, artifact_body, card, artifact_actions, artifact_action_badges, artifact_condition_legend, badge_context, artifact_input_context, artifact_result_context, artifact_action_details,
@@ -1243,7 +1243,7 @@ class ProcessReader:
             nodes[key] = (macro["nome"], description, target)
         return nodes
 
-    def playbook_body(self):
+    def playbook_body(self, *, relationship_map=False):
         nodes = self.map_nodes()
         layout = self.presentation
         if layout:
@@ -1273,7 +1273,8 @@ class ProcessReader:
         mascot_controls, mascots = mascot_markup(self, map_projection)
         body = map_body(self.index, map_projection, nodes, {},
                         playbook_sidebar=sidebar(self, nodes), station_labels=labels, playbook_details=details,
-                        playbook_header=sidebar_header(self), mascot_controls=mascot_controls, mascots=mascots)
+                        playbook_header=sidebar_header(self), mascot_controls=mascot_controls, mascots=mascots,
+                        relationship_map=relationship_map)
         if self.enablers:
             status = ('<div class="enabler-map-status" data-enabler-map-status hidden>'
                       '<span data-enabler-map-label role="status"></span>'
@@ -1327,15 +1328,16 @@ class ProcessReader:
                               self.relevance.get(aid),
                               policy=self.experience.get("activityFocus", {}).get(aid))
 
-    def render(self):
+    def render(self, *, relationship_map=False):
         origin = ((self.process["nome"], self.index),)
         if self.map_page is not None:
-            self.page(self.index, self.process["nome"], self.playbook_body(),
+            self.page(self.index, self.process["nome"], self.playbook_body(relationship_map=relationship_map),
                       scripts=("process-map.js", "playbook-search.js", "playbook-library.js", "map-mascots.js", "playbook-terms.js", "onboarding.js", "process-onboarding.js"),
                       stylesheets=("process-map.css", "playbook.css", "playbook-search.css", "playbook-library.css", "onboarding.css"),
                       header=header_for(self))
         else:
-            self.page(self.index, self.process["nome"], self.index_body())
+            self.page(self.index, self.process["nome"],
+                      (relationship_map_link(self.index) if relationship_map else "") + self.index_body())
         if self.document_index != self.index:
             self.page(self.document_index, "Documentação do processo", self.index_body(self.document_index), origin)
         if self.raci_page is not None:
@@ -1394,7 +1396,7 @@ class ProcessReader:
         return self.files
 
 
-    def render_bundle(self):
+    def render_bundle(self, *, relationship_map=False):
         assets = ("reader.css", "artifact-conditions.css", "artifact-conditions.js", "changelog.css", "changelog.js", "search.js", "process-reading.js")
         if self.flow_management:
             assets += ("flow-management.css",)
@@ -1412,7 +1414,7 @@ class ProcessReader:
                 assets += ("artifact-gallery.webp",)
         if self.journey_activities:
             assets += ("journey-process-links.js", "journey-artifact-trace.js")
-        return self.index, self.render(), assets
+        return self.index, self.render(relationship_map=relationship_map), assets
 
 
 def render_reader(source, map_profile=None, *, journeys_entry=None):

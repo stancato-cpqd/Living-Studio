@@ -69,7 +69,12 @@ def write_site_update(output):
     (output / "site-version.json").write_text(json.dumps({"version": version}) + "\n", encoding="utf-8")
 
 
-def build(source, output, *, process_source=None, map_profile=None, process_release=None, registry=None):
+def build(source, output, *, process_source=None, map_profile=None, process_release=None, registry=None,
+          preview_relationship_map=None):
+    if preview_relationship_map is None:
+        preview_relationship_map = registry is not None
+    if preview_relationship_map and registry is None:
+        raise ValueError("--preview-relationship-map requer --registry")
     if registry:
         from tools.process_studio.catalog import ProcessCatalog
         if process_source or process_release or map_profile or output.exists():
@@ -79,8 +84,11 @@ def build(source, output, *, process_source=None, map_profile=None, process_rele
         with TemporaryDirectory(dir=output.parent) as temp:
             staged = Path(temp) / "site"
             count = write_journey_site(source, staged, readers)
-            files, assets = readers.render()
+            files, assets = readers.render(relationship_map=preview_relationship_map)
             write_process_files(staged, files, extra_assets=assets)
+            if preview_relationship_map:
+                from tools.process_studio.relationship_map import write_preview
+                write_preview(staged, readers)
             write_site_update(staged)
             for family in readers.registries.values():
                 write_process_redirect(staged, family.index)
@@ -129,6 +137,12 @@ if __name__ == "__main__":
     parser.add_argument("--map-profile", type=Path, help="perfil local opcional do mapa")
     parser.add_argument("--process-release", type=Path, help="registro opcional de publicação do processo")
     parser.add_argument("--registry", type=Path)
+    relationship = parser.add_mutually_exclusive_group()
+    relationship.add_argument("--preview-relationship-map", action="store_true",
+                              help="Habilita o mapa 3D (padrão com --registry)")
+    relationship.add_argument("--no-relationship-map", dest="preview_relationship_map", action="store_false",
+                              help="Omite o mapa 3D e seu atalho")
+    parser.set_defaults(preview_relationship_map=None)
     args = parser.parse_args()
     if not args.source.is_dir():
         parser.error(f"Pasta de jornadas inexistente: {args.source}")
@@ -138,6 +152,7 @@ if __name__ == "__main__":
         parser.error("--map-profile requer --process-source")
     try:
         build(args.source, args.output, process_source=args.process_source, map_profile=args.map_profile,
-              process_release=args.process_release, registry=args.registry)
+              process_release=args.process_release, registry=args.registry,
+              preview_relationship_map=args.preview_relationship_map)
     except (OSError, ValueError, RecursionError) as exc:
         parser.exit(1, f"Build indisponível: {exc}\n")

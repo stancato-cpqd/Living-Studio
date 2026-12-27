@@ -14,6 +14,7 @@ from tools.process_studio.adapter import (
     array_at, invalid, object_at, reject_constant, text_at, unique_keys,
 )
 from tools.process_studio.preview import href, paragraph, segment
+from tools.process_studio.relationship_graph import PAGE as RELATIONSHIP_MAP_PAGE
 
 
 PATH_DATA = re.compile(r"[Mm][MmLlHhVvCcSsQqTtAaZz0-9 .,\t\n+\-]*")
@@ -406,7 +407,13 @@ def main_flow_body(route, layout, nodes, flow, rules, rule_sources, level_links,
 </div>"""
 
 
-def map_body(route, profile, nodes, rule_sources, *, playbook_sidebar=None, station_labels=None, playbook_details=None, playbook_header="", mascot_controls="", mascots=""):
+def relationship_map_link(route):
+    target = href(route, route.with_name(RELATIONSHIP_MAP_PAGE))
+    return (f'<a class="theme-button map-3d-link" data-map-3d-link href="{target}" '
+            'data-document-navigation aria-label="Abrir mapa 3D" title="Abrir mapa 3D">3D</a>')
+
+
+def map_body(route, profile, nodes, rule_sources, *, playbook_sidebar=None, station_labels=None, playbook_details=None, playbook_header="", mascot_controls="", mascots="", relationship_map=False):
     width, height = profile["world"]["width"], profile["world"]["height"]
     stations, descriptions, links, connections, rules = [], [], [], [], []
     for station in profile["stations"]:
@@ -496,6 +503,7 @@ def map_body(route, profile, nodes, rule_sources, *, playbook_sidebar=None, stat
       <button class="theme-button" type="button" data-map-action="zoom-out" aria-label="Reduzir" title="Reduzir"><span>Reduzir</span></button>
       <button class="theme-button" type="button" data-map-action="fit" aria-label="Ver mapa inteiro" title="Ver mapa inteiro"><span>Ver mapa inteiro</span></button>
 
+      {relationship_map_link(route) if relationship_map else ""}
       {playbook_controls}
       {mascot_controls}
       <a class="theme-button" data-map-open hidden>Abrir macroatividade</a>

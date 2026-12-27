@@ -10,7 +10,8 @@ import time
 
 ROOT = Path(__file__).resolve().parents[1]
 BASELINE = "5c8c8b14563a28debb5a5d414252a1e588889fe4"
-BROWSER_MODULES = ("test_artifact_conditions", "test_artifact_layout", "test_guides", "test_navigation_highlight")
+BROWSER_MODULES = ("test_artifact_conditions", "test_artifact_layout", "test_guides", "test_navigation_highlight",
+                   "test_relationship_map_browser")
 GROUPS = {
     "contracts": "",
     "smoke-chromium": "chromium",
@@ -154,6 +155,8 @@ def build(site, base=""):
     assert (root / registry["currentVersion"] / "visao-geral.html").stat().st_size
     current = root / registry["currentVersion"] / "index.html"
     assert 'class="playbook-home"' in current.read_text()
+    assert 'data-map-3d-link href="mapa-3d.html"' in current.read_text()
+    assert current.with_name("mapa-3d.html").stat().st_size
     journeys = sorted((site / "journeys").glob("*.html"))
     reports = json.loads((site / "journeys/flsa-validation.json").read_text())
     assert journeys and {p.stem for p in journeys} == set(reports)

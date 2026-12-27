@@ -137,7 +137,7 @@ body:has(.playbook-home) .page-heading { display: none; }
   border-radius: 0;
 }
 
-.playbook-home .map-controls button {
+.playbook-home .map-controls :is(button,.map-3d-link) {
   display: grid;
   place-items: center;
   width: 44px;
@@ -147,6 +147,7 @@ body:has(.playbook-home) .page-heading { display: none; }
   font-size: 1.15rem;
 }
 
+.playbook-home .map-controls .map-3d-link { font-size: .8rem; font-weight: 700; text-decoration: none; }
 .playbook-home .map-controls button span { display: none; }
 .playbook-home .map-controls button[aria-pressed="true"] { background: var(--sg-surface); color: var(--playbook-accent); }
 .playbook-home [data-map-action="zoom-in"]::before { content: "+"; }
@@ -155,8 +156,8 @@ body:has(.playbook-home) .page-heading { display: none; }
 
 /* The selected phase already has a direct link in the side panel. */
 .playbook-home .map-controls [data-map-open] { display: none; }
-.playbook-home .map-controls button:hover { background: #34204d; }
-.playbook-home .map-controls button:focus-visible { outline-offset: -3px; }
+.playbook-home .map-controls :is(button,.map-3d-link):hover { background: #34204d; }
+.playbook-home .map-controls :is(button,.map-3d-link):focus-visible { outline-offset: -3px; }
 .map-sidebar-toggle svg {
   width: 22px;
   fill: none;
@@ -673,7 +674,7 @@ html[data-sg-theme="light"] .playbook-home .map-controls {
 html[data-sg-theme="light"] .playbook-home .map-controls :is(button,a) {
   color: var(--sg-text); border-color: var(--sg-border);
 }
-html[data-sg-theme="light"] .playbook-home .map-controls button:hover,
+html[data-sg-theme="light"] .playbook-home .map-controls :is(button,.map-3d-link):hover,
 html[data-sg-theme="light"] .playbook-phases a:hover { background: #eae4f5; }
 html[data-sg-theme="light"] .playbook-home .table-scroll th { background: #eae4f5; }
 html[data-sg-theme="light"] .playbook-home :is(.phase-activity,.phase-section,.phase-records,.phase-guidance,.phase-footer,.playbook-phases li) { border-color: var(--sg-border); }
