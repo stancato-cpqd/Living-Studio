@@ -4,7 +4,8 @@
   "catalogId": "flsa-2026",
   "revisions": [
     "26.12.16",
-    "26.12.18"
+    "26.12.18",
+    "26.12.19"
   ],
   "id": "flsa-replay",
   "validationLabel": "FLSA",
