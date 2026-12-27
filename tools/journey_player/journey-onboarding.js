@@ -3,12 +3,12 @@
 const domainTitle=typeof DATA!=='undefined'?DATA.terminology?.processTitle:null;
 const domainLevel=typeof DATA!=='undefined'?DATA.terminology?.levelLabel:null;
 const defaultSteps=[
- [null,'Bem-vindo à jornada',`Conheça o processo ${domainTitle||'Desenvolver Software'} em uma história interativa. Acompanhe pessoas e agentes de IA, explore os tickets e documentos e observe os resultados. Este breve tour apresenta os controles da experiência.`],
+ [null,'Bem-vindo à jornada',`${domainTitle?'Conheça o processo '+domainTitle:'Explore o contexto desta jornada'} em uma história interativa. Acompanhe os participantes, explore os registros disponíveis e observe os resultados. Este breve tour apresenta os controles da experiência.`],
  ['#journey','Onde estamos?','As etapas no topo mostram o contexto do processo. Os capítulos da história são independentes das etapas.'],
  ['#stage','Acompanhe a história','O palco apresenta os personagens, seus diálogos e as ações realizadas. Os avisos contextualizam a jornada.'],
  ['.chat','Explore a conversa','Consulte o histórico e selecione as ações para abrir os tickets ou documentos disponíveis naquele momento.'],
  ['.transport','Controle seu ritmo','Reproduza, pause, navegue pela timeline, ajuste a velocidade ou acesse diretamente um capítulo.'],
- ['.board-panel','Acompanhe o trabalho',`Alterne entre Kanban por ${domainLevel||'Flight Level'} e Plano hierárquico com cronograma. Abra os tickets para ver seus detalhes.`],
+ ['.board-panel','Acompanhe o trabalho',`Alterne entre Kanban ${domainLevel?'por '+domainLevel:'por nível'} e Plano hierárquico com cronograma. Abra os tickets para ver seus detalhes.`],
  ['.metrics-panel','Entenda os resultados','Os indicadores refletem os eventos executados. Selecione uma métrica para explorar sua evolução.'],
  ['#soundSettings','Personalize sua experiência','Nas configurações, ajuste os sons, o volume e o movimento reduzido.'],
  ['#help','Ajuda sempre disponível','Reabra este tour quando quiser. Ao terminar, a jornada permanece pausada para você começar no seu ritmo.']

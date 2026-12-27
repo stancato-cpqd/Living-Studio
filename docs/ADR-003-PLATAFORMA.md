@@ -86,3 +86,16 @@ permanecem intactos; o teste do catálogo usa fontes fictícias temporárias.
 perfis de papel/arte/fluxo e testes de CI/browser para habilitar publicação
 multi-processo real, depois alinhar autoria formal (#189). Esta fundação
 não habilita uma jornada vinculada a múltiplos processos (#187).
+
+### Generalização da apresentação (incremento 2)
+
+O perfil opcional [de experiência](../contracts/process-experience.schema.json)
+separa escolhas editoriais da semântica formal. A raiz de cada família
+seleciona explicitamente a política de foco de artefatos e os mascotes por
+revisão. Sem associação, o mapa usa apenas o comportamento genérico; os
+renderizadores não consultam IDs de negócio para selecionar prioridades,
+personagens, ritmos ou cores. O catálogo de habilitadores e o mapeamento
+de papéis não impõem os recursos de Desenvolver Software a outras famílias.
+Os contratos de replay congelados continuam independentes; a generalização
+de aliases e regras de gestão do fluxo do player será tratada em incremento
+posterior, com compatibilidade explícita do compilador.

@@ -123,6 +123,66 @@ class CatalogTests(unittest.TestCase):
             self.assertIn("data-release-notice", (root / "26.12.0/index.html").read_text())
             self.assertIn(title, (current / "indice-busca.json").read_text())
 
+    def test_profiles_and_optional_features_are_explicit_and_revision_bound(self):
+        from tools.process_studio.adapter import read_process
+        from tools.process_studio.experience import validate_experience
+
+        root = self.root / "events"
+        source = root / "26.12.1/process.json"
+        data = json.loads(source.read_text())
+        data["catalogo"]["papeis"] = [{"id": "AT", "nome": "Organizador"}]
+        data["estrutura"]["blocos"]["regra"]["texto"] = "IA-assisted: texto da equipe, não é ficha obrigatória."
+        write(source, data)
+        (root / "26.12.1/map.json").unlink()
+        enabler = {"id": "jatai", "nome": "Apoio local", "descricao": "Orientação da equipe",
+                   "proposito": "Apoiar eventos", "orientacao": "Consultar quando preciso",
+                   "capacidades": ["Consulta"], "beneficios": ["Compreensão"],
+                   "indicadores": ["Satisfação"], "icone": "blocks", "tom": "neutral"}
+        write(source.with_name("enablers.json"), {
+            "processo_id": "eventos", "versao": "26.12.1", "habilitadores": [enabler],
+            "ganhos": {"ENTRAR": {"jatai": "Apoio específico da equipe de eventos."}}
+        })
+        # Without a profile, even a coincidentally equal enabler ID adds no mascot.
+        catalog = ProcessCatalog(self.path)
+        reader = catalog.lookup({"processId": "eventos", "processVersion": "26.12.1"})
+        self.assertEqual(set(reader.roles), {"AT"})
+        self.assertFalse(reader.role_characters)
+        self.assertEqual(set(reader.enablers), {"jatai"})
+        self.assertFalse(reader.mascot_profiles)
+        self.assertFalse(reader.enabler_ai_blocks)
+        self.assertIn("regra", reader.activity_parts(["regra"])[0])
+        files, _ = reader.render_bundle()[1:]
+        self.assertNotIn("data-map-mascot=", files[reader.index])
+        self.assertIn("Apoio local", files[reader.index])
+
+        # Configure an explicit local policy. No renderer code or other family changes.
+        profile = {"schemaVersion": 1, "processId": "eventos",
+                   "revisions": {"26.12.1": "local"},
+                   "profiles": {"local": {
+                       "activityFocus": {"ENTRAR": {"inputs": ["PEDIDO"]}},
+                       "mascots": {"jatai": {"character": "architect", "side": 1,
+                           "motion": "steady", "scale": 80, "animationDelay": 0,
+                           "highlight": "#aabbcc80"}}
+                   }}}
+        write(root / "experience.json", profile)
+        catalog = ProcessCatalog(self.path)
+        reader = catalog.lookup({"processId": "eventos", "processVersion": "26.12.1"})
+        files, _ = reader.render_bundle()[1:]
+        self.assertIn('data-mascot-motion="steady"', files[reader.index])
+        self.assertIn('data-mascot-highlight="#aabbcc80"', files[reader.index])
+        self.assertFalse(catalog.lookup({"processId": "eventos", "processVersion": "26.12.0"}).mascot_profiles)
+        self.assertFalse(catalog.lookup({"processId": "emprestimos", "processVersion": "26.12.1"}).mascot_profiles)
+        model, report = read_process(source)
+        self.assertIn("sha256_experience", report)
+        policy = profile["profiles"]["local"]
+        policy["activityFocus"]["ENTRAR"] = {"results": ["PEDIDO"]}
+        with self.assertRaisesRegex(ValueError, "direção correspondente"):
+            validate_experience(model, profile)
+        policy["activityFocus"] = {}
+        policy["mascots"]["jatai"]["character"] = "unknown"
+        with self.assertRaisesRegex(ValueError, "personagem desconhecido"):
+            validate_experience(model, profile)
+
     def test_catalog_rejects_ambiguous_paths_and_ids(self):
         for row in (
             {"processId": "EMPRESTIMOS", "registry": "events/releases.json"},

@@ -364,14 +364,11 @@ html[data-sg-theme="light"] .map-station.is-related .station-label { --station-h
 .map-mascot:is(:hover,:focus-visible,[data-mascot-selected]) { z-index: 4; }
 .map-mascot[data-mascot-selected] { width: clamp(84px, 15cqw, 148px); height: clamp(84px, 15cqw, 148px); }
 .map-mascot img {
-  width: 100%; height: 100%; object-fit: contain;
+  width: var(--mascot-scale, 100%); height: var(--mascot-scale, 100%); object-fit: contain;
   filter: drop-shadow(0 2px 5px #15101b50);
   animation: mascot-hover 2.7s ease-in-out infinite;
+  animation-delay: var(--mascot-delay, 0s);
   transition: rotate .18s ease, scale .18s ease; pointer-events: none;
-}
-.map-mascot[data-map-mascot="ai-assisted"] img {
-  /* Balance the taller robot silhouette without shrinking its pointer/touch target. */
-  width: 84%; height: 84%; animation-delay: -.9s;
 }
 .map-mascot.mascot-moving img { rotate: 9deg; }
 .map-mascot.mascot-left img { scale: -1 1; rotate: -9deg; }
@@ -387,9 +384,7 @@ html[data-sg-theme="light"] .map-station.is-related .station-label { --station-h
 .map-mascot-tooltip span { display: block; font-weight: 400; margin-top: 3px; }
 .map-mascot:is(:hover,:focus-visible):not([data-mascot-selected]) .map-mascot-tooltip { display: block; }
 /* Use the existing station connection marker; preserve the diffuse caption. */
-.map-station.mascot-visit-jatai::after { box-shadow: 0 0 0 2px #d99a2080; }
-.map-station.mascot-visit-ai-assisted::after { box-shadow: 0 0 0 2px #38b9d080; }
-.map-station.mascot-visit-jatai.mascot-visit-ai-assisted::after { box-shadow: 0 0 0 2px #d99a2080, 0 0 0 4px #38b9d080; }
+.map-station::after { box-shadow: var(--mascot-visit-shadow, none); }
 .map-station.mascot-related::after { outline: 2px solid var(--sg-primary); outline-offset: 5px; }
 @keyframes mascot-hover { 0%,100% { transform: translateY(-2px); } 50% { transform: translateY(3px); } }
 @media (prefers-reduced-motion: reduce) {

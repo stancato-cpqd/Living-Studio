@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 1,
+  "processId": "CPQD-DESENVOLVER-SOFTWARE",
+  "revisions": {
+    "0.12": "current-map-experience",
+    "26.12.13": "current-map-experience",
+    "26.12.14": "current-map-experience",
+    "26.12.15": "current-map-experience",
+    "26.12.16": "current-map-experience",
+    "26.12.17": "current-map-experience",
+    "26.12.18": "current-map-experience"
+  },
+  "profiles": {
+    "current-map-experience": {
+      "activityFocus": {
+        "S.3": {
+          "inputs": [
+            "ART-021",
+            "ART-022"
+          ]
+        },
+        "S.4": {
+          "inputs": [
+            "ART-022"
+          ]
+        },
+        "S.5": {
+          "inputs": [
+            "ART-022"
+          ]
+        },
+        "I.4": {
+          "inputs": [
+            "ART-027",
+            "ART-036"
+          ],
+          "results": [
+            "ART-008",
+            "ART-028"
+          ]
+        },
+        "V.3": {
+          "inputs": [
+            "ART-032",
+            "ART-037"
+          ]
+        },
+        "R.4": {
+          "inputs": [
+            "ART-024"
+          ]
+        },
+        "R.5": {
+          "inputs": [
+            "ART-032",
+            "ART-044",
+            "ART-047"
+          ],
+          "results": [
+            "ART-042",
+            "ART-048"
+          ]
+        },
+        "D.3": {
+          "results": [
+            "ART-003",
+            "ART-005"
+          ]
+        },
+        "A.3": {
+          "results": [
+            "ART-008"
+          ]
+        },
+        "A.4": {
+          "results": [
+            "ART-007",
+            "ART-009"
+          ]
+        },
+        "P.3": {
+          "results": [
+            "ART-008",
+            "ART-009"
+          ]
+        },
+        "I.1": {
+          "results": [
+            "ART-008"
+          ]
+        },
+        "V.5": {
+          "results": [
+            "ART-039"
+          ]
+        }
+      },
+      "mascots": {
+        "jatai": {
+          "character": "jatai-bee",
+          "side": -1,
+          "travel": "flight-side.webp",
+          "attention": "front.webp",
+          "motion": "agile",
+          "scale": 100,
+          "animationDelay": 0,
+          "highlight": "#d99a2080"
+        },
+        "ai-assisted": {
+          "character": "ai-agent",
+          "side": 1,
+          "motion": "steady",
+          "scale": 84,
+          "animationDelay": -0.9,
+          "highlight": "#38b9d080"
+        }
+      }
+    }
+  }
+}

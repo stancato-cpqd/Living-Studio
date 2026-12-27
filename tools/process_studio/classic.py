@@ -7,7 +7,6 @@ from posixpath import normpath
 from urllib.parse import urlsplit, unquote, quote
 import re
 
-from tools.process_studio.activity_focus import activity_focus
 from tools.process_studio.flow_management import context_html as flow_context
 from tools.process_studio.playbook import phase_enabler_badges
 from tools.process_studio.preview import artifact_condition_legend, badge_context, href, paragraph
@@ -72,7 +71,7 @@ def activity_html(reader, route, record):
         return (reader.render_blocks(route, [record["heading_bloco_id"], *reader.activity_block_order(record["conteudo_bloco_ids"])])
                 + flow_context(reader, route, aid))
     flow_id = flows[0]
-    focus = activity_focus(activity, reader.artifacts, reader.roles, reader.relevance.get(aid))
+    focus = reader.focus_activity(aid)
     heading = reader.block_html(route, record["heading_bloco_id"])
     description = "".join(reader.block_html(route, k) for k in narrative[:1])
     orientation = "".join(f'<li>{reader.block_html(route, k)}</li>' for k in narrative[1:])

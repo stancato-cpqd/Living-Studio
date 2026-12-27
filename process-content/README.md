@@ -134,9 +134,9 @@ família mantém a pasta, os IDs e URLs históricos. Não mover seus snapshots.
 A lista contém somente famílias com ao menos uma revisão publicada e vigente;
 cadastre uma minuta inicial fora do manifesto até a aprovação. Não compartilhe
 a mesma raiz de conteúdo entre famílias; perfis são resolvidos pela raiz da
-família e revisão vinculada. A fonte formal, o perfil de mapa da revisão
-(pode ter estações sem arte), changelog e extensões declaradas seguem os
-contratos existentes.
+família e revisão vinculada. A fonte formal, changelog e extensões declaradas seguem os contratos
+existentes. O mapa pode usar estações sem arte; o perfil visual é opcional
+conforme o incremento descrito abaixo.
 
 ```sh
 python tools/build_journey_site.py --registry process-content/catalog.json --output /tmp/living-studio-multi
@@ -150,3 +150,40 @@ dos incrementos restantes da #179 (generalização semântica/presentation,
 homologação de segundo domínio e CI) e de aprovação. O check com base Git
 protege as famílias previamente publicadas, sem alterar vigências. O build
 local não equivale à autorização de publicação.
+
+### Perfil de experiência por processo e revisão (#179, incremento 2)
+
+`experience.json`, opcional na raiz de cada família, segue
+`contracts/process-experience.schema.json`. Identifica a família e associa
+revisões exatas (`revisions`) a políticas nomeadas (`profiles`); revisões sem
+associação não herdam política alguma. O mesmo perfil pode ser reutilizado
+explicitamente entre revisões. Ao mudar a política para uma revisão nova,
+crie outro perfil e associe a revisão; não altere silenciosamente o anterior.
+
+- `activityFocus`: por atividade, lista referências formais de entradas a
+  destacar (`inputs`) e resultados a priorizar (`results`). O adaptador
+  rejeita referências inexistentes ou de direção incorreta. A política é
+  editorial: não cria, remove ou reclassifica operações, condições ou papéis.
+  Na ausência dela o algoritmo genérico usa relevância, obrigatoriedade,
+  operações declaradas e ordem da fonte.
+- `mascots`: opcional por habilitador. Declara personagem da biblioteca
+  (`character`), lado da estação (`side`), variantes WebP locais opcionais
+  (`travel`, `attention`), movimento (`agile` ou `steady`), escala, atraso de
+  animação e cor do destaque. Itinerário é derivado dos vínculos reais do
+  habilitador. Um mesmo ID de habilitador em outro processo não ativa
+  personagem algum. Sem configuração, não há mascote nem controles.
+- Habilitadores não exigem IA-assisted. Qualquer catálogo dedicado usa as
+  fichas e relações declaradas; a extração histórica de parágrafos
+  AI/IA-assisted do processo requer a ficha correspondente explicitamente
+  cadastrada. Ícone `blocks` e tom `neutral` são opções genéricas.
+- `map.json` e `role-map.json` são opcionais para novas famílias, salvo quando
+  explicitamente declarados em `required`. Sem mapa, use a geometria derivada
+  da fonte; sem associação de personagens, papéis continuam consultáveis
+  por nome. Identidades e versões de perfis fornecidos são verificadas.
+  Os snapshots e as extensões obrigatórias do processo vigente permanecem.
+
+A política de experiência de Desenvolver Software foi extraída da implementação
+para as revisões publicadas existentes, sem modificar os JSONs formais. A
+adaptação do replay legado FLSA (aliases, tipos e eventos do compilador) é
+uma frente separada: não confundir convenções de simulação com o modelo
+genérico de processo. Não ativar o catálogo público antes da homologação.

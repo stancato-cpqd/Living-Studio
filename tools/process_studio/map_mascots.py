@@ -6,19 +6,10 @@ import json
 from tools.character_library import LIBRARY, asset_path, read_catalog
 from tools.process_studio.preview import href
 
-# Stable character IDs are independent of formal roles and process versions.
-# Variants are trusted local files; absence of a relationship omits the character.
-PROFILES = {
-    "jatai": {"character": "jatai-bee", "side": -1,
-              "travel": "flight-side.webp", "attention": "front.webp"},
-    "ai-assisted": {"character": "ai-agent", "side": 1},
-}
-
-
 def mascot_routes(reader, projection):
     """Derive each itinerary from actual related stations, in visual map order."""
     routes = []
-    for key, profile in PROFILES.items():
+    for key, profile in reader.mascot_profiles.items():
         related = reader.enabler_inverse.get(key, {})
         if key not in reader.enablers or not related:
             continue
@@ -55,7 +46,7 @@ def publish_character_asset(reader, character, relative):
 
 def mascot_avatar(reader, key):
     """Use the same registered avatar in the shared contextual enabler card."""
-    profile = PROFILES.get(key)
+    profile = reader.mascot_profiles.get(key)
     if not profile:
         return ""
     _, catalog = read_catalog()
@@ -87,9 +78,10 @@ def mascot_markup(reader, projection):
         data = escape(json.dumps(points, ensure_ascii=False, separators=(",", ":")), quote=True)
         links.append(
             f'<a class="map-mascot" data-map-mascot="{key}" data-mascot-route="{data}" '
+            f'data-mascot-motion="{profile["motion"]}" data-mascot-highlight="{profile["highlight"]}" '
             f'data-mascot-body="{urls["body"]}" data-mascot-travel="{urls["travel"]}" '
             f'data-mascot-attention="{urls["attention"]}" data-mascot-station="{escape(point["station"], quote=True)}" '
-            f'style="left:{point["x"]}%;top:{point["y"]}%" href="{href(reader.index, reader.enabler_pages[key])}" '
+            f'style="left:{point["x"]}%;top:{point["y"]}%;--mascot-scale:{profile["scale"]}%;--mascot-delay:{profile["animationDelay"]}s" href="{href(reader.index, reader.enabler_pages[key])}" '
             f'aria-label="{label}" aria-describedby="mascot-tooltip-{key}" title="{escape(name + " — " + point["label"], quote=True)}">'
             f'<img src="{urls["body"]}" alt="" draggable="false"><span class="map-mascot-tooltip" id="mascot-tooltip-{key}">'
             f'{escape(name)}<span>{escape(point["label"])}</span></span></a>'

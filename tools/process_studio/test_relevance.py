@@ -10,7 +10,6 @@ from tools.process_studio.releases import Registry, load
 from tools.process_studio.relevance import validate_relevance
 from tools.process_studio.playbook import phase_activity_roles, phase_detail
 from tools.process_studio.preview import href, artifact_action_details, RESULT_ACTION_LABELS
-from tools.process_studio.activity_focus import activity_focus
 
 ROOT = Path(__file__).resolve().parents[2] / "process-content"
 
@@ -40,7 +39,7 @@ class RelevanceTests(unittest.TestCase):
                         groups = reader.relevance[aid]
                         if reader.show_responsibility_badges:
                             # Focused map contains only result-producing artifacts and formal roles.
-                            focus = activity_focus(activity, reader.artifacts, reader.roles, groups)
+                            focus = reader.focus_activity(aid)
                             part = html.split(f'data-search-activity="{aid}"', 1)[1].split("</details></li>", 1)[0]
                             self.assertIn('class="activity-artifacts phase-focused-results"', part)
                             self.assertNotIn('phase-complementary', part)

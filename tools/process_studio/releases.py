@@ -150,16 +150,18 @@ class Registry:
             model, _ = read_process(root / "process.json")
             process = model["processo"]
             profile = root / "map.json"
-            ref = load(profile)["processo"]
+            has_map = profile.is_file()
+            ref = load(profile).get("processo") if has_map else None
             expected = self.identity, v
-            if (process["id"], process["versao_proposta"]) != expected or (ref["id"], ref["versao"]) != expected:
+            if (process["id"], process["versao_proposta"]) != expected or (has_map and (
+                    not isinstance(ref, dict) or (ref.get("id"), ref.get("versao")) != expected)):
                 raise ValueError(f"Fonte ou mapa divergente em {v}")
             for file in row.get("required", ()):
                 if not (root / file).is_file():
                     raise ValueError(f"{v}: falta {file}")
             process["estado"] = self.states[v]
-            reader = ProcessReader(model, profile, journeys_entry=PurePosixPath("index.html"))
-            if reader.roles and (not model.get("role-map") or not reader.role_characters):
+            reader = ProcessReader(model, profile if has_map else None, journeys_entry=PurePosixPath("index.html"))
+            if reader.roles and ("role-map" in model or "role-map.json" in row.get("required", ())) and not reader.role_characters:
                 raise ValueError(f"{v}: mapa de personagens ausente ou incompatível")
             if not row.get("legacy") and reader.presentation.get("reviews"):
                 raise ValueError("Não transportar exceções do piloto")

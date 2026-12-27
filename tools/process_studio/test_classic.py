@@ -67,8 +67,7 @@ class ClassicTests(unittest.TestCase):
                         self.assertIn(f'data-classic-target="{item["heading_bloco_id"]}"', html)
                         self.assertNotIn('class="record-id"', html.split('class="page-heading">', 1)[1].split('</header>', 1)[0])
                         if r.relevance.get(aid):
-                            from tools.process_studio.activity_focus import activity_focus
-                            focus = activity_focus(r.activities[aid], r.artifacts, r.roles, r.relevance[aid])
+                            focus = r.focus_activity(aid)
                             if focus["other_inputs"]:
                                 self.assertIn("Mais entradas, conforme aplicabilidade", part)
                             if focus["other_results"]:
