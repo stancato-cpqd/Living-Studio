@@ -12,7 +12,8 @@ from tempfile import TemporaryDirectory
 from engine.compiler import COMPILER_REVISIONS, prepare_compiler, selected_shared_characters
 from engine.prerendered import apply_visual_package
 from tools.studio_navigation import favicon_link, studio_header, theme_button, tour_button
-from tools.journey_player.process_links import decorate_scene_links, resolve_scene_links, sidecar_path
+from tools.journey_player.process_links import decorate_scene_links, resolve_scene_links, sidecar_path, read_scene_links
+from tools.journey_player.flow_validation import validate_jira_flow
 
 ROOT = Path(__file__).resolve().parents[2]
 PLAYER_PRESENTATION = Path(__file__).resolve().parent
@@ -413,6 +414,8 @@ def build_journeys(source, output, *, process_entry=None, process_reader=None):
     pages = {}
     covers = {}
     scene_links = {}
+    flow_reports = {}
+    standalone_registry = None
     character_images = load_character_images(CHARACTER_LIBRARY)
     with TemporaryDirectory(prefix="journey-compilers-") as temp:
         workspace = Path(temp)
@@ -430,7 +433,24 @@ def build_journeys(source, output, *, process_entry=None, process_reader=None):
                 if journey_id in pages:
                     raise ValueError(f"ID duplicado: {journey_id}")
                 route = PurePosixPath("journeys", journey_id + ".html")
-                scene_links[journey_id] = resolve_scene_links(sidecar_path(path), scenario, process_reader, route)
+                if process_reader is None:
+                    # A journeys-only build still validates the exact catalog
+                    # when its sidecar selects a registered revision.
+                    links = read_scene_links(sidecar_path(path), scenario)
+                    reader = None
+                    if links:
+                        if standalone_registry is None:
+                            from tools.process_studio.releases import Registry
+                            standalone_registry = Registry(ROOT / "process-content/releases.json")
+                        if links["processId"] == standalone_registry.identity:
+                            reader = standalone_registry.readers.get(links["processVersion"])
+                            if reader is None:
+                                raise ValueError("Revisão vinculada indisponível")
+                    flow_reports[journey_id] = validate_jira_flow(scenario, reader, (links or {}).get("jiraTransitions"))
+                    scene_links[journey_id] = []
+                else:
+                    scene_links[journey_id] = resolve_scene_links(sidecar_path(path), scenario, process_reader, route,
+                                                                  flow_reports=flow_reports)
                 if path.name == "journey.json":
                     page = apply_visual_package(page, path.parent, journey_id)
                 page = apply_character_images(page, character_images)
@@ -451,6 +471,11 @@ def build_journeys(source, output, *, process_entry=None, process_reader=None):
 
     output.mkdir(parents=True)
     (output / "journeys").mkdir()
+    # Machine-readable evidence for every journey, including historical and
+    # unlinked journeys that must not be presented as FLSA-validated.
+    if flow_reports:
+        (output / "journeys" / "flsa-validation.json").write_text(
+            json.dumps(flow_reports, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     for journey_id, page in pages.items():
         page = apply_journey_selector(page, cards, journey_id)
         page = apply_process_link(page, process_entry)

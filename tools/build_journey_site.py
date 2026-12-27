@@ -99,6 +99,8 @@ def build(source, output, *, process_source=None, map_profile=None, process_rele
         if process_release is not None:
             apply_publication_state(model["processo"], process_release)
         reader = ProcessReader(model, map_profile, journeys_entry=PurePosixPath("index.html"))
+        from tools.journey_player.flow_validation import attach_revision_catalog
+        attach_revision_catalog(reader, process_source)
         output.parent.mkdir(parents=True, exist_ok=True)
         # Expose the combined directory only after both modules have been written.
         with TemporaryDirectory(prefix=".living-studio-", dir=output.parent) as temporary:

@@ -42,3 +42,43 @@ Em jornadas, conectar beats somente aos IDs reais da versão vinculada, não a a
 
 ## Guias opcionais
 No sidecar /2, uma cena formal pode declarar `guideIds` (IDs únicos). Cada ID deve estar associado à atividade no `process.json` da versão exata do vínculo, e existir em seu `guides.json`. As páginas de guia são referência didática, não eventos, ações, artefatos ou evidências de utilização. A aba de atividade também oferece guias aplicáveis, sem afirmar que foram utilizados na cena. Não introduzir referências em jornadas históricas sem revisão explícita.
+
+## Validação de gestão do fluxo (FLSA)
+
+O build e o validador formal resolvem o catálogo pelo par `processId` /
+`processVersion`, utilizando o mesmo binding de Process Studio. O catálogo
+define tipos, workflows, estados, mapeamento de colunas e transições; o
+compilador de replay continua selecionado pelo contrato original. Um erro
+FLSA bloqueia o build. A ausência de catálogo numa revisão histórica ou de
+vínculo formal não herda o catálogo vigente.
+
+`issue.move` aceita a nomenclatura de coluna do replay, resolvida pelo
+mapeamento do workflow aplicável; o estado Jira é distinto da coluna.
+Cancelamento não é fechamento. A validação não cria cartões para Solução
+ou Defeito. Os eventos condensados de decisão de Solução e resolução de
+Defeito podem declarar `jiraTransitions` no sidecar, indexado pelo ID do
+evento, com a sequência explícita de IDs de estados Jira **após** a origem
+até o destino. Não incluir passos que não foram representados no roteiro.
+Cada aresta é conferida no catálogo; não existe busca automática de um caminho.
+O resultado de um experimento sem ID de ticket identifica o tipo Subtarefa e
+o workflow de Experimento, não uma instância ou movimento inventado.
+
+O build gera `journeys/flsa-validation.json` com o resultado de cada jornada
+e, quando aplicável, os vínculos de eventos aos IDs do catálogo, estados e
+colunas. `not-applicable` indica que a jornada não seleciona revisão com
+catálogo, não que tenha sido homologada no FLSA. As jornadas históricas
+continuam vinculadas à revisão 0.12; migrá-las requer revisão explícita dos
+vínculos e das evidências de eventos condensados. Perfis de replay continuam
+sujeitos às restrições do compilador original, mesmo quando o FLSA permite
+uma transição adicional.
+
+Para inspecionar a compatibilidade das jornadas existentes antes de uma
+migração, sem alterar a revisão vinculada, use:
+
+```bash
+python -m tools.journey_player.audit_flows --registry process-content/releases.json --version 26.12.18
+```
+
+A auditoria é explicitamente contrafactual: a revisão indicada é a de destino,
+não a revisão histórica do roteiro. Ela retorna código não zero se houver
+incompatibilidade e informa o primeiro evento a revisar por jornada.

@@ -27,6 +27,15 @@
     "journeyId": {
       "$ref": "#/$defs/id"
     },
+    "jiraTransitions": {
+      "description": "Explicit Jira state paths for condensed events; keys are replay event IDs.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "minItems": 1,
+        "items": {"$ref": "#/$defs/id"}
+      }
+    },
     "scope": {
       "type": "array",
       "minItems": 1,
