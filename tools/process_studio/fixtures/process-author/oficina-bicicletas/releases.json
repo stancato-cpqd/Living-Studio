@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "processId": "oficina-bicicletas",
+  "currentVersion": "26.12.1",
+  "versioning": "calver",
+  "versions": [
+    {
+      "version": "26.12.0",
+      "publicationStatus": "review",
+      "required": [
+        "artifact-types.json",
+        "guides.json"
+      ]
+    },
+    {
+      "version": "26.12.1",
+      "publicationStatus": "review",
+      "required": [
+        "artifact-types.json",
+        "guides.json"
+      ],
+      "previousVersion": "26.12.0"
+    }
+  ]
+}

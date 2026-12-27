@@ -1,0 +1,312 @@
+{
+  "schemaVersion": 1,
+  "processId": "oficina-bicicletas",
+  "mode": "create",
+  "fictional": true,
+  "briefing": {
+    "purpose": "Homologar autoria de processos em domínio independente de desenvolvimento de software.",
+    "scope": "Atendimento de pedidos de conserto: do recebimento à devolução, sem método técnico de reparo.",
+    "start": "Pessoa solicita conserto.",
+    "end": "Bicicleta devolvida com resultado comunicado e registrado.",
+    "audience": "Equipe fictícia e revisores da plataforma.",
+    "authority": "Autoridade normativa real não fornecida; proposta de responsável pela oficina."
+  },
+  "previewVersion": "26.12.1",
+  "revisions": [
+    {
+      "version": "26.12.0",
+      "sourceIds": [
+        "S-brief"
+      ]
+    },
+    {
+      "version": "26.12.1",
+      "sourceIds": [
+        "S-brief"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "S-brief",
+      "title": "Briefing fictício de homologação",
+      "kind": "fictional-brief",
+      "ref": "sources/briefing.md"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D-escopo",
+      "subject": "Etapas e equipe",
+      "value": "Receber, avaliar, reparar ou devolver, conferir e entregar; três papéis.",
+      "source": "fictional-brief",
+      "sourceIds": [
+        "S-brief"
+      ],
+      "state": "proposed"
+    },
+    {
+      "id": "D-autoridade",
+      "subject": "Autoridade responsável",
+      "value": "Responsável pela oficina responde por resultado; executar conforme papel.",
+      "source": "agent-proposal",
+      "sourceIds": [
+        "S-brief"
+      ],
+      "state": "proposed"
+    },
+    {
+      "id": "D-artefatos",
+      "subject": "Registros e critérios",
+      "value": "Pedido, avaliação, registro de reparo, conferência e devolução, com condições e critérios documentais.",
+      "source": "agent-proposal",
+      "sourceIds": [
+        "S-brief"
+      ],
+      "state": "proposed"
+    },
+    {
+      "id": "D-fluxo",
+      "subject": "Gestão de fluxo opcional",
+      "value": "Somente revisão sucessora; catálogo documental local, sem perfil executável, sem real integração.",
+      "source": "fictional-brief",
+      "sourceIds": [
+        "S-brief"
+      ],
+      "state": "proposed"
+    },
+    {
+      "id": "D-visual",
+      "subject": "Identidade visual",
+      "value": "Geometria derivada do catálogo, sem personagem, avatar, arte ou mascote específico.",
+      "source": "agent-proposal",
+      "sourceIds": [
+        "S-brief"
+      ],
+      "state": "proposed"
+    },
+    {
+      "id": "D-jornada",
+      "subject": "Recorte de jornada",
+      "value": "Narrativa de recepção e devolução sem eventos de execução, vinculada à revisão 26.12.0; cenário genérico de serviços e personagem service-lead da apresentação narrative@1 escolhidos explicitamente para o recorte (sem mapa formal de personagens).",
+      "source": "agent-proposal",
+      "sourceIds": [
+        "S-brief"
+      ],
+      "state": "proposed"
+    }
+  ],
+  "gaps": [
+    {
+      "id": "G-norma",
+      "need": "Responsável real deve validar escopo, segurança, critérios e autoridade antes de adoção.",
+      "blocking": true,
+      "status": "open"
+    },
+    {
+      "id": "G-metrica",
+      "need": "Definir período, origem de dados e metas do indicador, se desejado.",
+      "blocking": false,
+      "status": "open"
+    },
+    {
+      "id": "G-visual",
+      "need": "Aceite do usuário para visual e navegação.",
+      "blocking": false,
+      "status": "open"
+    }
+  ],
+  "gates": {
+    "scope": {
+      "status": "pending"
+    },
+    "detail": {
+      "status": "pending"
+    },
+    "normative": {
+      "status": "pending"
+    },
+    "visual": {
+      "status": "pending"
+    },
+    "preview": {
+      "status": "pending"
+    }
+  },
+  "handoffs": [
+    {
+      "producer": "soft-glass-process-designer",
+      "revision": "26.12.0",
+      "artifacts": [
+        "26.12.0/process.json",
+        "raci/26.12.0.json"
+      ],
+      "decisionIds": [
+        "D-escopo",
+        "D-autoridade",
+        "D-artefatos"
+      ],
+      "gapIds": [
+        "G-norma",
+        "G-metrica"
+      ],
+      "validation": {
+        "status": "tested",
+        "evidence": [
+          "python -m tools.process_studio.authoring: technical-preview-valid; schema/handoffs, active history, integrated build and publication integrity; 2 processes, 9 revisions, 2 stories; user acceptance remains pending.",
+          "python -m tools.process_studio.adapter on each candidate process.json: 4 macroatividades, 5 subatividades, 11 vínculos atividade-artefato, 4 verbetes. BPMN render validated."
+        ]
+      }
+    },
+    {
+      "producer": "soft-glass-guide-author",
+      "revision": "26.12.0",
+      "artifacts": [
+        "26.12.0/guides.json",
+        "26.12.0/guides/registro-conferencia/index.md"
+      ],
+      "decisionIds": [
+        "D-artefatos"
+      ],
+      "gapIds": [
+        "G-norma"
+      ],
+      "validation": {
+        "status": "tested",
+        "evidence": [
+          "python -m tools.process_studio.authoring: technical-preview-valid; schema/handoffs, active history, integrated build and publication integrity; 2 processes, 9 revisions, 2 stories; user acceptance remains pending.",
+          "Adapter loaded guia registro-conferencia and integrated build generated guide page in the exact revision."
+        ]
+      }
+    },
+    {
+      "producer": "soft-glass-process-author",
+      "revision": "26.12.0",
+      "artifacts": [
+        "26.12.0/changelog.json",
+        "26.12.0/artifact-types.json",
+        "releases.json"
+      ],
+      "decisionIds": [
+        "D-visual"
+      ],
+      "gapIds": [
+        "G-visual"
+      ],
+      "validation": {
+        "status": "tested",
+        "evidence": [
+          "python -m tools.process_studio.authoring: technical-preview-valid; schema/handoffs, active history, integrated build and publication integrity; 2 processes, 9 revisions, 2 stories; user acceptance remains pending."
+        ]
+      }
+    },
+    {
+      "producer": "soft-glass-process-designer",
+      "revision": "26.12.1",
+      "artifacts": [
+        "26.12.1/process.json",
+        "raci/26.12.1.json"
+      ],
+      "decisionIds": [
+        "D-escopo",
+        "D-autoridade",
+        "D-artefatos"
+      ],
+      "gapIds": [
+        "G-norma",
+        "G-metrica"
+      ],
+      "validation": {
+        "status": "tested",
+        "evidence": [
+          "python -m tools.process_studio.authoring: technical-preview-valid; schema/handoffs, active history, integrated build and publication integrity; 2 processes, 9 revisions, 2 stories; user acceptance remains pending.",
+          "python -m tools.process_studio.adapter on each candidate process.json: 4 macroatividades, 5 subatividades, 11 vínculos atividade-artefato, 4 verbetes. BPMN render validated."
+        ]
+      }
+    },
+    {
+      "producer": "soft-glass-guide-author",
+      "revision": "26.12.1",
+      "artifacts": [
+        "26.12.1/guides.json",
+        "26.12.1/guides/registro-conferencia/index.md"
+      ],
+      "decisionIds": [
+        "D-artefatos"
+      ],
+      "gapIds": [
+        "G-norma"
+      ],
+      "validation": {
+        "status": "tested",
+        "evidence": [
+          "python -m tools.process_studio.authoring: technical-preview-valid; schema/handoffs, active history, integrated build and publication integrity; 2 processes, 9 revisions, 2 stories; user acceptance remains pending.",
+          "Adapter loaded guia registro-conferencia and integrated build generated guide page in the exact revision."
+        ]
+      }
+    },
+    {
+      "producer": "soft-glass-workflow-designer",
+      "revision": "26.12.1",
+      "artifacts": [
+        "flow-management/26.12.1.json",
+        "flow-management/catalogs/fluxo-oficina.json"
+      ],
+      "decisionIds": [
+        "D-fluxo"
+      ],
+      "gapIds": [
+        "G-norma"
+      ],
+      "validation": {
+        "status": "tested",
+        "evidence": [
+          "python -m tools.process_studio.authoring: technical-preview-valid; schema/handoffs, active history, integrated build and publication integrity; 2 processes, 9 revisions, 2 stories; user acceptance remains pending.",
+          "Integrated build generated the local flow pages only in 26.12.1. 26.12.0 has no flow-management binding or generated pages."
+        ]
+      }
+    },
+    {
+      "producer": "soft-glass-process-author",
+      "revision": "26.12.1",
+      "artifacts": [
+        "26.12.1/changelog.json",
+        "26.12.1/artifact-types.json",
+        "releases.json"
+      ],
+      "decisionIds": [
+        "D-visual"
+      ],
+      "gapIds": [
+        "G-visual"
+      ],
+      "validation": {
+        "status": "tested",
+        "evidence": [
+          "python -m tools.process_studio.authoring: technical-preview-valid; schema/handoffs, active history, integrated build and publication integrity; 2 processes, 9 revisions, 2 stories; user acceptance remains pending."
+        ]
+      }
+    },
+    {
+      "producer": "soft-glass-journey-author",
+      "revision": "26.12.0",
+      "artifacts": [
+        "journeys/oficina-bicicletas-recorte.journey.json",
+        "journeys/oficina-bicicletas-recorte.process-links.json"
+      ],
+      "decisionIds": [
+        "D-jornada"
+      ],
+      "gapIds": [
+        "G-visual"
+      ],
+      "validation": {
+        "status": "tested",
+        "evidence": [
+          "python -m tools.process_studio.authoring: technical-preview-valid; schema/handoffs, active history, integrated build and publication integrity; 2 processes, 9 revisions, 2 stories; user acceptance remains pending.",
+          "validate_process_links: mapped-actions-valid, 2 beats, findings []; no flow catalog in revision 26.12.0. Canonical-library-compiler: valid, 2 chapters, 2 beats, 2 dialogue events, no warnings/errors."
+        ]
+      }
+    }
+  ]
+}

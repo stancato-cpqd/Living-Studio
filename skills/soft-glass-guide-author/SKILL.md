@@ -1,19 +1,15 @@
 ---
 name: soft-glass-guide-author
-description: Cria e revisa guias didáticos versionados do Process Studio sem alterar regras formais.
+description: Criar ou revisar guias didáticos opcionais por processo e revisão do Living Studio, sob Process Author ou em trabalho pontual. Validar referências e fonte sem criar regra normativa, eventos ou publicação automática.
 ---
 
 # Guide Author
 
-1. Confirme processo, CalVer e material de referência; leia a versão exata de process.json, guides.json e o changelog. Não sobrescreva publicação anterior.
-2. Classifique o material em definição formal, orientação didática, referência externa ou exemplo de jornada. Encaminhe mudanças normativas ao responsável pelo processo.
-3. Proponha categoria, ID estável, título, resumo, fontes verificáveis e palavras-chave. Use conteúdo Markdown em guides/<id>/index.md, títulos a partir de H2, imagens locais em assets/ com alternativa textual e links HTTPS. Não insira HTML bruto. Se necessário, escolha showFlow para representar o grafo formal da revisão.
-4. Use exemplos originais e explícitos, passos proporcionais ao risco, orientações de IA quando úteis e revisão humana. Não invente evidências, ferramentas obrigatórias, status Jira ou resultados medidos.
-5. Associe IDs em guias nas macroatividades e atividades adequadas no process.json; o catálogo mantém metadados e IDs complementares de papéis e artefatos, sem listas inversas duplicadas.
-6. Registre mudanças no changelog e required do registro, valide o adaptador e os testes de guias, busca, links, exportação, histórico, temas desktop/mobile e jornadas existentes. Não declare aceite visual sem evidência.
+1. Resolver família e revisão exata pelo catálogo ativo; ler `process.json`, `guides.json` se existir, changelog e fontes. Para nova revisão trabalhar na minuta; não editar snapshot publicado.
+2. Classificar material em definição formal, orientação didática, referência externa ou exemplo de jornada. Encaminhar mudanças normativas à Process Author; não introduzir ferramenta, habilitador, status, decisão ou obrigação não confirmados.
+3. Propor categoria, ID estável, título, resumo, fontes e palavras-chave. Escrever Markdown em `guides/<id>/index.md` começando por H2, imagens locais com alternativa textual, links HTTPS, sem HTML bruto. `showFlow` somente para grafo formal da revisão quando útil. Usar exemplos explícitos e não confundir ficção ou orientação com evidência.
+4. Associar IDs a macroatividades/atividades pertinentes no JSON formal; catálogo mantém metadados e IDs complementares, vínculos inversos derivados. Não copiar texto normativo ou inflar listas de guias.
+5. Validar `contracts/process-guides.schema.json`, adaptador e build, navegação/busca, Markdown/ZIP, temas e mobile. Se não houver guia, registrar não aplicável sem catálogo vazio. Entregar referências, fonte, decisões e lacunas no handoff formal `authoring.json`; incluir guia no changelog e required quando obrigatório na revisão.
+6. Em jornada, `guideIds` só quando aplicável/demonstrado conforme contrato /2; não inserir eventos para demonstrar uso. Não alterar o player, guia de outro processo ou histórico.
 
-- No índice do mapa, Habilitadores e Guias e técnicas compartilham lista compacta com divisor e superfície neutra, sem cards ou gradientes; mantenha o guia em página própria. Não reintroduza o atalho Como o processo flui: o guia FLSA (quando disponível) e a documentação preservam a leitura de fluxo, regras e relações formais derivadas do JSON. Valide nos dois temas e desktop/mobile.
-
-### Projeção contextual no mapa
-
-Guias e técnicas ficam em menu recolhível no mesmo nível visual de Aplicabilidade, Orientações, Papéis envolvidos, Artefatos e Habilitadores dentro da atividade. Na macroatividade, consolide os vínculos próprios e das subatividades sem duplicatas no grupo Recursos da macroatividade. Preserve links, versão, busca e documentação formal. Não exiba seção vazia.
+Na autoria dentro do repositório, consulte primeiro o catálogo ativo (`tools.process_studio.catalog.ProcessCatalog`), a revisão exata e os contratos em `contracts/`, a biblioteca `assets/v2/` e o design system ativo. As referências embarcadas do kit v2.5.5 e os comandos de pacote autônomo preservam o fluxo de jornada legado; não os use como fonte normativa de processo. Não copiar regras, IDs ou associações de outra família. Para detalhes de implementação/QA consulte `tools/process_studio/README.md`, `design-system/` e `docs/CI.md`; para regras contextuais de Desenvolver Software, consulte exclusivamente `docs/PROCESS_DESENVOLVER_SOFTWARE_CONTEXT.md` e a fonte versionada.

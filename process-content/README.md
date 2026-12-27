@@ -205,3 +205,13 @@ para evoluir regras de revisões futuras; não reescreva políticas históricas.
 
 O perfil existente de FLSA é específico de Desenvolver Software. Uma família
 com o mesmo ID local de catálogo ou de coluna não herda essa política.
+
+## Autoria de uma nova família (#189)
+
+Use a [Process Author](../skills/soft-glass-process-author/SKILL.md) e
+[o contrato de autoria](../skills/soft-glass-process-author/references/FORMAL_AUTHORING.md).
+A minuta vive fora do registro de publicação com `authoring.json`,
+`releases.json` candidato e arquivos por revisão. A prévia executa
+`python -m tools.process_studio.authoring --family <pasta> --output <pasta-nova>`;
+valida o catálogo integrado usando um registro temporário simulado.
+Não se trata de publicação, promoção ou aprovação.

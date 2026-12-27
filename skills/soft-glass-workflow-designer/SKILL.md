@@ -1,10 +1,10 @@
 ---
 name: soft-glass-workflow-designer
-description: Modelar ou descartar conscientemente um quadro de trabalho para uma jornada Living Studio. A partir do caso e do processo editorial, definir registros, níveis, colunas, transições, critérios, responsabilidades, WIP e gates; validar perfil candidato no schema e reducer reais. Usar quando a jornada precisa mostrar workflow, ou quando é preciso registrar a opção narrativa sem quadro. Não inventar tickets nem cadastrar perfis no player.
+description: Modelar a Gestão do Fluxo formal opcional de um processo sob Process Author ou o quadro editorial/de simulação de uma jornada sob Journey Author. Definir registros, níveis, colunas, estados, transições, critérios, WIP e mapeamentos explícitos. Validar contratos e distinguir referência documental de replay. Não inventar tickets nem cadastrar perfis automaticamente.
 ---
 # Soft Glass Workflow Designer
 
-Contrato de colaboração `0.2`; kit de referência `v2.5.5`. Entregar proposta editorial e, se necessário, perfil candidato separado do pacote importável.
+Escolha modo formal ou editorial. As entradas e procedimento abaixo são do modo editorial (contrato de colaboração `0.2`); consulte a seção formal para catalogar Gestão do Fluxo. Entregar perfil candidato separado do pacote importável.
 
 ## Entradas e entregas
 
@@ -21,21 +21,12 @@ Contrato de colaboração `0.2`; kit de referência `v2.5.5`. Entregar proposta 
 
 Não modificar reducer, schema, player ou workflow existente. Um perfil candidato não é perfil disponível; a Journey Author só compila com referência registrada e testada. As etapas do processo continuam distintas dos estados do quadro.
 
-## Processo formal
-Consuma o plano `formalReference` da Process Designer, mantendo status, níveis e eventos independentes das atividades. Compare os eventos de artefato com as operações e responsabilidades da versão selecionada, e explicite solicitações humanas quando a IA executa ações. Não trate movimentação de ticket como atualização formal de conteúdo. Consulte `contracts/PROCESS_DRIVEN_JOURNEYS.md` e encaminhe lacunas à Journey Author.
+## Modo formal — Gestão do Fluxo
 
-## Visualização contextual do processo na jornada
-O painel Artefatos distingue operações previstas pelo processo das ações observadas no beat. Não invente eventos para preencher operações previstas; preserve o recorte e o estado real do replay. Consulte `contracts/PROCESS_DRIVEN_JOURNEYS.md`.
+Sob Process Author, decidir se Gestão do Fluxo faz sentido. Se não, registrar não aplicável no handoff; não criar catálogo vazio nem importar FLSA/Jira. Se sim, ler o contrato `contracts/process-flow-management.schema.json` e o validador `tools/process_studio/flow_management.py`. Modelar catálogo consultivo com IDs locais, perfis, níveis, quadros, tipos de registros/tickets (quando existirem), colunas, estados, transições, políticas, cadências, indicadores e mapeamentos verificáveis. Vincular explicitamente à revisão e às entidades formais; não transformar fases em estados, registros em tickets ou fluxo de trabalho em grafo formal. Relacionar por ID e derivar inversas. Não declarar configuração de ferramenta real sem fonte.
 
-## Rastreabilidade de artefatos na jornada
-Conserve eventos e relações explícitas por ID (pai, iniciativa, documentos vinculados); movimento, atribuição e evidência são registros complementares, não atualização formal automática. Não represente handoff ou transição FLSA sem evento/evidência estruturada. Consulte `contracts/PROCESS_DRIVEN_JOURNEYS.md`.
+Se a jornada vinculada também simular tickets, propor separadamente `flow-management/replay/<catalogId>.json` conforme `contracts/process-flow-replay.schema.json`, com colunas/aliases, critérios, terminologia e níveis explícitos. O motor deriva as transições do catálogo e valida eventos por workflow. Sem política da revisão, não inventar simulador ou reaproveitar CPQD. Não alterar definição formal a partir de eventos observados.
 
-## Versão formal do processo
+Valide o catálogo e a política com Process Author e o build ativo. Para roteiro formal existente, preserve `formalReference`, atividade e revisão exatas e consulte `contracts/PROCESS_DRIVEN_JOURNEYS.md`.
 
-Consulte process-content/releases.json. Preserve processId e processVersion no handoff formal e no vínculo da jornada. Resolva fontes na pasta da versão. Registre lacunas sem usar a vigente como substituta de um vínculo existente. Confira transições, paralelismos e decisões na versão indicada. Sinalize incompatibilidades sem modificar o roteiro.
-
-### Processos com grafo de execução versionado
-Consulte o contrato `PROCESS_DRIVEN_JOURNEYS.md` e a fonte da revisão exata. Separe sequência, retorno, habilitação, acionamento e consolidação; agregações de apresentação não são atividades nem beats. Preserve jornadas legadas sem recatalogar papéis. Para Desenvolver Software 26.12.13, entendimento e decisão são essenciais com Discovery proporcional; Setup compartilhado é acionado apenas por lacuna; QA define a estratégia e execução de validação pode ser atribuída a profissional competente/autorizado (cliente em V.4 quando pertinente); GF autoriza a release de itens selecionados, distinta de validação de item e implantação. Épico fechado por entrega integral do software, não implantação. Não invente tickets, evidências, novas releases, conclusão ou reexecução de Setup para preencher uma narrativa.
-
-## Guias e técnicas do processo
-Preserve a versão formal exata. Consulte o catálogo `guides.json` quando existente; a aplicabilidade vem dos IDs `guias` nas atividades. Guias são material didático opcional, não novos passos, responsabilidades, eventos ou provas de execução. Encaminhe autoria/revisão à skill Guide Author. Em sidecars de jornada /2, `guideIds` opcionais só podem referenciar guias da atividade e versão selecionadas; não os adicione às jornadas históricas automaticamente. Verifique navegação, links, temas e mobile em mudanças que afetem apresentação.
+Na autoria dentro do repositório, consulte primeiro o catálogo ativo (`tools.process_studio.catalog.ProcessCatalog`), a revisão exata e os contratos em `contracts/`, a biblioteca `assets/v2/` e o design system ativo. As referências embarcadas do kit v2.5.5 e os comandos de pacote autônomo preservam o fluxo de jornada legado; não os use como fonte normativa de processo. Não copiar regras, IDs ou associações de outra família. Para detalhes de implementação/QA consulte `tools/process_studio/README.md`, `design-system/` e `docs/CI.md`; para regras contextuais de Desenvolver Software, consulte exclusivamente `docs/PROCESS_DESENVOLVER_SOFTWARE_CONTEXT.md` e a fonte versionada.

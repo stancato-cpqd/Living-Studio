@@ -1,0 +1,97 @@
+{
+  "format": "soft-glass.journey/1",
+  "scenario": {
+    "contractVersion": "1.0",
+    "schemaVersion": 1,
+    "id": "oficina-bicicletas-recorte",
+    "title": "Reparar ou devolver — recorte fictício da oficina",
+    "description": "Demonstração narrativa de recebimento e devolução; não é procedimento técnico, simulação de quadro ou processo aprovado.",
+    "mode": "AI-Assisted",
+    "config": {},
+    "chapters": [
+      {
+        "id": "recepcao",
+        "title": "Recebimento",
+        "subtitle": "Pedido relatado",
+        "description": "Entender o que a pessoa necessita."
+      },
+      {
+        "id": "entrega",
+        "title": "Devolução",
+        "subtitle": "Resultado comunicado",
+        "description": "Explicar que o resultado depende dos registros da avaliação e conferência."
+      }
+    ],
+    "events": [
+      {
+        "id": "O-01",
+        "day": 0,
+        "type": "dialogue",
+        "actor": {
+          "id": "oficina-atendente",
+          "kind": "human"
+        },
+        "payload": {
+          "text": "Vamos registrar a necessidade relatada e identificar a bicicleta."
+        }
+      },
+      {
+        "id": "O-02",
+        "day": 1,
+        "type": "dialogue",
+        "actor": {
+          "id": "oficina-atendente",
+          "kind": "human"
+        },
+        "payload": {
+          "text": "Na devolução, o resultado deve ser comunicado conforme os registros, sem prometer garantia técnica."
+        }
+      }
+    ],
+    "beats": [
+      {
+        "id": "O-B1",
+        "chapter": "recepcao",
+        "speaker": "service-lead",
+        "text": "Vamos registrar a necessidade relatada e identificar a bicicleta.",
+        "throughEvent": "O-01",
+        "scene": "service-office",
+        "flightLevel": "OPS",
+        "processStage": "recepcao"
+      },
+      {
+        "id": "O-B2",
+        "chapter": "entrega",
+        "speaker": "service-lead",
+        "text": "Na devolução, o resultado deve ser comunicado conforme os registros, sem prometer garantia técnica.",
+        "throughEvent": "O-02",
+        "scene": "service-office",
+        "flightLevel": "OPS",
+        "processStage": "entrega"
+      }
+    ],
+    "actorAvatars": {
+      "oficina-atendente": "service-lead"
+    },
+    "processStages": [
+      {
+        "id": "recepcao",
+        "title": "Recebimento",
+        "flightLevel": "OPS"
+      },
+      {
+        "id": "entrega",
+        "title": "Devolução",
+        "flightLevel": "OPS"
+      }
+    ]
+  },
+  "documents": {},
+  "options": {
+    "workflow": "single-level@1",
+    "terminology": "generic@1",
+    "presentation": "narrative@1",
+    "cover": "service-office",
+    "category": "Atendimento"
+  }
+}

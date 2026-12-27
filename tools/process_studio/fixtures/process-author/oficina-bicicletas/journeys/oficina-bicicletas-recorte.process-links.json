@@ -1,0 +1,59 @@
+{
+  "format": "soft-glass.process-links/2",
+  "processId": "oficina-bicicletas",
+  "processVersion": "26.12.0",
+  "journeyId": "oficina-bicicletas-recorte",
+  "scope": [
+    {
+      "activityId": "REC.1",
+      "status": "represented",
+      "reason": "A narrativa apresenta contexto de recepção, sem operação observada."
+    },
+    {
+      "activityId": "AVAL.1",
+      "status": "omitted",
+      "reason": "Avaliação fora do recorte narrativo."
+    },
+    {
+      "activityId": "REPAR.1",
+      "status": "omitted",
+      "reason": "Reparo fora do recorte; não se infere aplicabilidade."
+    },
+    {
+      "activityId": "ENTR.1",
+      "status": "omitted",
+      "reason": "Conferência fora do recorte narrativo."
+    },
+    {
+      "activityId": "ENTR.2",
+      "status": "represented",
+      "reason": "A narrativa apresenta contexto de devolução, sem operação observada."
+    }
+  ],
+  "actorRoles": {
+    "oficina-atendente": "ATD"
+  },
+  "instances": {},
+  "contextualInstances": {},
+  "scenes": [
+    {
+      "beatId": "O-B1",
+      "activityId": "REC.1",
+      "artifactIds": [
+        "PED"
+      ],
+      "roleId": "ATD",
+      "actions": []
+    },
+    {
+      "beatId": "O-B2",
+      "activityId": "ENTR.2",
+      "artifactIds": [
+        "CONF",
+        "DEV"
+      ],
+      "roleId": "ATD",
+      "actions": []
+    }
+  ]
+}

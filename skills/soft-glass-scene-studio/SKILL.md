@@ -36,24 +36,10 @@ Environment Discovery e Environment Evolution produzem referências compartilhad
 ## Beats de narração (1.2)
 - Narração não exige participante ou âncora de falante. Preserve os personagens reais visíveis e as ações dos eventos; reserve faixa inferior sem rostos/rótulos. Reutilize a imagem anterior se a composição servir. Não desenhe narrador, texto, balão ou legenda no raster. Valide a faixa no desktop e mobile.
 
-## Personagens da biblioteca compartilhada
-- Use referências reais de avatar e corpo inteiro de `assets/v2/asset-manifest.json` na raiz do repositório. Quando o roteiro referencia papel formal, valide a identidade escolhida contra o mapa versionado `process-content/<versão>/role-map.json`. Segurança e SRE já têm duas referências cada; não recrie identidades, nem gere poses antecipadamente. Para nova cena, anexe os corpos canônicos ao gerador, mantendo continuidade visual.
+## Uso compartilhado e processo formal
 
-## Jornadas orientadas pelo processo
-Receba da Story Director a atividade formal e os participantes por beat para orientar a composição, sem obrigar um cenário por atividade nem duplicar a definição do processo no manifesto visual. Preserve o replay e as imagens aprovadas em revisões apenas de vinculação.
+Sob Process Author, atuar apenas quando houver demanda de identidade visual, ilustração ou recurso de mapa, sem obrigar produção de cenas. Usar design system e recursos canônicos; entregar assets candidatos, IDs, alternativas textuais e evidência visual para aceite. Não redesenhar interface, grafo, responsabilidades ou atividade para acomodar um asset; não cadastrar ou promover automaticamente. Registrar handoff formal por processo/revisão.
 
-## Visualização contextual do processo na jornada
-O painel do processo e o mapa são interfaces independentes do visual da cena; não desenhe badges, mapas ou descrições formais nos assets. Preserve enquadramento e replay, inclusive quando a jornada retorna à mesma atividade. Consulte `contracts/PROCESS_DRIVEN_JOURNEYS.md`.
+Para jornada, receber de Story Director a atividade formal e participantes por beat; associe papéis e personagens apenas quando declarados na revisão. Não desenhar badges, estados de tickets, resultados, mapas ou descrição formal dentro do asset. O player deriva contexto e rastreabilidade a partir da definição e dos eventos, não da imagem. Não obrigar uma cena por atividade; preservar imagens e replay aprovados ao revisar somente vínculos.
 
-## Rastreabilidade de artefatos na jornada
-O histórico dos artefatos é gerado pelo player a partir dos eventos e do cursor aplicado. Não incorpore vida do artefato, estado do Jira ou aprovação como texto fixo em imagens; mantenha cenas e replay compatíveis e reconheça o momento do commit. Consulte `contracts/PROCESS_DRIVEN_JOURNEYS.md`.
-
-## Versão formal do processo
-
-Consulte process-content/releases.json. Preserve processId e processVersion no handoff formal e no vínculo da jornada. Resolva fontes na pasta da versão. Registre lacunas sem usar a vigente como substituta de um vínculo existente. Respeite a identidade visual da versão recebida no handoff. Valide a cena na jornada correspondente após a montagem.
-
-### Processos com grafo de execução versionado
-Consulte o contrato `PROCESS_DRIVEN_JOURNEYS.md` e a fonte da revisão exata. Separe sequência, retorno, habilitação, acionamento e consolidação; agregações de apresentação não são atividades nem beats. Preserve jornadas legadas sem recatalogar papéis. Para Desenvolver Software 26.12.13, entendimento e decisão são essenciais com Discovery proporcional; Setup compartilhado é acionado apenas por lacuna; QA define a estratégia e execução de validação pode ser atribuída a profissional competente/autorizado (cliente em V.4 quando pertinente); GF autoriza a release de itens selecionados, distinta de validação de item e implantação. Épico fechado por entrega integral do software, não implantação. Não invente tickets, evidências, novas releases, conclusão ou reexecução de Setup para preencher uma narrativa.
-
-## Guias e técnicas do processo
-Preserve a versão formal exata. Consulte o catálogo `guides.json` quando existente; a aplicabilidade vem dos IDs `guias` nas atividades. Guias são material didático opcional, não novos passos, responsabilidades, eventos ou provas de execução. Encaminhe autoria/revisão à skill Guide Author. Em sidecars de jornada /2, `guideIds` opcionais só podem referenciar guias da atividade e versão selecionadas; não os adicione às jornadas históricas automaticamente. Verifique navegação, links, temas e mobile em mudanças que afetem apresentação.
+Na autoria dentro do repositório, consulte primeiro o catálogo ativo (`tools.process_studio.catalog.ProcessCatalog`), a revisão exata e os contratos em `contracts/`, a biblioteca `assets/v2/` e o design system ativo. As referências embarcadas do kit v2.5.5 e os comandos de pacote autônomo preservam o fluxo de jornada legado; não os use como fonte normativa de processo. Não copiar regras, IDs ou associações de outra família. Para detalhes de implementação/QA consulte `tools/process_studio/README.md`, `design-system/` e `docs/CI.md`; para regras contextuais de Desenvolver Software, consulte exclusivamente `docs/PROCESS_DESENVOLVER_SOFTWARE_CONTEXT.md` e a fonte versionada.

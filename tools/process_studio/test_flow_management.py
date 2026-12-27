@@ -50,6 +50,16 @@ def fixture():
 
 
 class FlowManagementTests(unittest.TestCase):
+    def test_reference_catalog_without_a_didactic_guide(self):
+        reader, binding, catalog = fixture()
+        catalog["guides"] = []
+        reader.guides = {}
+        reader.guide_pages = {}
+        flow = FlowManagement(reader, binding, catalog)
+        self.assertEqual(flow.data["guides"], [])
+        self.assertIn("Fonte", flow.overview(flow.index))
+        self.assertNotIn("guias/guide", flow.overview(flow.index))
+
     def test_json_only_changes_propagate(self):
         reader, binding, data = fixture()
         initial = FlowManagement(reader, binding, data)

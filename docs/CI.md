@@ -54,3 +54,12 @@ Não apagar os testes complementares durante a comparação. Depois de evidênci
 O baseline observado no PR #158 foi 42,6s de build/publicação e 9,2s de smoke Chromium, além de ~35s de preparação do build. A meta de 60s requer medir o novo percurso, preparar o ambiente e reduzir overhead, não simplesmente desativar verificações. Usar ambiente imutável e isolado com dependências pré-instaladas quando viável; não executar código de PR público não confiável em runner persistente privilegiado. Sem build incremental ou cache de compiladores nesta etapa.
 
 Validação seletiva, publicação e aceite visual são distintos. Informar resultados efetivos e limitações; não declarar homologação antes de cumprir os critérios.
+
+### Homologação da autoria formal (#189)
+
+O grupo complementar `process-author` gera uma prévia isolada da fixture
+de oficina de bicicletas junto do catálogo real, sem promovê-la. Reutiliza
+um build para os checks de rotas, vínculos exatos e exportações e para
+Chromium/WebKit (desktop/mobile, temas, fichas, busca via teclado, retorno
+e versões). O relatório e site de prévia nunca são artefatos de deploy.
+Os testes unitários de autoria também integram o gate crítico.

@@ -1,0 +1,15 @@
+{
+  "title": "Minuta inicial independente",
+  "summary": "Define o atendimento fictício e seu fluxo básico.",
+  "motivation": "Homologar autoria de processo de outro domínio.",
+  "highlights": [
+    "Quatro macroatividades",
+    "Cinco atividades e registros de atendimento"
+  ],
+  "impacts": [
+    "Preserva IDs, fluxo formal, papéis e registros; nenhuma regra do processo em produção é alterada."
+  ],
+  "transition": [
+    "Revisar proposta e validar autoridades antes de adoção."
+  ]
+}

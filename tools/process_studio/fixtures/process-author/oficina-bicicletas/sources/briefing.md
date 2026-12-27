@@ -1,0 +1,3 @@
+# Briefing fictício — oficina comunitária de bicicletas
+
+Solicitação de homologação de autoria: receber pedido de conserto, avaliar segurança, executar reparo ou devolver com justificativa, conferir e entregar. Equipe: atendente, mecânico e responsável pela oficina. Criar duas revisões; a segunda introduz gestão de fluxo local opcional e aprimora orientação. A primeira não usa gestão do fluxo. Navegação por fichas, critérios, papéis, artefatos, glossário e guia. Nenhuma norma externa, aprovação normativa ou procedimento técnico de manutenção foi fornecido. Todas as regras detalhadas, critérios, autoridade e métricas são propostas ilustrativas para revisão futura.
