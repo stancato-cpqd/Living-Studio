@@ -12,7 +12,7 @@ import unicodedata
 from urllib.parse import quote
 
 from tools.process_studio.artifact_types import artifact_icon, KINDS
-from tools.process_studio.classic import contain_links, macro_blocks
+from tools.process_studio.classic import contain_links, macro_blocks, process_index
 from tools.process_studio.activity_focus import activity_focus, RESULT_OPERATIONS, DECISION_TYPES
 from tools.process_studio.responsibilities import LABELS, badges as responsibility_badges
 from tools.process_studio.adapter import ProcessInputError, read_process
@@ -351,9 +351,10 @@ class ProcessReader:
     def page(self, route, title, body, ancestors=(), identifier="", states=(), scripts=(), stylesheets=(), header=None):
         if route in self.files:
             raise ProcessInputError(f"Rota repetida: {route}")
-        if route != self.index:
-            body = self.version_menu(route) + body
         classic = self.is_classic(route)
+        classic_version = self.version_menu(route, compact=True) if classic else ""
+        if route != self.index and not classic:
+            body = self.version_menu(route) + body
         if classic:
             ancestors = tuple((name, self.document_index if target == self.index else target)
                               for name, target in ancestors)
@@ -368,6 +369,8 @@ class ProcessReader:
             navigation=self.navigation, stylesheets=("reader.css", "artifact-conditions.css", *stylesheets), scripts=("process-reading.js", "artifact-conditions.js", *scripts),
             header=header, map_return=self.map_page is not None and route != self.index,
             classic_index=self.document_index if classic else None,
+            classic_navigation=process_index(self, route) if classic else "",
+            classic_version=classic_version,
         )
         self.files[route] = contain_links(self, route, markup) if classic else markup
 
@@ -806,7 +809,7 @@ class ProcessReader:
         toc = section("Atividades nesta seção", f"<ul>{links}</ul>") if links else ""
         if macro_index and self.map_page is not None:
             bpmn = linked(route, self.overview, "Ver BPMN de macroatividades")
-            toc = '<p>' + bpmn + '</p>' + toc
+            toc = '<p>' + bpmn + '</p>' if self.is_classic(route) else '<p>' + bpmn + '</p>' + toc
         flow = flow_context(self, route, row["macroatividade_id"]) if macro_index else ""
         flow += flow_backlinks(self, route, "section", row["id"])
         return aliases + toc + f'<article class="panel document">{body}{flow}</article>'

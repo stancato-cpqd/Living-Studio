@@ -61,6 +61,18 @@ class ClassicTests(unittest.TestCase):
                             self.assertEqual(parsed.ids[rule["id"]], 1)
                         part = html.split(f'data-classic-activity="{aid}"', 1)[1].split('data-classic-activity=', 1)[0]
                         p = Markup(part)
+                        self.assertNotIn(">Mais detalhes</summary>", part)
+                        self.assertNotIn("<h5>Orientações</h5>", part)
+                        self.assertIn('class="classic-index"', html)
+                        self.assertIn(f'data-classic-target="{item["heading_bloco_id"]}"', html)
+                        self.assertNotIn('class="record-id"', html.split('class="page-heading">', 1)[1].split('</header>', 1)[0])
+                        if r.relevance.get(aid):
+                            from tools.process_studio.activity_focus import activity_focus
+                            focus = activity_focus(r.activities[aid], r.artifacts, r.roles, r.relevance[aid])
+                            if focus["other_inputs"]:
+                                self.assertIn("Mais entradas, conforme aplicabilidade", part)
+                            if focus["other_results"]:
+                                self.assertIn("Mais artefatos resultantes", part)
                         expected = set(r.enabler_guidance.get(aid, {}))
                         self.assertEqual(len(p.badges), len(expected))
                         self.assertNotIn('class="enabler-guidance"', part)

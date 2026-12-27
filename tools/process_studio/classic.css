@@ -23,3 +23,111 @@
 .classic-activity .enabler-group {
   margin-block: .8rem;
 }
+
+/* The map and formal exports keep their existing presentation. */
+.classic-reader .topbar-inner { min-height: 0; }
+.classic-reader .studio-nav { justify-content: flex-start; margin-inline-start: 0; }
+.classic-reader .studio-nav a { padding-inline: var(--space-2); }
+.classic-reader .shell { padding-block-start: var(--space-2); }
+.classic-reader .breadcrumbs { margin-block-end: var(--space-1); }
+.classic-reader .breadcrumbs a { min-height: 32px; }
+.classic-reader .page-heading {
+  padding: var(--space-3) var(--space-4);
+  margin-block: 0 var(--space-3);
+  background: var(--sg-surface);
+}
+.classic-reader .page-heading h1 {
+  max-width: none;
+  margin-block-start: var(--space-1);
+  font-size: clamp(1.4rem, 3vw, 2rem);
+}
+.classic-reader .page-heading .release-nav { margin: 0; }
+.classic-reader .record-id { display: none; }
+.classic-reader .card-link { grid-template-rows: auto; }
+.classic-activity .classic-detail > summary {
+  min-height: 44px;
+  align-content: center;
+}
+.classic-activity .classic-detail { padding-block: 0 .15rem; }
+.classic-activity .classic-detail[open] { padding-block-end: .65rem; }
+.classic-artifact-group + .classic-artifact-group { margin-block-start: 1rem; }
+.classic-overflow {
+  border: 0;
+  border-inline-start: 2px solid var(--sg-border);
+  margin-block: .25rem;
+  padding-inline: .75rem 0;
+}
+.classic-overflow > summary { color: var(--sg-primary); font-size: .9rem; }
+.classic-shell {
+  --classic-sticky-top: calc(var(--studio-bar-height) + var(--release-notice-height, 0px));
+  width: min(1440px, calc(100% - 2 * clamp(12px, 3vw, 32px)));
+  display: grid;
+  grid-template-columns: minmax(0, 15.5rem) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-3) var(--space-4);
+}
+.classic-shell > .breadcrumbs { grid-column: 1 / -1; }
+.classic-shell > main { min-width: 0; }
+.classic-index {
+  position: sticky;
+  top: calc(var(--classic-sticky-top) + 8px);
+  z-index: 10;
+  min-width: 0;
+  border: 1px solid var(--sg-border);
+  border-radius: var(--radius-card);
+  background: var(--sg-surface);
+}
+.classic-index nav {
+  max-height: calc(100dvh - var(--classic-sticky-top) - 24px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: .6rem;
+}
+.classic-index-title { font-weight: 700; padding: .35rem .5rem; }
+.classic-index ul { list-style: none; padding: 0; margin: 0; }
+.classic-index li ul { padding-inline-start: .65rem; border-inline-start: 1px solid var(--sg-border); margin-inline-start: .5rem; }
+.classic-index a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: .3rem .5rem;
+  border-radius: var(--radius-control);
+  color: var(--sg-text);
+  font-size: .875rem;
+  line-height: 1.35;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.classic-index .classic-macro-link { font-weight: 700; }
+.classic-index a:hover, .classic-index a[aria-current] {
+  background: color-mix(in srgb, var(--sg-primary) 12%, var(--sg-surface));
+}
+.classic-index a[aria-current] { box-shadow: inset 3px 0 var(--sg-primary); font-weight: 700; }
+.classic-index a:focus-visible { outline-offset: -2px; }
+.classic-index summary { display: none; }
+
+@media (max-width: 900px) {
+  .classic-shell { grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+  .classic-index { top: var(--classic-sticky-top); }
+  .classic-index summary {
+    display: list-item;
+    padding: 10px 14px;
+    min-height: 44px;
+    cursor: pointer;
+    font-weight: 650;
+  }
+  .classic-index-title { display: none; }
+  .classic-index nav {
+    position: absolute;
+    inset-inline: -1px;
+    top: 100%;
+    max-height: min(55dvh, calc(100dvh - var(--classic-sticky-top) - 64px));
+    background: var(--sg-surface);
+    border: 1px solid var(--sg-border);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-floating);
+  }
+  html:has(.classic-index), html:has(.classic-index):has(.release-notice:not([hidden])) {
+    scroll-padding-top: calc(var(--studio-bar-height) + var(--release-notice-height, 0px) + 58px);
+  }
+}

@@ -1,5 +1,7 @@
 """Browser regression for the transient process navigation cue."""
 from pathlib import Path
+import json
+import os
 import unittest
 from tempfile import TemporaryDirectory
 from urllib.parse import unquote, urlparse
@@ -15,6 +17,78 @@ MARK = "process:navigation-highlight"
 
 
 class NavigationHighlightTests(unittest.TestCase):
+    def test_classic_index_and_disclosures_all_activities(self):
+        """Read every current activity via the persistent, responsive index."""
+        content = ROOT.parents[1] / "process-content"
+        version = json.loads((content / "releases.json").read_text())["currentVersion"]
+        with TemporaryDirectory() as temp, sync_playwright() as playwright:
+            entry = build_reader(content / version / "process.json", Path(temp) / "site")
+            classic = entry.with_name("indice.html").resolve().as_uri()
+            executable = os.getenv("SMOKE_CHROMIUM_PATH")
+            browser = playwright.chromium.launch(**({"executable_path": executable} if executable else {}))
+            try:
+                for theme in ("light", "dark"):
+                    for width in (1440, 390):
+                        with self.subTest(theme=theme, width=width):
+                            mobile = width == 390
+                            context = browser.new_context(viewport={"width": width, "height": 844},
+                                                          color_scheme=theme, has_touch=mobile,
+                                                          is_mobile=mobile, reduced_motion="reduce")
+                            page = context.new_page()
+                            page.set_default_timeout(5000)
+                            errors = []
+                            page.on("pageerror", lambda exc: errors.append(str(exc)))
+                            page.goto(classic)
+                            index = page.locator(".classic-index")
+                            links = index.locator("[data-classic-target]").evaluate_all(
+                                "links => links.map(a => [a.dataset.classicTarget, a.href])")
+                            self.assertEqual(len(links), 32)
+                            for anchor, url in links:
+                                if mobile:
+                                    index.locator("summary").tap()
+                                    index.locator(f'[data-classic-target="{anchor}"]').tap()
+                                else:
+                                    link = index.locator(f'[data-classic-target="{anchor}"]')
+                                    link.focus()
+                                    link.press("Enter")
+                                page.wait_for_url(url)
+                                heading = page.locator(f'[id="{anchor}"]')
+                                expect(heading).to_be_in_viewport()
+                                expect(index.locator(f'[data-classic-target="{anchor}"]')).to_have_attribute(
+                                    "aria-current", "location")
+                                self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"))
+                                self.assertEqual(page.locator("html").get_attribute("data-sg-theme"), theme)
+                                if mobile:
+                                    expect(index.locator("nav")).to_be_hidden()
+                                else:
+                                    expect(index).to_be_in_viewport()
+                                activity = heading.locator("xpath=ancestor::section[@data-classic-activity]")
+                                if activity.count():
+                                    details = activity.locator("details.classic-detail").first
+                                    if details.count():
+                                        summary = details.locator("summary").first
+                                        if mobile:
+                                            summary.tap()
+                                        else:
+                                            summary.focus()
+                                            summary.press("Enter")
+                                        expect(details).to_have_attribute("open", "")
+                                        # Direct links into a closed detail must reveal it.
+                                        nested = details.locator("[id]").first
+                                        if nested.count():
+                                            nested_id = nested.get_attribute("id")
+                                            summary.click()
+                                            expect(details).not_to_have_attribute("open", "")
+                                            page.goto(url.split("#")[0] + "#" + nested_id)
+                                            expect(nested).to_be_visible()
+                                            expect(details).to_have_attribute("open", "")
+                                        if details.get_attribute("open") is not None:
+                                            summary.click()
+                            self.assertFalse(errors, errors)
+                            context.close()
+            finally:
+                browser.close()
+
     def test_shared_cue_respects_theme_and_motion_preferences(self):
         with sync_playwright() as playwright:
             browser = playwright.chromium.launch()
