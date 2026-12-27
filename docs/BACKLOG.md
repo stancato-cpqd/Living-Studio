@@ -1,6 +1,6 @@
 # Living Studio — roadmap e backlog
 
-Atualizado em 2026-12-15. A fonte oficial do backlog operacional é o [GitHub Issues](https://github.com/stancato-cpqd/Living-Studio/issues). Este documento registra objetivos, frentes e referências, sem duplicar estados, prioridades ou critérios de aceite, que devem ser mantidos nas issues.
+Atualizado em 2026-12-26. A fonte oficial do backlog operacional é o [GitHub Issues](https://github.com/stancato-cpqd/Living-Studio/issues). Este documento registra objetivos, frentes e referências, sem duplicar estados, prioridades ou critérios de aceite, que devem ser mantidos nas issues.
 
 ## Objetivo
 Permitir autoria integral de jornadas por agentes com contratos compartilhados, validação canônica e publicação pelo GitHub Pages. Preservar compatibilidade dos contratos, qualidade visual e experiência do usuário. O kit v2.5.5 permanece referência congelada; o design system ativo evolui separadamente.
@@ -44,6 +44,8 @@ Permitir autoria integral de jornadas por agentes com contratos compartilhados, 
 | C06 | Métricas e biblioteca avançadas | [#35](https://github.com/stancato-cpqd/Living-Studio/issues/35) |
 | C07 | Separar arquitetura ativa do kit legado | [#45](https://github.com/stancato-cpqd/Living-Studio/issues/45) |
 
+| C08 | Homologação institucional do Living Studio | [#183](https://github.com/stancato-cpqd/Living-Studio/issues/183) |
+
 ### D — Evoluções futuras
 
 | ID | Entrega | Issue |
@@ -63,6 +65,8 @@ Permitir autoria integral de jornadas por agentes com contratos compartilhados, 
 | E07 | Narrador cinematográfico nas jornadas | [#74](https://github.com/stancato-cpqd/Living-Studio/issues/74) |
 | E08 | Aviso de nova publicação do site | [#123](https://github.com/stancato-cpqd/Living-Studio/issues/123) |
 
+| E09 | Entrada institucional para Processos e Jornadas | [#182](https://github.com/stancato-cpqd/Living-Studio/issues/182) |
+
 ### F — Plataforma de processos e jornadas
 
 | ID | Entrega | Issue |
@@ -73,6 +77,12 @@ Permitir autoria integral de jornadas por agentes com contratos compartilhados, 
 | F04 | Ações de artefatos por etapa e ordem de aplicabilidade | [#98](https://github.com/stancato-cpqd/Living-Studio/issues/98) |
 | F15 | Matriz RACI e atribuições na leitura de atividades | [#145](https://github.com/stancato-cpqd/Living-Studio/issues/145) |
 | F16 | Documentação clássica: navegação isolada e revisão das 32 atividades | [#166](https://github.com/stancato-cpqd/Living-Studio/issues/166) |
+
+| F17 | Integração do motor de jornadas ao catálogo FLSA | [#174](https://github.com/stancato-cpqd/Living-Studio/issues/174) |
+| F18 | Tickets como entidades navegáveis | [#176](https://github.com/stancato-cpqd/Living-Studio/issues/176) |
+| F19 | Compactação e navegação de consulta do Clássico | [#180](https://github.com/stancato-cpqd/Living-Studio/issues/180) |
+| F20 | Otimização de carregamento do mapa | [#181](https://github.com/stancato-cpqd/Living-Studio/issues/181) |
+| F21 | Generalização para múltiplos processos | [#179](https://github.com/stancato-cpqd/Living-Studio/issues/179) |
 
 ## Política de manutenção
 
