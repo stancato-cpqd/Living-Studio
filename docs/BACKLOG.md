@@ -21,6 +21,7 @@ Permitir autoria integral de jornadas por agentes com contratos compartilhados, 
 | A08 | Integração e QA da jornada | [#22](https://github.com/stancato-cpqd/Living-Studio/issues/22) |
 | A09 | Ajustes nas skills existentes | [#23](https://github.com/stancato-cpqd/Living-Studio/issues/23) |
 | A10 | Repositório centralizado de projeto | [#24](https://github.com/stancato-cpqd/Living-Studio/issues/24) |
+| A11 | Process Author e autoria formal independente | [#189](https://github.com/stancato-cpqd/Living-Studio/issues/189) |
 
 ### B — Capacidade visual e motor
 

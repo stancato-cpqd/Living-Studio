@@ -16,6 +16,7 @@ GROUPS = {
     "smoke-chromium": "chromium",
     "smoke-webkit": "webkit",
     "process-ui": "chromium webkit",
+    "process-author": "chromium webkit",
     "artifact": "chromium webkit",
     "relevance": "chromium",
     "release": "chromium webkit",
@@ -35,6 +36,7 @@ CRITICAL_TESTS = (
     "tools.process_studio.test_bpmn",
     "tools.process_studio.test_releases.Releases.test_numeric_order_and_invalid_registry",
     "tools.process_studio.test_catalog",
+    "tools.process_studio.test_authoring",
     "tools.process_studio.test_execution_graph.ExecutionGraphTests.test_reject_support_sequence_and_unrelated_aggregation",
     "tools.process_studio.test_raci_continuity.RaciContinuityTests.test_registry_rejects_successor_without_explicit_raci",
     "tools.process_studio.test_process_journey_links.FormalLinksTests.test_wrong_version_activity_role_artifact_and_cursor_are_rejected",
@@ -183,6 +185,11 @@ def run(group, site):
                          if p.stem not in BROWSER_MODULES)
         py("-m", "unittest", "tools.test_ci_pipeline", *("tools.process_studio." + m for m in modules))
         py("tools/test_visual_composition.py")
+    elif group == "process-author":
+        with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp) / "preview"
+            py("-m", "tools.process_studio.authoring", "--family", ROOT / "tools/process_studio/fixtures/process-author/oficina-bicicletas", "--output", output)
+            py("-m", "tools.process_studio.authoring_qa", output)
     elif group == "process-ui":
         py("-m", "unittest", *("tools.process_studio." + m for m in BROWSER_MODULES))
     elif group.startswith("smoke-"):

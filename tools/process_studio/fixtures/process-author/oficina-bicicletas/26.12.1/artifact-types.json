@@ -1,0 +1,11 @@
+{
+  "processo_id": "oficina-bicicletas",
+  "versao": "26.12.1",
+  "tipos": {
+    "PED": "registro",
+    "AVS": "registro",
+    "REP": "registro",
+    "CONF": "evidencia",
+    "DEV": "registro"
+  }
+}

@@ -118,3 +118,16 @@ Processos sem catálogo continuam compatíveis; um catálogo de referência sem
 perfil não autoriza eventos de tickets vinculados. O contrato 1.x ainda define
 os tipos de eventos e as limitações do redutor; novos tipos de eventos, criação
 de cartões sem nível, e jornadas multiprocesso não são parte deste incremento.
+
+## Autoria formal independente (#189)
+
+Process Author coordena a definição formal e sua revisão; Journey Author
+coordena a narrativa. O handoff `process-authoring.schema.json` separa fontes,
+propostas, decisões, lacunas, gates e evidência técnica dos arquivos
+publicáveis. A prévia de autoria usa o catálogo ativo e uma cópia isolada do
+registro candidato, simulando publicação apenas para testar o build e
+checker canônicos. Não é artefato de deploy: relatório fica fora de site,
+com autorização de publicação falsa, e nenhuma fonte/registro oficial é
+modificado. O fluxo de promoção permanece separado e sujeito a aprovação.
+A fixture de oficina de bicicletas sob `tools/process_studio/fixtures/process-author/`
+exercita duas revisões e jornada histórica sem ativar nova família real.

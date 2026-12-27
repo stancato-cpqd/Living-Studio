@@ -1,0 +1,15 @@
+{
+  "title": "Gestão opcional e conferência",
+  "summary": "Introduz referência opcional de gestão do fluxo e explicita o que deve ser conferido.",
+  "motivation": "Distinguir estado do pedido do resultado técnico.",
+  "highlights": [
+    "Quadro opcional local",
+    "Orientação de conferência aprimorada"
+  ],
+  "impacts": [
+    "Preserva IDs, fluxo formal, papéis e registros; nenhuma regra do processo em produção é alterada."
+  ],
+  "transition": [
+    "Revisar proposta e validar autoridades antes de adoção."
+  ]
+}

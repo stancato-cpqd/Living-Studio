@@ -30,7 +30,7 @@ jobs:
       - name: Validate editorial sidecar
         run: |
           python skills/soft-glass-journey-author/scripts/validate_shared.py --check
-          python skills/soft-glass-journey-author/scripts/test_composition.py journeys/desenvolver-software.journey.json
+          python skills/soft-glass-journey-author/scripts/test_composition.py archive/journey-regression/desenvolver-software.journey.json
           cmp contracts/visual-composition/composition.schema.json skills/soft-glass-journey-author/references/composition.schema.json
       - name: Verify bundled site validator
         run: |
