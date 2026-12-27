@@ -4,6 +4,8 @@ import unittest
 from xml.etree import ElementTree as ET
 
 from tools.process_studio.bpmn import BPMN, BPMNDI, DI, Diagram
+from tools.process_studio.exports import ProcessExports
+from pathlib import PurePosixPath
 
 
 NS = {"model": BPMN, "layout": BPMNDI, "di": DI}
@@ -46,3 +48,22 @@ class BpmnTests(unittest.TestCase):
         diagram = Diagram({"transicoes_macroatividades": [["A", "B"], ["A", "C"], ["D", "E"]]}, self.macros)
         self.assertEqual(diagram.flows, [("Activity_4", "Activity_5")])
         self.assertIn("sem tipo declarado", diagram.note)
+
+    def test_textual_description_matches_explicit_nodes_and_conditions(self):
+        catalog = {"grafo_execucao": {"relacoes": [], "bpmn": {
+            "nodes": [{"id": "work", "macro": "A", "column": 0, "row": 0},
+                      {"id": "decision", "kind": "exclusiveGateway", "label": "Validado?",
+                       "column": 0, "row": 1},
+                      {"id": "fix", "kind": "task", "label": "Corrigir & retestar",
+                       "column": 1, "row": 2}],
+            "flows": [{"source": "work", "target": "decision"},
+                      {"source": "decision", "target": "fix", "condition": "Não"}],
+            "notes": "Fluxo de exemplo",
+        }}}
+        exports = ProcessExports(PurePosixPath("process"), catalog, self.macros)
+        self.assertEqual(exports.diagram_transitions(), [
+            "A · Preparar → Validado?", "Validado? → Corrigir & retestar (condição: Não)"
+        ])
+        html = exports.figure(exports.view)
+        self.assertIn("Validado? → Corrigir &amp; retestar (condição: Não)", html)
+        self.assertNotIn("Paralelo → Paralelo", html)
