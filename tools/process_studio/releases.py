@@ -116,6 +116,7 @@ def historical_notice(registry, reader, page, anchors):
                 fragments[heading] = href(page, new_page) + "#" + quote(new_heading, safe="")
     mapping = escape(json.dumps(fragments, ensure_ascii=False, sort_keys=True), quote=True)
     version = escape(reader.process["versao_proposta"])
+    displayed_version = "" if reader.is_classic(page) else f"v{version} · "
     return (
         f'<aside class="release-notice" aria-label="Versão anterior" data-release-notice '
         f'data-release-index="{fallback}" data-release-target="{target}" '
@@ -123,7 +124,7 @@ def historical_notice(registry, reader, page, anchors):
         '<svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8">'
         '<path d="M12 3 2 20h20L12 3Z" stroke-linejoin="round"/><path d="M12 9v5m0 3v1" stroke-linecap="round"/></svg>'
         '<div class="release-notice-copy"><strong>Você está consultando uma versão anterior</strong>'
-        f'<span>v{version} · Versão vigente: v{escape(registry.current)}</span></div>'
+        f'<span>{displayed_version}Versão vigente: v{escape(registry.current)}</span></div>'
         f'<a class="release-notice-action" data-document-navigation href="{target}">Acessar versão vigente <span aria-hidden="true">→</span></a>'
         '<button type="button" class="release-notice-close" aria-label="Dispensar aviso de versão anterior">×</button></aside>'
     )

@@ -4,7 +4,7 @@ from html import escape
 from html.parser import HTMLParser
 from pathlib import PurePosixPath
 from posixpath import normpath
-from urllib.parse import urlsplit, unquote
+from urllib.parse import urlsplit, unquote, quote
 import re
 
 from tools.process_studio.activity_focus import activity_focus
@@ -15,8 +15,29 @@ from tools.process_studio.guides import context_html
 from tools.process_studio.responsibilities import LABELS
 
 
-def disclosure(title, body):
-    return f'<details class="classic-detail"><summary>{escape(title)}</summary>{body}</details>' if body else ""
+def disclosure(title, body, *, local=False):
+    css = "classic-detail classic-overflow" if local else "classic-detail"
+    return f'<details class="{css}"><summary>{escape(title)}</summary>{body}</details>' if body else ""
+
+
+def process_index(reader, route):
+    """One responsive index built from the existing version-specific activity registry."""
+    groups = []
+    for key, macro in reader.macro_index.items():
+        target = reader.section_pages[macro["secao_id"]]
+        selected = ' aria-current="page"' if route == target else ''
+        items = []
+        for activity in macro["subatividades"]:
+            aid = activity["atividade_id"]
+            anchor = activity["heading_bloco_id"]
+            items.append(f'<li><a data-classic-target="{escape(anchor, quote=True)}" '
+                         f'href="{href(route, target)}#{quote(anchor, safe="")}">{escape(reader.activities[aid]["nome"])}</a></li>')
+        groups.append(f'<li><a class="classic-macro-link" href="{href(route, target)}"{selected}>'
+                      f'{escape(reader.macros[key]["nome"])}</a><ul>{"".join(items)}</ul></li>')
+    return ('<aside class="classic-index"><details open><summary>Índice do processo</summary>'
+            '<nav aria-label="Índice do processo"><p class="classic-index-title">Índice do processo</p>'
+            f'<ul>{"".join(groups)}</ul></nav></details></aside>') if groups else ""
+
 
 
 def grouped_exceptions(reader, route, aid):
@@ -55,7 +76,7 @@ def activity_html(reader, route, record):
     heading = reader.block_html(route, record["heading_bloco_id"])
     description = "".join(reader.block_html(route, k) for k in narrative[:1])
     orientation = "".join(f'<li>{reader.block_html(route, k)}</li>' for k in narrative[1:])
-    orientation = f'<h5>Orientações</h5><ul class="activity-description">{orientation}</ul>' if orientation else ""
+    orientation = f'<ul class="activity-description">{orientation}</ul>' if orientation else ""
     applies = "".join(reader.block_html(route, k) for k in applicability)
     applies = re.sub(r'(<p id="[^"]+">)(?:<strong>Aplicabilidade:?</strong>|Aplicabilidade:)\s*:?\s*', r'\1', applies, flags=re.I)
     def roles(ids):
@@ -77,15 +98,16 @@ def activity_html(reader, route, record):
         markup = reader.flow_html(route, activity, heading=False, artifact_ids=ids)
         return markup.removesuffix(artifact_condition_legend(markup)) if markup else ""
     inputs, results = artifacts(focus["inputs"]), artifacts(focus["results"])
-    result_body = '<h5>Artefatos resultantes</h5>' + (results or '<p>Sem artefato resultante previsto.</p>')
-    if inputs:
-        result_body = '<h5>Entradas</h5>' + inputs + result_body
-    more_artifacts = (
-        disclosure("Outros artefatos resultantes", artifacts(focus["other_results"]))
-        + disclosure("Outras entradas, conforme aplicabilidade", artifacts(focus["other_inputs"]))
-        + disclosure("Referências contextuais", artifacts(focus["other_artifacts"]))
-    )
-    legend = artifact_condition_legend(result_body + more_artifacts)
+    more_inputs = disclosure("Mais entradas, conforme aplicabilidade", artifacts(focus["other_inputs"]), local=True)
+    more_results = disclosure("Mais artefatos resultantes", artifacts(focus["other_results"]), local=True)
+    references = disclosure("Referências contextuais", artifacts(focus["other_artifacts"]))
+    empty_results = '<p>Sem artefato resultante principal previsto.</p>' if more_results else '<p>Sem artefato resultante previsto.</p>'
+    result_body = ('<section class="classic-artifact-group"><h5>Artefatos resultantes</h5>'
+                   + (results or empty_results) + more_results + '</section>')
+    if inputs or more_inputs:
+        result_body = ('<section class="classic-artifact-group"><h5>Entradas</h5>'
+                       + inputs + more_inputs + '</section>' + result_body)
+    legend = artifact_condition_legend(result_body + references)
     note = reader.blocks[flow_id].get("descricao")
     if note == f"Fluxo informacional e condições aprovados para {aid}.":
         note = None
@@ -95,14 +117,15 @@ def activity_html(reader, route, record):
     ai_fallback = "".join(reader.block_html(route, k) for k in missing)
     guides = context_html(reader, route, aid, level=5)
     guides = re.sub(r"<h5>Guias e técnicas</h5>", "", guides, count=1)
-    extras = (more_artifacts + disclosure("Outras participações", roles(extra_roles))
-              + disclosure("Aplicabilidade", applies) + disclosure("Regras de exceção", grouped_exceptions(reader, route, aid))
+    extras = (disclosure("Aplicabilidade", applies)
+              + disclosure("Orientações", paragraph(note) + orientation)
+              + disclosure("Regras de exceção", grouped_exceptions(reader, route, aid))
               + disclosure("Guias e técnicas", guides))
     return (f'<section class="classic-activity" data-classic-activity="{escape(aid)}">'
-            + heading + description + responsibilities + orientation + paragraph(note)
+            + heading + description + responsibilities + disclosure("Outras participações", roles(extra_roles))
             + f'<section id="{escape(flow_id, quote=True)}" class="activity-artifacts">'
-            + result_body + legend + '</section>' + badges + ai_fallback
-            + disclosure("Mais detalhes", extras) + flow_context(reader, route, aid) + '</section>')
+            + result_body + legend + '</section>' + references + badges + ai_fallback
+            + extras + flow_context(reader, route, aid) + '</section>')
 
 
 def macro_blocks(reader, route, ids, record):
