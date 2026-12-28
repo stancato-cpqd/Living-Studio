@@ -33,7 +33,7 @@ runs:
       env:
         BROWSERS: ${{ inputs.browsers }}
       run: |
-        python -m playwright install --with-deps $BROWSERS
+        python -m playwright install $BROWSERS
         if [[ " $BROWSERS " == *" chromium "* ]]; then
           echo "CHROMIUM_PATH=$(python -c 'from playwright.sync_api import sync_playwright; p = sync_playwright().start(); print(p.chromium.executable_path); p.stop()')" >> "$GITHUB_ENV"
         fi
