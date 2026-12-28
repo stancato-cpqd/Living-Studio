@@ -17,7 +17,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("site", type=Path)
     parser.add_argument("--path", default="/processes/cpqd-desenvolver-software/26.12.19/")
-    parser.add_argument("--runs", type=int, default=3)
+    parser.add_argument("--runs", type=int, default=10)
     args = parser.parse_args()
     root = args.site.resolve()
     class Handler(SimpleHTTPRequestHandler):
@@ -31,21 +31,67 @@ def main():
     raw = page_file.read_bytes()
     import re
     serialized = {"bytes": len(raw), "tags": dict(Counter(x.decode("ascii").lower() for x in re.findall(rb"<([a-zA-Z][\w:-]*)\b", raw)))}
-    output = {"html_serialized": serialized, "runs": []}
+    output = {"html_serialized": serialized, "runs": [],
+              "interaction_method": "?skipTour=1; select first generated activity with role and artifact links; open its role dialog twice in the same context",
+              "profiles": {"standard": "CDP cache disabled; loopback; no throttling",
+                           "mobile_throttled": "390x844; CDP 4x CPU, 1.6 Mbps down, 750 Kbps up, 150 ms latency"}}
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
-        for device, viewport in (("desktop", {"width": 1440, "height": 900}), ("mobile", {"width": 390, "height": 844})):
+        for device, viewport, throttled in (("desktop", {"width": 1440, "height": 900}, False),
+                                            ("mobile", {"width": 390, "height": 844}, False),
+                                            ("mobile_throttled", {"width": 390, "height": 844}, True)):
             for run in range(1, args.runs + 1):
                 context = browser.new_context(viewport=viewport, device_scale_factor=1)
                 page = context.new_page()
                 cdp = context.new_cdp_session(page)
                 cdp.send("Network.enable")
                 cdp.send("Network.setCacheDisabled", {"cacheDisabled": True})
+                if throttled:
+                    cdp.send("Network.emulateNetworkConditions", {"offline": False, "latency": 150,
+                        "downloadThroughput": 200 * 1024, "uploadThroughput": 96 * 1024,
+                        "connectionType": "cellular3g"})
+                    cdp.send("Emulation.setCPUThrottlingRate", {"rate": 4})
                 transfer = {"encoded_bytes": 0, "resources": 0}
+                failures, js_errors = [], []
                 cdp.on("Network.loadingFinished", lambda event, t=transfer: (t.__setitem__("encoded_bytes", t["encoded_bytes"] + event.get("encodedDataLength", 0)), t.__setitem__("resources", t["resources"] + 1)))
-                url = f"http://127.0.0.1:{server.server_port}{args.path}"
+                cdp.on("Network.loadingFailed", lambda event, f=failures: f.append(event.get("errorText", "unknown")))
+                page.on("pageerror", lambda error, e=js_errors: e.append(str(error)))
+                url = f"http://127.0.0.1:{server.server_port}{args.path}?skipTour=1"
                 response = page.goto(url, wait_until="load")
                 page.wait_for_timeout(1500)
+                selection = page.locator("[data-station-detail]").evaluate_all("""panels => {
+                  for (const panel of panels) for (const activity of panel.querySelectorAll('[data-search-activity]'))
+                    if (activity.querySelector('[data-map-role]') && activity.querySelector('a[href*="artefatos/"]'))
+                      return [panel.dataset.stationDetail, activity.dataset.searchActivity];
+                  return null;
+                }""")
+                if not selection:
+                    raise RuntimeError("No generated activity with role and artifact links found")
+                station, activity_id = selection
+                interactions = []
+                before_bytes, before_requests = transfer["encoded_bytes"], transfer["resources"]
+                started = page.evaluate("performance.now()")
+                page.locator(f'.playbook-phases [data-map-select="{station}"]').click()
+                page.locator(f'[data-station-detail="{station}"]').wait_for(state="visible")
+                interactions.append({"kind": "first_map_interaction", "station": station,
+                    "click_to_detail_ms": page.evaluate("started => performance.now() - started", started),
+                    "requests": transfer["resources"] - before_requests,
+                    "encoded_bytes_cdp": transfer["encoded_bytes"] - before_bytes})
+                activity = page.locator(f'[data-station-detail="{station}"] [data-search-activity="{activity_id}"]')
+                activity.locator("details > summary").first.click()
+                role = activity.locator('[data-map-role]:visible').first
+                for label in ("cold", "warm"):
+                    before_bytes, before_requests = transfer["encoded_bytes"], transfer["resources"]
+                    started = page.evaluate("performance.now()")
+                    role.click()
+                    dialog = page.locator("[data-entity-dialog]")
+                    dialog.locator("[data-entity-title]").wait_for(state="visible")
+                    interactions.append({"kind": f"entity_ficha_{label}", "route": f"activity {activity_id} role link",
+                        "click_to_dialog_ms": page.evaluate("started => performance.now() - started", started),
+                        "requests": transfer["resources"] - before_requests,
+                        "encoded_bytes_cdp": transfer["encoded_bytes"] - before_bytes})
+                    dialog.locator("[data-entity-close]").click()
+                    activity.wait_for(state="visible")
                 dom = page.evaluate("""() => {
                   const all = [...document.querySelectorAll('*')];
                   const templates = [...document.querySelectorAll('template')];
@@ -57,7 +103,9 @@ def main():
                 }""")
                 output["runs"].append({"device": device, "run": run, "status": response.status if response else None,
                     "viewport": viewport, "transfer_encoded_bytes_cdp": transfer["encoded_bytes"],
-                    "resource_count_cdp": transfer["resources"], "browser": browser.version, "dom": dom})
+                    "resource_count_cdp": transfer["resources"], "interactions": interactions,
+                    "network_errors": failures, "js_errors": js_errors,
+                    "browser": browser.version, "dom": dom})
                 context.close()
         browser.close()
     server.shutdown()

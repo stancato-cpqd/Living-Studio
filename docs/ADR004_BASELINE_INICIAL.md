@@ -2,10 +2,9 @@
 
 **Registro:** 28/12/2026 · **Código-base:** `891ddafbb055ebc67811984b4f348ea234d0a4bc` (checkout LS-00) · **Build local:** Windows / Python 3.11.9
 
-Este registro fixa uma primeira medida estática para orientar a repetição do
-protocolo LS-00. Não é a baseline completa de desempenho nem evidência de
-aceite do piloto: não mediu transferência comprimida de produção, primeira
-interação, ficha fria/quente, rede lenta ou jornadas completas.
+Este registro fixa medidas locais para orientar a repetição do protocolo
+LS-00. Não é a baseline completa de desempenho nem evidência de aceite do
+piloto: não mede transferência comprimida de produção nem jornadas completas.
 
 ## Reprodução
 
@@ -67,14 +66,13 @@ _bmad-output/site --runs 10`; resultados brutos ficam em
 `_bmad-output/measurement-10.json` (artefato local, não versionado). Esta
 coleta substitui o resumo anterior de três execuções.
 
-O script usa Chromium headless local, sem throttling de CPU/rede e servidor
-HTTP loopback; cache HTTP do Chromium é desabilitado antes de cada navegação
-(dez desktop 1440×900 e dez mobile 390×844). São amostras
-de primeira navegação com cache frio, não uma simulação de CDN nem perfil de
-rede móvel. `encodedDataLength` do CDP soma tamanhos codificados por request;
-portanto representa bytes observados no transporte local, incluindo headers
-e não apenas corpos comprimidos. Não é uma medida confiável de gzip/Brotli de
-produção. O DOM foi contado após `load` e uma espera fixa de 1,5 s.
+O script usa Chromium headless local e servidor HTTP loopback; cache HTTP do
+Chromium é desabilitado antes de cada navegação. `encodedDataLength` do CDP
+soma tamanhos codificados por request, incluindo headers; não é uma medida
+confiável de gzip/Brotli de produção. O DOM foi contado após `load` e uma
+espera fixa de 1,5 s. A matriz anterior contém dez navegações desktop e dez
+mobile sem throttling. A coleta de interações abaixo é apenas um smoke de uma
+amostra por perfil; a execução de dez amostras não terminou.
 
 | Medida | Resultado observado |
 |---|---:|
@@ -93,6 +91,36 @@ omitiu jornadas: a pasta de origem estava vazia para isolar a falha
 publicação nem valida journeys. Não houve throttling, WebKit, screenshots,
 traces, execução Linux/CI ou perfil quente. O diagnóstico é local e não
 altera UI/produto.
+
+## Smoke local de interação e ficha (não baseline)
+
+Foi usada a rota real com `?skipTour=1`, necessária para dispensar o diálogo
+de boas-vindas que torna o mapa inerte no estado inicial. O script seleciona
+dinamicamente, como o smoke de CI, a primeira atividade com links de papel e
+artefato; no HTML medido foi estação D, atividade D.1. Em cada perfil, o
+clique no seletor lateral revelou o detalhe e o link de papel abriu uma ficha
+real `[data-entity-dialog]`; a ficha foi fechada e reaberta no mesmo contexto.
+
+| Perfil (n=1) | Interação mapa (ms) | Ficha fria (ms; requests; bytes CDP) | Ficha repetida (ms; requests; bytes CDP) | Erros JS/rede |
+|---|---:|---:|---:|---:|
+| Desktop 1440×900 | 171,7 | 219,5; 4; 219.178 | 166,7; 0; 0 | 0 / 0 |
+| Mobile 390×844 | 156,5 | 210,5; 4; 219.178 | 134,7; 0; 0 | 0 / 0 |
+| Mobile limitado 390×844 | 2.996,7 | 3.887,7; 4; 219.178 | 1.606,7; 0; 0 | 0 / 0 |
+
+O perfil limitado usa CDP: latência 150 ms, download 200 KiB/s, upload
+96 KiB/s e CPU 4×. São observações únicas de smoke, sem percentis. Os quatro
+requests frios são carregamentos de documentos solicitados pela ficha; a
+reabertura foi atendida sem novos requests. Totais de navegação do smoke
+foram 4.776.534 bytes CDP e 45 requests em cada perfil. Esses bytes são do
+loopback, com cache desabilitado, e não modelam CDN/compressão de produção.
+
+A tentativa de executar `--runs 10` nos três perfis permaneceu ativa por cerca
+de 5 min 50 s, consumiu aproximadamente 10 s de CPU e não produziu JSON; foi
+interrompida. Portanto não há distribuição de 10 amostras para interação,
+ficha, requests ou erros, e o smoke de n=1 não substitui essa coleta. O
+diagnóstico continua com padrão de dez runs por perfil para a próxima
+execução; esse padrão ainda não foi validado até o fim com os passos de
+interação.
 
 ## Próxima coleta
 
