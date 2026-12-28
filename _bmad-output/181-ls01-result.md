@@ -29,7 +29,7 @@ goldens não foram alterados.
 ## Limitações e próximos passos
 
 - A execução prévia sem `-X utf8` rodou 20 testes e falhou em `test_catalog.test_two_process_build_catalog_history_and_publication` por `UnicodeDecodeError` do encoding CP1252 do Windows. O rerun com UTF-8 no primeiro slice terminou com 22 testes e sucesso. Após o segundo slice, o módulo focado terminou com 12 testes e sucesso; um rerun combinado foi interrompido no caso 18, sem falha impressa.
-- Este commit cobre dois recortes do LS-01. As rotinas genéricas de badge/ordem de artefatos permanecem em `preview.py`; normalização, ganhos e orientação de habilitadores permanecem em `enablers.py`. Elas já têm uma fronteira reutilizável, então não foram copiadas para o novo módulo. A cobertura das 32 atividades/oito revisões e o CI do branch atual ficam pendentes. Nenhuma fonte normativa, golden, saída HTML ou contrato público foi alterado.
+- Este commit cobre dois recortes do LS-01. As rotinas genéricas de badge/ordem de artefatos permanecem em `preview.py`; normalização, ganhos e orientação de habilitadores permanecem em `enablers.py`. Elas já têm uma fronteira reutilizável, então não foram copiadas para o novo módulo. A cobertura das 32 atividades/oito revisões continua pendente. Nenhuma fonte normativa, golden, saída HTML ou contrato público foi alterado.
 - Baseline: `0e08765127baa472873babe4be16cd793270908c`. Branch: `codex/issue-181-ls01-projections`. PR #198 está draft e encadeado sobre #197.
 
 ## Review
@@ -45,10 +45,15 @@ Cobertura: `process_projections.py`, `reader.py`, `test_artifact_actions.py`,
 `test_activity_focus.py`, callers `artifact_result_activities` e
 `profile_operations`, `activity_focus.py`, `responsibilities.py`, issue #181,
 plano ADR 004, ADR 004, AGENTS.md e `docs/CI.md`. Nenhum arquivo atribuído
-ficou ilegível.
+ficou ilegível. O CI completo no SHA `97d7a34` passou; a homologação do piloto
+continua pendente.
 
 O workflow manual [52341440842](https://github.com/stancato-cpqd/Living-Studio/actions/runs/52341440842)
 no SHA `6f0b6b2` terminou cancelado após o job `Validate / contracts` ficar
 na etapa `actions/checkout@v4` até atingir o timeout de 18 minutos. Os outros
-15 jobs passaram. O SHA atual `58107f8` ainda não tem CI completo; manter como
-NOT VERIFIED.
+15 jobs passaram. O segundo workflow manual
+[52347417910](https://github.com/stancato-cpqd/Living-Studio/actions/runs/52347417910)
+validou o SHA `97d7a34`: 17 checks passaram e `deploy` foi ignorado. Essa
+validação cobre o código dos dois recortes; o commit posterior deste relatório
+altera somente documentação. A equivalência completa do piloto e a
+homologação continuam NOT VERIFIED.
