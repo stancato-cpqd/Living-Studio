@@ -45,6 +45,34 @@ class RelevanceTests(unittest.TestCase):
         }.items():
             self.assertTrue(required <= set(selection[aid]), aid)
 
+    def test_integrated_revision_uses_formal_relationships(self):
+        registry = Registry(ROOT / "releases.json")
+        reader = registry.readers["26.12.21"]
+        previous = registry.readers["26.12.20"]
+        self.assertTrue(reader.experience["essentialResultReuse"])
+        self.assertFalse(previous.experience["essentialResultReuse"])
+        self.assertEqual(sum(len(macro['subatividades']) for macro in reader.macros.values()), 32)
+        for aid in ("D.1", "D.2", "D.3", "D.4"):
+            self.assertEqual(reader.focus_activity(aid), previous.focus_activity(aid))
+        focus = reader.focus_activity("A.2")
+        self.assertTrue({"ART-007", "ART-008"} <= set(focus["results"]))
+        self.assertFalse(set(focus["inputs"]) & set(focus["results"]))
+        self.assertTrue({"ART-004", "ART-015"} <= set(focus["inputs"]))
+        for art in ("ART-007", "ART-008"):
+            actions = artifact_action_details(reader.artifacts[art], "A.2", reader.operations)
+            self.assertTrue(any(item["tone"] == "created" and any(c["conditional"] for c in item["conditions"])
+                                for item in actions))
+        for aid in ("V.1", "V.5", "R.3"):
+            self.assertIn("DEV", reader.relevance[aid]["roles"]["primary"])
+        self.assertNotIn("IMP", reader.relevance["R.5"]["roles"]["primary"])
+        self.assertTrue({"ART-029", "ART-032"} <= set(reader.focus_activity("V.5")["inputs"]))
+        for aid in ("A.1", "V.5", "R.5"):
+            self.assertEqual(reader.focus_activity(aid)["results"], [])
+        from tools.process_studio.preview import artifact_result_context
+        actions = artifact_action_details(reader.artifacts["ART-033"], "P.4", reader.operations)
+        self.assertIn("Consultar", artifact_result_context(actions, include_consulted=True))
+        self.assertNotIn("Consultar", artifact_result_context(actions))
+
     def test_profiles_cover_every_relationship_and_preserve_formal_reader(self):
         registry = Registry(ROOT / "releases.json")
         for version, reader in registry.readers.items():
