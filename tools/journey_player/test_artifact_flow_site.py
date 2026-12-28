@@ -357,7 +357,11 @@ def verify(site):
                         for aid, inputs in selection.items():
                             macro = aid.split(".")[0]
                             if macro != previous_macro:
-                                page.locator(f'.playbook-phases [data-map-select="{macro}"]').click()
+                                if previous_macro is not None:
+                                    page.locator(f'[data-station-detail="{previous_macro}"] .playbook-back').click()
+                                target = page.locator(f'.playbook-phases [data-map-select="{macro}"]')
+                                expect(target).to_be_visible()
+                                target.click()
                                 previous_macro = macro
                             section = page.locator(f'[data-search-activity="{aid}"]')
                             section.locator(":scope > details > summary").click()
