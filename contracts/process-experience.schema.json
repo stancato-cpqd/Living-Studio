@@ -120,6 +120,10 @@
                 "minLength": 1
               }
             }
+          },
+          "essentialResultReuse": {
+            "type": "boolean",
+            "description": "Include formally declared consultation operations in the single essential result badge."
           }
         }
       }

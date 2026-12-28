@@ -147,17 +147,17 @@ def artifact_input_context(artifact, activity_id, operations):
     return _artifact_badge_context(artifact_action_details(artifact, activity_id, operations))
 
 
-def artifact_result_context(actions):
+def artifact_result_context(actions, *, include_consulted=False):
     """Expose every predicted result operation and condition on the artifact link."""
-    return _artifact_badge_context(actions, result=True)
+    return _artifact_badge_context(actions, result=True, include_consulted=include_consulted)
 
 
-def _artifact_badge_context(actions, *, result=False):
+def _artifact_badge_context(actions, *, result=False, include_consulted=False):
     details = []
     for item in actions:
-        if result and item["tone"] not in RESULT_ACTION_LABELS:
+        if result and item["tone"] not in RESULT_ACTION_LABELS and not (include_consulted and item["tone"] == "consulted"):
             continue
-        label = RESULT_ACTION_LABELS[item["tone"]] if result else item["label"]
+        label = (RESULT_ACTION_LABELS.get(item["tone"], "Consultar") if result else item["label"])
         for condition in item["conditions"]:
             qualification = "Quando aplicável" if condition["conditional"] else "Operação prevista"
             if condition["flow"] == "alternativo":

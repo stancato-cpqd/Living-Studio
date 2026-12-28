@@ -453,7 +453,8 @@ class ProcessReader:
                     # Keep the card clean; expose formal contextual operations on demand.
                     # The orientation and formal fiche retain the complete explanation.
                     context = (artifact_input_context(artifact, activity["id"], self.operations)
-                               if input_text else artifact_result_context(actions))
+                               if input_text else artifact_result_context(
+                                   actions, include_consulted=self.experience.get("essentialResultReuse", False)))
                     badges = ""
                 elif input_text:
                     context = artifact_input_context(artifact, activity["id"], self.operations)

@@ -343,7 +343,7 @@ def verify(site):
                         else:
                             assert page.locator("#drawer").is_visible(), path
                         assert not errors, (path, errors)
-                    if newest.name == "26.12.20":
+                    if newest.name in {"26.12.20", "26.12.21"}:
                         page.goto((newest / "index.html").resolve().as_uri() + "?skipTour=1")
                         experience = json.loads(Path("process-content/experience.json").read_text())
                         selection = experience["profiles"][experience["revisions"][newest.name]]["essentialInputs"]
@@ -387,10 +387,35 @@ def verify(site):
                             if aid in expected_outputs:
                                 assert section.locator('[data-map-role="AN"]').count() == 0
                                 capture("discovery-2020-" + aid, section)
-                            elif aid in {"A.1", "S.2", "S.4", "S.5", "I.4", "V.2", "V.3", "V.5", "R.4", "R.5"}:
+                            elif newest.name == "26.12.21" or aid in {"A.1", "S.2", "S.4", "S.5", "I.4", "V.2", "V.3", "V.5", "R.4", "R.5"}:
                                 capture("leitura-essencial-" + aid, section)
                             if aid in {"A.1", "V.5", "R.5"}:
                                 expect(section.locator(".phase-focused-results")).to_contain_text("Nenhum novo artefato previsto.")
+                            if newest.name == "26.12.21":
+                                if aid == "A.2":
+                                    results = section.locator(".artifact-result-link").evaluate_all(ids)
+                                    assert results.count("ART-007") == results.count("ART-008") == 1
+                                    assert not set(results) & set(inputs)
+                                if aid in {"V.1", "V.5", "R.3"}:
+                                    assert section.locator('[data-map-role="DEV"]').count() == 1
+                                if aid == "R.5":
+                                    assert section.locator('[data-map-role="IMP"]').count() == 0
+                                if aid == "V.5":
+                                    assert {"ART-029", "ART-032"} <= set(inputs)
+                            if newest.name == "26.12.21" and aid == "P.4":
+                                link = section.locator('.artifact-result-link[href$="ART-033.html"]')
+                                if width < 500:
+                                    link.tap()
+                                else:
+                                    link.scroll_into_view_if_needed()
+                                    page.mouse.move(0, 0)
+                                    link.hover()
+                                tooltip = page.get_by_role("tooltip")
+                                expect(tooltip).to_be_visible()
+                                expect(tooltip).to_contain_text("Consultar")
+                                capture("tooltip-reuso-P4")
+                                page.keyboard.press("Escape")
+                                expect(tooltip).not_to_be_visible()
                             if aid in {"D.1", "D.4"}:
                                 link = (section.locator('.artifact-input-link[href$="ART-002.html"]')
                                         if aid == "D.1" else

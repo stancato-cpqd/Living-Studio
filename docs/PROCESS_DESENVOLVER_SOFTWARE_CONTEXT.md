@@ -66,3 +66,7 @@ residem nos renderizadores e na documentação técnica ativa
   pertinentes preservam as decisões. Mantenha entradas indispensáveis de
   análise, setup, integração, QA e release mesmo se já utilizadas anteriormente.
 - Preserve versões anteriores, jornadas vinculadas e configuração Jira real.
+
+### Revisão integrada 26.12.21 (candidata, issue #202)
+
+Sucessora da revisão de Discovery 26.12.20: audita as 28 atividades de Análise, Projeto, Solução, Implementação, Verificação e Release, preservando as quatro atividades de Discovery. A leitura essencial distingue criação formal (inclusive condicional) de reutilização/consulta/atualização/validação/publicação, sem duplicar o mesmo artefato na mesma atividade. A ficha contextual mantém as operações e condições, a responsabilidade formal e a fonte oficial. A decomposição de Épico e tarefas técnicas depende da necessidade, atribuição e autorização vigentes; não redefine permissões do Jira. Defeitos conservam a política de registro e tratamento existente. O perfil editorial não altera o fluxo normativo por inferência. Aceite visual e CI integral precedem a reintegração.

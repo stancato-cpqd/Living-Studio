@@ -63,4 +63,5 @@ def validate_experience(model, profile):
                 if state in policy:
                     asset_path(LIBRARY, character["body"].rsplit("/", 1)[0] + "/" + policy[state])
     return {"activityFocus": profile.get("activityFocus", {}), "mascots": mascots, "essentialOnly": profile.get("essentialOnly", False),
+            "essentialResultReuse": profile.get("essentialResultReuse", False),
             **({"essentialInputs": essential_inputs} if essential_inputs is not None else {})}
