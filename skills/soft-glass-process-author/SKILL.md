@@ -38,7 +38,11 @@ Use o mesmo `authoring.json` como índice de briefing, decisões, lacunas, entre
 
 Quando o responsável aprovar um perfil de leitura essencial, declare-o na
 experiência versionada e valide todas as macroatividades: criações do fluxo
-normal como saídas, entradas e papéis essenciais sem listas de expansão;
-atualizações nas orientações. Preserve operações, condições, participação
+normal como saídas, entradas e papéis essenciais sem listas de expansão.
+Declare `essentialInputs` para todas as atividades: selecione vínculos normais
+necessários à execução, omita mera herança/contexto (lista vazia quando
+justificado), mantenha repetição quando decisiva. Entradas e saídas têm badges
+preenchidos, sem operações ou simbologia de criação/atualização. Detalhe
+operações e condições nas orientações e critérios pertinentes. Preserve operações, condições, participação
 contextual na matriz e fichas formais. Não altere a experiência de versões
 anteriores. Para Desenvolver Software consulte `docs/PROCESS_DESENVOLVER_SOFTWARE_CONTEXT.md`.

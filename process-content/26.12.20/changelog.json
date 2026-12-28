@@ -7,7 +7,8 @@
     "Fluxos e Jornadas AS-IS quando relevantes; hipóteses e experimentos Jira; protótipos independentes.",
     "PRD obrigatório, Product Brief comercial e UXDD TO-BE condicionais, somente D.4.",
     "Solução validada gera Épico após documentos e decisão humana.",
-    "Papéis essenciais, RACI contextual e BMAD opcional."
+    "Papéis essenciais, RACI contextual e BMAD opcional.",
+    "Leitura essencial revisada nas 32 atividades: entradas contextuais ocultas quando redundantes, badges uniformemente preenchidos e operações/condições nas orientações."
   ],
   "impacts": [
     "Preserva quatro atividades, mapa, versões e jornadas históricas.",

@@ -291,20 +291,7 @@ def phase_focused_activity(reader, key, identifier, prefix, flow_id, description
         main_roles = role_group("Papéis essenciais", essential, accountable=accountable,
                                 note=reader.raci_notes.get(identifier))
         decision_roles = ""
-        updates = []
-        for flow in activity.get("fluxo_artefatos", ()):
-            record = reader.artifacts[flow["artefato_id"]]
-            for interaction in record.get("interacoes", ()):
-                if interaction["atividade_id"] != identifier:
-                    continue
-                for occurrence in interaction.get("ocorrencias", ()):
-                    for op in occurrence.get("por_operacao", ()):
-                        if op["operacao"] == "A" and op.get("fluxo_operacao", "normal") == "normal":
-                            updates.append(f'<li><strong>{escape(record["nome"])}</strong> — '
-                                           f'{escape(occurrence.get("contexto", ""))} '
-                                           f'{escape(op.get("condicao", ""))}</li>')
-        if updates:
-            orientation += '<ul>' + "".join(dict.fromkeys(updates)) + '</ul>'
+        orientation += reader.activity_artifact_guidance(identifier)
     results = reader.flow_html(reader.index, activity, heading=False,
                                artifact_ids=focus["results"], result_text=True)
     if not results:

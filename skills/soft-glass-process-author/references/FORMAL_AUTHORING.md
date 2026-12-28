@@ -37,7 +37,12 @@ Para jornada opcional em `journeys/` da pasta candidata, o comando integra com a
 
 Para uma revisão com leitura essencial aprovada, configure `essentialOnly`
 no perfil explicitamente vinculado à nova revisão em `experience.json`.
-Valide o conjunto de criações normais, entradas e papéis primários; não
-classifique atualização como criação. Preserve a matriz RACI e contribuições
+Valide o conjunto de criações normais e papéis primários; não classifique
+atualização como criação. Use `essentialInputs` com cobertura integral das
+atividades e apenas entradas existentes no fluxo normal. Oculte vínculos
+meramente herdados/contextuais, mas mantenha os necessários à execução,
+mesmo repetidos. Entradas e saídas têm a mesma apresentação preenchida,
+sem badges ou tooltips de operação. Preserve as operações e condições no
+JSON e nas orientações e critérios pertinentes. Preserve a matriz RACI e contribuições
 contextuais; o perfil RACI pode declarar consultas condicionais (C*) quando
 aprovadas. Conserve o detalhe e histórico na fonte, não nas galerias principais.

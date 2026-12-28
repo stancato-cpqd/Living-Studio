@@ -22,7 +22,7 @@ def flow_kind(flow, codes):
     return "reference"
 
 
-def activity_focus(activity, artifacts, roles, relevance=None, *, limit=3, policy=None, essential_only=False):
+def activity_focus(activity, artifacts, roles, relevance=None, *, limit=3, policy=None, essential_only=False, essential_inputs=None):
     """Partition all links without changing the catalog or relevance profile."""
     policy = policy or {}
     aid = activity["id"]
@@ -84,6 +84,11 @@ def activity_focus(activity, artifacts, roles, relevance=None, *, limit=3, polic
         inputs = [key for key in artifact_ids if key in primary and key not in results
                   and normal[key] and ("entrada" in flows[key].get("papeis_fluxo", ()) or
                        bool(normal[key] & {"A", "U", "V"}))]
+        if essential_inputs is not None:
+            # Exact editorial selection, independent from legacy primary/secondary relevance.
+            inputs = [key for key in essential_inputs if key in artifact_ids and key not in results
+                      and normal[key] and ("entrada" in flows[key].get("papeis_fluxo", ()) or
+                                           bool(normal[key] & {"A", "U", "V"}))]
         return {
             "executors": [key for key in roles if key in executors],
             "conditional_executors": [key for key in roles if key in executors - regular_executors],

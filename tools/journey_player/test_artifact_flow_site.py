@@ -345,27 +345,50 @@ def verify(site):
                         assert not errors, (path, errors)
                     if newest.name == "26.12.20":
                         page.goto((newest / "index.html").resolve().as_uri() + "?skipTour=1")
-                        page.locator('.playbook-phases [data-map-select="D"]').click()
-                        for aid, outputs in {
+                        experience = json.loads(Path("process-content/experience.json").read_text())
+                        selection = experience["profiles"][experience["revisions"][newest.name]]["essentialInputs"]
+                        expected_outputs = {
                             "D.1": {"ART-011", "ART-050"},
                             "D.2": {"ART-003", "ART-006", "ART-012"},
                             "D.3": {"ART-012"},
                             "D.4": {"ART-004", "ART-049", "ART-051", "ART-007"},
-                        }.items():
+                        }
+                        previous_macro = None
+                        for aid, inputs in selection.items():
+                            macro = aid.split(".")[0]
+                            if macro != previous_macro:
+                                page.locator(f'.playbook-phases [data-map-select="{macro}"]').click()
+                                previous_macro = macro
                             section = page.locator(f'[data-search-activity="{aid}"]')
                             section.locator(":scope > details > summary").click()
-                            assert set(section.locator(".artifact-result-link").evaluate_all(
-                                "links=>links.map(a=>a.href.split('/').pop().replace('.html',''))")) == outputs
+                            ids = "links=>links.map(a=>a.href.split('/').pop().replace('.html',''))"
+                            assert section.locator(".artifact-input-link").evaluate_all(ids) == inputs, aid
+                            if aid in expected_outputs:
+                                assert set(section.locator(".artifact-result-link").evaluate_all(ids)) == expected_outputs[aid]
+                            cards = section.locator(".phase-focused-results .artifact-flow > li.compact-badge")
+                            assert cards.evaluate_all("""nodes=>nodes.every(n=>{
+                                const fill=getComputedStyle(n).backgroundColor;
+                                const sample=n.cloneNode(false);
+                                sample.classList.remove('is-filled');
+                                sample.style.display='none';
+                                n.parentElement.append(sample);
+                                const outline=getComputedStyle(sample).backgroundColor;
+                                sample.remove();
+                                return n.classList.contains('is-filled') && !n.classList.contains('is-created')
+                                    && fill!==outline && !n.querySelector('.artifact-actions,[data-badge-context]');
+                            })"""), aid
                             assert section.locator("details[data-activity-more]").count() == 0
                             assert section.locator(".artifact-action.action-updated").count() == 0
-                            assert section.locator('[data-map-role="AN"]').count() == 0
-                            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
-                            capture("discovery-2020-" + aid, section)
+                            if aid in expected_outputs:
+                                assert section.locator('[data-map-role="AN"]').count() == 0
+                                capture("discovery-2020-" + aid, section)
+                            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1"), aid
                             if aid == "D.4":
-                                result = section.locator('.artifact-result-link[href$="ART-004.html"]')
-                                tooltip = open_context(result)
-                                expect(tooltip).to_contain_text("Criar")
-                                page.keyboard.press("Escape")
+                                guidance = section.locator(".activity-artifact-guidance")
+                                guidance.locator("xpath=ancestor::details[1]/summary").click()
+                                expect(guidance).to_be_visible()
+                                expect(guidance).to_contain_text("Solução — Validar")
+                                expect(guidance).to_contain_text("Oportunidade — Atualizar")
                             section.locator(":scope > details > summary").click()
                         assert not errors, errors
                     page.close()

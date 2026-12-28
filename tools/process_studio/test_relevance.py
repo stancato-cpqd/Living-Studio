@@ -15,6 +15,28 @@ ROOT = Path(__file__).resolve().parents[2] / "process-content"
 
 
 class RelevanceTests(unittest.TestCase):
+    def test_essential_input_selection_is_complete_and_formal(self):
+        from tools.process_studio.adapter import read_process
+        from tools.process_studio.experience import validate_experience
+        model, _ = read_process(ROOT / "26.12.20" / "process.json")
+        source = load(ROOT / "experience.json")
+        key = source["revisions"]["26.12.20"]
+        for mutate in (
+            lambda p: p["essentialInputs"].pop("D.1"),
+            lambda p: p["essentialInputs"]["D.1"].append("ART-050"),  # created here
+            lambda p: p["essentialInputs"]["D.1"].append("ART-002"),  # duplicate
+            lambda p: p["essentialInputs"]["D.1"].append("UNKNOWN"),
+            lambda p: p.update(essentialOnly=False),
+        ):
+            invalid = deepcopy(source)
+            mutate(invalid["profiles"][key])
+            with self.assertRaises(ValueError):
+                validate_experience(model, invalid)
+        selection = validate_experience(model, source)["essentialInputs"]
+        self.assertEqual(selection["D.1"], ["ART-002"])
+        self.assertTrue(all("ART-002" not in selection[a] for a in ("D.2", "D.3", "D.4")))
+        self.assertIn("ART-050", selection["D.4"])
+
     def test_profiles_cover_every_relationship_and_preserve_formal_reader(self):
         registry = Registry(ROOT / "releases.json")
         for version, reader in registry.readers.items():
@@ -41,7 +63,17 @@ class RelevanceTests(unittest.TestCase):
                             focus = reader.focus_activity(aid)
                             part = html.split(f'data-search-activity="{aid}"', 1)[1].split("</details></li>", 1)[0]
                             self.assertNotIn('data-activity-more=', part)
-                            self.assertNotIn('class="artifact-action action-updated', part)
+                            self.assertEqual(focus["inputs"], reader.experience["essentialInputs"][aid])
+                            cards = re.findall(r'<li class="compact-badge[^"]*">.*?</li>', part, re.S)
+                            self.assertEqual(len(cards), len(focus["inputs"] + focus["results"]))
+                            for card in cards:
+                                self.assertIn(" is-filled", card)
+                                self.assertNotIn(" is-created", card)
+                                self.assertNotIn("artifact-actions", card)
+                                self.assertNotIn("data-badge-context", card)
+                            if aid == "D.4":
+                                self.assertIn("Solução — Validar", reader.activity_artifact_guidance(aid))
+                                self.assertIn("Oportunidade — Atualizar", reader.activity_artifact_guidance(aid))
                             self.assertEqual(part.count('class="artifact-result-link"'), len(focus["results"]))
                             self.assertEqual(part.count('class="artifact-input-link"'), len(focus["inputs"]))
                             for art in focus["results"]:

@@ -95,6 +95,7 @@ def activity_html(reader, route, record):
             reader.relevance.get(aid, {}).get("roles", {}).get("primary", [])))
         decisions, extra_roles = [], []
         heading_roles = '<h5>Papéis essenciais</h5>'
+        orientation += reader.activity_artifact_guidance(aid)
     responsibilities = (heading_roles + roles(main_roles) if main_roles else "")
     responsibilities += paragraph(reader.raci_notes.get(aid)) if accountable else ""
     responsibilities += '<h5>Revisão e decisões</h5>' + roles(decisions) if decisions else ""
