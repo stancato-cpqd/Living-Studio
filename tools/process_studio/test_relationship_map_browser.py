@@ -2,6 +2,7 @@
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import os
+import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Thread
@@ -25,7 +26,22 @@ class RelationshipMapBrowserTests(unittest.TestCase):
         registry = ROOT / "process-content/releases.json"
         family, = ProcessCatalog(registry).registries.values()
         current = family.readers[family.current]
-        historical = next(v for v in family.readers if v != family.current)
+        journey = json.loads((ROOT / "journeys/reserva-salas-flsa.process-links.json").read_text())
+        linked_version = journey["processVersion"]
+        self.assertIn(linked_version, family.readers)
+        historical = (linked_version if linked_version != family.current else
+                      next(v for v in family.readers if v != family.current))
+
+        def check_journey_search(page, version):
+            page.locator("#search").fill(journey["journeyId"])
+            matches = page.locator("#matches button")
+            if version == linked_version:
+                expect(matches).to_have_count(1)
+                matches.first.click()
+                expect(page.locator('#detail details[data-group="journey-reference"]')).to_be_visible()
+            else:
+                expect(matches).to_have_count(0)
+                expect(page.locator("#match-count")).to_have_text("0 resultado(s)")
         with TemporaryDirectory() as temp:
             root = Path(temp)
             source = ROOT / "journeys"
@@ -108,12 +124,13 @@ class RelationshipMapBrowserTests(unittest.TestCase):
                                         page.locator("#search").fill("initiative")
                                         page.locator("#matches button").first.click()
                                         expect(page.locator('#detail details[data-group="jira-representation"]')).to_be_visible()
-                                        page.locator("#search").fill("reserva-salas-flsa")
-                                        page.locator("#matches button").first.click()
-                                        expect(page.locator('#detail details[data-group="journey-reference"]')).to_be_visible()
+                                        check_journey_search(page, family.current)
                                         page.locator("#revision").select_option(label=f"{historical} · Histórica")
                                         page.wait_for_url(f"**/{historical}/mapa-3d.html")
                                         expect(page.locator("#counts")).to_contain_text("nós")
+                                        if width < 1000:
+                                            page.locator(".filters > summary").click()
+                                        check_journey_search(page, historical)
                                         expect(page.get_by_role("link", name="Voltar ao mapa ilustrado")).to_have_attribute("href", "index.html")
                                         page.get_by_role("link", name="Voltar ao mapa ilustrado").click()
                                         page.wait_for_url(f"**/{historical}/index.html")

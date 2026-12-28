@@ -19,6 +19,9 @@ def verify(site):
                       if any(op["operacao"] == "C" for op in row["por_operacao"]))
     prd_condition = next(op["condicao"] for op in prd_create["por_operacao"] if op["operacao"] == "C")
     prd_context = prd_create["contexto"]
+    defect = next(row for row in formal["catalogo"]["artefatos"] if row["id"] == "ART-040")
+    defect_d1 = next((row for row in defect["interacoes"] if row["atividade_id"] == "D.1"), None)
+    historical_exceptions = process / "26.12.18"
     historical = process / "26.12.15"
     journey_pages = sorted((site / "journeys").glob("*.html"))
     assert journey_pages
@@ -160,8 +163,27 @@ def verify(site):
                         dialog.wait_for(state="hidden")
                         assert badge.evaluate("e=>e===document.activeElement")
                     assert not section.locator(".artifact-action-alternative").count()
-                    section.get_by_text("Regras de exceção", exact=True).click()
-                    assert section.locator(".exception-rules").get_by_role("link", name="Defeito").first.is_visible()
+                    if defect_d1 is not None:
+                        # Normal applicability is not an alternative process route.
+                        # The formal D.1 update condition must be exposed on the
+                        # result tooltip, including when in the complementary list.
+                        expect(section.locator(".exception-rules").get_by_role("link", name="Defeito")).to_have_count(0)
+                        defect_result = section.locator('.artifact-result-link[href$="ART-040.html"]')
+                        if not defect_result.is_visible():
+                            defect_result.locator('xpath=ancestor::details[@data-activity-more="results"]/summary').click()
+                        tooltip = open_context(defect_result)
+                        expect(tooltip).to_contain_text("Atualizar")
+                        expect(tooltip).to_contain_text("Quando aplicável")
+                        for occurrence in defect_d1["ocorrencias"]:
+                            for operation in occurrence["por_operacao"]:
+                                if operation["operacao"] == "A":
+                                    expect(tooltip).to_contain_text(operation["condicao"])
+                        expect(tooltip).not_to_contain_text("Fluxo alternativo")
+                        page.keyboard.press("Escape")
+                        expect(tooltip).not_to_be_visible()
+                    else:
+                        section.get_by_text("Regras de exceção", exact=True).click()
+                        expect(section.locator(".exception-rules").get_by_role("link", name="Defeito").first).to_be_visible()
                     assert page.locator('[data-station-detail="D"] .phase-records').count() == 0
                     assert section.locator('[data-map-role="AN"]').count() == 0
                     assert section.locator(".artifact-result-link").count() >= 1
@@ -282,6 +304,14 @@ def verify(site):
                     collaboration.locator(":scope > summary").click()
                     expect(collaboration).to_contain_text("Colabora · Criar")
                     expect(collaboration).to_contain_text("Ajuda a descrever o problema")
+                    # The previously published revision still shows its original
+                    # exception rules; the revision 19 migration must not erase them.
+                    page.goto((historical_exceptions / "index.html").resolve().as_uri() + "?skipTour=1")
+                    page.locator('.playbook-phases [data-map-select="D"]').click()
+                    section = page.locator('[data-station-detail="D"] .phase-activity').first
+                    section.locator(":scope > details > summary").click()
+                    section.get_by_text("Regras de exceção", exact=True).click()
+                    expect(section.locator(".exception-rules").get_by_role("link", name="Defeito").first).to_be_visible()
                     page.goto((historical / "index.html").resolve().as_uri() + "?skipTour=1")
                     page.locator('.playbook-phases [data-map-select="D"]').click()
                     section = page.locator('[data-station-detail="D"] .phase-activity').first
