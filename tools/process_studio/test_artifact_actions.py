@@ -7,6 +7,9 @@ import unittest
 from tools.process_studio.adapter import read_process
 from tools.process_studio.artifact_types import KINDS, artifact_icon
 from tools.process_studio.preview import artifact_actions, ordered_activity_artifacts, ordered_macro_artifacts
+from tools.process_studio.process_projections import (
+    activity_block_order, activity_parts, contextual_role_descriptions,
+)
 from tools.process_studio.reader import ProcessReader
 from tools.process_studio.playbook import phase_detail
 
@@ -14,6 +17,39 @@ SOURCE = Path(__file__).resolve().parents[2] / "process-content/0.12/process.jso
 
 
 class ArtifactActionsTests(unittest.TestCase):
+    def test_activity_projection_partitions_blocks_and_only_reorders_when_flow_exists(self):
+        blocks = {
+            "flow": {"modo": "fluxo_subatividade"},
+            "assisted": {"texto": "Orientação"},
+            "applicability": {"texto": "Aplicabilidade: opcional"},
+            "narrative": {"texto": "Descrição da atividade"},
+        }
+        source = ["flow", "assisted", "applicability", "narrative"]
+        self.assertEqual(activity_parts(source, blocks, {"assisted": {}}),
+                         (["narrative"], ["applicability"], ["assisted"], ["flow"]))
+        self.assertEqual(activity_block_order(source, blocks, {"assisted": {}}),
+                         ["narrative", "applicability", "assisted", "flow"])
+        self.assertEqual(activity_block_order(source[1:], blocks, {"assisted": {}}), source[1:])
+
+    def test_contextual_role_projection_preserves_explicit_catalog_precedence(self):
+        blocks = {
+            "heading-role": {"texto": "Perfil ou papel de referência"},
+            "heading-contribution": {"texto": "Contribuição esperada"},
+            "role": {"texto": "Atendente"},
+            "contribution": {"texto": "Orientar a pessoa."},
+            "table": {"tipo": "tabela", "linhas": [
+                {"celulas": [{"bloco_ids": ["heading-role"]}, {"bloco_ids": ["heading-contribution"]}]},
+                {"celulas": [{"bloco_ids": ["role"]}, {"bloco_ids": ["contribution"]}]},
+            ]},
+        }
+        macro_index = {"M": {"responsabilidades_contextuais_bloco_ids": ["table"]}}
+        roles = {"AT": {"nome": "Atendente"}}
+        projected = contextual_role_descriptions({}, macro_index, blocks, roles)
+        self.assertEqual(projected, {"M": {"AT": "Orientar a pessoa."}})
+        catalog = {"responsabilidades_contextuais_macro": {"M": {"AT": "Catálogo"}}}
+        self.assertEqual(contextual_role_descriptions(catalog, macro_index, blocks, roles),
+                         {"M": {"AT": "Catálogo"}})
+
     def test_legacy_and_explicit_operations(self):
         artifact = {"interacoes": [
             {"atividade_id": "A.1", "papeis_fluxo": ["intermediario"]},

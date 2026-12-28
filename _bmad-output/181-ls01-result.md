@@ -1,0 +1,32 @@
+---
+title: "LS-01 — extração restrita das projeções Python"
+ticket: "#181"
+status: built
+interactive: false
+review: medium
+review_model: gpt-luna
+baseline_revision: "0e08765127baa472873babe4be16cd793270908c"
+---
+
+# LS-01 — extração restrita das projeções Python
+
+Este slice separa a partição/ordenação de blocos de atividade e a projeção de
+descrições contextuais de papéis. `ProcessReader` preserva a fachada usada por
+classic, playbook, changes e relationship projection. Os demais read-models de
+artefato/habilitador ficam para incrementos seguintes; HTML, âncoras, fontes e
+goldens não foram alterados.
+
+## Verification & AC Proof
+
+| Item | Implementação | Verificação | Resultado |
+|---|---|---|---|
+| Particionar blocos de atividade e manter a ordem condicional do fluxo | `tools/process_studio/process_projections.py`; wrappers compatíveis em `tools/process_studio/reader.py` | `python -X utf8 -m unittest tools.process_studio.test_artifact_actions tools.process_studio.test_reader tools.process_studio.test_catalog` | 22 testes passaram; novo teste cobre partição, ordenação e caminho sem fluxo. |
+| Extrair descrição contextual de papéis mantendo precedência do catálogo | `tools/process_studio/process_projections.py`; `reader.contextual_role_descriptions` permanece importável | Mesmo comando; teste focal cobre fallback narrativo e precedência explícita | Passou. |
+| Preservar a saída de renderização e consumidores da fachada | `tools/process_studio/reader.py` mantém `activity_parts`, `activity_block_order` e todos os atributos atuais | `test_artifact_actions`, `test_reader` e `test_catalog` | Passou; nenhuma golden foi alterada. |
+| Verificação do patch | Diff do worktree | `git diff --check` | Passou. |
+
+## Limitações e próximos passos
+
+- A execução prévia sem `-X utf8` rodou 20 testes e falhou em `test_catalog.test_two_process_build_catalog_history_and_publication` por `UnicodeDecodeError` do encoding CP1252 do Windows. O rerun com UTF-8 terminou com 22 testes e sucesso.
+- Este commit cobre um recorte do LS-01. Projeções de artefatos/habilitadores, equivalência das 32 atividades/oito revisões e CI completo ficam pendentes. Nenhuma fonte normativa, golden, saída HTML ou contrato público foi alterado.
+- Baseline: `0e08765127baa472873babe4be16cd793270908c`. Branch: `codex/issue-181-ls01-projections`. Revisão independente medium pelo parent e PR/CI: pendentes.

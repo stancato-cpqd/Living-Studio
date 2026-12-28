@@ -8,7 +8,6 @@ import json
 import re
 from pathlib import Path, PurePosixPath
 from posixpath import relpath
-import unicodedata
 from urllib.parse import quote
 
 from tools.process_studio.artifact_types import artifact_icon, KINDS
@@ -31,6 +30,12 @@ from tools.process_studio.raci import matrix_body
 from tools.process_studio.preview import (
     ARTIFACT_STATES, PROCESS_STATES, artifact_body, card, artifact_actions, artifact_action_badges, artifact_condition_legend, badge_context, artifact_input_context, artifact_result_context, artifact_action_details,
     href, label, ordered_activity_artifacts, ordered_macro_artifacts, page_html, paragraph, section, segment, text_list, write_preview,
+)
+from tools.process_studio.process_projections import (
+    activity_block_order as project_activity_block_order,
+    activity_parts as project_activity_parts,
+    contextual_role_descriptions,
+    fold,
 )
 
 
@@ -56,10 +61,6 @@ CATALOG_LABELS = {
 
 def by_id(rows):
     return {row["id"]: row for row in rows}
-
-
-def fold(text):
-    return "".join(ch for ch in unicodedata.normalize("NFD", text) if not unicodedata.combining(ch)).casefold()
 
 
 def title_for(key):
@@ -91,46 +92,6 @@ def data_html(value):
     if isinstance(value, bool):
         return "Sim" if value else "Não"
     return escape(str(value)) if value is not None else ""
-
-
-def contextual_role_descriptions(catalog, macro_index, blocks, roles):
-    """Recover the active narrative responsibility tables, without redefining roles."""
-    names = {fold(row["nome"]).strip(): (key,) for key, row in roles.items()}
-    # The source also uses combined labels and short names for these canonical roles.
-    aliases = {
-        "arquiteto e desenvolvedor": ("AR", "DEV"),
-        "product designer / ux e analista de negocio": ("UX", "AN"),
-        "seguranca": ("SEG",),
-        "equipe de implantacao": ("IMP",),
-    }
-    for name, keys in aliases.items():
-        names.setdefault(name, tuple(key for key in keys if key in roles))
-
-    def cell_text(cell):
-        return " ".join(blocks[key].get("texto", "").strip()
-                        for key in cell.get("bloco_ids", ()) if key in blocks).strip()
-
-    result = {key: dict(values)
-              for key, values in catalog.get("responsabilidades_contextuais_macro", {}).items()}
-    for macro_key, macro in macro_index.items():
-        for block_id in macro.get("responsabilidades_contextuais_bloco_ids", ()):
-            block = blocks.get(block_id, {})
-            if block.get("tipo") != "tabela":
-                continue
-            rows = [tuple(cell_text(cell) for cell in row.get("celulas", ()))
-                    for row in block.get("linhas", ())]
-            if not rows or len(rows[0]) != 2 or not (
-                fold(rows[0][0]).startswith("perfil ou papel")
-                and fold(rows[0][1]) == "contribuicao esperada"
-            ):
-                continue
-            for row in rows[1:]:
-                if len(row) != 2 or not row[1]:
-                    continue
-                for key in names.get(fold(row[0]), ()):
-                    # Explicit catalog descriptions take precedence where present.
-                    result.setdefault(macro_key, {}).setdefault(key, row[1])
-    return result
 
 
 class ProcessReader:
@@ -479,26 +440,12 @@ class ProcessReader:
         return title + body + ("" if result_text or input_text else artifact_condition_legend(body))
 
     def activity_parts(self, block_ids):
-        """Separate narrative, applicability, AI guidance and artifact references."""
-        narrative, applicability, assisted, flows = [], [], [], []
-        for key in block_ids:
-            block = self.blocks[key]
-            text = fold(block.get("texto", "").strip())
-            if block.get("modo") == "fluxo_subatividade":
-                flows.append(key)
-            elif text.startswith("aplicabilidade:"):
-                applicability.append(key)
-            elif key in self.enabler_ai_blocks:
-                assisted.append(key)
-            else:
-                narrative.append(key)
-        return narrative, applicability, assisted, flows
+        """Compatibility facade for the pure activity-block projection."""
+        return project_activity_parts(block_ids, self.blocks, self.enabler_ai_blocks)
 
     def activity_block_order(self, block_ids):
-        """Keep the description together, then context, then artifacts."""
-        ids = list(block_ids)
-        narrative, applicability, assisted, flows = self.activity_parts(ids)
-        return narrative + applicability + assisted + flows if flows else ids
+        """Compatibility facade for the pure activity-block ordering projection."""
+        return project_activity_block_order(block_ids, self.blocks, self.enabler_ai_blocks)
 
     def render_blocks(self, page, block_ids, *, id_prefix="", include_enablers=True):
         """Present consecutive execution paragraphs as a real list, preserving anchors."""
