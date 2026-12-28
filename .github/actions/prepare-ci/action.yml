@@ -33,7 +33,21 @@ runs:
       env:
         BROWSERS: ${{ inputs.browsers }}
       run: |
-        python -m playwright install $BROWSERS
+        # Keep Playwright's full native dependency list. A fresh Ubuntu runner
+        # needs WebKit libraries, but must not upgrade already installed packages
+        # just because they appear in that list.
+        apt_config=/etc/apt/apt.conf.d/99-living-studio-playwright
+        trap 'sudo rm -f "$apt_config"' EXIT
+        printf '%s\n' 'APT::Get::Upgrade "false";' 'Acquire::Retries "2";' \
+          'Acquire::http::Timeout "30";' 'Acquire::https::Timeout "30";' \
+          | sudo tee "$apt_config" >/dev/null
+        python -m playwright install --with-deps $BROWSERS
+        # Check the actual browser processes before downloading site artifacts.
+        python -c 'import sys; from playwright.sync_api import sync_playwright
+        with sync_playwright() as p:
+            for name in sys.argv[1:]:
+                with getattr(p, name).launch() as browser:
+                    browser.new_page().goto("about:blank")' $BROWSERS
         if [[ " $BROWSERS " == *" chromium "* ]]; then
           echo "CHROMIUM_PATH=$(python -c 'from playwright.sync_api import sync_playwright; p = sync_playwright().start(); print(p.chromium.executable_path); p.stop()')" >> "$GITHUB_ENV"
         fi
