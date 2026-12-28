@@ -108,7 +108,9 @@ def activity_html(reader, route, record):
     more_inputs = disclosure("Mais entradas, conforme aplicabilidade", artifacts(focus["other_inputs"]), local=True)
     more_results = disclosure("Mais artefatos resultantes", artifacts(focus["other_results"]), local=True)
     references = disclosure("Referências contextuais", artifacts(focus["other_artifacts"]))
-    empty_results = '<p>Sem artefato resultante principal previsto.</p>' if more_results else '<p>Sem artefato resultante previsto.</p>'
+    empty_results = ('<p>Nenhum novo artefato previsto.</p>' if reader.experience.get("essentialOnly")
+                     else '<p>Sem artefato resultante principal previsto.</p>' if more_results
+                     else '<p>Sem artefato resultante previsto.</p>')
     result_body = ('<section class="classic-artifact-group"><h5>Artefatos resultantes</h5>'
                    + (results or empty_results) + more_results + '</section>')
     if inputs or more_inputs:

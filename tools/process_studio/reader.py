@@ -450,9 +450,11 @@ class ProcessReader:
                 creation = not input_text and any(item["tone"] == "created" for item in actions)
                 essential = self.experience.get("essentialOnly", False)
                 if essential:
-                    # Operations and conditions live in the orientation and formal fiche,
-                    # not in the activity card or its tooltip.
-                    context, badges = "", ""
+                    # Keep the card clean; expose formal contextual operations on demand.
+                    # The orientation and formal fiche retain the complete explanation.
+                    context = (artifact_input_context(artifact, activity["id"], self.operations)
+                               if input_text else artifact_result_context(actions))
+                    badges = ""
                 elif input_text:
                     context = artifact_input_context(artifact, activity["id"], self.operations)
                     badges = artifact_action_badges(artifact, activity["id"], self.operations, input_text=True, compact=True,

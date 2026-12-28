@@ -2153,12 +2153,12 @@
     {
       "activityId": "D.1",
       "entityId": "initiative",
-      "description": "Quando a oportunidade se confirma, ela pode ser acompanhada como uma Iniciativa no FL3."
+      "description": "A oportunidade chega ao Discovery como uma Iniciativa já registrada no Jira; em D.1, compreenda o problema e atualize o ticket existente."
     },
     {
       "activityId": "D.4",
       "entityId": "epic",
-      "description": "Se a solução for aceita, o Épico relacionado é aberto para conduzir a entrega."
+      "description": "Se houver decisão humana de prosseguir, conclua o PRD e os demais documentos aplicáveis, valide a Solução e só então abra o Épico relacionado para conduzir a entrega."
     },
     {
       "activityId": "A",
@@ -2248,12 +2248,12 @@
     {
       "activityId": "D.3",
       "entityId": "subtask",
-      "description": "Os Experimentos são registrados como subtarefas genéricas da Solução. Eles reúnem evidências para avaliar as hipóteses e a viabilidade."
+      "description": "Os Experimentos, criados em D.2 quando necessários como subtarefas genéricas da Solução, são executados e concluídos em D.3 para reunir evidências e avaliar hipóteses e viabilidade."
     },
     {
       "activityId": "D.4",
       "entityId": "solution",
-      "description": "Ao concluir esta etapa, a Solução é fechada se aceita ou cancelada se não for escolhida."
+      "description": "Ao concluir esta etapa, valide a Solução somente após a decisão humana de prosseguir e a conclusão do PRD e dos demais documentos aplicáveis. A Solução aceita é fechada; uma alternativa descartada é cancelada. Adiamentos são registrados sem gerar Épico."
     },
     {
       "activityId": "A.2",

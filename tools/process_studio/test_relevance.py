@@ -36,6 +36,14 @@ class RelevanceTests(unittest.TestCase):
         self.assertEqual(selection["D.1"], ["ART-002"])
         self.assertTrue(all("ART-002" not in selection[a] for a in ("D.2", "D.3", "D.4")))
         self.assertIn("ART-050", selection["D.4"])
+        # Preserve indispensable execution context even when inherited or conditional.
+        for aid, required in {
+            "A.1": {"ART-009"}, "S.2": {"ART-016"}, "S.4": {"ART-033"}, "S.5": {"ART-022"},
+            "I.4": {"ART-008"}, "V.2": {"ART-008"}, "V.3": {"ART-008", "ART-010", "ART-033"},
+            "V.5": {"ART-008", "ART-033", "ART-040"}, "R.4": {"ART-033", "ART-041", "ART-040"},
+            "R.5": {"ART-007", "ART-008", "ART-047"},
+        }.items():
+            self.assertTrue(required <= set(selection[aid]), aid)
 
     def test_profiles_cover_every_relationship_and_preserve_formal_reader(self):
         registry = Registry(ROOT / "releases.json")
@@ -70,7 +78,7 @@ class RelevanceTests(unittest.TestCase):
                                 self.assertIn(" is-filled", card)
                                 self.assertNotIn(" is-created", card)
                                 self.assertNotIn("artifact-actions", card)
-                                self.assertNotIn("data-badge-context", card)
+                                self.assertIn("data-badge-context", card)
                             if aid == "D.4":
                                 self.assertIn("Solução — Validar", reader.activity_artifact_guidance(aid))
                                 self.assertIn("Oportunidade — Atualizar", reader.activity_artifact_guidance(aid))

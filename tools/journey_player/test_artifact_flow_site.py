@@ -375,13 +375,35 @@ def verify(site):
                                 const outline=getComputedStyle(sample).backgroundColor;
                                 sample.remove();
                                 return n.classList.contains('is-filled') && !n.classList.contains('is-created')
-                                    && fill!==outline && !n.querySelector('.artifact-actions,[data-badge-context]');
+                                    && fill!==outline && !n.querySelector('.artifact-actions')
+                                    && !!n.querySelector('a[data-badge-context]');
                             })"""), aid
                             assert section.locator("details[data-activity-more]").count() == 0
                             assert section.locator(".artifact-action.action-updated").count() == 0
                             if aid in expected_outputs:
                                 assert section.locator('[data-map-role="AN"]').count() == 0
                                 capture("discovery-2020-" + aid, section)
+                            elif aid in {"A.1", "S.2", "S.4", "S.5", "I.4", "V.2", "V.3", "V.5", "R.4", "R.5"}:
+                                capture("leitura-essencial-" + aid, section)
+                            if aid in {"A.1", "V.5", "R.5"}:
+                                expect(section.locator(".phase-focused-results")).to_contain_text("Nenhum novo artefato previsto.")
+                            if aid in {"D.1", "D.4"}:
+                                link = (section.locator('.artifact-input-link[href$="ART-002.html"]')
+                                        if aid == "D.1" else
+                                        section.locator('.artifact-result-link[href$="ART-004.html"]'))
+                                if width < 500:
+                                    link.tap()
+                                else:
+                                    link.scroll_into_view_if_needed()
+                                    page.mouse.move(0, 0)
+                                    link.hover()
+                                tooltip = page.get_by_role("tooltip")
+                                expect(tooltip).to_be_visible()
+                                if aid == "D.4":
+                                    expect(tooltip).to_contain_text("Quando aplicável")
+                                capture("tooltip-essencial-" + aid)
+                                page.keyboard.press("Escape")
+                                expect(tooltip).not_to_be_visible()
                             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1"), aid
                             if aid == "D.4":
                                 guidance = section.locator(".activity-artifact-guidance")

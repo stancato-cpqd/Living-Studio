@@ -61,6 +61,8 @@ residem nos renderizadores e na documentação técnica ativa
   e entradas e papéis essenciais. A seleção `essentialInputs` cobre todas as
   atividades: Oportunidade aparece em D.1, não se repete por mero contexto;
   Registros do Discovery reaparecem quando decisivos, por exemplo em D.4.
-  Entradas e saídas são preenchidas sem operações; as orientações preservam
-  operações e condições, e critérios pertinentes preservam as decisões.
+  Entradas e saídas têm badges preenchidos sem operações visíveis; tooltips
+  contextuais e orientações preservam operações e condições, e critérios
+  pertinentes preservam as decisões. Mantenha entradas indispensáveis de
+  análise, setup, integração, QA e release mesmo se já utilizadas anteriormente.
 - Preserve versões anteriores, jornadas vinculadas e configuração Jira real.

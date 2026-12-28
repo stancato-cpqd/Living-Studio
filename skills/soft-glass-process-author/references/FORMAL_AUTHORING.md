@@ -42,7 +42,7 @@ atualização como criação. Use `essentialInputs` com cobertura integral das
 atividades e apenas entradas existentes no fluxo normal. Oculte vínculos
 meramente herdados/contextuais, mas mantenha os necessários à execução,
 mesmo repetidos. Entradas e saídas têm a mesma apresentação preenchida,
-sem badges ou tooltips de operação. Preserve as operações e condições no
+sem badges de operação; os tooltips contextuais são disponíveis sob demanda. Preserve as operações e condições no
 JSON e nas orientações e critérios pertinentes. Preserve a matriz RACI e contribuições
 contextuais; o perfil RACI pode declarar consultas condicionais (C*) quando
 aprovadas. Conserve o detalhe e histórico na fonte, não nas galerias principais.

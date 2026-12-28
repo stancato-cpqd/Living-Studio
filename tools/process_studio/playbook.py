@@ -295,7 +295,9 @@ def phase_focused_activity(reader, key, identifier, prefix, flow_id, description
     results = reader.flow_html(reader.index, activity, heading=False,
                                artifact_ids=focus["results"], result_text=True)
     if not results:
-        results = '<p class="phase-result-note">Sem artefato resultante previsto.</p>'
+        empty = ("Nenhum novo artefato previsto." if reader.experience.get("essentialOnly")
+                 else "Sem artefato resultante previsto.")
+        results = f'<p class="phase-result-note">{empty}</p>'
     flow_note = reader.blocks[flow_id].get("descricao")
     if flow_note == f"Fluxo informacional e condições aprovados para {identifier}.":
         flow_note = None
