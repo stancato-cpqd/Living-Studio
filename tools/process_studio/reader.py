@@ -29,7 +29,7 @@ from tools.process_studio.map_mascots import mascot_markup
 from tools.process_studio.process_map import build_map, main_flow_body, map_body, read_portraits, relationship_map_link
 from tools.process_studio.raci import matrix_body
 from tools.process_studio.preview import (
-    ARTIFACT_STATES, PROCESS_STATES, artifact_body, card, artifact_actions, artifact_action_badges, artifact_condition_legend, badge_context, artifact_input_context, artifact_result_context, artifact_action_details,
+    ARTIFACT_STATES, PROCESS_STATES, artifact_body, card, artifact_actions, artifact_action_badges, artifact_condition_legend, badge_context, artifact_input_context, artifact_result_context, artifact_action_details, RESULT_ACTION_LABELS,
     href, label, ordered_activity_artifacts, ordered_macro_artifacts, page_html, paragraph, section, segment, text_list, write_preview,
 )
 
@@ -178,6 +178,7 @@ class ProcessReader:
         raci = model.get("raci", {})
         self.accountable = raci.get("accountable", {})
         self.raci_notes = raci.get("notes", {})
+        self.raci_consulted = raci.get("consulted", {})
         self.raci_page = root / "raci.html" if self.accountable else None
         self.section_pages = {key: root / "secoes" / (segment(key) + ".html") for key in self.sections}
         self.section_pages[self.structure["abertura"]["id"]] = self.document_index
@@ -447,15 +448,24 @@ class ProcessReader:
                 kind = kind if kind in KINDS else "outro"
                 actions = artifact_action_details(artifact, activity["id"], self.operations)
                 creation = not input_text and any(item["tone"] == "created" for item in actions)
-                if input_text:
+                essential = self.experience.get("essentialOnly", False)
+                if essential:
+                    # Keep the card clean; expose formal contextual operations on demand.
+                    # The orientation and formal fiche retain the complete explanation.
+                    context = (artifact_input_context(artifact, activity["id"], self.operations)
+                               if input_text else artifact_result_context(actions))
+                    badges = ""
+                elif input_text:
                     context = artifact_input_context(artifact, activity["id"], self.operations)
-                    badges = artifact_action_badges(artifact, activity["id"], self.operations, input_text=True, compact=True)
+                    badges = artifact_action_badges(artifact, activity["id"], self.operations, input_text=True, compact=True,
+                                                    essential_only=self.experience.get("essentialOnly", False))
                 else:
-                    context = artifact_result_context(actions)
+                    context = artifact_result_context([item for item in actions if item["tone"] == "created"]
+                                                      if self.experience.get("essentialOnly") else actions)
                     badges = ""
                 operations = f'<span class="artifact-actions">{badges}</span>' if badges else ""
                 rows.append((key,
-                    f'<li class="compact-badge kind-{kind}{" is-created" if creation else ""}"><span class="artifact-row-content">'
+                    f'<li class="compact-badge kind-{kind}{" is-filled" if essential else " is-created" if creation else ""}"><span class="artifact-row-content">'
                     f'<a class="{"artifact-input-link" if input_text else "artifact-result-link"}" href="{link}"{context}>'
                     f'{artifact_icon(artifact)}<span>{escape(artifact["nome"])}</span></a>'
                     f'{operations}</span></li>'))
@@ -477,6 +487,31 @@ class ProcessReader:
         else:
             body = wrap([markup for _, markup in rows])
         return title + body + ("" if result_text or input_text else artifact_condition_legend(body))
+
+    def activity_artifact_guidance(self, activity_id):
+        """Normal-flow operations as text, separate from the artifact cards."""
+        if not self.experience.get("essentialOnly"):
+            return ""
+        items = []
+        activity = self.activities[activity_id]
+        for flow in activity.get("fluxo_artefatos", ()):
+            artifact = self.artifacts[flow["artefato_id"]]
+            for action in artifact_action_details(artifact, activity_id, self.operations):
+                for condition in action["conditions"]:
+                    if condition["flow"] != "normal":
+                        continue
+                    operation = {"consulted": "Consultar", **RESULT_ACTION_LABELS}.get(action["tone"], action["label"])
+                    context = condition["context"]
+                    qualifier = condition["condition"]
+                    if qualifier == "Sempre no escopo da atividade.":
+                        qualifier = ""
+                    if condition["conditional"]:
+                        qualifier = f"Quando aplicável: {qualifier}" if qualifier else "Quando aplicável."
+                    text = " ".join(part for part in (context, qualifier) if part)
+                    items.append(f'<li><strong>{escape(artifact["nome"])} — {escape(operation)}</strong>: {escape(text)}</li>')
+        if not items:
+            return ""
+        return '<section class="activity-artifact-guidance"><h5>Operações e condições dos artefatos</h5><ul>' + "".join(dict.fromkeys(items)) + '</ul></section>'
 
     def activity_parts(self, block_ids):
         """Separate narrative, applicability, AI guidance and artifact references."""
@@ -1326,7 +1361,9 @@ class ProcessReader:
     def focus_activity(self, aid):
         return activity_focus(self.activities[aid], self.artifacts, self.roles,
                               self.relevance.get(aid),
-                              policy=self.experience.get("activityFocus", {}).get(aid))
+                              policy=self.experience.get("activityFocus", {}).get(aid),
+                              essential_only=self.experience.get("essentialOnly", False),
+                              essential_inputs=self.experience.get("essentialInputs", {}).get(aid))
 
     def render(self, *, relationship_map=False):
         origin = ((self.process["nome"], self.index),)

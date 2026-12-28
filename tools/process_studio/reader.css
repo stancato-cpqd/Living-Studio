@@ -432,7 +432,7 @@ html:has(.release-notice:not([hidden])) { scroll-padding-top: calc(var(--studio-
 .focus-profile-label { color: var(--sg-secondary); font-size: .875rem; font-weight: 600; margin: .55rem 0 .2rem; }
 
 /* Focused artifact/role chips: type tone and explicit operation are independent.
-   The outline is the default; creation gets a subtle, theme-aware fill. */
+   Historical profiles distinguish creation; essential profiles fill every card. */
 .artifact-flow:has(> .compact-badge), .focus-profile-results:has(> .compact-badge),
 .panel ul.artifact-flow:has(> .compact-badge), .panel ul.focus-profile-results:has(> .compact-badge),
 .enabler-badge-list {
@@ -445,7 +445,8 @@ html:has(.release-notice:not([hidden])) { scroll-padding-top: calc(var(--studio-
   padding: 6px 10px; margin: 0; border: 1px solid color-mix(in srgb, currentColor 55%, var(--sg-border));
   border-radius: 8px; background: var(--sg-surface); overflow-wrap: anywhere;
 }
-.artifact-flow > li.compact-badge.is-created, .focus-profile-results > li.compact-badge.is-created {
+.artifact-flow > li.compact-badge.is-created, .focus-profile-results > li.compact-badge.is-created,
+.artifact-flow > li.compact-badge.is-filled {
   background: color-mix(in srgb, currentColor 14%, var(--sg-surface));
 }
 .compact-badge .artifact-row-content { display: flex; flex-direction: column; align-items: flex-start; gap: 0; max-width: 100%; }

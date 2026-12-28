@@ -9,10 +9,12 @@ from playwright.sync_api import sync_playwright, expect
 def verify(site):
     registry = json.loads(Path("process-content/releases.json").read_text())
     process = site / "processes" / registry["processId"].lower()
-    current = process / registry["currentVersion"]
+    newest = process / registry["currentVersion"]
+    # Keep the original badge/overflow contract under its historical revision.
+    current = process / "26.12.19"
     # Verify the exact approved wording of the selected formal version, not a
     # historical literal: editorial revisions may change the text, not the rule.
-    formal = json.loads((Path("process-content") / registry["currentVersion"] / "process.json").read_text(encoding="utf8"))
+    formal = json.loads((Path("process-content") / current.name / "process.json").read_text(encoding="utf8"))
     prd = next(row for row in formal["catalogo"]["artefatos"] if row["id"] == "ART-004")
     d1 = next(row for row in prd["interacoes"] if row["atividade_id"] == "D.1")
     prd_create = next(row for row in d1["ocorrencias"]
@@ -341,6 +343,80 @@ def verify(site):
                         else:
                             assert page.locator("#drawer").is_visible(), path
                         assert not errors, (path, errors)
+                    if newest.name == "26.12.20":
+                        page.goto((newest / "index.html").resolve().as_uri() + "?skipTour=1")
+                        experience = json.loads(Path("process-content/experience.json").read_text())
+                        selection = experience["profiles"][experience["revisions"][newest.name]]["essentialInputs"]
+                        expected_outputs = {
+                            "D.1": {"ART-011", "ART-050"},
+                            "D.2": {"ART-003", "ART-006", "ART-012"},
+                            "D.3": {"ART-012"},
+                            "D.4": {"ART-004", "ART-049", "ART-051", "ART-007"},
+                        }
+                        previous_macro = None
+                        for aid, inputs in selection.items():
+                            macro = aid.split(".")[0]
+                            if macro != previous_macro:
+                                if previous_macro is not None:
+                                    page.locator(f'[data-station-detail="{previous_macro}"] .playbook-back').click()
+                                target = page.locator(f'.playbook-phases [data-map-select="{macro}"]')
+                                expect(target).to_be_visible()
+                                target.click()
+                                previous_macro = macro
+                            section = page.locator(f'[data-search-activity="{aid}"]')
+                            section.locator(":scope > details > summary").click()
+                            ids = "links=>links.map(a=>a.href.split('/').pop().replace('.html',''))"
+                            assert section.locator(".artifact-input-link").evaluate_all(ids) == inputs, aid
+                            if aid in expected_outputs:
+                                assert set(section.locator(".artifact-result-link").evaluate_all(ids)) == expected_outputs[aid]
+                            cards = section.locator(".phase-focused-results .artifact-flow > li.compact-badge")
+                            assert cards.evaluate_all("""nodes=>nodes.every(n=>{
+                                const fill=getComputedStyle(n).backgroundColor;
+                                const sample=n.cloneNode(false);
+                                sample.classList.remove('is-filled');
+                                sample.style.display='none';
+                                n.parentElement.append(sample);
+                                const outline=getComputedStyle(sample).backgroundColor;
+                                sample.remove();
+                                return n.classList.contains('is-filled') && !n.classList.contains('is-created')
+                                    && fill!==outline && !n.querySelector('.artifact-actions')
+                                    && !!n.querySelector('a[data-badge-context]');
+                            })"""), aid
+                            assert section.locator("details[data-activity-more]").count() == 0
+                            assert section.locator(".artifact-action.action-updated").count() == 0
+                            if aid in expected_outputs:
+                                assert section.locator('[data-map-role="AN"]').count() == 0
+                                capture("discovery-2020-" + aid, section)
+                            elif aid in {"A.1", "S.2", "S.4", "S.5", "I.4", "V.2", "V.3", "V.5", "R.4", "R.5"}:
+                                capture("leitura-essencial-" + aid, section)
+                            if aid in {"A.1", "V.5", "R.5"}:
+                                expect(section.locator(".phase-focused-results")).to_contain_text("Nenhum novo artefato previsto.")
+                            if aid in {"D.1", "D.4"}:
+                                link = (section.locator('.artifact-input-link[href$="ART-002.html"]')
+                                        if aid == "D.1" else
+                                        section.locator('.artifact-result-link[href$="ART-004.html"]'))
+                                if width < 500:
+                                    link.tap()
+                                else:
+                                    link.scroll_into_view_if_needed()
+                                    page.mouse.move(0, 0)
+                                    link.hover()
+                                tooltip = page.get_by_role("tooltip")
+                                expect(tooltip).to_be_visible()
+                                if aid == "D.4":
+                                    expect(tooltip).to_contain_text("Quando aplicável")
+                                capture("tooltip-essencial-" + aid)
+                                page.keyboard.press("Escape")
+                                expect(tooltip).not_to_be_visible()
+                            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1"), aid
+                            if aid == "D.4":
+                                guidance = section.locator(".activity-artifact-guidance")
+                                guidance.locator("xpath=ancestor::details[1]/summary").click()
+                                expect(guidance).to_be_visible()
+                                expect(guidance).to_contain_text("Solução — Validar")
+                                expect(guidance).to_contain_text("Oportunidade — Atualizar")
+                            section.locator(":scope > details > summary").click()
+                        assert not errors, errors
                     page.close()
                     print(engine, theme, width, len(journey_pages), "jornadas", flush=True)
             browser.close()

@@ -3,6 +3,7 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import os
 import json
+import re
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Thread
@@ -120,7 +121,10 @@ class RelationshipMapBrowserTests(unittest.TestCase):
                                         expect(page.locator("#detail h2")).to_contain_text("D.1")
                                         expect(page.locator('#detail details[data-group="accountability"]')).to_be_visible()
                                         page.locator("#layer-only").select_option("ticket")
-                                        expect(page.locator("#counts")).to_contain_text("9/")
+                                        # Count tickets from the exact revision, not a historical catalogue.
+                                        flow = current.flow_management
+                                        ticket_count = sum(flow.is_ticket(key) for key in flow.entities)
+                                        expect(page.locator("#counts")).to_have_text(re.compile(rf"^{ticket_count}/\d+ nós · \d+/\d+ conexões visíveis$"))
                                         page.locator("#search").fill("initiative")
                                         page.locator("#matches button").first.click()
                                         expect(page.locator('#detail details[data-group="jira-representation"]')).to_be_visible()

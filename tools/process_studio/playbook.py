@@ -285,10 +285,19 @@ def phase_focused_activity(reader, key, identifier, prefix, flow_id, description
     else:
         main_roles = role_group("Quem executa", executors)
     decision_roles = role_group("Revisão e decisões", [role for role in focus["decisions"] if role != accountable])
+    if reader.experience.get("essentialOnly"):
+        primary = reader.relevance.get(identifier, {}).get("roles", {}).get("primary", [])
+        essential = list(dict.fromkeys(([accountable] if accountable else []) + primary))
+        main_roles = role_group("Papéis essenciais", essential, accountable=accountable,
+                                note=reader.raci_notes.get(identifier))
+        decision_roles = ""
+        orientation += reader.activity_artifact_guidance(identifier)
     results = reader.flow_html(reader.index, activity, heading=False,
                                artifact_ids=focus["results"], result_text=True)
     if not results:
-        results = '<p class="phase-result-note">Sem artefato resultante previsto.</p>'
+        empty = ("Nenhum novo artefato previsto." if reader.experience.get("essentialOnly")
+                 else "Sem artefato resultante previsto.")
+        results = f'<p class="phase-result-note">{empty}</p>'
     flow_note = reader.blocks[flow_id].get("descricao")
     if flow_note == f"Fluxo informacional e condições aprovados para {identifier}.":
         flow_note = None

@@ -148,7 +148,8 @@ class RelationshipMapTests(unittest.TestCase):
                             self.assertTrue(record["source"].startswith("process.json" if entry.get("blocos") else "enablers.json"))
 
     def test_preserves_operation_context_and_directed_input(self):
-        reader = self.registry.readers[self.registry.current]
+        # The historical Idea entry is intentionally preserved in its exact revision.
+        reader = self.registry.readers["26.12.19"]
         model = project(reader)
         edges = {(edge["kind"], edge["start"], edge["end"]): edge for edge in model["edges"]}
         input_edge = edges["flow", "artifact:ART-001", "activity:D.1"]
@@ -166,6 +167,18 @@ class RelationshipMapTests(unittest.TestCase):
                             for record in assignment["records"]))
         self.assertFalse(any(record["source"].startswith("raci.") for record in assignment["records"]))
         self.assertTrue(any(record["basis"] == "derived" for record in assignment["records"]))
+        revised = self.registry.readers.get("26.12.20")
+        if revised:
+            graph = project(revised)
+            revised_edges = {(edge["kind"], edge["start"], edge["end"]): edge for edge in graph["edges"]}
+            self.assertNotIn("artifact:ART-001", {node["key"] for node in graph["nodes"]})
+            initiative = revised_edges["flow", "artifact:ART-002", "activity:D.1"]
+            self.assertTrue(initiative["directed"])
+            self.assertEqual(initiative["records"][0]["fields"]["Fluxo"], "Entrada")
+            for artifact in ("ART-004", "ART-049", "ART-051", "ART-007"):
+                self.assertIn(("operation", "activity:D.4", f"artifact:{artifact}"), revised_edges)
+                for earlier in ("D.1", "D.2", "D.3"):
+                    self.assertNotIn(("operation", f"activity:{earlier}", f"artifact:{artifact}"), revised_edges)
         for version, current in self.registry.readers.items():
             graph = project(current)
             actual = {(edge["start"], edge["end"]) for edge in graph["edges"]

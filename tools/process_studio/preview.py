@@ -94,10 +94,12 @@ RESULT_ACTION_LABELS = {"created": "Criar", "updated": "Atualizar", "validated":
                         "completed": "Concluir", "published": "Publicar"}
 
 
-def artifact_action_badges(artifact, activity_id, operations=None, *, result_text=False, input_text=False, compact=False):
+def artifact_action_badges(artifact, activity_id, operations=None, *, result_text=False, input_text=False, compact=False, essential_only=False):
     markup = []
     for item in artifact_action_details(artifact, activity_id, operations):
         name, tone, conditions = item["label"], item["tone"], item["conditions"]
+        if essential_only and tone == "updated":
+            continue
         if input_text:
             if tone == "consulted":
                 if compact:
@@ -116,6 +118,8 @@ def artifact_action_badges(artifact, activity_id, operations=None, *, result_tex
             if not entries:
                 continue
             alternate = flow == "alternativo"
+            if essential_only and alternate:
+                continue
             if any(c["conditional"] or c["condition"] or c["context"] for c in entries) or alternate:
                 data = escape(json.dumps(entries, ensure_ascii=False), quote=True)
                 title = escape(f'{artifact["nome"]} · {name}', quote=True)
