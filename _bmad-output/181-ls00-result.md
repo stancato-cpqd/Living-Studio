@@ -36,3 +36,18 @@ deliberadas e permanecem abertas, não rejeições do reviewer.
 - `891ddaf`: ADR proposto e baseline estática inicial.
 - `4cd59f1`: diagnóstico local em Chromium e primeiro registro de runs.
 - `277d5be`: dez amostras por viewport e correção do registro.
+
+## Code Review
+
+### 28/12/2026
+
+Revisão BMad medium do intervalo `27ef099..b4a88b9`, com um reviewer Luna
+isolado. Um achado confirmado de baixa severidade apontou contagem incorreta
+quando `--profiles` repete um perfil; o parser agora rejeita entradas
+duplicadas.
+
+- [x] [Review][Patch] Rejeitar perfil duplicado no resumo da coleta [`tools/process_studio/diagnose_map_baseline.py:55`]
+
+Cobertura: diagnóstico, relatório, plano ADR 004, ADR 004, AGENTS.md, issue
+#181 e consumidores do diagnóstico. Sem achados restantes; sem testes
+executados. `git diff --check` passou.

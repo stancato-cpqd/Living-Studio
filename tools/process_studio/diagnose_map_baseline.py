@@ -51,6 +51,8 @@ def main():
     args = parser.parse_args()
     if args.runs < 1:
         parser.error("--runs must be at least 1")
+    if len(args.profiles) != len(set(args.profiles)):
+        parser.error("--profiles must not contain duplicates")
     if args.resume and not args.output:
         parser.error("--resume requires --output")
     if args.output and args.output.exists() and not args.resume:
