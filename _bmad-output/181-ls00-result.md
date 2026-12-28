@@ -1,41 +1,35 @@
-# LS-00 diagnostic result
+---
+title: "LS-00 — baseline local do mapa 2D"
+ticket: "#181"
+status: built
+interactive: true
+review: "medium"
+baseline_revision: "891ddafbb055ebc67811984b4f348ea234d0a4bc"
+---
 
-Status: DONE_WITH_CONCERNS
+# LS-00 — baseline local do mapa 2D
 
-## Scope
+## Verification & AC Proof
 
-Added `tools/process_studio/diagnose_map_baseline.py`, a local Chromium
-diagnostic for serialized HTML tag counts, connected DOM and template contents,
-navigation timing, and CDP encoded transfer sizes/request counts. No production
-UI, process sources, contracts, goldens, or published rendering were changed.
+| ID | Implementation (file:line) | Executed Test / Command | Observed Result |
+|---|---|---|---|
+| LS-00: diagnóstico local reproduzível | `tools/process_studio/diagnose_map_baseline.py:16`, `docs/ADR004_BASELINE_INICIAL.md:60` | `python tools/build_journey_site.py --source _bmad-output --registry process-content/releases.json --output _bmad-output/site` | Build isolado concluído: 0 jornadas, 1 processo, 8 revisões. HTML vigente de 3.068.405 bytes; 36.041 tags serializadas, 1.040 `<details>`, 132 `<template>`. |
+| LS-00: amostras desktop/mobile | `tools/process_studio/diagnose_map_baseline.py:34`, `:54`, `:59`; `docs/ADR004_BASELINE_INICIAL.md:60` | `python tools/process_studio/diagnose_map_baseline.py _bmad-output/site --runs 10` | 10 navegações por viewport; 41 requests e 4.557.356 bytes CDP codificados em cada run. DOM conectado 10.584 elementos; templates: 132, com 25.638 descendentes. Mediana/p95: desktop 1059,9/1429,5 ms; mobile 1013,2/1142,8 ms. |
+| LS-00: publicação integral, bytes comprimidos, rede lenta, cache quente e primeira interação/ficha | `docs/ADR004_BASELINE_INICIAL.md:44` | Full build e perfis de produção: NOT VERIFIED | Build com jornadas falhou na validação Windows do caminho `artifactDocuments` de Reserva de Salas. A medição usa loopback, cache desabilitado e sem throttling; não representa CDN, gzip/Brotli, caminho quente, interação ou ficha. |
+| #181: revisão do ADR, recorte e critérios finais | `docs/ADR-004-ARQUITETURA-HIBRIDA.md:1` | Revisão/aprovação do responsável: NOT VERIFIED | ADR permanece proposta. Nenhum limiar foi aprovado como resultado, e o piloto não foi homologado. |
+| #181: testes funcionais/completos, compatibilidade e aceite do piloto | `docs/Plano_Tecnico_Living_Studio_ADR004.md:262` | Testes automatizados: não adicionados nem executados | Paridade de 32 atividades/oito revisões, Chromium/WebKit completo, falhas de rede, acessibilidade e rollback permanecem NOT VERIFIED. Issue #181 continua aberta. |
 
-## Verification
+## Review
 
-- Built the isolated official registry with `python tools/build_journey_site.py
-  --source _bmad-output --registry process-content/releases.json --output
-  _bmad-output/site`: 0 journeys, 1 process, 8 versions.
-- The 10-run Chromium sample used loopback HTTP, disabled HTTP cache, and no
-  CPU/network throttling. Each run measured 41 requests and 4,557,356 CDP
-  encoded bytes. Serialized HTML is 3,068,405 bytes; connected DOM is 10,584
-  elements plus 25,638 descendants held in 132 templates.
-- Navigation `duration` by viewport (ms):
+Nível medium, dois passes. Um achado de baixa severidade apontou uma frase
+desatualizada sobre ausência de medições; a frase e o resumo antigo de três
+execuções foram corrigidos no commit `277d5be`. Sem achados restantes. A revisão
+cobriu o diagnóstico, o relatório, a fachada `ProcessReader`, o build e a
+política de CI. As limitações de journeys, rede, cache e execução CI são
+deliberadas e permanecem abertas, não rejeições do reviewer.
 
-  | Viewport | Samples | Median | p95 (nearest-rank) | Min | Max |
-  |---|---|---:|---:|---:|---:|
-  | Desktop 1440×900 | 1429.5, 1077.9, 1026.5, 1073.4, 912.5, 930.4, 903.7, 1058.5, 1077.8, 1061.2 | 1059.9 | 1429.5 | 903.7 | 1429.5 |
-  | Mobile 390×844 | 938.8, 1053.7, 1009.8, 1067.9, 931.9, 1016.6, 1065.2, 922.1, 1142.8, 989.3 | 1013.2 | 1142.8 | 922.1 | 1142.8 |
+## Commits
 
-  The earlier 3-run summary is superseded by this sample. These are local
-  load-event timings, not functional readiness.
-- Raw output: `_bmad-output/measurement-10.json`. Detailed protocol, findings,
-  and limitations are recorded in `docs/ADR004_BASELINE_INICIAL.md`.
-
-## Concerns / limitations
-
-The Windows build omitted journeys because the full build encounters the
-existing `artifactDocuments` backslash-path schema failure documented in the
-baseline. Loopback, disabled cache, no throttling, and CDP encoded byte
-accounting do not represent production CDN/gzip transfer. Slow-network behavior,
-first interaction, hot cache, full journeys, and CI remain unverified. This is
-not a complete or accepted performance baseline. No tests were added or run; the
-measurement diagnostic itself was run.
+- `891ddaf`: ADR proposto e baseline estática inicial.
+- `4cd59f1`: diagnóstico local em Chromium e primeiro registro de runs.
+- `277d5be`: dez amostras por viewport e correção do registro.
