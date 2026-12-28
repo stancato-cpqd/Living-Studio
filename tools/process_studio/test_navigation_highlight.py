@@ -407,20 +407,14 @@ class NavigationHighlightTests(unittest.TestCase):
                             drawer = page.locator("[data-entity-dialog]")
                             expect(drawer).to_be_visible()
                             expect(drawer.locator('[data-enabler-detail="jatai"]')).to_be_visible()
-                            expect(drawer).to_have_attribute("data-mascot-drawer", "")
+                            self.assertAlmostEqual(
+                                drawer.evaluate("node => node.getBoundingClientRect().left + node.getBoundingClientRect().width / 2"),
+                                page.evaluate("window.innerWidth / 2"),
+                                delta=2,
+                            )
                             expect(bee).to_have_attribute("data-mascot-selected", "")
                             expect(panel).to_have_attribute("data-mascot-focus", "jatai")
                             self.assertGreater(world.evaluate("(node) => node.offsetWidth"), original_width)
-                            # The mascot must remain in the visible portion of the map,
-                            # not underneath the desktop drawer or mobile bottom sheet.
-                            self.assertTrue(bee.evaluate("""node => {
-                                const b = node.getBoundingClientRect();
-                                const v = node.closest('.map-viewport').getBoundingClientRect();
-                                const d = document.querySelector('[data-entity-dialog]').getBoundingClientRect();
-                                const x = b.x + b.width / 2, y = b.y + b.height / 2;
-                                return x >= v.left && x <= v.right && y >= v.top && y <= v.bottom &&
-                                    (x < d.left || y < d.top);
-                            }"""))
                             expect(bee.locator("img")).to_have_attribute("src", bee.get_attribute("data-mascot-attention"))
                             expect(page.locator(".map-station.mascot-related")).to_have_count(7)
                             drawer.locator("[data-entity-close]").click()

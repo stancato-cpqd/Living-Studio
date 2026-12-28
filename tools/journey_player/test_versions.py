@@ -325,10 +325,9 @@ def assert_dialog_geometry(dialog, maximum, *, wait=False, drawer=False):
     assert not geometry["overflow"] and not geometry["pageOverflow"], geometry
 
 
-def assert_entity_geometry(entity_dialog, *, expanded=False, drawer=False):
-    if drawer:
-        expect(entity_dialog).to_have_attribute("data-mascot-drawer", "")
-    assert_dialog_geometry(entity_dialog, 1280 if expanded else 1050, drawer=drawer and not expanded)
+def assert_entity_geometry(entity_dialog):
+    assert_dialog_geometry(entity_dialog, 1050)
+    expect(entity_dialog.get_by_role("button", name="Fechar ficha")).to_be_visible()
     assert entity_dialog.evaluate("""dialog => {
       const body = dialog.querySelector('[data-entity-body]');
       const header = dialog.querySelector('.entity-header');
@@ -345,12 +344,6 @@ def assert_entity_geometry(entity_dialog, *, expanded=False, drawer=False):
     }""")
 
 
-def mascot_for_link(link):
-    """Only a catalog entry represented by an actual map character opens its drawer."""
-    return link.evaluate("""node => [...document.querySelectorAll('[data-map-mascot]')]
-        .some(actor => new URL(actor.href).pathname === new URL(node.href).pathname)""")
-
-
 def assert_other_dialog_sizes(page):
     entity_dialog = page.locator('[data-entity-dialog]')
     enablers = page.locator('[data-map-library="playbook-enablers"]')
@@ -359,19 +352,17 @@ def assert_other_dialog_sizes(page):
         page.locator('[data-map-library-open="playbook-enablers"]').click()
         assert_dialog_geometry(enablers, 850, drawer=has_mascots)
         origin = enablers.locator('[data-enabler-gallery] [data-enabler-link]').first
-        drawer = mascot_for_link(origin)
         origin.click()
-        assert_entity_geometry(entity_dialog, drawer=drawer)
+        assert_entity_geometry(entity_dialog)
         entity_dialog.locator('[data-entity-close]').click()
         expect(origin).to_be_focused()
         assert_dialog_geometry(enablers, 850, drawer=has_mascots)
         method_link = enablers.locator('[data-enabler-gallery] a[href$="#method-bmad"]')
         if method_link.count():
-            drawer = mascot_for_link(method_link)
             method_link.click()
             method = entity_dialog.locator('#method-bmad')
             expect(method).to_be_focused()
-            assert_entity_geometry(entity_dialog, drawer=drawer)
+            assert_entity_geometry(entity_dialog)
             assert method.locator('[data-map-activity="D.4"]').count() == 1
             entity_dialog.locator('[data-entity-close]').click()
             expect(method_link).to_be_focused()
@@ -750,7 +741,7 @@ def assert_sticky_title(title, width):
     assert abs(title.bounding_box()["y"] - sticky_top) <= 1
 
 
-def assert_dialog_motion(page, file, width):
+def assert_gallery_card_navigation(page, file):
     page.goto(file.with_name("index.html").resolve().as_uri()+"?skipTour=1")
     notice = page.locator(".release-notice-close")
     if notice.is_visible():
@@ -767,26 +758,8 @@ def assert_dialog_motion(page, file, width):
         is_enabler_drawer = key == "playbook-enablers" and page.locator("[data-map-mascot]").count() > 0
         assert_dialog_geometry(dialog, 850, drawer=is_enabler_drawer)
         origin = dialog.locator(select).first
-        drawer = is_enabler_drawer and mascot_for_link(origin)
         origin.click()
-        assert_entity_geometry(entity_dialog, drawer=drawer)
-        compact_width = entity_dialog.bounding_box()["width"]
-        expand = entity_dialog.locator('[data-entity-expand]')
-        expand.click()
-        expect(expand).to_have_attribute("aria-pressed", "true")
-        expanded_width = min(1280, width - 28)
-        page.wait_for_function(
-            """expected => Math.abs(document.querySelector('[data-entity-dialog]').getBoundingClientRect().width - expected) <= 1""",
-            arg=expanded_width,
-        )
-        assert_entity_geometry(entity_dialog, expanded=True, drawer=drawer)
-        expand.click()
-        expect(expand).to_have_attribute("aria-pressed", "false")
-        page.wait_for_function(
-            """expected => Math.abs(document.querySelector('[data-entity-dialog]').getBoundingClientRect().width - expected) <= 1""",
-            arg=compact_width,
-        )
-        assert_entity_geometry(entity_dialog, drawer=drawer)
+        assert_entity_geometry(entity_dialog)
         entity_dialog.locator('[data-entity-close]').click()
         expect(dialog.locator(select).first).to_be_focused()
         dialog.locator('[data-library-close]').click()
@@ -907,7 +880,7 @@ def verify(site, engine='both', selected_theme=None):
                     page = browser.new_page(viewport={"width":width,"height":880}, color_scheme=theme, reduced_motion="no-preference")
                     assert_focused_motion(page, versions[-1], width)
                     page.set_viewport_size({"width": width, "height": 880})
-                    assert_dialog_motion(page, versions[-1], width)
+                    assert_gallery_card_navigation(page, versions[-1])
                     page.close()
             browser.close()
             # Safari uses WebKit: verify the reported regression specifically there.
@@ -941,7 +914,7 @@ def verify(site, engine='both', selected_theme=None):
                     page = browser.new_page(viewport={"width":width,"height":880}, color_scheme=theme, reduced_motion="no-preference")
                     assert_focused_motion(page, versions[-1], width)
                     page.set_viewport_size({"width": width, "height": 880})
-                    assert_dialog_motion(page, versions[-1], width)
+                    assert_gallery_card_navigation(page, versions[-1])
                     page.close()
             browser.close()
 

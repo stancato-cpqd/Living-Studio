@@ -171,7 +171,6 @@
     imageState(active, 'Body');
     for (const node of stations.values()) node.classList.remove('mascot-related');
     active = null;
-    dialog?.removeAttribute('data-mascot-drawer');
   }
   function showCharacters() {
     if (visible) return;
@@ -184,7 +183,6 @@
     active = actor; actor.selected = true; actor.pressed = false;
     actor.link.setAttribute('data-mascot-selected', '');
     imageState(actor, 'Attention');
-    dialog?.setAttribute('data-mascot-drawer', '');
     const ids = new Set(actor.points.map(point => point.station));
     for (const node of stations.values()) node.classList.toggle('mascot-related', ids.has(node.dataset.station));
   }

@@ -397,18 +397,16 @@ html[data-sg-theme="light"] .map-station.is-related .station-label { --station-h
 .map-mascot-pause[aria-pressed="true"]::before { content: "▶"; font-size: 15px; }
 
 /* Keep the map visible while the shared enabler gallery/card is open. */
-.playbook-home:has([data-map-mascots]) :is(.entity-dialog[data-mascot-drawer]:not(.entity-expanded),
-  [data-map-library="playbook-enablers"]):is(dialog) {
+.playbook-home:has([data-map-mascots]) [data-map-library="playbook-enablers"]:is(dialog) {
   position: fixed; inset: 0 0 0 auto; margin: 0; border-radius: 20px 0 0 20px;
   width: min(52vw, 35rem); max-width: 100vw;
   height: 100dvh; max-height: 100dvh; min-height: 0;
 }
-.playbook-home:has([data-map-mascots]) :is(.entity-dialog[data-mascot-drawer], [data-map-library="playbook-enablers"])::backdrop {
+.playbook-home:has([data-map-mascots]) [data-map-library="playbook-enablers"]::backdrop {
   backdrop-filter: none; background: #08051355;
 }
 @media (max-width: 839px) {
-  .playbook-home:has([data-map-mascots]) :is(.entity-dialog[data-mascot-drawer]:not(.entity-expanded),
-    [data-map-library="playbook-enablers"]):is(dialog) {
+  .playbook-home:has([data-map-mascots]) [data-map-library="playbook-enablers"]:is(dialog) {
     inset: auto 0 0; border-radius: 20px 20px 0 0;
     width: 100vw; height: 50dvh; max-height: 50dvh;
   }
