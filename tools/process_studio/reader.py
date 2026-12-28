@@ -178,6 +178,7 @@ class ProcessReader:
         raci = model.get("raci", {})
         self.accountable = raci.get("accountable", {})
         self.raci_notes = raci.get("notes", {})
+        self.raci_consulted = raci.get("consulted", {})
         self.raci_page = root / "raci.html" if self.accountable else None
         self.section_pages = {key: root / "secoes" / (segment(key) + ".html") for key in self.sections}
         self.section_pages[self.structure["abertura"]["id"]] = self.document_index
@@ -449,9 +450,11 @@ class ProcessReader:
                 creation = not input_text and any(item["tone"] == "created" for item in actions)
                 if input_text:
                     context = artifact_input_context(artifact, activity["id"], self.operations)
-                    badges = artifact_action_badges(artifact, activity["id"], self.operations, input_text=True, compact=True)
+                    badges = artifact_action_badges(artifact, activity["id"], self.operations, input_text=True, compact=True,
+                                                    essential_only=self.experience.get("essentialOnly", False))
                 else:
-                    context = artifact_result_context(actions)
+                    context = artifact_result_context([item for item in actions if item["tone"] == "created"]
+                                                      if self.experience.get("essentialOnly") else actions)
                     badges = ""
                 operations = f'<span class="artifact-actions">{badges}</span>' if badges else ""
                 rows.append((key,
@@ -1326,7 +1329,8 @@ class ProcessReader:
     def focus_activity(self, aid):
         return activity_focus(self.activities[aid], self.artifacts, self.roles,
                               self.relevance.get(aid),
-                              policy=self.experience.get("activityFocus", {}).get(aid))
+                              policy=self.experience.get("activityFocus", {}).get(aid),
+                              essential_only=self.experience.get("essentialOnly", False))
 
     def render(self, *, relationship_map=False):
         origin = ((self.process["nome"], self.index),)

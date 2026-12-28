@@ -37,6 +37,20 @@ class RelevanceTests(unittest.TestCase):
                     for activity in macro["subatividades"]:
                         aid = activity["id"]
                         groups = reader.relevance[aid]
+                        if reader.experience.get("essentialOnly"):
+                            focus = reader.focus_activity(aid)
+                            part = html.split(f'data-search-activity="{aid}"', 1)[1].split("</details></li>", 1)[0]
+                            self.assertNotIn('data-activity-more=', part)
+                            self.assertNotIn('class="artifact-action action-updated', part)
+                            self.assertEqual(part.count('class="artifact-result-link"'), len(focus["results"]))
+                            self.assertEqual(part.count('class="artifact-input-link"'), len(focus["inputs"]))
+                            for art in focus["results"]:
+                                self.assertTrue(any(item["tone"] == "created" and any(c["flow"] == "normal" for c in item["conditions"])
+                                                    for item in artifact_action_details(reader.artifacts[art], aid, reader.operations)))
+                            secondary = set(groups["roles"]["secondary"]) - {reader.accountable.get(aid)}
+                            for role in secondary:
+                                self.assertNotRegex(part, f'data-map-role="{role}"[^>]*data-role-activity="{aid}"')
+                            continue
                         if reader.show_responsibility_badges:
                             # Focused map contains only result-producing artifacts and formal roles.
                             focus = reader.focus_activity(aid)

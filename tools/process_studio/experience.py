@@ -52,4 +52,4 @@ def validate_experience(model, profile):
             for state in ("travel", "attention"):
                 if state in policy:
                     asset_path(LIBRARY, character["body"].rsplit("/", 1)[0] + "/" + policy[state])
-    return {"activityFocus": profile.get("activityFocus", {}), "mascots": mascots}
+    return {"activityFocus": profile.get("activityFocus", {}), "mascots": mascots, "essentialOnly": profile.get("essentialOnly", False)}

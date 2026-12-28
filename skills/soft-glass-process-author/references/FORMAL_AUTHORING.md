@@ -33,3 +33,11 @@ python -m tools.process_studio.authoring --family CAMINHO_DA_FAMILIA --output /t
 ```
 
 Para jornada opcional em `journeys/` da pasta candidata, o comando integra com as jornadas atuais, se houver. O relatório editorial e o site estão separados; não publique ou copie esse site para produção. Validação dos schemas/links/integridade e build não prova aceite. Execute também a validação de CI aplicável (`docs/CI.md`), QA visual em Chromium/WebKit, desktop/mobile/claro/escuro, teclado e navegação. Registre bloqueios e não invente testes. Não usar scripts do kit congelado como validador de processo formal.
+
+
+Para uma revisão com leitura essencial aprovada, configure `essentialOnly`
+no perfil explicitamente vinculado à nova revisão em `experience.json`.
+Valide o conjunto de criações normais, entradas e papéis primários; não
+classifique atualização como criação. Preserve a matriz RACI e contribuições
+contextuais; o perfil RACI pode declarar consultas condicionais (C*) quando
+aprovadas. Conserve o detalhe e histórico na fonte, não nas galerias principais.

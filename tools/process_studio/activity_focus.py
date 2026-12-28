@@ -22,7 +22,7 @@ def flow_kind(flow, codes):
     return "reference"
 
 
-def activity_focus(activity, artifacts, roles, relevance=None, *, limit=3, policy=None):
+def activity_focus(activity, artifacts, roles, relevance=None, *, limit=3, policy=None, essential_only=False):
     """Partition all links without changing the catalog or relevance profile."""
     policy = policy or {}
     aid = activity["id"]
@@ -71,6 +71,27 @@ def activity_focus(activity, artifacts, roles, relevance=None, *, limit=3, polic
     # The visual cap is not a reclassification of the versioned editorial profile.
     results.sort(key=lambda key: (key not in policy.get("results", ()),
                                   key not in primary, not bool(actions[key] & {"C", "P"})))
+    if essential_only:
+        # Preserve formal operations in the catalogue; the main view shows only
+        # normal-flow creations and essential existing inputs.
+        normal = {key: {op["operacao"] for interaction in artifacts[key].get("interacoes", ())
+                        if interaction["atividade_id"] == aid
+                        for occurrence in interaction.get("ocorrencias", ())
+                        for op in occurrence.get("por_operacao", ())
+                        if op.get("fluxo_operacao", "normal") == "normal"}
+                  for key in artifact_ids}
+        results = [key for key in artifact_ids if "C" in normal[key]]
+        inputs = [key for key in artifact_ids if key in primary and key not in results
+                  and normal[key] and ("entrada" in flows[key].get("papeis_fluxo", ()) or
+                       bool(normal[key] & {"A", "U", "V"}))]
+        return {
+            "executors": [key for key in roles if key in executors],
+            "conditional_executors": [key for key in roles if key in executors - regular_executors],
+            "decisions": [key for key in roles if key in decisions - executors],
+            "other_roles": [key for key in roles if key in involved - executors - decisions],
+            "results": results, "other_results": [],
+            "inputs": inputs, "other_inputs": [], "other_artifacts": [],
+        }
     return {
         "executors": [key for key in roles if key in executors],
         "conditional_executors": [key for key in roles if key in executors - regular_executors],

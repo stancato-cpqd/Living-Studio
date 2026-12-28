@@ -9,10 +9,12 @@ from playwright.sync_api import sync_playwright, expect
 def verify(site):
     registry = json.loads(Path("process-content/releases.json").read_text())
     process = site / "processes" / registry["processId"].lower()
-    current = process / registry["currentVersion"]
+    newest = process / registry["currentVersion"]
+    # Keep the original badge/overflow contract under its historical revision.
+    current = process / "26.12.19"
     # Verify the exact approved wording of the selected formal version, not a
     # historical literal: editorial revisions may change the text, not the rule.
-    formal = json.loads((Path("process-content") / registry["currentVersion"] / "process.json").read_text(encoding="utf8"))
+    formal = json.loads((Path("process-content") / current.name / "process.json").read_text(encoding="utf8"))
     prd = next(row for row in formal["catalogo"]["artefatos"] if row["id"] == "ART-004")
     d1 = next(row for row in prd["interacoes"] if row["atividade_id"] == "D.1")
     prd_create = next(row for row in d1["ocorrencias"]
@@ -341,6 +343,31 @@ def verify(site):
                         else:
                             assert page.locator("#drawer").is_visible(), path
                         assert not errors, (path, errors)
+                    if newest.name == "26.12.20":
+                        page.goto((newest / "index.html").resolve().as_uri() + "?skipTour=1")
+                        page.locator('.playbook-phases [data-map-select="D"]').click()
+                        for aid, outputs in {
+                            "D.1": {"ART-011", "ART-050"},
+                            "D.2": {"ART-003", "ART-006", "ART-012"},
+                            "D.3": {"ART-012"},
+                            "D.4": {"ART-004", "ART-049", "ART-051", "ART-007"},
+                        }.items():
+                            section = page.locator(f'[data-search-activity="{aid}"]')
+                            section.locator(":scope > details > summary").click()
+                            assert set(section.locator(".artifact-result-link").evaluate_all(
+                                "links=>links.map(a=>a.href.split('/').pop().replace('.html',''))")) == outputs
+                            assert section.locator("details[data-activity-more]").count() == 0
+                            assert section.locator(".artifact-action.action-updated").count() == 0
+                            assert section.locator('[data-map-role="AN"]').count() == 0
+                            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
+                            capture("discovery-2020-" + aid, section)
+                            if aid == "D.4":
+                                result = section.locator('.artifact-result-link[href$="ART-004.html"]')
+                                tooltip = open_context(result)
+                                expect(tooltip).to_contain_text("Criar")
+                                page.keyboard.press("Escape")
+                            section.locator(":scope > details > summary").click()
+                        assert not errors, errors
                     page.close()
                     print(engine, theme, width, len(journey_pages), "jornadas", flush=True)
             browser.close()

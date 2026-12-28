@@ -90,11 +90,18 @@ def activity_html(reader, route, record):
     decisions = [r for r in focus["decisions"] if r not in main_roles]
     extra_roles = [r for r in focus["other_roles"] if r not in main_roles and r not in decisions]
     heading_roles = '<h5>Quem executa e quem responde</h5>' if accountable else '<h5>Quem executa</h5>'
+    if reader.experience.get("essentialOnly"):
+        main_roles = list(dict.fromkeys(([accountable] if accountable else []) +
+            reader.relevance.get(aid, {}).get("roles", {}).get("primary", [])))
+        decisions, extra_roles = [], []
+        heading_roles = '<h5>Papéis essenciais</h5>'
     responsibilities = (heading_roles + roles(main_roles) if main_roles else "")
     responsibilities += paragraph(reader.raci_notes.get(aid)) if accountable else ""
     responsibilities += '<h5>Revisão e decisões</h5>' + roles(decisions) if decisions else ""
     def artifacts(ids):
-        markup = reader.flow_html(route, activity, heading=False, artifact_ids=ids)
+        markup = reader.flow_html(route, activity, heading=False, artifact_ids=ids,
+                                  input_text=reader.experience.get("essentialOnly", False) and ids == focus["inputs"],
+                                  result_text=reader.experience.get("essentialOnly", False) and ids == focus["results"])
         return markup.removesuffix(artifact_condition_legend(markup)) if markup else ""
     inputs, results = artifacts(focus["inputs"]), artifacts(focus["results"])
     more_inputs = disclosure("Mais entradas, conforme aplicabilidade", artifacts(focus["other_inputs"]), local=True)
