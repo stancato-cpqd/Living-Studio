@@ -30,3 +30,12 @@ goldens não foram alterados.
 - A execução prévia sem `-X utf8` rodou 20 testes e falhou em `test_catalog.test_two_process_build_catalog_history_and_publication` por `UnicodeDecodeError` do encoding CP1252 do Windows. O rerun com UTF-8 terminou com 22 testes e sucesso.
 - Este commit cobre um recorte do LS-01. Projeções de artefatos/habilitadores, equivalência das 32 atividades/oito revisões e CI completo ficam pendentes. Nenhuma fonte normativa, golden, saída HTML ou contrato público foi alterado.
 - Baseline: `0e08765127baa472873babe4be16cd793270908c`. Branch: `codex/issue-181-ls01-projections`. Revisão independente medium pelo parent e PR/CI: pendentes.
+
+## Review
+
+Revisão BMad medium independente com GPT Luna: sem achados. Cobertura:
+`process_projections.py`, `reader.py`, `test_artifact_actions.py`, callers em
+`classic.py`, `playbook.py`, `changes.py`, `formal_process_views.py` e
+`relationship_projection.py`, issue #181, plano ADR 004, ADR 004, AGENTS.md e
+`docs/CI.md`. Nenhum arquivo atribuído ficou ilegível. CI do PR ainda está
+pendente.
