@@ -5,7 +5,10 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "test": "node --experimental-strip-types --test model.test.mjs"
+    "test": "node --experimental-strip-types --test model.test.mjs official.test.mjs",
+    "prepare:official": "node scripts/prepare-official.mjs",
+    "prebuild": "npm run prepare:official",
+    "pretest": "npm run prepare:official"
   },
   "keywords": [],
   "type": "module",

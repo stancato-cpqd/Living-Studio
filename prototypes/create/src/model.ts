@@ -6,7 +6,9 @@ export type TransitionInput = Omit<Transition,'id'>;
 export type ControlKind = 'start'|'end'|'decision'|'parallel-split'|'parallel-join';
 export type Control = Activity & { kind:ControlKind; macroId:string|null };
 export type Position = { id:string; x:number; y:number };
-export type Draft = { format: 'living-studio.create-experimental/3'; id: string; name: string; description: string; macros: Macro[]; transitions:Transition[]; controls:Control[]; layout:Position[] };
+export type Json = null|boolean|number|string|Json[]|{[key:string]:Json};
+export type Authoring = {processId:string;processVersion:string;sha256:string;edits:Record<string,Json>};
+export type Draft = { format: 'living-studio.create-experimental/3'; id: string; name: string; description: string; macros: Macro[]; transitions:Transition[]; controls:Control[]; layout:Position[]; authoring?:Authoring };
 export type Selection = { kind:'process' } | { kind:'macro'; id:string } | { kind:'activity'; id:string } | { kind:'control'; id:string };
 export type History = { past: Draft[]; current: Draft; future: Draft[] };
 const format = 'living-studio.create-experimental/3' as const;
@@ -59,13 +61,21 @@ export const controlKinds=Object.keys(controlLabels) as ControlKind[];
 export const allNodes=(d:Draft):Activity[]=>[...allActivities(d),...d.controls];
 export function parseDraft(raw: string): Draft {
  if(raw.length>1_000_000) throw Error('Arquivo excede 1 MB.');
- const x:unknown=JSON.parse(raw); const ids=new Set<string>();
+ const input:unknown=JSON.parse(raw);
+ const authoring=(input&&typeof input==='object'&&Object.hasOwn(input,'authoring'))?(input as {authoring:unknown}).authoring:undefined;
+ const x:unknown=authoring===undefined?input:Object.fromEntries(Object.entries(input as Record<string,unknown>).filter(([k])=>k!=='authoring')); const ids=new Set<string>();
  const str=(v:unknown,max:number,required=false):v is string=>typeof v==='string' && v.length<=max && (!required||!!v.trim());
  const common=(v:Record<string,unknown>)=>{if(!str(v.id,120,true)||ids.has(v.id)||!str(v.name,160,true)||!str(v.description,8000)) throw Error('ID duplicado ou campo inválido.');ids.add(v.id);};
  if(!((exact(x,['format','id','name','description','macros'])&&x.format===legacy)||(exact(x,['format','id','name','description','macros','transitions'])&&x.format===v2)||(exact(x,['format','id','name','description','macros','transitions','controls','layout'])&&x.format===format))||!Array.isArray(x.macros)||x.macros.length>100) throw Error('Formato experimental não reconhecido. Não importe JSONs oficiais.');
  common(x);
  for(const m of x.macros){if(!exact(m,['id','name','description','activities'])||!Array.isArray(m.activities)||m.activities.length>200) throw Error('Macroatividade inválida ou campos não suportados.');common(m);for(const a of m.activities){if(!exact(a,['id','name','description'])) throw Error('Atividade inválida ou campos não suportados.');common(a);}}
  const d:Draft={format,id:x.id as string,name:x.name as string,description:x.description as string,macros:x.macros as Macro[],transitions:[],controls:[],layout:[]};
+ if(authoring!==undefined){
+  if(x.format!==format||!exact(authoring,['processId','processVersion','sha256','edits'])||authoring.processId!==d.id||!str(authoring.processVersion,80,true)||typeof authoring.sha256!=='string'||!(/^[a-f0-9]{64}$/).test(authoring.sha256)||!authoring.edits||typeof authoring.edits!=='object'||Array.isArray(authoring.edits))throw Error('Proveniência da minuta inválida.');
+  function safe(v:unknown,depth=0):boolean{return depth<20&&(v===null||typeof v==='string'||typeof v==='boolean'||typeof v==='number'&&Number.isFinite(v)||Array.isArray(v)&&v.length<=2000&&v.every(x=>safe(x,depth+1))||!!v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).every(k=>!['__proto__','constructor','prototype'].includes(k)&&safe((v as Record<string,unknown>)[k],depth+1)));}
+  if(!safe(authoring.edits)||Object.keys(authoring.edits).length>3000)throw Error('Propriedades da minuta inválidas.');
+  d.authoring=authoring as Authoring;
+ }
  if(x.format===legacy)return d;
  if(!Array.isArray(x.transitions)||x.transitions.length>2000)throw Error('Lista de transições inválida.');
  if(x.format===format){
@@ -220,5 +230,7 @@ export function changes(base:Draft,d:Draft){
  const entityChanges=[...after].flatMap(([id,v])=>!before.has(id)?[{id,name:v.name,kind:'Criado'}]:before.get(id)?.value!==v.value?[{id,name:v.name,kind:'Editado'}]:[]).concat([...before].filter(([id])=>!after.has(id)).map(([id,v])=>({id,name:v.name,kind:'Removido'})));
  const sortedLayout=(p:Draft)=>JSON.stringify([...p.layout].sort((a,b)=>a.id.localeCompare(b.id)));
  const layout=sortedLayout(base)!==sortedLayout(d)?[{id:'@layout',name:'Posicionamento do canvas',kind:'Layout alterado'}]:[];
- return [...edgeChanges,...entityChanges,...layout];
+ const editsBefore=base.authoring?.edits??{},editsAfter=d.authoring?.edits??{};
+ const propertyChanges=[...new Set([...Object.keys(editsBefore),...Object.keys(editsAfter)])].filter(k=>JSON.stringify(editsBefore[k])!==JSON.stringify(editsAfter[k])).map(k=>({id:'property:'+k,name:k.replaceAll('::',' · '),kind:'Propriedade editada'}));
+ return [...edgeChanges,...entityChanges,...layout,...propertyChanges];
 }

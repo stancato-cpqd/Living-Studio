@@ -26,3 +26,26 @@ Catálogos, RACI, validação canônica Python, publicação e governança não 
 - 15 testes automatizados aprovados: operações originais, migrações, round trip /3, integridade de transições, controles, movimentação e reordenação, duplicação, exclusão em cascata, desfazer e refazer, layout determinístico e posições persistidas.
 - Typecheck e build Vite aprovados (aviso de bundler sobre diretiva use client da biblioteca, sem falha).
 - Chromium: criação de decisão, movimentação, reordenação, duplicação, exclusão e desfazer; posição arrastada de (320,0) para (403,133), salva, recarregada e recuperada. Canvas final do exemplo com 14 nós e 17 transições renderizadas. Matriz mobile/teclado e regressão geral ainda pendentes.
+
+## Integração de autoria oficial — etapas 2 e 3
+
+A homologação abre o processo Desenvolver Software a partir da revisão vigente no checkout do PR (26.12.19; 7 macroatividades, 32 atividades). Não confundir a base fixa da minuta com a vigência de uma main que avançou depois do ponto de origem da branch. A ferramenta usa a fonte oficial `process-content/releases.json`, o `process.json` da revisão e extensões, sem alterá-las.
+
+### Contrato e reprodução
+
+- `scripts/generate_official.py` usa `adapter.adapt`, classificação de artefatos, correções editoriais e `activity_focus` do core Python para validar a fonte inteira e projetar dados de autoria, sem imagens Base64, blocos históricos nem credenciais. Inclui extensão RACI, ganhos e orientações de habilitadores, métodos, guias (Markdown fonte), FLSA, relevância e classificação de operações.
+- `npm run prepare:official` gera o pacote de consumo em `public/official/` a partir do checkout do Living Studio; `npm test` e `npm run build` preparam a fonte automaticamente. Em checkout isolado da homologação, o pacote gerado acompanha o Site. Não manter cópia derivada no repositório principal.
+- Versão do contrato, processo, revisão, hashes SHA-256 por arquivo de origem e hash do pacote verificado pelo adaptador TypeScript estático. A interface `OfficialRepository` permite substituir a porta de leitura por API futura. Um manifesto inconsistente ou arquivo adulterado falha fechado; o exemplo fictício permanece disponível.
+- O BPMN oficial (23 nós, 24 conexões) é referência visual. O fluxo da minuta é diferente e inicia sem transições entre subatividades; não inferimos fluxo a partir de ordenação, artefatos ou do BPMN macro. Relações formais macro podem ser propostas no inspetor, mas não reescrevem o BPMN automaticamente.
+
+### Propriedades
+
+- Inspeção das 32 atividades com aplicabilidade, referências contextuais, orientações em blocos de origem, RACI (A e nota editáveis; R/R* da projeção canônica, não fabricamos C/I), vínculos de artefatos, direção informacional, ocorrências, operações, condições e responsabilidades, ganhos de habilitadores, guias e contextos Jira/FLSA.
+- Fichas de catálogo de papéis, artefatos, habilitadores e seus métodos, guias e técnicas (incluindo texto Markdown) e entidades de gestão de fluxo. Campos de referência estrutural do catálogo FLSA ficam protegidos; vínculos de contexto são editáveis. Jataí: ganho e orientação do processo permanecem separados, por referência ao bloco original.
+- Minuta mantém somente alterações editoriais sobre o pacote de origem, identidade/revisão/hash, hierarquia e fluxo de trabalho experimental; undo/redo, diff, salvar local e exportar/importar. Rejeita revisão divergente, referências inválidas e exclusão de registros oficiais sem resolução de dependências. Não materializa um pacote normativo, nem altera fontes, vigência, workflow Jira ou core.
+- Limites: catálogo e registros oficiais existentes editáveis no recorte descrito; criação de definições completas de novas entidades, C/I não formalizados, materialização bidirecional, recálculo Python de RACI após edição, edição integral de regras/workflows, prévia canônica e autorização/persistência compartilhada ficam para incrementos próprios. Posições e fluxos da minuta não reconstroem o BPMN original. Validação das alterações é experimental, não aprovação normativa.
+
+### Evidências
+
+- 22 testes Node aprovados: regressão anterior (15) e 7 adicionais para integridade de manifesto, 32 inspetores e catálogos, alteração/undo/redo, round-trip, RACI, artefatos, guia, FLSA, rejeição de referências e bases inválidas, defesa de exclusão oficial e adaptador estático.
+- Fonte real passou no adaptador Python do repositório; typecheck e build Vite aprovados. Chromium confirmou carregamento, edição de A na RACI e recuperação após recarga, edição de ganho Jataí, catálogo, ficha do guia e renderização BPMN com 23 nós/24 arestas. Regressão completa e matriz mobile/teclado não verificadas localmente.
