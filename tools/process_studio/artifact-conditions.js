@@ -89,6 +89,8 @@
   let tabIntent = false;
   let keyboardBadge = null;
   let suppressPoint = null;
+  let lastMousePoint = null;
+  let hoverDismissed = false;
   const responsibilitySelector = '[data-responsibility]';
   const contributionSelector = '[data-role-contribution]';
   const roleSelector = '[data-role-responsibility], [data-badge-context]';
@@ -165,6 +167,15 @@
   }
   function handlePointerHover(event) {
     if (event.pointerType !== 'mouse') return;
+    const point = [event.clientX, event.clientY];
+    const moved = !lastMousePoint || point.some((value, i) => value !== lastMousePoint[i]);
+    // Closing a top-layer popover can itself produce pointerover events on
+    // the newly exposed badge. Escape must stay dismissed until mouse motion.
+    if (hoverDismissed) {
+      if (event.type !== 'pointermove' || !moved) return;
+      hoverDismissed = false;
+    }
+    lastMousePoint = point;
     if (suppressPoint) {
       if (event.clientX === suppressPoint[0] && event.clientY === suppressPoint[1]) return;
       suppressPoint = null;
@@ -180,6 +191,7 @@
   document.addEventListener('pointermove', handlePointerHover);
   document.addEventListener('pointerdown', event => {
     tabIntent = false;
+    hoverDismissed = false;
     suppressPoint = [event.clientX, event.clientY];
     touchRole = event.pointerType === 'touch' ? event.target.closest?.(roleSelector) : null;
     if (!(touchRole && touchRole === activeBadge) &&
@@ -244,11 +256,14 @@
     if (badge) showResponsibility(badge, {keyboard: badge === document.activeElement});
     else if (!tooltip?.contains(event.target)) dismissResponsibility();
   });
-  document.addEventListener('keydown', event => {
+  window.addEventListener('keydown', event => {
     tabIntent = event.isTrusted && event.key === 'Tab';
+    if (tabIntent) hoverDismissed = false;
     if (event.key !== 'Escape' || !activeBadge) return;
     event.preventDefault();
-    event.stopPropagation();
+    // The contextual tooltip is the innermost disclosure, before map shortcuts.
+    event.stopImmediatePropagation();
+    hoverDismissed = true;
     dismissResponsibility();
   }, true);
   document.addEventListener('keyup', event => {

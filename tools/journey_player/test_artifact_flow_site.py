@@ -363,6 +363,7 @@ def verify(site):
                                 expect(target).to_be_visible()
                                 target.click()
                                 previous_macro = macro
+                                capture("macroatividade-" + macro, page.locator(f'[data-station-detail="{macro}"]'))
                             section = page.locator(f'[data-search-activity="{aid}"]')
                             section.locator(":scope > details > summary").click()
                             ids = "links=>links.map(a=>a.href.split('/').pop().replace('.html',''))"
@@ -396,6 +397,13 @@ def verify(site):
                                     results = section.locator(".artifact-result-link").evaluate_all(ids)
                                     assert results.count("ART-007") == results.count("ART-008") == 1
                                     assert not set(results) & set(inputs)
+                                    link = section.locator('.artifact-result-link[href$="ART-007.html"]')
+                                    tooltip = open_context(link)
+                                    expect(tooltip).to_contain_text("Criar")
+                                    expect(tooltip).to_contain_text("Quando aplicável")
+                                    capture("tooltip-epico-A2")
+                                    page.keyboard.press("Escape")
+                                    expect(tooltip).not_to_be_visible()
                                 if aid in {"V.1", "V.5", "R.3"}:
                                     assert section.locator('[data-map-role="DEV"]').count() == 1
                                 if aid == "R.5":
