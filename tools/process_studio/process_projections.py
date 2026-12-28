@@ -2,6 +2,8 @@
 
 import unicodedata
 
+from tools.process_studio.activity_focus import DECISION_TYPES, RESULT_OPERATIONS
+
 
 def fold(text):
     """Normalize text for accent-insensitive catalog matching."""
@@ -69,3 +71,16 @@ def contextual_role_descriptions(catalog, macro_index, blocks, roles):
                 for key in names.get(fold(row[0]), ()):
                     result.setdefault(macro_key, {}).setdefault(key, row[1])
     return result
+
+
+def result_responsibilities(role_badges, operations, role_id, activity_id, artifact_id, *, input_only=False):
+    """Select exact role assignments relevant to an artifact input or result."""
+    codes = {"U", "V"} if input_only else RESULT_OPERATIONS
+    names = {operations.get(code, {}).get("nome", code) for code in codes}
+    groups = role_badges.get(role_id, {}).get(activity_id, {}).get(artifact_id, {})
+    return {
+        kind: [row for row in rows if row["operation"] in names]
+        for kind, rows in groups.items()
+        if (kind == "executa" or kind in DECISION_TYPES)
+        and any(row["operation"] in names for row in rows)
+    }

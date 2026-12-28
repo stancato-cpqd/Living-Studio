@@ -12,7 +12,7 @@ from urllib.parse import quote
 
 from tools.process_studio.artifact_types import artifact_icon, KINDS
 from tools.process_studio.classic import contain_links, macro_blocks, process_index
-from tools.process_studio.activity_focus import activity_focus, RESULT_OPERATIONS, DECISION_TYPES
+from tools.process_studio.activity_focus import activity_focus
 from tools.process_studio.responsibilities import LABELS, badges as responsibility_badges
 from tools.process_studio.adapter import ProcessInputError, read_process
 from tools.character_library import LIBRARY, asset_path, process_role_characters
@@ -36,6 +36,7 @@ from tools.process_studio.process_projections import (
     activity_parts as project_activity_parts,
     contextual_role_descriptions,
     fold,
+    result_responsibilities as project_result_responsibilities,
 )
 
 
@@ -814,16 +815,11 @@ class ProcessReader:
         )
 
     def result_responsibilities(self, role_id, activity_id, artifact_id, *, input_only=False):
-        """Exact, formal result assignments for all three reading perspectives."""
-        codes = {"U", "V"} if input_only else RESULT_OPERATIONS
-        names = {self.operations.get(code, {}).get("nome", code) for code in codes}
-        groups = self.role_badges.get(role_id, {}).get(activity_id, {}).get(artifact_id, {})
-        return {
-            kind: [row for row in rows if row["operation"] in names]
-            for kind, rows in groups.items()
-            if (kind == "executa" or kind in DECISION_TYPES)
-            and any(row["operation"] in names for row in rows)
-        }
+        """Compatibility facade for the exact artifact responsibility projection."""
+        return project_result_responsibilities(
+            self.role_badges, self.operations, role_id, activity_id, artifact_id,
+            input_only=input_only,
+        )
 
     @staticmethod
     def profile_disclosure(title, body):

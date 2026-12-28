@@ -9,6 +9,7 @@ from tools.process_studio.artifact_types import KINDS, artifact_icon
 from tools.process_studio.preview import artifact_actions, ordered_activity_artifacts, ordered_macro_artifacts
 from tools.process_studio.process_projections import (
     activity_block_order, activity_parts, contextual_role_descriptions,
+    result_responsibilities,
 )
 from tools.process_studio.reader import ProcessReader
 from tools.process_studio.playbook import phase_detail
@@ -49,6 +50,29 @@ class ArtifactActionsTests(unittest.TestCase):
         catalog = {"responsabilidades_contextuais_macro": {"M": {"AT": "Catálogo"}}}
         self.assertEqual(contextual_role_descriptions(catalog, macro_index, blocks, roles),
                          {"M": {"AT": "Catálogo"}})
+
+    def test_artifact_responsibility_projection_filters_inputs_and_results(self):
+        operations = {"C": {"nome": "Criar"}, "U": {"nome": "Utilizar"},
+                      "V": {"nome": "Validar"}, "P": {"nome": "Publicar"}}
+        role_badges = {"AT": {"A.1": {"PEDIDO": {
+            "executa": [
+                {"operation": "Criar"},
+                {"operation": "Utilizar"},
+                {"operation": "Validar"},
+            ],
+            "revisa_avalia": [{"operation": "Validar"}],
+            "informa": [{"operation": "Publicar"}],
+        }}}}
+        self.assertEqual(result_responsibilities(role_badges, operations, "AT", "A.1", "PEDIDO"), {
+            "executa": [{"operation": "Criar"}, {"operation": "Validar"}],
+            "revisa_avalia": [{"operation": "Validar"}],
+        })
+        self.assertEqual(result_responsibilities(
+            role_badges, operations, "AT", "A.1", "PEDIDO", input_only=True,
+        ), {
+            "executa": [{"operation": "Utilizar"}, {"operation": "Validar"}],
+            "revisa_avalia": [{"operation": "Validar"}],
+        })
 
     def test_legacy_and_explicit_operations(self):
         artifact = {"interacoes": [
