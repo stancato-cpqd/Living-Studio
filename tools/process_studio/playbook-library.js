@@ -64,7 +64,7 @@
   const entityDialogHeading = entityDialog.querySelector('[data-entity-heading]');
   const entityDialogBody = entityDialog.querySelector('[data-entity-body]');
   const entityDialogBack = entityDialog.querySelector('[data-entity-back]');
-  const entityDialogExpand = entityDialog.querySelector('[data-entity-expand]');
+  const entityDialogNavigation = entityDialog.querySelector('.entity-header-navigation');
   const breadcrumb = entityDialog.querySelector('.entity-trail');
   const entityRoutes = new Map([...home.querySelectorAll('template[data-entity-route]')]
     .map(template => [new URL(template.dataset.entityRoute, processRoot).pathname, template]));
@@ -100,7 +100,7 @@
     entityDialog.setAttribute('aria-labelledby', title.id);
     entityDialogHeading.replaceChildren(entry.heading);
     entityDialogBody.replaceChildren(entry.article);
-    entityDialogBack.hidden = breadcrumb.hidden = entityTrail.length < 2;
+    entityDialogNavigation.hidden = entityDialogBack.hidden = breadcrumb.hidden = entityTrail.length < 2;
     const crumbs = entityTrail.map((item, index) => {
       const crumb = document.createElement('li');
       crumb.textContent = item.heading.querySelector('[data-entity-title]').textContent;
@@ -161,12 +161,6 @@
     showEntity(entityTrail.at(-1));
   }
 
-  function expandEntity(expanded) {
-    entityDialog.classList.toggle('entity-expanded', expanded);
-    entityDialogExpand.setAttribute('aria-pressed', String(expanded));
-    entityDialogExpand.textContent = expanded ? 'Reduzir ficha' : 'Expandir ficha';
-  }
-
   function closeEntity(restore = true) {
     if (!restore) entityOrigin = null;
     if (entityDialog.open) entityDialog.close();
@@ -176,7 +170,6 @@
     entityTrail.pop();
     showEntity(entityTrail.at(-1), {restoring: true});
   });
-  entityDialogExpand.addEventListener('click', () => expandEntity(!entityDialog.classList.contains('entity-expanded')));
   entityDialog.querySelector('[data-entity-close]').addEventListener('click', () => closeEntity());
   entityDialog.addEventListener('click', event => {
     if (event.target !== entityDialog) return;
@@ -190,7 +183,6 @@
     entityTrail.length = 0;
     entityDialogHeading.replaceChildren();
     entityDialogBody.replaceChildren();
-    expandEntity(false);
     if (!origin?.link.isConnected) return;
     const restoreOrigin = () => {
       origin.link.focus({preventScroll: true});

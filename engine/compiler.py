@@ -105,4 +105,6 @@ def prepare_compiler(selection, workspace, shared_characters=()):
             install_v1_2_schema(destination / "kit/contracts/scenario.schema.json")
             with (runtime / "src/app.css").open("ab") as css:
                 css.write(b"\n" + (ROOT / "design-system/narrator.css").read_bytes())
+        subprocess.run(["git", "apply", str(ROOT / "engine/artifact-document-paths.patch")],
+                       cwd=destination, check=True)
     return destination / "kit/authoring/author_package.py"

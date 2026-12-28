@@ -860,13 +860,16 @@ def entity_dialog():
     return """
 <dialog class="playbook-search playbook-library entity-dialog" data-entity-dialog aria-label="Ficha contextual">
   <header class="entity-header">
-    <div class="entity-toolbar">
-      <button type="button" data-entity-back aria-label="Voltar à ficha anterior" hidden>‹ Voltar</button>
-      <button type="button" data-entity-expand aria-pressed="false">Expandir ficha</button>
-      <button type="button" data-entity-close>Fechar ficha</button>
+    <div class="entity-header-main">
+      <div data-entity-heading></div>
+      <button type="button" class="entity-close" data-entity-close aria-label="Fechar ficha" title="Fechar ficha">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
     </div>
-    <nav aria-label="Percurso das fichas" class="entity-trail" hidden><ol></ol></nav>
-    <div data-entity-heading></div>
+    <div class="entity-header-navigation">
+      <button type="button" data-entity-back aria-label="Voltar à ficha anterior" hidden>‹ Voltar</button>
+      <nav aria-label="Percurso das fichas" class="entity-trail" hidden><ol></ol></nav>
+    </div>
   </header>
   <div class="entity-body" data-entity-body></div>
 </dialog>"""

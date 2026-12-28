@@ -1,0 +1,22 @@
+diff --git a/kit/library/package.py b/kit/library/package.py
+--- a/kit/library/package.py
++++ b/kit/library/package.py
+@@ -35,6 +35,6 @@
+         tmp=Path(tmp); refs={}
+         for i,(eid,source) in enumerate(docs.items()):
+             original=Path(s['artifactDocuments'][eid]).name
+             if not re.fullmatch(r'[A-Za-z0-9_.-]{1,100}\.md',original): original='document.md'
+-            folder=tmp/str(i);folder.mkdir();path=folder/original;path.write_text(source,encoding='utf-8');refs[eid]=str(path.relative_to(root))
++            folder=tmp/str(i);folder.mkdir();path=folder/original;path.write_text(source,encoding='utf-8');refs[eid]=path.relative_to(root).as_posix()
+         s={**s,'artifactDocuments':refs}
+diff --git a/kit/dist/skill-expanded/soft-glass-journey-author/assets/kit/library/package.py b/kit/dist/skill-expanded/soft-glass-journey-author/assets/kit/library/package.py
+--- a/kit/dist/skill-expanded/soft-glass-journey-author/assets/kit/library/package.py
++++ b/kit/dist/skill-expanded/soft-glass-journey-author/assets/kit/library/package.py
+@@ -35,6 +35,6 @@
+         tmp=Path(tmp); refs={}
+         for i,(eid,source) in enumerate(docs.items()):
+             original=Path(s['artifactDocuments'][eid]).name
+             if not re.fullmatch(r'[A-Za-z0-9_.-]{1,100}\.md',original): original='document.md'
+-            folder=tmp/str(i);folder.mkdir();path=folder/original;path.write_text(source,encoding='utf-8');refs[eid]=str(path.relative_to(root))
++            folder=tmp/str(i);folder.mkdir();path=folder/original;path.write_text(source,encoding='utf-8');refs[eid]=path.relative_to(root).as_posix()
+         s={**s,'artifactDocuments':refs}

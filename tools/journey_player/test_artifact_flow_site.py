@@ -237,9 +237,8 @@ def verify(site):
                     expect(role_dialog.locator('[data-entity-title]')).to_have_text("PRD")
                     expect(role_dialog.locator('[aria-current="page"]')).to_have_text("PRD")
                     assert page.locator("dialog[open]").count() == 1
-                    role_dialog.locator('[data-entity-expand]').click()
-                    expect(role_dialog.locator('[data-entity-expand]')).to_have_attribute("aria-pressed", "true")
-                    capture("fichas-percurso-expandido")
+                    expect(role_dialog.get_by_role("button", name="Fechar ficha")).to_be_visible()
+                    capture("fichas-percurso")
                     role_dialog.locator('[data-entity-back]').click()
                     expect(operation).to_be_focused()
                     operation.press("Enter")

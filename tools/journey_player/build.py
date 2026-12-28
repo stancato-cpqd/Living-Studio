@@ -2,6 +2,7 @@
 import base64
 from html import escape
 import json
+import os
 from pathlib import Path, PurePosixPath
 from posixpath import relpath
 import re
@@ -89,7 +90,8 @@ def compile_journey(path, workspace, flow=None):
             [sys.executable, str(compiler), str(compiler_input), "--package",
              str(work / "validated.journey.json"), "--report", str(report),
              "--preview", str(preview)],
-            capture_output=True, text=True,
+            capture_output=True, text=True, encoding="utf-8",
+            env={**os.environ, "PYTHONUTF8": "1"},
         )
         if result.returncode:
             raise ValueError(result.stderr.strip() or result.stdout.strip() or "Falha no compilador")
