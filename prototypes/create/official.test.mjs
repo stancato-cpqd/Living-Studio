@@ -60,3 +60,37 @@ test('catalog roles and activities use a verified static read adapter; rejects c
   await assert.rejects(()=>new StaticOfficialRepository('/').load(),/Integridade/);
  }finally{globalThis.fetch=prior;}
 });
+
+import {entries,links,saveRecord,saveLinks,removeRecord,validateCatalogs,defaultArtifact,requiredRoles,enablerContext} from './src/catalogs.ts';
+import {blank,addMacro,addActivity,catalogTypes} from './src/model.ts';
+test('official catalog association projection preserves every artifact, guide and gain',()=>{
+ for(const m of base.macros)for(const a of m.activities){
+  const fs=fields({kind:'activity',id:a.id});
+  assert.deepEqual(links(p,base,a.id,'artifacts').map(l=>l.detail),fs.find(f=>f.key.endsWith('::artifactLinks')).value);
+  assert.deepEqual(links(p,base,a.id,'guides').map(l=>l.entityId),fs.find(f=>f.key.endsWith('::guias')).value);
+  assert.ok(links(p,base,a.id,'roles').some(l=>l.entityId===p.extensions.raci.accountable[a.id]));
+  for(const [id,gain] of Object.entries(p.extensions.enablers.ganhos[a.id]??{}))assert.equal(links(p,base,a.id,'enablers').find(l=>l.entityId===id).description,gain);
+ }
+ assert.ok(enablerContext(p,base,'D.4','jatai'));assert.equal(links(p,base,'D.4','enablers').find(l=>l.entityId==='jatai').description,'');
+ assert.ok(links(p,base,'D.1','enablers').some(l=>l.entityId==='ai-assisted'));
+});
+test('four catalog types can be registered and associated, saved, undone and removed safely',()=>{
+ let d=base;for(const kind of catalogTypes){const id='new-'+kind;const record={kind,id,name:'Novo '+kind,description:'Descrição',content:'Conteúdo'};d=saveRecord(p,d,record);assert.ok(entries(p,d,kind).some(r=>r.id===id));const l={entityId:id,description:'Contexto específico',...(kind==='artifacts'?{detail:defaultArtifact(id,'entrada','U')}:{})};d=saveLinks(p,d,'D.1',kind,[...links(p,d,'D.1',kind),l]);assert.throws(()=>removeRecord(p,d,kind,id),/Desassocie/);assert.equal(links(p,d,'D.1',kind).find(r=>r.entityId===id).description,'Contexto específico');}
+ validateCatalogs(d,p);assert.deepEqual(parseDraft(JSON.stringify(d)),d);assert.deepEqual(undo(commit(history(base),d)).current,base);
+ for(const kind of catalogTypes){const id='new-'+kind;d=saveLinks(p,d,'D.1',kind,links(p,d,'D.1',kind).filter(l=>l.entityId!==id));d=removeRecord(p,d,kind,id);assert.ok(!entries(p,d,kind).some(r=>r.id===id));}
+ assert.throws(()=>removeRecord(p,d,'enablers','jatai'),/oficial/);
+});
+test('new process catalog, orphan prevention, required role integrity and node cleanup',()=>{
+ let [d,m]=addMacro(blank());let a;[d,a]=addActivity(d,m.id);
+ d=saveRecord(null,d,{kind:'roles',id:'role-1',name:'Papel',description:'',content:''});
+ d=saveRecord(null,d,{kind:'artifacts',id:'artifact-1',name:'Artefato',description:'',content:''});
+ const detail=defaultArtifact('artifact-1','saida','C');detail.ocorrencias[0].papel_ids=['role-1'];
+ d=saveLinks(null,d,a.id,'artifacts',[{entityId:'artifact-1',description:'',detail}]);
+ assert.ok(requiredRoles(null,d,a.id).has('role-1'));assert.throws(()=>saveLinks(null,d,a.id,'roles',[]),/necessário/);assert.throws(()=>removeRecord(null,d,'roles','role-1'),/Desassocie/);
+ assert.throws(()=>saveLinks(null,d,a.id,'guides',[{entityId:'missing',description:''}]));
+ d=removeNode(d,a.id);assert.equal(d.catalogs.links.length,0);validateCatalogs(d,null);
+});
+test('legacy edits remain projected and new roles are selectable in RACI',()=>{
+ const f=find({kind:'activity',id:'D.2'},'gain:jatai');const edited=setField(base,p,f,'Ganho anterior');assert.equal(links(p,edited,'D.2','enablers').find(l=>l.entityId==='jatai').description,'Ganho anterior');
+ let d=saveRecord(p,base,{kind:'roles',id:'new-a',name:'Responsável',description:'',content:''});const acc=fieldsFor(p,{kind:'activity',id:'D.1'},d).flatMap(g=>g.fields).find(f=>f.key.endsWith('::accountable'));d=setField(d,p,acc,'new-a');assert.ok(requiredRoles(p,d,'D.1').has('new-a'));assert.throws(()=>removeRecord(p,d,'roles','new-a'));validateOfficialDraft(d,p);
+});

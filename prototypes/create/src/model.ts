@@ -8,7 +8,12 @@ export type Control = Activity & { kind:ControlKind; macroId:string|null };
 export type Position = { id:string; x:number; y:number };
 export type Json = null|boolean|number|string|Json[]|{[key:string]:Json};
 export type Authoring = {processId:string;processVersion:string;sha256:string;edits:Record<string,Json>};
-export type Draft = { format: 'living-studio.create-experimental/3'; id: string; name: string; description: string; macros: Macro[]; transitions:Transition[]; controls:Control[]; layout:Position[]; authoring?:Authoring };
+export type CatalogType = "enablers"|"roles"|"artifacts"|"guides";
+export type CatalogRecord = {kind:CatalogType;id:string;name:string;description:string;content:string};
+export type CatalogLink = {entityId:string;description:string;detail?:Json};
+export type CatalogState = {records:CatalogRecord[];links:{targetId:string;kind:CatalogType;items:CatalogLink[]}[]};
+export const catalogTypes:CatalogType[]=["enablers","roles","artifacts","guides"];
+export type Draft = { format: 'living-studio.create-experimental/3'; id: string; name: string; description: string; macros: Macro[]; transitions:Transition[]; controls:Control[]; layout:Position[]; authoring?:Authoring; catalogs?:CatalogState };
 export type Selection = { kind:'process' } | { kind:'macro'; id:string } | { kind:'activity'; id:string } | { kind:'control'; id:string };
 export type History = { past: Draft[]; current: Draft; future: Draft[] };
 const format = 'living-studio.create-experimental/3' as const;
@@ -63,7 +68,8 @@ export function parseDraft(raw: string): Draft {
  if(raw.length>1_000_000) throw Error('Arquivo excede 1 MB.');
  const input:unknown=JSON.parse(raw);
  const authoring=(input&&typeof input==='object'&&Object.hasOwn(input,'authoring'))?(input as {authoring:unknown}).authoring:undefined;
- const x:unknown=authoring===undefined?input:Object.fromEntries(Object.entries(input as Record<string,unknown>).filter(([k])=>k!=='authoring')); const ids=new Set<string>();
+ const catalogs=input&&typeof input==='object'&&Object.hasOwn(input,'catalogs')?(input as {catalogs:unknown}).catalogs:undefined;
+ const x:unknown=input&&typeof input==='object'&&!Array.isArray(input)?Object.fromEntries(Object.entries(input).filter(([k])=>k!=='authoring'&&k!=='catalogs')):input; const ids=new Set<string>();
  const str=(v:unknown,max:number,required=false):v is string=>typeof v==='string' && v.length<=max && (!required||!!v.trim());
  const common=(v:Record<string,unknown>)=>{if(!str(v.id,120,true)||ids.has(v.id)||!str(v.name,160,true)||!str(v.description,8000)) throw Error('ID duplicado ou campo inválido.');ids.add(v.id);};
  if(!((exact(x,['format','id','name','description','macros'])&&x.format===legacy)||(exact(x,['format','id','name','description','macros','transitions'])&&x.format===v2)||(exact(x,['format','id','name','description','macros','transitions','controls','layout'])&&x.format===format))||!Array.isArray(x.macros)||x.macros.length>100) throw Error('Formato experimental não reconhecido. Não importe JSONs oficiais.');
@@ -75,6 +81,13 @@ export function parseDraft(raw: string): Draft {
   function safe(v:unknown,depth=0):boolean{return depth<20&&(v===null||typeof v==='string'||typeof v==='boolean'||typeof v==='number'&&Number.isFinite(v)||Array.isArray(v)&&v.length<=2000&&v.every(x=>safe(x,depth+1))||!!v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).every(k=>!['__proto__','constructor','prototype'].includes(k)&&safe((v as Record<string,unknown>)[k],depth+1)));}
   if(!safe(authoring.edits)||Object.keys(authoring.edits).length>3000)throw Error('Propriedades da minuta inválidas.');
   d.authoring=authoring as Authoring;
+ }
+ if(catalogs!==undefined){
+  if(x.format!==format||!exact(catalogs,['records','links'])||!Array.isArray(catalogs.records)||!Array.isArray(catalogs.links)||catalogs.records.length>1000||catalogs.links.length>4000)throw Error('Catálogos inválidos.');
+  const keys=new Set<string>(), targets=new Set(d.macros.flatMap(m=>[m.id,...m.activities.map(a=>a.id)])), groups=new Set<string>();
+  for(const r of catalogs.records){if(!exact(r,['kind','id','name','description','content'])||!catalogTypes.includes(r.kind as CatalogType)||!str(r.id,120,true)||!str(r.name,160,true)||!str(r.description,12000)||!str(r.content,12000)||keys.has(r.kind+':'+r.id))throw Error('Registro de catálogo inválido ou duplicado.');keys.add(r.kind+':'+r.id);}
+  for(const l of catalogs.links){if(!exact(l,['targetId','kind','items'])||typeof l.targetId!=='string'||!targets.has(l.targetId)||!catalogTypes.includes(l.kind as CatalogType)||!Array.isArray(l.items)||l.items.length>1000||groups.has(l.targetId+':'+l.kind))throw Error('Grupo de associações inválido.');groups.add(l.targetId+':'+l.kind);const seen=new Set<string>();for(const i of l.items){if(!(exact(i,['entityId','description'])||exact(i,['entityId','description','detail']))||!str(i.entityId,120,true)||!str(i.description,12000)||seen.has(i.entityId)||(!d.authoring&&!keys.has(l.kind+':'+i.entityId)))throw Error('Associação inválida ou duplicada.');seen.add(i.entityId);}}
+  d.catalogs=catalogs as CatalogState;
  }
  if(x.format===legacy)return d;
  if(!Array.isArray(x.transitions)||x.transitions.length>2000)throw Error('Lista de transições inválida.');
@@ -184,12 +197,12 @@ export function duplicateActivity(d:Draft,aid:string):[Draft,Selection]{
 }
 export function removeNode(d:Draft,nid:string):Draft{
  if(!allNodes(d).some(n=>n.id===nid))return d;
- return {...d,macros:d.macros.map(m=>({...m,activities:m.activities.filter(a=>a.id!==nid)})),controls:d.controls.filter(c=>c.id!==nid),transitions:d.transitions.filter(t=>t.source!==nid&&t.target!==nid),layout:d.layout.filter(p=>p.id!==nid)};
+ return {...d,...(d.catalogs?{catalogs:{...d.catalogs,links:d.catalogs.links.filter(l=>l.targetId!==nid)}}:{}),macros:d.macros.map(m=>({...m,activities:m.activities.filter(a=>a.id!==nid)})),controls:d.controls.filter(c=>c.id!==nid),transitions:d.transitions.filter(t=>t.source!==nid&&t.target!==nid),layout:d.layout.filter(p=>p.id!==nid)};
 }
 export function removeMacro(d:Draft,mid:string):Draft{
  const m=d.macros.find(m=>m.id===mid);if(!m)return d;
  const ids=new Set([...m.activities.map(a=>a.id),...d.controls.filter(c=>c.macroId===mid).map(c=>c.id)]);
- return {...d,macros:d.macros.filter(m=>m.id!==mid),controls:d.controls.filter(c=>!ids.has(c.id)),transitions:d.transitions.filter(t=>!ids.has(t.source)&&!ids.has(t.target)),layout:d.layout.filter(p=>!ids.has(p.id))};
+ return {...d,...(d.catalogs?{catalogs:{...d.catalogs,links:d.catalogs.links.filter(l=>l.targetId!==mid&&!ids.has(l.targetId))}}:{}),macros:d.macros.filter(m=>m.id!==mid),controls:d.controls.filter(c=>!ids.has(c.id)),transitions:d.transitions.filter(t=>!ids.has(t.source)&&!ids.has(t.target)),layout:d.layout.filter(p=>!ids.has(p.id))};
 }
 export function resolvedPositions(d:Draft):Position[]{const map=new Map(automaticPositions(d).map(p=>[p.id,p]));for(const p of d.layout)map.set(p.id,p);return [...map.values()];}
 function appendPosition(next:Draft,previous:Draft,nid:string):Draft{const layout=resolvedPositions(previous);const y=layout.length?Math.max(...layout.map(p=>p.y))+155:0;return {...next,layout:[...layout,{id:nid,x:0,y}]};}
@@ -232,5 +245,6 @@ export function changes(base:Draft,d:Draft){
  const layout=sortedLayout(base)!==sortedLayout(d)?[{id:'@layout',name:'Posicionamento do canvas',kind:'Layout alterado'}]:[];
  const editsBefore=base.authoring?.edits??{},editsAfter=d.authoring?.edits??{};
  const propertyChanges=[...new Set([...Object.keys(editsBefore),...Object.keys(editsAfter)])].filter(k=>JSON.stringify(editsBefore[k])!==JSON.stringify(editsAfter[k])).map(k=>({id:'property:'+k,name:k.replaceAll('::',' · '),kind:'Propriedade editada'}));
- return [...edgeChanges,...entityChanges,...layout,...propertyChanges];
+ const catalogChanges=JSON.stringify(base.catalogs??null)!==JSON.stringify(d.catalogs??null)?[{id:'@catalogs',name:'Cadastros e associações',kind:'Catálogos editados'}]:[];
+ return [...edgeChanges,...entityChanges,...layout,...propertyChanges,...catalogChanges];
 }

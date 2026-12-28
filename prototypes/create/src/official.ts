@@ -39,13 +39,13 @@ const catalogLabels:Record<CatalogKind,string>={roles:'Papéis',artifacts:'Artef
 export const catalogKinds=Object.keys(catalogLabels) as CatalogKind[];
 export {catalogLabels};
 export function catalogRows(p:Official,k:CatalogKind):Row[]{return rows(k==='roles'?p.catalog.papeis:k==='artifacts'?p.catalog.artefatos:k==='enablers'?p.extensions.enablers?.habilitadores:k==='guides'?p.extensions.guides?.guides:p.flow?.entities);}
-export const optionRows=(p:Official,k:CatalogKind)=>named(catalogRows(p,k));
+export const optionRows=(p:Official,k:CatalogKind,d?:Draft)=>[...named(catalogRows(p,k)).map(o=>({...o,name:String(d?.authoring?.edits[k+'::'+o.id+'::'+(k==='guides'?'title':'nome')]??o.name)})),...(d?.catalogs?.records??[]).filter(r=>r.kind===k).map(r=>({id:r.id,name:r.name}))];
 export function lookup(p:Official,id:string){for(const m of rows(p.catalog.macroatividades)){if(m.id===id)return {record:m,macro:m,activity:false};const a=rows(m.subatividades).find(a=>a.id===id);if(a)return {record:a,macro:m,activity:true};}return undefined;}
 function f(scope:string,id:string,key:string,label:string,value:unknown,source:string,extra:Partial<Field>={}):Field{return {key:scope+'::'+id+'::'+key,label,value:(value??'') as Json,source,...extra};}
 const options=(values:string[])=>values.map(id=>({id,name:id}));
-export function fieldsFor(p:Official,s:Selection|CatalogSelection):Group[]{
+export function fieldsFor(p:Official,s:Selection|CatalogSelection,d?:Draft):Group[]{
  const c=p.catalog,e=p.extensions,proc='process.json / catalogo';
- const roles=optionRows(p,'roles'),artifacts=optionRows(p,'artifacts'),guides=optionRows(p,'guides'),enablers=optionRows(p,'enablers'),flow=optionRows(p,'flow'),macros=named(rows(c.macroatividades));
+ const roles=optionRows(p,'roles',d),artifacts=optionRows(p,'artifacts',d),guides=optionRows(p,'guides',d),enablers=optionRows(p,'enablers'),flow=optionRows(p,'flow',d),macros=named(rows(c.macroatividades));
  if(s.kind==='process')return [{name:'Metadados oficiais',fields:[f('process',p.processId,'modelo_execucao','Modelo de execução',p.processFields.modelo_execucao,'process.json / processo',{readonly:true}),f('process',p.processId,'regra_transicao','Regra de transição editorial',p.processFields.regra_transicao,'process.json / processo',{readonly:true})]}];
  if(s.kind==='control')return [];
  if(s.kind!=='macro'&&s.kind!=='activity'){
@@ -82,19 +82,19 @@ export function fieldsFor(p:Official,s:Selection|CatalogSelection):Group[]{
  return groups;
 }
 export function pretty(k:string){const labels:Record<string,string>={nome:'Nome',title:'Título',description:'Descrição',descricao:'Descrição',artefato_id:'Artefato',papeis_fluxo:'Direção informacional',ocorrencias:'Ocorrências',operacoes:'Operações',operacao:'Operação',por_operacao:'Detalhes por operação',responsabilidades:'Responsabilidades',papel_id:'Papel',papel_ids:'Papéis participantes',condicao:'Condição',condicional:'Condicional',contexto:'Contexto',tipo:'Tipo',entityId:'Entidade de fluxo',activityId:'Atividade',origem:'Origem',destino:'Destino',id:'ID estável',finalidade:'Finalidade',aplicabilidade:'Aplicabilidade',conteudo_minimo:'Conteúdo mínimo',summary:'Resumo'};return labels[k]??k.replace(/([a-z])([A-Z])/g,'$1 $2').replaceAll('_',' ').replace(/^./,s=>s.toUpperCase());}
-export function nestedOptions(p:Official,key:string):Option[]|undefined{
- if(['artefato_id','artefato_ids','artifactIds'].includes(key))return optionRows(p,'artifacts');if(['papel_id','papel_ids','roleIds','papeis_contextuais'].includes(key))return optionRows(p,'roles');if(key==='entityId')return optionRows(p,'flow');
+export function nestedOptions(p:Official,key:string,d?:Draft):Option[]|undefined{
+ if(['artefato_id','artefato_ids','artifactIds'].includes(key))return optionRows(p,'artifacts',d);if(['papel_id','papel_ids','roleIds','papeis_contextuais'].includes(key))return optionRows(p,'roles',d);if(key==='entityId')return optionRows(p,'flow',d);
  if(['origem','destino','macroatividade_id'].includes(key))return named(rows(p.catalog.macroatividades));
  if(key==='papeis_fluxo')return options(['entrada','saida','intermediario','referencia_contextual']);if(key==='operacao'||key==='operacoes')return named(rows(p.catalog.operacoes));
  return undefined;
 }
 export function fieldValue(d:Draft,f:Field):Json{return d.authoring&&Object.hasOwn(d.authoring.edits,f.key)?d.authoring.edits[f.key]:f.value;}
-export function validateField(p:Official,f:Field,value:Json){
+export function validateField(p:Official,f:Field,value:Json,d?:Draft){
  if(f.readonly)throw Error('Campo somente de referência.');
  const check=(v:Json,key:string,opts?:Option[])=>{
   if(opts){if(Array.isArray(v)){if(v.some(x=>typeof x!=='string'||!opts.some(o=>o.id===x))||new Set(v).size!==v.length)throw Error('Referência inválida ou repetida: '+pretty(key));}else if(typeof v!=='string'||!opts.some(o=>o.id===v))throw Error('Selecione uma referência válida: '+pretty(key));return;}
   if(Array.isArray(v)){if(v.length>500)throw Error('Lista muito extensa.');for(const x of v)check(x,key);}
-  else if(obj(v)){for(const [k,x] of Object.entries(v))check(x as Json,k,nestedOptions(p,k));}
+  else if(obj(v)){for(const [k,x] of Object.entries(v))check(x as Json,k,nestedOptions(p,k,d));}
   else if(typeof v==='string'&&v.length>12000)throw Error('Texto muito longo.');
  };
  if(Array.isArray(f.value)!==Array.isArray(value)||obj(f.value)!==obj(value)||(!obj(f.value)&&!Array.isArray(f.value)&&typeof f.value!==typeof value))throw Error('Tipo de propriedade incompatível.');
@@ -106,14 +106,14 @@ export function validateField(p:Official,f:Field,value:Json){
  if(f.key.endsWith('::grafo_relacoes')){unique('id');if(groups.some(x=>x.origem!==f.key.split('::')[1]||!['sequencia','habilitacao','acionamento','consolidacao','retorno','ciclo'].includes(x.tipo)))throw Error('Origem ou tipo de relação inválido.');}
 }
 export function setField(d:Draft,p:Official,f:Field,value:Json):Draft{
- validateOfficialIdentity(d,p);validateField(p,f,value);const edits={...d.authoring!.edits};if(JSON.stringify(value)===JSON.stringify(f.value))delete edits[f.key];else edits[f.key]=value;const next={...d,authoring:{...d.authoring!,edits}};validateOfficialDraft(next,p);return next;
+ validateOfficialIdentity(d,p);validateField(p,f,value,d);const edits={...d.authoring!.edits};if(JSON.stringify(value)===JSON.stringify(f.value))delete edits[f.key];else edits[f.key]=value;const next={...d,authoring:{...d.authoring!,edits}};validateOfficialDraft(next,p);return next;
 }
 function validateOfficialIdentity(d:Draft,p:Official){if(!d.authoring||d.authoring.processId!==p.processId||d.authoring.processVersion!==p.processVersion||d.authoring.sha256!==p.sha256)throw Error('Minuta vinculada a outro pacote/revisão.');}
 export function validateOfficialDraft(d:Draft,p:Official){
  validateOfficialIdentity(d,p);const base=officialDraft(p);for(const m of base.macros){if(!d.macros.some(x=>x.id===m.id))throw Error('Remoção de macroatividade oficial exige análise de referências.');for(const a of m.activities)if(!d.macros.some(m=>m.activities.some(x=>x.id===a.id)))throw Error('Remoção de atividade oficial exige análise de referências.');}
- const all=[...base.macros.flatMap(m=>[...fieldsFor(p,{kind:'macro',id:m.id}),...m.activities.flatMap(a=>fieldsFor(p,{kind:'activity',id:a.id}))]),...catalogKinds.flatMap(k=>catalogRows(p,k).flatMap(r=>fieldsFor(p,{kind:k,id:r.id})))].flatMap(g=>g.fields);const map=new Map(all.map(f=>[f.key,f]));
+ const all=[...base.macros.flatMap(m=>[...fieldsFor(p,{kind:'macro',id:m.id},d),...m.activities.flatMap(a=>fieldsFor(p,{kind:'activity',id:a.id},d))]),...catalogKinds.flatMap(k=>catalogRows(p,k).flatMap(r=>fieldsFor(p,{kind:k,id:r.id},d)))].flatMap(g=>g.fields);const map=new Map(all.map(f=>[f.key,f]));
  const rels=all.filter(f=>f.key.endsWith('::grafo_relacoes')).flatMap(f=>fieldValue(d,f) as Row[]);if(new Set(rels.map(r=>r.id)).size!==rels.length)throw Error('ID de relação repetido entre macroatividades.');
- for(const [key,value] of Object.entries(d.authoring!.edits)){const f=map.get(key);if(!f)throw Error('Propriedade não reconhecida: '+key);validateField(p,f,value);}
+ for(const [key,value] of Object.entries(d.authoring!.edits)){const f=map.get(key);if(!f)throw Error('Propriedade não reconhecida: '+key);validateField(p,f,value,d);}
 }
 export function officialProtected(p:Official,s:Selection){return (s.kind==='macro'||s.kind==='activity')&&!!lookup(p,s.id);}
 export function officialBpmn(p:Official,d:Draft):Draft{
