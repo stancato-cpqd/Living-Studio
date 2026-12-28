@@ -88,11 +88,11 @@ first interaction, LCP ou ready funcional do mapa. O p95 usa nearest-rank
 (10ª observação em cada grupo); as amostras são dez por viewport. O build
 omitiu jornadas: a pasta de origem estava vazia para isolar a falha
 `artifactDocuments` descrita acima; não representa o artefato completo de
-publicação nem valida journeys. Não houve throttling, WebKit, screenshots,
-traces, execução Linux/CI ou perfil quente. O diagnóstico é local e não
-altera UI/produto.
+publicação nem valida journeys. Essa matriz de navegação não teve throttling;
+não foram medidos WebKit, screenshots, traces, execução Linux/CI ou perfil
+quente. O diagnóstico é local e não altera UI/produto.
 
-## Smoke local de interação e ficha (não baseline)
+## Diagnóstico local de interação e ficha (n=10)
 
 Foi usada a rota real com `?skipTour=1`, necessária para dispensar o diálogo
 de boas-vindas que torna o mapa inerte no estado inicial. O script seleciona
@@ -101,33 +101,35 @@ artefato; no HTML medido foi estação D, atividade D.1. Em cada perfil, o
 clique no seletor lateral revelou o detalhe e o link de papel abriu uma ficha
 real `[data-entity-dialog]`; a ficha foi fechada e reaberta no mesmo contexto.
 
-| Perfil (n=1) | Interação mapa (ms) | Ficha fria (ms; requests; bytes CDP) | Ficha repetida (ms; requests; bytes CDP) | Erros JS/rede |
+| Perfil (n=10) | Interação mapa mediana/p95 ms | Ficha fria mediana/p95 ms; requests / bytes CDP por abertura | Ficha repetida mediana/p95 ms; requests / bytes CDP por abertura | Erros JS/rede |
 |---|---:|---:|---:|---:|
-| Desktop 1440×900 | 171,7 | 219,5; 4; 219.178 | 166,7; 0; 0 | 0 / 0 |
-| Mobile 390×844 | 156,5 | 210,5; 4; 219.178 | 134,7; 0; 0 | 0 / 0 |
-| Mobile limitado 390×844 | 2.996,7 | 3.887,7; 4; 219.178 | 1.606,7; 0; 0 | 0 / 0 |
+| Desktop 1440×900 | 149,1 / 254,9 | 191,5 / 238,5; 4 / 219.178 | 208,7 / 281,0; 0 / 0 | 0 / 0 |
+| Mobile 390×844 | 148,4 / 233,5 | 194,3 / 281,8; 4 / 219.178 | 134,1 / 332,1; 0 / 0 | 0 / 0 |
+| Mobile limitado 390×844 | 1.293,4 / 2.150,6 | 1.361,3 / 2.091,4; 0–4 / 0–219.178 | 839,0 / 1.971,9; 0 / 0 | 0 / 0 |
 
 O perfil limitado usa CDP: latência 150 ms, download 200 KiB/s, upload
-96 KiB/s e CPU 4×. São observações únicas de smoke, sem percentis. Os quatro
-requests frios são carregamentos de documentos solicitados pela ficha; a
-reabertura foi atendida sem novos requests. Totais de navegação do smoke
-foram 4.776.534 bytes CDP e 45 requests em cada perfil. Esses bytes são do
-loopback, com cache desabilitado, e não modelam CDN/compressão de produção.
+96 KiB/s e CPU 4×. O p95 usa nearest-rank (10ª observação em cada grupo). O
+tempo de interação termina quando o detalhe fica visível; o de ficha termina
+quando o título do diálogo fica visível. O script espera `networkidle` antes
+de fechar a janela de requests/bytes, sem somar essa espera à latência de
+abertura. No perfil limitado, três das dez aberturas frias não geraram tráfego
+adicional; as outras sete registraram quatro requests e 219.178 bytes CDP.
+Toda ficha repetida registrou zero requests e bytes depois da espera por rede
+ociosa. Nenhum timeout de idle, erro JS ou erro de rede foi observado.
 
-A tentativa de executar `--runs 10` nos três perfis permaneceu ativa por cerca
-de 5 min 50 s, consumiu aproximadamente 10 s de CPU e não produziu JSON; foi
-interrompida. Portanto não há distribuição de 10 amostras para interação,
-ficha, requests ou erros, e o smoke de n=1 não substitui essa coleta. O
-diagnóstico continua com padrão de dez runs por perfil para a próxima
-execução; esse padrão ainda não foi validado até o fim com os passos de
-interação.
+Navegação total: desktop e mobile tiveram 45 requests e 4.776.534 bytes CDP
+em cada run. O perfil limitado variou entre 45–46 requests e 4.776.534–
+4.972.080 bytes. São contagens loopback com cache desabilitado, incluindo
+headers; não modelam CDN nem compressão de produção.
+
+Para preservar progresso, `--output <arquivo.json>` grava checkpoints
+atômicos depois de cada perfil/run concluído. `--profiles` seleciona perfis e
+`--resume` reutiliza os pares concluídos, exigindo que `--path` e `--runs`
+sejam iguais. Uma interrupção durante um run repete somente esse run.
 
 ## Próxima coleta
 
 Comparar base e candidata no mesmo runner/commit de dados, prefixo de URL,
-viewport e perfil de rede. Coletar ao menos dez execuções por configuração;
-registrar bytes transferidos (com e sem compressão), DOM conectado, templates,
-primeira interação, abertura fria/quente de ficha, requests e erros. Separar
-cache frio/quente e desktop/mobile. Traces e resultados devem identificar SHA,
-build, navegador e método de cálculo. As metas da issue e do plano continuam
-propostas até essa coleta e revisão.
+viewport e perfil de rede. Traces e resultados devem identificar SHA, build,
+navegador e método de cálculo. Os limites e metas da issue e do plano
+continuam propostas até revisão com ambiente de publicação representativo.

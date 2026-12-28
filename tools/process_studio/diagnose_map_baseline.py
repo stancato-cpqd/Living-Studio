@@ -5,12 +5,38 @@ No repository sources are changed by this diagnostic.
 """
 import argparse
 import json
+import os
+import tempfile
 from collections import Counter
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Thread
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import TimeoutError as PlaywrightTimeoutError, sync_playwright
+
+
+PROFILES = {
+    "desktop": ({"width": 1440, "height": 900}, False),
+    "mobile": ({"width": 390, "height": 844}, False),
+    "mobile_throttled": ({"width": 390, "height": 844}, True),
+}
+
+
+def write_checkpoint(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=path.parent,
+                                         prefix=path.name + ".", suffix=".tmp", delete=False) as stream:
+            temporary = Path(stream.name)
+            json.dump(data, stream, ensure_ascii=False, indent=2)
+            stream.write("\n")
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temporary, path)
+    finally:
+        if temporary and temporary.exists():
+            temporary.unlink()
 
 
 def main():
@@ -18,7 +44,17 @@ def main():
     parser.add_argument("site", type=Path)
     parser.add_argument("--path", default="/processes/cpqd-desenvolver-software/26.12.19/")
     parser.add_argument("--runs", type=int, default=10)
+    parser.add_argument("--profiles", nargs="+", choices=PROFILES,
+                        default=list(PROFILES), help="Profiles to collect; omit to collect all three")
+    parser.add_argument("--output", type=Path, help="Atomically checkpoint JSON after each completed run")
+    parser.add_argument("--resume", action="store_true", help="Resume completed profile/run pairs from --output")
     args = parser.parse_args()
+    if args.runs < 1:
+        parser.error("--runs must be at least 1")
+    if args.resume and not args.output:
+        parser.error("--resume requires --output")
+    if args.output and args.output.exists() and not args.resume:
+        parser.error("--output already exists; pass --resume to continue it or choose a new path")
     root = args.site.resolve()
     class Handler(SimpleHTTPRequestHandler):
         def __init__(self, *a, **kw):
@@ -31,16 +67,27 @@ def main():
     raw = page_file.read_bytes()
     import re
     serialized = {"bytes": len(raw), "tags": dict(Counter(x.decode("ascii").lower() for x in re.findall(rb"<([a-zA-Z][\w:-]*)\b", raw)))}
-    output = {"html_serialized": serialized, "runs": [],
+    profile_descriptions = {"desktop": "1440x900; CDP cache disabled; loopback; no throttling",
+                            "mobile": "390x844; CDP cache disabled; loopback; no throttling",
+                            "mobile_throttled": "390x844; CDP 4x CPU, 1.6 Mbps down, 750 Kbps up, 150 ms latency"}
+    configuration = {"path": args.path, "runs_per_profile": args.runs}
+    output = {"html_serialized": serialized, "runs": [], "configuration": configuration,
               "interaction_method": "?skipTour=1; select first generated activity with role and artifact links; open its role dialog twice in the same context",
-              "profiles": {"standard": "CDP cache disabled; loopback; no throttling",
-                           "mobile_throttled": "390x844; CDP 4x CPU, 1.6 Mbps down, 750 Kbps up, 150 ms latency"}}
+              "profiles": profile_descriptions}
+    if args.resume:
+        output = json.loads(args.output.read_text(encoding="utf-8"))
+        if output.get("configuration") != configuration:
+            parser.error("--resume output configuration differs in --path or --runs")
+    completed = {(item["device"], item["run"]) for item in output["runs"]}
+    if args.output:
+        write_checkpoint(args.output, output)
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
-        for device, viewport, throttled in (("desktop", {"width": 1440, "height": 900}, False),
-                                            ("mobile", {"width": 390, "height": 844}, False),
-                                            ("mobile_throttled", {"width": 390, "height": 844}, True)):
+        for device in args.profiles:
+            viewport, throttled = PROFILES[device]
             for run in range(1, args.runs + 1):
+                if (device, run) in completed:
+                    continue
                 context = browser.new_context(viewport=viewport, device_scale_factor=1)
                 page = context.new_page()
                 cdp = context.new_cdp_session(page)
@@ -86,8 +133,17 @@ def main():
                     role.click()
                     dialog = page.locator("[data-entity-dialog]")
                     dialog.locator("[data-entity-title]").wait_for(state="visible")
+                    dialog_ms = page.evaluate("started => performance.now() - started", started)
+                    network_started = page.evaluate("performance.now()")
+                    try:
+                        page.wait_for_load_state("networkidle", timeout=15000)
+                        network_idle = True
+                    except PlaywrightTimeoutError:
+                        network_idle = False
                     interactions.append({"kind": f"entity_ficha_{label}", "route": f"activity {activity_id} role link",
-                        "click_to_dialog_ms": page.evaluate("started => performance.now() - started", started),
+                        "click_to_dialog_ms": dialog_ms,
+                        "network_idle_after_ms": page.evaluate("started => performance.now() - started", network_started),
+                        "network_idle_reached": network_idle,
                         "requests": transfer["resources"] - before_requests,
                         "encoded_bytes_cdp": transfer["encoded_bytes"] - before_bytes})
                     dialog.locator("[data-entity-close]").click()
@@ -107,9 +163,19 @@ def main():
                     "network_errors": failures, "js_errors": js_errors,
                     "browser": browser.version, "dom": dom})
                 context.close()
+                completed.add((device, run))
+                if args.output:
+                    write_checkpoint(args.output, output)
         browser.close()
     server.shutdown()
-    print(json.dumps(output, ensure_ascii=False, indent=2))
+    if args.output:
+        selected_completed = sum((device, run) in completed
+                                 for device in args.profiles for run in range(1, args.runs + 1))
+        print(json.dumps({"output": str(args.output), "completed_runs": selected_completed,
+                          "requested_runs": args.runs * len(args.profiles),
+                          "profiles": args.profiles}, ensure_ascii=False))
+    else:
+        print(json.dumps(output, ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":
