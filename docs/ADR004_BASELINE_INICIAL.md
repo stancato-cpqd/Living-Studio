@@ -46,15 +46,18 @@ tempos de carregamento.
   `artifactDocuments` de `reserva-salas-flsa.journey.json`: um caminho com
   barras invertidas (`import-i53abgso\\4\\doc-005.md`) não corresponde ao
   padrão de caminho POSIX do schema. Nenhuma fonte ou golden foi alterado para
-  contornar a falha.
+  contornar a falha. O build completo e os 17 checks aplicáveis passaram no
+  [CI do PR, SHA `1e7f8fc`](https://github.com/stancato-cpqd/Living-Studio/actions/runs/52335895892);
+  `deploy` foi ignorado por se tratar de PR draft. O sucesso no CI não mede
+  bytes comprimidos/CDN nem remove a limitação local do Windows.
 - O build de mapa isolado com `process-source` e `process-release` não foi
   usado; o `process-release` da CLI não corresponde ao formato singular
   `process-content/releases.json`. A medida acima usa corretamente
   `--registry`, mas omite jornadas para manter o resultado reproduzível neste
   checkout Windows.
-- A medição de browser local abaixo foi repetida dez vezes por viewport. Ainda
-  não cobre ambiente Linux de CI nem publicação completa; esses dados não
-  definem limiares finais nem demonstram redução.
+- A medição de browser local abaixo foi repetida dez vezes por viewport e por
+  perfil de interação. Ainda não mede ambiente de produção, CDN ou compressão;
+  esses dados não definem limiares finais nem demonstram redução.
 
 ## Diagnóstico local repetido (LS-00)
 
