@@ -141,7 +141,7 @@ def assert_search_and_activity_icons(page):
     assert not dialog.is_visible()
 
 
-def assert_macro_hierarchy(page):
+def assert_macro_hierarchy(page, version):
     # Check every station, including legacy revisions. The real controls
     # expand activities; the grouped guidance and source order must stay intact.
     stations = page.locator(".map-station").evaluate_all("(nodes) => nodes.map(n => n.dataset.station)")
@@ -185,7 +185,14 @@ def assert_macro_hierarchy(page):
             page.go_back()
             panel.wait_for(state="visible")
             assert options.is_hidden()
-        assert panel.evaluate("""node => {
+        # A.5 and the separate collaboration block were intentionally removed
+        # in 26.12.22; preserve the historical layout and Projetar coverage.
+        revised_analisar = station == "A" and version == "26.12.22"
+        if revised_analisar:
+            assert panel.locator(".phase-collaboration").count() == 0
+            assert panel.locator(".phase-activity").count() == 4
+        expect_collaboration = station in ("A", "P") and not revised_analisar
+        assert panel.evaluate("""(node, expectCollaboration) => {
           const within = selector => node.querySelector(selector);
           const before = (a,b) => !a || !b || !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
           const objective = within('.phase-objective'), completion = within('.phase-completion');
@@ -238,13 +245,13 @@ def assert_macro_hierarchy(page):
             Math.abs(resources.getBoundingClientRect().top - completion.getBoundingClientRect().bottom) < 1
           );
           return nestedValid && collaborationsValid && countsValid && focusedResourcesValid &&
-                 (!['A','P'].includes(node.dataset.stationDetail) || collaborations.length > 0) &&
+                 (!expectCollaboration || collaborations.length > 0) &&
                  (!resources || (resources.tagName === 'DIV' && !resources.querySelector(':scope > h3'))) &&
                  !within('.phase-overview') && before(objective,completion) &&
                  (within('.phase-focused-results') ? before(tasks,completion) : before(completion,tasks)) &&
                  before(tasks,resources) &&
                  (!completion || (completion.tagName === 'DETAILS' && !completion.open));
-        }"""), station
+        }""", expect_collaboration), station
         completion = panel.locator(".phase-completion")
         if completion.count():
             completion.locator("summary").press("Enter")
@@ -847,7 +854,7 @@ def verify(site, engine='both', selected_theme=None, current_only=False):
                         if len(versions)>1:
                             assert_release_picker(page, len(versions))
                         assert_search_and_activity_icons(page)
-                        assert_macro_hierarchy(page)
+                        assert_macro_hierarchy(page, file.parent.name)
                         assert_role_hierarchy(page)
                         assert_other_dialog_sizes(page)
                         assert_diffuse_labels(page, theme)
@@ -909,7 +916,7 @@ def verify(site, engine='both', selected_theme=None, current_only=False):
                         if notice.is_visible():
                             notice.click()
                         assert_search_and_activity_icons(page)
-                        assert_macro_hierarchy(page)
+                        assert_macro_hierarchy(page, file.parent.name)
                         assert_role_hierarchy(page)
                         assert_other_dialog_sizes(page)
                         assert_diffuse_labels(page, theme)
