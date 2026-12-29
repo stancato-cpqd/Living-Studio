@@ -1,0 +1,67 @@
+"""Data-only publication preserves the reader's exact revision and assets."""
+import hashlib
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+
+from tools.process_studio.catalog import ProcessCatalog
+from tools.process_studio.runtime_data import write_runtime_data
+from tools.process_studio.test_catalog import family, write
+
+
+class RuntimeDataTests(unittest.TestCase):
+    def test_multiprocess_deterministic_and_isolated(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            family(root / "a", "emprestimos", "Empréstimos")
+            family(root / "b", "eventos", "Eventos")
+            write(root / "catalog.json", {"schemaVersion": 1, "processes": [
+                {"processId": "emprestimos", "registry": "a/releases.json"},
+                {"processId": "eventos", "registry": "b/releases.json"},
+            ]})
+            catalog = ProcessCatalog(root / "catalog.json")
+            first = write_runtime_data(root / "first", catalog)
+            second = write_runtime_data(root / "second", catalog)
+            self.assertEqual(first, second)
+            for entry in first["processes"]:
+                self.assertEqual(entry["currentVersion"], "26.12.1")
+                self.assertEqual({r["version"] for r in entry["versions"]}, {"26.12.0", "26.12.1"})
+                for row in entry["versions"]:
+                    reader = catalog.lookup({"processId": entry["processId"], "processVersion": row["version"]})
+                    path = root / "first/process-data" / row["url"]
+                    raw = path.read_bytes()
+                    self.assertEqual(raw, (root / "second/process-data" / row["url"]).read_bytes())
+                    self.assertEqual(hashlib.sha256(raw).hexdigest(), row["sha256"])
+                    self.assertEqual(len(raw), row["bytes"])
+                    package = json.loads(raw)
+                    self.assertEqual(package["processId"], entry["processId"])
+                    self.assertEqual(package["processVersion"], row["version"])
+                    self.assertEqual(package["catalog"], reader.catalog)
+                    self.assertEqual(package["structure"], reader.structure)
+                    self.assertFalse(package["enablers"]["catalog"])
+                    self.assertIsNone(package["flowManagement"])
+                    self.assertNotIn("conteudo_base64", raw.decode())
+            self.assertFalse((root / "first/index.html").exists())
+            with self.assertRaises(FileExistsError):
+                write_runtime_data(root / "first", catalog)
+
+    def test_published_software_integrity_and_extensions(self):
+        registry = Path(__file__).resolve().parents[2] / "process-content/releases.json"
+        catalog = ProcessCatalog(registry)
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            manifest = write_runtime_data(root, catalog)
+            for family_row in manifest["processes"]:
+                for row in family_row["versions"]:
+                    reader = catalog.lookup({"processId": family_row["processId"], "processVersion": row["version"]})
+                    package = json.loads((root / "process-data" / row["url"]).read_bytes())
+                    self.assertEqual(package["raci"]["accountable"], reader.accountable)
+                    self.assertEqual(package["enablers"]["gains"], reader.enabler_gains)
+                    self.assertEqual(package["enablers"]["processGuidance"], reader.enabler_process_guidance)
+                    self.assertEqual(package["presentation"]["relevance"], reader.relevance)
+                    for asset in package["resources"]["assets"].values():
+                        self.assertEqual(hashlib.sha256((root / "process-data" / asset["url"]).read_bytes()).hexdigest(),
+                                         asset["sha256"])
+                    for image in package["resources"]["images"].values():
+                        self.assertIn(image["path"], package["resources"]["assets"])

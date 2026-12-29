@@ -1,0 +1,140 @@
+"""Publish a data-only view of validated, published process revisions (#181)."""
+import argparse
+from hashlib import sha256
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from jsonschema import Draft202012Validator
+
+from tools.process_studio.catalog import ProcessCatalog
+from tools.process_studio.preview import segment
+
+CONTRACTS = Path(__file__).resolve().parents[2] / "contracts"
+DIRECTORY = "process-data"
+
+
+def encode(data):
+    # Preserve semantic array and catalog order. No timestamps or source paths.
+    return json.dumps(data, ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode("utf-8")
+
+
+def validator(name):
+    return Draft202012Validator(json.loads((CONTRACTS / f"{name}.schema.json").read_text(encoding="utf-8")))
+
+
+def store(root, path, content):
+    target = root / path
+    target.parent.mkdir(parents=True, exist_ok=True)
+    if target.exists():
+        if target.read_bytes() != content:
+            raise ValueError(f"Colisão de recurso: {path}")
+    else:
+        target.write_bytes(content)
+
+
+def revision_data(reader, root):
+    """Use the same normalized objects and extensions that feed the current UI.
+
+    Called before HTML rendering: reader.files contains only validated resources
+    (images, portraits, map art and guide files). Binary bytes are addressed by
+    hash, not duplicated in every revision JSON.
+    """
+    assets = {}
+    for route, content in reader.files.items():
+        if not isinstance(content, bytes):
+            continue  # Guide Markdown is carried in the guide record.
+        relative = route.relative_to(reader.index.parent)
+        if ".." in relative.parts or relative.suffix.lower() not in {".png", ".jpg", ".jpeg", ".webp", ".gif"}:
+            raise ValueError(f"Recurso de processo inválido: {relative}")
+        digest = sha256(content).hexdigest()
+        path = f"assets/{digest}{relative.suffix.lower()}"
+        store(root, path, content)
+        assets[relative.as_posix()] = {"url": path, "sha256": digest}
+
+    # Keep the normative catalog and its presentation overrides distinct.
+    artifact_display = {row["id"]: reader.artifacts[row["id"]]
+                        for row in reader.catalog["artefatos"]
+                        if reader.artifacts[row["id"]] != row}
+    enablers = {
+        "catalog": reader.enablers, "guidance": reader.enabler_guidance,
+        "gains": reader.enabler_gains, "processGuidance": reader.enabler_process_guidance,
+        "aiBlocks": reader.enabler_ai_blocks, "methods": reader.enabler_methods,
+    }
+    return {
+        "schemaVersion": 1,
+        "processId": reader.process["id"],
+        "processVersion": reader.process["versao_proposta"],
+        "sourceSha256": reader.source_sha256,
+        "process": reader.process,
+        "structure": reader.structure,
+        "catalog": reader.catalog,
+        "semantic": reader.semantic,
+        "enablers": enablers,
+        "guides": {"catalog": reader.guides, "categories": reader.guide_categories,
+                   "links": reader.guide_links},
+        "raci": {"accountable": reader.accountable, "notes": reader.raci_notes,
+                 "consulted": reader.raci_consulted},
+        "presentation": {
+            "profile": reader.presentation, "experience": reader.experience,
+            "map": reader.map_profile if reader.map_page is not None else None,
+            "relevance": reader.relevance, "roleDescriptions": reader.role_descriptions,
+            "contextRoles": reader.context_roles, "artifactOverrides": artifact_display,
+            "operationFlows": getattr(reader, "operation_flows", {}),
+        },
+        "flowManagement": reader.flow_management.data if reader.flow_management else None,
+        "resources": {
+            "assets": assets,
+            "images": {key: {"path": route.relative_to(reader.index.parent).as_posix(), "name": name}
+                       for key, (route, name) in reader.images.items()},
+            "portraits": {key: [{"path": route.relative_to(reader.index.parent).as_posix(), "label": label}
+                                for route, label in rows] for key, rows in reader.portraits.items()},
+        },
+    }
+
+
+def write_runtime_data(output, catalog):
+    """Write a new process-data directory atomically; leave existing HTML alone."""
+    destination = Path(output) / DIRECTORY
+    if destination.exists():
+        raise FileExistsError(destination)
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    package_validator = validator("process-runtime-package")
+    catalog_validator = validator("process-runtime-catalog")
+    with TemporaryDirectory(dir=destination.parent) as tmp:
+        root = Path(tmp) / DIRECTORY
+        root.mkdir()
+        families = []
+        for identity, registry in catalog.registries.items():
+            revisions = []
+            for version, reader in registry.readers.items():
+                package = revision_data(reader, root)
+                package_validator.validate(package)
+                content = encode(package)
+                digest = sha256(content).hexdigest()
+                path = f"packages/{segment(identity)}/{segment(version)}/{digest}.json"
+                store(root, path, content)
+                revisions.append({
+                    "version": version, "publishedAt": registry.rows[version]["publishedAt"],
+                    "url": path, "sha256": digest, "bytes": len(content),
+                })
+            families.append({"processId": identity, "name": registry.readers[registry.current].process["nome"],
+                             "currentVersion": registry.current, "versions": revisions})
+        manifest = {"schemaVersion": 1, "processes": families}
+        catalog_validator.validate(manifest)
+        store(root, "catalog.json", encode(manifest))
+        root.rename(destination)
+    return manifest
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--registry", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True, help="Pasta de destino; cria process-data/")
+    args = parser.parse_args()
+    manifest = write_runtime_data(args.output, ProcessCatalog(args.registry))
+    print(f"{len(manifest['processes'])} processos em {args.output / DIRECTORY}")
+
+
+if __name__ == "__main__":
+    main()

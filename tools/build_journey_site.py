@@ -99,6 +99,11 @@ def build(source, output, *, process_source=None, map_profile=None, process_rele
             staged = Path(temp) / "site"
             with build_phase("journey-build"):
                 count = write_journey_site(source, staged, readers)
+            with build_phase("runtime-data"):
+                from tools.process_studio.runtime_data import write_runtime_data
+                write_runtime_data(staged, readers)
+                (staged / "runtime-process.mjs").write_bytes(
+                    (ROOT / "tools/process_studio/runtime-process.mjs").read_bytes())
             with build_phase("process-render"):
                 files, assets = readers.render(relationship_map=preview_relationship_map)
             with build_phase("write-process-files"):

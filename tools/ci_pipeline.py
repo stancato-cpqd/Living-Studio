@@ -48,6 +48,7 @@ CRITICAL_TESTS = (
     "tools.process_studio.test_releases.Releases.test_numeric_order_and_invalid_registry",
     "tools.process_studio.test_releases.Releases.test_history_parses_only_current_destination_anchors",
     "tools.process_studio.test_catalog",
+    "tools.process_studio.test_runtime_data",
     "tools.process_studio.test_authoring",
     "tools.process_studio.test_execution_graph.ExecutionGraphTests.test_reject_support_sequence_and_unrelated_aggregation",
     "tools.process_studio.test_raci_continuity.RaciContinuityTests.test_registry_rejects_successor_without_explicit_raci",

@@ -141,6 +141,7 @@ class ProcessReader:
         self.experience = model.get("experience", {})
         self.mascot_profiles = self.experience.get("mascots", {})
         self.process = model["processo"]
+        self.source_sha256 = model.get("sha256_origem")
         self.structure = model["estrutura"]
         self.catalog = model["catalogo"]
         self.map_rules = self.catalog.get("regras_mapa_macroatividades", ())

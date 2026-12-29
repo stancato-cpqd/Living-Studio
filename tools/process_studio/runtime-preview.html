@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Living Studio — Homologação dos dados</title>
+<style>
+:root {color-scheme:light dark;font: 16px/1.55 system-ui,sans-serif}
+body{max-width:800px;margin:auto;padding:24px} h1{font-size:1.8rem;line-height:1.2}
+label{display:block;font-weight:600;margin-top:16px} select,button{font:inherit;padding:8px;width:100%;box-sizing:border-box}
+button{margin-top:16px} section{border:1px solid #8886;padding:16px;border-radius:12px;margin-top:18px}
+#status{min-height:1.5em} li{margin:5px 0} small{font-size:.875rem}
+</style>
+</head>
+<body>
+<a href="./index.html">Voltar ao Living Studio</a>
+<h1>Homologação dos dados dinâmicos</h1>
+<p>Etapa 1 • Consulta técnica dos pacotes publicados. O Explore atual ainda utiliza as páginas existentes.</p>
+<label for="process">Processo</label><select id="process" disabled></select>
+<label for="version">Versão</label><select id="version" disabled></select>
+<button id="refresh">Atualizar catálogo</button>
+<p id="status" role="status" aria-live="polite"></p>
+<section id="details" hidden><h2 id="title"></h2><p id="summary"></p><h3>Estrutura</h3><div id="structure"></div><p><small id="integrity"></small></p></section>
+<script type="module">
+import {loadCatalog, loadRevision} from "./runtime-process.mjs";
+const $ = id => document.getElementById(id);
+let catalog, sequence = 0;
+function options(node, entries, selected) {
+  node.replaceChildren(...entries.map(([id, label]) => new Option(label, id, false, id === selected)));
+  node.disabled = false;
+}
+async function show() {
+  const request = ++sequence;
+  $("details").hidden = true;
+  $("status").textContent = "Carregando e verificando pacote…";
+  try {
+    const p = await loadRevision(catalog, $("process").value, $("version").value);
+    if (request !== sequence) return;
+    const macros = p.catalog.macroatividades;
+    const count = macros.reduce((n,m) => n + m.subatividades.length, 0);
+    $("title").textContent = p.process.nome + " · " + p.processVersion;
+    $("summary").textContent = `${macros.length} macroatividades · ${count} atividades · ${p.catalog.papeis?.length ?? 0} papéis · ${p.catalog.artefatos?.length ?? 0} artefatos · ${Object.keys(p.enablers.catalog).length} habilitadores · ${Object.keys(p.guides.catalog).length} guias`;
+    $("structure").replaceChildren(...macros.map(m => {
+      const group = document.createElement("details"); const label = document.createElement("summary");
+      label.textContent = m.nome; group.append(label);
+      const list = document.createElement("ul");
+      for (const item of m.subatividades) {const li = document.createElement("li"); li.textContent = item.nome; list.append(li);}
+      group.append(list); return group;
+    }));
+    $("integrity").textContent = "Identidade, revisão e SHA-256 do pacote verificados. Fonte SHA-256: " + p.sourceSha256;
+    $("details").hidden = false; $("status").textContent = "Dados carregados com sucesso.";
+  } catch (err) {if (request === sequence) $("status").textContent = err.message;}
+}
+function selectProcess() {
+  const family = catalog.processes.find(p => p.processId === $("process").value);
+  options($("version"), family.versions.map(r => [r.version, r.version + (r.version === family.currentVersion ? " (vigente)" : "")]), family.currentVersion);
+  show();
+}
+async function refresh() {
+  ++sequence; $("details").hidden = true;
+  $("process").disabled = $("version").disabled = $("refresh").disabled = true;
+  $("status").textContent = "Carregando catálogo…";
+  try {
+    catalog = await loadCatalog();
+    options($("process"), catalog.processes.map(p => [p.processId,p.name]), $("process").value);
+    selectProcess();
+  } catch (err) { $("status").textContent = err.message; }
+  finally { $("refresh").disabled = false; }
+}
+$("process").addEventListener("change", selectProcess);
+$("version").addEventListener("change", show);
+$("refresh").addEventListener("click", refresh);
+refresh();
+</script>
+</body>
+</html>
