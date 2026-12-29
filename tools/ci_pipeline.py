@@ -247,6 +247,7 @@ def run(group, site):
         command("npm", "--prefix", CREATE_PREFIX, "ci", "--no-audit", "--no-fund")
         command("npm", "--prefix", CREATE_PREFIX, "test")
         command("npm", "--prefix", CREATE_PREFIX, "run", "build")
+        py("-m", "unittest", "tools.process_studio.test_create_preview_browser")
     elif group == "relevance":
         journey("relevance", site)
     elif group == "release":

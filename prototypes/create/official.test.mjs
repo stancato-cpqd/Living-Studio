@@ -13,14 +13,14 @@ const find=(s,suffix)=>fields(s).find(f=>f.key.endsWith('::'+suffix));
 test('generated manifest hash, exact source revision, ids and canonical projection',()=>{
  assert.equal(createHash('sha256').update(bytes).digest('hex'),manifest.sha256);
  assert.equal(p.processId,manifest.processId);assert.equal(p.processVersion,manifest.processVersion);
- assert.equal(base.macros.length,7);assert.equal(base.macros.flatMap(m=>m.activities).length,32);
+ assert.deepEqual(base.macros.map(m=>[m.id,m.activities.map(a=>a.id)]),p.catalog.macroatividades.map(m=>[m.id,m.subatividades.map(a=>a.id)]));
  assert.equal(base.transitions.length,0);assert.equal(officialBpmn(p,base).transitions.length,p.catalog.grafo_execucao.bpmn.flows.length);
  assert.equal(p.extensions.raci.accountable['D.1'],'RS');assert.ok(p.raciFocus['D.1'].executors.length);
  assert.equal(catalogRows(p,'roles').length,12);assert.equal(catalogRows(p,'artifacts').length,49);
  assert.ok(p.guideText.flsa.length>0);assert.ok(p.flow.entities.length>0);assert.ok(Object.keys(p.sourceFiles).length>=25);
  validateOfficialDraft(base,p);
 });
-test('all 32 activity inspectors and catalog source fields load and validate',()=>{
+test('all official activity inspectors and catalog source fields load and validate',()=>{
  const selections=[...base.macros.flatMap(m=>[{kind:'macro',id:m.id},...m.activities.map(a=>({kind:'activity',id:a.id}))]),...catalogKinds.flatMap(k=>catalogRows(p,k).map(r=>({kind:k,id:r.id})))];
  for(const s of selections)for(const f of fields(s))if(!f.readonly)validateField(p,f,f.value);
  for(const a of base.macros.flatMap(m=>m.activities)){const fs=fields({kind:'activity',id:a.id});for(const suffix of ['accountable','artifactLinks','guias','aplicabilidade_execucao','flow_contexts'])assert.ok(fs.some(f=>f.key.endsWith('::'+suffix)),a.id+' '+suffix);}

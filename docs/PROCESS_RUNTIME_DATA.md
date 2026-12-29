@@ -222,3 +222,36 @@ real da fixture de manutenção predial do editor (PR #204, commit 5bd7f82),
 compara hashes dos arquivos frontend antes/depois e percorre as três
 visualizações. Edição de revisão existente segue fora deste incremento;
 não substituir a família vigente. O modo dinâmico segue opt-in até aceite.
+
+## Etapa 5 — prévia dinâmica no editor e build isolado
+
+O botão **Abrir no Explore dinâmico** do Create valida o ZIP candidato no
+mesmo motor Python e abre os shells genéricos, usados também na homologação.
+A prévia aceita processo novo e revisão de uma fonte oficial: cada minuta
+tem um namespace próprio no Cache Storage, com catálogo e recursos por
+hash. Dados ausentes não são buscados na rede. A interface indica que a
+minuta não foi publicada e permite retornar ao editor. O ZIP continua
+disponível como alternativa estática. Não há envio para servidor, promoção
+de versão, controle de acesso multiusuário ou publicação automática.
+O comando de anexar candidatos a uma homologação continua restrito a
+novas famílias, sem substituir revisões vigentes.
+
+Para medir o Explore sem HTML por revisão (sem jornadas nem garantia de
+URLs antigas, exclusivamente para homologação):
+
+```sh
+python -m tools.process_studio.runtime_data --registry process-content/releases.json \
+  --output /tmp/living-explore-only --explore-only
+```
+
+O resultado contém somente quatro HTMLs genéricos (entrada, 2D, 3D e
+Clássico), controladores, assets e projeções. É possível adicionar uma
+família nova com o comando privado da etapa 4 sem regenerar os shells.
+O modo oficial permanece inalterado; a mudança de padrão e o plano de
+redirecionamento das URLs antigas dependem do aceite de homologação.
+
+Para homologar também o editor na mesma entrada, sem alterar o site
+público, compile `prototypes/create` com `npm ci && npm run build` e
+acrescente `--create-dist prototypes/create/dist` ao comando acima.
+O Create ficará em `/create/` na homologação; a prévia permanece
+armazenada no navegador e retorna ao editor.

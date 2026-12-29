@@ -5,6 +5,7 @@ reader validates the source again; only the locally generated runtime data
 is added to a prebuilt site. No official registry is written.
 """
 import argparse
+import base64
 from datetime import date
 from hashlib import sha256
 import json
@@ -17,7 +18,7 @@ from tools.process_studio.preview import segment
 from tools.process_studio.runtime_data import DIRECTORY, encode, store, validator, write_runtime_data
 
 
-def candidate_data(archive_path, output):
+def candidate_data(archive_path, output, *, allow_revision=False):
     """Validate the export contract in a temporary source tree."""
     archive_path = Path(archive_path)
     if archive_path.stat().st_size > 64 * 1024 * 1024:
@@ -42,8 +43,12 @@ def candidate_data(archive_path, output):
         identity = segment(manifest["processId"])
         version = segment(manifest["processVersion"])
         model = json.loads(archive.read("authoring-model.json"))
-        if model.get("format") != "living-studio.authoring-model/1" or model.get("base"):
+        if model.get("format") != "living-studio.authoring-model/1" or (model.get("base") and not allow_revision):
             raise ValueError("Homologação aceita somente processo novo criado do zero")
+        base = model.get("base")
+        if base and (not isinstance(base, dict) or base.get("processId", identity) != identity
+                     or base.get("processVersion") == version):
+            raise ValueError("Revisão candidata incompatível com a origem")
         if model.get("processId") != identity:
             raise ValueError("Identidade divergente no modelo de autoria")
         root = Path(temp) / "process-content"
@@ -54,7 +59,8 @@ def candidate_data(archive_path, output):
             if not name.startswith("process-content/"):
                 continue  # Do not copy the untrusted HTML / JS / reports.
             path = PurePosixPath(name)
-            if len(path.parts) < 3 or path.name in ("releases.json", "catalog.json"):
+            if ((len(path.parts) < 3 and not (allow_revision and base and name == "process-content/experience.json"))
+                    or path.name in ("releases.json", "catalog.json")):
                 raise ValueError("Registro de publicação não permitido no candidato")
             target = Path(temp).joinpath(*path.parts)
             target.parent.mkdir(parents=True, exist_ok=True)
@@ -76,6 +82,23 @@ def candidate_data(archive_path, output):
         }))
         return write_runtime_data(output, ProcessCatalog(registry), relationship_maps=True,
                                   illustrated_maps=True, classic_pages=True)
+
+
+def browser_preview(encoded_archive):
+    """Build isolated, data-only preview for new processes AND revisions."""
+    with TemporaryDirectory() as temp:
+        root = Path(temp)
+        archive = root / "candidate.zip"
+        archive.write_bytes(base64.b64decode(encoded_archive, validate=True))
+        manifest = candidate_data(archive, root, allow_revision=True)
+        family = manifest["processes"][0]
+        revision = family["versions"][0]
+        return {
+            "processId": family["processId"], "version": revision["version"],
+            "entry": "explore-2d.html" if revision.get("illustratedMap") else "explore-classic.html",
+            "files": {path.relative_to(root).as_posix(): base64.b64encode(path.read_bytes()).decode()
+                      for path in (root / DIRECTORY).rglob("*") if path.is_file()},
+        }
 
 
 def add_candidate(archive, site):

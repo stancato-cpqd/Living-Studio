@@ -1,0 +1,81 @@
+"""Exercise the built Create service worker at a non-root deployment path."""
+import base64
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+import os
+from pathlib import Path
+from threading import Thread
+import unittest
+
+from playwright.sync_api import sync_playwright, expect
+from tools.process_studio.runtime_create import browser_preview
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+class Quiet(SimpleHTTPRequestHandler):
+    def log_message(self, *_):
+        pass
+
+
+class CreatePreviewBrowserTests(unittest.TestCase):
+    def test_private_preview_namespace_and_navigation(self):
+        dist = ROOT / "prototypes/create/dist"
+        fixture = ROOT / "tools/process_studio/fixtures/runtime-create/candidate.zip"
+        preview = browser_preview(base64.b64encode(fixture.read_bytes()).decode())
+        server = ThreadingHTTPServer(("127.0.0.1", 0),
+            partial(Quiet, directory=str(dist.parent)))
+        thread = Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            root = f"http://127.0.0.1:{server.server_port}/dist/"
+            with sync_playwright() as pw:
+                executable = os.getenv("SMOKE_CHROMIUM_PATH")
+                browser = pw.chromium.launch(**({"executable_path": executable} if executable else {}))
+                try:
+                    for width in (390, 1440):
+                        page = browser.new_page(viewport={"width": width, "height": 900})
+                        page.goto(root)
+                        page.add_init_script("localStorage.setItem('living-studio.onboarding.process.v1', 'seen')")
+                        # Install the same browser-local data produced by the materialization worker.
+                        url = page.evaluate("""async ({root, preview}) => {
+                          const scope = new URL('candidate-explore/', root);
+                          const p = new URL('preview/'+crypto.randomUUID()+'/', scope);
+                          const cache=await caches.open('living-studio-explore-candidates-v2');
+                          for(const [path,data] of Object.entries(preview.files)){
+                            await cache.put(new URL(path,p),new Response(Uint8Array.from(atob(data),c=>c.charCodeAt(0))));
+                          }
+                          const reg=await navigator.serviceWorker.register(new URL('sw.js',scope), {scope:scope.href});
+                          const worker=reg.installing||reg.waiting;
+                          if(!reg.active && worker)await new Promise(resolve=>{worker.addEventListener('statechange',()=>{if(worker.state==='activated')resolve()});if(worker.state==='activated')resolve()});
+                          const entry=new URL(preview.entry,p);
+                          entry.search=new URLSearchParams({process:preview.processId,version:preview.version});
+                          return entry.href;
+                        }""", {"root": root, "preview": preview})
+                        page.goto(url)
+                        expect(page.locator("html")).to_have_attribute("data-runtime-map-ready", "true", timeout=20000)
+                        banner=page.locator("#candidate-preview-banner")
+                        expect(banner).to_contain_text("Minuta · não publicada")
+                        banner.get_by_role("link",name="3D",exact=True).click()
+                        expect(page.locator("html")).to_have_attribute("data-runtime-relationship-ready", "true")
+                        banner.get_by_role("link",name="Clássico",exact=True).click()
+                        expect(page.locator("html")).to_have_attribute("data-runtime-classic-ready", "true")
+                        # A different namespace must not read this candidate.
+                        result=page.evaluate("""async () => {
+                          const other=new URL('../'+crypto.randomUUID()+'/process-data/catalog.json',location.href);
+                          return (await fetch(other)).status;
+                        }""")
+                        self.assertEqual(result,404)
+                        banner.get_by_role("link",name="Voltar ao editor").click()
+                        expect(page).to_have_url(root)
+                        page.close()
+                finally:
+                    browser.close()
+        finally:
+            server.shutdown()
+            server.server_close()
+            thread.join()
+
+
+if __name__ == "__main__":
+    unittest.main()

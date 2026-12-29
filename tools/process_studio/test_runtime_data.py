@@ -53,6 +53,22 @@ class RuntimeDataTests(unittest.TestCase):
                 add_candidate(tampered, site)
             self.assertEqual(catalog.read_bytes(), saved)
 
+    def test_explore_only_uses_generic_shells_and_data(self):
+        from tools.process_studio.runtime_data import write_explore_site
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            family(root / "original", "eventos", "Eventos")
+            site = root / "site"
+            manifest = write_explore_site(site, ProcessCatalog(root / "original/releases.json"))
+            self.assertEqual({p.relative_to(site).as_posix() for p in site.rglob("*.html")},
+                             {"index.html", "explore-2d.html", "explore-3d.html", "explore-classic.html"})
+            self.assertTrue((site / "runtime-process.mjs").is_file())
+            self.assertTrue((site / "processes/static/relationship-map/runtime-map.js").is_file())
+            self.assertEqual(manifest, json.loads((site / "process-data/catalog.json").read_bytes()))
+            self.assertFalse((site / "processes/eventos").exists())
+            with self.assertRaises(FileExistsError):
+                write_explore_site(site, ProcessCatalog(root / "original/releases.json"))
+
     def test_multiprocess_deterministic_and_isolated(self):
         with TemporaryDirectory() as temp:
             root = Path(temp)

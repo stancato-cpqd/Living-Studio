@@ -65,6 +65,9 @@ async function initialize() {
     }
     $('.workspace').hidden = false;
     startRelationshipMap(graph, {documentation, revisionNavigation: false});
+    document.documentElement.dataset.runtimeRelationshipReady = 'true';
+    document.documentElement.dataset.runtimeProcess = identity;
+    document.documentElement.dataset.runtimeVersion = version;
     status.hidden = true;
   } catch (error) {
     $('.workspace').hidden = true;

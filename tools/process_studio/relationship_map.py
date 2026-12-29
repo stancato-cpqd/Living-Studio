@@ -14,12 +14,7 @@ STATIC = PurePosixPath("processes/static/relationship-map")
 
 def write_preview(output, catalog, *, runtime_explore=False):
     template = Template((ASSETS / "index.html").read_text(encoding="utf-8"))
-    static = output / STATIC
-    static.mkdir(parents=True, exist_ok=True)
-    for asset in ASSETS.iterdir():
-        if asset.suffix in (".js", ".css"):
-            (static / asset.name).write_bytes(asset.read_bytes())
-    write_symbols(static / "symbols")
+    write_static(output)
     for family in catalog.registries.values():
         for version, reader in family.readers.items():
             route = reader.index.with_name(PAGE)
@@ -49,11 +44,26 @@ def write_preview(output, catalog, *, runtime_explore=False):
     # One shell, independent of family and revision. The same renderer handles
     # the validated graph from the catalog, including newly published data.
     if runtime_explore:
-        (output / "explore-3d.html").write_text(template.substitute(
-            process="Processos", editions="", assets=STATIC.as_posix(),
-            shared="processes/static", favicon="favicon.png", script="runtime-map.js",
-            back="index.html", back_label="Voltar ao início",
-            extra_actions='<label>Processo <select id="process" disabled></select></label>',
-            status='<p id="runtime-status" class="map-header" role="status">Carregando catálogo…</p>',
-            workspace_attrs=' hidden', graph_data="", placeholder="Nome, ID ou camada",
-        ), encoding="utf-8")
+        write_shell(output)
+
+
+def write_static(output):
+    static = output / STATIC
+    static.mkdir(parents=True, exist_ok=True)
+    for asset in ASSETS.iterdir():
+        if asset.suffix in (".js", ".css"):
+            (static / asset.name).write_bytes(asset.read_bytes())
+    write_symbols(static / "symbols")
+
+
+def write_shell(output):
+    write_static(output)
+    template = Template((ASSETS / "index.html").read_text(encoding="utf-8"))
+    (output / "explore-3d.html").write_text(template.substitute(
+        process="Processos", editions="", assets=STATIC.as_posix(),
+        shared="processes/static", favicon="favicon.png", script="runtime-map.js",
+        back="index.html", back_label="Voltar ao início",
+        extra_actions='<label>Processo <select id="process" disabled></select></label>',
+        status='<p id="runtime-status" class="map-header" role="status">Carregando catálogo…</p>',
+        workspace_attrs=' hidden', graph_data="", placeholder="Nome, ID ou camada",
+    ), encoding="utf-8")

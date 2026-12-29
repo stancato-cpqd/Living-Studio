@@ -13,6 +13,11 @@ self.onmessage=async (event:MessageEvent)=>{
   py.globals.set('snapshot_json',snapshot);
   py.globals.set('input_json',JSON.stringify(model));py.globals.set('version',version);
   const raw=py.runPython("import sys,json; sys.path.insert(0,'/core'); from materialize import compile_model; json.dumps(compile_model(json.loads(input_json),version,json.loads(snapshot_json)),ensure_ascii=False)");
-  self.postMessage({result:JSON.parse(raw)});
+  const result=JSON.parse(raw);
+  try{
+   py.globals.set('candidate_zip',result.zip);
+   result.dynamicExplore=JSON.parse(py.runPython("from tools.process_studio.runtime_create import browser_preview; json.dumps(browser_preview(candidate_zip),ensure_ascii=False)"));
+  }catch(e){result.warnings.push('Prévia dinâmica indisponível; o ZIP validado inclui a documentação completa. '+String(e));}
+  self.postMessage({result});
  }catch(e){self.postMessage({error:String(e)});}
 };
