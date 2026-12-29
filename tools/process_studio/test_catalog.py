@@ -12,6 +12,7 @@ import unittest
 from tools.build_journey_site import build
 from tools.journey_player.process_links import resolve_scene_links
 from tools.process_studio.catalog import ProcessCatalog, registry_paths
+from tools.process_studio.classic import contain_links
 from tools.process_studio.check_publication import check, check_history
 from tools.process_studio.test_adapter import document
 
@@ -100,6 +101,23 @@ class CatalogTests(unittest.TestCase):
         catalog = ProcessCatalog(self.path)
         self.assertEqual(catalog.registries["emprestimos"].current, "26.12.1")
         self.assertEqual(catalog.registries["eventos"].current, "26.12.0")
+
+    def test_classic_link_containment_respects_root_components(self):
+        catalog = ProcessCatalog(self.path)
+        registry = catalog.registries["eventos"]
+        reader = registry.readers[registry.current]
+        page = reader.index.with_name("overview.html")
+        html = contain_links(reader, page, (
+            '<a href="../26.12.0/valid.html">valid</a>'
+            '<a href="../26.12.0-other/invalid.html">prefix</a>'
+            '<a href="%2e%2e/%2e%2e/emprestimos/26.12.0/index.html">escape</a>'
+            '<a href="https://example.invalid/">external</a>'
+            '<a href="#local">local</a>'
+        ))
+        self.assertIn('<a href="../26.12.0/valid.html">valid</a>', html)
+        self.assertIn('<a href="#local">local</a>', html)
+        for label in ("prefix", "escape", "external"):
+            self.assertIn(f'>{label}</span>', html)
 
     @unittest.skipUnless("fork" in multiprocessing.get_all_start_methods(), "POSIX render workers")
     def test_parallel_render_preserves_all_routes_and_content(self):

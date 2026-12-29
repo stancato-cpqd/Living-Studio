@@ -169,6 +169,12 @@ class ClassicLinks(HTMLParser):
         super().__init__(convert_charrefs=False)
         self.reader, self.page = reader, page
         self.parts, self.anchor_tags = [], []
+        self.editions = tuple(reader.registry.readers.values()) if reader.registry else (reader,)
+        # Roots are fixed throughout a page. Comparing path component tuples
+        # is equivalent to PurePosixPath.is_relative_to, without constructing
+        # all ancestor Path objects for every generated anchor.
+        self.roots = tuple(edition.index.parent.parts for edition in self.editions)
+        self.home = next((target for name, target in reader.navigation if name == "Jornadas"), None)
 
     def handle_starttag(self, tag, attrs):
         source = self.get_starttag_text()
@@ -178,18 +184,17 @@ class ClassicLinks(HTMLParser):
             if url:
                 parsed = urlsplit(url)
                 absolute = PurePosixPath(normpath(str(self.page.parent / unquote(parsed.path))))
-                editions = tuple(self.reader.registry.readers.values()) if self.reader.registry else (self.reader,)
-                allowed = any(absolute.is_relative_to(edition.index.parent) for edition in editions)
+                parts = absolute.parts
+                allowed = any(parts[:len(root)] == root for root in self.roots)
                 # Only the dedicated institutional home action may exit to the root.
                 # Other external/cross-module narrative links remain inert.
                 is_home = "studio-home-link" in values.get("class", "").split()
-                home = next((target for name, target in self.reader.navigation if name == "Jornadas"), None)
-                allowed = allowed or (is_home and absolute == home and not parsed.query and not parsed.fragment)
+                allowed = allowed or (is_home and absolute == self.home and not parsed.query and not parsed.fragment)
                 # Only the dedicated header action may target the interactive map.
                 is_return = "studio-map-return" in values.get("class", "").split()
                 destination = None
                 if not parsed.scheme and not parsed.netloc and parsed.path:
-                    for edition in editions:
+                    for edition in self.editions:
                         if absolute == edition.index and not (edition is self.reader and is_return):
                             destination = edition.document_index
                         elif absolute == edition.map_page:

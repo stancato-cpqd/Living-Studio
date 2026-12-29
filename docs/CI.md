@@ -84,7 +84,9 @@ resolver as referências de jornadas. As comparações históricas e seus HTMLs
 são calculados uma única vez por par de versões; o pai verifica colisões,
 aplica os avisos históricos e grava o artefato completo. Não há cache de
 site em disco, nem reuso entre commits. Links relativos usam memoização
-limitada ao processo Python. O modo sequencial permanece padrão e é usado
+limitada ao processo Python. A contenção de links clássicos compara componentes
+de caminhos normalizados com raízes pré-calculadas, sem reconstruir ancestrais
+para cada link; as regras de navegação permanecem as mesmas. O modo sequencial permanece padrão e é usado
 em plataformas sem `fork`; os workers só são ativados no CLI de build
 isolado. Erros de renderização continuam bloqueantes.
 

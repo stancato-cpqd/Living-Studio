@@ -9,6 +9,7 @@ on:
       - 'tools/process_studio/releases.py'
       - 'tools/process_studio/catalog.py'
       - 'tools/process_studio/preview.py'
+      - 'tools/process_studio/classic.py'
       - '.github/actions/prepare-ci/action.yml'
   workflow_dispatch:
 
