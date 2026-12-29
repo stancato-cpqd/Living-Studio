@@ -783,6 +783,45 @@ class ProcessReader:
             ) + "</ul>") for title, keys in groups if keys
         )
 
+    def authoring_records(self):
+        return {(r["section"],r["id"]):r for r in self.catalog.get("registros_autoria", ())}
+
+    def authoring_associations(self, route, target):
+        """Contextual references not otherwise presented by the native reader."""
+        rows = self.authoring_records()
+        parts = []
+        for association in self.catalog.get("associacoes_autoria", ()):
+            if association["targetId"] != target:
+                continue
+            for link in association.get("links", ()):
+                key = (link["section"], link["recordId"])
+                if link["section"] == "flowEntities" or key not in rows:
+                    continue
+                record=rows[key]
+                anchor="autoria-"+segment(key[0])+"-"+segment(key[1])
+                url=href(route,self.overview.with_name("modelagem.html"))+"#"+anchor
+                parts.append(f'<li><a href="{escape(url,quote=True)}">{escape(record["name"])}</a>'
+                             + (f' — {escape(link["description"])}' if link.get("description") else "")+'</li>')
+            catalogs = {"roles": (self.roles,self.role_pages), "artifacts": (self.artifacts,self.artifact_pages), "guides": (self.guides,self.guide_pages)}
+            for note in association.get("notes", ()):
+                if note["kind"] not in catalogs or not note.get("description"):
+                    continue
+                records,pages=catalogs[note["kind"]]
+                key=note["entityId"]
+                if key in records and key in pages:
+                    name=records[key].get("nome",records[key].get("title",key))
+                    parts.append(f'<li>{linked(route,pages[key],name)} — {escape(note["description"])}</li>')
+        return '<details class="authoring-context"><summary>Associações complementares</summary><ul>'+"".join(parts)+'</ul></details>' if parts else ""
+
+    def authoring_body(self):
+        labels={"glossary":"Glossário","playbooks":"Playbooks","guidelines":"Diretrizes","risks":"Riscos","opportunities":"Oportunidades","indicators":"Indicadores","criteria":"Critérios de prontidão e conclusão","policies":"Políticas","principles":"Princípios","templates":"Templates","references":"Referências","flowPolicies":"Gestão do fluxo","macroPresentation":"Apresentação das macroatividades","mapSettings":"Apresentação do mapa","activityDetails":"Propriedades formais","flowGroups":"Grupos de fluxo","flowRelations":"Relações de fluxo","flowReferences":"Referências de fluxo"}
+        groups=defaultdict(list)
+        for (kind,key), record in self.authoring_records().items():
+            anchor="autoria-"+segment(kind)+"-"+segment(key)
+            fields=data_html(record["fields"])
+            groups[kind].append(f'<details id="{escape(anchor,quote=True)}"><summary>{escape(record["name"])}</summary>{fields}</details>')
+        return "".join(section(labels.get(key,title_for(key)), "".join(values)) for key,values in groups.items())
+
     def document_body(self, route, row):
         ids = self.section_block_order(row)
         macro_index = self.macro_index.get(row.get("macroatividade_id"), {})
@@ -855,7 +894,13 @@ class ProcessReader:
             toc = '<p>' + bpmn + '</p>' if self.is_classic(route) else '<p>' + bpmn + '</p>' + toc
         flow = flow_context(self, route, row["macroatividade_id"]) if macro_index else ""
         flow += flow_backlinks(self, route, "section", row["id"])
-        return aliases + toc + f'<article class="panel document">{body}{flow}</article>'
+        extra = self.authoring_associations(route, row["macroatividade_id"]) if macro_index else ""
+        if macro_index and not self.show_responsibility_badges:
+            for activity in activities:
+                aid=activity["atividade_id"]
+                if content:=self.authoring_associations(route,aid):
+                    extra += '<div class="authoring-activity"><p>'+self.activity_link(route,aid)+'</p>'+content+'</div>'
+        return aliases + toc + f'<article class="panel document">{body}{flow}{extra}</article>' 
 
     def glossary_definition(self, term):
         text = self.blocks[term["bloco_id"]].get("texto", "")
@@ -1371,6 +1416,8 @@ class ProcessReader:
             self.files[xml_path] = xml
             self.files[svg_path] = svg
             exports += section("Fluxo detalhado das atividades", f'<figure class="process-bpmn"><div class="process-bpmn-scroll"><img src="{href(self.overview, svg_path)}" alt="Fluxo detalhado"></div></figure><p><a href="{href(self.overview, xml_path)}" download>Baixar BPMN detalhado</a></p>')
+        if self.authoring_records():
+            exports += "<p>"+linked(self.overview,self.overview.with_name("modelagem.html"),"Consultar modelagem complementar")+"</p>"
         return exports + operational + section("Macroatividades", '<ul class="directory-grid">' + "".join(cards) + "</ul>")
 
     def focus_activity(self, aid):
@@ -1398,6 +1445,9 @@ class ProcessReader:
                       stylesheets=("raci.css",))
         if self.registry:
             self.registry.history(self)
+        if self.authoring_records():
+            route=self.overview.with_name("modelagem.html")
+            self.page(route,"Modelagem complementar",self.authoring_body(),origin)
         self.page(self.overview, "Visão geral", self.overview_body(), origin)
         if self.map_page is not None:
             self.render_map(origin)

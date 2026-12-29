@@ -24,6 +24,7 @@ def generate(root, out):
     release = next(r for r in registry["versions"] if r["version"] == version and r["publicationStatus"] == "published")
     base = f"process-content/{version}/"
     p = read(base+"process.json")
+    experience = read("process-content/experience.json", optional=True)
     if p["schema_version"] != "1.0.0" or (p["processo"]["id"],p["processo"]["versao_proposta"]) != (identity,version):
         raise ValueError("Fonte incompatível com o registro de versão")
     # The same canonical Python adapter checks the full source, including assets
@@ -39,7 +40,7 @@ def generate(root, out):
     def add_block(key):
         if key in active: return
         b = blocks[key]
-        active[key] = {k:b[k] for k in ("id","tipo","texto","estilo","lista","modo","referencia_catalogo","linhas","descricao") if k in b}
+        active[key] = {k:b[k] for k in ("id","tipo","texto","estilo","lista","modo","referencia_catalogo","linhas","descricao","trechos") if k in b}
         for row in b.get("linhas",[]):
             for cell in row["celulas"]:
                 for child in cell["bloco_ids"]: add_block(child)
@@ -122,7 +123,7 @@ def generate(root, out):
     payload = {"schemaVersion":1,"processId":identity,"processVersion":version,"name":p["processo"]["nome"],
                "processFields":{k:p["processo"][k] for k in ("modelo_execucao","regra_transicao") if k in p["processo"]},
                "authoringRecords":records,"catalog":{k:cat[k] for k in keys if k in cat},"semanticMacros":semantic["macroatividades"],"blocks":active,
-               "extensions":extensions,"flow":flsa,"sourceFiles":provenance,"guideText":guide_text,"raciFocus":raci_focus}
+               "extensions":extensions,"experience":experience,"flow":flsa,"sourceFiles":provenance,"guideText":guide_text,"raciFocus":raci_focus}
     payload["legacySha256"] = digest(encode({k:v for k,v in payload.items() if k != "authoringRecords"}))
     content = encode(payload); hash_ = digest(content)
     out.mkdir(parents=True, exist_ok=True)

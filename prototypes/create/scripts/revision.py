@@ -16,6 +16,8 @@ def reconcile(model,version,snapshot):
     raw=snapshot["files"]
     for path,h in base["sourceFiles"].items():
         ensure(path in raw and hashlib.sha256(raw[path].encode()).hexdigest()==h,"Hash da fonte divergente: "+path)
+    for path,h in snapshot.get("fileHashes",{}).items():
+        ensure(path in raw and hashlib.sha256(raw[path].encode()).hexdigest()==h,"Hash da fonte divergente: "+path)
     registry=json.loads(raw["process-content/releases.json"])
     ensure(version not in {r["version"] for r in registry["versions"]},"Versão já registrada. Informe uma nova versão.")
     files={}
@@ -24,6 +26,10 @@ def reconcile(model,version,snapshot):
         if path.startswith(srcprefix): dest=dstprefix+path[len(srcprefix):]
         elif path.endswith("/"+srcver+".json"): dest=path[:-len(srcver+".json")]+version+".json"
         elif path.startswith("process-content/flow-management/catalogs/"): oldflow=json.loads(content);continue
+        elif path=="process-content/experience.json":
+            data=json.loads(content)
+            if srcver in data["revisions"]:data["revisions"][version]=data["revisions"][srcver]
+            files[path]=dump(data);continue
         else:continue
         ensure(not PurePosixPath(dest).is_absolute() and ".." not in PurePosixPath(dest).parts,"Caminho de fonte inválido")
         if dest.endswith(".json"):
@@ -76,7 +82,7 @@ def reconcile(model,version,snapshot):
         b=blocks[bid]
         if b.get("texto")==text:return
         ensure(b.get("tipo")=="paragrafo" and not any(r.get("link") or r.get("imagem_id") for r in b.get("trechos",[])),"Edição de bloco com link/imagem exige edição estruturada: "+bid)
-        b["texto"]=text;b["trechos"]=[{"texto":text}]
+        b["texto"]=text;b["trechos"]=[{**(b.get("trechos") or [{}])[0],"texto":text}]
         if profiles["editorial"]:profiles["editorial"]["paragraphs"]=[r for r in profiles["editorial"]["paragraphs"] if r["id"]!=bid]
     def field(section,id):return changed.get((section,id),{}).get("fields",{})
     # Base fields are edited in place, not reconstructed from the lossy compact authoring projection.
@@ -85,6 +91,14 @@ def reconcile(model,version,snapshot):
         if scope in ("macro","activity"):
             row=(macros if scope=="macro" else activities)[id]
             if k.startswith("block:"):text_edit(k[6:],value)
+            elif k.startswith("rich:"):
+                b=blocks[k[5:]]; original=b.get("trechos",[])
+                ensure(b.get("tipo")=="paragrafo" and len(original)==len(value),"Estrutura de trecho rico divergente")
+                for run,new in zip(original,value):
+                    ensure(isinstance(new.get("texto"),str),"Texto rico inválido")
+                    if "texto" in run or new["texto"]:run["texto"]=new["texto"]
+                b["texto"]="".join(r.get("texto","") for r in original)
+                if profiles["editorial"]:profiles["editorial"]["paragraphs"]=[r for r in profiles["editorial"]["paragraphs"] if r["id"]!=k[5:]]
             elif k=="novas_orientacoes":
                 sem=sems[id] if scope=="macro" else sem_acts[id]
                 sid=sems[id if scope=="macro" else owners[id]]["secao_id"]
@@ -209,7 +223,7 @@ def reconcile(model,version,snapshot):
         row=macros[mid];sem=sems[mid];sid=sem["secao_id"];oldname=row["nome"];row["nome"]=m["name"]
         if oldname!=m["name"]:sections[sid]["titulo"]=m["name"]
         objective="\n".join(blocks[b].get("texto","") for b in sem["objetivo_bloco_ids"] if blocks[b].get("texto"))
-        if m["description"]!=objective and not any(k.startswith("macro::"+mid+"::block:") for k in edits):
+        if m["description"]!=objective and not any(k.startswith(("macro::"+mid+"::block:","macro::"+mid+"::rich:")) for k in edits):
             ensure(len(sem["objetivo_bloco_ids"])==1,"Objetivo possui múltiplos blocos: edite as orientações individualmente.")
             text_edit(sem["objetivo_bloco_ids"][0],m["description"])
         md=field("activityDetails",mid)

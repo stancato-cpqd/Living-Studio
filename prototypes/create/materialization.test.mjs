@@ -4,14 +4,15 @@ import {readFileSync} from 'node:fs';
 import {loadPyodide} from 'pyodide';
 import {validationFixture} from './src/validationFixture.ts';
 import {validatePackage,officialDraft,fieldsFor,setField} from './src/official.ts';
-import {authoringModel} from './src/extended.ts';
+import {authoringModel,newRecord,saveExtended,setAssociation} from './src/extended.ts';
+import {reopenModel} from './src/roundtrip.ts';
 const model=authoringModel(null,validationFixture());
 test('real Python runtime creates and validates candidate, rejects missing A, and protects published base',async()=>{
  const py=await loadPyodide({indexURL:new URL('./public/pyodide/',import.meta.url).pathname});
  await py.loadPackage(['jsonschema',new URL('./public/pyodide/markdown_it_py-4.0.0-py3-none-any.whl',import.meta.url).pathname,new URL('./public/pyodide/mdurl-0.1.2-py3-none-any.whl',import.meta.url).pathname]);
  for(const [path,content] of Object.entries(JSON.parse(readFileSync('public/validator/core.json','utf8')))){const full='/core/'+path;py.FS.mkdirTree(full.slice(0,full.lastIndexOf('/')));py.FS.writeFile(full,content);}
  for(const [path,content] of Object.entries(JSON.parse(readFileSync('public/validator/assets.json','utf8')))){const full='/core/'+path;py.FS.mkdirTree(full.slice(0,full.lastIndexOf('/')));py.FS.writeFile(full,Buffer.from(content,'base64'));}
- for(const name of ['materialize','revision','projections'])py.FS.writeFile('/core/'+name+'.py',readFileSync('scripts/'+name+'.py','utf8'));
+ for(const name of ['materialize','revision','projections','roundtrip'])py.FS.writeFile('/core/'+name+'.py',readFileSync('scripts/'+name+'.py','utf8'));
  py.runPython("import sys,json; sys.path.insert(0,'/core'); from materialize import compile_model");
  const run=(m,v='26.12.1',snapshot=null)=>{py.globals.set('input_json',JSON.stringify(m));py.globals.set('v',v);py.globals.set('snapshot_json',JSON.stringify(snapshot));return JSON.parse(py.runPython("json.dumps(compile_model(json.loads(input_json),v,json.loads(snapshot_json)))"));};
  const result=run(model);
@@ -23,13 +24,34 @@ test('real Python runtime creates and validates candidate, rejects missing A, an
  assert.ok(result.explore.pages>15);assert.ok(result.files.some(p=>p.endsWith('fluxo-detalhado.bpmn')));assert.ok(result.files.some(p=>p.includes('/relevance/')));assert.ok(result.files.some(p=>p.includes('/flow-management/catalogs/')));
  const raw=JSON.parse(readFileSync('public/official/package.json'));const p=validatePackage({...raw,sha256:JSON.parse(readFileSync('public/official/manifest.json')).sha256});
  const base=officialDraft(p),f=fieldsFor(p,{kind:'activity',id:'D.1'}).flatMap(g=>g.fields).find(f=>f.key.endsWith('::raci_note'));
- const modified=setField(base,p,f,'Nota proposta na revisão candidata');
+ let modified=setField(base,p,f,'Nota proposta na revisão candidata');
+ const risk=newRecord('risks');risk.name='Risco round trip';risk.fields.columns=[{label:'Mitigação',text:'Acompanhar pelo Explore'}];
+ modified=saveExtended(p,modified,risk);modified=setAssociation(p,modified,'D.1','risks',risk.id,'Vínculo de homologação');
+ const rich=base.macros.flatMap(m=>[{kind:'macro',id:m.id},...m.activities.map(a=>({kind:'activity',id:a.id}))]).flatMap(sel=>fieldsFor(p,sel).flatMap(g=>g.fields)).find(f=>f.rich&&f.value.some(v=>v.texto&&v.referencia));
+ assert.ok(rich);const edited=structuredClone(rich.value);edited.find(v=>v.texto).texto+=' Revisão do trecho.';modified=setField(modified,p,rich,edited);
  const sm=authoringModel(p,modified),snapshot=JSON.parse(readFileSync('public/validator/base.json','utf8'));
- const revised=run(sm,'26.12.20',snapshot);assert.equal(revised.canonical.subatividades,32);assert.equal(revised.canonical.artefatos,48);assert.ok(revised.canonical.blocos_historicos>0);
+ const oldVersion=p.processVersion,parts=oldVersion.split('.'),nextVersion=parts.slice(0,2).join('.')+'.'+(Number(parts[2])+1);
+ const revised=run(sm,nextVersion,snapshot);assert.equal(revised.canonical.subatividades,32);assert.equal(revised.canonical.artefatos,p.catalog.artefatos.length);assert.ok(revised.explore.pages>70);assert.ok(revised.canonical.blocos_historicos>0);
  py.globals.set('zipdata',revised.zip);
  const read=path=>{py.globals.set('path',path);return JSON.parse(py.runPython("z=zipfile.ZipFile(io.BytesIO(base64.b64decode(zipdata))); z.read(path).decode()"));};
- const src=read('process-content/26.12.20/process.json'),old=JSON.parse(snapshot.files['process-content/26.12.19/process.json']);assert.deepEqual(src.recursos,old.recursos);assert.deepEqual(src.historico_migracao,old.historico_migracao);assert.equal(read('process-content/raci/26.12.20.json').notes['D.1'],'Nota proposta na revisão candidata');
- assert.throws(()=>run(sm,'26.12.19',snapshot),/Versão já registrada/);
- const corrupted=structuredClone(snapshot);corrupted.files['process-content/26.12.19/process.json']+=' ';assert.throws(()=>run(sm,'26.12.20',corrupted),/Hash da fonte divergente/);
+ const src=read(`process-content/${nextVersion}/process.json`),old=JSON.parse(snapshot.files[`process-content/${oldVersion}/process.json`]);assert.deepEqual(src.recursos,old.recursos);assert.deepEqual(src.historico_migracao,old.historico_migracao);assert.equal(read(`process-content/raci/${nextVersion}.json`).notes['D.1'],'Nota proposta na revisão candidata');
+ const richId=rich.key.split('::').at(-1).slice(5);const origRuns=old.estrutura.blocos[richId].trechos,newRuns=src.estrutura.blocos[richId].trechos;
+ assert.deepEqual(newRuns.map(r=>({...r,texto:''})),origRuns.map(r=>({...r,texto:''})));
+ assert.ok(newRuns.some(r=>r.texto?.includes('Revisão do trecho.')));
+ assert.deepEqual(read('process-content/experience.json').profiles,JSON.parse(snapshot.files['process-content/experience.json']).profiles);
+ const sourceBlocks=old.estrutura.blocos;for(const [id,block] of Object.entries(sourceBlocks))if(id!==richId)assert.deepEqual(src.estrutura.blocos[id],block,id);
+ assert.ok(Object.entries(revised.explore.files).some(([path,data])=>path.endsWith('modelagem.html')&&Buffer.from(data,'base64').toString().includes('Risco round trip')));
+ assert.ok(Object.entries(revised.explore.files).some(([path,data])=>path.endsWith('/index.html')&&Buffer.from(data,'base64').toString().includes('Vínculo de homologação')));
+ const imported=JSON.parse(py.runPython("from roundtrip import verify_candidate_zip; json.dumps(verify_candidate_zip(base64.b64decode(zipdata)))"));
+ assert.deepEqual(reopenModel(imported.model,p),modified);
+ const manifest=read('manifest.json');
+ const again=run(authoringModel(p,reopenModel(imported.model,p)),nextVersion,snapshot);
+ py.globals.set('zipdata',again.zip);const againManifest=read('manifest.json');
+ const normative=m=>Object.fromEntries(Object.entries(m.files).filter(([k])=>k.startsWith('process-content/')));
+ assert.deepEqual(normative(againManifest),normative(manifest));
+ py.globals.set('zipdata',revised.zip);
+ assert.throws(()=>py.runPython("buf=io.BytesIO(); original=zipfile.ZipFile(io.BytesIO(base64.b64decode(zipdata))); bad=zipfile.ZipFile(buf,'w'); [(bad.writestr(i.filename, original.read(i.filename)+(b' ' if i.filename=='authoring-model.json' else b''))) for i in original.infolist()]; bad.close(); verify_candidate_zip(buf.getvalue())"),/Hash divergente/);
+ assert.throws(()=>run(sm,oldVersion,snapshot),/Versão já registrada/);
+ const corrupted=structuredClone(snapshot);corrupted.files[`process-content/${oldVersion}/process.json`]+=' ';assert.throws(()=>run(sm,nextVersion,corrupted),/Hash da fonte divergente/);
 
 });

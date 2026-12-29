@@ -13,10 +13,13 @@ export default function Materialization({model,onClose}:{model:unknown;onClose:(
    if(!('serviceWorker' in navigator)||!('caches' in window))throw Error('Navegador sem suporte à prévia local; o Explore completo está no ZIP.');
    const root=new URL('candidate-explore/',new URL(import.meta.env.BASE_URL,location.origin));
    const cache=await caches.open('living-studio-explore-candidates-v1');
-   const mime=(path:string)=>path.endsWith('.html')?'text/html; charset=utf-8':path.endsWith('.json')?'application/json':path.endsWith('.svg')?'image/svg+xml':path.endsWith('.md')?'text/plain; charset=utf-8':'application/octet-stream';
-   await Promise.all(Object.entries(result.explore.files).map(async ([path,data])=>{const bytes=Uint8Array.from(atob(data),c=>c.charCodeAt(0));await cache.put(new URL(path,root).href,new Response(bytes,{headers:{'Content-Type':mime(path)}}));}));
+   const mime=(path:string)=>path.endsWith('.html')?'text/html; charset=utf-8':path.endsWith('.json')?'application/json':path.endsWith('.svg')?'image/svg+xml':path.endsWith('.md')?'text/plain; charset=utf-8':path.endsWith('.webp')?'image/webp':path.endsWith('.png')?'image/png':path.endsWith('.jpg')||path.endsWith('.jpeg')?'image/jpeg':path.endsWith('.bpmn')?'application/xml':'application/octet-stream';
+   const entries=Object.entries(result.explore.files);
+   for(let i=0;i<entries.length;i+=16)await Promise.all(entries.slice(i,i+16).map(async ([path,data])=>{const bytes=Uint8Array.from(atob(data),c=>c.charCodeAt(0));await cache.put(new URL(path,root).href,new Response(bytes,{headers:{'Content-Type':mime(path)}}));}));
    const reg=await navigator.serviceWorker.register(new URL('sw.js',root).href,{scope:root.href});
    if(!reg.active)await new Promise<void>((resolve,reject)=>{const w=reg.installing??reg.waiting;if(!w){reject(Error('Prévia não registrada'));return;}w.addEventListener('statechange',()=>{if(w.state==='activated')resolve();if(w.state==='redundant')reject(Error('Prévia não registrada'));});});
+   // Preserve the current draft when returning from the candidate reader.
+   sessionStorage.setItem('living-studio.create.return-draft',JSON.stringify((model as {draft:unknown}).draft));
    location.href=new URL(result.explore.entry,root).href;
   }catch(e){setError(String(e));}
  }

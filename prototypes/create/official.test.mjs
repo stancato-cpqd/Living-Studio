@@ -16,7 +16,7 @@ test('generated manifest hash, exact source revision, ids and canonical projecti
  assert.equal(base.macros.length,7);assert.equal(base.macros.flatMap(m=>m.activities).length,32);
  assert.equal(base.transitions.length,0);assert.equal(officialBpmn(p,base).transitions.length,p.catalog.grafo_execucao.bpmn.flows.length);
  assert.equal(p.extensions.raci.accountable['D.1'],'RS');assert.ok(p.raciFocus['D.1'].executors.length);
- assert.equal(catalogRows(p,'roles').length,12);assert.equal(catalogRows(p,'artifacts').length,48);
+ assert.equal(catalogRows(p,'roles').length,12);assert.equal(catalogRows(p,'artifacts').length,49);
  assert.ok(p.guideText.flsa.length>0);assert.ok(p.flow.entities.length>0);assert.ok(Object.keys(p.sourceFiles).length>=25);
  validateOfficialDraft(base,p);
 });
@@ -97,7 +97,7 @@ test('legacy edits remain projected and new roles are selectable in RACI',()=>{
 
 import {records,newRecord,saveExtended,removeExtended,validateExtended,setAssociation,associated,sections} from './src/extended.ts';
 test('official transverse model projects source records and stable identities',()=>{
- for(const [section,count] of Object.entries({guidelines:58,risks:46,opportunities:14,indicators:5,glossary:162,playbooks:8,criteria:11,templates:7,references:6,contexts:2,principles:16,artifactCategories:7,guideCategories:5,flowEntities:70}))assert.equal(records(p,base,section).length,count,section);
+ for(const [section,count] of Object.entries({guidelines:58,risks:46,opportunities:14,indicators:5,glossary:165,playbooks:8,criteria:11,templates:7,references:6,contexts:2,principles:16,artifactCategories:7,guideCategories:5,flowEntities:69}))assert.equal(records(p,base,section).length,count,section);
  assert.ok(records(p,base,'glossary').find(r=>r.id==='GLO-001').fields.description.includes('representante autorizado'));
  assert.ok(records(p,base,'guidelines').every(r=>r.fields.columns.length));
  assert.deepEqual(records(p,base,'relevance').find(r=>r.id==='D.2').fields.primaryRoleIds,p.extensions.relevance.contexts['D.2'].roles.primary);
@@ -109,7 +109,7 @@ test('all new editable sections may create, persist, associate, edit, and delete
  for(const section of sections.filter(x=>!x.fixed)){
   const r=newRecord(section.id);r.name='Cadastro '+section.id;
   if(section.id==='flowRelations'){r.fields.sourceId='fl3';r.fields.targetId='fl2';}
-  if(section.id==='flowReferences'){r.fields.targetKind='artifact';r.fields.targetId='ART-001';r.fields.entityId='idea';}
+  if(section.id==='flowReferences'){r.fields.targetKind='artifact';r.fields.targetId=p.catalog.artefatos[0].id;r.fields.entityId=p.flow.entities.find(e=>e.id==='initiative').id;}
   d=saveExtended(p,d,r);assert.equal(records(p,d,section.id).find(x=>x.id===r.id).name,r.name);
   if(section.linkable){d=setAssociation(p,d,'D.1',section.id,r.id,'Justificativa');assert.ok(associated(p,d,'D.1').some(x=>x.recordId===r.id));assert.throws(()=>removeExtended(p,d,section.id,r.id));d=setAssociation(p,d,'D.1',section.id,r.id,null);}
   d=saveExtended(p,d,{...r,name:'Editado'});assert.equal(records(p,d,section.id).find(x=>x.id===r.id).name,'Editado');
@@ -144,5 +144,19 @@ test('extended overlay rejects malformed cardinality, unsafe content and unknown
 import {authoringModel} from './src/extended.ts';
 test('complete authoring export includes effective associations and new records, not published sources',()=>{
  const r=newRecord('risks');r.name='Risco proposto';let d=saveExtended(p,base,r);d=setAssociation(p,d,'D.1','risks',r.id,'Contexto');
- const output=authoringModel(p,d);assert.equal(output.publicationStatus,'draft');assert.equal(output.sections.glossary.length,162);assert.ok(output.sections.risks.some(x=>x.id===r.id));assert.ok(output.associations.find(x=>x.targetId==='D.1').additional.some(x=>x.recordId===r.id));assert.ok(output.catalogs.artifacts[0].source);assert.equal(output.base.processVersion,p.processVersion);
+ const output=authoringModel(p,d);assert.equal(output.publicationStatus,'draft');assert.equal(output.sections.glossary.length,165);assert.ok(output.sections.risks.some(x=>x.id===r.id));assert.ok(output.associations.find(x=>x.targetId==='D.1').additional.some(x=>x.recordId===r.id));assert.ok(output.catalogs.artifacts[0].source);assert.equal(output.base.processVersion,p.processVersion);
+});
+
+import {importJson,reopenModel} from './src/roundtrip.ts';
+test('complete authoring model reopens exactly, rejects divergent derived data and wrong provenance',()=>{
+ const r=newRecord('risks');r.name='Registro round trip';let d=saveExtended(p,base,r);d=setAssociation(p,d,'D.1','risks',r.id,'Nota de associação');
+ const m=authoringModel(p,d);assert.deepEqual(importJson(JSON.stringify(m),p),d);
+ const bad=structuredClone(m);bad.process.macros[0].name='Outra informação';assert.throws(()=>reopenModel(bad,p),/divergente/);
+ assert.throws(()=>reopenModel(m,null),/Fonte oficial/);
+});
+test('rich paragraph edits preserve immutable run structure',()=>{
+ const selection=base.macros.flatMap(m=>[{kind:'macro',id:m.id},...m.activities.map(a=>({kind:'activity',id:a.id}))]).find(s=>fields(s).some(f=>f.rich));
+ assert.ok(selection);const f=fields(selection).find(f=>f.rich);const inputs=structuredClone(f.value);inputs.find(x=>x.texto).texto+=' Revisado.';
+ const d=setField(base,p,f,inputs);assert.deepEqual(fieldValue(d,f),inputs);assert.throws(()=>setField(base,p,f,inputs.slice(1)),/Trechos ricos/);
+ const mutated=structuredClone(inputs);mutated[0].referencia='Alteração proibida';assert.throws(()=>setField(base,p,f,mutated),/Trechos ricos/);
 });

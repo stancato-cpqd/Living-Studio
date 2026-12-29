@@ -29,7 +29,7 @@ Catálogos, RACI, validação canônica Python, publicação e governança não 
 
 ## Integração de autoria oficial — etapas 2 e 3
 
-A homologação abre o processo Desenvolver Software a partir da revisão vigente no checkout do PR (26.12.19; 7 macroatividades, 32 atividades). Não confundir a base fixa da minuta com a vigência de uma main que avançou depois do ponto de origem da branch. A ferramenta usa a fonte oficial `process-content/releases.json`, o `process.json` da revisão e extensões, sem alterá-las.
+A homologação abre o processo Desenvolver Software a partir da revisão vigente no checkout do PR (26.12.21; 7 macroatividades, 32 atividades). Não confundir a base fixa da minuta com a vigência de uma main que avançou depois do ponto de origem da branch. A ferramenta usa a fonte oficial `process-content/releases.json`, o `process.json` da revisão e extensões, sem alterá-las.
 
 ### Contrato e reprodução
 
@@ -80,3 +80,11 @@ O runtime é versionado via npm e os wheels são verificados por SHA-256 no buil
 O compilador aceita uma minuta nova ou derivada da fonte oficial gerada no build. A fonte integral é vinculada ao hash do pacote de autoria e aos hashes de arquivos originais; uma versão já registrada é recusada. Os arquivos históricos, imagens e perfis existentes são preservados; somente o candidato é escrito. A exportação inclui o grafo detalhado em `catalogo.grafo_execucao.bpmn_detalhado`, BPMN e SVG, relevância versionada, RACI com C/I, e um catálogo FLSA específico da versão quando presente. Os registros e associações adicionais também ficam estruturados no catálogo; nem todos os leitores apresentam todos os campos adicionais. Edições de parágrafos com links/imagens e mapeamentos incompletos são bloqueadas para evitar perda de dados.
 
 A fixture independente de manutenção predial passa pelo `ProcessReader.render_bundle` original e gera o Explore real com suas páginas e assets. Após gerar um novo processo, **Abrir no Explore** mantém os arquivos em cache local do navegador (Service Worker, escopo isolado); nada é enviado ao servidor. O ZIP inclui o Explore estático completo. Revisões oficiais passam pelo adaptador, perfil de mapa e verificadores de relevância/FLSA; a prévia integral é disponibilizada para processos novos nesta etapa. Nenhum registro de versão vigente é reescrito.
+
+### Consolidação Create → Explore (sincronização com main)
+
+- A projeção usa a revisão vigente do registro, não uma versão fixa; o pacote foi validado em 26.12.21, candidata 26.12.22. A fonte continua somente para leitura.
+- **Importar minuta / ZIP** aceita a minuta experimental, o modelo completo de autoria e o ZIP produzido pelo compilador. O ZIP passa pela verificação de inventário, caminhos, limites de tamanho e SHA-256 de todos os arquivos, e o modelo derivado deve corresponder exatamente à minuta e à fonte disponível. O pacote não é promovido. A importação de revisão requer a base original correspondente; não importa ZIP normativo externo sem modelo de autoria.
+- Orientações com trechos ricos são editadas por segmento de texto. As referências, imagens e formatação de cada segmento são preservadas; a troca do destino de links e dos arquivos de imagem continua fora deste protótipo.
+- Explore renderiza tanto processos novos quanto revisões candidatas, incluindo mapa, perfil de experiência, papéis, mascotes, RACI, relevância, FLSA e BPMN detalhado quando declarados. As associações não cobertas por seções nativas aparecem através de referências contextuais, com a modelagem complementar no leitor; registros de governança divergentes das tabelas históricas ficam explícitos nessa projeção, sem reescrever tabelas complexas.
+- O teste de ida e volta valida todos os hashes do subconjunto normativo após reimportação do ZIP, preservação dos blocos não editados, imagens incorporadas e histórico, edição de trecho rico e rejeição de arquivo adulterado. O retorno ao editor restaura a minuta nesta sessão, sem publicação.

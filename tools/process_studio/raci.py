@@ -95,7 +95,7 @@ def matrix_body(reader):
         f'<div><dt>{mark("R*", "R*")}</dt><dd>Executa sob condição</dd></div>'
         '</dl>'
         + ('<p class="raci-note">C* = consultado conforme necessidade; I = informado, quando definidos no perfil.</p>'
-           if reader.raci_consulted or getattr(reader, "informed", {}) else '<p class="raci-note">C (consultado) e I (informado) estão a definir.</p>')
+           if getattr(reader, "informed", {}) else '<p class="raci-note">C* = consultado conforme necessidade nas atividades com perfil explícito; I e demais C estão a definir.</p>' if reader.raci_consulted else '<p class="raci-note">C (consultado) e I (informado) estão a definir.</p>')
         + f'<details class="raci-roles"><summary>Papéis da matriz</summary><ul>{"".join(role_links)}</ul></details>' 
         '<p class="raci-scroll-hint">Deslize a tabela para ver todos os papéis.</p>'
         '<div class="raci-scroll" role="region" aria-label="Tabela da matriz RACI" tabindex="0">'

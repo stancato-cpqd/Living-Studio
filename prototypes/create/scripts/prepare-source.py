@@ -16,4 +16,4 @@ for path in base.rglob("*"):
   if rel not in files:
    try: files[rel]=path.read_bytes().decode("utf8")
    except UnicodeDecodeError: binaries[rel]=base64.b64encode(path.read_bytes()).decode()
-out.write_text(json.dumps({"files":files,"binaries":binaries,"assetHashes":{p:hashlib.sha256(base64.b64decode(b)).hexdigest() for p,b in binaries.items()},"projectionSha256":hashlib.sha256(projection.read_bytes()).hexdigest()},ensure_ascii=False))
+out.write_text(json.dumps({"files":files,"binaries":binaries,"fileHashes":{p:hashlib.sha256(v.encode()).hexdigest() for p,v in files.items()},"assetHashes":{p:hashlib.sha256(base64.b64decode(b)).hexdigest() for p,b in binaries.items()},"projectionSha256":hashlib.sha256(projection.read_bytes()).hexdigest()},ensure_ascii=False))

@@ -112,4 +112,5 @@ def validate_ci(model, source, profile):
             values=row["fields"].get(field,[])
             if len(values)!=len(set(values)) or not set(values)<=roles: raise ValueError("RACI "+field+": papel inválido")
             if values: profile.setdefault(field,{})[row["id"]]=values
+            else: profile.get(field,{}).pop(row["id"],None)
     return profile

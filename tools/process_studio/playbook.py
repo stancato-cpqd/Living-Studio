@@ -370,7 +370,7 @@ def phase_detail(reader, key, position, total):
                        + phase_activity_roles(reader, identifier, key) + artifacts + enablers
                        + phase_subsection("Regras de exceção", "checklist", exceptions, collapsible=True)
                        + guides)
-        content += phase_flow_context(reader, page, identifier)
+        content += phase_flow_context(reader, page, identifier) + reader.authoring_associations(page, identifier)
         activities.append(
             f'<li class="phase-activity" data-search-activity="{escape(identifier)}">'
             f'<details><summary id="{phase_id}-task-heading-{escape(heading["id"])}"><span class="phase-step-number">{number}.</span><span>{escape(name)}</span></summary>'
@@ -496,7 +496,7 @@ def phase_detail(reader, key, position, total):
         overview_markup += activity_section
         activity_section = ""
     resources = ("".join(markup for _, markup in sorted(highlights, key=lambda group: group[0]))
-                 + enablers + macro_guides + guidance + phase_flow_context(reader, page, key))
+                 + enablers + macro_guides + guidance + phase_flow_context(reader, page, key) + reader.authoring_associations(page, key))
     if reader.show_responsibility_badges:
         resources += (f'<p class="phase-document-link"><a href="{destination}" data-document-navigation>'
                       'Documentação da macroatividade</a></p>')
@@ -882,3 +882,4 @@ def entity_dialog():
   </header>
   <div class="entity-body" data-entity-body></div>
 </dialog>"""
+

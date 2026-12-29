@@ -199,8 +199,12 @@ def finish(model,version,files,source,oldflow,warnings):
         files[prefix+"fluxo-detalhado.bpmn"]=xml.decode() if isinstance(xml,bytes) else xml
         files[prefix+"fluxo-detalhado.svg"]=svg.decode() if isinstance(svg,bytes) else svg
         checks.append("BPMN detalhado: nós, controles, condições e exportação nativa")
-    cat["registros_autoria"]=[r for key in ("glossary","playbooks","guidelines","risks","opportunities","indicators","criteria","policies","flowPolicies","activityDetails","macroPresentation","mapSettings") for r in model["sections"].get(key,[])]
-    cat["associacoes_autoria"]=[{"targetId":a["targetId"],"links":a["additional"],"catalogs":{k:[{"entityId":r["entityId"],"description":r["description"]} for r in a["catalogs"][k]] for k in ("roles","artifacts","enablers","guides")}} for a in model["associations"]]
+    authored={(r["section"],r["id"]) for r in model["draft"].get("extended",{}).get("records",[])}
+    linked={(l["section"],l["recordId"]) for a in model["associations"] for l in a["additional"] if l["section"]!="flowEntities"}
+    native={"glossary","playbooks","guidelines","risks","opportunities","indicators","criteria","policies","principles","templates","references","flowPolicies","flowGroups","flowRelations","flowReferences","activityDetails","macroPresentation","mapSettings"}
+    cat["registros_autoria"]=[{**r,"alterado":(key,r["id"]) in authored} for key in sorted(native) for r in model["sections"].get(key,[]) if (key,r["id"]) in authored|linked or (not model.get("base") and key in {"flowPolicies","macroPresentation","mapSettings"})]
+    explicit={(r["targetId"],r["kind"]) for r in model["draft"].get("catalogs",{}).get("links",[])}
+    cat["associacoes_autoria"]=[{"targetId":a["targetId"],"links":a["additional"],"notes":[{"kind":k,"entityId":r["entityId"],"description":r["description"]} for k in ("roles","artifacts","guides") if (a["targetId"],k) in explicit for r in a["catalogs"][k] if r.get("description")],"catalogs":{k:[{"entityId":r["entityId"],"description":r["description"]} for r in a["catalogs"][k]] for k in ("roles","artifacts","enablers","guides")}} for a in model["associations"]]
     put(prefix+"process.json",source)
     raci_path=f"process-content/raci/{version}.json"
     if raci_path in files:ext("raci",validate_ci(model,source,json.loads(files[raci_path])))
@@ -232,7 +236,7 @@ def finish(model,version,files,source,oldflow,warnings):
         adapted, report=read_process(root/(prefix+"process.json"))
         checks.append("read_process: adaptador canônico e extensões presentes")
         map_path=root/(prefix+"map.json")
-        reader=ProcessReader(adapted,map_path if map_path.exists() else None,include_role_assets=False)
+        reader=ProcessReader(adapted,map_path if map_path.exists() else None)
         relpath=f"process-content/relevance/{version}.json"
         oldrel=json.loads(files[relpath]) if relpath in files else None
         rel=relevance_profile(reader,model,oldrel)
@@ -248,25 +252,24 @@ def finish(model,version,files,source,oldflow,warnings):
         apply_operation_flows(reader,profile)
         checks.append("apply_operation_flows: cobertura das operações")
         explore=None
-        if not model.get("base"):
-            entry, rendered, assets=reader.render_bundle()
-            html=rendered[entry]
-            require(isinstance(html,str) and source["processo"]["nome"] in html,"Explore não renderizou o processo.")
-            # Keep the actual Explore output in the package, not a mock.
-            output=root/"explore"
-            write_preview(output,rendered,extra_assets=assets)
-            rendered_files={}
-            for path in output.rglob("*"):
-                if not path.is_file():continue
-                rel=path.relative_to(output).as_posix()
-                content=path.read_bytes()
-                files["explore/"+rel]=content
-                if not rel.startswith("processes/static/") and rel!="favicon.png":
-                    rendered_files[rel]=base64.b64encode(content).decode()
-            explore={"entry":str(entry),"pages":sum(str(k).endswith(".html") for k in rendered),"files":rendered_files}
-            checks.append("Explore: ProcessReader.render_bundle executado com sucesso")
-    warnings.append("Minuta candidata; não modifica releases.json ou vigência. Associações complementares permanecem estruturadas em catalogo.associacoes_autoria; sua exibição depende do leitor.")
-    if model.get("base"):warnings.append("Revisão: renderização integral do Explore não executada para a fonte existente; validações canônicas e de perfis aplicadas. Edições ricas conflitantes são bloqueadas.")
+        entry, rendered, assets=reader.render_bundle()
+        html=rendered[entry]
+        require(isinstance(html,str) and source["processo"]["nome"] in html,"Explore não renderizou o processo.")
+        # Keep the actual Explore output in the package, not a mock.
+        output=root/"explore"
+        write_preview(output,rendered,extra_assets=assets)
+        rendered_files={}
+        for path in output.rglob("*"):
+            if not path.is_file():continue
+            rel=path.relative_to(output).as_posix()
+            content=path.read_bytes()
+            files["explore/"+rel]=content
+            if not rel.startswith("processes/static/") and rel!="favicon.png":
+                rendered_files[rel]=base64.b64encode(content).decode()
+        explore={"entry":str(entry),"pages":sum(str(k).endswith(".html") for k in rendered),"files":rendered_files}
+        checks.append("Explore: ProcessReader.render_bundle executado com sucesso")
+    warnings.append("Minuta candidata; não modifica releases.json ou vigência. O Explore utiliza o leitor canônico, incluindo referências complementares.")
+
 
     put("authoring-model.json",model)
     result={"status":"validated-candidate","processId":pid,"version":version,"checks":checks,"canonical":report,"warnings":warnings,"files":list(files)}
