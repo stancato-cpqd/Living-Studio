@@ -71,3 +71,7 @@ Os testes unitários de autoria também integram o gate crítico.
 - Alterações em `prototypes/create/` executam npm ci, test e build do próprio módulo (Node 22, lockfile); o perfil integral inclui Create quando presente. Falhas bloqueiam o Quality gate.
 - Chromium tenta usar dependências nativas já disponíveis, com fallback para instalação completa e verificação real de lançamento. WebKit mantém instalação integral.
 - A ativação definitiva permanece condicionada à homologação #170. Registrar grupos candidatos e medir tempo fim a fim; não confundir a amostra recente de PRs de alto risco com dez mudanças representativas.
+
+### Homologação instrumental (#170)
+
+O workflow separado `ci-homologation.yml` executa dez gates reais e não publica nada. Em checkouts descartáveis, commits locais de whitespace simulam documentação, UI, dados, mudanças mistas e alto risco; o diff real seleciona perfis candidato/sombra. O resumo separa gate, preparação e tempo até o gate, registra mediana/p95 (nearest rank) e não confunde tempo da regressão complementar com o gate. A configuração é intencionalmente sintética: não substitui evidência de equivalência em mudanças semânticas e a regressão normal do PR. Não ativa a variável global automaticamente. O build registra tempos parciais com `LIVING_STUDIO_BUILD_TIMINGS=1`.

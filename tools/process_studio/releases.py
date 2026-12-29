@@ -442,12 +442,20 @@ class Registry:
                 raise ValueError("Rotas duplicadas no registro")
             files.update(bundle)
             assets.update(static)
-        anchors = {path: PageAnchors(html).ids for path, html in files.items()
-                   if path.suffix == ".html" and isinstance(html, str)}
-        for version, reader in self.readers.items():
-            if self.states[version] != "historical":
-                continue
-            for page in anchors:
+        # Notices only resolve destinations/fragments in the current revision.
+        # Keep the complete HTML route list for insertion, but parse IDs once
+        # for current pages only (never reparse historical copies).
+        historical = [reader for version, reader in self.readers.items()
+                      if self.states[version] == "historical"]
+        if not historical:
+            return files, sorted(assets)
+        pages = [path for path, html in files.items()
+                 if path.suffix == ".html" and isinstance(html, str)]
+        current_root = self.readers[self.current].index.parent
+        anchors = {path: PageAnchors(files[path]).ids for path in pages
+                   if path.is_relative_to(current_root)}
+        for reader in historical:
+            for page in pages:
                 if not page.is_relative_to(reader.index.parent):
                     continue
                 html = files[page]
