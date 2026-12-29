@@ -84,7 +84,14 @@ class RelationshipMapTests(unittest.TestCase):
                      f"{'ticket' if flow.is_ticket(r['entityId']) else 'flow-entity'}:{r['entityId']}")
                     for r in flow.data["contexts"]}
         self.assertEqual({(e["start"], e["end"]) for e in model["edges"] if e["kind"] == "flow-context"}, expected)
-        self.assertIn(("guide-reference", "activity:A.5", "guide:bdd"), edges)
+        if "A.5" in reader.activities:
+            self.assertIn(("guide-reference", "activity:A.5", "guide:bdd"), edges)
+        else:
+            self.assertNotIn("activity:A.5", nodes)
+            self.assertIn(("guide-reference", "macro:A", "guide:bdd"), edges)
+            previous = self.registry.readers["26.12.21"]
+            historical = {(e["kind"], e["start"], e["end"]) for e in project(previous)["edges"]}
+            self.assertIn(("guide-reference", "activity:A.5", "guide:bdd"), historical)
         self.assertIn(("column-state", "flow-entity:products-fl1-backlog", "flow-state:wf-operational/s0"), edges)
         self.assertIn(("workflow-transition", "flow-entity:wf-operational", "flow-state:wf-operational/cancel"), edges)
 

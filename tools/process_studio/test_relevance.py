@@ -73,6 +73,24 @@ class RelevanceTests(unittest.TestCase):
         self.assertIn("Consultar", artifact_result_context(actions, include_consulted=True))
         self.assertNotIn("Consultar", artifact_result_context(actions))
 
+    def test_analisar_successor_inherits_inputs_and_keeps_criteria(self):
+        registry = Registry(ROOT / "releases.json")
+        reader = registry.readers["26.12.22"]
+        self.assertEqual([a["id"] for a in reader.macros["A"]["subatividades"]], ["A.1", "A.2", "A.3", "A.4"])
+        self.assertEqual(reader.activities["A.1"]["nome"], "Contextualizar a entrega de valor")
+        self.assertEqual(reader.focus_activity("A.1")["inputs"], ["ART-007", "ART-004", "ART-051"])
+        for aid, outputs in {"A.1": set(), "A.2": {"ART-007", "ART-008"},
+                             "A.3": {"ART-009", "ART-013"}, "A.4": {"ART-014", "ART-015"}}.items():
+            if aid != "A.1":
+                self.assertEqual(reader.focus_activity(aid)["inputs"], [])
+            self.assertEqual(set(reader.focus_activity(aid)["results"]), outputs)
+        self.assertNotIn("A.5", reader.activities)
+        self.assertNotIn('class="phase-collaboration"', phase_detail(reader, "A", 2, 7))
+        criteria = artifact_action_details(reader.artifacts["ART-010"], "A.X", reader.operations)
+        self.assertTrue(any(x["tone"] == "created" for x in criteria))
+        self.assertFalse(any(i["atividade_id"] == "A.X" for i in reader.artifacts["ART-038"]["interacoes"]))
+        self.assertTrue(artifact_action_details(reader.artifacts["ART-038"], "P.4", reader.operations))
+
     def test_profiles_cover_every_relationship_and_preserve_formal_reader(self):
         registry = Registry(ROOT / "releases.json")
         for version, reader in registry.readers.items():

@@ -21,6 +21,8 @@ class NavigationHighlightTests(unittest.TestCase):
         """Read every current activity via the persistent, responsive index."""
         content = ROOT.parents[1] / "process-content"
         version = json.loads((content / "releases.json").read_text())["currentVersion"]
+        formal = json.loads((content / version / "process.json").read_text(encoding="utf-8"))
+        expected = sum(len(macro["subatividades"]) for macro in formal["catalogo"]["macroatividades"])
         with TemporaryDirectory() as temp, sync_playwright() as playwright:
             entry = build_reader(content / version / "process.json", Path(temp) / "site")
             classic = entry.with_name("indice.html").resolve().as_uri()
@@ -42,7 +44,8 @@ class NavigationHighlightTests(unittest.TestCase):
                             index = page.locator(".classic-index")
                             links = index.locator("[data-classic-target]").evaluate_all(
                                 "links => links.map(a => [a.dataset.classicTarget, a.href])")
-                            self.assertEqual(len(links), 32)
+                            self.assertEqual(len(links), expected)
+                            self.assertEqual(len({anchor for anchor, _ in links}), expected)
                             for anchor, url in links:
                                 if mobile:
                                     index.locator("summary").tap()
