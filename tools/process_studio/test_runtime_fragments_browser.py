@@ -55,6 +55,9 @@ class RuntimeFragmentsBrowserTests(unittest.TestCase):
             catalog = json.loads(manifest.read_text())
             catalog["processes"].extend(data["processes"])
             manifest.write_text(json.dumps(catalog))
+            from tools.process_studio.runtime_create import add_candidate
+            candidate = add_candidate(ROOT / "tools/process_studio/fixtures/runtime-create/candidate.zip", site)
+            candidate_id = candidate["processId"]
             self.assertEqual(frontend(), original)
             self.assertFalse((site / "processes/eventos").exists())
             self.assertNotIn('id="graph-data"', shell.read_text())
@@ -101,6 +104,19 @@ class RuntimeFragmentsBrowserTests(unittest.TestCase):
                                 page.locator("#search").fill("FILA")
                                 page.locator("#matches button").first.click()
                                 expect(page.locator("#detail")).to_contain_text("Orientação própria: Eventos 26.12.0")
+                                # Actual Create export, not a synthetic registry: all three
+                                # views use identical shells and the newly published data.
+                                page.goto(url + "?process=" + candidate_id)
+                                expect(page.locator("#counts")).to_contain_text("nós")
+                                expect(page.locator(".process-name")).to_have_text(candidate["name"])
+                                page.goto(url.replace("explore-3d", "explore-2d") + "?process=" + candidate_id)
+                                expect(page.locator("html")).to_have_attribute("data-runtime-map-ready", "true")
+                                expect(page.locator(".playbook-meta")).to_have_text(candidate["name"])
+                                page.locator(".playbook-phases [data-map-select]").first.click()
+                                expect(page.locator("[data-station-detail]:visible")).to_contain_text("Registrar solicitação")
+                                page.goto(url.replace("explore-3d", "explore-classic") + "?process=" + candidate_id)
+                                expect(page.locator("html")).to_have_attribute("data-runtime-classic-ready", "true")
+                                expect(page.locator("main h1")).to_have_text(candidate["name"])
                                 self.assertFalse(errors, errors)
                                 page.route("**/relationships/**/*.json", lambda route: route.abort())
                                 page.reload()

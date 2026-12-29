@@ -11,6 +11,48 @@ from tools.process_studio.test_catalog import family, write
 
 
 class RuntimeDataTests(unittest.TestCase):
+    def test_create_candidate_data_only_and_rejection(self):
+        from zipfile import ZipFile, ZIP_DEFLATED
+        from tools.process_studio.runtime_create import add_candidate
+        fixture = Path(__file__).with_name("fixtures") / "runtime-create/candidate.zip"
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            family(root / "original", "eventos", "Eventos")
+            site = root / "site"
+            write_runtime_data(site, ProcessCatalog(root / "original/releases.json"),
+                               relationship_maps=True, illustrated_maps=True, classic_pages=True)
+            frontend = {}
+            for name in ("explore-2d.html", "explore-3d.html", "explore-classic.html", "runtime.mjs"):
+                (site / name).write_text(name)
+                frontend[name] = (site / name).read_bytes()
+            catalog = site / "process-data/catalog.json"
+            prior = json.loads(catalog.read_bytes())
+            result = add_candidate(fixture, site)
+            self.assertEqual(result["name"], "Atendimento de manutenção predial")
+            self.assertEqual(json.loads(catalog.read_bytes())["processes"], prior["processes"] + [result])
+            row = result["versions"][0]
+            for view in ("relationshipMap", "illustratedMap", "classic"):
+                self.assertTrue((site / "process-data" / row[view]["url"]).is_file())
+            package = json.loads((site / "process-data" / row["url"]).read_bytes())
+            self.assertEqual(len(package["catalog"]["macroatividades"]), 2)
+            self.assertEqual(len(package["catalog"]["artefatos"]), 1)
+            self.assertEqual(len(package["raci"]["accountable"]), 3)
+            self.assertEqual({p.name: p.read_bytes() for p in site.iterdir() if p.is_file()}, frontend)
+            self.assertFalse((site / "explore").exists())
+            saved = catalog.read_bytes()
+            with self.assertRaisesRegex(ValueError, "já presente"):
+                add_candidate(fixture, site)
+            tampered = root / "tampered.zip"
+            with ZipFile(fixture) as src, ZipFile(tampered, "w", ZIP_DEFLATED) as dst:
+                for item in src.infolist():
+                    content = src.read(item)
+                    if item.filename == "authoring-model.json":
+                        content += b" "
+                    dst.writestr(item.filename, content)
+            with self.assertRaisesRegex(ValueError, "Hash divergente"):
+                add_candidate(tampered, site)
+            self.assertEqual(catalog.read_bytes(), saved)
+
     def test_multiprocess_deterministic_and_isolated(self):
         with TemporaryDirectory() as temp:
             root = Path(temp)

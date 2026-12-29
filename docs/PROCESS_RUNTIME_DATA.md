@@ -193,3 +193,32 @@ A projeção contém fragmentos de apresentação (não uma segunda fonte de
 verdade nem uma reimplementação de regras no navegador). O modo sem flag
 permanece inalterado. A integração do Create à publicação validada é a
 etapa 4; não promove conteúdo oficial nem substitui os gates existentes.
+
+## Etapa 4 — Create → Explore dinâmico (homologação privada)
+
+O editor continua independente (#204); o contrato de integração é o ZIP
+candidato `living-studio.authoring-model/1` produzido por **Gerar JSONs**.
+A integração recebe somente processos novos. A validação de integridade
+do manifesto e identidade é repetida, e o motor Python canônico lê os
+JSONs e todas as extensões antes de gerar as três projeções de consumo.
+Não reutiliza o HTML, JS ou relatório de validação do ZIP. Um registro
+transitório, exclusivamente de homologação, simula a publicação; não
+modifica os registros oficiais ou promove a minuta.
+
+Em uma cópia isolada e privada do site já compilado com `--runtime-details`:
+
+```sh
+python -m tools.process_studio.runtime_create candidato.zip \
+  --private-homologation /tmp/living-runtime-pilot
+```
+
+O comando adiciona os recursos imutáveis e substitui o catálogo por último;
+rejeita colisões de identidade e hashes. Não altera nenhum HTML, JS ou CSS;
+o processo aparece no seletor de 2D, 3D e Clássico. Não executar sobre o
+destino de deploy oficial. O operador deve serializar publicações e
+manter a homologação privada; não há serviço de autorização nesta etapa.
+Para reverter, restaurar o catálogo anterior. O teste usa uma exportação
+real da fixture de manutenção predial do editor (PR #204, commit 5bd7f82),
+compara hashes dos arquivos frontend antes/depois e percorre as três
+visualizações. Edição de revisão existente segue fora deste incremento;
+não substituir a família vigente. O modo dinâmico segue opt-in até aceite.
