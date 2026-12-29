@@ -1,6 +1,6 @@
 import {blank,addMacro,addActivity,update,addTransition,addControl,type Draft} from './model.ts';
 import {saveRecord,saveLinks} from './catalogs.ts';
-import {saveExtended,records} from './extended.ts';
+import {saveExtended,records,setAssociation} from './extended.ts';
 export function validationFixture():Draft{
  let d=update(blank(),{kind:'process'},'Atendimento de manutenção predial','Processo fictício independente para testar geração do pacote oficial.');
  function macro(name:string,description:string){const [next,s]=addMacro(d);d=update(next,s,name,description);return d.macros.at(-1)!.id;}
@@ -19,6 +19,10 @@ export function validationFixture():Draft{
  for(const [aid,role,op,direction] of [[a1,'solicitante','C','saida'],[a2,'solicitante','U','entrada'],[a3,'tecnico','A','intermediario']]){
   d=saveLinks(null,d,aid,'artifacts',[{entityId:'registro',description:'Registro mantido durante o atendimento.',detail:{artefato_id:'registro',papeis_fluxo:[direction],ocorrencias:[{operacoes:[op],condicional:false,papel_ids:[role],contexto:'',por_operacao:[{operacao:op,condicional:false,condicao:'',responsabilidades:[{papel_id:role,tipo:'executa'}]}]}]}}]);
  }
+ patch('activityDetails',a1,{consulted:['tecnico']});patch('activityDetails',a3,{informed:['solicitante']});
+ d=saveExtended(null,d,{section:'flowGroups',id:'item',name:'Tipos de item',fields:{itemLabel:'Item'}});
+ d=saveExtended(null,d,{section:'flowEntities',id:'chamado',name:'Chamado de manutenção',fields:{kind:'item',description:'Registro de trabalho para a manutenção.',itemType:'ticket',sourcePages:[],sourceNote:'Exemplo fictício'}});
+ d=setAssociation(null,d,a1,'flowEntities','chamado','Registrar o chamado.');
  d=saveLinks(null,d,a1,'enablers',[{entityId:'central-atendimento',description:'Evita perda de solicitações.'}]);
  let next=addControl(d,'start',null);d=next[0];const start=d.controls.at(-1)!.id;
  next=addControl(d,'end',null);d=next[0];const end=d.controls.at(-1)!.id;

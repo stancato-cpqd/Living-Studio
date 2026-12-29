@@ -134,7 +134,7 @@ def contextual_role_descriptions(catalog, macro_index, blocks, roles):
 
 
 class ProcessReader:
-    def __init__(self, model, map_profile=None, *, journeys_entry=None):
+    def __init__(self, model, map_profile=None, *, journeys_entry=None, include_role_assets=True):
         self.registry = None
         self.flow_management = None
         self.presentation = model.get("presentation", {})
@@ -178,6 +178,8 @@ class ProcessReader:
         raci = model.get("raci", {})
         self.accountable = raci.get("accountable", {})
         self.raci_notes = raci.get("notes", {})
+        self.consulted = raci.get("consulted", {})
+        self.informed = raci.get("informed", {})
         self.raci_page = root / "raci.html" if self.accountable else None
         self.section_pages = {key: root / "secoes" / (segment(key) + ".html") for key in self.sections}
         self.section_pages[self.structure["abertura"]["id"]] = self.document_index
@@ -269,6 +271,8 @@ class ProcessReader:
         # Prefer approved shared identities for the exact process revision.
         # Keep legacy profile URLs available for backward compatibility.
         self.role_characters = process_role_characters(self.process, self.roles, mapping=model.get("role-map"))
+        if not include_role_assets:
+            self.role_characters = {}
         for key, characters in self.role_characters.items():
             self.portraits[key] = []
             for character in characters:
@@ -1321,6 +1325,16 @@ class ProcessReader:
                             f'{linked(self.overview, self.section_pages[self.macro_index[r["destino"]]["secao_id"]], self.macros[r["destino"]]["nome"])}'
                             f' — {escape(r["tipo"])}: {escape(r["condicao"])}</li>' for r in graph.get("relacoes", []))
         operational = section("Regras e relações do processo", ("<ul>" + rules + policies + relations + "</ul>") if rules or policies or relations else "")
+        if detailed := graph.get("bpmn_detalhado"):
+            from tools.process_studio.bpmn import Diagram
+            detailed_catalog = {**self.catalog, "grafo_execucao": {**graph, "bpmn": detailed}}
+            diagram = Diagram(detailed_catalog, self.macros)
+            xml, svg = diagram.render(self.process["nome"])
+            xml_path = self.overview.with_name("fluxo-detalhado.bpmn")
+            svg_path = self.overview.with_name("fluxo-detalhado.svg")
+            self.files[xml_path] = xml
+            self.files[svg_path] = svg
+            exports += section("Fluxo detalhado das atividades", f'<figure class="process-bpmn"><div class="process-bpmn-scroll"><img src="{href(self.overview, svg_path)}" alt="Fluxo detalhado"></div></figure><p><a href="{href(self.overview, xml_path)}" download>Baixar BPMN detalhado</a></p>')
         return exports + operational + section("Macroatividades", '<ul class="directory-grid">' + "".join(cards) + "</ul>")
 
     def focus_activity(self, aid):

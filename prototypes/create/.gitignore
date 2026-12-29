@@ -5,3 +5,6 @@ public/official/
 
 public/pyodide/
 public/validator/
+public/candidate-explore/processes/
+public/candidate-explore/favicon.png
+__pycache__/

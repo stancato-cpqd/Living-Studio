@@ -33,7 +33,8 @@ export function validatePackage(p:any):Official{
  return p as Official;
 }
 export function officialDraft(p:Official):Draft{
- return {format:'living-studio.create-experimental/3',id:p.processId,name:p.name,description:str(p.processFields.modelo_execucao),macros:p.catalog.macroatividades.map((m:Row)=>({id:m.id,name:m.nome,description:rows(p.semanticMacros).find(x=>x.macroatividade_id===m.id)?.objetivo_bloco_ids.map((id:string)=>str(p.blocks[id]?.texto)).filter(Boolean).join('\n')??'',activities:m.subatividades.map((a:Row)=>({id:a.id,name:a.nome,description:str(a.resultado_esperado)}))})),controls:[],transitions:[],layout:[],authoring:{processId:p.processId,processVersion:p.processVersion,sha256:p.sha256,edits:{}}};
+ const detailed=p.catalog.grafo_execucao?.bpmn_detalhado;
+ return {format:'living-studio.create-experimental/3',id:p.processId,name:p.name,description:str(p.processFields.modelo_execucao),macros:p.catalog.macroatividades.map((m:Row)=>({id:m.id,name:m.nome,description:rows(p.semanticMacros).find(x=>x.macroatividade_id===m.id)?.objetivo_bloco_ids.map((id:string)=>str(p.blocks[id]?.texto)).filter(Boolean).join('\n')??'',activities:m.subatividades.map((a:Row)=>({id:a.id,name:a.nome,description:str(a.resultado_esperado)}))})),controls:detailed?.controls??[],transitions:rows(detailed?.flows).map(t=>({id:t.id,source:t.source,target:t.target,kind:t.kind,condition:t.kind==='conditional'?t.condition:''})),layout:detailed?.layout??[],authoring:{processId:p.processId,processVersion:p.processVersion,sha256:p.sha256,edits:{}}};
 }
 const catalogLabels:Record<CatalogKind,string>={roles:'Papéis',artifacts:'Artefatos',enablers:'Habilitadores',guides:'Guias e técnicas',flow:'Gestão do fluxo / Jira'};
 export const catalogKinds=Object.keys(catalogLabels) as CatalogKind[];

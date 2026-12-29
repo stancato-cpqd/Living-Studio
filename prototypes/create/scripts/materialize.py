@@ -8,7 +8,10 @@ import re
 import tempfile
 import zipfile
 from pathlib import Path
-from types import SimpleNamespace
+from revision import reconcile
+from projections import detailed_graph,diagram_for,relevance_profile,flow_profile,validate_ci
+from tools.process_studio.reader import ProcessReader
+from tools.process_studio.preview import write_preview
 from tools.process_studio.adapter import read_process
 from tools.process_studio.operation_flows import apply_operation_flows
 
@@ -22,10 +25,12 @@ def require(condition, message):
     if not condition:
         raise ValueError(message)
 
-def compile_model(model, version):
+def compile_model(model, version, snapshot=None):
     require(model.get("format") == "living-studio.authoring-model/1", "Modelo de autoria desconhecido.")
-    require(not model.get("base"), "Geração de revisão de um processo oficial ainda bloqueada: é necessário preservar e reconciliar os arquivos originais. Crie um processo novo para testar.")
     require(re.fullmatch(r"\d{2}\.\d{1,2}\.\d+", version) and 1 <= int(version.split(".")[1]) <= 12, "Informe uma versão AA.M.N válida.")
+    if model.get("base"):
+        files,source,oldflow=reconcile(model,version,snapshot)
+        return finish(model,version,files,source,oldflow,["Fonte integral reconciliada por hash; os originais não foram modificados."])
     process = model["process"]
     pid = model["processId"]
     macros = process["macros"]
@@ -83,7 +88,7 @@ def compile_model(model, version):
         semantic["macroatividades"].append(sem)
         for a in m["activities"]:
             aid=a["id"]; owners[aid]=mid; activity_ids.add(aid); ad=fields("activityDetails",aid)
-            heading=block(sec,aid+"heading",a["name"],estilo="Heading 2")
+            heading=block(sec,aid+"heading",a["name"],estilo="Heading2")
             content=[block(sec,aid+"goal",a["description"])]
             ref=block(sec,aid+"flow","",tipo="referencia_estruturada",modo="fluxo_subatividade",referencia_catalogo={"atividade_id":aid})
             content.append(ref)
@@ -105,7 +110,7 @@ def compile_model(model, version):
                 art["interacoes"].append({"atividade_id":aid,**inverse})
                 for o in detail["ocorrencias"]:
                     for role in o["papel_ids"]:
-                        if role not in {r["papel_id"] for r in art["papeis"]}: art["papeis"].append({"papel_id":role})
+                        if role not in {r["papel_id"] for r in art["papeis"]}: art["papeis"].append({"papel_id":role,"contribuicao":"Participação definida nas operações associadas."})
     # Macro graph is a projection only; preserve every explicit canvas node/edge separately.
     for c in process["controls"]:
         if c.get("macroId"): owners[c["id"]]=c["macroId"]
@@ -125,7 +130,7 @@ def compile_model(model, version):
         if not rows(key): continue
         sec=section("governance-"+key,{"glossary":"Glossário","playbooks":"Playbooks","guidelines":"Diretrizes","risks":"Riscos","opportunities":"Oportunidades","indicators":"Indicadores","criteria":"Critérios DoR e DoD","policies":"Políticas"}[key])
         for r in rows(key):
-            block(sec,r["id"]+"name",r["name"],estilo="Heading 2")
+            block(sec,r["id"]+"name",r["name"],estilo="Heading2")
             text="\n".join(f"{k}: {v if isinstance(v,str) else json.dumps(v,ensure_ascii=False)}" for k,v in r["fields"].items() if v)
             bid=block(sec,r["id"]+"content",text)
             if key=="glossary": semantic["glossario"].append({"id":r["id"],"termo":r["name"],"definicao":r["fields"].get("description",""),"bloco_id":bid,"secao_id":sec["id"]})
@@ -135,7 +140,7 @@ def compile_model(model, version):
     add("process",source)
     add("artifact-types",{**legacy,"tipos":types})
     if acc or roles:
-        ext("raci",{**versioned,"accountable":acc,"notes":notes})
+        ext("raci",validate_ci(model,source,{**versioned,"accountable":acc,"notes":notes}))
     role_desc={r["id"]:r["details"].get("description") or r["description"] for r in cats["roles"] if r["details"].get("description") or r["description"]}
     if role_desc: ext("role-profiles",{**versioned,"descriptions":role_desc})
     mappings={r["id"]:r["details"]["roleMapping"] for r in cats["roles"] if r["details"].get("roleMapping")}
@@ -173,34 +178,111 @@ def compile_model(model, version):
             transversal[r["reference"]]=r["classification"]
     profile={"schemaVersion":1,**versioned,"operations":expected,"transversal":transversal}
     ext("operation-flows",profile)
-    add("presentation",{"shortTitles":{m["id"]:fields("macroPresentation",m["id"]).get("shortTitle") or m["name"] for m in macros},"coordinates":{m["id"]:fields("macroPresentation",m["id"]).get("coordinates",[200,180+i*200,160]) for i,m in enumerate(macros)},"world":{"width":400,"height":max(800,len(macros)*220)}, "paths":[]})
-    require(not any(not isinstance(v,str) for v in files.values()),"Conteúdo de guia inválido.")
+    add("presentation",{"shortTitles":{m["id"]:fields("macroPresentation",m["id"]).get("shortTitle") or m["name"] for m in macros},"coordinates":{m["id"]:fields("macroPresentation",m["id"]).get("coordinates") if all(x>0 for x in fields("macroPresentation",m["id"]).get("coordinates",[])) else [200,180+i*200,160] for i,m in enumerate(macros)},"world":{"width":400,"height":max(800,len(macros)*220)}, "paths":[],"topology":{},"projecao_grafo":{}})
+    return finish(model,version,files,source,None,warnings)
+
+def finish(model,version,files,source,oldflow,warnings):
+    pid=model["processId"];prefix=f"process-content/{version}/";versioned={"processId":pid,"processVersion":version}
+    checks=[]
+    def put(path,data): files[path]=dump(data)
+    def ext(name,data):put(f"process-content/{name}/{version}.json",data)
+    cat=source["catalogo"]
+    # Native graph and structured associations; the sidecar is no longer the only carrier.
+    if model["process"]["transitions"] or model["process"]["controls"] or not model.get("base"):
+        graph=detailed_graph(model["process"])
+        cat.setdefault("grafo_execucao",{"schema_version":1,"relacoes":[]})["bpmn_detalhado"]=graph
+        if not model.get("base"):
+            macros=cat["macroatividades"]
+            cat["grafo_execucao"]["bpmn"]={"nodes":[{"id":"macro-"+m["id"],"macro":m["id"],"column":0,"row":i} for i,m in enumerate(macros)],"flows":[{"source":"macro-"+src,"target":"macro-"+dst,"condition":" / ".join(r["condicao"] for r in cat["grafo_execucao"]["relacoes"] if r["origem"]==src and r["destino"]==dst)} for src,dst in cat["transicoes_macroatividades"]],"notes":"Projeção macro das conexões explícitas. Consulte o fluxo detalhado."}
+        diagram=diagram_for(cat,graph)
+        xml,svg=diagram.render(source["processo"]["nome"])
+        files[prefix+"fluxo-detalhado.bpmn"]=xml.decode() if isinstance(xml,bytes) else xml
+        files[prefix+"fluxo-detalhado.svg"]=svg.decode() if isinstance(svg,bytes) else svg
+        checks.append("BPMN detalhado: nós, controles, condições e exportação nativa")
+    cat["registros_autoria"]=[r for key in ("glossary","playbooks","guidelines","risks","opportunities","indicators","criteria","policies","flowPolicies","activityDetails","macroPresentation","mapSettings") for r in model["sections"].get(key,[])]
+    cat["associacoes_autoria"]=[{"targetId":a["targetId"],"links":a["additional"],"catalogs":{k:[{"entityId":r["entityId"],"description":r["description"]} for r in a["catalogs"][k]] for k in ("roles","artifacts","enablers","guides")}} for a in model["associations"]]
+    put(prefix+"process.json",source)
+    raci_path=f"process-content/raci/{version}.json"
+    if raci_path in files:ext("raci",validate_ci(model,source,json.loads(files[raci_path])))
+    # Recompute operation coverage for newly added/changed artifact occurrences.
+    op_path=f"process-content/operation-flows/{version}.json"
+    oldops=json.loads(files[op_path]) if op_path in files else {}
+    explicit={}
+    for row in model["sections"].get("operationClassification",[]):
+        for r in row["fields"].get("operations",[]):explicit[r["reference"]]=r["classification"]
+    operations={}
+    for art in cat["artefatos"]:
+        for interaction in art.get("interacoes",[]):
+            for i,o in enumerate(interaction.get("ocorrencias",[])):
+                k=f"{art['id']}/{interaction['atividade_id']}/{i}"
+                previous=explicit.get(k,oldops.get("operations",{}).get(k,{}))
+                operations[k]={op:previous.get(op,"normal") for op in o["operacoes"]}
+    transversal={f"{r['artefato_id']}/{aid}/{r['operacao']}":oldops.get("transversal",{}).get(f"{r['artefato_id']}/{aid}/{r['operacao']}","normal") for r in cat.get("interacoes_transversais",[]) for aid in r["atividade_ids"]}
+    for row in model["sections"].get("operationClassification",[]):
+        for r in row["fields"].get("transversal",[]):
+            if r["reference"] in transversal:transversal[r["reference"]]=r["classification"]
+    profile={"schemaVersion":1,**versioned,"operations":operations,"transversal":transversal}
+    ext("operation-flows",profile)
+    require(not any(not isinstance(v,(str,bytes)) for v in files.values()),"Conteúdo inválido.")
     with tempfile.TemporaryDirectory() as tmp:
         root=Path(tmp)
         for path,content in files.items():
-            target=root/path; target.parent.mkdir(parents=True,exist_ok=True); target.write_text(content,encoding="utf8")
+            target=root/path; target.parent.mkdir(parents=True,exist_ok=True); target.write_bytes(content.encode() if isinstance(content,str) else content)
         # Uses exactly the same entry point as the repository CLI, including optional profiles.
         adapted, report=read_process(root/(prefix+"process.json"))
         checks.append("read_process: adaptador canônico e extensões presentes")
-        reader=SimpleNamespace(process=adapted["processo"],catalog=adapted["catalogo"],artifacts={r["id"]:r for r in adapted["catalogo"]["artefatos"]})
+        map_path=root/(prefix+"map.json")
+        reader=ProcessReader(adapted,map_path if map_path.exists() else None,include_role_assets=False)
+        relpath=f"process-content/relevance/{version}.json"
+        oldrel=json.loads(files[relpath]) if relpath in files else None
+        rel=relevance_profile(reader,model,oldrel)
+        ext("relevance",rel)
+        checks.append("validate_relevance: classificação e cobertura")
+        flow=flow_profile(reader,model,oldflow)
+        if flow:
+            binding,fc=flow
+            ext("flow-management",binding)
+            put("process-content/flow-management/catalogs/"+fc["catalogId"]+".json",fc)
+            checks.append("FlowManagement: contrato e referências FLSA")
+        
         apply_operation_flows(reader,profile)
         checks.append("apply_operation_flows: cobertura das operações")
-    warnings.append("Grafo detalhado de atividades, controles e condições preservado em authoring-model.json; o motor atual valida a projeção macro, não interpreta esse grafo detalhado.")
-    warnings.append("Campos complementares sem projeção oficial (ex.: relevância, FLSA, C/I e associações adicionais) permanecem no modelo de autoria. Não houve publicação nem alteração de releases.json.")
+        explore=None
+        if not model.get("base"):
+            entry, rendered, assets=reader.render_bundle()
+            html=rendered[entry]
+            require(isinstance(html,str) and source["processo"]["nome"] in html,"Explore não renderizou o processo.")
+            # Keep the actual Explore output in the package, not a mock.
+            output=root/"explore"
+            write_preview(output,rendered,extra_assets=assets)
+            rendered_files={}
+            for path in output.rglob("*"):
+                if not path.is_file():continue
+                rel=path.relative_to(output).as_posix()
+                content=path.read_bytes()
+                files["explore/"+rel]=content
+                if not rel.startswith("processes/static/") and rel!="favicon.png":
+                    rendered_files[rel]=base64.b64encode(content).decode()
+            explore={"entry":str(entry),"pages":sum(str(k).endswith(".html") for k in rendered),"files":rendered_files}
+            checks.append("Explore: ProcessReader.render_bundle executado com sucesso")
+    warnings.append("Minuta candidata; não modifica releases.json ou vigência. Associações complementares permanecem estruturadas em catalogo.associacoes_autoria; sua exibição depende do leitor.")
+    if model.get("base"):warnings.append("Revisão: renderização integral do Explore não executada para a fonte existente; validações canônicas e de perfis aplicadas. Edições ricas conflitantes são bloqueadas.")
+
     put("authoring-model.json",model)
     result={"status":"validated-candidate","processId":pid,"version":version,"checks":checks,"canonical":report,"warnings":warnings,"files":list(files)}
     put("validation-report.json",result)
-    put("manifest.json",{"schemaVersion":1,"publicationStatus":"draft",**versioned,"files":{p:hashlib.sha256(c.encode()).hexdigest() for p,c in files.items()}})
+    put("manifest.json",{"schemaVersion":1,"publicationStatus":"draft",**versioned,"files":{p:hashlib.sha256(c.encode() if isinstance(c,str) else c).hexdigest() for p,c in files.items()}})
     archive=io.BytesIO()
     with zipfile.ZipFile(archive,"w",zipfile.ZIP_DEFLATED) as z:
         for path,content in files.items(): z.writestr(path,content)
-    return {**result,"files":list(files),"zip":base64.b64encode(archive.getvalue()).decode()}
+    return {**result,"files":list(files),"explore":explore,"zip":base64.b64encode(archive.getvalue()).decode()}
 
 if __name__ == "__main__":
     import argparse
     parser=argparse.ArgumentParser()
-    parser.add_argument("model",type=Path); parser.add_argument("version"); parser.add_argument("output",type=Path)
+    parser.add_argument("--base",type=Path); parser.add_argument("model",type=Path); parser.add_argument("version"); parser.add_argument("output",type=Path)
     args=parser.parse_args()
-    result=compile_model(json.loads(args.model.read_text()),args.version)
+    result=compile_model(json.loads(args.model.read_text()),args.version,json.loads(args.base.read_text()) if args.base else None)
     args.output.write_bytes(base64.b64decode(result.pop("zip")))
+    result.pop("explore",None)
     print(dump(result))

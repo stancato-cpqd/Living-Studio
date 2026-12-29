@@ -5,10 +5,17 @@ import {createHash} from 'node:crypto';
 const root=[resolve('../../'),resolve('../official-input')].find(r=>existsSync(resolve(r,'tools/process_studio/adapter.py')));
 mkdirSync('public/pyodide',{recursive:true});mkdirSync('public/validator',{recursive:true});
 for(const name of ['pyodide.mjs','pyodide.asm.js','pyodide.asm.wasm','python_stdlib.zip','pyodide-lock.json'])copyFileSync('node_modules/pyodide/'+name,'public/pyodide/'+name);
-const paths=['tools/studio_navigation.py','contracts/process-guides.schema.json',...['adapter','artifact_types','execution_graph','raci','activity_focus','preview','enablers','operation_flows','editorial','guides','process_map','relationship_graph'].map(n=>'tools/process_studio/'+n+'.py')];
+const paths=['tools/studio_navigation.py','tools/character_library.py','assets/v2/process-role-map.json','assets/v2/asset-manifest.json','contracts/process-guides.schema.json','contracts/process-flow-management.schema.json',...['adapter','artifact_types','execution_graph','raci','activity_focus','preview','enablers','operation_flows','editorial','guides','process_map','relationship_graph','reader','classic','responsibilities','exports','playbook','map_mascots','bpmn','relevance','flow_management'].map(n=>'tools/process_studio/'+n+'.py')];
 if(root){writeFileSync('public/validator/core.json',JSON.stringify(Object.fromEntries(paths.map(p=>[p,readFileSync(resolve(root,p),'utf8')]))));}
 else if(!existsSync('public/validator/core.json'))throw Error('Motor canônico indisponível');
-copyFileSync('scripts/materialize.py','public/validator/materialize.py');
+for(const name of ['materialize','revision','projections'])copyFileSync('scripts/'+name+'.py','public/validator/'+name+'.py');
+if(root){
+ const p=spawnSync(process.env.PYTHON??'python3',['scripts/prepare-source.py',root,'public/validator/base.json','public/official/package.json'],{stdio:'inherit'});
+ if(p.status!==0)throw Error('Fonte integral indisponível');
+}else if(!existsSync('public/validator/base.json'))throw Error('Fonte integral indisponível');
+
+const explore=spawnSync(process.env.PYTHON??'python3',['scripts/prepare-explore.py',root??'-','public/validator/assets.json','public/candidate-explore'],{stdio:'inherit'});
+if(explore.status!==0)throw Error('Assets do leitor indisponíveis');
 writeFileSync("public/pyodide/package.json",'{"type":"commonjs"}\n');
 
 // The canonical guide parser requires Python packages; pin and verify Pyodide's own wheels.
