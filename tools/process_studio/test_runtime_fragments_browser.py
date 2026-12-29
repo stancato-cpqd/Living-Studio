@@ -19,6 +19,98 @@ class Quiet(SimpleHTTPRequestHandler):
 
 
 class RuntimeFragmentsBrowserTests(unittest.TestCase):
+    def test_generic_relationship_map_discovers_data_only_family(self):
+        from hashlib import sha256
+        import json
+        import shutil
+        from playwright.sync_api import sync_playwright, expect
+        from tools.process_studio.runtime_data import write_runtime_data
+        from tools.process_studio.test_catalog import family
+
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            source = root / "journeys"
+            source.mkdir()
+            family(root / "first", "emprestimos", "Empréstimos")
+            site = root / "site"
+            build(source, site, registry=root / "first/releases.json", runtime_details=True)
+            shell = site / "explore-3d.html"
+            def frontend():
+                return {p.relative_to(site): sha256(p.read_bytes()).hexdigest()
+                        for p in site.rglob("*") if p.is_file()
+                        and p.suffix in (".html", ".js", ".mjs", ".css")}
+            original = frontend()
+            family(root / "second", "eventos", "Eventos")
+            data = write_runtime_data(root / "candidate", ProcessCatalog(root / "second/releases.json"),
+                                      relationship_maps=True)
+            # Only publish the new immutable files and replace the catalog.
+            candidate = root / "candidate/process-data"
+            for item in candidate.rglob("*"):
+                if item.is_file() and item.name != "catalog.json":
+                    target = site / "process-data" / item.relative_to(candidate)
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(item, target)
+            manifest = site / "process-data/catalog.json"
+            catalog = json.loads(manifest.read_text())
+            catalog["processes"].extend(data["processes"])
+            manifest.write_text(json.dumps(catalog))
+            self.assertEqual(frontend(), original)
+            self.assertFalse((site / "processes/eventos").exists())
+            self.assertNotIn('id="graph-data"', shell.read_text())
+            server = ThreadingHTTPServer(("127.0.0.1", 0), partial(Quiet, directory=str(root)))
+            thread = Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+            try:
+                url = f"http://127.0.0.1:{server.server_port}/site/explore-3d.html"
+                with sync_playwright() as pw:
+                    for engine in os.environ.get("RELATIONSHIP_MAP_BROWSERS", "chromium,webkit").split(","):
+                        executable = os.getenv("SMOKE_CHROMIUM_PATH") if engine == "chromium" else None
+                        browser = getattr(pw, engine).launch(**({"executable_path": executable} if executable else {}))
+                        try:
+                            for width in (390, 1440):
+                                page = browser.new_page(viewport={"width": width, "height": 900},
+                                                        reduced_motion="reduce")
+                                errors = []
+                                page.on("pageerror", lambda error: errors.append(str(error)))
+                                page.goto(url + "?process=emprestimos")
+                                expect(page.locator("#counts")).to_contain_text("nós")
+                                expect(page.locator("#map-back")).to_have_text("Voltar ao mapa ilustrado")
+                                page.locator("#process").select_option("eventos")
+                                expect(page.locator(".process-name")).to_have_text("Eventos")
+                                expect(page.locator("#counts")).to_contain_text("nós")
+                                expect(page.locator("#quick-legend button", has_text="Habilitadores")).to_have_count(0)
+                                if width < 1000:
+                                    page.locator(".filters > summary").click()
+                                page.locator("#search").fill("FILA")
+                                page.locator("#matches button").first.click()
+                                expect(page.locator("#detail")).to_contain_text("Orientação própria: Eventos 26.12.1")
+                                expect(page.get_by_role("link", name="Abrir documentação")).to_have_count(0)
+                                page.locator("#revision").select_option(label="26.12.0 · Histórica")
+                                expect(page.locator("#counts")).to_contain_text("nós")
+                                page.reload()
+                                expect(page.locator("#counts")).to_contain_text("nós")
+                                if width < 1000:
+                                    page.locator(".filters > summary").click()
+                                page.locator("#search").fill("FILA")
+                                page.locator("#matches button").first.click()
+                                expect(page.locator("#detail")).to_contain_text("Orientação própria: Eventos 26.12.0")
+                                self.assertFalse(errors, errors)
+                                page.route("**/relationships/**/*.json", lambda route: route.abort())
+                                page.reload()
+                                expect(page.locator("#runtime-status")).to_contain_text("Mapa indisponível")
+                                page.unroute("**/relationships/**/*.json")
+                                page.get_by_role("button", name="Tentar novamente").click()
+                                expect(page.locator("#counts")).to_contain_text("nós")
+                                page.goto(url + "?process=eventos&version=26.12.2")
+                                expect(page.locator("#runtime-status")).to_contain_text("Revisão não publicada")
+                                page.close()
+                        finally:
+                            browser.close()
+            finally:
+                server.shutdown()
+                server.server_close()
+                thread.join()
+
     def test_click_search_entity_retry_and_revision(self):
         from playwright.sync_api import sync_playwright, expect
         registry = ROOT / "process-content/releases.json"

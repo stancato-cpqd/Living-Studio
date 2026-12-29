@@ -12,7 +12,7 @@ ASSETS = Path(__file__).with_name("relationship_map")
 STATIC = PurePosixPath("processes/static/relationship-map")
 
 
-def write_preview(output, catalog):
+def write_preview(output, catalog, *, runtime_explore=False):
     template = Template((ASSETS / "index.html").read_text(encoding="utf-8"))
     static = output / STATIC
     static.mkdir(parents=True, exist_ok=True)
@@ -36,6 +36,24 @@ def write_preview(output, catalog):
                 editions.append(f'<option value="{escape(url)}"{selected}>{escape(label)}</option>')
             graph = json.dumps(project(reader), ensure_ascii=False).replace("<", r"\u003c")
             (output / route).write_text(template.substitute(
-                process=escape(reader.process["nome"]), editions="".join(editions), graph=graph,
+                process=escape(reader.process["nome"]), editions="".join(editions),
                 assets=escape(href(route, STATIC)), back=escape(href(route, reader.index)),
+                shared="../../static", favicon="../../../favicon.png", script="relationship-map.js",
+                back_label="Voltar ao mapa ilustrado",
+                extra_actions=(f'<a href="{href(route, PurePosixPath("explore-3d.html"))}?process={reader.process["id"]}&amp;version={version}">Mapa dinâmico (piloto)</a>'
+                               if runtime_explore else ""),
+                status="", workspace_attrs="", placeholder="Ex. PRD, DEV ou D.1",
+                graph_data=f'<script id="graph-data" type="application/json">{graph}</script>',
             ), encoding="utf-8")
+
+    # One shell, independent of family and revision. The same renderer handles
+    # the validated graph from the catalog, including newly published data.
+    if runtime_explore:
+        (output / "explore-3d.html").write_text(template.substitute(
+            process="Processos", editions="", assets=STATIC.as_posix(),
+            shared="processes/static", favicon="favicon.png", script="runtime-map.js",
+            back="index.html", back_label="Voltar ao início",
+            extra_actions='<label>Processo <select id="process" disabled></select></label>',
+            status='<p id="runtime-status" class="map-header" role="status">Carregando catálogo…</p>',
+            workspace_attrs=' hidden', graph_data="", placeholder="Nome, ID ou camada",
+        ), encoding="utf-8")

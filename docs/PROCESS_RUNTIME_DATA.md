@@ -91,3 +91,43 @@ genérica sem HTML por revisão); o build oficial continua gerando as rotas
 existentes. Para rollback basta omitir `--runtime-details`. Validar em
 homologação desktop/mobile, acesso por fragmentos, busca, abertura/retorno de
 fichas, falha/retry, temas e versões sem promover a vigência.
+
+## Etapa 3 — primeiro incremento: mapa de relacionamentos genérico
+
+O piloto `--runtime-details` com mapa 3D gera uma única página
+`explore-3d.html`, independente de processo e revisão. O mapa legado mantém
+suas URLs e o mesmo motor de Canvas e interações. Um link discreto na
+página 3D legada permite experimentar a nova rota; nela, o seletor de família
+e revisão deriva do catálogo a cada abertura, com suporte a links diretos
+`?process=<id>&version=<versão>` (omitir versão seleciona a vigente).
+
+A projeção estruturada de nós, relações e seus campos/proveniências é
+produzida pelo mesmo `relationship_projection.project` usado no mapa 3D
+legado. Um campo opcional `relationshipMap` no manifesto referencia um JSON
+imutável por identidade/revisão/hash; o carregador valida bytes, hash,
+identidade e estrutura mínima antes de iniciar o mesmo módulo visual, sem
+HTML de conteúdo embutido. Retratos e mascotes vêm dos assets endereçados por
+hash. A seleção de camadas segue os dados reais. O grafo fica separado do
+pacote semântico para não aumentar o tráfego dos demais consumidores.
+
+Para disponibilizar dados sem compilar o frontend:
+
+```sh
+python -m tools.process_studio.runtime_data \
+  --registry process-content/releases.json --output /tmp/dados-explore \
+  --relationship-maps
+```
+
+Publicar os novos arquivos imutáveis e depois substituir o catálogo, como na
+etapa 1. Se a documentação antiga da revisão já existe, os links retornam à
+revisão exata; em uma família disponibilizada apenas via dados, o mapa
+funciona, mas a documentação legada não é oferecida. A página genérica
+informa falha de carga e permite tentativas novamente. Não publicamos
+rascunhos: usar catálogo validado ou simulação de prévia isolada.
+
+Este é **um primeiro incremento da etapa 3**, não sua conclusão: mapas
+ilustrados 2D e Clássico ainda têm rotas/esqueletos específicos e serão
+migrados separadamente. Sem alterar conteúdo, vigência, player ou exportações.
+O site oficial sem a flag continua no modo anterior; o campo de grafo é
+opcional e o leitor aceita os manifestos da etapa 1. A homologação de
+novo processo pelo Create é a etapa 4, não substituída por este piloto.

@@ -66,6 +66,29 @@
                 "bytes": {
                   "type": "integer",
                   "minimum": 1
+                },
+                "relationshipMap": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "url",
+                    "sha256",
+                    "bytes"
+                  ],
+                  "properties": {
+                    "url": {
+                      "type": "string",
+                      "pattern": "^relationships/[A-Za-z0-9._-]+/[A-Za-z0-9._-]+/[a-f0-9]{64}\\.json$"
+                    },
+                    "sha256": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "bytes": {
+                      "type": "integer",
+                      "minimum": 1
+                    }
+                  }
                 }
               }
             },

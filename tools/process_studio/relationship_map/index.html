@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <title>Mapa do Processo · $process</title>
-  <link rel="icon" href="../../../favicon.png">
-  <script src="../../static/theme.js"></script>
-  <link rel="stylesheet" href="../../static/tokens.css">
-  <link rel="stylesheet" href="../../static/themes.css">
+  <link rel="icon" href="$favicon">
+  <script src="$shared/theme.js"></script>
+  <link rel="stylesheet" href="$shared/tokens.css">
+  <link rel="stylesheet" href="$shared/themes.css">
   <link rel="stylesheet" href="$assets/relationship-map.css">
-  <script type="module" src="$assets/relationship-map.js"></script>
+  <script type="module" src="$assets/$script"></script>
 </head>
 <body>
   <header class="map-header">
@@ -19,18 +19,20 @@
       <h1>Mapa de relacionamentos</h1>
     </div>
     <div class="actions">
-      <a href="$back">Voltar ao mapa ilustrado</a>
+      <a id="map-back" href="$back">$back_label</a>
+      $extra_actions
       <label>Revisão <select id="revision">$editions</select></label>
       <button id="theme" type="button">Tema</button>
     </div>
   </header>
-  <noscript>Ative o JavaScript para explorar o mapa ou <a href="index.html">abra a documentação do processo</a>.</noscript>
-  <main class="workspace">
+  <noscript>Ative o JavaScript para explorar o mapa ou <a href="$back">volte à consulta anterior</a>.</noscript>
+  $status
+  <main class="workspace"$workspace_attrs>
     <details class="panel filters" open>
       <summary>Explorar</summary>
       <div class="filter-body">
         <label for="search">Buscar por nome, ID ou camada</label>
-        <input id="search" type="search" placeholder="Ex. PRD, DEV ou D.1" aria-controls="matches">
+        <input id="search" type="search" placeholder="$placeholder" aria-controls="matches">
         <p id="match-count" class="muted" role="status"></p>
         <ul id="matches" class="matches" aria-label="Resultados da busca"></ul>
         <fieldset id="node-types"><legend>Camadas</legend>
@@ -92,6 +94,6 @@
       <section id="detail" class="detail" aria-label="Detalhes da seleção"></section>
     </details>
   </main>
-  <script id="graph-data" type="application/json">$graph</script>
+  $graph_data
 </body>
 </html>

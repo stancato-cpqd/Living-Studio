@@ -21,8 +21,8 @@ class RuntimeDataTests(unittest.TestCase):
                 {"processId": "eventos", "registry": "b/releases.json"},
             ]})
             catalog = ProcessCatalog(root / "catalog.json")
-            first = write_runtime_data(root / "first", catalog)
-            second = write_runtime_data(root / "second", catalog)
+            first = write_runtime_data(root / "first", catalog, relationship_maps=True)
+            second = write_runtime_data(root / "second", catalog, relationship_maps=True)
             self.assertEqual(first, second)
             for entry in first["processes"]:
                 self.assertEqual(entry["currentVersion"], "26.12.1")
@@ -42,6 +42,12 @@ class RuntimeDataTests(unittest.TestCase):
                     self.assertFalse(package["enablers"]["catalog"])
                     self.assertIsNone(package["flowManagement"])
                     self.assertNotIn("conteudo_base64", raw.decode())
+                    from tools.process_studio.relationship_projection import project
+                    resource = row["relationshipMap"]
+                    graph_bytes = (root / "first/process-data" / resource["url"]).read_bytes()
+                    self.assertEqual(hashlib.sha256(graph_bytes).hexdigest(), resource["sha256"])
+                    self.assertEqual(graph_bytes, (root / "second/process-data" / resource["url"]).read_bytes())
+                    self.assertEqual(json.loads(graph_bytes), project(reader))
             self.assertFalse((root / "first/index.html").exists())
             with self.assertRaises(FileExistsError):
                 write_runtime_data(root / "first", catalog)
@@ -51,7 +57,7 @@ class RuntimeDataTests(unittest.TestCase):
         catalog = ProcessCatalog(registry)
         with TemporaryDirectory() as temp:
             root = Path(temp)
-            manifest = write_runtime_data(root, catalog)
+            manifest = write_runtime_data(root, catalog, relationship_maps=True)
             for family_row in manifest["processes"]:
                 for row in family_row["versions"]:
                     reader = catalog.lookup({"processId": family_row["processId"], "processVersion": row["version"]})
@@ -60,6 +66,19 @@ class RuntimeDataTests(unittest.TestCase):
                     self.assertEqual(package["enablers"]["gains"], reader.enabler_gains)
                     self.assertEqual(package["enablers"]["processGuidance"], reader.enabler_process_guidance)
                     self.assertEqual(package["presentation"]["relevance"], reader.relevance)
+                    from tools.process_studio.relationship_projection import project
+                    resource = row["relationshipMap"]
+                    graph_bytes = (root / "process-data" / resource["url"]).read_bytes()
+                    self.assertEqual(len(graph_bytes), resource["bytes"])
+                    self.assertEqual(hashlib.sha256(graph_bytes).hexdigest(), resource["sha256"])
+                    graph = json.loads(graph_bytes)
+                    expected = project(reader)
+                    for node, original in zip(graph["nodes"], expected["nodes"], strict=True):
+                        for path in node["visual"].get("portraits", []):
+                            picture = root / "process-data" / path
+                            self.assertEqual(hashlib.sha256(picture.read_bytes()).hexdigest(), picture.stem)
+                        node["visual"] = original["visual"]
+                    self.assertEqual(graph, expected)
                     for asset in package["resources"]["assets"].values():
                         self.assertEqual(hashlib.sha256((root / "process-data" / asset["url"]).read_bytes()).hexdigest(),
                                          asset["sha256"])

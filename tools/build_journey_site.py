@@ -106,7 +106,7 @@ def build(source, output, *, process_source=None, map_profile=None, process_rele
                 count = write_journey_site(source, staged, readers)
             with build_phase("runtime-data"):
                 from tools.process_studio.runtime_data import write_runtime_data
-                write_runtime_data(staged, readers)
+                write_runtime_data(staged, readers, relationship_maps=runtime_details and preview_relationship_map)
                 (staged / "runtime-process.mjs").write_bytes(
                     (ROOT / "tools/process_studio/runtime-process.mjs").read_bytes())
             with build_phase("process-render"):
@@ -119,7 +119,7 @@ def build(source, output, *, process_source=None, map_profile=None, process_rele
             if preview_relationship_map:
                 with build_phase("relationship-map"):
                     from tools.process_studio.relationship_map import write_preview
-                    write_preview(staged, readers)
+                    write_preview(staged, readers, runtime_explore=runtime_details)
             with build_phase("finalize-site"):
                 write_site_update(staged)
                 for family in readers.registries.values():

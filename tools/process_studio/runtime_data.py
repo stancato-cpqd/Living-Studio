@@ -93,7 +93,31 @@ def revision_data(reader, root):
     }
 
 
-def write_runtime_data(output, catalog):
+def relationship_data(reader, root, package):
+    """Reuse the canonical 3D projection; portraits are data-publication assets."""
+    from tools.process_studio.relationship_projection import project
+    from tools.process_studio.relationship_visuals import mascot_assets
+    from tools.process_studio.preview import href
+
+    graph = project(reader)
+    assets = {key: row["url"] for key, row in package["resources"]["assets"].items()}
+    for target, source in mascot_assets(reader).values():
+        content = source.read_bytes()
+        digest = sha256(content).hexdigest()
+        path = f"assets/{digest}{source.suffix.lower()}"
+        store(root, path, content)
+        assets[href(reader.index, target)] = path
+    for node in graph["nodes"]:
+        if portraits := node["visual"].get("portraits"):
+            node["visual"]["portraits"] = [assets[path] for path in portraits]
+    content = encode(graph)
+    digest = sha256(content).hexdigest()
+    path = f"relationships/{segment(graph['processId'])}/{segment(graph['processVersion'])}/{digest}.json"
+    store(root, path, content)
+    return {"url": path, "sha256": digest, "bytes": len(content)}
+
+
+def write_runtime_data(output, catalog, *, relationship_maps=False):
     """Write a new process-data directory atomically; leave existing HTML alone."""
     destination = Path(output) / DIRECTORY
     if destination.exists():
@@ -114,10 +138,13 @@ def write_runtime_data(output, catalog):
                 digest = sha256(content).hexdigest()
                 path = f"packages/{segment(identity)}/{segment(version)}/{digest}.json"
                 store(root, path, content)
-                revisions.append({
+                revision = {
                     "version": version, "publishedAt": registry.rows[version]["publishedAt"],
                     "url": path, "sha256": digest, "bytes": len(content),
-                })
+                }
+                if relationship_maps:
+                    revision["relationshipMap"] = relationship_data(reader, root, package)
+                revisions.append(revision)
             families.append({"processId": identity, "name": registry.readers[registry.current].process["nome"],
                              "currentVersion": registry.current, "versions": revisions})
         manifest = {"schemaVersion": 1, "processes": families}
@@ -131,8 +158,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--registry", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True, help="Pasta de destino; cria process-data/")
+    parser.add_argument("--relationship-maps", action="store_true", help="Inclui grafos 3D para o piloto Explore")
     args = parser.parse_args()
-    manifest = write_runtime_data(args.output, ProcessCatalog(args.registry))
+    manifest = write_runtime_data(args.output, ProcessCatalog(args.registry), relationship_maps=args.relationship_maps)
     print(f"{len(manifest['processes'])} processos em {args.output / DIRECTORY}")
 
 
