@@ -1,4 +1,6 @@
 (() => {
+  const runtime = window.livingStudioClassicRuntime;
+  const searchKey = runtime?.searchKey || location.pathname;
   const form = document.querySelector('.search-form');
   const status = document.getElementById('search-status');
   const list = document.getElementById('search-results');
@@ -10,7 +12,7 @@
   if (filter && [...filter.options].some(option => option.value === params.get('tipo'))) {
     filter.value = params.get('tipo');
   }
-  const recentKey = 'living-studio.process-search:' + location.pathname;
+  const recentKey = 'living-studio.process-search:' + searchKey;
   const history = document.getElementById('search-history');
   let recent = [];
   try {
@@ -27,7 +29,9 @@
       for (const previous of recent) {
         const link = document.createElement('a');
         link.className = 'theme-button';
-        link.href = '?' + new URLSearchParams({q: previous});
+        const url = new URL(runtime?.searchURL || location.href);
+        url.searchParams.set('q',previous);
+        link.href = url.href;
         link.textContent = previous;
         history.append(link, ' ');
       }
@@ -112,11 +116,11 @@
     return li;
   }
 
-  fetch(new URL('indice-busca.json', location).href)
+  (runtime ? runtime.search() : fetch(new URL('indice-busca.json', location).href)
     .then(response => {
       if (!response.ok) throw new Error('Índice indisponível');
       return response.json();
-    })
+    }))
     .then(rows => {
       const results = rows
         .filter(row => !filter?.value || row.tipo === filter.value || row.grupoFluxo === filter.value)
@@ -124,7 +128,7 @@
         .filter(entry => entry.rank !== null)
         .sort((a, b) => a.rank - b.rank);
       try {
-        sessionStorage.setItem('living-studio.process-results:' + location.pathname, JSON.stringify({
+        sessionStorage.setItem('living-studio.process-results:' + searchKey, JSON.stringify({
           search: location.href,
           urls: [...new Set(results.map(({row}) => new URL(row.href, location).href))],
         }));

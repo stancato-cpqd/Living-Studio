@@ -162,3 +162,34 @@ As rotas legadas permanecem no build oficial. A documentação clássica e
 os downloads de uma família nova que só disponibilize dados não são
 gerados nesta etapa (3C); a publicação pelo Create permanece na etapa 4.
 Sem a flag, o fluxo de publicação oficial não muda.
+
+## Etapa 3C — documentação Clássica genérica
+
+O piloto opt-in também oferece `explore-classic.html?process=<id>&version=<versão>&page=<rota>`.
+Sem versão, abre a vigente; sem rota, abre o índice documental. A projeção
+`classic` no catálogo referencia um índice imutável por revisão, com uma
+entrada JSON individual por documento (carregada somente quando aberta),
+busca, snapshots de histórico e aliases de assets/downloads. A mesma
+renderização Python e os mesmos controladores do Clássico são utilizados.
+O histórico é uma visão da família publicada uma vez na revisão vigente;
+seus links e comparações preservam a identidade de cada revisão.
+
+```sh
+python -m tools.process_studio.runtime_data \
+  --registry process-content/releases.json --output /tmp/dados-explore \
+  --relationship-maps --illustrated-maps --classic-pages
+```
+
+Publicar os recursos imutáveis primeiro e depois o catálogo. O shell,
+estilos e controladores não precisam ser recompilados para novas famílias.
+Os links entre mapas e documentos, busca, fichas, RACI, gestão de fluxo,
+guias, histórico e exportações usam projeções derivadas da mesma fonte.
+O ZIP de Markdown da projeção usa timestamps fixos para manter a identidade
+por conteúdo. O build legado segue disponível e as URLs antigas permanecem
+válidas; a implantação em hospedagem estática pode usar redirecionamentos
+para as rotas genéricas sem gerar documentos específicos para novas famílias.
+
+A projeção contém fragmentos de apresentação (não uma segunda fonte de
+verdade nem uma reimplementação de regras no navegador). O modo sem flag
+permanece inalterado. A integração do Create à publicação validada é a
+etapa 4; não promove conteúdo oficial nem substitui os gates existentes.

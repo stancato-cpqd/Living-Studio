@@ -1,5 +1,6 @@
 // Runtime mounting of the canonical 2D projection. Existing map scripts own all
 // interactions, zoom, animation, selection, accessibility, search and dialogs.
+import {dynamicLink, classicContent} from './runtime-classic-links.mjs';
 import {loadCatalog, loadIllustratedMap, loadIllustratedSearch} from './runtime-process.mjs';
 
 const $ = selector => document.querySelector(selector);
@@ -33,7 +34,7 @@ function loadScript(name) {
   });
 }
 
-function context(data, family, version, legacyAvailable) {
+function context(data, family, version, legacyAvailable, catalog, classicAvailable) {
   const processRoot = new URL(`processes/${family.processId.toLowerCase()}/${version}/`, site);
   const virtualIndex = new URL('index.html', processRoot);
   const dynamicIndex = target(family.processId, version);
@@ -69,7 +70,11 @@ function context(data, family, version, legacyAvailable) {
             throw new Error('Atributo de apresentação incompatível');
           if (name === 'src' || ['data-mascot-body', 'data-mascot-travel', 'data-mascot-attention'].includes(name))
             node.setAttribute(name, resolve(value, {asset: true}));
-          if (name === 'href' || name === 'action') node.setAttribute(name, resolve(value));
+          if (name === 'href' || name === 'action') {
+            const resolved = resolve(value);
+            node.setAttribute(name, classicAvailable && name === 'href' && node.hasAttribute('data-document-navigation') && !resolved.startsWith('#')
+              ? dynamicLink(catalog, new URL(resolved, virtualIndex)) : resolved);
+          }
           if (name === 'style' && value.includes('url('))
             node.setAttribute(name, value.replace(/url\(([^)]+)\)/g, (_, path) =>
               'url("' + resolve(path.replace(/^['"]|['"]$/g, ''), {asset: true}) + '")'));
@@ -84,6 +89,8 @@ function context(data, family, version, legacyAvailable) {
   }
   return {
     processRoot, virtualIndex, dynamicIndex, legacyAvailable, prepare,
+    classicAvailable, classicContent: classicAvailable ? url => classicContent(catalog, url) : null,
+    classicLink: url => dynamicLink(catalog, url),
     fragmentURL(relative) {
       if (!/^fragments\/[a-f0-9]{64}\.json$/.test(relative))
         throw new Error('Fragmento inválido');
@@ -120,7 +127,8 @@ async function initialize() {
     const legacy = new URL(`processes/${identity.toLowerCase()}/${version}/indice.html`, site);
     const available = await fetch(legacy, {method: 'HEAD', redirect: 'error'})
       .then(response => response.ok).catch(() => false);
-    const runtime = context(data, family, version, available);
+    const classicAvailable = Boolean(family.versions.find(row=>row.version===version)?.classic);
+    const runtime = context(data, family, version, available, catalog, classicAvailable);
     const header = runtime.prepare(data.header);
     const body = runtime.prepare(data.body);
     if (!body.querySelector('.playbook-home .map-world') || !body.querySelector('#documentacao'))
@@ -146,7 +154,7 @@ async function initialize() {
     message('');
     // The classic/exports aren't materialized for a data-only family. Keep all
     // map interactions available; explicit document links provide feedback.
-    if (!available) {
+    if (!available && !classicAvailable) {
       const documentation = document.createElement('p');
       documentation.className = 'phase-record-note';
       documentation.textContent = 'Documentação clássica e downloads ainda não publicados nesta prévia.';

@@ -53,6 +53,8 @@ export async function loadCatalog() {
         requireData(validResource(revision.illustratedMap,
           `illustrated/${family.processId}/${revision.version}/`), "Mapa ilustrado inválido");
       }
+      if (revision.classic !== undefined) requireData(validResource(revision.classic,
+        `classic/${family.processId}/${revision.version}/`), "Clássico inválido");
       versions.add(revision.version.toLowerCase());
     }
     requireData(family.versions.some(row => row.version === family.currentVersion), "Vigência inválida");
@@ -150,4 +152,41 @@ export async function loadIllustratedSearch(data) {
     typeof row.href === "string" && typeof row.titulo === "string" &&
     typeof row.texto === "string"), "Índice de busca inválido");
   return rows;
+}
+
+const routePath = value => typeof value === "string" && value.split("/").every(segment);
+const classicIdentity = (data, id, version) => data?.schemaVersion === 1 &&
+  data.processId === id && data.processVersion === version;
+
+export async function loadClassic(catalog, id, version) {
+  const revision = catalog.processes.find(f => f.processId === id)?.versions.find(v => v.version === version);
+  requireData(revision && validResource(revision.classic, `classic/${id}/${version}/`), "Clássico indisponível");
+  const data = await verifiedResource(revision.classic);
+  requireData(classicIdentity(data, id, version) && record(data.pages) && record(data.assets) &&
+    Object.hasOwn(data.pages, data.index) && validResource(data.search, `illustrated-search/${id}/${version}/`) &&
+    (data.snapshot === null || validResource(data.snapshot, `classic-snapshot/${id}/${version}/`)), "Índice clássico incompatível");
+  for (const [route, resource] of Object.entries(data.pages))
+    requireData(routePath(route) && route.endsWith(".html") &&
+      validResource(resource, `classic-pages/${id}/${version}/`), "Rota clássica inválida");
+  for (const [route, path] of Object.entries(data.assets))
+    requireData(routePath(route) && typeof path === "string" &&
+      /^assets\/[a-f0-9]{64}\.(png|jpg|jpeg|webp|gif|svg|md|zip|bpmn|pdf|docx|xlsx|txt|json)$/.test(path), "Recurso clássico inválido");
+  return data;
+}
+
+export async function loadClassicPage(data, route) {
+  requireData(Object.hasOwn(data.pages, route), "Documento não publicado nesta revisão");
+  const page = await verifiedResource(data.pages[route]);
+  requireData(classicIdentity(page, data.processId, data.processVersion) && page.page === route &&
+    typeof page.title === "string" && typeof page.body === "string" && typeof page.classic === "boolean" &&
+    Array.isArray(page.scripts) && Array.isArray(page.styles), "Documento incompatível");
+  return page;
+}
+
+export async function loadClassicSnapshot(catalog, id, version) {
+  const data = await loadClassic(catalog, id, version);
+  requireData(data.snapshot !== null, "Snapshot indisponível");
+  const snapshot = await verifiedResource(data.snapshot);
+  requireData(snapshot?.version === version, "Snapshot de outra revisão");
+  return snapshot;
 }

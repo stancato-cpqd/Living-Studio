@@ -1,4 +1,5 @@
 // Single 3D shell. Catalog/revision resolution stays in the shared data reader.
+import {dynamicLink} from '../../../runtime-classic-links.mjs';
 import {loadCatalog, loadRelationshipMap} from '../../../runtime-process.mjs';
 import {startRelationshipMap} from './relationship-map.js';
 
@@ -51,7 +52,9 @@ async function initialize() {
     const graph = await loadRelationshipMap(catalog, identity, version);
     // The data-only route can run before legacy documentation is compiled.
     // Existing publications keep their exact revision links, including journeys.
-    const documentation = await fetch(legacy, {method: 'HEAD', redirect: 'error'})
+    const classic = family.versions.find(row=>row.version===version)?.classic;
+    if (classic) for (const node of graph.nodes) node.url = dynamicLink(catalog, new URL(node.url));
+    const documentation = classic || await fetch(legacy, {method: 'HEAD', redirect: 'error'})
       .then(response => response.ok).catch(() => false);
     const illustrated = family.versions.find(row => row.version === version)?.illustratedMap;
     if (illustrated || documentation) {

@@ -138,7 +138,7 @@
       const loaded = await window.livingStudioFragments.ensure(template);
       link.removeAttribute('aria-busy');
       if (request !== entityRequest || !link.isConnected) return;
-      if (!loaded) { if (!runtime || runtime.legacyAvailable) location.assign(url.href); return; }
+      if (!loaded) { if (!runtime || runtime.legacyAvailable || runtime.classicAvailable) location.assign(runtime?.classicAvailable ? runtime.classicLink(url) : url.href); return; }
     }
     const previous = entityTrail.at(-1);
     if (previous?.url === url.href) return;
@@ -248,15 +248,19 @@
           url.pathname === runtime?.virtualIndex.pathname) {
         readerBody.replaceChildren(...documentSections.map(node => node.cloneNode(true)));
       } else {
-        if (runtime && !runtime.legacyAvailable) {
+        if (runtime && !runtime.legacyAvailable && !runtime.classicAvailable) {
           readerBody.textContent = 'Esta página clássica ainda não foi publicada.';
           return;
         }
-        const response = await fetch(url, {signal: request.signal});
-        if (!response.ok) throw new Error(response.status);
-        const html = new DOMParser().parseFromString(await response.text(), 'text/html');
+        let content;
+        if (runtime?.classicContent) content = await runtime.classicContent(url);
+        else {
+          const response = await fetch(url, {signal: request.signal});
+          if (!response.ok) throw new Error(response.status);
+          const html = new DOMParser().parseFromString(await response.text(), 'text/html');
+          content = html.querySelector('main[data-process-root]');
+        }
         if (request.signal.aborted) return;
-        const content = html.querySelector('main[data-process-root]');
         if (!content) throw new Error('Conteúdo ausente');
         readerTitle.textContent = content.querySelector('h1').textContent;
         content.querySelector('.page-heading').remove();
@@ -384,7 +388,7 @@
         event.preventDefault();
         const loaded = await window.livingStudioFragments.station(phase);
         if (request !== navigationRequest || !link.isConnected) return;
-        if (!loaded) { if (!runtime || runtime.legacyAvailable) location.assign(url.href); return; }
+        if (!loaded) { if (!runtime || runtime.legacyAvailable || runtime.classicAvailable) location.assign(runtime?.classicAvailable ? runtime.classicLink(url) : url.href); return; }
       }
       const block = decodeURIComponent(url.hash.slice(1));
       const destination = block ? [...phase.querySelectorAll('[id]')].find(node =>

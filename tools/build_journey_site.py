@@ -107,7 +107,7 @@ def build(source, output, *, process_source=None, map_profile=None, process_rele
             with build_phase("runtime-data"):
                 from tools.process_studio.runtime_data import write_runtime_data
                 write_runtime_data(staged, readers, relationship_maps=runtime_details and preview_relationship_map,
-                                   illustrated_maps=runtime_details)
+                                   illustrated_maps=runtime_details, classic_pages=runtime_details)
                 (staged / "runtime-process.mjs").write_bytes(
                     (ROOT / "tools/process_studio/runtime-process.mjs").read_bytes())
             with build_phase("process-render"):
@@ -120,6 +120,9 @@ def build(source, output, *, process_source=None, map_profile=None, process_rele
                     from tools.process_studio.runtime_illustrated import STATIC_ASSETS, write_shell
                     assets = sorted(set(assets) | set(STATIC_ASSETS))
                     write_shell(staged)
+                    from tools.process_studio.runtime_classic import STATIC_ASSETS as CLASSIC_ASSETS, write_shell as classic_shell
+                    assets = sorted(set(assets) | set(CLASSIC_ASSETS))
+                    classic_shell(staged)
                 write_process_files(staged, files, extra_assets=assets)
             if preview_relationship_map:
                 with build_phase("relationship-map"):

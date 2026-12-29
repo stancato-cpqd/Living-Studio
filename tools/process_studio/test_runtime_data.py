@@ -21,8 +21,8 @@ class RuntimeDataTests(unittest.TestCase):
                 {"processId": "eventos", "registry": "b/releases.json"},
             ]})
             catalog = ProcessCatalog(root / "catalog.json")
-            first = write_runtime_data(root / "first", catalog, relationship_maps=True, illustrated_maps=True)
-            second = write_runtime_data(root / "second", catalog, relationship_maps=True, illustrated_maps=True)
+            first = write_runtime_data(root / "first", catalog, relationship_maps=True, illustrated_maps=True, classic_pages=True)
+            second = write_runtime_data(root / "second", catalog, relationship_maps=True, illustrated_maps=True, classic_pages=True)
             self.assertEqual(first, second)
             for entry in first["processes"]:
                 self.assertEqual(entry["currentVersion"], "26.12.1")
@@ -63,6 +63,20 @@ class RuntimeDataTests(unittest.TestCase):
                     self.assertEqual(json.loads(raw_search), reader.search_rows())
                     fragments = list((root / "first/process-data/illustrated-fragments" /
                                       entry["processId"] / row["version"]).glob("*.json"))
+                    classic = row["classic"]
+                    raw_classic = (root / "first/process-data" / classic["url"]).read_bytes()
+                    self.assertEqual(hashlib.sha256(raw_classic).hexdigest(), classic["sha256"])
+                    index = json.loads(raw_classic)
+                    self.assertEqual(index["processId"], entry["processId"])
+                    self.assertEqual(index["processVersion"], row["version"])
+                    self.assertIn(index["index"], index["pages"])
+                    for route, desc in index["pages"].items():
+                        raw_page = (root / "first/process-data" / desc["url"]).read_bytes()
+                        self.assertEqual(hashlib.sha256(raw_page).hexdigest(), desc["sha256"])
+                        page = json.loads(raw_page)
+                        self.assertEqual(page["page"], route)
+                        self.assertEqual(page["processVersion"], row["version"])
+                        self.assertIn('data-process-root', page["body"])
                     self.assertTrue(fragments)
                     for fragment in fragments:
                         self.assertEqual(hashlib.sha256(fragment.read_bytes()).hexdigest(), fragment.stem)
