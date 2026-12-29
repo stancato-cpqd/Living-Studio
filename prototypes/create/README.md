@@ -1,6 +1,6 @@
 # Create — protótipo CE-01 / CE-02 e modelagem visual (#127)
 
-Aplicação experimental React + TypeScript / Vite, isolada do build público. Rodar com Node 22.18+ ou 24:
+Aplicação experimental React + TypeScript / Vite, incluída no pacote oficial em `/create/`. A entrada do Living Studio oferece acesso ao editor; o link Explorar versão publicada abre a revisão vigente em outra aba sem descartar a minuta. O build do site recebe o bundle Vite por `--create-dist`; as prévias continuam isoladas no navegador, sem promover a minuta. Rodar com Node 22.18+ ou 24:
 
 ```sh
 npm ci

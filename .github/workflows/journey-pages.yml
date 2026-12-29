@@ -84,6 +84,11 @@ jobs:
       - uses: ./.github/actions/prepare-ci
         with:
           browsers: chromium
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: prototypes/create/package-lock.json
       - name: Critical gate (contracts, build, publication, browser smoke)
         env:
           BASE_SHA: ${{ steps.plan.outputs.base }}
@@ -145,7 +150,6 @@ jobs:
           cache: npm
           cache-dependency-path: prototypes/create/package-lock.json
       - uses: actions/download-artifact@v4
-        if: matrix.group != 'create'
         with:
           name: validated-site-input
           path: ${{ runner.temp }}/journey-site
@@ -156,8 +160,17 @@ jobs:
           path: ${{ runner.temp }}/journey-site-historical
       - name: Execute portable test group
         env:
+          CREATE_SCREENSHOTS: ${{ matrix.group == 'create' && github.event_name == 'pull_request' && format('{0}/create-screenshots', runner.temp) || '' }}
           PROCESS_BADGE_SCREENSHOTS: ${{ (matrix.group == 'artifact' || matrix.group == 'artifact-current') && github.event_name == 'pull_request' && format('{0}/process-badge-screenshots', runner.temp) || '' }}
         run: python tools/ci_pipeline.py run "$CI_GROUP" "$RUNNER_TEMP/journey-site"
+      - name: Disponibilizar capturas do Create
+        if: always() && matrix.group == 'create' && github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: create-screenshots
+          path: ${{ runner.temp }}/create-screenshots
+          if-no-files-found: warn
+          retention-days: 7
       - name: Disponibilizar capturas da leitura do processo
         if: always() && (matrix.group == 'artifact' || matrix.group == 'artifact-current') && github.event_name == 'pull_request'
         uses: actions/upload-artifact@v4

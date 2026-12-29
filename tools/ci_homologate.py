@@ -60,7 +60,7 @@ def measure(case, output, job_started, prepared):
         for line in process.stdout:
             print(line, end="", flush=True)
             # Unit tests also emit build timings; only collect the explicit site build.
-            if line.strip() == build_command:
+            if line.strip().startswith(build_command + " --create-dist "):
                 measuring_build = True
                 continue
             if line.startswith("CI duration:"):

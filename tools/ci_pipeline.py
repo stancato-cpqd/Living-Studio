@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import re
 import subprocess
+import shutil
 import sys
 import tempfile
 import time
@@ -183,9 +184,15 @@ def journey(name, site, *args):
 
 
 def build(site, base=""):
-    py("tools/build_journey_site.py", "--output", site, "--registry", "process-content/releases.json")
+    command("npm", "--prefix", CREATE_PREFIX, "ci", "--no-audit", "--no-fund")
+    command("npm", "--prefix", CREATE_PREFIX, "run", "build")
+    py("tools/build_journey_site.py", "--output", site, "--registry", "process-content/releases.json",
+       "--create-dist", ROOT / CREATE_PREFIX / "dist")
     py("-m", "tools.process_studio.check_publication", site, base)
     registry = json.loads((ROOT / "process-content/releases.json").read_text())
+    manifest = json.loads((site / "create/official/manifest.json").read_text())
+    assert (manifest["processId"], manifest["processVersion"]) == (registry["processId"], registry["currentVersion"])
+    assert 'data-entry-create href="create/"' in (site / "index.html").read_text()
     root = site / "processes" / registry["processId"].lower()
     expected = f'content="0; url={registry["currentVersion"]}/index.html"'
     assert expected in (root / "index.html").read_text(), "Redirecionamento vigente inválido"
@@ -245,9 +252,11 @@ def run(group, site):
             journey("artifact_trace", historical)
     elif group == "create":
         command("npm", "--prefix", CREATE_PREFIX, "ci", "--no-audit", "--no-fund")
-        command("npm", "--prefix", CREATE_PREFIX, "test")
-        command("npm", "--prefix", CREATE_PREFIX, "run", "build")
-        py("-m", "unittest", "tools.process_studio.test_create_preview_browser")
+        # Reuse the exact assets in the publication, not a second generated bundle.
+        for name in ("official", "validator", "pyodide"):
+            shutil.copytree(site / "create" / name, ROOT / CREATE_PREFIX / "public" / name, dirs_exist_ok=True)
+        command("npm", "--prefix", CREATE_PREFIX, "--ignore-scripts", "test")
+        py("-m", "tools.process_studio.test_create_preview_browser", str(site))
     elif group == "relevance":
         journey("relevance", site)
     elif group == "release":

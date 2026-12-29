@@ -3,6 +3,7 @@ import base64
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import os
+import sys
 from pathlib import Path
 from threading import Thread
 import unittest
@@ -11,6 +12,7 @@ from playwright.sync_api import sync_playwright, expect
 from tools.process_studio.runtime_create import browser_preview
 
 ROOT = Path(__file__).resolve().parents[2]
+PUBLISHED_SITE = None
 
 
 class Quiet(SimpleHTTPRequestHandler):
@@ -20,26 +22,36 @@ class Quiet(SimpleHTTPRequestHandler):
 
 class CreatePreviewBrowserTests(unittest.TestCase):
     def test_private_preview_namespace_and_navigation(self):
-        dist = ROOT / "prototypes/create/dist"
+        dist = PUBLISHED_SITE / "create" if PUBLISHED_SITE is not None else ROOT / "prototypes/create/dist"
+        served = PUBLISHED_SITE.parent if PUBLISHED_SITE is not None else dist.parent
+        route = dist.relative_to(served).as_posix()
         fixture = ROOT / "tools/process_studio/fixtures/runtime-create/candidate.zip"
         preview = browser_preview(base64.b64encode(fixture.read_bytes()).decode())
         server = ThreadingHTTPServer(("127.0.0.1", 0),
-            partial(Quiet, directory=str(dist.parent)))
+            partial(Quiet, directory=str(served)))
         thread = Thread(target=server.serve_forever, daemon=True)
         thread.start()
         try:
-            root = f"http://127.0.0.1:{server.server_port}/dist/"
+            root = f"http://127.0.0.1:{server.server_port}/{route}/"
             with sync_playwright() as pw:
                 executable = os.getenv("SMOKE_CHROMIUM_PATH")
                 browser = pw.chromium.launch(**({"executable_path": executable} if executable else {}))
                 try:
                     for width in (390, 1440):
                         page = browser.new_page(viewport={"width": width, "height": 900})
-                        page.goto(root)
+                        if PUBLISHED_SITE is not None:
+                            page.goto(f"http://127.0.0.1:{server.server_port}/{PUBLISHED_SITE.name}/")
+                            page.locator("[data-entry-create]").click()
+                            expect(page).to_have_url(root)
+                        else:
+                            page.goto(root)
                         page.add_init_script("localStorage.setItem('living-studio.onboarding.process.v1', 'seen')")
                         # The review is a modal over Create, with real before/after values,
                         # filtering and navigation back to the selected inspector.
                         expect(page.get_by_role("button", name="Carregar processo oficial")).to_be_enabled(timeout=20000)
+                        if screenshots := os.getenv("CREATE_SCREENSHOTS"):
+                            Path(screenshots).mkdir(parents=True, exist_ok=True)
+                            page.screenshot(path=str(Path(screenshots) / f"create-{width}.png"), full_page=True)
                         if width == 390:
                             page.get_by_role("navigation", name="Área de edição").get_by_role("button", name="Propriedades").click()
                         inspector = page.locator(".inspector")
@@ -50,6 +62,8 @@ class CreatePreviewBrowserTests(unittest.TestCase):
                         page.get_by_role("button", name="Ver alterações (1)").click()
                         review = page.get_by_role("dialog", name="Revisão das alterações")
                         expect(review).to_be_visible()
+                        if screenshots := os.getenv("CREATE_SCREENSHOTS"):
+                            page.screenshot(path=str(Path(screenshots) / f"create-review-{width}.png"), full_page=True)
                         expect(review.locator(".review-before")).to_contain_text(original)
                         expect(review.locator(".review-after")).to_contain_text("Atividade revisada para homologação")
                         review.get_by_role("button", name="Remoções").click()
@@ -102,4 +116,6 @@ class CreatePreviewBrowserTests(unittest.TestCase):
 
 
 if __name__ == "__main__":
+    if len(sys.argv) == 2:
+        PUBLISHED_SITE = Path(sys.argv.pop()).resolve()
     unittest.main()

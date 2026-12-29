@@ -48,6 +48,19 @@ def functional_smoke(browser, site):
         expect(page.locator("#journeyEntry")).to_be_visible()
         expect(page.locator("[data-entry-process]")).to_have_count(1)
         expect(page.locator("#entry-resume")).to_be_hidden()
+        # The public entry and Create must work on the actual deploy artifact.
+        page.locator("[data-entry-create]").click()
+        page.wait_for_url(base + "/create/")
+        expect(page.get_by_role("button", name="Carregar processo oficial")).to_be_enabled(timeout=20000)
+        expect(page.locator(".tag")).to_contain_text(current)
+        with page.expect_popup() as popup:
+            page.get_by_role("link", name="Explorar versão publicada").click()
+        explore = popup.value
+        explore.wait_for_url(index)
+        expect(explore.locator(".playbook-home")).to_be_visible()
+        explore.close()
+        page.go_back()
+        expect(page.locator("#journeyEntry")).to_be_visible()
         search = page.locator("#entry-search")
         search.fill("confirmando salas por mensagens")
         expect(page.locator("#entry-results-list .entry-result").filter(has_text="Reserva de salas")).to_have_count(1)
@@ -223,6 +236,7 @@ def mobile_entry_smoke(browser, site):
         page = context.new_page()
         page.goto(base + "/")
         expect(page.locator("[data-entry-map]")).to_be_visible()
+        expect(page.locator("[data-entry-create]")).to_be_visible()
         expect(page.locator("#entry-catalog [data-entry-journey]")).to_be_visible()
         context.close()
         print("Entrada mobile: busca, teclado, retorno, retomada, ID arquivado e links sem JS OK", flush=True)
