@@ -47,7 +47,7 @@ async function initialize() {
     if (!family.versions.some(row => row.version === version)) throw new Error('Revisão não publicada');
     revisionSelect.value = route(identity, version);
 
-    const legacy = new URL(`processes/${identity}/${version}/index.html`, location.href);
+    const legacy = new URL(`processes/${identity.toLowerCase()}/${version}/index.html`, location.href);
     const graph = await loadRelationshipMap(catalog, identity, version);
     // The data-only route can run before legacy documentation is compiled.
     // Existing publications keep their exact revision links, including journeys.

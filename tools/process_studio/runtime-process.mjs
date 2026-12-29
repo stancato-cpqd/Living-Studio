@@ -86,7 +86,7 @@ export async function loadRelationshipMap(catalog, processId, version) {
     "Mapa ou identidade incompatível");
   const keys = new Set();
   const site = new URL("../", base);
-  const legacy = new URL(`processes/${processId}/${revision.version}/mapa-3d.html`, site);
+  const legacy = new URL(`processes/${processId.toLowerCase()}/${revision.version}/mapa-3d.html`, site);
   for (const node of graph.nodes) {
     requireData(record(node) && typeof node.key === "string" && !keys.has(node.key) &&
       typeof node.id === "string" && typeof node.name === "string" &&

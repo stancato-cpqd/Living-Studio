@@ -31,7 +31,7 @@ class RuntimeFragmentsBrowserTests(unittest.TestCase):
             root = Path(temp)
             source = root / "journeys"
             source.mkdir()
-            family(root / "first", "emprestimos", "Empréstimos")
+            family(root / "first", "EMPRESTIMOS", "Empréstimos")
             site = root / "site"
             build(source, site, registry=root / "first/releases.json", runtime_details=True)
             shell = site / "explore-3d.html"
@@ -72,7 +72,7 @@ class RuntimeFragmentsBrowserTests(unittest.TestCase):
                                                         reduced_motion="reduce")
                                 errors = []
                                 page.on("pageerror", lambda error: errors.append(str(error)))
-                                page.goto(url + "?process=emprestimos")
+                                page.goto(url + "?process=EMPRESTIMOS")
                                 expect(page.locator("#counts")).to_contain_text("nós")
                                 expect(page.locator("#map-back")).to_have_text("Voltar ao mapa ilustrado")
                                 page.locator("#process").select_option("eventos")
