@@ -2,6 +2,9 @@
 
 import argparse
 import json
+import os
+import time
+from contextlib import contextmanager
 from pathlib import Path, PurePosixPath
 from posixpath import relpath
 import sys
@@ -18,6 +21,16 @@ from tools.process_studio.preview import href, write_process_files
 from tools.process_studio.adapter import read_process
 from tools.process_studio.reader import ProcessReader
 from tools.studio_navigation import FAVICON, favicon_link
+
+
+@contextmanager
+def build_phase(name):
+    start = time.perf_counter()
+    try:
+        yield
+    finally:
+        if os.getenv("LIVING_STUDIO_BUILD_TIMINGS") == "1":
+            print(f"Build phase {name}: {time.perf_counter() - start:.2f}s", flush=True)
 
 
 def write_journey_site(source, output, process_reader=None):
@@ -79,20 +92,26 @@ def build(source, output, *, process_source=None, map_profile=None, process_rele
         from tools.process_studio.catalog import ProcessCatalog
         if process_source or process_release or map_profile or output.exists():
             raise ValueError("Use o registro isoladamente com uma pasta nova")
-        readers = ProcessCatalog(registry)
+        with build_phase('load-process-catalog'):
+            readers = ProcessCatalog(registry)
         output.parent.mkdir(parents=True, exist_ok=True)
         with TemporaryDirectory(dir=output.parent) as temp:
             staged = Path(temp) / "site"
-            count = write_journey_site(source, staged, readers)
-            files, assets = readers.render(relationship_map=preview_relationship_map)
-            write_process_files(staged, files, extra_assets=assets)
+            with build_phase("journey-build"):
+                count = write_journey_site(source, staged, readers)
+            with build_phase("process-render"):
+                files, assets = readers.render(relationship_map=preview_relationship_map)
+            with build_phase("write-process-files"):
+                write_process_files(staged, files, extra_assets=assets)
             if preview_relationship_map:
-                from tools.process_studio.relationship_map import write_preview
-                write_preview(staged, readers)
-            write_site_update(staged)
-            for family in readers.registries.values():
-                write_process_redirect(staged, family.index)
-            staged.rename(output)
+                with build_phase("relationship-map"):
+                    from tools.process_studio.relationship_map import write_preview
+                    write_preview(staged, readers)
+            with build_phase("finalize-site"):
+                write_site_update(staged)
+                for family in readers.registries.values():
+                    write_process_redirect(staged, family.index)
+                staged.rename(output)
         print(f"{count} jornadas, {len(readers.registries)} processos, "
               f"{sum(len(f.readers) for f in readers.registries.values())} versões.")
         return

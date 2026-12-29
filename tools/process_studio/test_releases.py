@@ -4,6 +4,9 @@ import json
 import shutil
 import tempfile
 import unittest
+from pathlib import PurePosixPath
+from types import SimpleNamespace
+from unittest.mock import patch
 
 from tools.process_studio.releases import Registry, published, PageAnchors, historical_notice
 from tools.journey_player.process_links import resolve_scene_links, sidecar_path
@@ -56,6 +59,39 @@ class Releases(unittest.TestCase):
         row["previousVersion"] = row["version"]
         with self.assertRaises(ValueError):
             published(data)
+
+    def test_history_parses_only_current_destination_anchors(self):
+        root = PurePosixPath("processes/example")
+        old_page = root / "old" / "index.html"
+        current_page = root / "current" / "index.html"
+        old_missing = old_page.with_name("removed.html")
+        old_html = '<div class="shell"><p id="old-anchor">Old</p></div>'
+        current_html = '<div class="shell"><p id="new-anchor">New</p></div>'
+
+        def reader(page, bundle):
+            return SimpleNamespace(
+                index=page, document_index=page, activity_index={}, section_pages={},
+                process={"versao_proposta": page.parent.name},
+                is_classic=lambda _: False,
+                render_bundle=lambda **_: (page, bundle, ()),
+            )
+
+        reg = Registry.__new__(Registry)
+        reg.current = "current"
+        reg.states = {"old": "historical", "current": "current"}
+        old = reader(old_page, {old_page: old_html, old_missing: old_html})
+        current = reader(current_page, {current_page: current_html})
+        reg.readers = {"old": old, "current": current}
+        all_anchors = {path: PageAnchors(html).ids for path, html in
+                       [(old_page, old_html), (old_missing, old_html), (current_page, current_html)]}
+        expected = {path: historical_notice(reg, old, path, all_anchors) + old_html
+                    for path in (old_page, old_missing)}
+        with patch("tools.process_studio.releases.PageAnchors", wraps=PageAnchors) as parser:
+            files, _ = reg.render()
+        parser.assert_called_once_with(current_html)
+        self.assertEqual(files[current_page], current_html)
+        for path, html in expected.items():
+            self.assertEqual(files[path], html)
 
     def test_versioned_history_and_references(self):
         with tempfile.TemporaryDirectory() as tmp:

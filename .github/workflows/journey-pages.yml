@@ -86,6 +86,7 @@ jobs:
       - name: Critical gate (contracts, build, publication, browser smoke)
         env:
           BASE_SHA: ${{ steps.plan.outputs.base }}
+          LIVING_STUDIO_BUILD_TIMINGS: '1'
         run: |
           set -o pipefail
           python tools/ci_pipeline.py critical "$RUNNER_TEMP/journey-site" --base "$BASE_SHA" | tee "$RUNNER_TEMP/critical.log"

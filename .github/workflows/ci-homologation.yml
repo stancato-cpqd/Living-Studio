@@ -1,0 +1,52 @@
+name: Homologação do gate crítico (#170)
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/ci-homologation.yml'
+      - 'tools/ci_homologate.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  measure:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [docs-readme, docs-policy, docs-author, ui-map, ui-reader, ui-player, data-relevance, data-artifact, mixed, high-risk]
+    name: Candidate / ${{ matrix.case }}
+    steps:
+      - name: Start timing
+        run: echo "BENCH_STARTED=$(date +%s.%N)" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/prepare-ci
+        with:
+          browsers: ${{ matrix.case == 'data-artifact' && 'chromium webkit' || 'chromium' }}
+      - name: Measure isolated candidate
+        env:
+          CASE: ${{ matrix.case }}
+        run: python -m tools.ci_homologate measure "$CASE" "$RUNNER_TEMP/result.json" "$BENCH_STARTED" "$(date +%s.%N)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: benchmark-${{ matrix.case }}
+          path: ${{ runner.temp }}/result.json
+          if-no-files-found: error
+          retention-days: 14
+  summary:
+    needs: measure
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: benchmark-*
+          path: results
+      - run: |
+          set -o pipefail
+          python -m tools.ci_homologate summarize results | tee -a "$GITHUB_STEP_SUMMARY"
