@@ -86,10 +86,10 @@ class ProcessCatalog:
         registry = self.journey_families.get(key)
         return registry.index if registry is not None else self.index
 
-    def render(self, *, relationship_map=False):
+    def render(self, *, relationship_map=False, workers=1):
         files, assets, routes = {}, set(), set()
         for registry in self.registries.values():
-            bundle, static = registry.render(relationship_map=relationship_map)
+            bundle, static = registry.render(relationship_map=relationship_map, workers=workers)
             keys = {str(route).casefold() for route in bundle}
             if len(keys) != len(bundle) or routes & keys:
                 raise ValueError("Rotas duplicadas no catálogo de processos")
