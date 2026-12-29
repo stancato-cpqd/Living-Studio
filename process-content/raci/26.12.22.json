@@ -1,0 +1,93 @@
+{
+  "processId": "CPQD-DESENVOLVER-SOFTWARE",
+  "processVersion": "26.12.22",
+  "accountable": {
+    "D.1": "RS",
+    "D.2": "RS",
+    "D.3": "RS",
+    "D.4": "RS",
+    "A.1": "AN",
+    "A.2": "AN",
+    "A.3": "AN",
+    "A.4": "AN",
+    "P.1": "AR",
+    "P.2": "UX",
+    "P.3": "AR",
+    "P.4": "QA",
+    "S.1": "PL",
+    "S.2": "PL",
+    "S.3": "PL",
+    "S.4": "PL",
+    "S.5": "PL",
+    "I.1": "DEV",
+    "I.2": "DEV",
+    "I.3": "REV",
+    "I.4": "DEV",
+    "V.1": "QA",
+    "V.2": "QA",
+    "V.3": "QA",
+    "V.4": "ST",
+    "V.5": "QA",
+    "R.1": "GF",
+    "R.2": "GF",
+    "R.3": "QA",
+    "R.4": "GF",
+    "R.5": "GF",
+    "F.1": "RS",
+    "A.X": "AN"
+  },
+  "notes": {
+    "D.4": "RS decide dentro da alçada ou obtém aprovação competente. Validar Solução só após documentos aplicáveis concluídos; IA não decide.",
+    "I.3": "O Revisor técnico avalia as alterações. O Desenvolvedor executa as correções aplicáveis.",
+    "V.4": "O cliente ou stakeholder responde pelo aceite quando tem alçada formal. Quando há apenas feedback, a autoridade pelo resultado precisa ser definida.",
+    "R.4": "O Gestor de Fluxo só decide dentro da sua alçada. Riscos e exceções fora dela exigem decisão da autoridade competente.",
+    "V.5": "QA responde pela conclusão técnica; QA, DEV ou automação autorizada registram evidências conforme competência. GF coordena bloqueios, sem substituir autoridade de QA ou aceite.",
+    "D.1": "RS confirma relevância do problema; AN e especialistas participam conforme necessidade.",
+    "D.2": "RS responde pela Solução candidata; UX e especialistas contribuem conforme necessidade.",
+    "D.3": "RS decide continuidade da investigação com evidências; avaliação técnica e de UX proporcional.",
+    "A.2": "AN conduz a decomposição. AR ou DEV podem registrar tarefa técnica quando competentes e autorizados; RS alinha escopo. Criação de Épico menor é condicional e preserva vínculos de origem.",
+    "P.1": "AR responde pela abordagem de arquitetura e decisões significativas; reutilize padrões e capacidades aplicáveis.",
+    "P.2": "UX responde pela experiência; consulta AS-IS, refina UXDD TO-BE e protótipo quando aplicável.",
+    "P.3": "AR responde pelo design técnico; preservar decisões de P.1 e acionar Setup somente por lacuna.",
+    "P.4": "QA responde pela estratégia do produto/solução. Especialistas contribuem conforme risco e testabilidade.",
+    "S.1": "PL responde pela capacidade técnica; DEV executa conforme atribuição. Usar base e padrões Jataí quando aplicáveis.",
+    "S.2": "PL responde por infraestrutura e acessos; envolver especialistas conforme risco e autorização.",
+    "S.3": "PL responde pela capacidade CI/CD; DEV e QA participam conforme configuração e automações.",
+    "S.4": "PL responde pelas capacidades de controle; QA define estratégia e SEG subsidia controles aplicáveis.",
+    "S.5": "PL responde pela configuração autorizada de IA; não presumir uso ou transferência de autoridade.",
+    "V.1": "QA responde pela estratégia; QA, DEV ou automação autorizada executam conforme competência e independência exigida.",
+    "V.2": "QA responde pela estratégia; execução conforme competência e autorização. Manter rastreabilidade.",
+    "V.3": "QA responde pela avaliação técnica; QA, DEV ou automação autorizada executam verificações da versão identificada.",
+    "R.2": "GF coordena a candidata; PL e DEV contribuem com composição, manifesto, SBOM e integridade.",
+    "R.3": "QA responde pela avaliação final; QA, DEV ou automação autorizada executam conforme competência e independência exigida.",
+    "R.5": "GF coordena disponibilização autorizada e comunicação; PL ou automação autorizada executa distribuição. IMP apenas consome interface externa; não autoriza nem executa release."
+  },
+  "consulted": {
+    "D.1": [
+      "AN",
+      "ST"
+    ],
+    "D.2": [
+      "AN",
+      "AR",
+      "DEV",
+      "QA",
+      "SEG"
+    ],
+    "D.3": [
+      "AN",
+      "AR",
+      "DEV",
+      "QA",
+      "SEG",
+      "ST"
+    ],
+    "D.4": [
+      "AN",
+      "UX",
+      "AR",
+      "QA",
+      "ST"
+    ]
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "title": "Analisar Entrega de Valor: entradas herdadas e quatro atividades",
+  "summary": "Revisão conceitual de Analisar com foco no fluxo normal do Épico, sem nova etapa de refinamento.",
+  "motivation": "Eliminar repetição de entradas e etapas redundantes; preservar critérios de aceite, responsabilidade e rastreabilidade.",
+  "highlights": [
+    "A.1 Contextualizar: Épico, PRD e UXDD quando aplicável.",
+    "A.2 Decompor: Item de Desenvolvimento e Épico menor quando necessário.",
+    "A.3: requisitos e regras evolutivos; Dicionário de Dados condicional.",
+    "A.4: análise de impacto e riscos/dependências condicionais.",
+    "Remoção de A.5; critérios de aceite no refinamento contínuo, rastreabilidade em P.4."
+  ],
+  "impacts": [
+    "31 subatividades; sem fluxo alternativo de item independente em Analisar.",
+    "Contexto colaborativo mantém responsabilidades e DoR sem bloco adicional em Analisar.",
+    "Histórico, jornadas vinculadas e política real de Jira preservados.",
+    "Validação e aceite visual antes de reintegrar."
+  ],
+  "transition": [
+    "Usar herança de informações e fontes evolutivas; manter critérios verificáveis no item."
+  ]
+}

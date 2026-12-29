@@ -343,7 +343,7 @@ def verify(site):
                         else:
                             assert page.locator("#drawer").is_visible(), path
                         assert not errors, (path, errors)
-                    if newest.name in {"26.12.20", "26.12.21"}:
+                    if newest.name in {"26.12.20", "26.12.21", "26.12.22"}:
                         page.goto((newest / "index.html").resolve().as_uri() + "?skipTour=1")
                         experience = json.loads(Path("process-content/experience.json").read_text())
                         selection = experience["profiles"][experience["revisions"][newest.name]]["essentialInputs"]
@@ -353,6 +353,11 @@ def verify(site):
                             "D.3": {"ART-012"},
                             "D.4": {"ART-004", "ART-049", "ART-051", "ART-007"},
                         }
+                        if newest.name == "26.12.22":
+                            assert [a for a in selection if a.startswith("A.")] == ["A.1", "A.2", "A.3", "A.4"]
+                            assert selection["A.1"] == ["ART-007", "ART-004", "ART-051"]
+                            assert all(not selection[a] for a in ("A.2", "A.3", "A.4"))
+                            assert page.locator('[data-search-activity="A.5"]').count() == 0
                         previous_macro = None
                         for aid, inputs in selection.items():
                             macro = aid.split(".")[0]
@@ -370,6 +375,14 @@ def verify(site):
                             assert section.locator(".artifact-input-link").evaluate_all(ids) == inputs, aid
                             if aid in expected_outputs:
                                 assert set(section.locator(".artifact-result-link").evaluate_all(ids)) == expected_outputs[aid]
+                            if newest.name == "26.12.22" and macro == "A":
+                                expected_analisar = {
+                                    "A.1": set(), "A.2": {"ART-007", "ART-008"},
+                                    "A.3": {"ART-009", "ART-013"},
+                                    "A.4": {"ART-014", "ART-015"},
+                                }
+                                assert set(section.locator(".artifact-result-link").evaluate_all(ids)) == expected_analisar[aid], aid
+                                assert page.locator('[data-station-detail="A"] .phase-collaboration').count() == 0
                             cards = section.locator(".phase-focused-results .artifact-flow > li.compact-badge")
                             assert cards.evaluate_all("""nodes=>nodes.every(n=>{
                                 const fill=getComputedStyle(n).backgroundColor;
@@ -388,11 +401,11 @@ def verify(site):
                             if aid in expected_outputs:
                                 assert section.locator('[data-map-role="AN"]').count() == 0
                                 capture("discovery-2020-" + aid, section)
-                            elif newest.name == "26.12.21" or aid in {"A.1", "S.2", "S.4", "S.5", "I.4", "V.2", "V.3", "V.5", "R.4", "R.5"}:
+                            elif newest.name in {"26.12.21", "26.12.22"} or aid in {"A.1", "S.2", "S.4", "S.5", "I.4", "V.2", "V.3", "V.5", "R.4", "R.5"}:
                                 capture("leitura-essencial-" + aid, section)
                             if aid in {"A.1", "V.5", "R.5"}:
                                 expect(section.locator(".phase-focused-results")).to_contain_text("Nenhum novo artefato previsto.")
-                            if newest.name == "26.12.21":
+                            if newest.name in {"26.12.21", "26.12.22"}:
                                 if aid == "A.2":
                                     results = section.locator(".artifact-result-link").evaluate_all(ids)
                                     assert results.count("ART-007") == results.count("ART-008") == 1
@@ -410,7 +423,7 @@ def verify(site):
                                     assert section.locator('[data-map-role="IMP"]').count() == 0
                                 if aid == "V.5":
                                     assert {"ART-029", "ART-032"} <= set(inputs)
-                            if newest.name == "26.12.21" and aid == "P.4":
+                            if newest.name in {"26.12.21", "26.12.22"} and aid == "P.4":
                                 link = section.locator('.artifact-result-link[href$="ART-033.html"]')
                                 if width < 500:
                                     link.tap()
