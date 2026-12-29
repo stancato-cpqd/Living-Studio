@@ -1,0 +1,13 @@
+node_modules/
+dist/
+
+public/official/
+
+public/pyodide/
+public/validator/
+public/candidate-explore/processes/
+public/candidate-explore/favicon.png
+__pycache__/
+# Generated from the canonical Explore runtime by prepare-explore.py.
+public/candidate-explore/explore-*.html
+public/candidate-explore/runtime-*.mjs

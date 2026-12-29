@@ -1,11 +1,15 @@
 // Classic-only direct links and reading index. Never rewrite the URL on scroll.
 (() => {
+  const sameDocument = link => {
+    const url = new URL(link.href);
+    return url.pathname === location.pathname && url.search === location.search;
+  };
   const index = document.querySelector('.classic-index');
   const details = index?.querySelector('details');
   const nav = index?.querySelector('nav');
   const small = matchMedia('(max-width: 900px)');
   const links = [...(nav?.querySelectorAll('[data-classic-target]') || [])]
-    .filter(link => new URL(link.href).pathname === location.pathname)
+    .filter(link => sameDocument(link))
     .map(link => ({link, target: document.getElementById(link.dataset.classicTarget)}))
     .filter(item => item.target);
   let current;
@@ -71,7 +75,7 @@
       if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       if (small.matches) details.open = false;
       // Same-document links move keyboard focus to the destination.
-      if (new URL(link.href).pathname === location.pathname && link.dataset.classicTarget) {
+      if (sameDocument(link) && link.dataset.classicTarget) {
         const target = document.getElementById(link.dataset.classicTarget);
         if (target) {
           target.tabIndex = -1;

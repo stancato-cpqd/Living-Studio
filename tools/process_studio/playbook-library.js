@@ -3,7 +3,9 @@
   const dialogs = new Map([...home.querySelectorAll('[data-map-library]')].map(dialog => [dialog.dataset.mapLibrary, dialog]));
   const glossary = dialogs.get('playbook-book');
   const enablerStatus = home.querySelector('[data-enabler-map-status]');
+  let highlightedActivities = null;
   function clearEnablerHighlight() {
+    highlightedActivities = null;
     for (const node of home.querySelectorAll('.enabler-related,.enabler-unrelated,.enabler-activity-unrelated')) {
       node.classList.remove('enabler-related','enabler-unrelated','enabler-activity-unrelated');
     }
@@ -19,6 +21,7 @@
     const ids = new Set(button.dataset.enablerMacros.split(' '));
     const activities = new Set(button.dataset.enablerActivities.split(' '));
     clearEnablerHighlight();
+    highlightedActivities = activities;
     for (const station of home.querySelectorAll('.map-world [data-station]')) {
       station.classList.add(ids.has(station.dataset.station) ? 'enabler-related' : 'enabler-unrelated');
     }
@@ -33,6 +36,12 @@
     backToIndex?.click();
     home.querySelector('[data-map-action=fit]')?.click();
     home.querySelector('[data-enabler-clear]').focus({preventScroll:true});
+  });
+  home.addEventListener('playbook:content', ({detail}) => {
+    if (!highlightedActivities) return;
+    for (const activity of detail.querySelectorAll('[data-search-activity]')) {
+      activity.classList.toggle('enabler-activity-unrelated', !highlightedActivities.has(activity.dataset.searchActivity));
+    }
   });
   const filter = glossary.querySelector('[data-glossary-filter]');
   const entries = [...glossary.querySelectorAll('[data-map-term]')];
@@ -52,7 +61,8 @@
   }
   const documentation = document.querySelector('#documentacao');
   const documentSections = [...documentation.children].filter(node => !node.matches('form'));
-  const processRoot = new URL('.', location.href);
+  const runtime = window.livingStudioMapRuntime;
+  const processRoot = runtime?.processRoot || new URL('.', location.href);
   const trail = [];
   let pending;
   let sidebarOrigin;
@@ -119,7 +129,17 @@
     }
   }
 
-  function openEntity(link, template, url) {
+  let entityRequest = 0;
+  home.addEventListener('playbook:reset-reader', () => { ++entityRequest; });
+  async function openEntity(link, template, url) {
+    const request = ++entityRequest;
+    if (template.hasAttribute('data-runtime-fragment')) {
+      link.setAttribute('aria-busy', 'true');
+      const loaded = await window.livingStudioFragments.ensure(template);
+      link.removeAttribute('aria-busy');
+      if (request !== entityRequest || !link.isConnected) return;
+      if (!loaded) { if (!runtime || runtime.legacyAvailable || runtime.classicAvailable) location.assign(runtime?.classicAvailable ? runtime.classicLink(url) : url.href); return; }
+    }
     const previous = entityTrail.at(-1);
     if (previous?.url === url.href) return;
     if (previous) {
@@ -162,11 +182,13 @@
   }
 
   function closeEntity(restore = true) {
+    ++entityRequest;
     if (!restore) entityOrigin = null;
     if (entityDialog.open) entityDialog.close();
   }
 
   entityDialogBack.addEventListener('click', () => {
+    ++entityRequest;
     entityTrail.pop();
     showEntity(entityTrail.at(-1), {restoring: true});
   });
@@ -222,14 +244,23 @@
     readerTitle.focus();
     readerBody.textContent = 'Carregando…';
     try {
-      if (url.pathname === location.pathname || url.pathname === processRoot.pathname) {
+      if (url.pathname === location.pathname || url.pathname === processRoot.pathname ||
+          url.pathname === runtime?.virtualIndex.pathname) {
         readerBody.replaceChildren(...documentSections.map(node => node.cloneNode(true)));
       } else {
-        const response = await fetch(url, {signal: request.signal});
-        if (!response.ok) throw new Error(response.status);
-        const html = new DOMParser().parseFromString(await response.text(), 'text/html');
+        if (runtime && !runtime.legacyAvailable && !runtime.classicAvailable) {
+          readerBody.textContent = 'Esta página clássica ainda não foi publicada.';
+          return;
+        }
+        let content;
+        if (runtime?.classicContent) content = await runtime.classicContent(url);
+        else {
+          const response = await fetch(url, {signal: request.signal});
+          if (!response.ok) throw new Error(response.status);
+          const html = new DOMParser().parseFromString(await response.text(), 'text/html');
+          content = html.querySelector('main[data-process-root]');
+        }
         if (request.signal.aborted) return;
-        const content = html.querySelector('main[data-process-root]');
         if (!content) throw new Error('Conteúdo ausente');
         readerTitle.textContent = content.querySelector('h1').textContent;
         content.querySelector('.page-heading').remove();
@@ -304,7 +335,10 @@
     else closeSidebar();
   });
 
-  document.addEventListener('click', event => {
+  let navigationRequest = 0;
+  document.addEventListener('click', async event => {
+    const request = ++navigationRequest;
+    ++entityRequest;
     if (!normalClick(event) || event.defaultPrevented) return;
     const link = event.target.closest('.playbook-home a[href]');
     if (!link || link.hasAttribute("data-document-navigation")) return;
@@ -350,6 +384,12 @@
     }
     const phase = inProcess && phasePaths.get(url.pathname);
     if (phase) {
+      if (phase.querySelector('[data-runtime-fragment]')) {
+        event.preventDefault();
+        const loaded = await window.livingStudioFragments.station(phase);
+        if (request !== navigationRequest || !link.isConnected) return;
+        if (!loaded) { if (!runtime || runtime.legacyAvailable || runtime.classicAvailable) location.assign(runtime?.classicAvailable ? runtime.classicLink(url) : url.href); return; }
+      }
       const block = decodeURIComponent(url.hash.slice(1));
       const destination = block ? [...phase.querySelectorAll('[id]')].find(node =>
         node.id === block || node.id.endsWith('-' + block)) : null;

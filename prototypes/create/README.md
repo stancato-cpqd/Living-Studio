@@ -1,0 +1,90 @@
+# Create — protótipo CE-01 / CE-02 e modelagem visual (#127)
+
+Aplicação experimental React + TypeScript / Vite, isolada do build público. Rodar com Node 22.18+ ou 24:
+
+```sh
+npm ci
+npm test
+npm run build
+npm run dev
+```
+
+A fixture fictícia de manutenção de bicicletas é um exemplo reduzido criado para o formato experimental deste protótipo, não o pacote normativo da #189. Não há escrita no Git ou no core pela interface. A edição fica em memória; use Salvar neste navegador para guardar explicitamente uma minuta local, Restaurar minuta para recuperá-la ou exporte o JSON para transportar a minuta. JSONs normativos não são aceitos. A importação valida estritamente formato, propriedades, IDs, limites e referências. Os formatos experimentais /1 e /2 são migrados para /3 sem inferir novos nós, relações ou posições; /1 recebe lista de transições vazia. CSS provisório a alinhar com design system e frontend da #181 antes da integração.
+
+## Operações
+
+CE-01: minuta vazia, exemplo, seleção por árvore/canvas, editar nome/descrição, criar macros/atividades, desfazer/refazer, listar mudanças, validar estrutura experimental, importar/exportar.
+
+CE-02 (recorte): visões independentes Estrutura e Fluxo. O grafo usa React Flow (@xyflow/react, dependência fixada), nós arrastáveis com zoom/pan e setas explícitas; clique em Conectar atividades e escolha origem/destino, arraste da saída para a entrada, ou use o formulário de transição. Selecione uma seta ou a listagem lateral para editar origem, destino, tipo e condição ou remover. O tipo sem condição, condicional (texto obrigatório) ou Senão (alternativa) tem distinção visual; ciclos entre atividades são permitidos. IDs de transições estáveis, alterações, remoção e histórico; a posição no canvas é persistível na minuta e não altera a semântica. Não se permite auto-loop, mais de uma seta na mesma direção para o mesmo par ou mais de um Senão por origem no protótipo. Alertas: Senão sem condição alternativa, saída sem condição combinada com demais saídas. Não representa lógica de execução de paralelismo ou avaliação automática de condições.
+
+Modelagem visual ampliada (/3): eventos de início e fim, pontos de decisão, abertura e reunião de paralelismo, avisos estruturais e edição dos respectivos nós/transições. Atividades podem mudar de macroatividade mantendo seus IDs e relações, ser reordenadas, duplicadas (sem duplicar transições), ou excluídas; a exclusão em cascata exige confirmação e pode ser desfeita. Macros e controles também podem ser excluídos. Layout automático determinístico, compacto e tolerante a ciclos, com roteamento orientado pela geometria dos nós; cruzamentos ainda são possíveis. Posições manuais são armazenadas no JSON e na minuta local quando salva. O paralelismo e os eventos são representação visual, não execução BPMN. 
+
+Catálogos, RACI, validação canônica Python, publicação e governança não estão implementados. A minuta não é um pacote publicável.
+
+## Evidência local
+
+- 15 testes automatizados aprovados: operações originais, migrações, round trip /3, integridade de transições, controles, movimentação e reordenação, duplicação, exclusão em cascata, desfazer e refazer, layout determinístico e posições persistidas.
+- Typecheck e build Vite aprovados (aviso de bundler sobre diretiva use client da biblioteca, sem falha).
+- Chromium: criação de decisão, movimentação, reordenação, duplicação, exclusão e desfazer; posição arrastada de (320,0) para (403,133), salva, recarregada e recuperada. Canvas final do exemplo com 14 nós e 17 transições renderizadas. Matriz mobile/teclado e regressão geral ainda pendentes.
+
+## Integração de autoria oficial — etapas 2 e 3
+
+A homologação abre o processo Desenvolver Software a partir da revisão vigente no checkout do PR (26.12.21; 7 macroatividades, 32 atividades). Não confundir a base fixa da minuta com a vigência de uma main que avançou depois do ponto de origem da branch. A ferramenta usa a fonte oficial `process-content/releases.json`, o `process.json` da revisão e extensões, sem alterá-las.
+
+### Contrato e reprodução
+
+- `scripts/generate_official.py` usa `adapter.adapt`, classificação de artefatos, correções editoriais e `activity_focus` do core Python para validar a fonte inteira e projetar dados de autoria, sem imagens Base64, blocos históricos nem credenciais. Inclui extensão RACI, ganhos e orientações de habilitadores, métodos, guias (Markdown fonte), FLSA, relevância e classificação de operações.
+- `npm run prepare:official` gera o pacote de consumo em `public/official/` a partir do checkout do Living Studio; `npm test` e `npm run build` preparam a fonte automaticamente. Em checkout isolado da homologação, o pacote gerado acompanha o Site. Não manter cópia derivada no repositório principal.
+- Versão do contrato, processo, revisão, hashes SHA-256 por arquivo de origem e hash do pacote verificado pelo adaptador TypeScript estático. A interface `OfficialRepository` permite substituir a porta de leitura por API futura. Um manifesto inconsistente ou arquivo adulterado falha fechado; o exemplo fictício permanece disponível.
+- O BPMN oficial (23 nós, 24 conexões) é referência visual. O fluxo da minuta é diferente e inicia sem transições entre subatividades; não inferimos fluxo a partir de ordenação, artefatos ou do BPMN macro. Relações formais macro podem ser propostas no inspetor, mas não reescrevem o BPMN automaticamente.
+
+### Propriedades
+
+- Inspeção das 32 atividades com aplicabilidade, referências contextuais, orientações em blocos de origem, RACI (A e nota editáveis; R/R* da projeção canônica, não fabricamos C/I), vínculos de artefatos, direção informacional, ocorrências, operações, condições e responsabilidades, ganhos de habilitadores, guias e contextos Jira/FLSA.
+- Fichas de catálogo de papéis, artefatos, habilitadores e seus métodos, guias e técnicas (incluindo texto Markdown) e entidades de gestão de fluxo. Campos de referência estrutural do catálogo FLSA ficam protegidos; vínculos de contexto são editáveis. Jataí: ganho e orientação do processo permanecem separados, por referência ao bloco original.
+- Minuta mantém somente alterações editoriais sobre o pacote de origem, identidade/revisão/hash, hierarquia e fluxo de trabalho experimental; undo/redo, diff, salvar local e exportar/importar. Rejeita revisão divergente, referências inválidas e exclusão de registros oficiais sem resolução de dependências. Não materializa um pacote normativo, nem altera fontes, vigência, workflow Jira ou core.
+- Limites: catálogo e registros oficiais existentes editáveis no recorte descrito; criação de definições completas de novas entidades, C/I não formalizados, materialização bidirecional, recálculo Python de RACI após edição, edição integral de regras/workflows, prévia canônica e autorização/persistência compartilhada ficam para incrementos próprios. Posições e fluxos da minuta não reconstroem o BPMN original. Validação das alterações é experimental, não aprovação normativa.
+
+### Evidências
+
+- 22 testes Node aprovados: regressão anterior (15) e 7 adicionais para integridade de manifesto, 32 inspetores e catálogos, alteração/undo/redo, round-trip, RACI, artefatos, guia, FLSA, rejeição de referências e bases inválidas, defesa de exclusão oficial e adaptador estático.
+- Fonte real passou no adaptador Python do repositório; typecheck e build Vite aprovados. Chromium confirmou carregamento, edição de A na RACI e recuperação após recarga, edição de ganho Jataí, catálogo, ficha do guia e renderização BPMN com 23 nós/24 arestas. Regressão completa e matriz mobile/teclado não verificadas localmente.
+
+## Cadastros e associações — incremento do PR 204
+
+- Aba **Catálogos** disponível também para processos novos: cadastrar, editar e consultar onde cada habilitador, papel, artefato e guia está associado. Fichas oficiais permanecem editáveis por revisão, mas a exclusão é protegida.
+- Macroatividades e atividades têm associações por ID estável, com descrição contextual independente do cadastro. Habilitadores usam o ganho específico; orientação do processo continua no bloco de origem. Jataí e IA-assisted são projetados das referências efetivamente registradas, sem inventar ganhos.
+- Artefatos preservam direção, ocorrências, operações, condições e responsabilidades. Papéis necessários na RACI ou nas operações não podem ser desassociados antes de resolver os vínculos correspondentes. A projeção R/R* oficial permanece referência até a materialização canônica.
+- O campo opcional `catalogs` da minuta experimental /3 contém novos registros e listas de associações editadas (sobreposição explícita por atividade e categoria). Minutas anteriores sem esse campo continuam válidas; seus edits são usados como base quando não há sobreposição. Os JSONs oficiais não são reescritos. Os campos de criação de registros novos são simplificados (nome, descrição, conteúdo complementar); materialização normativa e persistência compartilhada ainda são futuras.
+- 26 testes Node aprovados, incluindo projeção das associações oficiais nas 32 atividades, CRUD dos quatro tipos, round-trip, undo/redo, novo processo, integridade de referências, RACI e compatibilidade com minutas anteriores. Build TypeScript/Vite aprovado. Teste no navegador: cadastro, associação e validação de habilitador em D.2.
+
+## Modelagem ampliada — cadastros, governança, fluxo e apresentação
+
+- Navegação do autor em cinco áreas: Estrutura, Catálogos, Governança, Gestão de fluxo e Apresentação. O editor carrega 162 termos, 58 diretrizes, 46 riscos, 14 oportunidades, 5 dimensões de indicadores, 11 critérios, 8 playbooks, 7 templates, 6 referências, categorias, princípios e 2 contextos operacionais da revisão base 26.12.19. As tabelas são projetadas pelas linhas e colunas de origem, sem fabricar conteúdo normativo. FLSA: 70 entidades, 11 grupos, 31 relações, 40 referências, políticas e interações transversais.
+- Registros complementares têm identidade estável, formulário estruturado (texto, número, sim/não, listas, seletores de referências e registros aninhados), associações contextuais e visão reversa. A fonte oficial permanece protegida contra exclusão; a minuta admite inclusão/alteração/desassociação. Vínculos existentes de playbooks e FLSA são projetados, com sobreposições explícitas, inclusive desassociação.
+- Propriedades complementares para atividades novas, RACI A/C/I propostos, relevância de papéis/artefatos, classificação de operações, complementos de fichas e configurações de apresentação. R/R* canônico permanece como referência até compilação; campos gráficos são configurações de autoria, não regeneração do mapa publicado. A edição de relações/workflows é proposta na minuta, não execução/integração ao Jira.
+- `extended` é um campo opcional e validado da minuta experimental /3. O pacote de autoria inclui o hash legado calculado a partir da mesma fonte oficial antes da extensão da projeção; permite importar minutas da homologação anterior, sem aceitar versões diferentes. Undo/redo, export/import e salvamento local preservam alterações.
+- **Exportar modelo** gera `living-studio.authoring-model/1` com os registros efetivos, associações, propriedades, proveniência e minuta original. Não é `process.json` normativo ou pacote publicável. A conversão completa ao contrato oficial, validação Python das alterações e prévia canônica ainda são incrementos seguintes; o gerador usa o adaptador Python para validar a fonte, não a edição. Não gravar no core nem no registro de vigência.
+- 32 testes Node aprovados: regressão das 26 anteriores, projeção dos registros, criação/associação/edição/exclusão dos novos tipos, processo novo, integridade de workflow e referências, compatibilidade de hash, sobreposição de contextos e exportação completa. Typecheck/build aprovado. Chromium confirmou criação de risco, associação a D.1, validação experimental e navegação nas novas áreas. Matriz mobile/teclado e execução de todos os formulários no navegador não realizadas.
+
+### Geração de pacote candidato (Create)
+
+Em **Novo processo** ou **Processo de teste**, selecione **Gerar JSONs**, informe a versão AA.M.N e execute a validação. O ZIP contém os arquivos de entrada do motor do Living Studio, perfis presentes, relatório, hashes e modelo de autoria completo. O motor Python canônico é empacotado por build e executado localmente em WebAssembly, sem backend ou escrita no repositório. A fixture nasce de `blank()` e utiliza as operações reais do editor; não deriva do processo Desenvolver Software.
+
+O teste exercita `read_process` (inclusive enablers, guides e RACI) e `apply_operation_flows`, e cobre rejeição de RACI incompleta, inconsistência de operações e revisão oficial. Não modifica `releases.json`, nem declara versão vigente. Revisões de processos oficiais são bloqueadas até a materialização preservadora dos arquivos de origem; informações sem correspondência completa no contrato (grafo detalhado, FLSA, relevância, associações complementares, C/I) permanecem na autoria e são sinalizadas. O pacote candidato não garante aprovação editorial, renderização integral ou publicação.
+
+O runtime é versionado via npm e os wheels são verificados por SHA-256 no build. A validação também pode ser executada no checkout do Living Studio com `PYTHONPATH=../.. python scripts/materialize.py modelo.json 26.12.1 candidato.zip` (a partir de prototypes/create, com as dependências Python do projeto instaladas).
+
+### Revisões e Explore (PR 204)
+
+O compilador aceita uma minuta nova ou derivada da fonte oficial gerada no build. A fonte integral é vinculada ao hash do pacote de autoria e aos hashes de arquivos originais; uma versão já registrada é recusada. Os arquivos históricos, imagens e perfis existentes são preservados; somente o candidato é escrito. A exportação inclui o grafo detalhado em `catalogo.grafo_execucao.bpmn_detalhado`, BPMN e SVG, relevância versionada, RACI com C/I, e um catálogo FLSA específico da versão quando presente. Os registros e associações adicionais também ficam estruturados no catálogo; nem todos os leitores apresentam todos os campos adicionais. Edições de parágrafos com links/imagens e mapeamentos incompletos são bloqueadas para evitar perda de dados.
+
+A fixture independente de manutenção predial passa pelo `ProcessReader.render_bundle` original e gera o Explore real com suas páginas e assets. Após gerar um novo processo, **Abrir no Explore** mantém os arquivos em cache local do navegador (Service Worker, escopo isolado); nada é enviado ao servidor. O ZIP inclui o Explore estático completo. Revisões oficiais passam pelo adaptador, perfil de mapa e verificadores de relevância/FLSA; a prévia integral é disponibilizada para processos novos nesta etapa. Nenhum registro de versão vigente é reescrito.
+
+### Consolidação Create → Explore (sincronização com main)
+
+- A projeção usa a revisão vigente do registro, não uma versão fixa; o pacote foi validado em 26.12.21, candidata 26.12.22. A fonte continua somente para leitura.
+- **Importar minuta / ZIP** aceita a minuta experimental, o modelo completo de autoria e o ZIP produzido pelo compilador. O ZIP passa pela verificação de inventário, caminhos, limites de tamanho e SHA-256 de todos os arquivos, e o modelo derivado deve corresponder exatamente à minuta e à fonte disponível. O pacote não é promovido. A importação de revisão requer a base original correspondente; não importa ZIP normativo externo sem modelo de autoria.
+- Orientações com trechos ricos são editadas por segmento de texto. As referências, imagens e formatação de cada segmento são preservadas; a troca do destino de links e dos arquivos de imagem continua fora deste protótipo.
+- Explore renderiza tanto processos novos quanto revisões candidatas, incluindo mapa, perfil de experiência, papéis, mascotes, RACI, relevância, FLSA e BPMN detalhado quando declarados. As associações não cobertas por seções nativas aparecem através de referências contextuais, com a modelagem complementar no leitor; registros de governança divergentes das tabelas históricas ficam explícitos nessa projeção, sem reescrever tabelas complexas.
+- O teste de ida e volta valida todos os hashes do subconjunto normativo após reimportação do ZIP, preservação dos blocos não editados, imagens incorporadas e histórico, edição de trecho rico e rejeição de arquivo adulterado. O retorno ao editor restaura a minuta nesta sessão, sem publicação.

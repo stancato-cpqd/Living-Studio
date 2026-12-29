@@ -11,7 +11,7 @@ import time
 ROOT = Path(__file__).resolve().parents[1]
 BASELINE = "5c8c8b14563a28debb5a5d414252a1e588889fe4"
 BROWSER_MODULES = ("test_artifact_conditions", "test_artifact_layout", "test_guides", "test_navigation_highlight",
-                   "test_relationship_map_browser")
+                   "test_relationship_map_browser", "test_runtime_fragments_browser")
 GROUPS = {
     "contracts": "",
     "smoke-chromium": "chromium",
@@ -48,6 +48,8 @@ CRITICAL_TESTS = (
     "tools.process_studio.test_releases.Releases.test_numeric_order_and_invalid_registry",
     "tools.process_studio.test_releases.Releases.test_history_parses_only_current_destination_anchors",
     "tools.process_studio.test_catalog",
+    "tools.process_studio.test_runtime_data",
+    "tools.process_studio.test_runtime_fragments",
     "tools.process_studio.test_authoring",
     "tools.process_studio.test_execution_graph.ExecutionGraphTests.test_reject_support_sequence_and_unrelated_aggregation",
     "tools.process_studio.test_raci_continuity.RaciContinuityTests.test_registry_rejects_successor_without_explicit_raci",
@@ -220,7 +222,7 @@ def run(group, site):
         raise ValueError(f"Compile as fixtures históricas: build-historical {historical}")
     if group == "contracts":
         modules = sorted(p.stem for p in (ROOT / "tools/process_studio").glob("test_*.py")
-                         if p.stem not in BROWSER_MODULES)
+                         if p.stem not in BROWSER_MODULES and p.stem != "test_create_preview_browser")
         py("-m", "unittest", "tools.test_ci_pipeline", *("tools.process_studio." + m for m in modules))
         py("tools/test_visual_composition.py")
     elif group == "process-author":
@@ -245,6 +247,7 @@ def run(group, site):
         command("npm", "--prefix", CREATE_PREFIX, "ci", "--no-audit", "--no-fund")
         command("npm", "--prefix", CREATE_PREFIX, "test")
         command("npm", "--prefix", CREATE_PREFIX, "run", "build")
+        py("-m", "unittest", "tools.process_studio.test_create_preview_browser")
     elif group == "relevance":
         journey("relevance", site)
     elif group == "release":

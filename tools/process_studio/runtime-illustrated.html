@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Explore · Living Studio</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="stylesheet" href="processes/static/tokens.css">
+<link rel="stylesheet" href="processes/static/themes.css">
+<link rel="stylesheet" href="processes/static/preview.css">
+<link rel="stylesheet" href="processes/static/studio_navigation.css">
+<link rel="stylesheet" href="processes/static/reader.css">
+<link rel="stylesheet" href="processes/static/artifact-conditions.css">
+<link rel="stylesheet" href="processes/static/process-map.css">
+<link rel="stylesheet" href="processes/static/playbook.css">
+<link rel="stylesheet" href="processes/static/playbook-search.css">
+<link rel="stylesheet" href="processes/static/playbook-library.css">
+<link rel="stylesheet" href="processes/static/flow-management.css">
+<link rel="stylesheet" href="processes/static/onboarding.css">
+<script src="processes/static/theme.js"></script>
+<script type="module" src="runtime-illustrated.mjs"></script>
+<style>
+.runtime-picker { display:flex; gap:.35rem; flex-wrap:wrap; align-items:center; }
+.runtime-picker select { font:inherit; color:inherit; background:var(--sg-surface);
+  border:1px solid var(--sg-border); border-radius:8px; padding:.35rem; max-width:100%; min-width:0; }
+.playbook-panel-header:has(.runtime-picker) { flex-wrap:wrap; }
+.playbook-panel-header .runtime-picker { width:100%; }
+.playbook-panel-header .runtime-picker select:first-child { flex:1; min-width:0; }
+#runtime-status { padding:.75rem; }
+#runtime-status:empty { display:none; }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+<div id="runtime-header"></div>
+<div class="shell">
+  <main id="conteudo" tabindex="-1">
+    <header class="page-heading"><h1>Explore os processos</h1></header>
+    <nav class="runtime-picker" id="runtime-picker" aria-label="Processo e revisão">
+      <select id="runtime-process" aria-label="Processo" disabled></select>
+      <select id="runtime-revision" aria-label="Revisão" disabled></select>
+    </nav>
+    <p id="runtime-status" role="status" aria-live="polite">Carregando catálogo…</p>
+    <noscript>Ative o JavaScript para explorar os processos ou <a href="index.html">volte ao início</a>.</noscript>
+    <div id="runtime-view"></div>
+  </main>
+</div>
+</body>
+</html>

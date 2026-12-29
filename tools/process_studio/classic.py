@@ -69,7 +69,7 @@ def activity_html(reader, route, record):
     narrative, applicability, assisted, flows = reader.activity_parts(record["conteudo_bloco_ids"])
     if len(flows) != 1:
         return (reader.render_blocks(route, [record["heading_bloco_id"], *reader.activity_block_order(record["conteudo_bloco_ids"])])
-                + flow_context(reader, route, aid))
+                + flow_context(reader, route, aid) + reader.authoring_associations(route, aid))
     flow_id = flows[0]
     focus = reader.focus_activity(aid)
     heading = reader.block_html(route, record["heading_bloco_id"])
@@ -134,7 +134,7 @@ def activity_html(reader, route, record):
             + heading + description + responsibilities + disclosure("Outras participações", roles(extra_roles))
             + f'<section id="{escape(flow_id, quote=True)}" class="activity-artifacts">'
             + result_body + legend + '</section>' + references + badges + ai_fallback
-            + extras + flow_context(reader, route, aid) + '</section>')
+            + extras + flow_context(reader, route, aid) + reader.authoring_associations(route, aid) + '</section>')
 
 
 def macro_blocks(reader, route, ids, record):
@@ -241,3 +241,4 @@ def contain_links(reader, route, markup):
     parser.feed(markup)
     parser.close()
     return "".join(parser.parts)
+

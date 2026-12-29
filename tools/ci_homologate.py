@@ -74,7 +74,7 @@ def measure(case, output, job_started, prepared):
                 phases[name] = float(seconds)
         if process.wait():
             raise subprocess.CalledProcessError(process.returncode, process.args)
-    expected_phases = {"load-process-catalog", "journey-build", "process-render",
+    expected_phases = {"load-process-catalog", "journey-build", "runtime-data", "process-render",
                        "write-process-files", "relationship-map", "finalize-site"}
     if phases.keys() != expected_phases:
         raise RuntimeError(f"Missing or unexpected build phases: {phases}")

@@ -83,7 +83,9 @@ def write_site_update(output):
 
 
 def build(source, output, *, process_source=None, map_profile=None, process_release=None, registry=None,
-          preview_relationship_map=None):
+          preview_relationship_map=None, runtime_details=False):
+    if runtime_details and registry is None:
+        raise ValueError("--runtime-details requer --registry")
     if preview_relationship_map is None:
         preview_relationship_map = registry is not None
     if preview_relationship_map and registry is None:
@@ -94,22 +96,38 @@ def build(source, output, *, process_source=None, map_profile=None, process_rele
             raise ValueError("Use o registro isoladamente com uma pasta nova")
         with build_phase('load-process-catalog'):
             readers = ProcessCatalog(registry)
+            for family in readers.registries.values():
+                for reader in family.readers.values():
+                    reader.runtime_details = runtime_details
         output.parent.mkdir(parents=True, exist_ok=True)
         with TemporaryDirectory(dir=output.parent) as temp:
             staged = Path(temp) / "site"
             with build_phase("journey-build"):
                 count = write_journey_site(source, staged, readers)
+            with build_phase("runtime-data"):
+                from tools.process_studio.runtime_data import write_runtime_data
+                write_runtime_data(staged, readers, relationship_maps=runtime_details and preview_relationship_map,
+                                   illustrated_maps=runtime_details, classic_pages=runtime_details)
+                (staged / "runtime-process.mjs").write_bytes(
+                    (ROOT / "tools/process_studio/runtime-process.mjs").read_bytes())
             with build_phase("process-render"):
                 workers = int(os.getenv("LIVING_STUDIO_RENDER_WORKERS", "1"))
                 if not 1 <= workers <= 4:
                     raise ValueError("LIVING_STUDIO_RENDER_WORKERS deve estar entre 1 e 4")
                 files, assets = readers.render(relationship_map=preview_relationship_map, workers=workers)
             with build_phase("write-process-files"):
+                if runtime_details:
+                    from tools.process_studio.runtime_illustrated import STATIC_ASSETS, write_shell
+                    assets = sorted(set(assets) | set(STATIC_ASSETS))
+                    write_shell(staged)
+                    from tools.process_studio.runtime_classic import STATIC_ASSETS as CLASSIC_ASSETS, write_shell as classic_shell
+                    assets = sorted(set(assets) | set(CLASSIC_ASSETS))
+                    classic_shell(staged)
                 write_process_files(staged, files, extra_assets=assets)
             if preview_relationship_map:
                 with build_phase("relationship-map"):
                     from tools.process_studio.relationship_map import write_preview
-                    write_preview(staged, readers)
+                    write_preview(staged, readers, runtime_explore=runtime_details)
             with build_phase("finalize-site"):
                 write_site_update(staged)
                 for family in readers.registries.values():
@@ -159,6 +177,7 @@ if __name__ == "__main__":
     parser.add_argument("--map-profile", type=Path, help="perfil local opcional do mapa")
     parser.add_argument("--process-release", type=Path, help="registro opcional de publicação do processo")
     parser.add_argument("--registry", type=Path)
+    parser.add_argument("--runtime-details", action="store_true", help="Piloto: atividades e fichas sob demanda")
     relationship = parser.add_mutually_exclusive_group()
     relationship.add_argument("--preview-relationship-map", action="store_true",
                               help="Habilita o mapa 3D (padrão com --registry)")
@@ -175,6 +194,6 @@ if __name__ == "__main__":
     try:
         build(args.source, args.output, process_source=args.process_source, map_profile=args.map_profile,
               process_release=args.process_release, registry=args.registry,
-              preview_relationship_map=args.preview_relationship_map)
+              preview_relationship_map=args.preview_relationship_map, runtime_details=args.runtime_details)
     except (OSError, ValueError, RecursionError) as exc:
         parser.exit(1, f"Build indisponível: {exc}\n")

@@ -17,7 +17,8 @@
   const previous = bar.querySelector('[data-find-previous]');
   const next = bar.querySelector('[data-find-next]');
   const position = bar.querySelector('[data-find-position]');
-  const storageKey = 'living-studio.playbook-search:' + location.pathname;
+  const runtime = window.livingStudioMapRuntime;
+  const storageKey = 'living-studio.playbook-search:' + (runtime?.processRoot.pathname || location.pathname);
   const types = ['Todos', 'Definição', 'IA', 'Fase', 'Regra', 'Atividade', 'Artefato', 'Papel', ...(home.querySelector('[data-enabler-gallery]') ? ['Habilitador'] : []), ...(home.querySelector('.playbook-guides') ? ['Guia'] : []), ...(dialog.dataset.flowFilter ? [dialog.dataset.flowFilter] : []), ...(dialog.hasAttribute("data-ticket-filter") ? ["Ticket"] : []), 'Critério', 'Seção', 'Trecho'];
   const fold = text => text.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('pt-BR');
   const words = text => fold(text).match(/[\p{L}\p{N}]+/gu) || [];
@@ -293,10 +294,10 @@
     dialog.showModal();
     input.focus();
     if (!rows && !loading) {
-      loading = fetch(new URL('indice-busca.json?modo=mapa', location.href), {cache: 'no-cache'}).then(response => {
+      loading = (runtime ? runtime.search() : fetch(new URL('indice-busca.json?modo=mapa', location.href), {cache: 'no-cache'}).then(response => {
         if (!response.ok) throw Error('Índice indisponível');
         return response.json();
-      }).then(index => { rows = index; }).catch(() => {}).finally(() => {
+      })).then(index => { rows = index; }).catch(() => {}).finally(() => {
         loading = null;
         if (dialog.open) render();
       });

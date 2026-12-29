@@ -1,0 +1,28 @@
+{
+  "name": "living-studio-create-prototype",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "test": "node --experimental-strip-types --test model.test.mjs official.test.mjs materialization.test.mjs",
+    "prepare:official": "node scripts/prepare-official.mjs",
+    "prebuild": "npm run prepare:official && node scripts/prepare-runtime.mjs",
+    "pretest": "npm run prepare:official && node scripts/prepare-runtime.mjs"
+  },
+  "keywords": [],
+  "type": "module",
+  "dependencies": {
+    "@xyflow/react": "12.10.0",
+    "pyodide": "0.27.7",
+    "react": "19.2.0",
+    "react-dom": "19.2.0"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.2",
+    "@types/react-dom": "19.2.2",
+    "typescript": "5.9.3",
+    "vite": "7.2.2"
+  },
+  "private": true
+}

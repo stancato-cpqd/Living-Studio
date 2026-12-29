@@ -370,7 +370,7 @@ def phase_detail(reader, key, position, total):
                        + phase_activity_roles(reader, identifier, key) + artifacts + enablers
                        + phase_subsection("Regras de exceção", "checklist", exceptions, collapsible=True)
                        + guides)
-        content += phase_flow_context(reader, page, identifier)
+        content += phase_flow_context(reader, page, identifier) + reader.authoring_associations(page, identifier)
         activities.append(
             f'<li class="phase-activity" data-search-activity="{escape(identifier)}">'
             f'<details><summary id="{phase_id}-task-heading-{escape(heading["id"])}"><span class="phase-step-number">{number}.</span><span>{escape(name)}</span></summary>'
@@ -496,7 +496,7 @@ def phase_detail(reader, key, position, total):
         overview_markup += activity_section
         activity_section = ""
     resources = ("".join(markup for _, markup in sorted(highlights, key=lambda group: group[0]))
-                 + enablers + macro_guides + guidance + phase_flow_context(reader, page, key))
+                 + enablers + macro_guides + guidance + phase_flow_context(reader, page, key) + reader.authoring_associations(page, key))
     if reader.show_responsibility_badges:
         resources += (f'<p class="phase-document-link"><a href="{destination}" data-document-navigation>'
                       'Documentação da macroatividade</a></p>')
@@ -774,7 +774,7 @@ def role_dialog(reader):
             f'{avatars}<strong>{name}</strong><small>{count}</small></a>'
         )
         profiles.append(entity_card(
-            "Papel", key, role["nome"], classic, avatars or icon("roles", size=28), profile,
+            reader, "Papel", key, role["nome"], classic, avatars or icon("roles", size=28), profile,
             attributes=f' class="map-role-profile" data-map-role-detail="{escape(key, quote=True)}"',
             reference_label="Abrir este perfil em página própria",
         ))
@@ -827,7 +827,7 @@ def enabler_dialog(reader):
     if not reader.enablers:
         return ""
     details = "".join(
-        entity_card("Habilitador", key, row["nome"], href(reader.index, reader.enabler_pages[key]), mascot_avatar(reader, key) or enabler_icon(row),
+        entity_card(reader, "Habilitador", key, row["nome"], href(reader.index, reader.enabler_pages[key]), mascot_avatar(reader, key) or enabler_icon(row),
                     detail_html(reader, reader.index, key, map_links=True),
                     attributes=f' data-enabler-detail="{escape(key, quote=True)}"')
         for key, row in reader.enablers.items())
@@ -841,7 +841,7 @@ def artifact_cards(reader):
         return ""
     gallery = f'<div class="map-reader-body">{reader.catalog_body(reader.index)}</div>'
     cards = "".join(
-        entity_card("Artefato", key, artifact["nome"], href(reader.index, reader.artifact_pages[key]),
+        entity_card(reader, "Artefato", key, artifact["nome"], href(reader.index, reader.artifact_pages[key]),
                     artifact_icon(artifact), reader.artifact_content(reader.index, key, artifact, in_dialog=True))
         for key, artifact in reader.artifacts.items()
     )
@@ -855,14 +855,19 @@ def entity_gallery(kind, title, reader, route, content, *, body_class=""):
             f'<div class="map-library-body {body_class}">{content}</div></dialog>')
 
 
-def entity_card(kind, key, name, classic, glyph, content, *, attributes="",
+def entity_card(reader, kind, key, name, classic, glyph, content, *, attributes="",
                 reference_label="Abrir na documentação clássica"):
-    return (f'<template data-entity-route="{classic}"><article{attributes}>'
+    article = (f'<article{attributes}>'
             f'<div class="entity-heading"><div class="entity-glyph">{glyph}</div><div>'
             f'<p>{kind} · {escape(key)}</p><h2 tabindex="-1" data-entity-title>{escape(name)}</h2>'
             f'</div></div><div class="entity-content">{content}</div>'
             f'<footer class="entity-references"><a href="{classic}" data-document-navigation>'
-            f'{reference_label}</a></footer></article></template>')
+            f'{reference_label}</a></footer></article>')
+    if reader.runtime_details:
+        from tools.process_studio.runtime_fragments import fragment_attributes
+        attrs = fragment_attributes(reader, 'entity', classic, article)
+        return f'<template data-entity-route="{classic}"{attrs}></template>'
+    return f'<template data-entity-route="{classic}">{article}</template>'
 
 
 def entity_dialog():
@@ -882,3 +887,4 @@ def entity_dialog():
   </header>
   <div class="entity-body" data-entity-body></div>
 </dialog>"""
+
