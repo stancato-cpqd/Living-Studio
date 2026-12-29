@@ -70,12 +70,13 @@ jobs:
           import json, os
           plan = json.load(open("plan.json"))
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
-              for k in ("profile", "base", "matrix", "regression"):
-                  print(k + "=" + (json.dumps(plan[k], separators=(",", ":")) if k in ("matrix", "regression") else plan[k]), file=output)
+              for k in ("profile", "base", "matrix", "regression", "historical"):
+                  print(k + "=" + (json.dumps(plan[k], separators=(",", ":")) if k in ("matrix", "regression", "historical") else plan[k]), file=output)
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
               print("### Validation profile: " + plan["profile"], file=summary)
               print("Legacy profile: " + plan["legacy_profile"], file=summary)
               print("Shadow mode: " + str(plan["shadow"]), file=summary)
+              print("Candidate groups (fast mode): " + (", ".join(plan["candidate_groups"]) or "none"), file=summary)
               print("Complementary groups: " + (", ".join(g["group"] for g in plan["matrix"]["include"]) or "none"), file=summary)
           print(json.dumps(plan, indent=2))
           PY
@@ -99,10 +100,10 @@ jobs:
           retention-days: 2
           if-no-files-found: error
       - name: Compile archived regression fixtures separately
-        if: steps.plan.outputs.regression == 'true'
+        if: steps.plan.outputs.historical == 'true'
         run: python tools/ci_pipeline.py build-historical "$RUNNER_TEMP/journey-site-historical"
       - name: Share archived regression fixtures (never deployed)
-        if: steps.plan.outputs.regression == 'true'
+        if: steps.plan.outputs.historical == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: historical-site-input
@@ -135,7 +136,14 @@ jobs:
       - uses: ./.github/actions/prepare-ci
         with:
           browsers: ${{ matrix.browsers }}
+      - uses: actions/setup-node@v4
+        if: matrix.group == 'create'
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: prototypes/create/package-lock.json
       - uses: actions/download-artifact@v4
+        if: matrix.group != 'create'
         with:
           name: validated-site-input
           path: ${{ runner.temp }}/journey-site
@@ -146,10 +154,10 @@ jobs:
           path: ${{ runner.temp }}/journey-site-historical
       - name: Execute portable test group
         env:
-          PROCESS_BADGE_SCREENSHOTS: ${{ matrix.group == 'artifact' && github.event_name == 'pull_request' && format('{0}/process-badge-screenshots', runner.temp) || '' }}
+          PROCESS_BADGE_SCREENSHOTS: ${{ (matrix.group == 'artifact' || matrix.group == 'artifact-current') && github.event_name == 'pull_request' && format('{0}/process-badge-screenshots', runner.temp) || '' }}
         run: python tools/ci_pipeline.py run "$CI_GROUP" "$RUNNER_TEMP/journey-site"
       - name: Disponibilizar capturas da leitura do processo
-        if: always() && matrix.group == 'artifact' && github.event_name == 'pull_request'
+        if: always() && (matrix.group == 'artifact' || matrix.group == 'artifact-current') && github.event_name == 'pull_request'
         uses: actions/upload-artifact@v4
         with:
           name: process-badge-screenshots

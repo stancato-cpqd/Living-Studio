@@ -6,6 +6,7 @@ import faulthandler
 from io import BytesIO
 from PIL import Image
 import re
+import json
 import sys
 from threading import Thread
 from playwright.sync_api import expect, sync_playwright
@@ -804,17 +805,24 @@ def assert_semantic_changelog(page):
             assert custom.is_hidden()
 
 
-def verify(site, engine='both', selected_theme=None):
+def verify(site, engine='both', selected_theme=None, current_only=False):
     themes = (selected_theme,) if selected_theme else ('light', 'dark')
     with sync_playwright() as pw:
         journeys = sorted((site/"journeys").glob("*.html"))
         versions = sorted((site/"processes").glob("*/*/historico.html"))
         assert journeys and versions
+        selected_versions = versions
+        if current_only:
+            registry = json.loads(Path("process-content/releases.json").read_text(encoding="utf-8"))
+            current = site / "processes" / registry["processId"].lower() / registry["currentVersion"] / "historico.html"
+            assert current in versions, "Revisão vigente ausente na publicação"
+            selected_versions = [current]
         if engine in ('both', 'chromium'):
             browser = pw.chromium.launch()
-            verify_bmad(browser, site, themes)
+            if not current_only:
+                verify_bmad(browser, site, themes)
             for theme in themes:
-                if len(versions) > 1:
+                if not current_only and len(versions) > 1:
                     assert_release_picker_touch(browser, versions, theme)
                 for width in (320,768,1440):
                     context = browser.new_context(viewport={"width":width,"height":880},
@@ -828,7 +836,7 @@ def verify(site, engine='both', selected_theme=None):
                         assert page.locator("html").get_attribute("data-sg-theme")==theme
                         assert page.locator(".journey-card").count()==len(journeys)
                         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1"), (file,width)
-                    for file in versions:
+                    for file in selected_versions:
                         page.goto(file.with_name("index.html").resolve().as_uri()+"?skipTour=1")
                         notice = page.locator(".release-notice-close")
                         if notice.is_visible():
@@ -878,23 +886,24 @@ def verify(site, engine='both', selected_theme=None):
             for theme in themes:
                 for width in (390, 1440):
                     page = browser.new_page(viewport={"width":width,"height":880}, color_scheme=theme, reduced_motion="no-preference")
-                    assert_focused_motion(page, versions[-1], width)
+                    assert_focused_motion(page, selected_versions[-1], width)
                     page.set_viewport_size({"width": width, "height": 880})
-                    assert_gallery_card_navigation(page, versions[-1])
+                    assert_gallery_card_navigation(page, selected_versions[-1])
                     page.close()
             browser.close()
             # Safari uses WebKit: verify the reported regression specifically there.
 
         if engine in ('both', 'webkit'):
             browser = pw.webkit.launch()
-            verify_bmad(browser, site, themes)
+            if not current_only:
+                verify_bmad(browser, site, themes)
             for theme in themes:
-                if len(versions) > 1:
+                if not current_only and len(versions) > 1:
                     assert_release_picker_touch(browser, versions, theme)
                 for width in (320, 390, 1440):
                     page = browser.new_page(viewport={"width":width, "height":880},
                                             color_scheme=theme, reduced_motion="reduce")
-                    for file in versions:
+                    for file in selected_versions:
                         page.goto(file.with_name("index.html").resolve().as_uri()+"?skipTour=1")
                         notice = page.locator(".release-notice-close")
                         if notice.is_visible():
@@ -912,9 +921,9 @@ def verify(site, engine='both', selected_theme=None):
                     print("webkit", theme, width, len(versions), flush=True)
                 for width in (390, 1440):
                     page = browser.new_page(viewport={"width":width,"height":880}, color_scheme=theme, reduced_motion="no-preference")
-                    assert_focused_motion(page, versions[-1], width)
+                    assert_focused_motion(page, selected_versions[-1], width)
                     page.set_viewport_size({"width": width, "height": 880})
-                    assert_gallery_card_navigation(page, versions[-1])
+                    assert_gallery_card_navigation(page, selected_versions[-1])
                     page.close()
             browser.close()
 
@@ -925,9 +934,10 @@ if __name__=="__main__":
     parser.add_argument('site', type=Path)
     parser.add_argument('--engine', choices=('both', 'chromium', 'webkit'), default='both')
     parser.add_argument('--theme', choices=('light', 'dark'))
+    parser.add_argument('--current-only', action='store_true')
     args = parser.parse_args()
     faulthandler.dump_traceback_later(60, repeat=True)
     try:
-        verify(args.site, args.engine, args.theme)
+        verify(args.site.resolve(), args.engine, args.theme, args.current_only)
     finally:
         faulthandler.cancel_dump_traceback_later()

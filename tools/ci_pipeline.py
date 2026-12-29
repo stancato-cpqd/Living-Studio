@@ -26,6 +26,16 @@ GROUPS = {
     "compiler": "chromium",
     **{f"versions-{engine}-{theme}": engine for engine in ("chromium", "webkit") for theme in ("light", "dark")},
 }
+FULL_GROUPS = tuple(GROUPS)
+GROUPS.update({"process-current": "chromium", "artifact-current": "chromium webkit", "create": "chromium"})
+HISTORICAL_GROUPS = frozenset(("artifact", "journey-a", "journey-b", "compiler"))
+PROCESS_RENDER = frozenset("tools/process_studio/" + name for name in (
+    "classic.py", "reader.py", "activity_focus.py",
+))
+MAP_RENDER = frozenset("tools/process_studio/" + name for name in (
+    "playbook.py", "test_relationship_map_browser.py", "test_relationship_map.py",
+))
+CREATE_PREFIX = "prototypes/create/"
 BASE_GROUPS = ("contracts", "smoke-chromium", "smoke-webkit")
 # Explicit regression cases, independent of the number of files in test_*.py.
 # Real published inputs are checked by build(); these protect the validators.
@@ -70,7 +80,7 @@ def legacy_classify(paths, force_full=False):
     """Only explicit low-risk paths may use selective validation; unknown is full."""
     groups = set(BASE_GROUPS)
     if force_full or not paths:
-        return "complete", list(GROUPS)
+        return "complete", list(FULL_GROUPS)
     for path in paths:
         if (path in FAST_PATHS or (path.startswith("docs/") and path.endswith(".md"))
                 or re.fullmatch(r"skills/[^/]+/SKILL\.md", path)):
@@ -82,7 +92,7 @@ def legacy_classify(paths, force_full=False):
         elif re.fullmatch(r"process-content/editorial/[^/]+\.json", path):
             groups.update(("process-ui", "relevance"))
         else:
-            return "complete", list(GROUPS)
+            return "complete", list(FULL_GROUPS)
     return ("quick" if groups == set(BASE_GROUPS) else "targeted",
             [group for group in GROUPS if group in groups])
 
@@ -91,20 +101,28 @@ def classify(paths, force_full=False):
     """Complementary groups only; the critical gate always runs."""
     groups = set()
     if force_full or not paths:
-        return "complete", list(GROUPS)
+        return "complete", list(FULL_GROUPS)
     for path in paths:
-        if (path in FAST_PATHS or path in PRESENTATION_FILES
+        if path.startswith(CREATE_PREFIX):
+            groups.add("create")
+        elif path in PROCESS_RENDER:
+            groups.update(("process-current", "process-ui", "contracts"))
+        elif path in MAP_RENDER:
+            groups.update(("process-current", "process-ui"))
+        elif (path in FAST_PATHS or path in PRESENTATION_FILES
                 or (path.startswith("docs/") and path.endswith(".md"))
                 or re.fullmatch(r"skills/[^/]+/SKILL\.md", path)):
             continue
-        if path in ARTIFACT_PATHS or re.fullmatch(r"process-content/operation-flows/[^/]+\.json", path):
+        elif path in ARTIFACT_PATHS:
             groups.update(("artifact", "process-ui"))
+        elif re.fullmatch(r"process-content/operation-flows/[^/]+\.json", path):
+            groups.update(("artifact-current", "process-ui"))
         elif re.fullmatch(r"process-content/relevance/[^/]+\.json", path):
             groups.update(("relevance", "process-ui"))
         elif re.fullmatch(r"process-content/editorial/[^/]+\.json", path):
             groups.update(("process-ui", "relevance"))
         else:
-            return "complete", list(GROUPS)
+            return "complete", list(FULL_GROUPS)
     return ("targeted" if groups else "critical",
             [group for group in GROUPS if group in groups])
 
@@ -120,11 +138,27 @@ def plan(base, force_full=False, shadow=False):
                 paths = [path for path in result.stdout.split("\0") if path]
     profile, groups = classify(paths, force_full)
     previous_profile, previous_groups = legacy_classify(paths, force_full)
+    create_changed = any(path.startswith(CREATE_PREFIX) for path in paths)
+    create_present = (ROOT / CREATE_PREFIX / "package.json").is_file()
+    if create_changed or (profile == "complete" and create_present):
+        groups = list(dict.fromkeys([*groups, "create"]))
+    candidate_groups = list(groups)
     if shadow:
         groups = [group for group in GROUPS if group in set(groups) | set(previous_groups)]
+    # The complete regression subsumes its current-only counterparts.
+    if "artifact" in groups and "artifact-current" in groups:
+        groups.remove("artifact-current")
+    if all(f"versions-{engine}-{theme}" in groups for engine in ("chromium", "webkit") for theme in ("light", "dark")) and "process-current" in groups:
+        groups.remove("process-current")
+    # Exercise the new selector itself on CI changes, even when the full
+    # suite is required. This is not part of the routine full schedule.
+    if "tools/journey_player/test_versions.py" in paths and "process-current" not in groups:
+        groups.append("process-current")
     return {"profile": profile, "paths": paths, "base": base,
             "shadow": shadow, "legacy_profile": previous_profile,
+            "candidate_groups": candidate_groups,
             "regression": bool(groups),
+            "historical": bool(HISTORICAL_GROUPS.intersection(groups)),
             "matrix": {"include": [{"group": group, "browsers": GROUPS[group]} for group in groups]}}
 
 
@@ -200,9 +234,16 @@ def run(group, site):
     elif group.startswith("versions-"):
         _, engine, theme = group.split("-")
         journey("versions", site, "--engine", engine, "--theme", theme)
-    elif group == "artifact":
+    elif group == "process-current":
+        journey("versions", site, "--engine", "chromium", "--theme", "light", "--current-only")
+    elif group in ("artifact", "artifact-current"):
         journey("artifact_flow_site", site)
-        journey("artifact_trace", historical)
+        if group == "artifact":
+            journey("artifact_trace", historical)
+    elif group == "create":
+        command("npm", "--prefix", CREATE_PREFIX, "ci", "--no-audit", "--no-fund")
+        command("npm", "--prefix", CREATE_PREFIX, "test")
+        command("npm", "--prefix", CREATE_PREFIX, "run", "build")
     elif group == "relevance":
         journey("relevance", site)
     elif group == "release":

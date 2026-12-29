@@ -63,3 +63,11 @@ um build para os checks de rotas, vínculos exatos e exportações e para
 Chromium/WebKit (desktop/mobile, temas, fichas, busca via teclado, retorno
 e versões). O relatório e site de prévia nunca são artefatos de deploy.
 Os testes unitários de autoria também integram o gate crítico.
+
+### Seleção por módulo e custo (#170)
+
+- Alterações locais do renderer executam contratos, testes de UI e regressão da revisão vigente Chromium, sem repetir os quatro shards históricos. Motor, contratos compartilhados, novas revisões, caminhos desconhecidos e CI continuam com regressão integral. O plano candidato é registrado em modo sombra.
+- Dados de fluxos de artefatos executam a regressão da publicação atual; o perfil integral preserva o trace arquivado. O build histórico só é feito se grupos selecionados o consomem. A matriz noturna/manual preserva casos de pixels, geometria, temas e acessibilidade.
+- Alterações em `prototypes/create/` executam npm ci, test e build do próprio módulo (Node 22, lockfile); o perfil integral inclui Create quando presente. Falhas bloqueiam o Quality gate.
+- Chromium tenta usar dependências nativas já disponíveis, com fallback para instalação completa e verificação real de lançamento. WebKit mantém instalação integral.
+- A ativação definitiva permanece condicionada à homologação #170. Registrar grupos candidatos e medir tempo fim a fim; não confundir a amostra recente de PRs de alto risco com dez mudanças representativas.
