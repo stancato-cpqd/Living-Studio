@@ -36,6 +36,11 @@ jobs:
       - uses: ./.github/actions/prepare-ci
         with:
           browsers: ${{ matrix.case == 'data-artifact' && 'chromium webkit' || 'chromium' }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: prototypes/create/package-lock.json
       - name: Measure isolated candidate
         env:
           CASE: ${{ matrix.case }}

@@ -109,7 +109,7 @@ def process_card(process, journeys):
             f'<div class="entry-process-journeys"><h4>Jornadas</h4>{contents}</div></article>')
 
 
-def write_entry(output, cards, *, process_reader=None):
+def write_entry(output, cards, *, process_reader=None, create_enabled=False):
     processes, journeys = catalog_model(cards, process_reader)
     if processes:
         catalog = '<h2 id="catalog-title">Processos</h2><div class="entry-grid">' + "".join(
@@ -118,6 +118,7 @@ def write_entry(output, cards, *, process_reader=None):
         # Standalone build remains useful even without a process registry.
         rows = "".join(journey_row(j) for j in journeys)
         catalog = '<h2 id="catalog-title">Jornadas</h2>' + (f'<ul class="entry-journeys standalone">{rows}</ul>' if rows else '<p>Nenhuma jornada publicada.</p>')
+    create_link = ('<a class="entry-map entry-create" data-entry-create href="create/">Create · Editor de processos <span aria-hidden="true">→</span></a>' if create_enabled else "")
     data = json.dumps(processes + journeys, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     for name in ("tokens.css", "themes.css", "studio_navigation.css", "theme.js"):
         (output / name).write_bytes((DESIGN_SYSTEM / name).read_bytes())
@@ -142,7 +143,7 @@ def write_entry(output, cards, *, process_reader=None):
 <a class="entry-skip" href="#journeyEntry">Ir para o conteúdo</a>
 {header}
 <main id="journeyEntry">
-  <div class="entry-intro"><h1>Living Studio</h1><p>Explore os processos e suas jornadas de aplicação.</p></div>
+  <div class="entry-intro"><h1>Living Studio</h1><p>Explore os processos e suas jornadas de aplicação.</p>{create_link}</div>
   <form id="entry-search-form" role="search" hidden>
     <label for="entry-search">Buscar no Living Studio</label>
     <div class="entry-search-wrap"><input id="entry-search" name="q" type="search" placeholder="Processo, jornada, atividade…" autocomplete="off"><button type="submit">Buscar</button></div>

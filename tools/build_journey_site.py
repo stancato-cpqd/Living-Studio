@@ -3,6 +3,7 @@
 import argparse
 import json
 import os
+import shutil
 import time
 from contextlib import contextmanager
 from pathlib import Path, PurePosixPath
@@ -33,10 +34,10 @@ def build_phase(name):
             print(f"Build phase {name}: {time.perf_counter() - start:.2f}s", flush=True)
 
 
-def write_journey_site(source, output, process_reader=None):
+def write_journey_site(source, output, process_reader=None, *, create_enabled=False):
     process_entry = process_reader.index if process_reader is not None else None
     cards = build_journeys(source, output, process_entry=process_entry, process_reader=process_reader)
-    write_entry(output, cards, process_reader=process_reader)
+    write_entry(output, cards, process_reader=process_reader, create_enabled=create_enabled)
     (output / FAVICON).write_bytes((ROOT / "design-system" / FAVICON).read_bytes())
     (output / ".nojekyll").touch()
     return len(cards)
@@ -83,7 +84,14 @@ def write_site_update(output):
 
 
 def build(source, output, *, process_source=None, map_profile=None, process_release=None, registry=None,
-          preview_relationship_map=None, runtime_details=False):
+          preview_relationship_map=None, runtime_details=False, create_dist=None):
+    if create_dist is not None:
+        if registry is None:
+            raise ValueError("--create-dist requer --registry")
+        for name in ("index.html", "official/manifest.json", "official/package.json",
+                     "validator/base.json", "pyodide/pyodide.asm.wasm", "candidate-explore/sw.js"):
+            if not (create_dist / name).is_file():
+                raise ValueError(f"Build Create incompleto: {name}")
     if runtime_details and registry is None:
         raise ValueError("--runtime-details requer --registry")
     if preview_relationship_map is None:
@@ -103,7 +111,7 @@ def build(source, output, *, process_source=None, map_profile=None, process_rele
         with TemporaryDirectory(dir=output.parent) as temp:
             staged = Path(temp) / "site"
             with build_phase("journey-build"):
-                count = write_journey_site(source, staged, readers)
+                count = write_journey_site(source, staged, readers, create_enabled=create_dist is not None)
             with build_phase("runtime-data"):
                 from tools.process_studio.runtime_data import write_runtime_data
                 write_runtime_data(staged, readers, relationship_maps=runtime_details and preview_relationship_map,
@@ -132,6 +140,9 @@ def build(source, output, *, process_source=None, map_profile=None, process_rele
                 write_site_update(staged)
                 for family in readers.registries.values():
                     write_process_redirect(staged, family.index)
+                # Keep the Vite bundle byte-for-byte, including its scoped worker.
+                if create_dist is not None:
+                    shutil.copytree(create_dist, staged / "create")
                 staged.rename(output)
         print(f"{count} jornadas, {len(readers.registries)} processos, "
               f"{sum(len(f.readers) for f in readers.registries.values())} versões.")
@@ -177,6 +188,7 @@ if __name__ == "__main__":
     parser.add_argument("--map-profile", type=Path, help="perfil local opcional do mapa")
     parser.add_argument("--process-release", type=Path, help="registro opcional de publicação do processo")
     parser.add_argument("--registry", type=Path)
+    parser.add_argument("--create-dist", type=Path, help="Build Vite do Create para a rota /create/")
     parser.add_argument("--runtime-details", action="store_true", help="Piloto: atividades e fichas sob demanda")
     relationship = parser.add_mutually_exclusive_group()
     relationship.add_argument("--preview-relationship-map", action="store_true",
@@ -194,6 +206,7 @@ if __name__ == "__main__":
     try:
         build(args.source, args.output, process_source=args.process_source, map_profile=args.map_profile,
               process_release=args.process_release, registry=args.registry,
-              preview_relationship_map=args.preview_relationship_map, runtime_details=args.runtime_details)
+              preview_relationship_map=args.preview_relationship_map, runtime_details=args.runtime_details,
+              create_dist=args.create_dist)
     except (OSError, ValueError, RecursionError) as exc:
         parser.exit(1, f"Build indisponível: {exc}\n")

@@ -1,7 +1,7 @@
 import subprocess
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import patch, call
 
 from tools.ci_pipeline import GROUPS, FULL_GROUPS, classify, critical, legacy_classify, plan, run
 
@@ -74,6 +74,20 @@ class SelectionTests(unittest.TestCase):
             journey.reset_mock()
             run("process-current", site)
             journey.assert_called_once_with("versions", site, "--engine", "chromium", "--theme", "light", "--current-only")
+
+    def test_create_group_reuses_published_bundle(self):
+        site = Path("/tmp/site")
+        with patch("tools.ci_pipeline.command") as command, patch(
+            "tools.ci_pipeline.shutil.copytree"
+        ) as copy, patch("tools.ci_pipeline.py") as python:
+            run("create", site)
+        self.assertEqual(command.call_args_list, [
+            call("npm", "--prefix", "prototypes/create/", "ci", "--no-audit", "--no-fund"),
+            call("npm", "--prefix", "prototypes/create/", "--ignore-scripts", "test"),
+        ])
+        self.assertEqual([entry.args[0] for entry in copy.call_args_list],
+                         [site / "create" / name for name in ("official", "validator", "pyodide")])
+        python.assert_called_once_with("-m", "tools.process_studio.test_create_preview_browser", str(site))
 
     def test_all_version_shards_present(self):
         for engine in ("chromium", "webkit"):

@@ -145,6 +145,8 @@ class CatalogTests(unittest.TestCase):
         build(self.source, output, registry=self.path)
         check(output, registry=self.path)
         html = (output / "index.html").read_text()
+        self.assertNotIn("data-entry-create", html)
+        self.assertFalse((output / "create").exists())
         self.assertIn('data-entry-process="emprestimos"', html)
         self.assertIn('data-entry-process="eventos"', html)
         self.assertEqual(html.count("Nenhuma jornada publicada."), 2)
@@ -164,6 +166,33 @@ class CatalogTests(unittest.TestCase):
             self.assertNotIn(f"Revisão {other}", history)
             self.assertIn("data-release-notice", (root / "26.12.0/index.html").read_text())
             self.assertIn(title, (current / "indice-busca.json").read_text())
+
+    def test_create_publication_requires_complete_bundle_and_preserves_bytes(self):
+        output = self.root / "site-with-create"
+        dist = self.root / "create-dist"
+        dist.mkdir()
+        with self.assertRaisesRegex(ValueError, "Build Create incompleto"):
+            build(self.source, output, registry=self.path, create_dist=dist)
+        self.assertFalse(output.exists())
+        files = {
+            "index.html": b"<html><head></head><body>Create</body></html>",
+            "official/manifest.json": b"{}",
+            "official/package.json": b"{}",
+            "validator/base.json": b"{}",
+            "pyodide/pyodide.asm.wasm": b"wasm",
+            "candidate-explore/sw.js": b"// scoped worker",
+        }
+        for name, content in files.items():
+            path = dist / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(content)
+        with self.assertRaisesRegex(ValueError, "--create-dist requer --registry"):
+            build(self.source, output, create_dist=dist)
+        build(self.source, output, registry=self.path, create_dist=dist)
+        self.assertIn('data-entry-create href="create/"', (output / "index.html").read_text())
+        self.assertEqual(
+            {p.relative_to(output / "create").as_posix(): p.read_bytes()
+             for p in (output / "create").rglob("*") if p.is_file()}, files)
 
     def test_profiles_and_optional_features_are_explicit_and_revision_bound(self):
         from tools.process_studio.adapter import read_process
