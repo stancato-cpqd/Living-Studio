@@ -26,7 +26,7 @@ function baseLinks(p:Official|null,d:Draft,id:string,kind:CatalogType):CatalogLi
  return [...ids].map(entityId=>({entityId,description:context[entityId]??''}));
 }
 export function requiredRoles(p:Official|null,d:Draft,id:string):Map<string,string>{
- const result=new Map<string,string>();const a=p&&sourceField(p,d,id,'accountable');if(typeof a==='string'&&a)result.set(a,'A — responde pelo resultado');
+ const result=new Map<string,string>();const extra=d.extended?.records.find(r=>r.section==='activityDetails'&&r.id===id)?.fields;const a=extra?.accountable??(p&&sourceField(p,d,id,'accountable'));if(typeof a==='string'&&a)result.set(a,'A — responde pelo resultado');for(const [key,label] of [['consulted','C — consultado'],['informed','I — informado']])for(const r of (Array.isArray(extra?.[key])?extra![key] as string[]:[]))if(!result.has(r))result.set(r,label);
  for(const link of links(p,d,id,'artifacts')){const detail=link.detail as Row|undefined;for(const o of detail?.ocorrencias??[]){for(const role of o.papel_ids??[])if(!result.has(role))result.set(role,'Participa de operação');for(const op of o.por_operacao??[])for(const r of op.responsabilidades??[])if(r.papel_id&&!result.has(r.papel_id))result.set(r.papel_id,'Responsabilidade por operação');}}
  return result;
 }
@@ -55,7 +55,7 @@ export function saveRecord(p:Official|null,d:Draft,r:CatalogRecord):Draft{
 export function removeRecord(p:Official|null,d:Draft,kind:CatalogType,id:string):Draft{
  if(!state(d).records.some(r=>r.kind===kind&&r.id===id))throw Error('Registro oficial protegido.');
  if(state(d).links.some(g=>g.items.some(l=>g.kind===kind&&l.entityId===id||kind==='roles'&&contains(l.detail,id)))||contains(d.authoring?.edits,id))throw Error('Desassocie o registro de todas as atividades antes de excluí-lo.');
- const next={...d,catalogs:{...state(d),records:state(d).records.filter(r=>r.kind!==kind||r.id!==id)}};validateCatalogs(next,p);return next;
+ const section=({roles:'roleDetails',artifacts:'artifactDetails',enablers:'enablerDetails',guides:'guideDetails'})[kind];const next={...d,...(d.extended?{extended:{...d.extended,records:d.extended.records.filter(r=>r.section!==section||r.id!==id)}}:{}),catalogs:{...state(d),records:state(d).records.filter(r=>r.kind!==kind||r.id!==id)}};validateCatalogs(next,p);return next;
 }
 export function saveLinks(p:Official|null,d:Draft,id:string,kind:CatalogType,items:CatalogLink[]):Draft{
  if(!target(d,id))throw Error('Atividade não encontrada.');

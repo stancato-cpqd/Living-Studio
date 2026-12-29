@@ -94,3 +94,55 @@ test('legacy edits remain projected and new roles are selectable in RACI',()=>{
  const f=find({kind:'activity',id:'D.2'},'gain:jatai');const edited=setField(base,p,f,'Ganho anterior');assert.equal(links(p,edited,'D.2','enablers').find(l=>l.entityId==='jatai').description,'Ganho anterior');
  let d=saveRecord(p,base,{kind:'roles',id:'new-a',name:'Responsável',description:'',content:''});const acc=fieldsFor(p,{kind:'activity',id:'D.1'},d).flatMap(g=>g.fields).find(f=>f.key.endsWith('::accountable'));d=setField(d,p,acc,'new-a');assert.ok(requiredRoles(p,d,'D.1').has('new-a'));assert.throws(()=>removeRecord(p,d,'roles','new-a'));validateOfficialDraft(d,p);
 });
+
+import {records,newRecord,saveExtended,removeExtended,validateExtended,setAssociation,associated,sections} from './src/extended.ts';
+test('official transverse model projects source records and stable identities',()=>{
+ for(const [section,count] of Object.entries({guidelines:58,risks:46,opportunities:14,indicators:5,glossary:162,playbooks:8,criteria:11,templates:7,references:6,contexts:2,principles:16,artifactCategories:7,guideCategories:5,flowEntities:70}))assert.equal(records(p,base,section).length,count,section);
+ assert.ok(records(p,base,'glossary').find(r=>r.id==='GLO-001').fields.description.includes('representante autorizado'));
+ assert.ok(records(p,base,'guidelines').every(r=>r.fields.columns.length));
+ assert.deepEqual(records(p,base,'relevance').find(r=>r.id==='D.2').fields.primaryRoleIds,p.extensions.relevance.contexts['D.2'].roles.primary);
+ const previous={...base,authoring:{...base.authoring,sha256:p.legacySha256}};validateOfficialDraft(previous,p);
+ validateExtended(base,p);
+});
+test('all new editable sections may create, persist, associate, edit, and delete',()=>{
+ let d=base;
+ for(const section of sections.filter(x=>!x.fixed)){
+  const r=newRecord(section.id);r.name='Cadastro '+section.id;
+  if(section.id==='flowRelations'){r.fields.sourceId='fl3';r.fields.targetId='fl2';}
+  if(section.id==='flowReferences'){r.fields.targetKind='artifact';r.fields.targetId='ART-001';r.fields.entityId='idea';}
+  d=saveExtended(p,d,r);assert.equal(records(p,d,section.id).find(x=>x.id===r.id).name,r.name);
+  if(section.linkable){d=setAssociation(p,d,'D.1',section.id,r.id,'Justificativa');assert.ok(associated(p,d,'D.1').some(x=>x.recordId===r.id));assert.throws(()=>removeExtended(p,d,section.id,r.id));d=setAssociation(p,d,'D.1',section.id,r.id,null);}
+  d=saveExtended(p,d,{...r,name:'Editado'});assert.equal(records(p,d,section.id).find(x=>x.id===r.id).name,'Editado');
+  d=removeExtended(p,d,section.id,r.id);assert.ok(!records(p,d,section.id).some(x=>x.id===r.id));
+ }
+ validateExtended(d,p);assert.deepEqual(parseDraft(JSON.stringify(d)),d);
+});
+test('new process has complete formal properties and references are checked',()=>{
+ let [d,m]=addMacro(blank());let a;[d,a]=addActivity(d,m.id);
+ d=saveRecord(null,d,{kind:'roles',id:'r1',name:'Responsável',description:'',content:''});
+ const r=records(null,d,'activityDetails').find(x=>x.id===a.id);d=saveExtended(null,d,{...r,fields:{accountable:'r1',orientacoes:['Revisar resultado'],aplicabilidade_execucao:'condicional',consulted:[],informed:[]}});
+ assert.equal(records(null,d,'activityDetails').find(x=>x.id===a.id).fields.accountable,'r1');
+ assert.throws(()=>saveExtended(null,d,{...r,fields:{accountable:'unknown'}}),/Referência inválida/);
+ const w=newRecord('flowEntities');w.name='Workflow';w.fields.states=[{id:'s1',title:'Aberto'},{id:'s2',title:'Fechado'}];w.fields.transitions=[{from:'s1',to:'s2'}];d=saveExtended(null,d,w);
+ assert.throws(()=>saveExtended(null,d,{...w,fields:{...w.fields,transitions:[{from:'s1',to:'missing'}]}}));
+ assert.throws(()=>setAssociation(null,d,a.id,'risks','missing','invalid'));
+ d=removeNode(d,a.id);assert.ok(!d.extended.records.some(r=>r.id===a.id));validateExtended(d,null);
+});
+test('existing source FLSA and playbook links remain visible and may be overridden',()=>{
+ const l=associated(p,base,'D.1').find(x=>x.section==='flowEntities');assert.ok(l);
+ let d=setAssociation(p,base,'D.1',l.section,l.recordId,null);assert.ok(!associated(p,d,'D.1').some(x=>x.section===l.section&&x.recordId===l.recordId));
+ d=setAssociation(p,d,'D.1',l.section,l.recordId,'Novo contexto');assert.equal(associated(p,d,'D.1').find(x=>x.recordId===l.recordId).description,'Novo contexto');
+ assert.ok(associated(p,base,'D').some(l=>l.section==='playbooks'));
+ assert.throws(()=>removeExtended(p,d,'glossary','GLO-001'),/protegido/);validateExtended(d,p);
+});
+test('extended overlay rejects malformed cardinality, unsafe content and unknown scopes',()=>{
+ const risk=newRecord('risks');risk.name='Risco';let d=saveExtended(p,base,risk);
+ assert.throws(()=>parseDraft(JSON.stringify({...d,extended:{...d.extended,records:[risk,risk]}})));
+ assert.throws(()=>validateExtended({...d,extended:{...d.extended,records:[{...risk,section:'bogus'}]}},p));
+ assert.throws(()=>parseDraft(JSON.stringify({...d,extended:{...d.extended,records:[{...risk,fields:JSON.parse('{"__proto__":{"evil":1}}')} ]}})));
+});
+import {authoringModel} from './src/extended.ts';
+test('complete authoring export includes effective associations and new records, not published sources',()=>{
+ const r=newRecord('risks');r.name='Risco proposto';let d=saveExtended(p,base,r);d=setAssociation(p,d,'D.1','risks',r.id,'Contexto');
+ const output=authoringModel(p,d);assert.equal(output.publicationStatus,'draft');assert.equal(output.sections.glossary.length,162);assert.ok(output.sections.risks.some(x=>x.id===r.id));assert.ok(output.associations.find(x=>x.targetId==='D.1').additional.some(x=>x.recordId===r.id));assert.ok(output.catalogs.artifacts[0].source);assert.equal(output.base.processVersion,p.processVersion);
+});

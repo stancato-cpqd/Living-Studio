@@ -13,7 +13,9 @@ export type CatalogRecord = {kind:CatalogType;id:string;name:string;description:
 export type CatalogLink = {entityId:string;description:string;detail?:Json};
 export type CatalogState = {records:CatalogRecord[];links:{targetId:string;kind:CatalogType;items:CatalogLink[]}[]};
 export const catalogTypes:CatalogType[]=["enablers","roles","artifacts","guides"];
-export type Draft = { format: 'living-studio.create-experimental/3'; id: string; name: string; description: string; macros: Macro[]; transitions:Transition[]; controls:Control[]; layout:Position[]; authoring?:Authoring; catalogs?:CatalogState };
+export type ExtendedRecord={section:string;id:string;name:string;fields:Record<string,Json>};
+export type ExtendedState={records:ExtendedRecord[];links:{targetId:string;section:string;recordId:string;description:string;removed?:boolean}[]};
+export type Draft = { format: 'living-studio.create-experimental/3'; id: string; name: string; description: string; macros: Macro[]; transitions:Transition[]; controls:Control[]; layout:Position[]; authoring?:Authoring; catalogs?:CatalogState; extended?:ExtendedState };
 export type Selection = { kind:'process' } | { kind:'macro'; id:string } | { kind:'activity'; id:string } | { kind:'control'; id:string };
 export type History = { past: Draft[]; current: Draft; future: Draft[] };
 const format = 'living-studio.create-experimental/3' as const;
@@ -69,7 +71,8 @@ export function parseDraft(raw: string): Draft {
  const input:unknown=JSON.parse(raw);
  const authoring=(input&&typeof input==='object'&&Object.hasOwn(input,'authoring'))?(input as {authoring:unknown}).authoring:undefined;
  const catalogs=input&&typeof input==='object'&&Object.hasOwn(input,'catalogs')?(input as {catalogs:unknown}).catalogs:undefined;
- const x:unknown=input&&typeof input==='object'&&!Array.isArray(input)?Object.fromEntries(Object.entries(input).filter(([k])=>k!=='authoring'&&k!=='catalogs')):input; const ids=new Set<string>();
+ const extended=input&&typeof input==='object'&&Object.hasOwn(input,'extended')?(input as {extended:unknown}).extended:undefined;
+ const x:unknown=input&&typeof input==='object'&&!Array.isArray(input)?Object.fromEntries(Object.entries(input).filter(([k])=>k!=='authoring'&&k!=='catalogs'&&k!=='extended')):input; const ids=new Set<string>();
  const str=(v:unknown,max:number,required=false):v is string=>typeof v==='string' && v.length<=max && (!required||!!v.trim());
  const common=(v:Record<string,unknown>)=>{if(!str(v.id,120,true)||ids.has(v.id)||!str(v.name,160,true)||!str(v.description,8000)) throw Error('ID duplicado ou campo inválido.');ids.add(v.id);};
  if(!((exact(x,['format','id','name','description','macros'])&&x.format===legacy)||(exact(x,['format','id','name','description','macros','transitions'])&&x.format===v2)||(exact(x,['format','id','name','description','macros','transitions','controls','layout'])&&x.format===format))||!Array.isArray(x.macros)||x.macros.length>100) throw Error('Formato experimental não reconhecido. Não importe JSONs oficiais.');
@@ -81,6 +84,14 @@ export function parseDraft(raw: string): Draft {
   function safe(v:unknown,depth=0):boolean{return depth<20&&(v===null||typeof v==='string'||typeof v==='boolean'||typeof v==='number'&&Number.isFinite(v)||Array.isArray(v)&&v.length<=2000&&v.every(x=>safe(x,depth+1))||!!v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).every(k=>!['__proto__','constructor','prototype'].includes(k)&&safe((v as Record<string,unknown>)[k],depth+1)));}
   if(!safe(authoring.edits)||Object.keys(authoring.edits).length>3000)throw Error('Propriedades da minuta inválidas.');
   d.authoring=authoring as Authoring;
+ }
+ if(extended!==undefined){
+  if(x.format!==format||!exact(extended,['records','links'])||!Array.isArray(extended.records)||!Array.isArray(extended.links)||extended.records.length>4000||extended.links.length>10000)throw Error('Registros complementares inválidos.');
+  const keys=new Set<string>(),links=new Set<string>(),targets=new Set([d.id,...d.macros.flatMap(m=>[m.id,...m.activities.map(a=>a.id)])]);
+  const safe=(v:unknown,depth=0):boolean=>depth<20&&(v===null||typeof v==='boolean'||typeof v==='number'&&Number.isFinite(v)||typeof v==='string'&&v.length<=40000||Array.isArray(v)&&v.length<=2000&&v.every(x=>safe(x,depth+1))||!!v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).every(k=>!['__proto__','constructor','prototype'].includes(k)&&safe((v as Record<string,unknown>)[k],depth+1)));
+  for(const r of extended.records){if(!exact(r,['section','id','name','fields'])||!str(r.section,80,true)||!str(r.id,120,true)||!str(r.name,160,true)||!r.fields||typeof r.fields!=='object'||Array.isArray(r.fields)||!safe(r.fields)||keys.has(r.section+':'+r.id))throw Error('Registro complementar inválido ou duplicado.');keys.add(r.section+':'+r.id);}
+  for(const l of extended.links){if(!(exact(l,['targetId','section','recordId','description'])||exact(l,['targetId','section','recordId','description','removed'])&&l.removed===true)||!str(l.targetId,120,true)||!targets.has(l.targetId)||!str(l.section,80,true)||!str(l.recordId,120,true)||!str(l.description,12000)||links.has(l.targetId+':'+l.section+':'+l.recordId))throw Error('Vínculo complementar inválido ou duplicado.');links.add(l.targetId+':'+l.section+':'+l.recordId);}
+  d.extended=extended as ExtendedState;
  }
  if(catalogs!==undefined){
   if(x.format!==format||!exact(catalogs,['records','links'])||!Array.isArray(catalogs.records)||!Array.isArray(catalogs.links)||catalogs.records.length>1000||catalogs.links.length>4000)throw Error('Catálogos inválidos.');
@@ -197,12 +208,12 @@ export function duplicateActivity(d:Draft,aid:string):[Draft,Selection]{
 }
 export function removeNode(d:Draft,nid:string):Draft{
  if(!allNodes(d).some(n=>n.id===nid))return d;
- return {...d,...(d.catalogs?{catalogs:{...d.catalogs,links:d.catalogs.links.filter(l=>l.targetId!==nid)}}:{}),macros:d.macros.map(m=>({...m,activities:m.activities.filter(a=>a.id!==nid)})),controls:d.controls.filter(c=>c.id!==nid),transitions:d.transitions.filter(t=>t.source!==nid&&t.target!==nid),layout:d.layout.filter(p=>p.id!==nid)};
+ return {...d,...(d.extended?{extended:{records:d.extended.records.filter(r=>!(["activityDetails","relevance","macroPresentation","operationClassification"].includes(r.section)&&r.id===nid)),links:d.extended.links.filter(l=>l.targetId!==nid)}}:{}),...(d.catalogs?{catalogs:{...d.catalogs,links:d.catalogs.links.filter(l=>l.targetId!==nid)}}:{}),macros:d.macros.map(m=>({...m,activities:m.activities.filter(a=>a.id!==nid)})),controls:d.controls.filter(c=>c.id!==nid),transitions:d.transitions.filter(t=>t.source!==nid&&t.target!==nid),layout:d.layout.filter(p=>p.id!==nid)};
 }
 export function removeMacro(d:Draft,mid:string):Draft{
  const m=d.macros.find(m=>m.id===mid);if(!m)return d;
  const ids=new Set([...m.activities.map(a=>a.id),...d.controls.filter(c=>c.macroId===mid).map(c=>c.id)]);
- return {...d,...(d.catalogs?{catalogs:{...d.catalogs,links:d.catalogs.links.filter(l=>l.targetId!==mid&&!ids.has(l.targetId))}}:{}),macros:d.macros.filter(m=>m.id!==mid),controls:d.controls.filter(c=>!ids.has(c.id)),transitions:d.transitions.filter(t=>!ids.has(t.source)&&!ids.has(t.target)),layout:d.layout.filter(p=>!ids.has(p.id))};
+ return {...d,...(d.extended?{extended:{records:d.extended.records.filter(r=>!(["activityDetails","relevance","macroPresentation","operationClassification"].includes(r.section)&&(r.id===mid||ids.has(r.id)))),links:d.extended.links.filter(l=>l.targetId!==mid&&!ids.has(l.targetId))}}:{}),...(d.catalogs?{catalogs:{...d.catalogs,links:d.catalogs.links.filter(l=>l.targetId!==mid&&!ids.has(l.targetId))}}:{}),macros:d.macros.filter(m=>m.id!==mid),controls:d.controls.filter(c=>!ids.has(c.id)),transitions:d.transitions.filter(t=>!ids.has(t.source)&&!ids.has(t.target)),layout:d.layout.filter(p=>!ids.has(p.id))};
 }
 export function resolvedPositions(d:Draft):Position[]{const map=new Map(automaticPositions(d).map(p=>[p.id,p]));for(const p of d.layout)map.set(p.id,p);return [...map.values()];}
 function appendPosition(next:Draft,previous:Draft,nid:string):Draft{const layout=resolvedPositions(previous);const y=layout.length?Math.max(...layout.map(p=>p.y))+155:0;return {...next,layout:[...layout,{id:nid,x:0,y}]};}
@@ -246,5 +257,6 @@ export function changes(base:Draft,d:Draft){
  const editsBefore=base.authoring?.edits??{},editsAfter=d.authoring?.edits??{};
  const propertyChanges=[...new Set([...Object.keys(editsBefore),...Object.keys(editsAfter)])].filter(k=>JSON.stringify(editsBefore[k])!==JSON.stringify(editsAfter[k])).map(k=>({id:'property:'+k,name:k.replaceAll('::',' · '),kind:'Propriedade editada'}));
  const catalogChanges=JSON.stringify(base.catalogs??null)!==JSON.stringify(d.catalogs??null)?[{id:'@catalogs',name:'Cadastros e associações',kind:'Catálogos editados'}]:[];
- return [...edgeChanges,...entityChanges,...layout,...propertyChanges,...catalogChanges];
+ const extChanges=JSON.stringify(base.extended??null)!==JSON.stringify(d.extended??null)?[{id:"@extended",name:"Conteúdo, governança, fluxo e apresentação",kind:"Modelagem editada"}]:[];
+ return [...edgeChanges,...entityChanges,...layout,...propertyChanges,...catalogChanges,...extChanges];
 }
