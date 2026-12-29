@@ -2,9 +2,11 @@ import {validationFixture} from './validationFixture';
 import Materialization from './Materialization';
 import {importJson,reopenModel} from './roundtrip';
 import {ExtendedSidebar,ExtendedEditor,RecordUsage,ActivityExtended,CatalogExtended,PresentationPreview,type ExtendedSelection} from './Extended';
-import {records,newRecord,validateExtended,authoringModel} from './extended';
+import {records,newRecord,validateExtended,authoringModel,sectionById} from './extended';
 import type {ExtendedRecord} from './model';
-import {useEffect,useRef,useState} from 'react';
+import {useEffect,useMemo,useRef,useState} from 'react';
+import ReviewPanel from './ReviewPanel';
+import {reviewChanges,type ReviewTarget} from './review';
 import Flow from './Flow';
 import {Properties} from './Properties';
 import {CatalogSidebar,RecordEditor,Associations,WhereUsed} from './Catalogs';
@@ -27,7 +29,7 @@ export default function App(){
  const [edgeEditor,setEdgeEditor]=useState<{id?:string;initial:TransitionInput}|null>(null);
  const [picking,setPicking]=useState(false);const [fitVersion,setFitVersion]=useState(0);const [showWarnings,setShowWarnings]=useState(false);const [origin,setOrigin]=useState<string>();
 
- const d=h.current;const activeOfficial=d.authoring&&official&&(d.authoring.sha256===official.sha256||d.authoring.sha256===official.legacySha256)?official:null;const s=selected(d,selection)?selection:processSelection;const item=selected(d,s)!;const parent=parentOf(d,s);const diff=changes(base,d);const count=d.macros.reduce((n,m)=>n+m.activities.length,0);
+ const d=h.current;const activeOfficial=d.authoring&&official&&(d.authoring.sha256===official.sha256||d.authoring.sha256===official.legacySha256)?official:null;const s=selected(d,selection)?selection:processSelection;const item=selected(d,s)!;const parent=parentOf(d,s);const diff=useMemo(()=>reviewChanges(base,d,activeOfficial),[base,d,activeOfficial]);const count=d.macros.reduce((n,m)=>n+m.activities.length,0);
  const extendedItem=extendedCreate??(extendedSelection?records(activeOfficial,d,extendedSelection.section).find(r=>r.id===extendedSelection.id):undefined);
  const editingEdge=edgeEditor?.id?d.transitions.find(t=>t.id===edgeEditor.id):undefined;
  const activeEditor=edgeEditor&&(!edgeEditor.id||editingEdge);
@@ -51,7 +53,7 @@ export default function App(){
  function deleteSelected(){if(s.kind==='process')return;if(activeOfficial&&(officialProtected(activeOfficial,s)||s.kind==='macro'&&d.macros.find(m=>m.id===s.id)?.activities.some(a=>officialProtected(activeOfficial,{kind:'activity',id:a.id})))){setNotice('Exclusão de registro oficial bloqueada: exige análise de referências entre fontes.');return;}const ids=s.kind==='macro'?new Set([...(d.macros.find(m=>m.id===s.id)?.activities??[]).map(a=>a.id),...d.controls.filter(c=>c.macroId===s.id).map(c=>c.id)]):new Set([s.id]);const links=d.transitions.filter(t=>ids.has(t.source)||ids.has(t.target)).length;if(!confirm('Remover '+item.name+'? '+(s.kind==='macro'?ids.size+' elementos internos e ':'')+links+' conexão(ões) associada(s) serão removidos. Você pode desfazer.'))return;apply(s.kind==='macro'?removeMacro(d,s.id):removeNode(d,s.id),processSelection);setNotice('Elemento e conexões associados removidos. Você pode desfazer.');setMobileTab('canvas');}
  function saveLocal(){try{validateCatalogs(d,activeOfficial);validateExtended(d,activeOfficial);const raw=JSON.stringify(d);parseDraft(raw);if(d.authoring){if(!activeOfficial)throw Error('Revisão base indisponível.');validateOfficialDraft(d,activeOfficial);}localStorage.setItem('living-studio.create.local-draft.v3',raw);setNotice('Minuta e posições salvas neste navegador. Use Restaurar local após reabrir.');}catch(e){setNotice('Não foi possível salvar localmente: '+(e as Error).message);}}
  function restoreLocal(){try{const raw=localStorage.getItem('living-studio.create.local-draft.v3');if(!raw){setNotice('Nenhuma minuta salva neste navegador.');return;}openNew(parseDraft(raw));}catch(e){setNotice('Não foi possível restaurar: '+(e as Error).message);}}
- function openNew(next:Draft){try{validateCatalogs(next,next.authoring?official:null);validateExtended(next,next.authoring?official:null);}catch(e){setNotice((e as Error).message);return;}if(next.authoring){if(!official){setNotice('Pacote oficial indisponível.');return;}try{validateOfficialDraft(next,official);}catch(e){setNotice((e as Error).message);return;}}if(diff.length&&!confirm('Descartar as alterações desta minuta? Exporte o arquivo antes de continuar, se necessário.'))return;replace(next);}
+ function openNew(next:Draft){try{validateCatalogs(next,next.authoring?official:null);validateExtended(next,next.authoring?official:null);}catch(e){setNotice((e as Error).message);return;}if(next.authoring){if(!official){setNotice('Pacote oficial indisponível.');return;}try{validateOfficialDraft(next,official);}catch(e){setNotice((e as Error).message);return;}}if((diff.length||changes(base,d).length)&&!confirm('Descartar as alterações desta minuta? Exporte o arquivo antes de continuar, se necessário.'))return;replace(next);}
  function applyProperty(f:Field,value:Json){try{if(!activeOfficial)throw Error('Revisão base indisponível.');const next=setField(d,activeOfficial,f,value);validateCatalogs(next,activeOfficial);apply(next);}catch(e){setNotice((e as Error).message);}}
  function apply(next:Draft,sel?:Selection){try{validateExtended(next,activeOfficial);}catch(e){setNotice((e as Error).message);return;}setH(old=>commit(old,next));if(sel){choose(sel,true);}setNotice('Alteração aplicada à minuta.');}
  function add(kind:'macro'|'activity',mid?:string){try{const [next,sel]=kind==='macro'?addMacro(d):addActivity(d,mid??parent?.id??'');apply(next,sel);}catch(e){setNotice(String((e as Error).message));}}
@@ -70,6 +72,7 @@ export default function App(){
  function selectCatalog(next:CatalogSelection){setExtendedSelection(null);setExtendedCreate(null);setCatalogCreate(null);setCatalogSelection(next);setSidebarMode('catalog');setEdgeEditor(null);setPicking(false);setMobileTab('details');}
  function chooseExtended(s:ExtendedSelection){setExtendedSelection(s);setExtendedCreate(null);setCatalogSelection(null);setCatalogCreate(null);setEdgeEditor(null);setPicking(false);setMobileTab('details');}
  function createExtended(section:string){setExtendedCreate(newRecord(section));setExtendedSelection(null);setCatalogSelection(null);setCatalogCreate(null);setEdgeEditor(null);setPicking(false);setMobileTab('details');}
+ function navigateReview(t:ReviewTarget){setShowChanges(false);setSearch('');if(t.kind==='selection'){choose(t.selection,true);if(t.selection.kind==='control')setView('flow');else setView('structure');}else if(t.kind==='catalog')selectCatalog(t.selection);else if(t.kind==='extended'){setSidebarMode(sectionById(t.section)?.area??'catalog');chooseExtended({section:t.section,id:t.id});}else{setSidebarMode('structure');setView('flow');editEdge(t.id);}}
  function closeExtended(){setExtendedSelection(null);setExtendedCreate(null);}
  const matches=(name:string)=>name.toLocaleLowerCase().includes(search.toLocaleLowerCase());
  return <div className={dark?'app dark':'app'}>
@@ -95,10 +98,10 @@ export default function App(){
  {s.kind==='activity'&&<button className="add-dashed" onClick={cloneActivity}>⧉ Duplicar atividade</button>}
  {s.kind!=='process'&&<button className="danger remove-node" disabled={!!activeOfficial&&officialProtected(activeOfficial,s)} title={activeOfficial&&officialProtected(activeOfficial,s)?'Registro oficial protegido: análise de referências necessária':undefined} onClick={deleteSelected}>Excluir {s.kind==='macro'?'macroatividade':s.kind==='activity'?'atividade':'elemento'}</button>}</>}</div></aside>
  </main>
- <footer><div className="feedback" role="status" aria-live="polite">{notice||'A edição é local e não altera processos publicados.'}</div><div className="actions">{warnings.length>0&&<button className="tag" aria-expanded={showWarnings} onClick={()=>setShowWarnings(!showWarnings)}>{warnings.length} aviso(s) de fluxo</button>}<button onClick={()=>setShowChanges(!showChanges)} aria-expanded={showChanges}>Alterações ({diff.length})</button><button className="primary" onClick={validate}>Validar minuta</button></div></footer>
+ <footer><div className="feedback" role="status" aria-live="polite">{notice||'A edição é local e não altera processos publicados.'}</div><div className="actions">{warnings.length>0&&<button className="tag" aria-expanded={showWarnings} onClick={()=>setShowWarnings(!showWarnings)}>{warnings.length} aviso(s) de fluxo</button>}<button onClick={()=>setShowChanges(!showChanges)} aria-expanded={showChanges}>Ver alterações ({diff.length})</button><button className="primary" onClick={validate}>Validar minuta</button></div></footer>
  {material!==null&&<Materialization model={material} onClose={()=>setMaterial(null)}/>}
  {showWarnings&&<section className="changes" aria-label="Avisos de fluxo"><div className="panel-heading"><h2>Avisos de fluxo</h2><button onClick={()=>setShowWarnings(false)}>Fechar</button></div>{warnings.length?warnings.map((w,i)=><div className="change" key={i}>{w}</div>):<p>Nenhum aviso.</p>}</section>}
- {showChanges&&<section className="changes" aria-label="Alterações da minuta"><div className="panel-heading"><h2>Alterações desde a abertura</h2><button onClick={()=>setShowChanges(false)}>Fechar</button></div>{diff.length?diff.map(x=><div key={x.id} className="change"><span>{x.name}</span><span className="tag">{x.kind}</span></div>):<p>Nenhuma alteração nesta minuta.</p>}</section>}
+ {showChanges&&<ReviewPanel changes={diff} base={base} d={d} p={activeOfficial} onClose={()=>setShowChanges(false)} onNavigate={navigateReview}/>}
  </div>
 }
 function Editor({item,onSave}:{item:{name:string;description:string},onSave:(name:string,description:string)=>void}){const [name,setName]=useState(item.name);const [description,setDescription]=useState(item.description);return <form onSubmit={e=>{e.preventDefault();onSave(name,description);}}><label>Nome<input required maxLength={160} value={name} onChange={e=>setName(e.target.value)}/></label><label>Descrição<textarea rows={6} maxLength={8000} value={description} onChange={e=>setDescription(e.target.value)}/></label><button className="primary save" disabled={name===item.name&&description===item.description}>Aplicar alteração</button></form>}

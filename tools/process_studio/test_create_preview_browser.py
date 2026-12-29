@@ -37,6 +37,30 @@ class CreatePreviewBrowserTests(unittest.TestCase):
                         page = browser.new_page(viewport={"width": width, "height": 900})
                         page.goto(root)
                         page.add_init_script("localStorage.setItem('living-studio.onboarding.process.v1', 'seen')")
+                        # The review is a modal over Create, with real before/after values,
+                        # filtering and navigation back to the selected inspector.
+                        expect(page.get_by_role("button", name="Carregar processo oficial")).to_be_enabled(timeout=20000)
+                        if width == 390:
+                            page.get_by_role("navigation", name="Área de edição").get_by_role("button", name="Propriedades").click()
+                        inspector = page.locator(".inspector")
+                        title = inspector.get_by_label("Nome", exact=True).first
+                        original = title.input_value()
+                        title.fill("Atividade revisada para homologação")
+                        inspector.get_by_role("button", name="Aplicar alteração").click()
+                        page.get_by_role("button", name="Ver alterações (1)").click()
+                        review = page.get_by_role("dialog", name="Revisão das alterações")
+                        expect(review).to_be_visible()
+                        expect(review.locator(".review-before")).to_contain_text(original)
+                        expect(review.locator(".review-after")).to_contain_text("Atividade revisada para homologação")
+                        review.get_by_role("button", name="Remoções").click()
+                        expect(review.get_by_text("Nenhuma alteração encontrada")).to_be_visible()
+                        review.get_by_role("button", name="Limpar filtros").click()
+                        review.get_by_role("button", name="Abrir no editor").click()
+                        expect(review).not_to_be_visible()
+                        expect(inspector.get_by_label("Nome", exact=True).first).to_have_value("Atividade revisada para homologação")
+                        page.get_by_role("button", name="Desfazer").click()
+                        expect(page.get_by_role("button", name="Ver alterações (0)")).to_be_visible()
+
                         # Install the same browser-local data produced by the materialization worker.
                         url = page.evaluate("""async ({root, preview}) => {
                           const scope = new URL('candidate-explore/', root);

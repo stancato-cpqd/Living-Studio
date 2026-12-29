@@ -160,3 +160,24 @@ test('rich paragraph edits preserve immutable run structure',()=>{
  const d=setField(base,p,f,inputs);assert.deepEqual(fieldValue(d,f),inputs);assert.throws(()=>setField(base,p,f,inputs.slice(1)),/Trechos ricos/);
  const mutated=structuredClone(inputs);mutated[0].referencia='Alteração proibida';assert.throws(()=>setField(base,p,f,mutated),/Trechos ricos/);
 });
+
+import {reviewChanges} from './src/review.ts';
+test('review compares official source values, nested edits and reverted values',()=>{
+ const f=find({kind:'activity',id:'D.1'},'accountable');
+ const changed=setField(base,p,f,'AN');
+ const review=reviewChanges(base,changed,p);
+ assert.equal(review.length,1);
+ assert.equal(review[0].fields[0].before,'RS');
+ assert.equal(review[0].fields[0].after,'AN');
+ assert.equal(review[0].target.selection.id,'D.1');
+ assert.deepEqual(reviewChanges(base,setField(changed,p,f,f.value),p),[]);
+ const macro=base.macros.find(m=>m.activities.some(a=>a.id==='D.1'));
+ const other=find({kind:'activity',id:'D.1'},'artifactLinks');
+ const edited=structuredClone(other.value);
+ assert.ok(edited.length);
+ edited[0].ocorrencias[0].contexto='Revisão de teste';
+ const nested={...base,authoring:{...base.authoring,edits:{[other.key]:edited}}};
+ const diff=reviewChanges(base,nested,p);
+ assert.equal(diff.length,1);
+ assert.ok(diff[0].fields.some(f=>f.label.includes(edited[0].artefato_id)&&f.after==='Revisão de teste')||diff[0].fields.some(f=>JSON.stringify(f.after).includes('Revisão de teste')));
+});

@@ -16,3 +16,31 @@ test('control creation, connection rules and structural diagnostics',()=>{let d=
 test('move and reorder preserve ID, transitions and prior version',()=>{const d=example(),s={kind:'activity',id:'a-registrar'};const moved=moveActivity(d,s.id,'m-manter');assert.equal(moved.macros[1].activities.at(-1).id,s.id);assert.equal(d.macros[0].activities[0].id,s.id);assert.deepEqual(moved.transitions,d.transitions);const ordered=reorderEntity(moved,s,-1);assert.equal(ordered.macros[1].activities.at(-2).id,s.id);assert.deepEqual(ordered.transitions,d.transitions);assert.equal(reorderEntity(d,{kind:'macro',id:'m-receber'},1).macros[1].id,'m-receber');});
 test('duplicate with independent ID and no connections, remove cascades, undo restores',()=>{const d=example();const [copy,s]=duplicateActivity(d,'a-registrar');assert.notEqual(s.id,'a-registrar');assert.equal(selected(copy,s).description,selected(d,{kind:'activity',id:'a-registrar'}).description);assert.ok(!copy.transitions.some(t=>t.source===s.id||t.target===s.id));const removed=removeNode(copy,'a-registrar');assert.ok(!removed.transitions.some(t=>t.source==='a-registrar'||t.target==='a-registrar'));assert.ok(!removed.layout.some(p=>p.id==='a-registrar'));assert.equal(undo(commit(history(copy),removed)).current,copy);assert.deepEqual(parseDraft(JSON.stringify(removed)),removed);const without=removeMacro(d,'m-manter');assert.ok(!without.controls.some(c=>c.macroId==='m-manter'));assert.deepEqual(parseDraft(JSON.stringify(without)),without);});
 test('position roundtrip, auto layout is deterministic and semantic data stays intact',()=>{const d=example();const moved=setPositions(d,[{id:'c-inicio',x:500.3,y:-32}]);assert.deepEqual(moved.layout.find(p=>p.id==='c-inicio'),{id:'c-inicio',x:500,y:-32});assert.deepEqual(parseDraft(JSON.stringify(moved)),moved);assert.deepEqual(moved.transitions,d.transitions);assert.deepEqual(moved.macros,d.macros);const auto=autoLayout(moved);assert.equal(auto.layout.length,allNodes(d).length);assert.deepEqual(autoLayout(d).layout,auto.layout);assert.equal(new Set(auto.layout.map(p=>p.x+':'+p.y)).size,auto.layout.length);assert.deepEqual(auto.transitions,d.transitions);assert.deepEqual(auto.controls,d.controls);assert.equal(resolvedPositions(auto).length,allNodes(d).length);assert.throws(()=>setPositions(d,[{id:'absent',x:2,y:3}]));assert.throws(()=>parseDraft(JSON.stringify({...d,layout:[{id:'absent',x:2,y:3}]})));assert.throws(()=>parseDraft(JSON.stringify({...d,layout:[d.layout[0],d.layout[0]]})));});
+
+import {reviewChanges} from './src/review.ts';
+test('review identifies stable records, moves, removals, links, extended fields and layout',()=>{
+ const base=example();
+ const renamed=update(base,{kind:'activity',id:'a-registrar'},'Novo nome','Novo texto');
+ const changes=reviewChanges(base,renamed,null);
+ assert.equal(changes.length,1);
+ assert.deepEqual(changes[0].fields.find(f=>f.label==='Nome'),{label:'Nome',before:'Registrar atendimento',after:'Novo nome'});
+ assert.equal(changes[0].type,'edit');
+ const moved=reviewChanges(base,moveActivity(base,'a-registrar','m-manter'),null);
+ assert.equal(moved.length,1);
+ assert.ok(moved[0].fields.some(f=>f.label==='Macroatividade'&&f.after==='m-manter'));
+ const [added,selection]=addActivity(base,base.macros[0].id);
+ assert.equal(reviewChanges(base,added,null).filter(c=>c.group==='Atividades').length,1);
+ assert.equal(reviewChanges(base,added,null).find(c=>c.group==='Atividades').type,'add');
+ assert.equal(reviewChanges(added,base,null).find(c=>c.group==='Atividades').type,'remove');
+ assert.equal(reviewChanges(base,base,null).length,0);
+ const record={kind:'artifacts',id:'test-art',name:'Um artefato',description:'Descrição',content:''};
+ const next={...base,catalogs:{records:[record],links:[{targetId:'a-registrar',kind:'artifacts',items:[{entityId:record.id,description:'Usado aqui'}]}]},extended:{records:[{section:'indicators',id:'new-indicator',name:'Prazo',fields:{formula:'x/y'}}],links:[]}};
+ const diff=reviewChanges(base,next,null);
+ assert.deepEqual(new Set(diff.map(c=>c.group)),new Set(['Artefatos','Relacionamentos','Governança']));
+ assert.ok(diff.every(c=>c.type==='add'));
+ assert.ok(diff.find(c=>c.group==='Relacionamentos').target);
+ const edited={...next,extended:{...next.extended,records:[{...next.extended.records[0],fields:{formula:'x/z'}}]}};
+ assert.deepEqual(reviewChanges(next,edited,null)[0].fields,[{label:'Formula',before:'x/y',after:'x/z'}]);
+ assert.ok(reviewChanges(base,setPositions(base,[{id:'c-inicio',x:500,y:-32}]),null).some(c=>c.group==='Apresentação'));
+ assert.ok(reviewChanges(base,removeNode(base,'a-registrar'),null).some(c=>c.group==='Fluxo de execução'&&c.type==='remove'));
+});
