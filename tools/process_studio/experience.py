@@ -37,6 +37,16 @@ def validate_experience(model, profile):
             if set(policy.get(kind, ())) - set(focus[kind] + focus["other_" + kind]):
                 fail(f"{key}: {kind} devem referenciar vínculos formais da direção correspondente")
 
+    essential_inputs = profile.get("essentialInputs")
+    if essential_inputs is not None:
+        if not profile.get("essentialOnly"):
+            fail("essentialInputs exige essentialOnly")
+        if set(essential_inputs) != set(activities):
+            fail("essentialInputs deve revisar exatamente todas as atividades")
+        for key, ids in essential_inputs.items():
+            eligible = activity_focus(activities[key], artifacts, (), essential_only=True)["inputs"]
+            if set(ids) - set(eligible):
+                fail(f"{key}: essentialInputs devem referenciar entradas existentes no fluxo normal, não criações")
     mascots = profile.get("mascots", {})
     enablers = model.get("habilitadores", {}).get("catalogo", {})
     if mascots:
@@ -52,4 +62,6 @@ def validate_experience(model, profile):
             for state in ("travel", "attention"):
                 if state in policy:
                     asset_path(LIBRARY, character["body"].rsplit("/", 1)[0] + "/" + policy[state])
-    return {"activityFocus": profile.get("activityFocus", {}), "mascots": mascots}
+    return {"activityFocus": profile.get("activityFocus", {}), "mascots": mascots, "essentialOnly": profile.get("essentialOnly", False),
+            "essentialResultReuse": profile.get("essentialResultReuse", False),
+            **({"essentialInputs": essential_inputs} if essential_inputs is not None else {})}

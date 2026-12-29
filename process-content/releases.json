@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "processId": "CPQD-DESENVOLVER-SOFTWARE",
   "versioning": "calver",
-  "currentVersion": "26.12.19",
+  "currentVersion": "26.12.21",
   "versions": [
     {
       "version": "0.12",
@@ -105,6 +105,32 @@
         "guides.json"
       ],
       "publishedAt": "2026-12-27"
+    },
+    {
+      "version": "26.12.20",
+      "previousVersion": "26.12.19",
+      "publicationStatus": "published",
+      "required": [
+        "presentation.json",
+        "role-map.json",
+        "enablers.json",
+        "artifact-types.json",
+        "guides.json"
+      ],
+      "publishedAt": "2026-12-28"
+    },
+    {
+      "version": "26.12.21",
+      "previousVersion": "26.12.20",
+      "publicationStatus": "published",
+      "required": [
+        "presentation.json",
+        "role-map.json",
+        "enablers.json",
+        "artifact-types.json",
+        "guides.json"
+      ],
+      "publishedAt": "2026-12-28"
     }
   ]
 }

@@ -15,6 +15,64 @@ ROOT = Path(__file__).resolve().parents[2] / "process-content"
 
 
 class RelevanceTests(unittest.TestCase):
+    def test_essential_input_selection_is_complete_and_formal(self):
+        from tools.process_studio.adapter import read_process
+        from tools.process_studio.experience import validate_experience
+        model, _ = read_process(ROOT / "26.12.20" / "process.json")
+        source = load(ROOT / "experience.json")
+        key = source["revisions"]["26.12.20"]
+        for mutate in (
+            lambda p: p["essentialInputs"].pop("D.1"),
+            lambda p: p["essentialInputs"]["D.1"].append("ART-050"),  # created here
+            lambda p: p["essentialInputs"]["D.1"].append("ART-002"),  # duplicate
+            lambda p: p["essentialInputs"]["D.1"].append("UNKNOWN"),
+            lambda p: p.update(essentialOnly=False),
+        ):
+            invalid = deepcopy(source)
+            mutate(invalid["profiles"][key])
+            with self.assertRaises(ValueError):
+                validate_experience(model, invalid)
+        selection = validate_experience(model, source)["essentialInputs"]
+        self.assertEqual(selection["D.1"], ["ART-002"])
+        self.assertTrue(all("ART-002" not in selection[a] for a in ("D.2", "D.3", "D.4")))
+        self.assertIn("ART-050", selection["D.4"])
+        # Preserve indispensable execution context even when inherited or conditional.
+        for aid, required in {
+            "A.1": {"ART-009"}, "S.2": {"ART-016"}, "S.4": {"ART-033"}, "S.5": {"ART-022"},
+            "I.4": {"ART-008"}, "V.2": {"ART-008"}, "V.3": {"ART-008", "ART-010", "ART-033"},
+            "V.5": {"ART-008", "ART-033", "ART-040"}, "R.4": {"ART-033", "ART-041", "ART-040"},
+            "R.5": {"ART-007", "ART-008", "ART-047"},
+        }.items():
+            self.assertTrue(required <= set(selection[aid]), aid)
+
+    def test_integrated_revision_uses_formal_relationships(self):
+        registry = Registry(ROOT / "releases.json")
+        reader = registry.readers["26.12.21"]
+        previous = registry.readers["26.12.20"]
+        self.assertTrue(reader.experience["essentialResultReuse"])
+        self.assertFalse(previous.experience["essentialResultReuse"])
+        self.assertEqual(sum(len(macro['subatividades']) for macro in reader.macros.values()), 32)
+        for aid in ("D.1", "D.2", "D.3", "D.4"):
+            self.assertEqual(reader.focus_activity(aid), previous.focus_activity(aid))
+        focus = reader.focus_activity("A.2")
+        self.assertTrue({"ART-007", "ART-008"} <= set(focus["results"]))
+        self.assertFalse(set(focus["inputs"]) & set(focus["results"]))
+        self.assertTrue({"ART-004", "ART-015"} <= set(focus["inputs"]))
+        for art in ("ART-007", "ART-008"):
+            actions = artifact_action_details(reader.artifacts[art], "A.2", reader.operations)
+            self.assertTrue(any(item["tone"] == "created" and any(c["conditional"] for c in item["conditions"])
+                                for item in actions))
+        for aid in ("V.1", "V.5", "R.3"):
+            self.assertIn("DEV", reader.relevance[aid]["roles"]["primary"])
+        self.assertNotIn("IMP", reader.relevance["R.5"]["roles"]["primary"])
+        self.assertTrue({"ART-029", "ART-032"} <= set(reader.focus_activity("V.5")["inputs"]))
+        for aid in ("A.1", "V.5", "R.5"):
+            self.assertEqual(reader.focus_activity(aid)["results"], [])
+        from tools.process_studio.preview import artifact_result_context
+        actions = artifact_action_details(reader.artifacts["ART-033"], "P.4", reader.operations)
+        self.assertIn("Consultar", artifact_result_context(actions, include_consulted=True))
+        self.assertNotIn("Consultar", artifact_result_context(actions))
+
     def test_profiles_cover_every_relationship_and_preserve_formal_reader(self):
         registry = Registry(ROOT / "releases.json")
         for version, reader in registry.readers.items():
@@ -37,6 +95,30 @@ class RelevanceTests(unittest.TestCase):
                     for activity in macro["subatividades"]:
                         aid = activity["id"]
                         groups = reader.relevance[aid]
+                        if reader.experience.get("essentialOnly"):
+                            focus = reader.focus_activity(aid)
+                            part = html.split(f'data-search-activity="{aid}"', 1)[1].split("</details></li>", 1)[0]
+                            self.assertNotIn('data-activity-more=', part)
+                            self.assertEqual(focus["inputs"], reader.experience["essentialInputs"][aid])
+                            cards = re.findall(r'<li class="compact-badge[^"]*">.*?</li>', part, re.S)
+                            self.assertEqual(len(cards), len(focus["inputs"] + focus["results"]))
+                            for card in cards:
+                                self.assertIn(" is-filled", card)
+                                self.assertNotIn(" is-created", card)
+                                self.assertNotIn("artifact-actions", card)
+                                self.assertIn("data-badge-context", card)
+                            if aid == "D.4":
+                                self.assertIn("Solução — Validar", reader.activity_artifact_guidance(aid))
+                                self.assertIn("Oportunidade — Atualizar", reader.activity_artifact_guidance(aid))
+                            self.assertEqual(part.count('class="artifact-result-link"'), len(focus["results"]))
+                            self.assertEqual(part.count('class="artifact-input-link"'), len(focus["inputs"]))
+                            for art in focus["results"]:
+                                self.assertTrue(any(item["tone"] == "created" and any(c["flow"] == "normal" for c in item["conditions"])
+                                                    for item in artifact_action_details(reader.artifacts[art], aid, reader.operations)))
+                            secondary = set(groups["roles"]["secondary"]) - {reader.accountable.get(aid)}
+                            for role in secondary:
+                                self.assertNotRegex(part, f'data-map-role="{role}"[^>]*data-role-activity="{aid}"')
+                            continue
                         if reader.show_responsibility_badges:
                             # Focused map contains only result-producing artifacts and formal roles.
                             focus = reader.focus_activity(aid)

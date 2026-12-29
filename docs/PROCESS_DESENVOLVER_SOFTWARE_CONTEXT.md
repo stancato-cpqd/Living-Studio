@@ -38,3 +38,37 @@ As instruções de interface, navegação, densidade, tooltips, condições e te
 residem nos renderizadores e na documentação técnica ativa
 [`tools/process_studio/README.md`](../tools/process_studio/README.md),
 [`design-system/`](../design-system/) e [CI](CI.md), não nas skills de autoria.
+
+## Discovery a partir da revisão 26.12.20 (proposta no PR)
+
+- A oportunidade chega como Iniciativa Jira já registrada no processo de origem.
+  D.1 compreende o problema, atualiza a Iniciativa, cria Registros do Discovery
+  (único e evolutivo) e Fluxos e Jornadas AS-IS quando relevantes.
+- D.2 cria Solução e, quando necessários, Experimentos; hipóteses ficam nos tickets.
+  D.3 executa/conclui experimentos e avalia viabilidade técnica/econômica,
+  riscos e dependências na Solução e nos Registros. Protótipo é independente,
+  criado em D.2 ou D.3 quando útil. Descartes e decisões humanas são rastreáveis.
+- D.4 consolida a Iniciativa e a decisão. Se prosseguir, PRD obrigatório (mesmo
+  reduzido), Product Brief quando relevante ao negócio/comercial e UXDD TO-BE
+  quando houver impacto UX. Validar Solução somente após documentos aplicáveis;
+  gerar Épico vinculado por integração autorizada ou procedimento corporativo.
+  Não criar Épico direto da Iniciativa nem repetir Discovery já realizado em
+  Desenvolver Produtos. Defeito comum segue correção/reteste do item.
+- RS responde pelas quatro atividades; UX participa conforme impacto, AN e
+  demais especialistas conforme necessidade. C* indica consulta contextual
+  explicitada no perfil; não inferir I. BMAD é opcional, não autoridade nem
+  novo artefato de processo. A experiência principal mostra criações normais
+  e entradas e papéis essenciais. A seleção `essentialInputs` cobre todas as
+  atividades: Oportunidade aparece em D.1, não se repete por mero contexto;
+  Registros do Discovery reaparecem quando decisivos, por exemplo em D.4.
+  Entradas e saídas têm badges preenchidos sem operações visíveis; tooltips
+  contextuais e orientações preservam operações e condições, e critérios
+  pertinentes preservam as decisões. Mantenha entradas indispensáveis de
+  análise, setup, integração, QA e release mesmo se já utilizadas anteriormente.
+- Preserve versões anteriores, jornadas vinculadas e configuração Jira real.
+
+### Revisão integrada 26.12.21 (candidata, issue #202)
+
+Sucessora da revisão de Discovery 26.12.20: audita as 28 atividades de Análise, Projeto, Solução, Implementação, Verificação e Release, preservando as quatro atividades de Discovery. A leitura essencial distingue criação formal (inclusive condicional) de reutilização/consulta/atualização/validação/publicação, sem duplicar o mesmo artefato na mesma atividade. A ficha contextual mantém as operações e condições, a responsabilidade formal e a fonte oficial. A decomposição de Épico e tarefas técnicas depende da necessidade, atribuição e autorização vigentes; não redefine permissões do Jira. Defeitos conservam a política de registro e tratamento existente. O perfil editorial não altera o fluxo normativo por inferência. Aceite visual e CI integral precedem a reintegração.
+
+A revisão 26.12.21 depende da revisão 26.12.20 (#201). Validar ambas na ordem de dependência e conferir o diff e o CI novamente após integrar a revisão anterior. O workflow de PR é disparado contra a `main`; usar essa base para a execução integral sem autorizar a publicação.

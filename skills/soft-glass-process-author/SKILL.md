@@ -32,3 +32,17 @@ Use o mesmo `authoring.json` como índice de briefing, decisões, lacunas, entre
 - Questão normativa/autoridade não decidida: marcar lacuna bloqueante e pedir decisão; a minuta pode ser inspecionada, não aprovada.
 - Falha de referência, integridade, build ou regressão: corrigir apenas a autoria; reportar limitação do motor em separado.
 - Antes de alterar conteúdo vigente, publicar, promover, mergear ou cadastrar visual novo: pedir autorização explícita. Não usar aprovação de uma fase como aprovação de outra.
+
+
+## Revisão da leitura essencial
+
+Quando o responsável aprovar um perfil de leitura essencial, declare-o na
+experiência versionada e valide todas as macroatividades: criações do fluxo
+normal como saídas, entradas e papéis essenciais sem listas de expansão.
+Declare `essentialInputs` para todas as atividades: selecione vínculos normais
+necessários à execução, omita mera herança/contexto (lista vazia quando
+justificado), mantenha repetição quando decisiva. Entradas e saídas têm badges
+preenchidos, sem operações ou simbologia de criação/atualização. Detalhe
+operações e condições nas orientações e critérios pertinentes. Preserve operações, condições, participação
+contextual na matriz e fichas formais. Não altere a experiência de versões
+anteriores. Para Desenvolver Software consulte `docs/PROCESS_DESENVOLVER_SOFTWARE_CONTEXT.md`.

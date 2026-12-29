@@ -1,0 +1,21 @@
+{
+  "title": "Discovery: oportunidade, evidências e handoff",
+  "summary": "Revisão consolidada das quatro atividades de Descobrir Solução.",
+  "motivation": "Separar descoberta, decisão humana e documentação final, eliminando registro de ideia e caminho alternativo por item/defeito.",
+  "highlights": [
+    "Oportunidade entra como Iniciativa existente; Registros do Discovery evolui de D.1 a D.4.",
+    "Fluxos e Jornadas AS-IS quando relevantes; hipóteses e experimentos Jira; protótipos independentes.",
+    "PRD obrigatório, Product Brief comercial e UXDD TO-BE condicionais, somente D.4.",
+    "Solução validada gera Épico após documentos e decisão humana.",
+    "Papéis essenciais, RACI contextual e BMAD opcional.",
+    "Leitura essencial revisada nas 32 atividades: entradas contextuais ocultas quando redundantes, badges uniformemente preenchidos e operações/condições nas orientações."
+  ],
+  "impacts": [
+    "Preserva quatro atividades, mapa, versões e jornadas históricas.",
+    "Não altera Jira real, Desenvolver Produtos nem agente de Discovery."
+  ],
+  "transition": [
+    "Usar Iniciativa existente, sem duplicar Discovery realizado no processo de origem.",
+    "Revisão proposta para aprovação em PR; sem merge automático."
+  ]
+}

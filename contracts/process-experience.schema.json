@@ -105,6 +105,25 @@
                 }
               }
             }
+          },
+          "essentialOnly": {
+            "type": "boolean"
+          },
+          "essentialInputs": {
+            "type": "object",
+            "description": "Explicit audited activity inputs for essentialOnly; an empty list intentionally displays no standalone inputs.",
+            "additionalProperties": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "essentialResultReuse": {
+            "type": "boolean",
+            "description": "Include formally declared consultation operations in the single essential result badge."
           }
         }
       }

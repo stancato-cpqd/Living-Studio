@@ -65,6 +65,8 @@ def disclosure(reader, context, kind, rows, wrap):
     if not classification or not classification["secondary"]:
         return wrap([markup for _, markup in rows])
     secondary = set(classification["secondary"])
+    if reader.experience.get("essentialOnly"):
+        return wrap([markup for key, markup in rows if key not in secondary])
     main = [markup for key, markup in rows if key not in secondary]
     others = [markup for key, markup in rows if key in secondary]
     title = "Outros papéis" if kind == "roles" else "Outros artefatos"
