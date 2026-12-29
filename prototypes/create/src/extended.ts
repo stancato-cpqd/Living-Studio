@@ -78,7 +78,7 @@ export function records(p:Official|null,d:Draft,section:string):ExtendedRecord[]
  const base=original(p,d,section);const edits=state(d).records.filter(r=>r.section===section);const map=new Map(base.map(r=>[r.id,r]));for(const r of edits){const old=map.get(r.id);map.set(r.id,old?{...r,fields:{...old.fields,...r.fields}}:r);}return [...map.values()];
 }
 export const isOfficialRecord=(p:Official|null,d:Draft,section:string,id:string)=>original(p,d,section).some(r=>r.id===id);
-export function newRecord(section:string):ExtendedRecord{const def=sectionById(section);if(!def||def.fixed)throw Error('Cadastro derivado.');return row(section,section+'-'+crypto.randomUUID(),'',{...structuredClone(def.template)});}
+export function newRecord(section:string):ExtendedRecord{const def=sectionById(section);if(!def||def.fixed)throw Error('Cadastro derivado.');return row(section,section.toLowerCase()+'-'+crypto.randomUUID(),'',{...structuredClone(def.template)});}
 function sourceAssociations(p:Official|null,d:Draft,targetId:string){
  if(!p)return [];
  const m=lookup(p,targetId);
