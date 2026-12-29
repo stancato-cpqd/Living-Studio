@@ -15,7 +15,7 @@
     index: 0, progress: 0, dwell: 0, wait: 0, motion: null, remaining: [], direction: 1,
     x: null, y: null, hover: false, pressed: false, selected: false,
   }));
-  let visible = true, paused = false, frame = 0, last = 0, active = null;
+  let visible = !layer.hidden, paused = false, frame = 0, last = 0, active = null;
   let focusMode = null;
   const blocked = () => !visible || paused || reduced.matches || document.hidden || !!home.querySelector('dialog[open]');
   const visitClass = actor => 'mascot-visit-' + actor.link.dataset.mapMascot;

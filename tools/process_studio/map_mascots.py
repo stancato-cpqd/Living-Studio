@@ -88,8 +88,8 @@ def mascot_markup(reader, projection):
         )
     controls = (
         '<button class="theme-button map-mascot-toggle" type="button" data-mascots-toggle aria-controls="process-map-mascots" '
-        'aria-pressed="true" aria-label="Mostrar personagens" title="Mostrar ou ocultar personagens"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="4"/><path d="M12 3v3M8 12h.01M16 12h.01M9 16h6"/></svg></button>'
+        'aria-pressed="false" aria-label="Mostrar personagens" title="Mostrar ou ocultar personagens"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="4"/><path d="M12 3v3M8 12h.01M16 12h.01M9 16h6"/></svg></button>'
         '<button class="theme-button map-mascot-pause" type="button" data-mascots-pause aria-controls="process-map-mascots" '
-        'aria-pressed="false" aria-label="Pausar personagens" title="Pausar movimento dos personagens"></button>'
+        'aria-pressed="false" disabled aria-label="Pausar personagens" title="Pausar movimento dos personagens"></button>'
     )
-    return controls, '<div class="map-mascots" id="process-map-mascots" data-map-mascots>' + "".join(links) + '</div>'
+    return controls, '<div class="map-mascots" id="process-map-mascots" data-map-mascots hidden>' + "".join(links) + '</div>'
