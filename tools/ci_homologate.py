@@ -51,12 +51,22 @@ def measure(case, output, job_started, prepared):
     begin = time.monotonic()
     env = dict(os.environ, LIVING_STUDIO_BUILD_TIMINGS="1")
     phases = {}
+    measuring_build = False
+    build_command = f"+ {sys.executable} tools/build_journey_site.py --output {site} --registry process-content/releases.json"
     with subprocess.Popen([sys.executable, "-u", "tools/ci_pipeline.py", "critical",
                            str(site), "--base", base], env=env,
                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                           text=True) as process:
         for line in process.stdout:
             print(line, end="", flush=True)
+            # Unit tests also emit build timings; only collect the explicit site build.
+            if line.strip() == build_command:
+                measuring_build = True
+                continue
+            if line.startswith("CI duration:"):
+                measuring_build = False
+            if not measuring_build:
+                continue
             if match := re.fullmatch(r"Build phase ([\w-]+): ([0-9.]+)s", line.strip()):
                 name, seconds = match.groups()
                 if name in phases:
