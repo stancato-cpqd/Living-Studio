@@ -61,7 +61,8 @@
   }
   const documentation = document.querySelector('#documentacao');
   const documentSections = [...documentation.children].filter(node => !node.matches('form'));
-  const processRoot = new URL('.', location.href);
+  const runtime = window.livingStudioMapRuntime;
+  const processRoot = runtime?.processRoot || new URL('.', location.href);
   const trail = [];
   let pending;
   let sidebarOrigin;
@@ -137,7 +138,7 @@
       const loaded = await window.livingStudioFragments.ensure(template);
       link.removeAttribute('aria-busy');
       if (request !== entityRequest || !link.isConnected) return;
-      if (!loaded) { location.assign(url.href); return; }
+      if (!loaded) { if (!runtime || runtime.legacyAvailable) location.assign(url.href); return; }
     }
     const previous = entityTrail.at(-1);
     if (previous?.url === url.href) return;
@@ -243,9 +244,14 @@
     readerTitle.focus();
     readerBody.textContent = 'Carregando…';
     try {
-      if (url.pathname === location.pathname || url.pathname === processRoot.pathname) {
+      if (url.pathname === location.pathname || url.pathname === processRoot.pathname ||
+          url.pathname === runtime?.virtualIndex.pathname) {
         readerBody.replaceChildren(...documentSections.map(node => node.cloneNode(true)));
       } else {
+        if (runtime && !runtime.legacyAvailable) {
+          readerBody.textContent = 'Esta página clássica ainda não foi publicada.';
+          return;
+        }
         const response = await fetch(url, {signal: request.signal});
         if (!response.ok) throw new Error(response.status);
         const html = new DOMParser().parseFromString(await response.text(), 'text/html');
@@ -378,7 +384,7 @@
         event.preventDefault();
         const loaded = await window.livingStudioFragments.station(phase);
         if (request !== navigationRequest || !link.isConnected) return;
-        if (!loaded) { location.assign(url.href); return; }
+        if (!loaded) { if (!runtime || runtime.legacyAvailable) location.assign(url.href); return; }
       }
       const block = decodeURIComponent(url.hash.slice(1));
       const destination = block ? [...phase.querySelectorAll('[id]')].find(node =>

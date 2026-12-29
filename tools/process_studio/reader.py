@@ -1374,7 +1374,14 @@ class ProcessReader:
     def render(self, *, relationship_map=False):
         origin = ((self.process["nome"], self.index),)
         if self.map_page is not None:
-            self.page(self.index, self.process["nome"], self.playbook_body(relationship_map=relationship_map),
+            body = self.playbook_body(relationship_map=relationship_map)
+            if self.runtime_details:
+                from urllib.parse import urlencode
+                url = href(self.index, PurePosixPath("explore-2d.html")) + "?" + escape(urlencode({
+                    "process": self.process["id"], "version": self.process["versao_proposta"]}), quote=True)
+                body = body.replace('<div class="playbook-directory">', '<div class="playbook-directory">'
+                                    f'<p><a data-document-navigation href="{url}">Mapa dinâmico (piloto)</a></p>', 1)
+            self.page(self.index, self.process["nome"], body,
                       scripts=(("runtime-fragments.js",) if self.runtime_details else ()) + ("process-map.js", "playbook-search.js", "playbook-library.js", "map-mascots.js", "playbook-terms.js", "onboarding.js", "process-onboarding.js"),
                       stylesheets=("process-map.css", "playbook.css", "playbook-search.css", "playbook-library.css", "onboarding.css"),
                       header=header_for(self))

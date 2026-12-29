@@ -49,6 +49,10 @@ export async function loadCatalog() {
         requireData(validResource(revision.relationshipMap,
           `relationships/${family.processId}/${revision.version}/`), "Mapa de relacionamentos inválido");
       }
+      if (revision.illustratedMap !== undefined) {
+        requireData(validResource(revision.illustratedMap,
+          `illustrated/${family.processId}/${revision.version}/`), "Mapa ilustrado inválido");
+      }
       versions.add(revision.version.toLowerCase());
     }
     requireData(family.versions.some(row => row.version === family.currentVersion), "Vigência inválida");
@@ -114,4 +118,36 @@ export async function loadRelationshipMap(catalog, processId, version) {
     edgeKeys.add(edge.key);
   }
   return graph;
+}
+
+export async function loadIllustratedMap(catalog, processId, version) {
+  const family = catalog.processes.find(row => row.processId === processId);
+  const revision = family?.versions.find(row => row.version === (version ?? family.currentVersion));
+  requireData(revision && segment(processId) && segment(revision.version) &&
+    validResource(revision.illustratedMap, `illustrated/${processId}/${revision.version}/`),
+    "Mapa ilustrado indisponível nesta revisão");
+  const data = await verifiedResource(revision.illustratedMap);
+  requireData(data?.schemaVersion === 1 && data.processId === processId &&
+    data.processVersion === revision.version && typeof data.title === "string" &&
+    typeof data.header === "string" && typeof data.body === "string" &&
+    typeof data.relationships === "boolean" && record(data.assets) &&
+    validResource(data.search, `illustrated-search/${processId}/${revision.version}/`),
+    "Projeção do mapa incompatível");
+  for (const [path, url] of Object.entries(data.assets)) {
+    requireData(path.split("/").every(segment) &&
+      typeof url === "string" && /^assets\/[a-f0-9]{64}\.(png|jpg|jpeg|webp|gif)$/.test(url),
+      "Recurso do mapa incompatível");
+  }
+  return data;
+}
+
+export async function loadIllustratedSearch(data) {
+  requireData(segment(data.processId) && segment(data.processVersion) &&
+    validResource(data.search, `illustrated-search/${data.processId}/${data.processVersion}/`),
+    "Índice de busca incompatível");
+  const rows = await verifiedResource(data.search);
+  requireData(Array.isArray(rows) && rows.every(row => record(row) &&
+    typeof row.href === "string" && typeof row.titulo === "string" &&
+    typeof row.texto === "string"), "Índice de busca inválido");
+  return rows;
 }

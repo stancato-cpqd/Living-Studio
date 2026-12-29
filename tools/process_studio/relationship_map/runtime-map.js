@@ -53,8 +53,11 @@ async function initialize() {
     // Existing publications keep their exact revision links, including journeys.
     const documentation = await fetch(legacy, {method: 'HEAD', redirect: 'error'})
       .then(response => response.ok).catch(() => false);
-    if (documentation) {
-      $('#map-back').href = legacy.href;
+    const illustrated = family.versions.find(row => row.version === version)?.illustratedMap;
+    if (illustrated || documentation) {
+      const back = illustrated ? new URL('explore-2d.html', location.href) : legacy;
+      if (illustrated) back.search = new URLSearchParams({process: identity, version});
+      $('#map-back').href = back.href;
       $('#map-back').textContent = 'Voltar ao mapa ilustrado';
     }
     $('.workspace').hidden = false;

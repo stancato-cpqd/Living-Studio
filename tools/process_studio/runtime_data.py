@@ -117,7 +117,7 @@ def relationship_data(reader, root, package):
     return {"url": path, "sha256": digest, "bytes": len(content)}
 
 
-def write_runtime_data(output, catalog, *, relationship_maps=False):
+def write_runtime_data(output, catalog, *, relationship_maps=False, illustrated_maps=False):
     """Write a new process-data directory atomically; leave existing HTML alone."""
     destination = Path(output) / DIRECTORY
     if destination.exists():
@@ -144,6 +144,11 @@ def write_runtime_data(output, catalog, *, relationship_maps=False):
                 }
                 if relationship_maps:
                     revision["relationshipMap"] = relationship_data(reader, root, package)
+                if illustrated_maps:
+                    from tools.process_studio.runtime_illustrated import projection
+                    illustrated = projection(reader, root, relationships=relationship_maps)
+                    if illustrated is not None:
+                        revision["illustratedMap"] = illustrated
                 revisions.append(revision)
             families.append({"processId": identity, "name": registry.readers[registry.current].process["nome"],
                              "currentVersion": registry.current, "versions": revisions})
@@ -159,8 +164,10 @@ def main():
     parser.add_argument("--registry", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True, help="Pasta de destino; cria process-data/")
     parser.add_argument("--relationship-maps", action="store_true", help="Inclui grafos 3D para o piloto Explore")
+    parser.add_argument("--illustrated-maps", action="store_true", help="Inclui projeções 2D para o piloto Explore")
     args = parser.parse_args()
-    manifest = write_runtime_data(args.output, ProcessCatalog(args.registry), relationship_maps=args.relationship_maps)
+    manifest = write_runtime_data(args.output, ProcessCatalog(args.registry), relationship_maps=args.relationship_maps,
+                                  illustrated_maps=args.illustrated_maps)
     print(f"{len(manifest['processes'])} processos em {args.output / DIRECTORY}")
 
 

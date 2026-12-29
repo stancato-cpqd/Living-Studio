@@ -106,7 +106,8 @@ def build(source, output, *, process_source=None, map_profile=None, process_rele
                 count = write_journey_site(source, staged, readers)
             with build_phase("runtime-data"):
                 from tools.process_studio.runtime_data import write_runtime_data
-                write_runtime_data(staged, readers, relationship_maps=runtime_details and preview_relationship_map)
+                write_runtime_data(staged, readers, relationship_maps=runtime_details and preview_relationship_map,
+                                   illustrated_maps=runtime_details)
                 (staged / "runtime-process.mjs").write_bytes(
                     (ROOT / "tools/process_studio/runtime-process.mjs").read_bytes())
             with build_phase("process-render"):
@@ -115,6 +116,10 @@ def build(source, output, *, process_source=None, map_profile=None, process_rele
                     raise ValueError("LIVING_STUDIO_RENDER_WORKERS deve estar entre 1 e 4")
                 files, assets = readers.render(relationship_map=preview_relationship_map, workers=workers)
             with build_phase("write-process-files"):
+                if runtime_details:
+                    from tools.process_studio.runtime_illustrated import STATIC_ASSETS, write_shell
+                    assets = sorted(set(assets) | set(STATIC_ASSETS))
+                    write_shell(staged)
                 write_process_files(staged, files, extra_assets=assets)
             if preview_relationship_map:
                 with build_phase("relationship-map"):

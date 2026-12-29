@@ -2,6 +2,7 @@
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import os
+import re
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Thread
@@ -42,7 +43,7 @@ class RuntimeFragmentsBrowserTests(unittest.TestCase):
             original = frontend()
             family(root / "second", "eventos", "Eventos")
             data = write_runtime_data(root / "candidate", ProcessCatalog(root / "second/releases.json"),
-                                      relationship_maps=True)
+                                      relationship_maps=True, illustrated_maps=True)
             # Only publish the new immutable files and replace the catalog.
             candidate = root / "candidate/process-data"
             for item in candidate.rglob("*"):
@@ -70,6 +71,7 @@ class RuntimeFragmentsBrowserTests(unittest.TestCase):
                             for width in (390, 1440):
                                 page = browser.new_page(viewport={"width": width, "height": 900},
                                                         reduced_motion="reduce")
+                                page.add_init_script("localStorage.setItem('living-studio.onboarding.process.v1', 'seen')")
                                 errors = []
                                 page.on("pageerror", lambda error: errors.append(str(error)))
                                 page.goto(url + "?process=EMPRESTIMOS")
@@ -103,6 +105,23 @@ class RuntimeFragmentsBrowserTests(unittest.TestCase):
                                 expect(page.locator("#counts")).to_contain_text("nós")
                                 page.goto(url + "?process=eventos&version=26.12.2")
                                 expect(page.locator("#runtime-status")).to_contain_text("Revisão não publicada")
+                                # The same newly published family is usable in 2D, without new HTML.
+                                page.goto(url + "?process=eventos")
+                                expect(page.locator("#map-back")).to_have_attribute("href", re.compile("explore-2d.html"))
+                                page.locator("#map-back").click()
+                                expect(page.locator("html")).to_have_attribute("data-runtime-map-ready", "true")
+                                expect(page.locator(".playbook-meta")).to_have_text("Eventos")
+                                expect(page.locator("[data-mascot-body]")).to_have_count(0)
+                                page.locator("[data-map-search]").click()
+                                page.locator('[data-map-finder] input[type="search"]').fill("Registrar pedido")
+                                page.locator(".map-search-result").filter(has_text="Registrar pedido").first.click()
+                                expect(page.locator('[data-search-activity="ENTRAR"]')).to_be_visible()
+                                expect(page.locator('[data-station-detail="FILA"]')).to_contain_text("Orientação própria: Eventos 26.12.1")
+                                page.goto(url.replace("explore-3d", "explore-2d") + "?process=eventos&version=26.12.0")
+                                expect(page.locator("html")).to_have_attribute("data-runtime-map-ready", "true")
+                                page.locator(".playbook-phases [data-map-select=FILA]").click()
+                                expect(page.locator('[data-station-detail="FILA"]')).to_contain_text("Orientação própria: Eventos 26.12.0")
+                                self.assertFalse(errors, errors)
                                 page.close()
                         finally:
                             browser.close()
@@ -174,6 +193,17 @@ class RuntimeFragmentsBrowserTests(unittest.TestCase):
                                 page.unroute('**/fragments/*.json')
                                 a.locator('[data-fragment-retry]').click()
                                 expect(a.locator('[data-search-activity]').first).to_be_visible()
+                                self.assertEqual(errors, [])
+                                page.goto(f"http://127.0.0.1:{server.server_port}/explore-2d.html?process={reader.process['id']}")
+                                expect(page.locator("html")).to_have_attribute("data-runtime-map-ready", "true")
+                                expect(page.locator(".playbook-home")).to_be_visible()
+                                page.locator('.playbook-phases [data-map-select="D"]').click()
+                                expect(page.locator('[data-station-detail="D"] [data-search-activity]').first).to_be_visible()
+                                page.locator('[data-station-detail="D"] [data-map-clear]').click()
+                                page.locator('[data-map-library-open="playbook-team"]').first.click()
+                                expect(gallery).to_be_visible()
+                                gallery.locator('[data-map-role]').first.click()
+                                expect(entity.locator('[data-entity-title]')).to_be_visible()
                                 self.assertEqual(errors, [])
                                 page.close()
                         finally:

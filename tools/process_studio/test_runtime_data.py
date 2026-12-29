@@ -21,8 +21,8 @@ class RuntimeDataTests(unittest.TestCase):
                 {"processId": "eventos", "registry": "b/releases.json"},
             ]})
             catalog = ProcessCatalog(root / "catalog.json")
-            first = write_runtime_data(root / "first", catalog, relationship_maps=True)
-            second = write_runtime_data(root / "second", catalog, relationship_maps=True)
+            first = write_runtime_data(root / "first", catalog, relationship_maps=True, illustrated_maps=True)
+            second = write_runtime_data(root / "second", catalog, relationship_maps=True, illustrated_maps=True)
             self.assertEqual(first, second)
             for entry in first["processes"]:
                 self.assertEqual(entry["currentVersion"], "26.12.1")
@@ -48,6 +48,24 @@ class RuntimeDataTests(unittest.TestCase):
                     self.assertEqual(hashlib.sha256(graph_bytes).hexdigest(), resource["sha256"])
                     self.assertEqual(graph_bytes, (root / "second/process-data" / resource["url"]).read_bytes())
                     self.assertEqual(json.loads(graph_bytes), project(reader))
+                    view = row["illustratedMap"]
+                    raw_view = (root / "first/process-data" / view["url"]).read_bytes()
+                    self.assertEqual(hashlib.sha256(raw_view).hexdigest(), view["sha256"])
+                    self.assertEqual(raw_view, (root / "second/process-data" / view["url"]).read_bytes())
+                    projection = json.loads(raw_view)
+                    self.assertEqual(projection["processId"], entry["processId"])
+                    self.assertEqual(projection["processVersion"], row["version"])
+                    self.assertIn("playbook-home", projection["body"])
+                    self.assertIn("data-map-select", projection["body"])
+                    search = projection["search"]
+                    raw_search = (root / "first/process-data" / search["url"]).read_bytes()
+                    self.assertEqual(hashlib.sha256(raw_search).hexdigest(), search["sha256"])
+                    self.assertEqual(json.loads(raw_search), reader.search_rows())
+                    fragments = list((root / "first/process-data/illustrated-fragments" /
+                                      entry["processId"] / row["version"]).glob("*.json"))
+                    self.assertTrue(fragments)
+                    for fragment in fragments:
+                        self.assertEqual(hashlib.sha256(fragment.read_bytes()).hexdigest(), fragment.stem)
             self.assertFalse((root / "first/index.html").exists())
             with self.assertRaises(FileExistsError):
                 write_runtime_data(root / "first", catalog)

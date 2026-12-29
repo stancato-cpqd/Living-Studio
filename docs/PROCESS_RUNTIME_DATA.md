@@ -131,3 +131,34 @@ migrados separadamente. Sem alterar conteúdo, vigência, player ou exportaçõe
 O site oficial sem a flag continua no modo anterior; o campo de grafo é
 opcional e o leitor aceita os manifestos da etapa 1. A homologação de
 novo processo pelo Create é a etapa 4, não substituída por este piloto.
+
+## Etapa 3B — mapa ilustrado 2D genérico
+
+Com `--runtime-details`, `explore-2d.html?process=<id>&version=<versão>`
+abre o mapa ilustrado usando um único shell para todas as famílias e revisões.
+O seletor é derivado do catálogo; a revisão vigente é o padrão. O campo
+opcional `illustratedMap` referencia uma projeção JSON endereçada por hash,
+com os fragmentos de apresentação do renderizador Python existente, índice
+de busca separado e aliases de assets imutáveis. Os painéis e fichas
+continuam sendo carregados sob demanda, com identidade e hash verificados.
+Os mesmos controladores e estilos do mapa legado são reutilizados; não
+introduzimos um segundo renderizador nem uma dependência de React nesta etapa.
+
+Para publicar uma família validada sem recompilar o frontend:
+
+```sh
+python -m tools.process_studio.runtime_data \
+  --registry process-content/releases.json --output /tmp/dados-explore \
+  --relationship-maps --illustrated-maps
+```
+
+Publicar os recursos imutáveis antes de atualizar o catálogo. Nenhum HTML
+por processo é necessário para abrir seu mapa 2D. A projeção de apresentação
+é derivada dos JSONs oficiais, não uma segunda fonte de verdade. Renderizar
+diretamente as estruturas semânticas em componentes é uma evolução
+independente, não uma condição para esta fase do piloto.
+
+As rotas legadas permanecem no build oficial. A documentação clássica e
+os downloads de uma família nova que só disponibilize dados não são
+gerados nesta etapa (3C); a publicação pelo Create permanece na etapa 4.
+Sem a flag, o fluxo de publicação oficial não muda.

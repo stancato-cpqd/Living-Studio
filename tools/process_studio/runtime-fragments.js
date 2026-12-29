@@ -6,7 +6,8 @@
   async function fetchFragment(node) {
     const {fragmentUrl, fragmentProcess, fragmentVersion, fragmentKind, fragmentId} = node.dataset;
     if (!/^fragments\/[a-f0-9]{64}\.json$/.test(fragmentUrl)) throw new Error('Caminho inválido');
-    const response = await fetch(new URL(fragmentUrl, location.href), {redirect: 'error'});
+    const runtime = window.livingStudioMapRuntime;
+    const response = await fetch(runtime ? runtime.fragmentURL(fragmentUrl) : new URL(fragmentUrl, location.href), {redirect: 'error'});
     if (!response.ok) throw new Error('Conteúdo indisponível');
     const bytes = await response.arrayBuffer();
     const hash = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)),
@@ -16,6 +17,7 @@
     if (data.schemaVersion !== 1 || data.processId !== fragmentProcess ||
         data.processVersion !== fragmentVersion || data.kind !== fragmentKind ||
         data.id !== fragmentId || typeof data.html !== 'string') throw new Error('Revisão divergente');
+    if (runtime) return runtime.prepare(data.html);
     const template = document.createElement('template');
     template.innerHTML = data.html;
     return template.content;
