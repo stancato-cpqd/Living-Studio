@@ -83,7 +83,9 @@ def write_site_update(output):
 
 
 def build(source, output, *, process_source=None, map_profile=None, process_release=None, registry=None,
-          preview_relationship_map=None):
+          preview_relationship_map=None, runtime_details=False):
+    if runtime_details and registry is None:
+        raise ValueError("--runtime-details requer --registry")
     if preview_relationship_map is None:
         preview_relationship_map = registry is not None
     if preview_relationship_map and registry is None:
@@ -94,6 +96,9 @@ def build(source, output, *, process_source=None, map_profile=None, process_rele
             raise ValueError("Use o registro isoladamente com uma pasta nova")
         with build_phase('load-process-catalog'):
             readers = ProcessCatalog(registry)
+            for family in readers.registries.values():
+                for reader in family.readers.values():
+                    reader.runtime_details = runtime_details
         output.parent.mkdir(parents=True, exist_ok=True)
         with TemporaryDirectory(dir=output.parent) as temp:
             staged = Path(temp) / "site"
@@ -161,6 +166,7 @@ if __name__ == "__main__":
     parser.add_argument("--map-profile", type=Path, help="perfil local opcional do mapa")
     parser.add_argument("--process-release", type=Path, help="registro opcional de publicação do processo")
     parser.add_argument("--registry", type=Path)
+    parser.add_argument("--runtime-details", action="store_true", help="Piloto: atividades e fichas sob demanda")
     relationship = parser.add_mutually_exclusive_group()
     relationship.add_argument("--preview-relationship-map", action="store_true",
                               help="Habilita o mapa 3D (padrão com --registry)")
@@ -177,6 +183,6 @@ if __name__ == "__main__":
     try:
         build(args.source, args.output, process_source=args.process_source, map_profile=args.map_profile,
               process_release=args.process_release, registry=args.registry,
-              preview_relationship_map=args.preview_relationship_map)
+              preview_relationship_map=args.preview_relationship_map, runtime_details=args.runtime_details)
     except (OSError, ValueError, RecursionError) as exc:
         parser.exit(1, f"Build indisponível: {exc}\n")

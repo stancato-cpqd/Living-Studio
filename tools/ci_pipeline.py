@@ -11,7 +11,7 @@ import time
 ROOT = Path(__file__).resolve().parents[1]
 BASELINE = "5c8c8b14563a28debb5a5d414252a1e588889fe4"
 BROWSER_MODULES = ("test_artifact_conditions", "test_artifact_layout", "test_guides", "test_navigation_highlight",
-                   "test_relationship_map_browser")
+                   "test_relationship_map_browser", "test_runtime_fragments_browser")
 GROUPS = {
     "contracts": "",
     "smoke-chromium": "chromium",
@@ -49,6 +49,7 @@ CRITICAL_TESTS = (
     "tools.process_studio.test_releases.Releases.test_history_parses_only_current_destination_anchors",
     "tools.process_studio.test_catalog",
     "tools.process_studio.test_runtime_data",
+    "tools.process_studio.test_runtime_fragments",
     "tools.process_studio.test_authoring",
     "tools.process_studio.test_execution_graph.ExecutionGraphTests.test_reject_support_sequence_and_unrelated_aggregation",
     "tools.process_studio.test_raci_continuity.RaciContinuityTests.test_registry_rejects_successor_without_explicit_raci",

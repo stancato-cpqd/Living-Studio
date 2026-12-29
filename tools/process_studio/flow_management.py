@@ -531,7 +531,7 @@ class FlowManagement:
     def templates(self):
         from tools.process_studio.playbook import entity_card, icon
         from tools.process_studio.artifact_types import artifact_icon
-        return "".join(entity_card(escape(self.entity_label(row)), key, row["title"],
+        return "".join(entity_card(self.reader, escape(self.entity_label(row)), key, row["title"],
                                    url(self.reader.index, self.pages[key]),
                                    artifact_icon({"tipo_visual": "ticket"}) if row.get("itemType") == "ticket" else icon("flow"),
                                    self.detail(self.reader.index, key, in_dialog=True),

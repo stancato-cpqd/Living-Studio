@@ -136,6 +136,7 @@ def contextual_role_descriptions(catalog, macro_index, blocks, roles):
 class ProcessReader:
     def __init__(self, model, map_profile=None, *, journeys_entry=None):
         self.registry = None
+        self.runtime_details = False
         self.flow_management = None
         self.presentation = model.get("presentation", {})
         self.experience = model.get("experience", {})
@@ -1307,6 +1308,9 @@ class ProcessReader:
         details = {key: phase_detail(self, key, index, len(nodes))
                    + phase_navigation(key, indexed, nodes, relations)
                    for index, key in enumerate(nodes, start=1) if key in self.macro_index}
+        if self.runtime_details:
+            from tools.process_studio.runtime_fragments import station_fragment
+            details = {key: station_fragment(self, key, content) for key, content in details.items()}
         mascot_controls, mascots = mascot_markup(self, map_projection)
         body = map_body(self.index, map_projection, nodes, {},
                         playbook_sidebar=sidebar(self, nodes), station_labels=labels, playbook_details=details,
@@ -1371,7 +1375,7 @@ class ProcessReader:
         origin = ((self.process["nome"], self.index),)
         if self.map_page is not None:
             self.page(self.index, self.process["nome"], self.playbook_body(relationship_map=relationship_map),
-                      scripts=("process-map.js", "playbook-search.js", "playbook-library.js", "map-mascots.js", "playbook-terms.js", "onboarding.js", "process-onboarding.js"),
+                      scripts=(("runtime-fragments.js",) if self.runtime_details else ()) + ("process-map.js", "playbook-search.js", "playbook-library.js", "map-mascots.js", "playbook-terms.js", "onboarding.js", "process-onboarding.js"),
                       stylesheets=("process-map.css", "playbook.css", "playbook-search.css", "playbook-library.css", "onboarding.css"),
                       header=header_for(self))
         else:
@@ -1447,6 +1451,8 @@ class ProcessReader:
                        "playbook-library.js", "playbook-library.css", "playbook-terms.js", "process-onboarding.js",
                        "fonts/inter.woff2", "fonts/jetbrains-mono.woff2",
                        "fonts/inter-OFL.txt", "fonts/jetbrains-mono-OFL.txt")
+            if self.runtime_details:
+                assets += ("runtime-fragments.js",)
             if self.role_characters:
                 assets += ("role-team.webp",)
             if self.artifacts:

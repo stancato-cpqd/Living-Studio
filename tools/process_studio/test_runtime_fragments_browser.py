@@ -1,0 +1,92 @@
+"""Use a real hosted pilot with existing map markup and lazy resources."""
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+import os
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from threading import Thread
+import unittest
+
+from tools.build_journey_site import build
+from tools.process_studio.catalog import ProcessCatalog
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+class Quiet(SimpleHTTPRequestHandler):
+    def log_message(self, *_):
+        pass
+
+
+class RuntimeFragmentsBrowserTests(unittest.TestCase):
+    def test_click_search_entity_retry_and_revision(self):
+        from playwright.sync_api import sync_playwright, expect
+        registry = ROOT / "process-content/releases.json"
+        reader = ProcessCatalog(registry).current_readers[0]
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            source = root / "journeys"
+            source.mkdir()
+            site = root / "site"
+            build(source, site, registry=registry, runtime_details=True)
+            server = ThreadingHTTPServer(("127.0.0.1", 0), partial(Quiet, directory=str(site)))
+            thread = Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+            try:
+                url = f"http://127.0.0.1:{server.server_port}/{reader.index}"
+                with sync_playwright() as pw:
+                    engines = os.environ.get("RELATIONSHIP_MAP_BROWSERS", "chromium,webkit").split(",")
+                    for engine in engines:
+                        executable = os.getenv("SMOKE_CHROMIUM_PATH") if engine == "chromium" else None
+                        browser = getattr(pw, engine).launch(**({"executable_path": executable} if executable else {}))
+                        try:
+                            for viewport in ({"width": 1440, "height": 950}, {"width": 390, "height": 844}):
+                                page = browser.new_page(viewport=viewport, reduced_motion="reduce")
+                                page.add_init_script("localStorage.setItem('living-studio.onboarding.process.v1', 'seen')")
+                                errors, requests = [], []
+                                page.on("pageerror", lambda error: errors.append(str(error)))
+                                page.on("request", lambda request: requests.append(request.url) if "/fragments/" in request.url else None)
+                                page.goto(url)
+                                expect(page.locator('.playbook-home')).to_be_visible()
+                                self.assertEqual(requests, [])
+                                phase = page.locator('[data-station-detail="D"]')
+                                page.locator('.playbook-phases [data-map-select="D"]').click()
+                                expect(phase.locator('[data-search-activity]').first).to_be_visible()
+                                self.assertEqual(len(requests), 1)
+                                phase.locator('[data-search-activity]').first.locator('summary').first.click()
+                                expect(phase.locator('[data-search-activity] > details').first).to_have_attribute("open", "")
+                                # Search/jump into an unloaded station must wait for its content.
+                                page.evaluate("""document.querySelector('.playbook-home').dispatchEvent(
+                                    new CustomEvent('playbook:activate', {detail:{estacao:'P', atividade:'P.1'}}))""")
+                                p = page.locator('[data-station-detail="P"]')
+                                expect(p.locator('[data-search-activity="P.1"] > details')).to_have_attribute("open", "")
+                                self.assertEqual(len(requests), 2)
+                                p.locator("[data-map-clear]").click()
+                                # Open an entity from the gallery; its markup is fetched independently.
+                                page.locator('[data-map-library-open="playbook-team"]').first.click()
+                                gallery = page.locator('[data-map-library="playbook-team"]')
+                                expect(gallery).to_be_visible()
+                                gallery.locator('[data-map-role]').first.click()
+                                entity = page.locator('[data-entity-dialog]')
+                                expect(entity.locator('[data-entity-title]')).to_be_visible()
+                                self.assertEqual(len(requests), 3)
+                                entity.locator('[data-entity-close]').click()
+                                expect(gallery).to_be_visible()
+                                gallery.locator('[data-library-close]').click()
+                                # Simulate offline fragment; retry must work without losing the station.
+                                page.route('**/fragments/*.json', lambda route: route.abort())
+                                page.evaluate("""document.querySelector('.playbook-home').dispatchEvent(
+                                    new CustomEvent('playbook:activate', {detail:{estacao:'A'}}))""")
+                                a = page.locator('[data-station-detail="A"]')
+                                expect(a.locator('[data-fragment-retry]')).to_be_visible()
+                                page.unroute('**/fragments/*.json')
+                                a.locator('[data-fragment-retry]').click()
+                                expect(a.locator('[data-search-activity]').first).to_be_visible()
+                                self.assertEqual(errors, [])
+                                page.close()
+                        finally:
+                            browser.close()
+            finally:
+                server.shutdown()
+                server.server_close()
+                thread.join()

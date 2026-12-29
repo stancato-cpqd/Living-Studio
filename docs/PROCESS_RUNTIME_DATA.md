@@ -65,3 +65,29 @@ O frontend atual ainda usa a renderização antiga. Não elimina HTML antigo,
 não modifica mapas, Clássico, Experience ou Create, não instala React ou
 backend. O custo adicional da publicação é temporário; o navegador atual
 não faz download dos pacotes até que um consumidor os solicite.
+
+## Etapa 2 — piloto de atividades e fichas sob demanda
+
+```sh
+python tools/build_journey_site.py --registry process-content/releases.json \
+  --output /tmp/living-runtime-pilot --runtime-details
+```
+
+O modo é **opt-in**: sem a flag o caminho legado permanece ativo e o site
+oficial não é promovido. O motor gera as mesmas projeções HTML usadas atualmente
+em envelopes JSON v1, endereçados por SHA-256, na pasta `fragments/` da revisão.
+A estação carrega seu painel de macroatividade (incluindo as atividades) ao
+selecioná-la. Papéis, artefatos, habilitadores e entidades FLSA carregam a ficha
+ao abri-la. Guias e documentos já possuem rotas próprias, que permanecem
+acessíveis sem duplicação. Cacheia o fragmento inserido durante a navegação da
+página, valida identidade/revisão/tipo e hash antes de inserir, e mantém link
+para a documentação clássica em caso de falha. Não reimplementa regras do
+processo ou renderizadores JS. Busca e links contextuais aguardam a carga
+antes de localizar o conteúdo.
+
+O piloto é uma ponte: gera o HTML de leitura junto com os pacotes da etapa 1,
+mas não recria o DOM inteiro na carga inicial. Não é a etapa 3 (interface
+genérica sem HTML por revisão); o build oficial continua gerando as rotas
+existentes. Para rollback basta omitir `--runtime-details`. Validar em
+homologação desktop/mobile, acesso por fragmentos, busca, abertura/retorno de
+fichas, falha/retry, temas e versões sem promover a vigência.

@@ -147,7 +147,9 @@
     zoom(Math.max(availableWidth(), zoomForStation / stationRatio), point(current), animate);
   }
 
-  function reveal(animate = true, previewStation = undefined) {
+  let revealSequence = 0;
+  async function reveal(animate = true, previewStation = undefined) {
+    const sequence = ++revealSequence;
     abandonMascotFocus();
     const previous = current;
     selection.querySelectorAll('[data-phase-toggle][aria-expanded="true"]')
@@ -164,10 +166,11 @@
     // Flow guidance starts collapsed each time a macroactivity is entered.
     if (previous !== current) detail?.querySelectorAll('details.flow-disclosure[open]')
       .forEach(group => { group.open = false; });
-    const related = new Set([...detail?.querySelectorAll('[data-relation-other]') || []].map(row => row.dataset.relationOther));
-    for (const node of stations.values()) {
-      node.classList.toggle('is-related', related.has(node.dataset.station));
+    function updateRelated() {
+      const related = new Set([...detail?.querySelectorAll('[data-relation-other]') || []].map(row => row.dataset.relationOther));
+      for (const node of stations.values()) node.classList.toggle('is-related', related.has(node.dataset.station));
     }
+    updateRelated();
     const hasContext = edges.some(edge => edge.classList.contains('map-edge--contextual') &&
       (selected === edge.dataset.from || selected === edge.dataset.to));
     for (const edge of edges) {
@@ -187,10 +190,17 @@
     open.hidden = !destination;
     if (destination) open.href = destination.href;
     else open.removeAttribute('href');
-    if (!current) return;
+    if (!current) return true;
     fitted = false;
     manualZoom = false;
     focusStation(animate);
+    if (detail?.querySelector('[data-runtime-fragment]')) {
+      const loaded = await window.livingStudioFragments.station(detail);
+      if (sequence !== revealSequence) return false;
+      updateRelated();
+      return loaded;
+    }
+    return true;
   }
 
   // Reopening an activity begins with its flow guidance collapsed.
@@ -205,16 +215,17 @@
   reduced.addEventListener('change', () => {
     if (reduced.matches) zoomAnimation?.cancel();
   });
-  const selectStation = (event, station) => {
+  const selectStation = async (event, station) => {
     if (!station || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     const searchPreview = home?.querySelector('[data-find-preview]');
     if (searchPreview) searchPreview.hidden = true;
     if (location.hash !== '#' + station.id) history.pushState(null, '', '#' + station.id);
-    reveal();
+    const loading = reveal();
     if (home && matchMedia('(max-width: 839px)').matches && sidebar.contains(event.target)) {
       panel.scrollIntoView({block: 'start', behavior: 'instant'});
     }
+    if (!await loading || current !== station) return;
     const heading = details.find(item => !item.hidden)?.querySelector('h2');
     if (home && heading) heading.dispatchEvent(new Event('process:navigation-highlight', {bubbles: true}));
   };
@@ -300,12 +311,13 @@
         sidebar.scrollTop = saved.sidebarScroll;
       }
     });
-    home.addEventListener('playbook:activate', ({detail}) => {
+    home.addEventListener('playbook:activate', async ({detail}) => {
       const station = stationByKey.get(detail.estacao);
       if (!station) return;
       setSidebar(true);
       if (location.hash !== '#' + station.id) history.pushState(null, '', '#' + station.id);
-      reveal();
+      const loaded = await reveal();
+      if (!loaded || current !== station) return;
       const card = details.find(item => item.dataset.stationDetail === detail.estacao);
       const block = detail.bloco && [...card.querySelectorAll('[id]')].find(item => item.id.endsWith('-' + detail.bloco));
       const activity = detail.atividade && [...card.querySelectorAll('[data-search-activity]')]
@@ -367,11 +379,12 @@
       }
       const link = event.target.closest('[data-map-select]');
       if (link) {
-        selectStation(event, stationByKey.get(link.dataset.mapSelect));
-        if (event.defaultPrevented) {
-          selection.querySelector('[data-station-detail]:not([hidden]) [data-map-clear]')
+        const station = stationByKey.get(link.dataset.mapSelect);
+        const selectionTask = selectStation(event, station);
+        if (event.defaultPrevented) selectionTask.then(() => {
+          if (current === station) selection.querySelector('[data-station-detail]:not([hidden]) [data-map-clear]')
             ?.focus({preventScroll: true});
-        }
+        });
       } else if (event.target.closest('[data-map-clear]')) {
         returnToIndex();
       }
