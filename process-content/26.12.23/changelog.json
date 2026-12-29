@@ -1,0 +1,18 @@
+{
+  "title": "Discovery: critérios de conclusão, ciclos de aprendizado e rastreabilidade",
+  "summary": "Piloto de revisão das quatro atividades de Descobrir Solução, sem alterar as demais macroatividades.",
+  "motivation": "Tornar a leitura operacional mais clara e evitar redundâncias e gates intermediários.",
+  "highlights": [
+    "D.1: reúso de evidências e tratamento de continuidade, investigação, adiamento ou descarte.",
+    "D.2: hipóteses na Solução e Experimento como subtarefa genérica; comparação proporcional.",
+    "D.3: critérios de encaminhamento e retorno à compreensão do problema quando necessário.",
+    "D.4: critérios por decisão, PRD funcional e não funcional, Épico ligado à Iniciativa e à Solução e handoff a Analisar e Projetar."
+  ],
+  "impacts": [
+    "IDs, papéis, ganho Jataí, jornadas e versões históricas preservados.",
+    "Critérios indexados como blocos de conteúdo em cada atividade; sem automação de decisão ou mudança de workflow Jira."
+  ],
+  "transition": [
+    "Revisão candidata para avaliação; não promover a versão vigente."
+  ]
+}
