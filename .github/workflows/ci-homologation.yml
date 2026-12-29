@@ -5,6 +5,11 @@ on:
     paths:
       - '.github/workflows/ci-homologation.yml'
       - 'tools/ci_homologate.py'
+      - 'tools/build_journey_site.py'
+      - 'tools/process_studio/releases.py'
+      - 'tools/process_studio/catalog.py'
+      - 'tools/process_studio/preview.py'
+      - '.github/actions/prepare-ci/action.yml'
   workflow_dispatch:
 
 permissions:
@@ -14,6 +19,8 @@ jobs:
   measure:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    env:
+      LIVING_STUDIO_RENDER_WORKERS: '2'
     strategy:
       fail-fast: false
       matrix:

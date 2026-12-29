@@ -1,5 +1,7 @@
 """Resolve publication and journey references without changing editorial sources."""
+from concurrent.futures import ProcessPoolExecutor
 from datetime import date
+import multiprocessing
 from html import escape
 from html.parser import HTMLParser
 import json
@@ -130,6 +132,21 @@ def historical_notice(registry, reader, page, anchors):
         f'<a class="release-notice-action" data-document-navigation href="{target}">Acessar versão vigente <span aria-hidden="true">→</span></a>'
         '<button type="button" class="release-notice-close" aria-label="Dispensar aviso de versão anterior">×</button></aside>'
     )
+
+
+# Workers inherit the already validated, journey-linked registry on POSIX.
+# They never write to the output directory or share mutable reader state.
+_render_registry = None
+
+
+def _init_render_worker(registry):
+    global _render_registry
+    _render_registry = registry
+
+
+def _render_version(task):
+    version, relationship_map = task
+    return _render_registry.readers[version].render_bundle(relationship_map=relationship_map)
 
 
 class Registry:
@@ -269,6 +286,10 @@ class Registry:
         if models is None:
             models = self._comparison_models = {}
 
+        rendered = getattr(self, "_comparison_html", None)
+        if rendered is None:
+            rendered = self._comparison_html = {}
+
         versions_list = list(self.readers.keys())
         cards = []
         for v, other in self.readers.items():
@@ -293,6 +314,8 @@ class Registry:
                 if cache_key not in models:
                     models[cache_key] = comparison_model(self, previous, v, page)
                 model = models[cache_key]
+                if cache_key not in rendered:
+                    rendered[cache_key] = render_comparison_html(model)
 
             if not headline and model:
                 c = model["counts"]
@@ -343,7 +366,7 @@ class Registry:
                 details_html = (
                     f'<details class="cl-release-details">'
                     f'<summary>Ver alterações ({c["total"]})</summary>'
-                    f'{render_comparison_html(model)}'
+                    f'{rendered[cache_key]}'
                     '</details>'
                 )
             else:
@@ -434,10 +457,37 @@ class Registry:
             stylesheets=("changelog.css",), scripts=("changelog.js",),
         )
 
-    def render(self, *, relationship_map=False):
+    def _render_bundles(self, relationship_map, workers):
+        if workers <= 1 or len(self.readers) <= 1 or "fork" not in multiprocessing.get_all_start_methods():
+            for reader in self.readers.values():
+                yield reader.render_bundle(relationship_map=relationship_map)
+            return
+        # Semantic comparison models are shared across version history pages.
+        # Compute them once before forking so each worker inherits the same
+        # immutable inputs instead of recalculating every comparison.
+        from tools.process_studio.changes import comparison_model, render_comparison_html
+        self._comparison_models = {}
+        self._comparison_html = {}
+        page = self.readers[self.current].index.with_name("historico.html")
+        for version, row in self.rows.items():
+            if previous := row.get("previousVersion"):
+                key = (previous, version)
+                model = comparison_model(self, previous, version, page)
+                self._comparison_models[key] = model
+                self._comparison_html[key] = render_comparison_html(model)
+        tasks = [(version, relationship_map) for version in self.readers]
+        # Explicit fork is opt-in only for the single-threaded CLI build.
+        # Map preserves release ordering; child exceptions block publication.
+        with ProcessPoolExecutor(max_workers=min(workers, len(tasks)),
+                                 mp_context=multiprocessing.get_context("fork"),
+                                 initializer=_init_render_worker, initargs=(self,)) as pool:
+            for version, result in zip(self.readers, pool.map(_render_version, tasks)):
+                self.readers[version].files = result[1]
+                yield result
+
+    def render(self, *, relationship_map=False, workers=1):
         files, assets = {}, set()
-        for reader in self.readers.values():
-            _, bundle, static = reader.render_bundle(relationship_map=relationship_map)
+        for _, bundle, static in self._render_bundles(relationship_map, workers):
             if files.keys() & bundle.keys():
                 raise ValueError("Rotas duplicadas no registro")
             files.update(bundle)

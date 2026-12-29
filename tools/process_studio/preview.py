@@ -2,7 +2,7 @@
 
 import argparse
 import json
-from functools import cache
+from functools import cache, lru_cache
 from hashlib import sha256
 from html import escape
 from tools.studio_navigation import FAVICON, favicon_link, studio_header, theme_button
@@ -233,8 +233,14 @@ def segment(value):
     return value
 
 
+@lru_cache(maxsize=32768)
+def _relative_href(parent, target):
+    # Pure path projection: pages in the same directory share the result.
+    return escape(relpath(target, parent), quote=True)
+
+
 def href(page, target):
-    return escape(relpath(target, page.parent), quote=True)
+    return _relative_href(page.parent, target)
 
 
 @cache

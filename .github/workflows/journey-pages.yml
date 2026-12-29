@@ -22,6 +22,7 @@ jobs:
     timeout-minutes: 10
     env:
       PYTHONUNBUFFERED: '1'
+      LIVING_STUDIO_RENDER_WORKERS: '2'
     outputs:
       profile: ${{ steps.plan.outputs.profile }}
       matrix: ${{ steps.plan.outputs.matrix }}

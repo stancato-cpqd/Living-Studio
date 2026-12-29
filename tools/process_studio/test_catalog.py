@@ -1,5 +1,8 @@
 """Independent process families, exercised with temporary fictitious sources."""
 from contextlib import chdir
+from io import BytesIO
+import multiprocessing
+from zipfile import ZipFile
 import json
 import subprocess
 from pathlib import Path, PurePosixPath
@@ -97,6 +100,27 @@ class CatalogTests(unittest.TestCase):
         catalog = ProcessCatalog(self.path)
         self.assertEqual(catalog.registries["emprestimos"].current, "26.12.1")
         self.assertEqual(catalog.registries["eventos"].current, "26.12.0")
+
+    @unittest.skipUnless("fork" in multiprocessing.get_all_start_methods(), "POSIX render workers")
+    def test_parallel_render_preserves_all_routes_and_content(self):
+        def render(workers):
+            catalog = ProcessCatalog(self.path)
+            # Include a semantic journey reference before rendering histories.
+            context = {"processId": "eventos", "processVersion": "26.12.0"}
+            scenario = {"id": "example", "title": "Example", "beats": [{"id": "b", "kind": "dialogue"}]}
+            link = self.root / "parallel-link.json"
+            write(link, {**context, "scenes": [{"beatId": "b", "activityId": "ENTRAR",
+                                               "artifactIds": ["PEDIDO"]}]})
+            resolve_scene_links(link, scenario, catalog, PurePosixPath("journeys/example.html"))
+            files, assets = catalog.render(relationship_map=True, workers=workers)
+            # ZIP timestamps are generated at build time; compare entry contents.
+            for route, value in list(files.items()):
+                if route.suffix == ".zip":
+                    with ZipFile(BytesIO(value)) as archive:
+                        files[route] = [(name, archive.read(name)) for name in archive.namelist()]
+            return files, assets
+
+        self.assertEqual(render(1), render(2))
 
     def test_two_process_build_catalog_history_and_publication(self):
         output = self.root / "site"
