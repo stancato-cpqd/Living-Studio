@@ -110,7 +110,10 @@ def build(source, output, *, process_source=None, map_profile=None, process_rele
                 (staged / "runtime-process.mjs").write_bytes(
                     (ROOT / "tools/process_studio/runtime-process.mjs").read_bytes())
             with build_phase("process-render"):
-                files, assets = readers.render(relationship_map=preview_relationship_map)
+                workers = int(os.getenv("LIVING_STUDIO_RENDER_WORKERS", "1"))
+                if not 1 <= workers <= 4:
+                    raise ValueError("LIVING_STUDIO_RENDER_WORKERS deve estar entre 1 e 4")
+                files, assets = readers.render(relationship_map=preview_relationship_map, workers=workers)
             with build_phase("write-process-files"):
                 write_process_files(staged, files, extra_assets=assets)
             if preview_relationship_map:

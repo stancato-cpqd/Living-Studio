@@ -75,3 +75,29 @@ Os testes unitários de autoria também integram o gate crítico.
 ### Homologação instrumental (#170)
 
 O workflow separado `ci-homologation.yml` executa dez gates reais e não publica nada. Em checkouts descartáveis, commits locais de whitespace simulam documentação, UI, dados, mudanças mistas e alto risco; o diff real seleciona perfis candidato/sombra. O resumo separa gate, preparação e tempo até o gate, registra mediana/p95 (nearest rank) e não confunde tempo da regressão complementar com o gate. A configuração é intencionalmente sintética: não substitui evidência de equivalência em mudanças semânticas e a regressão normal do PR. Não ativa a variável global automaticamente. O build registra tempos parciais com `LIVING_STUDIO_BUILD_TIMINGS=1`.
+
+### Renderização concorrente e preparação do Chromium (#170)
+
+A compilação continua integral: o CI usa dois processos de renderização
+(`LIVING_STUDIO_RENDER_WORKERS=2`), após carregar/validar todas as versões e
+resolver as referências de jornadas. As comparações históricas e seus HTMLs
+são calculados uma única vez por par de versões; o pai verifica colisões,
+aplica os avisos históricos e grava o artefato completo. Não há cache de
+site em disco, nem reuso entre commits. Links relativos usam memoização
+limitada ao processo Python. A contenção de links clássicos compara componentes
+de caminhos normalizados com raízes pré-calculadas, sem reconstruir ancestrais
+para cada link; as regras de navegação permanecem as mesmas. O modo sequencial permanece padrão e é usado
+em plataformas sem `fork`; os workers só são ativados no CLI de build
+isolado. Erros de renderização continuam bloqueantes.
+
+O preparo Chromium tenta abrir o browser já disponível antes de reinstalar;
+em caso de falha mantém o fallback completo. WebKit conserva o preparo
+integral. O resumo da homologação registra seis fases do build, mediana/p95
+e quantas amostras ficaram em até 60 s, tanto do gate preparado quanto do
+tempo desde o primeiro passo (checkout + setup + gate, sem fila). O modo
+sombra, required checks e regressão complementar não mudam.
+
+A comparação serial/paralela inclui as rotas e conteúdos (ZIP por entradas,
+ignorando timestamps) e referências semânticas entre duas famílias
+fictícias. As dez simulações de whitespace continuam medindo seleção e
+custo, não equivalência semântica nem a duração da pipeline completa.

@@ -3,6 +3,7 @@ import argparse
 import json
 import math
 import os
+import re
 from pathlib import Path
 import statistics
 import subprocess
@@ -49,8 +50,34 @@ def measure(case, output, job_started, prepared):
     site = output.parent / "benchmark-site"
     begin = time.monotonic()
     env = dict(os.environ, LIVING_STUDIO_BUILD_TIMINGS="1")
-    subprocess.run([sys.executable, "tools/ci_pipeline.py", "critical",
-                    str(site), "--base", base], env=env, check=True)
+    phases = {}
+    measuring_build = False
+    build_command = f"+ {sys.executable} tools/build_journey_site.py --output {site} --registry process-content/releases.json"
+    with subprocess.Popen([sys.executable, "-u", "tools/ci_pipeline.py", "critical",
+                           str(site), "--base", base], env=env,
+                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                          text=True) as process:
+        for line in process.stdout:
+            print(line, end="", flush=True)
+            # Unit tests also emit build timings; only collect the explicit site build.
+            if line.strip() == build_command:
+                measuring_build = True
+                continue
+            if line.startswith("CI duration:"):
+                measuring_build = False
+            if not measuring_build:
+                continue
+            if match := re.fullmatch(r"Build phase ([\w-]+): ([0-9.]+)s", line.strip()):
+                name, seconds = match.groups()
+                if name in phases:
+                    raise RuntimeError(f"Repeated build phase: {name}")
+                phases[name] = float(seconds)
+        if process.wait():
+            raise subprocess.CalledProcessError(process.returncode, process.args)
+    expected_phases = {"load-process-catalog", "journey-build", "runtime-data", "process-render",
+                       "write-process-files", "relationship-map", "finalize-site"}
+    if phases.keys() != expected_phases:
+        raise RuntimeError(f"Missing or unexpected build phases: {phases}")
     gate = time.monotonic() - begin
     after_gate = time.time()
     # Validate the new current-artifact subset once; full and other selected
@@ -65,6 +92,7 @@ def measure(case, output, job_started, prepared):
         "gate_seconds": round(gate, 2), "setup_seconds": round(prepared - job_started, 2),
         "through_gate_seconds": round(after_gate - job_started, 2),
         "targeted_artifact_tested": case == "data-artifact",
+        "build_phases": phases,
     }, indent=2))
 
 
@@ -81,6 +109,13 @@ def summarize(folder):
     for key in ("gate_seconds", "through_gate_seconds"):
         vals = sorted(r[key] for r in rows)
         print(f"\n- {key}: median={statistics.median(vals):.2f}s; p95={vals[math.ceil(.95 * len(vals)) - 1]:.2f}s (nearest rank)")
+    print("\n| Fase do build | Mediana (s) | P95 (s) |")
+    print("|---|---:|---:|")
+    for phase in sorted(rows[0]["build_phases"]):
+        vals = sorted(row["build_phases"][phase] for row in rows)
+        print(f"| {phase} | {statistics.median(vals):.2f} | {vals[math.ceil(.95 * len(vals)) - 1]:.2f} |")
+    print(f"\n- Gate <=60s: {sum(r['gate_seconds'] <= 60 for r in rows)}/{len(rows)}")
+    print(f"- Até gate <=60s: {sum(r['through_gate_seconds'] <= 60 for r in rows)}/{len(rows)}")
     print("\nMeasurements include only the critical path to the gate, not complementary groups, merge, deployment or queue. Synthetic whitespace diffs test selection, not semantic equivalence. Production protection and rollout remain independent.")
 
 

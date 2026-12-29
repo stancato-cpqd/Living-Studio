@@ -51,13 +51,17 @@ runs:
         # Chromium-only jobs normally have native libraries in the hosted image.
         # Fall back to the full installation on any failed install or launch.
         if [[ "$BROWSERS" == chromium ]]; then
-          if ! python -m playwright install chromium || ! check_browsers; then
-            python -m playwright install --with-deps chromium
+          # A verified cache hit needs neither download nor a second launch.
+          if ! check_browsers; then
+            if ! python -m playwright install chromium || ! check_browsers; then
+              python -m playwright install --with-deps chromium
+              check_browsers
+            fi
           fi
         else
           python -m playwright install --with-deps $BROWSERS
+          check_browsers
         fi
-        check_browsers
         if [[ " $BROWSERS " == *" chromium "* ]]; then
           echo "CHROMIUM_PATH=$(python -c 'from playwright.sync_api import sync_playwright; p = sync_playwright().start(); print(p.chromium.executable_path); p.stop()')" >> "$GITHUB_ENV"
         fi
