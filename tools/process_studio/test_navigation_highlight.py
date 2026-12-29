@@ -379,6 +379,7 @@ class NavigationHighlightTests(unittest.TestCase):
                         page.add_init_script("localStorage.setItem('living-studio.onboarding.process.v1', 'seen')")
                         page.route("https://test.invalid/**", serve)
                         for theme in ("light", "dark"):
+                            page.emulate_media(reduced_motion="no-preference")
                             page.goto(url)
                             page.evaluate("(theme) => { localStorage.setItem('living-studio.appearance', theme); document.documentElement.dataset.sgTheme = theme; }", theme)
                             layer = page.locator("[data-map-mascots]")
@@ -386,6 +387,17 @@ class NavigationHighlightTests(unittest.TestCase):
                             ai = layer.locator('[data-map-mascot="ai-assisted"]')
                             toggle = page.locator("[data-mascots-toggle]")
                             pause = page.locator("[data-mascots-pause]")
+                            # Opening or reloading the map starts with the characters off,
+                            # even when the browser permits animation.
+                            expect(layer).to_be_hidden()
+                            expect(bee).to_be_hidden()
+                            expect(ai).to_be_hidden()
+                            expect(toggle).to_have_attribute("aria-pressed", "false")
+                            expect(pause).to_be_disabled()
+                            expect(page.locator(".mascot-visit-jatai, .mascot-visit-ai-assisted")).to_have_count(0)
+                            page.emulate_media(reduced_motion="reduce")
+                            toggle.click()
+                            expect(toggle).to_have_attribute("aria-pressed", "true")
                             expect(bee).to_be_visible()
                             expect(ai).to_be_visible()
                             # A smaller robot image keeps the same accessible 44px+ hit target.
@@ -461,6 +473,11 @@ class NavigationHighlightTests(unittest.TestCase):
                             frozen = bee.get_attribute("style")
                             page.wait_for_timeout(200)
                             self.assertEqual(frozen, bee.get_attribute("style"))
+                            toggle.click()
+                            expect(layer).to_be_hidden()
+                            expect(toggle).to_have_attribute("aria-pressed", "false")
+                            expect(pause).to_be_disabled()
+                            expect(page.locator(".mascot-visit-jatai, .mascot-visit-ai-assisted")).to_have_count(0)
                             page.emulate_media(reduced_motion="reduce")
                         browser.close()
 
