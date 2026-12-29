@@ -28,13 +28,17 @@ def validate_raci(model, profile):
         if activity not in activities:
             invalid(path, "atividade ou contexto desconhecido")
         text_at(note, path)
-    consulted = object_at(profile.get("consulted", {}), "/raci/consulted")
-    for activity, members in consulted.items():
-        if (activity not in activities or not isinstance(members, list)
-                or any(not isinstance(role, str) or role not in roles or role == accountable[activity] for role in members)
-                or len(set(members)) != len(members)):
-            invalid(f"/raci/consulted/{activity}", "papéis consultados inválidos")
-    return {"accountable": accountable, "notes": notes, **({"consulted": consulted} if consulted else {})}
+    result = {"accountable": accountable, "notes": notes}
+    for field in ("consulted", "informed"):
+        values = object_at(profile.get(field, {}), "/raci/" + field)
+        for activity, members in values.items():
+            if (activity not in activities or not isinstance(members, list)
+                    or any(not isinstance(role, str) or role not in roles or (field == "consulted" and role == accountable[activity]) for role in members)
+                    or len(set(members)) != len(members)):
+                invalid(f"/raci/{field}/{activity}", "papéis inválidos")
+        if values:
+            result[field] = values
+    return result
 
 
 def mark(code, label, *, filled=False):
@@ -68,6 +72,8 @@ def matrix_body(reader):
                 marks.append(mark("R*" if conditional else "R", "Executa sob condição" if conditional else "Executa"))
             if role in reader.raci_consulted.get(aid, ()) and role not in focus["executors"]:
                 marks.append(mark("C*", "Consultado conforme necessidade"))
+            if role in getattr(reader, "informed", {}).get(aid, []):
+                marks.append(mark("I", "Informado"))
             cells.append(f'<td>{"".join(marks)}</td>')
         note = f'<small>{escape(notes[aid])}</small>' if aid in notes else ""
         return (f'<tr id="raci-{escape(aid, quote=True)}"><th scope="row">'
@@ -88,10 +94,9 @@ def matrix_body(reader):
         f'<div><dt>{mark("R", "R")}</dt><dd>Executa</dd></div>'
         f'<div><dt>{mark("R*", "R*")}</dt><dd>Executa sob condição</dd></div>'
         '</dl>'
-        + ('<p class="raci-note">C* = consultado conforme necessidade nas atividades com perfil explícito; I e demais C estão a definir.</p>'
-           if reader.raci_consulted else '<p class="raci-note">C (consultado) e I (informado) estão a definir.</p>')
-        +
-        f'<details class="raci-roles"><summary>Papéis da matriz</summary><ul>{"".join(role_links)}</ul></details>'
+        + ('<p class="raci-note">C* = consultado conforme necessidade; I = informado, quando definidos no perfil.</p>'
+           if getattr(reader, "informed", {}) else '<p class="raci-note">C* = consultado conforme necessidade nas atividades com perfil explícito; I e demais C estão a definir.</p>' if reader.raci_consulted else '<p class="raci-note">C (consultado) e I (informado) estão a definir.</p>')
+        + f'<details class="raci-roles"><summary>Papéis da matriz</summary><ul>{"".join(role_links)}</ul></details>' 
         '<p class="raci-scroll-hint">Deslize a tabela para ver todos os papéis.</p>'
         '<div class="raci-scroll" role="region" aria-label="Tabela da matriz RACI" tabindex="0">'
         '<table class="raci-table" aria-describedby="raci-intro"><thead>'
