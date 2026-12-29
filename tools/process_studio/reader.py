@@ -942,8 +942,9 @@ class ProcessReader:
         return badge_context([{**row, "responsibility": LABELS.get(kind, kind)}
                               for kind, rows in groups.items() for row in rows])
 
-    def artifact_result_activities(self, route, artifact, *, input_only=False):
+    def artifact_result_activities(self, route, artifact, *, input_only=False, grouped=False):
         rows = []
+        phase_rows = defaultdict(list)
         key = artifact["id"]
         for aid in dict.fromkeys(i["atividade_id"] for i in artifact.get("interacoes", [])):
             focus = self.focus_activity(aid)
@@ -954,6 +955,8 @@ class ProcessReader:
                                              result_text=not input_only, input_text=input_only)
             if not actions:
                 continue
+            macro = next((m for m, row in self.macro_index.items()
+                          if any(a["atividade_id"] == aid for a in row["subatividades"])), None)
             assignments = []
             for rid in self.roles:
                 groups = self.result_responsibilities(rid, aid, key, input_only=input_only)
@@ -962,8 +965,6 @@ class ProcessReader:
                 role = self.roles[rid]["nome"]
                 # For the artifact fiche, the role link opens the same role profile
                 # when inside the map reader, and its formal page otherwise.
-                macro = next((m for m, row in self.macro_index.items()
-                              if any(a["atividade_id"] == aid for a in row["subatividades"])), None)
                 context = f' data-role-macro="{escape(macro, quote=True)}"' if macro else ""
                 if input_only:
                     context += self.profile_badge_context(groups)
@@ -976,8 +977,16 @@ class ProcessReader:
                 f'<p class="focus-profile-empty">Responsável não especificado na operação.</p>'
                 f'<span class="artifact-actions">{actions}</span>')
             attribute = "data-input-activity" if input_only else "data-result-activity"
-            rows.append(f'<li class="artifact-profile-activity focus-profile-activity" {attribute}="{escape(aid, quote=True)}">'
-                        f'{self.activity_link(route, aid)}{detail}</li>')
+            row = (f'<li class="artifact-profile-activity focus-profile-activity" {attribute}="{escape(aid, quote=True)}">'
+                   f'{self.activity_link(route, aid)}{detail}</li>')
+            rows.append(row)
+            if grouped:
+                phase_rows[macro].append(row)
+        if grouped and rows:
+            return "".join(
+                f'<section class="artifact-fiche-phase"><h4>{escape(self.macros[macro]["nome"] if macro in self.macros else "Outras atividades")}</h4>'
+                f'<ul class="focus-profile-activities">{"".join(group)}</ul></section>'
+                for macro, group in phase_rows.items())
         return '<ul class="focus-profile-activities">' + "".join(rows) + '</ul>' if rows else (
             "" if input_only else '<p class="focus-profile-empty">Sem atividade de geração ou transformação prevista.</p>')
 
@@ -1007,6 +1016,42 @@ class ProcessReader:
                 f' — {escape(item["contribuicao"])}</li>' for item in artifact.get("papeis", []))
             def items(values):
                 return f"<ul>{values}</ul>" if values else ""
+            if in_dialog:
+                def fiche_section(title, content):
+                    return (f'<section class="artifact-fiche-section"><h3>{escape(title)}</h3>'
+                            f'{content}</section>') if content else ""
+
+                general = (
+                    fiche_section("Conteúdo mínimo", text_list(artifact.get("conteudo_minimo", [])))
+                    + fiche_section("Critérios de suficiência", text_list(artifact.get("criterios_suficiencia", [])))
+                    + self.profile_disclosure("Aplicabilidade", paragraph(artifact.get("aplicabilidade")))
+                    + self.profile_disclosure("Representação na fonte formal" if mapping else "Representação",
+                                              paragraph(artifact.get("representacoes")))
+                    + mapping + provenance
+                )
+                process = (
+                    fiche_section("Onde é gerado ou transformado", self.artifact_result_activities(route, artifact, grouped=True))
+                    + fiche_section("Onde é entrada", self.artifact_result_activities(route, artifact, input_only=True, grouped=True))
+                    + self.profile_disclosure("Vínculos e participações completos",
+                        items(role_rows) + items(activities) + artifact_condition_legend(activities))
+                    + self.profile_disclosure("Regras de exceção", items(exceptional))
+                )
+                references = (
+                    fiche_section("Fonte oficial sugerida", paragraph(artifact.get("fonte_oficial_sugerida", {}).get("orientacao")))
+                    + fiche_section("Artefatos relacionados", items(related))
+                    + guides + self.journey_backlinks(route, self.journey_artifacts.get(key))
+                    + flow_backlinks(self, route, "artifact", key)
+                )
+                # Only the contextual popup is reorganized. The canonical reader,
+                # links, tooltips and formal content retain their existing markup.
+                panels = "".join(
+                    f'<div class="artifact-fiche-panel" data-artifact-panel="{tab}" data-tab-label="{title}">{content}</div>'
+                    for tab, title, content in (("overview", "Visão geral", general),
+                                                ("process", "No processo", process),
+                                                ("references", "Referências", references))
+                    if content)
+                return ('<div class="focus-profile artifact-fiche" data-artifact-fiche>'
+                        + paragraph(artifact.get("finalidade")) + panels + '</div>')
             more = (
                 self.profile_disclosure("Conteúdo mínimo", text_list(artifact.get("conteudo_minimo", [])))
                 + self.profile_disclosure("Critérios de suficiência", text_list(artifact.get("criterios_suficiencia", [])))
@@ -1481,4 +1526,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
