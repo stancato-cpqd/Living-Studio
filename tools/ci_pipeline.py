@@ -222,7 +222,7 @@ def run(group, site):
         raise ValueError(f"Compile as fixtures históricas: build-historical {historical}")
     if group == "contracts":
         modules = sorted(p.stem for p in (ROOT / "tools/process_studio").glob("test_*.py")
-                         if p.stem not in BROWSER_MODULES)
+                         if p.stem not in BROWSER_MODULES and p.stem != "test_create_preview_browser")
         py("-m", "unittest", "tools.test_ci_pipeline", *("tools.process_studio." + m for m in modules))
         py("tools/test_visual_composition.py")
     elif group == "process-author":
