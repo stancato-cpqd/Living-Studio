@@ -263,11 +263,11 @@ class CreatePreviewBrowserTests(unittest.TestCase):
                             page.get_by_role("button", name="Validar minuta", exact=True).click()
                             validation = page.get_by_role("dialog", name="Validar minuta")
                             expect(validation.get_by_role("heading", name="Pacote candidato validado")).to_be_visible(timeout=120000)
-                            expect(validation.get_by_role("button", name="Baixar ZIP validado")).to_be_enabled()
+                            expect(validation.get_by_role("link", name="Baixar ZIP validado")).to_be_visible()
                             if screenshots := os.getenv("CREATE_SCREENSHOTS"):
                                 page.screenshot(path=str(Path(screenshots) / "create-validation-success.png"))
                             validation.get_by_label("Versão proposta").fill("99.12.999999")
-                            expect(validation.get_by_role("button", name="Baixar ZIP validado")).to_have_count(0)
+                            expect(validation.get_by_role("link", name="Baixar ZIP validado")).to_have_count(0)
                             validation.press("Escape")
                             expect(validation).not_to_be_visible()
                         page.close()
