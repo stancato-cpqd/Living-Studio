@@ -32,6 +32,42 @@ class ActiveCatalogTests(unittest.TestCase):
 
 
 
+    def test_revision_23_raci_notes_are_responsibilities_not_execution_guidance(self):
+        from html import unescape
+        import re
+        from tools.process_studio.playbook import phase_detail
+        from tools.process_studio.classic import activity_html
+
+        catalog = ProcessCatalog(ROOT / "process-content/releases.json")
+        reader = next((family.readers["26.12.23"] for family in catalog.registries.values()
+                       if "26.12.23" in family.readers), None)
+        if reader is None:
+            self.skipTest("Revision 26.12.23 not active")
+        # Two mixed notes retain only their responsibility-bearing sentence.
+        self.assertEqual(set(reader.raci_notes), {
+            "I.3", "V.5", "A.2", "P.1", "P.3", "P.4", "S.1", "S.5", "R.2", "R.3", "R.5",
+        })
+        self.assertEqual(reader.raci_notes["A.2"], "AR ou DEV podem registrar tarefas técnicas quando competentes e autorizados.")
+        self.assertEqual(reader.raci_notes["R.3"], "A avaliação de QA não é autorização de disponibilização.")
+        for position, (macro_id, macro) in enumerate(reader.macro_index.items(), 1):
+            mapped = phase_detail(reader, macro_id, position, len(reader.macros))
+            for record in macro["subatividades"]:
+                aid = record["atividade_id"]
+                with self.subTest(activity=aid):
+                    orientation_id, = [key for key in record["conteudo_bloco_ids"]
+                                       if key.endswith("-ORIENTACAO-" + aid.replace(".", "-"))]
+                    guidance = reader.blocks[orientation_id]["texto"]
+                    self.assertNotIn(guidance, reader.raci_notes.get(aid, ""))
+                    classic = activity_html(reader, reader.section_pages[macro["secao_id"]], record)
+                    part = mapped.split(f'data-search-activity="{aid}"', 1)[1].split('data-search-activity=', 1)[0]
+                    for body in (classic, part):
+                        # The canonical guidance remains available under Orientações,
+                        # without a second complete paragraph in the responsibilities.
+                        before, after = body.split("Orientações", 1)
+                        self.assertNotIn(guidance, unescape(re.sub(r"<[^>]+>", "", before)))
+                        self.assertIn(orientation_id, after)
+                        self.assertIn(guidance, unescape(re.sub(r"<[^>]+>", "", after)))
+
     def test_inline_secondary_projection_preserves_essential_roles_and_directions(self):
         from tools.process_studio.activity_focus import inline_activity_groups
         from tools.process_studio.playbook import phase_detail

@@ -486,7 +486,12 @@ html[data-sg-theme] .compact-badge .artifact-action-alternative {
 /* One sequence for essential items, the disclosure and secondary items.
    The hidden attribute must win over the inline-flex badge declarations. */
 [data-inline-secondary][hidden] { display: none !important; }
-.inline-more-item { list-style: none; display: flex; align-items: center; padding: 0; margin: 0; }
+/* Override the regular artifact row's two-column grid: a disclosure has
+   just one button and must reserve its full width in the wrapping flex list. */
+.inline-more-item, .artifact-flow > .inline-more-item {
+  list-style: none; display: flex; align-items: center; flex: 0 0 auto;
+  max-width: 100%; padding: 0; margin: 0;
+}
 .inline-more {
   display: inline-flex; align-items: center; justify-content: center;
   min-height: 44px; max-width: 100%; padding: 4px 8px;
