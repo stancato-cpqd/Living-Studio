@@ -8,8 +8,8 @@ import re
 import tempfile
 import zipfile
 from pathlib import Path
-from revision import reconcile
-from projections import detailed_graph,diagram_for,relevance_profile,flow_profile,validate_ci
+from revision import reconcile, reconcile_governance, NATIVE_GOVERNANCE, deletion_reference_check
+from projections import detailed_graph,diagram_for,relevance_profile,flow_profile,validate_ci,macro_bpmn,flow_policy_sections
 from tools.process_studio.reader import ProcessReader
 from tools.process_studio.preview import write_preview
 from tools.process_studio.adapter import read_process
@@ -69,7 +69,9 @@ def compile_model(model, version, snapshot=None):
     types = {}
     for r in cats["artifacts"]:
         d=r["details"]; aid=r["id"]
-        artifact={"id":aid,"nome":r["name"],"finalidade":d.get("finalidade") or r["description"],"descricao":r["description"],"conteudo_minimo":d.get("conteudo_minimo",[]),"criterios_suficiencia":d.get("criterios_suficiencia",[]),"template_ids":d.get("templateIds",[]),"referencia_ids_externas":d.get("referenceIds",[]),"relacionamentos":[{"artefato_id":x} for x in d.get("relatedArtifactIds",[])],"representacoes":d.get("representacoes",[]),"observacoes":d.get("observacoes",""),"papeis":[],"interacoes":[]}
+        artifact={"id":aid,"nome":r["name"],"finalidade":d.get("finalidade",r["description"]),"descricao":r["description"],"conteudo_minimo":d.get("conteudo_minimo",[]),"criterios_suficiencia":d.get("criterios_suficiencia",[]),"template_ids":d.get("templateIds",[]),"referencia_ids_externas":d.get("referenceIds",[]),"relacionamentos":[{"artefato_id":x} for x in d.get("relatedArtifactIds",[])],"representacoes":d.get("representacoes",[]),"observacoes":d.get("observacoes",""),"papeis":[],"interacoes":[]}
+        for key in ("tipo","escopo","aplicabilidade","referencias_processo"):
+            if d.get(key): artifact[key]=d[key]
         if d.get("categoryId"): artifact["categoria_id"]=d["categoryId"]
         types[aid]=d.get("classification") or "outro"
         artifacts[aid]=artifact
@@ -125,42 +127,36 @@ def compile_model(model, version, snapshot=None):
     catalog["fluxo_principal_mapa"]={"etapas":[{"macroatividade_id":m["id"]} for m in catalog["macroatividades"] if m["natureza"]!="habilitacao"],"apoio":[m["id"] for m in catalog["macroatividades"] if m["natureza"]=="habilitacao"]}
     catalog["transicoes_macroatividades"]=pairs
     catalog["grafo_execucao"]={"schema_version":1,"relacoes":relations}
-    # Governance records are retained in formal text, with their stable IDs in the authoring sidecar.
-    for key in ("glossary","playbooks","guidelines","risks","opportunities","indicators","criteria","policies"):
-        if not rows(key): continue
-        sec=section("governance-"+key,{"glossary":"Glossário","playbooks":"Playbooks","guidelines":"Diretrizes","risks":"Riscos","opportunities":"Oportunidades","indicators":"Indicadores","criteria":"Critérios DoR e DoD","policies":"Políticas"}[key])
-        for r in rows(key):
-            block(sec,r["id"]+"name",r["name"],estilo="Heading2")
-            text="\n".join(f"{k}: {v if isinstance(v,str) else json.dumps(v,ensure_ascii=False)}" for k,v in r["fields"].items() if v)
-            bid=block(sec,r["id"]+"content",text)
-            if key=="glossary": semantic["glossario"].append({"id":r["id"],"termo":r["name"],"definicao":r["fields"].get("description",""),"bloco_id":bid,"secao_id":sec["id"]})
     structure["navegacao"]=[{"id":"NAV-01","titulo":"Processo","secao_ids":[s["id"] for s in structure["secoes"]]}]
     settings=fields("processSettings",pid)
-    source={"schema_version":"1.0.0","processo":{"id":pid,"nome":process["name"],"versao_proposta":version,"estado":"minuta_process_as_code_em_validacao","modelo_execucao":settings.get("modelo_execucao",""),"regra_transicao":settings.get("regra_transicao","")},"fontes":[],"estrutura":structure,"catalogo":catalog,"indices_semanticos":semantic,"historico_migracao":{},"recursos":{"imagens":[]}}
+    source={"schema_version":"1.0.0","processo":{"id":pid,"nome":process["name"],"versao_proposta":version,"estado":"minuta_process_as_code_em_validacao","modelo_execucao":settings.get("modelo_execucao") or process["description"],"regra_transicao":settings.get("regra_transicao","")},"fontes":[],"estrutura":structure,"catalogo":catalog,"indices_semanticos":semantic,"historico_migracao":{},"recursos":{"imagens":[]}}
+    reconcile_governance(source,model)
     add("process",source)
     add("artifact-types",{**legacy,"tipos":types})
     if acc or roles:
         ext("raci",validate_ci(model,source,{**versioned,"accountable":acc,"notes":notes}))
-    role_desc={r["id"]:r["details"].get("description") or r["description"] for r in cats["roles"] if r["details"].get("description") or r["description"]}
+    role_desc={r["id"]:r["details"].get("description",r["description"]) for r in cats["roles"] if r["details"].get("description",r["description"])}
     if role_desc: ext("role-profiles",{**versioned,"descriptions":role_desc})
     mappings={r["id"]:r["details"]["roleMapping"] for r in cats["roles"] if r["details"].get("roleMapping")}
     if mappings: add("role-map",{**versioned,"libraryVersion":"2.0","roles":mappings})
     if cats["enablers"]:
-        enablers=[]; guidance={}
+        enablers=[]; guidance={}; gains={}; methods=[]
         for r in cats["enablers"]:
             d=r["details"]
             enablers.append({"id":r["id"],"nome":r["name"],"descricao":r["description"],**{k:d.get(k) for k in ("proposito","capacidades","beneficios","indicadores","orientacao","icone","tom")}})
+            methods.extend({**m,"habilitador":r["id"]} for m in d.get("methods",[]))
         for target in associations:
-            ref={l["entityId"]:l["description"] for l in links(target,"enablers")}
-            if ref: guidance[target]=ref
-        add("enablers",{**legacy,"habilitadores":enablers,"orientacoes":guidance})
+            ref={l["entityId"]:l["description"] for l in links(target,"enablers") if l["description"]}
+            if ref: (gains if target in activity_ids else guidance)[target]=ref
+        add("enablers",{**legacy,"habilitadores":enablers,"orientacoes":guidance,"ganhos":gains,"orientacoes_processo":{}})
+        if methods: ext("enabler-methods",{**legacy,"metodos":methods})
     if cats["guides"]:
         categories=[{"id":r["id"],"title":r["name"]} for r in rows("guideCategories")]
         guides=[]
         for r in cats["guides"]:
             d=r["details"]; path=f"guides/{ident(r['id'])}/index.md"
-            files[prefix+path]=d.get("content") or r["content"]
-            guides.append({"id":r["id"],"title":r["name"],"summary":r["description"],"category":d.get("categoryId"),"content":path,"keywords":d.get("keywords",[]),"sources":d.get("sources",[]),"roleIds":d.get("roleIds",[]),"artifactIds":d.get("artifactIds",[])})
+            files[prefix+path]=d.get("content",r["content"])
+            guides.append({"id":r["id"],"title":r["name"],"summary":r["description"],"category":d.get("categoryId"),"content":path,"keywords":d.get("keywords",[]),"sources":d.get("sources",[]),"roleIds":d.get("roleIds",[]),"artifactIds":d.get("artifactIds",[]),**({"showFlow":d["showFlow"]} if "showFlow" in d else {})})
         add("guides",{"schemaVersion":1,**versioned,"categories":categories,"guides":guides})
     for aid in owners:
         for r in fields("operationClassification",aid).get("operations",[]): operation_classes[r["reference"]]=r["classification"]
@@ -188,7 +184,7 @@ def finish(model,version,files,source,oldflow,warnings):
     def ext(name,data):put(f"process-content/{name}/{version}.json",data)
     cat=source["catalogo"]
     # Native graph and structured associations; the sidecar is no longer the only carrier.
-    if model["process"]["transitions"] or model["process"]["controls"] or not model.get("base"):
+    if model["process"]["transitions"] or model["process"]["controls"] or not model.get("base") or cat.get("grafo_execucao",{}).get("bpmn_detalhado"):
         graph=detailed_graph(model["process"])
         cat.setdefault("grafo_execucao",{"schema_version":1,"relacoes":[]})["bpmn_detalhado"]=graph
         if not model.get("base"):
@@ -199,12 +195,24 @@ def finish(model,version,files,source,oldflow,warnings):
         files[prefix+"fluxo-detalhado.bpmn"]=xml.decode() if isinstance(xml,bytes) else xml
         files[prefix+"fluxo-detalhado.svg"]=svg.decode() if isinstance(svg,bytes) else svg
         checks.append("BPMN detalhado: nós, controles, condições e exportação nativa")
+    macro=macro_bpmn(model,cat)
+    if macro:
+        cat.setdefault("grafo_execucao",{})["bpmn"]=macro
+        diagram=diagram_for(cat,macro)
+        xml,svg=diagram.render(source["processo"]["nome"])
+        files[prefix+"fluxo-macro.bpmn"]=xml.decode() if isinstance(xml,bytes) else xml
+        files[prefix+"fluxo-macro.svg"]=svg.decode() if isinstance(svg,bytes) else svg
+        checks.append("BPMN macro: nós e transições declarados, exportação nativa")
+    flow_policy_sections(source,model)
     authored={(r["section"],r["id"]) for r in model["draft"].get("extended",{}).get("records",[])}
     linked={(l["section"],l["recordId"]) for a in model["associations"] for l in a["additional"] if l["section"]!="flowEntities"}
-    native={"glossary","playbooks","guidelines","risks","opportunities","indicators","criteria","policies","principles","templates","references","flowPolicies","flowGroups","flowRelations","flowReferences","activityDetails","macroPresentation","mapSettings"}
-    cat["registros_autoria"]=[{**r,"alterado":(key,r["id"]) in authored} for key in sorted(native) for r in model["sections"].get(key,[]) if (key,r["id"]) in authored|linked or (not model.get("base") and key in {"flowPolicies","macroPresentation","mapSettings"})]
+    native={"glossary","playbooks","guidelines","risks","opportunities","indicators","criteria","policies","principles","templates","references","flowPolicies","flowGroups","flowRelations","flowReferences","transversal","activityDetails","macroPresentation","mapSettings"}
+    persisted={(r["section"],r["id"]):r for r in cat.get("registros_autoria", [])}
+    cat["registros_autoria"]=[{**r,**({"canonical":True} if key in NATIVE_GOVERNANCE and ((key,r["id"]) in authored or (key,r["id"]) in linked or persisted.get((key,r["id"]),{}).get("canonical")) else {}),"alterado":(key,r["id"]) in authored or persisted.get((key,r["id"]),{}).get("alterado",False)} for key in sorted(native) for r in model["sections"].get(key,[]) if (key,r["id"]) in authored|linked|persisted.keys() or (not model.get("base") and key in {"flowPolicies","macroPresentation","mapSettings"})]
     explicit={(r["targetId"],r["kind"]) for r in model["draft"].get("catalogs",{}).get("links",[])}
-    cat["associacoes_autoria"]=[{"targetId":a["targetId"],"links":a["additional"],"notes":[{"kind":k,"entityId":r["entityId"],"description":r["description"]} for k in ("roles","artifacts","guides") if (a["targetId"],k) in explicit for r in a["catalogs"][k] if r.get("description")],"catalogs":{k:[{"entityId":r["entityId"],"description":r["description"]} for r in a["catalogs"][k]] for k in ("roles","artifacts","enablers","guides")}} for a in model["associations"]]
+    previous_notes={(a["targetId"],n["kind"],n["entityId"]) for a in cat.get("associacoes_autoria",[]) for n in a.get("notes",[])}
+    macro_ids={m["id"] for m in cat["macroatividades"]}
+    cat["associacoes_autoria"]=[{"targetId":a["targetId"],"links":a["additional"],"notes":[{"kind":k,"entityId":r["entityId"],"description":r["description"]} for k in ("roles","artifacts","guides") for r in a["catalogs"][k] if r.get("description") and ((a["targetId"],k) in explicit or (a["targetId"],k,r["entityId"]) in previous_notes)],"catalogs":{k:[{"entityId":r["entityId"],"description":r["description"],**({"detail":r["detail"]} if k=="artifacts" and a["targetId"] in macro_ids and r.get("detail") else {})} for r in a["catalogs"][k]] for k in ("roles","artifacts","enablers","guides")}} for a in model["associations"]]
     put(prefix+"process.json",source)
     raci_path=f"process-content/raci/{version}.json"
     if raci_path in files:ext("raci",validate_ci(model,source,json.loads(files[raci_path])))
@@ -227,6 +235,7 @@ def finish(model,version,files,source,oldflow,warnings):
             if r["reference"] in transversal:transversal[r["reference"]]=r["classification"]
     profile={"schemaVersion":1,**versioned,"operations":operations,"transversal":transversal}
     ext("operation-flows",profile)
+    deletion_reference_check(model,files,source,version)
     require(not any(not isinstance(v,(str,bytes)) for v in files.values()),"Conteúdo inválido.")
     with tempfile.TemporaryDirectory() as tmp:
         root=Path(tmp)
@@ -249,6 +258,7 @@ def finish(model,version,files,source,oldflow,warnings):
             put("process-content/flow-management/catalogs/"+fc["catalogId"]+".json",fc)
             checks.append("FlowManagement: contrato e referências FLSA")
         
+        deletion_reference_check(model,files,source,version,after_flow=True)
         apply_operation_flows(reader,profile)
         checks.append("apply_operation_flows: cobertura das operações")
         explore=None

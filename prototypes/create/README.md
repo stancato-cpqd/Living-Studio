@@ -88,3 +88,123 @@ A fixture independente de manutenção predial passa pelo `ProcessReader.render_
 - Orientações com trechos ricos são editadas por segmento de texto. As referências, imagens e formatação de cada segmento são preservadas; a troca do destino de links e dos arquivos de imagem continua fora deste protótipo.
 - Explore renderiza tanto processos novos quanto revisões candidatas, incluindo mapa, perfil de experiência, papéis, mascotes, RACI, relevância, FLSA e BPMN detalhado quando declarados. As associações não cobertas por seções nativas aparecem através de referências contextuais, com a modelagem complementar no leitor; registros de governança divergentes das tabelas históricas ficam explícitos nessa projeção, sem reescrever tabelas complexas.
 - O teste de ida e volta valida todos os hashes do subconjunto normativo após reimportação do ZIP, preservação dos blocos não editados, imagens incorporadas e histórico, edição de trecho rico e rejeição de arquivo adulterado. O retorno ao editor restaura a minuta nesta sessão, sem publicação.
+
+### Integridade da materialização e reabertura (7A / #127)
+
+- Novos processos materializam ganhos de subatividades separadamente da
+  orientação contextual macro e incluem métodos de habilitadores no perfil
+  versionado. Revisões preservam orientação legada não alterada e as referências
+  aos blocos formais; desassociação que deixaria referência inválida é bloqueada.
+- Uma alteração explícita de modelo de execução não é revertida pelo texto
+  geral da minuta. Novas macros materializam orientações e associações
+  contextuais; campos opcionais de guias preservam showFlow.
+- Registros e vínculos complementares do leitor já existentes são recuperados
+  na projeção de uma revisão candidata usada como nova base, sem depender do
+  ZIP original. A conversão de tabelas e blocos normativos complexos continua
+  na etapa 7C; não se declara equivalência entre o registro complementar
+  e sua tabela de origem.
+- Testes cobrem o motor real e a reabertura por projeção de um pacote candidato
+  em registro fictício temporário; não escrevem nas fontes oficiais.
+
+### Cadastro e vínculos completos (7B / #127)
+
+- Os quatro cadastros principais podem ser preenchidos de uma vez, inclusive
+  informações complementares e relações com outros catálogos; um único
+  salvamento registra a ficha e suas propriedades na minuta (um passo de
+  desfazer). Campos de método têm fontes e contexto por atividade, com seleção
+  de atividades e artefatos; os personagens disponíveis vêm do manifesto v2.
+- A ficha permite associar, editar o contexto/operações e desassociar uma
+  atividade ou macroatividade sem voltar à árvore. O vínculo macro de artefato
+  é informacional e preservado como associação de autoria, sem inferir
+  operações de subatividades. A matriz RACI e as orientações formais continuam
+  protegidas; remoções de cadastros novos checam responsabilidades, operações,
+  relevância, métodos, guias e demais referências complementares efetivas.
+- A exclusão de registros novos exige confirmação; a exclusão de registros
+  da revisão oficial continua bloqueada até análise de referências formais,
+  inclusive conteúdo histórico. Nenhum artefato oficial é removido ou
+  modificado pela interface. A edição de governança em tabelas normativas
+  complexas, BPMN macro/FLSA integral, apresentação e histórico ficam nas
+  próximas etapas. A validação de exportação continua sendo canônica.
+
+### Tabelas e vínculos de governança (7C / #127)
+
+- Diretrizes (58 regras e 34 controles na base atual), riscos, oportunidades,
+  dimensões de indicadores e critérios DoR/DoD utilizam os cabeçalhos das
+  tabelas de origem. A edição de linhas existentes preserva IDs de tabela,
+  linha, células e blocos; novas linhas recebem índices semânticos e blocos
+  canônicos também em processos criados do zero.
+- Glossário e playbooks materializam texto e índices semânticos. O contexto
+  de playbook é atualizado pelos vínculos do editor, com descrição no
+  contrato complementar; os demais vínculos sem campo equivalente no
+  modelo original permanecem em associações versionadas de autoria.
+- A edição é conservadora: cabeçalhos, grupo de diretriz existente e exclusão
+  de registros oficiais permanecem protegidos. Mudanças que exigiriam
+  substituir links/imagens ou alterar a estrutura de múltiplos parágrafos
+  são recusadas; a mensagem identifica o limite. Políticas novas recebem
+  seção documental e registro de autoria, sem inventar contrato normativo.
+- Teste de materialização verifica fonte nativa, preservação dos blocos não
+  editados, controle de diretriz, reabertura por projeção e contexto de
+  playbook. A publicação continua exclusiva de revisão aprovada.
+
+### BPMN macro e Gestão do Fluxo (7D / #127)
+
+- O canvas macro é editável: arraste os elementos ou conecte nós explicitamente;
+  o inspetor permite editar nós, eventos, decisões, direções de paralelismo,
+  condições, referências às macros e notas. O grafo macro é independente do
+  fluxo detalhado de subatividades e das relações formais do mapa. Nenhum fluxo
+  é deduzido do ordenamento editorial. A geração valida os nós e as conexões
+  e exporta BPMN/SVG; remoção de todas as conexões detalhadas não restaura
+  arestas antigas. O BPMN é documental, não executável.
+- FLSA usa os tipos e campos do contrato canônico: perfis, níveis, quadros,
+  colunas e mapeamentos de estados, tickets/checklists, workflows e demais
+  entidades documentais. Alterações explícitas de títulos, listas vazias,
+  relações, referências e contextos são reconciliadas; a validação de quadro,
+  workflow, ticket pai e mapeamentos permanece no motor de Gestão do Fluxo.
+  Políticas novas podem virar seções formais ou apontar para guias existentes.
+  Interações transversais são materializadas na revisão.
+- A reabertura da fonte publicada candidata deriva os vínculos e os grafos
+  dos JSONs nativos e conserva IDs de novos registros de relação/referência.
+  Minutas JSON da projeção 7C com a mesma fonte verificada são reconhecidas.
+  A importação de modelos completos exige equivalência com a projeção atual.
+- O teste do motor usa processo novo e revisão da fonte oficial, verifica
+  listas vazias obrigatórias, IDs nativos, BPMN macro, preservação das demais
+  estruturas e reabertura. Nenhuma alteração da fonte vigente ou publicação
+  de processo é feita pelo editor.
+
+### Exclusão segura (7F / #127)
+
+- A estrutura e os quatro catálogos possuem ação de exclusão na minuta.
+  A análise lista associações, RACI, regras, vínculos e transições que ainda
+  impedem a remoção; itens próprios incluídos na exclusão são identificados.
+  Não há cascata de dependências de outros registros. O autor deve resolver
+  ou substituir referências antes de prosseguir.
+- A exclusão de uma fonte oficial exige inventário explícito de IDs na
+  autoria, conferência de proveniência, materialização e validação canônica
+  prévias (sem publicar nem registrar uma versão de teste). O candidato
+  remove a ficha e os índices/blocos próprios, preservando outros registros
+  e verificando referências estruturadas restantes. Limitações da edição
+  de fontes complementares podem manter uma exclusão bloqueada.
+- A revisão de alterações mostra remoções; desfazer, exportar e importar
+  conservam a identidade do registro e o inventário de exclusões. As fontes
+  históricas e as jornadas vinculadas continuam intactas. A personalização
+  visual manual (7E) foi deixada de lado; posicionamento automático permanece
+  o padrão para novos processos.
+
+### Seleção de processo e canvas contextual
+
+O menu Processo → Carregar processo oficial lista as famílias vigentes do
+mesmo registro (singular ou catálogo de famílias) utilizado no Explore.
+O build gera um índice e projeções verificadas por SHA-256; a fonte integral
+normalizada de cada processo só é selecionada pelo hash correspondente à
+minuta. A publicação de novos processos continua sendo feita pelo fluxo
+autorizado do repositório; o editor não grava nas fontes publicadas.
+
+A árvore é o único visualizador da hierarquia. O canvas de processo tem
+nível macro e detalhamento por macroatividade. Em Gestão de fluxo, Flight
+Levels e boards são organizados pelo catálogo FLSA; o board exibe colunas e
+mapeamentos de estados reais, e a ordem pode ser alterada por setas. O
+workflow mostra as transições explícitas, inclusive as de qualquer estado;
+permite adicionar/remover transições e consultar a lista acessível. Selecionar
+uma coluna, workflow ou tipo de ticket abre seu cadastro. Os demais campos
+continuam no painel de propriedades. Não há sincronização com Jira nem dados
+operacionais simulados.

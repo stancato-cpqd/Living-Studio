@@ -68,34 +68,107 @@ def relevance_profile(reader, model, old=None):
     reader.relevance=validate_relevance(reader,p)
     return p
 
+FLOW_KINDS = {"profile":"Perfil","level":"Nível","board":"Quadro","column":"Coluna","item":"Item","workflow":"Workflow","policy":"Política","class":"Classe","cadence":"Cadência","metric":"Indicador","technique":"Técnica"}
+
+def macro_bpmn(model, catalog):
+    """Reconcile only explicit macro edits; never infer them from task adjacency."""
+    import math
+    import re
+    rows=model["sections"].get("macroBpmn",[])
+    authored=any(r["section"]=="macroBpmn" for r in model["draft"].get("extended",{}).get("records",[]))
+    if not authored: return None
+    if len(rows)!=1: raise ValueError("BPMN macro: registro único obrigatório")
+    fields=rows[0]["fields"]
+    nodes=[];ids=set();macros={m["id"] for m in catalog["macroatividades"]}
+    for r in fields.get("nodes",[]):
+        node={k:v for k,v in r.items() if k in ("id","kind","macro","label","column","row","direction") and v not in ("",None)}
+        key=node.get("id");kind=node.get("kind","task")
+        if not isinstance(key,str) or not re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_.-]*",key) or key in ids or kind not in ("task","startEvent","endEvent","exclusiveGateway","parallelGateway"):
+            raise ValueError("BPMN macro: ID ou tipo de nó inválido")
+        if any(type(node.get(k)) not in (int,float) or not math.isfinite(node[k]) or not 0<=node[k]<=100 for k in ("column","row")):
+            raise ValueError("BPMN macro: coordenadas inválidas")
+        if "macro" in node and (node["macro"] not in macros or kind!="task"):
+            raise ValueError("BPMN macro: macroatividade inexistente ou tipo incompatível")
+        if kind=="parallelGateway":
+            if node.get("direction","Unspecified") not in ("Diverging","Converging","Unspecified"):raise ValueError("BPMN macro: direção de gateway inválida")
+        else:node.pop("direction",None)
+        if not node.get("kind") or kind=="task" and "macro" in node:node.pop("kind",None)
+        ids.add(key);nodes.append(node)
+    if not nodes:raise ValueError("BPMN macro: declare ao menos um nó")
+    byid={n["id"]:n for n in nodes};pairs=set();flows=[]
+    for r in fields.get("flows",[]):
+        pair=(r.get("source"),r.get("target"))
+        if not set(pair)<=ids or pair[0]==pair[1] or pair in pairs or byid[pair[0]].get("kind")=="endEvent" or byid[pair[1]].get("kind")=="startEvent":
+            raise ValueError("BPMN macro: conexão inválida ou duplicada")
+        if not isinstance(r.get("condition",""),str):raise ValueError("BPMN macro: condição inválida")
+        pairs.add(pair);flows.append({"source":pair[0],"target":pair[1],**({"condition":r["condition"]} if r.get("condition") else {})})
+    graph={"nodes":nodes,"flows":flows,"notes":fields.get("notes","")}
+    return graph
+
+def flow_policy_sections(source, model):
+    """Turn new formal flow policies into real, indexed document sections."""
+    st=source["estrutura"];sections={s["id"]:s for s in st["secoes"]}
+    for r in model["sections"].get("flowPolicies",[]):
+        f=r["fields"];kind=f.get("targetKind","guide" if r["id"].startswith("flow-guide-") else "section")
+        sid="SEC-FLOW-"+hashlib.sha256(r["id"].encode()).hexdigest()[:20];bid=sid+"-CONTENT"
+        if kind!="section" or f.get("reference") not in (None,"",sid):continue
+        if sid in sections and not any(x["section"]=="flowPolicies" and x["id"]==r["id"] for x in model["draft"].get("extended",{}).get("records",[])):continue
+        text=f.get("content") or f.get("description") or r["name"]
+        sec=sections.get(sid)
+        if sec is None:
+            sec={"id":sid,"titulo":r["name"],"titulo_original":r["name"],"grupo":"Gestão do fluxo","bloco_ids":[bid]}
+            st["secoes"].append(sec)
+            nav=next((n for n in st["navegacao"] if n["titulo"]=="Gestão do fluxo"),None)
+            if nav is None:
+                nav={"id":"NAV-CREATE-FLOW","titulo":"Gestão do fluxo","secao_ids":[]};st["navegacao"].append(nav)
+            nav["secao_ids"].append(sid)
+        sec["titulo"]=r["name"]
+        st["blocos"][bid]={"id":bid,"secao_id":sid,"tipo":"paragrafo","estilo":"Normal","texto":text,"trechos":[{"texto":text}]}
+
 def flow_profile(reader, model, old=None):
     sec=model["sections"]; rows=lambda key:sec.get(key,[])
-    if not rows("flowEntities") and not old: return None
-    version=reader.process["versao_proposta"]; pid=reader.process["id"]
-    def clean(d):return {k:v for k,v in d.items() if v not in ("",[],None) or k in ("sourcePages","fields")}
-    old=old or {}
-    catalog=copy.deepcopy(old)
-    # A revision gets its own FLSA catalog ID, even if the content was unchanged.
+    if not rows("flowEntities") and not old:return None
+    version=reader.process["versao_proposta"];pid=reader.process["id"]
+    old=old or {};catalog=copy.deepcopy(old)
     cid="flow-"+hashlib.sha256((pid+"/"+version).encode()).hexdigest()[:20]
-    catalog.update({"schemaVersion":1,"catalogId":cid,"title":old.get("title","Gestão do fluxo"),"description":old.get("description","Entidades e relações declaradas no editor."),"referenceStatus":old.get("referenceStatus","Proposta de autoria"),"formalTitle":old.get("formalTitle","Definição formal"),"source":old.get("source",{"title":"Modelo de autoria da minuta","sha256":hashlib.sha256(json.dumps(model["process"],sort_keys=True,ensure_ascii=False).encode()).hexdigest(),"pages":"Autoria digital"}),"formalSections":old.get("formalSections",list(reader.sections)),"guides":old.get("guides",[]),"reconciliation":old.get("reconciliation",["Proposta gerada a partir da autoria digital."])})
+    catalog.update({"schemaVersion":1,"catalogId":cid,"title":old.get("title","Gestão do fluxo"),"description":old.get("description","Entidades e relações declaradas no editor."),"referenceStatus":old.get("referenceStatus","Proposta de autoria"),"formalTitle":old.get("formalTitle","Definição formal"),"source":old.get("source",{"title":"Modelo de autoria da minuta","sha256":hashlib.sha256(json.dumps(model["process"],sort_keys=True,ensure_ascii=False).encode()).hexdigest(),"pages":"Autoria digital"}),"reconciliation":old.get("reconciliation",["Proposta gerada a partir da autoria digital."])})
+    # Native formal sections and guides, including new document sections.
+    formal=[];guide_ids=[]
+    for r in rows("flowPolicies"):
+        f=r["fields"];kind=f.get("targetKind","guide" if r["id"].startswith("flow-guide-") else "section")
+        if kind not in ("section","guide"):raise ValueError("Política do fluxo: tipo de referência inválido")
+        ref=f.get("reference") or ("SEC-FLOW-"+hashlib.sha256(r["id"].encode()).hexdigest()[:20] if kind=="section" else "")
+        target=formal if kind=="section" else guide_ids
+        if not ref or ref in target:raise ValueError("Política do fluxo: referência ausente ou duplicada")
+        target.append(ref)
+    catalog["formalSections"]=formal or (old.get("formalSections") if old else list(reader.sections))
+    catalog["guides"]=guide_ids
     catalog["groups"]=[{"id":r["id"],"title":r["name"],"itemLabel":r["fields"].get("itemLabel") or r["name"]} for r in rows("flowGroups")]
-    catalog["entities"]=[]
+    groups={g["id"] for g in catalog["groups"]}
     oldentities={r["id"]:r for r in old.get("entities",[])}
-    # Only canonical supported fields are projected, but reject unknown nonempty values.
-    props=reader.flow_management # None, schema is validated below
-    allowed={"kind","description","sourcePages","sourceNote","fields","profileId","levelId","itemIds","relatedItemIds","columnIds","states","transitions","statusMappings","itemType","legacyIds","markers","aliases","workflowId","parentId","expectedName"}
+    catalog["entities"]=[]
+    common={"description","sourcePages","sourceNote","fields","aliases","legacyIds"}
+    perkind={"item":{"itemType"},"board":{"profileId","levelId","itemIds","relatedItemIds","columnIds"},"workflow":{"itemIds","states","transitions"},"column":{"statusMappings","markers"}}
+    required={"board":{"profileId","levelId","itemIds","columnIds"},"workflow":{"itemIds","states","transitions"},"column":{"statusMappings","markers"}}
     for r in rows("flowEntities"):
-        d=r["fields"]; prior=oldentities.get(r["id"],{})
-        if prior and all(prior.get(k)==v for k,v in d.items()): entity=copy.deepcopy(prior)
+        d=r["fields"];prior=oldentities.get(r["id"]);kind=d.get("kind")
+        if kind not in FLOW_KINDS:raise ValueError("Tipo FLSA inválido: "+str(kind))
+        if prior and kind!=prior["kind"]:raise ValueError("Tipo da entidade oficial é protegido: "+r["id"])
+        if prior and prior["title"]==r["name"] and all(prior.get(k)==v for k,v in d.items()):entity=copy.deepcopy(prior)
         else:
-            entity={**prior,"id":r["id"],"title":r["name"],**clean(d)}
+            entity={"id":r["id"],"kind":kind,"title":r["name"]}
+            permitted=common|perkind.get(kind,set())
+            for k,v in d.items():
+                if k in permitted and (v not in ("",[],None) or k in required.get(kind,set())|{"sourcePages","fields"}):entity[k]=v
+                elif k not in permitted|{"kind"} and v not in ("",[],None):
+                    raise ValueError(f"{r['name']}: campo {k} não pertence ao tipo {kind}")
             entity.setdefault("sourcePages",[])
             if not entity["sourcePages"]:entity.setdefault("sourceNote","Cadastro novo na minuta digital")
-            # New template has empty fields for every kind. Omit noncanonical empty values.
-            entity.pop("aliases",None) if not entity.get("aliases") else None
+        if kind not in groups:
+            catalog["groups"].append({"id":kind,"title":FLOW_KINDS[kind],"itemLabel":FLOW_KINDS[kind]});groups.add(kind)
         catalog["entities"].append(entity)
-    catalog["relations"]=[clean(r["fields"]) for r in rows("flowRelations")]
-    catalog["references"]=[clean(r["fields"]) for r in rows("flowReferences")]
+    catalog["relations"]=[{"sourceId":r["fields"].get("sourceId"),"targetId":r["fields"].get("targetId"),"label":r["fields"].get("label") or r["name"]} for r in rows("flowRelations")]
+    catalog["references"]=[{k:v for k,v in r["fields"].items() if k in ("entityId","targetKind","targetId","representation","parentId") and v not in ("",[],None)} for r in rows("flowReferences")]
     catalog["contexts"]=[{"activityId":a["targetId"],"entityId":l["recordId"],"description":l["description"]} for a in model["associations"] for l in a["additional"] if l["section"]=="flowEntities"]
     binding={"schemaVersion":1,"processId":pid,"processVersion":version,"catalogId":cid}
     flow=FlowManagement(reader,binding,catalog)

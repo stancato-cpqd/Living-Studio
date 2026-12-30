@@ -51,8 +51,10 @@ def functional_smoke(browser, site):
         # The public entry and Create must work on the actual deploy artifact.
         page.locator("[data-entry-create]").click()
         page.wait_for_url(base + "/create/")
+        process_menu = page.locator(".editor-header .command-menu").first.locator("summary")
+        process_menu.click()
         expect(page.get_by_role("button", name="Carregar processo oficial")).to_be_enabled(timeout=20000)
-        expect(page.locator(".tag")).to_contain_text(current)
+        expect(page.locator(".context .tag")).to_contain_text(current)
         with page.expect_popup() as popup:
             page.get_by_role("link", name="Explorar versão publicada").click()
         explore = popup.value

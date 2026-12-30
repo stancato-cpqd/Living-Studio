@@ -104,6 +104,7 @@ export function reviewChanges(base:Draft,d:Draft,p:Official|null):ReviewChange[]
  compareRows(structure(base,oldMacros,d),structure(d,newMacros,base));
  const localCatalog=(x:Draft):Snapshot[]=>(x.catalogs?.records??[]).map(r=>({id:key('catalog',r.kind,r.id),group:catalogLabels[r.kind],title:r.name,context:r.id,values:{Nome:r.name,Descrição:r.description,Conteúdo:r.content},target:cat(r.kind,r.id)}));
  compareRows(localCatalog(base),localCatalog(d));
+ if(p)for(const kind of catalogTypes){const rows=catalogRows(p,kind);const snap=(x:Draft):Snapshot[]=>rows.filter(r=>!x.authoring?.removed?.some(m=>m.kind===kind&&m.id===r.id)).map(r=>({id:key('catalog',kind,r.id),group:catalogLabels[kind],title:catalogName(kind,r.id),context:r.id,values:{Nome:catalogName(kind,r.id)},target:cat(kind,r.id)}));compareRows(snap(base),snap(d));}
  // Official edits are sparse overrides; use the source value, not absence of an override.
  const editKeys=union(Object.keys(base.authoring?.edits??{}),Object.keys(d.authoring?.edits??{}));
  const propertyGroups=new Map<string,string[]>();

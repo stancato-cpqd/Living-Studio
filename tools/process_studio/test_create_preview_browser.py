@@ -48,12 +48,43 @@ class CreatePreviewBrowserTests(unittest.TestCase):
                         page.add_init_script("localStorage.setItem('living-studio.onboarding.process.v1', 'seen')")
                         # The review is a modal over Create, with real before/after values,
                         # filtering and navigation back to the selected inspector.
+                        process_menu = page.locator(".editor-header .command-menu").first.locator("summary")
+                        process_menu.click()
                         expect(page.get_by_role("button", name="Carregar processo oficial")).to_be_enabled(timeout=20000)
+                        page.get_by_role("button", name="Carregar processo oficial").click()
+                        picker = page.get_by_role("dialog", name="Carregar processo oficial")
+                        expect(picker.get_by_role("button", name="Desenvolver Software", exact=False)).to_be_visible()
+                        picker.get_by_label("Buscar processo").fill("zz-sem-processo")
+                        expect(picker.get_by_text("Nenhum processo encontrado.")).to_be_visible()
+                        picker.get_by_label("Buscar processo").fill("")
+                        picker.get_by_role("button", name="Desenvolver Software", exact=False).click()
+                        expect(picker).not_to_be_visible()
+                        expect(page.get_by_label("Nível do fluxo")).to_have_value("macro")
+                        expect(page.locator(".react-flow__node")).to_have_count(23)
+                        expect(page.locator(".react-flow__edge")).to_have_count(24)
                         if screenshots := os.getenv("CREATE_SCREENSHOTS"):
                             Path(screenshots).mkdir(parents=True, exist_ok=True)
                             page.screenshot(path=str(Path(screenshots) / f"create-{width}.png"), full_page=True)
                         if width == 390:
-                            page.get_by_role("navigation", name="Área de edição").get_by_role("button", name="Propriedades").click()
+                            page.get_by_role("navigation", name="Área de edição").get_by_role("button", name="Estrutura").click()
+                        group = page.locator(".tree-list .tree-group").first
+                        disclosure = group.locator(".disclosure-button")
+                        expect(disclosure).to_have_attribute("aria-expanded", "false")
+                        if width == 1440:
+                            self.assertTrue(page.evaluate("document.documentElement.scrollHeight <= innerHeight + 1"))
+                            self.assertTrue(page.evaluate("""() => {
+                              const panels = [...document.querySelectorAll('.workspace > .panel')];
+                              return panels.length === 3 && panels.every(p => p.getBoundingClientRect().height > 400)
+                                && Math.max(...panels.map(p => p.getBoundingClientRect().height)) -
+                                   Math.min(...panels.map(p => p.getBoundingClientRect().height)) < 2;
+                            }"""))
+                            expect(page.locator(".editor-header").get_by_role("button", name="Ver alterações (0)")).to_be_visible()
+                            expect(page.locator(".view-switch")).to_have_count(0)
+                            disclosure.click()
+                            expect(group.locator(".tree.child").first).to_be_visible()
+                            disclosure.click()
+                        disclosure.click()
+                        page.locator(".tree-list .tree.child").first.click()
                         inspector = page.locator(".inspector")
                         title = inspector.get_by_label("Nome", exact=True).first
                         original = title.input_value()
@@ -74,6 +105,86 @@ class CreatePreviewBrowserTests(unittest.TestCase):
                         expect(inspector.get_by_label("Nome", exact=True).first).to_have_value("Atividade revisada para homologação")
                         page.get_by_role("button", name="Desfazer").click()
                         expect(page.get_by_role("button", name="Ver alterações (0)")).to_be_visible()
+
+                        if width == 390:
+                            page.get_by_role("navigation", name="Área de edição").get_by_role("button", name="Canvas").click()
+                            page.get_by_label("Nível do fluxo").select_option("detail")
+                            page.get_by_label("Macroatividade do fluxo").select_option("R")
+                            expect(page.locator(".react-flow__node")).to_have_count(5)
+                            page.get_by_role("button", name="Voltar ao fluxo macro").click()
+                            expect(page.locator(".react-flow__node")).to_have_count(23)
+
+                        if width == 1440:
+                            page.locator(".tree-list .tree.child").first.click()
+                            inspector.get_by_role("button", name="Excluir atividade", exact=True).click()
+                            removal = page.get_by_role("dialog", name="Análise de exclusão")
+                            expect(removal.get_by_text("Dependências que precisam ser resolvidas", exact=False)).to_be_visible()
+                            expect(removal.get_by_role("button", name="Validar e excluir da minuta")).to_have_count(0)
+                            removal.get_by_role("button", name="Cancelar").click()
+                            expect(page.get_by_role("button", name="Ver alterações (0)")).to_be_visible()
+
+                        # 7B: create a complete catalog record in one transaction,
+                        # associate from its own ficha and prevent dangling deletion.
+                        if width == 1440:
+                            page.get_by_role("button", name="Catálogos", exact=True).click()
+                            guides = page.locator(".catalog-nav details").filter(has=page.get_by_text("Guias e técnicas", exact=False)).first
+                            guides.locator("summary").click()
+                            guides.get_by_role("button", name="Cadastrar guia").click()
+                            inspector.get_by_label("Nome", exact=True).fill("Guia de homologação 7B")
+                            inspector.get_by_label("Descrição", exact=True).fill("Resumo da minuta")
+                            inspector.get_by_role("textbox", name="Conteúdo", exact=True).fill("## Guia de homologação")
+                            inspector.get_by_role("button", name="Salvar cadastro").click()
+                            expect(inspector.get_by_role("heading", name="Guia de homologação 7B")).to_be_visible()
+                            expect(inspector.get_by_role("textbox", name="Conteúdo", exact=True)).to_have_value("## Guia de homologação")
+                            inspector.get_by_label("Associar a atividade ou macroatividade").select_option("D.1")
+                            inspector.get_by_role("button", name="Associar", exact=True).click()
+                            expect(inspector.get_by_role("heading", name="Onde está associado (1)")).to_be_visible()
+                            inspector.get_by_role("button", name="Excluir cadastro").click()
+                            expect(page.get_by_role("alert")).to_contain_text("Desassocie")
+                            inspector.locator(".association summary").click()
+                            inspector.get_by_role("button", name="Desassociar").click()
+                            expect(inspector.get_by_role("heading", name="Onde está associado (0)")).to_be_visible()
+                            page.once("dialog", lambda dialog: dialog.accept())
+                            inspector.get_by_role("button", name="Excluir cadastro").click()
+                            expect(inspector.get_by_role("heading", name="Guia de homologação 7B")).not_to_be_visible()
+
+                        if width == 1440:
+                            page.get_by_role("button", name="Gestão de fluxo", exact=True).click()
+                            area = page.get_by_label("Configuração visual da gestão de fluxo")
+                            area.get_by_role("button").filter(has_text="products-fl1").click()
+                            expect(page.get_by_label("Colunas do board")).to_be_visible()
+                            expect(page.locator(".jira-column-config")).to_have_count(6)
+                            page.get_by_role("button", name="Mover Backlog para direita").click()
+                            expect(page.locator(".jira-column-config").first).to_contain_text("A Fazer")
+                            page.get_by_role("button", name="Desfazer").click()
+                            expect(page.locator(".jira-column-config").first).to_contain_text("Backlog")
+                            page.locator(".jira-mapping").first.get_by_role("button").click()
+                            expect(page.get_by_label("Diagrama de estados e transições")).to_be_visible()
+                            page.get_by_role("button", name="Voltar ao processo").click()
+                            page.get_by_label("Nível do fluxo").select_option("macro")
+                            page.get_by_role("button", name="Nova transição", exact=True).last.click()
+                            expect(inspector.get_by_role("heading", name="Nova transição")).to_be_visible()
+                            expect(inspector.get_by_label("Origem")).to_be_visible()
+                            inspector.get_by_role("button", name="Fechar", exact=True).click()
+                            page.locator(".react-flow__node[data-id='discover']").click()
+                            inspector.get_by_role("button", name="Ver subatividades", exact=True).click()
+                            expect(page.get_by_label("Nível do fluxo")).to_have_value("detail")
+                            expect(page.get_by_label("Macroatividade do fluxo")).to_have_value("D")
+                            expect(page.locator(".react-flow__node")).to_have_count(4)
+                            expect(page.locator(".react-flow__edge")).to_have_count(0)
+                            page.get_by_label("Macroatividade do fluxo").select_option("S")
+                            expect(page.locator(".react-flow__node")).to_have_count(5)
+                            page.get_by_role("button", name="Voltar ao fluxo macro").click()
+                            expect(page.get_by_label("Nível do fluxo")).to_have_value("macro")
+                            expect(page.locator(".react-flow__node")).to_have_count(23)
+                            expect(page.locator(".react-flow__edge")).to_have_count(24)
+                            page.locator(".flow-toolbar .command-menu summary").filter(has_text="Mais").click()
+                            page.get_by_role("button", name="Notas do fluxo", exact=True).click()
+                            expect(inspector.get_by_role("heading", name="BPMN macro — minuta")).to_be_visible()
+                            notes = inspector.get_by_role("textbox", name="Notas do BPMN")
+                            notes.fill("Nota de homologação 7D")
+                            inspector.get_by_role("button", name="Salvar cadastro").click()
+                            expect(inspector.get_by_role("textbox", name="Notas do BPMN")).to_have_value("Nota de homologação 7D")
 
                         # Install the same browser-local data produced by the materialization worker.
                         url = page.evaluate("""async ({root, preview}) => {

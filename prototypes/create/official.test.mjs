@@ -19,6 +19,7 @@ test('generated manifest hash, exact source revision, ids and canonical projecti
  assert.equal(catalogRows(p,'roles').length,12);assert.equal(catalogRows(p,'artifacts').length,49);
  assert.ok(p.guideText.flsa.length>0);assert.ok(p.flow.entities.length>0);assert.ok(Object.keys(p.sourceFiles).length>=25);
  validateOfficialDraft(base,p);
+ assert.match(p.previousSha256,/^[a-f0-9]{64}$/);validateOfficialDraft({...base,authoring:{...base.authoring,sha256:p.previousSha256}},p);
 });
 test('all official activity inspectors and catalog source fields load and validate',()=>{
  const selections=[...base.macros.flatMap(m=>[{kind:'macro',id:m.id},...m.activities.map(a=>({kind:'activity',id:a.id}))]),...catalogKinds.flatMap(k=>catalogRows(p,k).map(r=>({kind:k,id:r.id})))];
@@ -97,7 +98,7 @@ test('legacy edits remain projected and new roles are selectable in RACI',()=>{
 
 import {records,newRecord,saveExtended,removeExtended,validateExtended,setAssociation,associated,sections} from './src/extended.ts';
 test('official transverse model projects source records and stable identities',()=>{
- for(const [section,count] of Object.entries({guidelines:58,risks:46,opportunities:14,indicators:5,glossary:165,playbooks:8,criteria:11,templates:7,references:6,contexts:2,principles:16,artifactCategories:7,guideCategories:5,flowEntities:69}))assert.equal(records(p,base,section).length,count,section);
+ for(const [section,count] of Object.entries({guidelines:92,risks:46,opportunities:14,indicators:5,glossary:165,playbooks:8,criteria:11,templates:7,references:6,contexts:2,principles:16,artifactCategories:7,guideCategories:5,flowEntities:69}))assert.equal(records(p,base,section).length,count,section);
  assert.ok(records(p,base,'glossary').find(r=>r.id==='GLO-001').fields.description.includes('representante autorizado'));
  assert.ok(records(p,base,'guidelines').every(r=>r.fields.columns.length));
  assert.deepEqual(records(p,base,'relevance').find(r=>r.id==='D.2').fields.primaryRoleIds,p.extensions.relevance.contexts['D.2'].roles.primary);
@@ -180,4 +181,143 @@ test('review compares official source values, nested edits and reverted values',
  const diff=reviewChanges(base,nested,p);
  assert.equal(diff.length,1);
  assert.ok(diff[0].fields.some(f=>f.label.includes(edited[0].artefato_id)&&f.after==='Revisão de teste')||diff[0].fields.some(f=>JSON.stringify(f.after).includes('Revisão de teste')));
+});
+
+import {catalogFormFields,saveCompleteRecord} from './src/extended.ts';
+test('7B full catalog transaction retains field values, stable IDs and effective dependencies',()=>{
+ let [d,m]=addMacro(blank());let a;[d,a]=addActivity(d,m.id);
+ const role={kind:'roles',id:'role-7b',name:'Responsável',description:'Descrição',content:''};
+ d=saveCompleteRecord(null,d,role,{...catalogFormFields(null,d,'roles'),description:'Descrição',responsibilities:['Revisar'],roleMapping:['architect']});
+ const artifact={kind:'artifacts',id:'art-7b',name:'Registro',description:'Descrição',content:''};
+ d=saveCompleteRecord(null,d,artifact,{...catalogFormFields(null,d,'artifacts'),finalidade:'Registrar',representacoes:'Documento',tipo:'Registro',escopo:'Item',aplicabilidade:'Sempre'});
+ const guide={kind:'guides',id:'guide-7b',name:'Guia',description:'Resumo',content:''};
+ d=saveCompleteRecord(null,d,guide,{...catalogFormFields(null,d,'guides'),content:'## Guia',roleIds:[role.id],artifactIds:[artifact.id],showFlow:true});
+ assert.throws(()=>removeRecord(null,d,'roles',role.id),/Desassocie/);
+ assert.throws(()=>removeRecord(null,d,'artifacts',artifact.id),/Desassocie/);
+ const prior=d;
+ assert.throws(()=>saveCompleteRecord(null,d,{...guide,name:'Inválido'},{roleIds:['missing']}),/Referência inválida/);
+ assert.equal(entries(null,prior,'guides')[0].name,'Guia');
+ d=saveCompleteRecord(null,d,{...guide,name:'Guia revisto'}, {...catalogFormFields(null,d,'guides',entries(null,d,'guides')[0]),roleIds:[],artifactIds:[]});
+ assert.equal(records(null,d,'guideDetails')[0].name,'Guia revisto');
+ assert.equal(records(null,d,'guideDetails')[0].fields.content,'## Guia');
+ d=saveExtended(null,d,{section:'activityDetails',id:a.id,name:'Atividade',fields:{accountable:role.id}});
+ assert.throws(()=>removeRecord(null,d,'roles',role.id),/Desassocie/);
+ d=saveExtended(null,d,{section:'activityDetails',id:a.id,name:'Atividade',fields:{accountable:''}});
+ d=removeRecord(null,d,'roles',role.id);d=removeRecord(null,d,'artifacts',artifact.id);
+ d=removeRecord(null,d,'guides',guide.id);assert.equal(d.catalogs.records.length,0);
+ assert.deepEqual(parseDraft(JSON.stringify(d)),d);
+});
+test('7B deletion checks complementary categories and method dictionaries, explicit empty fields remain',()=>{
+ let [d,m]=addMacro(blank());let a;[d,a]=addActivity(d,m.id);
+ d=saveExtended(null,d,{section:'guideCategories',id:'cat-7b',name:'Categoria',fields:{description:''}});
+ d=saveCompleteRecord(null,d,{kind:'guides',id:'guide-7b',name:'Guia',description:'Resumo',content:'Texto antigo'},{...catalogFormFields(null,d,'guides'),categoryId:'cat-7b',content:''});
+ assert.equal(records(null,d,'guideDetails')[0].fields.content,'');
+ assert.throws(()=>removeExtended(null,d,'guideCategories','cat-7b'),/referências/);
+ d=removeRecord(null,d,'guides','guide-7b');d=removeExtended(null,d,'guideCategories','cat-7b');
+ assert.equal(records(null,d,'guideCategories').length,0);
+ const officialRoles=p.extensions.raci.consulted??{};
+ const existing=Object.keys(officialRoles).find(id=>officialRoles[id].length);
+ if(existing)assert.ok(requiredRoles(p,base,existing).has(officialRoles[existing][0]));
+});
+
+test('7D BPMN macro explicit graph validates references and maintains separate detailed canvas',()=>{
+ const r=structuredClone(records(p,base,'macroBpmn')[0]);const original=structuredClone(r.fields.nodes);
+ r.fields.flows[0].condition='Nova condição';
+ const d=saveExtended(p,base,r);
+ assert.deepEqual(records(p,d,'macroBpmn')[0].fields.nodes,original);
+ assert.deepEqual(d.transitions,base.transitions);
+ const invalid=structuredClone(r);invalid.fields.flows[0].target='missing';
+ assert.throws(()=>saveExtended(p,base,invalid),/Referência inválida|BPMN macro/);
+ const duplicates=structuredClone(r);duplicates.fields.flows.push(duplicates.fields.flows[0]);
+ assert.throws(()=>saveExtended(p,base,duplicates),/BPMN macro/);
+});
+
+import {macroFlow,macroGraph,saveMacroTransition,deleteMacroTransition,moveMacroNodes,addMacroNode,renameMacroNode,deleteMacroNode} from './src/flowEditing.ts';
+test('shared flow editing changes only the selected macro graph, preserving source and detailed draft',()=>{
+ const initial=macroGraph(p,base).fields;
+ const [withTask,id]=addMacroNode(p,base,'task','Tarefa auxiliar');
+ const [withGate,gate]=addMacroNode(p,withTask,'decision','Decisão');
+ const [connected,edge]=saveMacroTransition(p,withGate,{source:gate,target:id,kind:'conditional',condition:'Se autorizado'});
+ assert.equal(macroFlow(p,connected).transitions.find(t=>t.id===edge).condition,'Se autorizado');
+ const [changed]=saveMacroTransition(p,connected,{source:gate,target:id,kind:'otherwise',condition:''},edge);
+ assert.equal(macroFlow(p,changed).transitions.find(t=>t.id===edge).kind,'otherwise');
+ assert.throws(()=>saveMacroTransition(p,changed,{source:gate,target:id,kind:'direct',condition:''}),/Já existe/);
+ const moved=moveMacroNodes(p,renameMacroNode(p,changed,id,'Tarefa revisada'),[{id,x:560,y:290}]);
+ assert.equal(macroFlow(p,moved).layout.find(n=>n.id===id).x,560);
+ assert.equal(macroFlow(p,moved).macros[0].activities.find(n=>n.id===id).name,'Tarefa revisada');
+ const removed=deleteMacroNode(p,deleteMacroTransition(p,moved,edge),id);
+ assert.deepEqual(removed.transitions,base.transitions);
+ assert.deepEqual(removed.controls,base.controls);
+ assert.deepEqual(removed.macros,base.macros);
+ assert.deepEqual(removed.layout,base.layout);
+ assert.deepEqual(macroGraph(p,removed).fields.flows,initial.flows);
+ assert.deepEqual(macroGraph(p,base).fields,initial);
+ assert.deepEqual(undo(commit(history(base),removed)).current,base);
+});
+
+import {detailedFlow,detailOwner,detailNeedsGlobalView,setScopedPositions} from './src/flowEditing.ts';
+test('macro drill-down shows only its subactivities and explicit internal transitions, without changing the draft',()=>{
+ const first=base.macros[0],second=base.macros[1];
+ const a=first.activities[0].id,b=first.activities[1].id,c=second.activities[0].id;
+ const d={...base,transitions:[{id:'inside',source:a,target:b,kind:'direct',condition:''},{id:'outside',source:b,target:c,kind:'direct',condition:''}],controls:[{id:'scoped',name:'Início',description:'',kind:'start',macroId:first.id},{id:'external',name:'Fim global',description:'',kind:'end',macroId:null}],layout:[{id:a,x:5,y:10},{id:c,x:15,y:20}]};
+ const scoped=detailedFlow(d,first.id);
+ assert.deepEqual(scoped.macros.map(m=>m.id),[first.id]);
+ assert.deepEqual(scoped.macros[0].activities,first.activities);
+ assert.deepEqual(scoped.controls.map(n=>n.id),['scoped']);
+ assert.deepEqual(scoped.transitions.map(t=>t.id),['inside']);
+ assert.deepEqual(scoped.layout,[d.layout[0]]);
+ const repositioned=setScopedPositions(d,first.id,[{id:b,x:80,y:120}]);
+ assert.deepEqual(repositioned.layout.find(p=>p.id===c),d.layout[1]);
+ assert.equal(repositioned.layout.length,3);
+ assert.throws(()=>setScopedPositions(d,first.id,[{id:c,x:0,y:0}]),/fora da macroatividade/);
+ assert.deepEqual(detailedFlow(d,second.id).transitions,[]);
+ assert.equal(detailOwner(d,c),second.id);
+ assert.equal(detailOwner(d,'external'),undefined);
+ assert.equal(detailNeedsGlobalView(d),true);
+ assert.equal(detailNeedsGlobalView(base),false);
+ assert.deepEqual(d.transitions.map(t=>t.id),['inside','outside']);
+ assert.equal(macroFlow(p,d).transitions.length,macroFlow(p,base).transitions.length);
+});
+
+import {planDeletion} from './src/deletion.ts';
+test('7F analyzes protected official dependencies and allows explicit unreferenced deletion only',()=>{
+ const blocked=planDeletion(p,base,{kind:'enablers',id:'jatai'});
+ assert.ok(blocked.blockers.length);assert.equal(blocked.next,undefined);
+ const p2=structuredClone(p);
+ const guide={id:'guide-isolated-7f',title:'Guia sem uso',summary:'Guia isolado',content:'guides/isolated/index.md'};
+ p2.extensions.guides.guides.push(guide);p2.guideText[guide.id]='## Guia';
+ const d=officialDraft(p2),plan=planDeletion(p2,d,{kind:'guides',id:guide.id});
+ assert.ok(plan.next,JSON.stringify(plan.blockers));assert.ok(plan.official);
+ assert.deepEqual(plan.next.authoring.removed,[{kind:'guides',id:guide.id}]);
+ assert.ok(entries(p2,d,'guides').some(r=>r.id===guide.id));
+ assert.ok(!entries(p2,plan.next,'guides').some(r=>r.id===guide.id));
+ assert.deepEqual(parseDraft(JSON.stringify(plan.next)),plan.next);
+ assert.deepEqual(undo(commit(history(d),plan.next)).current,d);
+ assert.ok(reviewChanges(d,plan.next,p2).some(r=>r.type==='remove'&&r.context===guide.id));
+ const forged={...plan.next,authoring:{...plan.next.authoring,removed:[{kind:'guides',id:'unknown-guide'}]}};
+ assert.throws(()=>validateOfficialDraft(forged,p2),/não pertence/);
+ const p3=structuredClone(p);const mid='macro-isolated-7f',aid='activity-isolated-7f';
+ p3.catalog.macroatividades.push({id:mid,nome:'Macro isolada',subatividades:[{id:aid,nome:'Atividade isolada'}]});
+ const s=officialDraft(p3),macro=planDeletion(p3,s,{kind:'macro',id:mid});
+ assert.ok(macro.next,JSON.stringify(macro.blockers));assert.equal(macro.next.macros.some(m=>m.id===mid),false);
+ assert.deepEqual(macro.next.authoring.removed,[{kind:'macro',id:mid},{kind:'activity',id:aid}]);
+ const lone=planDeletion(p3,s,{kind:'activity',id:aid});assert.ok(lone.blockers.some(x=>x.includes('pelo menos')));
+ p3.catalog.macroatividades[0].subatividades.push({id:'isolated-child-7f',nome:'Subatividade isolada'});
+ const another=officialDraft(p3),child=planDeletion(p3,another,{kind:'activity',id:'isolated-child-7f'});
+ assert.ok(child.next,JSON.stringify(child.blockers));assert.equal(child.next.macros[0].activities.length,another.macros[0].activities.length-1);
+});
+
+test('official process index selects one verified package and rejects duplicate or unsafe entries',async()=>{
+ const index=JSON.parse(readFileSync(new URL('./public/official/catalog.json',import.meta.url)));
+ const {validateOfficialCatalog}=await import('./src/official.ts');
+ const selected=index.processes[0];
+ const other={...selected,processId:'PROCESSO-TESTE',name:'Teste',sha256:'a'.repeat(64),package:'packages/'+'a'.repeat(64)+'.json'};
+ assert.equal(validateOfficialCatalog({...index,processes:[selected,other]}).length,2);
+ assert.throws(()=>validateOfficialCatalog({...index,processes:[selected,selected]}));
+ assert.throws(()=>validateOfficialCatalog({...index,processes:[{...selected,package:'../package.json'}]}));
+ const prior=globalThis.fetch;
+ try{globalThis.fetch=async url=>new Response(url.endsWith('catalog.json')?JSON.stringify(index):bytes);
+ const repo=new StaticOfficialRepository('/');const options=await repo.list();assert.equal((await repo.load(options[0])).processId,p.processId);
+ await assert.rejects(()=>repo.load(other),/Integridade/);
+ }finally{globalThis.fetch=prior;}
 });

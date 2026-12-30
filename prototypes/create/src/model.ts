@@ -7,7 +7,8 @@ export type ControlKind = 'start'|'end'|'decision'|'parallel-split'|'parallel-jo
 export type Control = Activity & { kind:ControlKind; macroId:string|null };
 export type Position = { id:string; x:number; y:number };
 export type Json = null|boolean|number|string|Json[]|{[key:string]:Json};
-export type Authoring = {processId:string;processVersion:string;sha256:string;edits:Record<string,Json>};
+export type Removal = {kind:CatalogType|'macro'|'activity';id:string};
+export type Authoring = {removed?:Removal[];processId:string;processVersion:string;sha256:string;edits:Record<string,Json>};
 export type CatalogType = "enablers"|"roles"|"artifacts"|"guides";
 export type CatalogRecord = {kind:CatalogType;id:string;name:string;description:string;content:string};
 export type CatalogLink = {entityId:string;description:string;detail?:Json};
@@ -16,6 +17,7 @@ export const catalogTypes:CatalogType[]=["enablers","roles","artifacts","guides"
 export type ExtendedRecord={section:string;id:string;name:string;fields:Record<string,Json>};
 export type ExtendedState={records:ExtendedRecord[];links:{targetId:string;section:string;recordId:string;description:string;removed?:boolean}[]};
 export type Draft = { format: 'living-studio.create-experimental/3'; id: string; name: string; description: string; macros: Macro[]; transitions:Transition[]; controls:Control[]; layout:Position[]; authoring?:Authoring; catalogs?:CatalogState; extended?:ExtendedState };
+export const isRemoved=(d:Draft|undefined,kind:Removal['kind'],id:string)=>!!d?.authoring?.removed?.some(r=>r.kind===kind&&r.id===id);
 export type Selection = { kind:'process' } | { kind:'macro'; id:string } | { kind:'activity'; id:string } | { kind:'control'; id:string };
 export type History = { past: Draft[]; current: Draft; future: Draft[] };
 const format = 'living-studio.create-experimental/3' as const;
@@ -80,9 +82,10 @@ export function parseDraft(raw: string): Draft {
  for(const m of x.macros){if(!exact(m,['id','name','description','activities'])||!Array.isArray(m.activities)||m.activities.length>200) throw Error('Macroatividade inválida ou campos não suportados.');common(m);for(const a of m.activities){if(!exact(a,['id','name','description'])) throw Error('Atividade inválida ou campos não suportados.');common(a);}}
  const d:Draft={format,id:x.id as string,name:x.name as string,description:x.description as string,macros:x.macros as Macro[],transitions:[],controls:[],layout:[]};
  if(authoring!==undefined){
-  if(x.format!==format||!exact(authoring,['processId','processVersion','sha256','edits'])||authoring.processId!==d.id||!str(authoring.processVersion,80,true)||typeof authoring.sha256!=='string'||!(/^[a-f0-9]{64}$/).test(authoring.sha256)||!authoring.edits||typeof authoring.edits!=='object'||Array.isArray(authoring.edits))throw Error('Proveniência da minuta inválida.');
+  if(x.format!==format||!(exact(authoring,['processId','processVersion','sha256','edits'])||exact(authoring,['processId','processVersion','sha256','edits','removed']))||authoring.processId!==d.id||!str(authoring.processVersion,80,true)||typeof authoring.sha256!=='string'||!(/^[a-f0-9]{64}$/).test(authoring.sha256)||!authoring.edits||typeof authoring.edits!=='object'||Array.isArray(authoring.edits))throw Error('Proveniência da minuta inválida.');
   function safe(v:unknown,depth=0):boolean{return depth<20&&(v===null||typeof v==='string'||typeof v==='boolean'||typeof v==='number'&&Number.isFinite(v)||Array.isArray(v)&&v.length<=2000&&v.every(x=>safe(x,depth+1))||!!v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).every(k=>!['__proto__','constructor','prototype'].includes(k)&&safe((v as Record<string,unknown>)[k],depth+1)));}
   if(!safe(authoring.edits)||Object.keys(authoring.edits).length>3000)throw Error('Propriedades da minuta inválidas.');
+  if(authoring.removed!==undefined){if(!Array.isArray(authoring.removed)||authoring.removed.length>1000)throw Error('Exclusões inválidas.');const seen=new Set<string>();for(const r of authoring.removed){if(!exact(r,['kind','id'])||!['macro','activity',...catalogTypes].includes(r.kind as Removal['kind'])||!str(r.id,120,true)||seen.has(r.kind+':'+r.id))throw Error('Exclusão inválida ou duplicada.');seen.add(r.kind+':'+r.id);}}
   d.authoring=authoring as Authoring;
  }
  if(extended!==undefined){
