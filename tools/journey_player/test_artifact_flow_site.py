@@ -251,6 +251,35 @@ def verify(site, current_only=False, desktop_only=False):
                         assert page.locator("dialog[open]").count() == 1
                         expect(role_dialog.get_by_role("button", name="Fechar ficha")).to_be_visible()
                         capture("fichas-percurso")
+                        # Local artefact tabs keep the shared entity navigation intact.
+                        general_tab = role_dialog.get_by_role("tab", name="Visão geral")
+                        process_tab = role_dialog.get_by_role("tab", name="No processo")
+                        expect(general_tab).to_have_attribute("aria-selected", "true")
+                        expect(role_dialog.get_by_role("heading", name="Conteúdo mínimo")).to_be_visible()
+                        expect(role_dialog.locator('[data-result-activity="D.4"]')).not_to_be_visible()
+                        capture("ficha-artefato-visao-geral", role_dialog)
+                        general_tab.focus()
+                        page.keyboard.press("ArrowRight")
+                        expect(process_tab).to_be_focused()
+                        expect(process_tab).to_have_attribute("aria-selected", "true")
+                        d4_link = role_dialog.locator('[data-result-activity="D.4"] [data-map-role="RS"]')
+                        expect(d4_link).to_be_visible()
+                        expect(role_dialog.locator('[data-artifact-panel="process"] .artifact-fiche-phase').first).to_be_visible()
+                        capture("ficha-artefato-no-processo", role_dialog)
+                        d4_link.press("Enter")
+                        expect(role_dialog.locator('[data-map-role-detail="RS"]')).to_be_visible()
+                        role_dialog.locator('[data-entity-back]').click()
+                        expect(process_tab).to_have_attribute("aria-selected", "true")
+                        expect(d4_link).to_be_focused()
+                        complete = role_dialog.get_by_text("Vínculos e participações completos", exact=True)
+                        complete.click()
+                        expect(role_dialog.locator('[data-artifact-panel="process"] .action-consulted').first).to_be_visible()
+                        references = role_dialog.get_by_role("tab", name="Referências")
+                        if references.count():
+                            references.tap() if width < 500 else references.click()
+                            expect(references).to_have_attribute("aria-selected", "true")
+                            capture("ficha-artefato-referencias", role_dialog)
+                        assert role_dialog.locator('[data-entity-body]').evaluate("e => e.scrollWidth <= e.clientWidth + 1")
                         role_dialog.locator('[data-entity-back]').click()
                         expect(operation).to_be_focused()
                         operation.press("Enter")
@@ -355,6 +384,19 @@ def verify(site, current_only=False, desktop_only=False):
                             assert not errors, (path, errors)
                     if newest.name in {"26.12.20", "26.12.21", "26.12.22"}:
                         page.goto((newest / "index.html").resolve().as_uri() + "?skipTour=1")
+                        if os.getenv("PROCESS_BADGE_SCREENSHOTS"):
+                            # Review the exact example raised by the user in the current revision.
+                            page.locator('[data-map-library-open="playbook-artifacts"]').click()
+                            gallery = page.locator('[data-map-library="playbook-artifacts"]')
+                            example_artifact = gallery.locator('a[href$="ART-039.html"]')
+                            if example_artifact.count():
+                                example_artifact.click()
+                                fiche = page.locator('[data-entity-dialog]')
+                                for tab in fiche.get_by_role("tab").all():
+                                    tab.click()
+                                    capture("ART-039-" + tab.get_attribute("aria-controls"), fiche)
+                                fiche.locator('[data-entity-close]').click()
+                            gallery.locator('[data-library-close]').click()
                         experience = json.loads(Path("process-content/experience.json").read_text())
                         selection = experience["profiles"][experience["revisions"][newest.name]]["essentialInputs"]
                         expected_outputs = {

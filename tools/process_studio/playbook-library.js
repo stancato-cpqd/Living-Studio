@@ -104,6 +104,56 @@
     return target.querySelector(':scope > summary');
   }
 
+  // Tabs are local to the artifact article, so Back restores the existing DOM,
+  // selected tab, disclosures, focus and scroll without changing entity routing.
+  function initializeArtifactTabs(article) {
+    const fiche = article.querySelector('[data-artifact-fiche]');
+    if (!fiche) return;
+    const panels = [...fiche.querySelectorAll(':scope > [data-artifact-panel]')];
+    if (panels.length < 2) return;
+    const bar = document.createElement('div');
+    bar.className = 'artifact-fiche-tabs';
+    bar.setAttribute('role', 'tablist');
+    bar.setAttribute('aria-label', 'Seções do artefato');
+    const tabs = panels.map(panel => {
+      const tab = document.createElement('button');
+      tab.type = 'button';
+      tab.id = 'artifact-tab-' + panel.dataset.artifactPanel;
+      tab.textContent = panel.dataset.tabLabel;
+      tab.setAttribute('role', 'tab');
+      panel.id = 'artifact-panel-' + panel.dataset.artifactPanel;
+      panel.setAttribute('role', 'tabpanel');
+      panel.setAttribute('aria-labelledby', tab.id);
+      panel.tabIndex = 0;
+      tab.setAttribute('aria-controls', panel.id);
+      bar.append(tab);
+      return tab;
+    });
+    function activate(index, userInitiated = false) {
+      tabs.forEach((tab, i) => {
+        tab.setAttribute('aria-selected', String(i === index));
+        tab.tabIndex = i === index ? 0 : -1;
+        panels[i].hidden = i !== index;
+      });
+      if (userInitiated) {
+        entityDialogBody.scrollTop = 0;
+        tabs[index].focus({preventScroll: true});
+      }
+    }
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => activate(index, true));
+      tab.addEventListener('keydown', event => {
+        const target = {ArrowLeft: (index + tabs.length - 1) % tabs.length,
+          ArrowRight: (index + 1) % tabs.length, Home: 0, End: tabs.length - 1}[event.key];
+        if (target === undefined) return;
+        event.preventDefault();
+        activate(target, true);
+      });
+    });
+    fiche.prepend(bar);
+    activate(0);
+  }
+
   function showEntity(entry, {restoring = false} = {}) {
     const title = entry.heading.querySelector('[data-entity-title]');
     title.id = 'entity-dialog-title';
@@ -155,6 +205,7 @@
       dialog?.close();
     }
     const article = template.content.firstElementChild.cloneNode(true);
+    initializeArtifactTabs(article);
     const roleContext = contextualizeRole(article, link);
     const contextLink = article.querySelector('[data-role-context-link]');
     if (roleContext && contextLink) {
@@ -429,4 +480,3 @@
     dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
   }
 })();
-
