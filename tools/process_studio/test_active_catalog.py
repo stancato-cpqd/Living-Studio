@@ -38,9 +38,17 @@ class ActiveCatalogTests(unittest.TestCase):
         from tools.process_studio.classic import activity_html
 
         registry = ProcessCatalog(ROOT / "process-content/releases.json")
-        reader, = registry.current_readers
-        if not reader.experience.get("inlineSecondary"):
+        readers = [reader for family in registry.registries.values()
+                   for reader in family.readers.values()
+                   if reader.experience.get("inlineSecondary")]
+        if not readers:
             self.skipTest("No inline-secondary reading profile")
+        for reader in readers:
+            with self.subTest(version=reader.process["versao_proposta"]):
+                self._assert_inline_secondary(reader, inline_activity_groups, phase_detail, activity_html)
+
+    def _assert_inline_secondary(self, reader, inline_activity_groups, phase_detail, activity_html):
+        version = reader.process["versao_proposta"]
         for position, (macro_id, macro) in enumerate(reader.macro_index.items(), 1):
             html = phase_detail(reader, macro_id, position, len(reader.macros))
             self.assertNotIn("Demais artefatos", html)
@@ -60,9 +68,13 @@ class ActiveCatalogTests(unittest.TestCase):
                         self.assertIn(reader.accountable[aid], groups["primary_roles"])
                     if aid == "D.4":
                         self.assertNotIn("ART-002", groups["inputs"])
-                    if aid == "R.5":
+                    if aid == "R.5" and version == "26.12.22":
                         self.assertEqual(groups["inputs"], ["ART-030", "ART-031", "ART-045"])
                         self.assertFalse(groups["results"])
+                    if aid == "R.5" and version == "26.12.23":
+                        self.assertEqual(groups["inputs"], ["ART-032", "ART-043", "ART-046"])
+                        self.assertEqual(groups["results"], ["ART-007", "ART-008"])
+                        self.assertEqual(focus["results"], ["ART-048"])
                     if aid == "I.3":
                         self.assertFalse(groups["results"])
                     classic = activity_html(reader, reader.section_pages[macro["secao_id"]], record)
