@@ -254,3 +254,27 @@ test('shared flow editing changes only the selected macro graph, preserving sour
  assert.deepEqual(macroGraph(p,base).fields,initial);
  assert.deepEqual(undo(commit(history(base),removed)).current,base);
 });
+
+import {detailedFlow,detailOwner,detailNeedsGlobalView,setScopedPositions} from './src/flowEditing.ts';
+test('macro drill-down shows only its subactivities and explicit internal transitions, without changing the draft',()=>{
+ const first=base.macros[0],second=base.macros[1];
+ const a=first.activities[0].id,b=first.activities[1].id,c=second.activities[0].id;
+ const d={...base,transitions:[{id:'inside',source:a,target:b,kind:'direct',condition:''},{id:'outside',source:b,target:c,kind:'direct',condition:''}],controls:[{id:'scoped',name:'Início',description:'',kind:'start',macroId:first.id},{id:'external',name:'Fim global',description:'',kind:'end',macroId:null}],layout:[{id:a,x:5,y:10},{id:c,x:15,y:20}]};
+ const scoped=detailedFlow(d,first.id);
+ assert.deepEqual(scoped.macros.map(m=>m.id),[first.id]);
+ assert.deepEqual(scoped.macros[0].activities,first.activities);
+ assert.deepEqual(scoped.controls.map(n=>n.id),['scoped']);
+ assert.deepEqual(scoped.transitions.map(t=>t.id),['inside']);
+ assert.deepEqual(scoped.layout,[d.layout[0]]);
+ const repositioned=setScopedPositions(d,first.id,[{id:b,x:80,y:120}]);
+ assert.deepEqual(repositioned.layout.find(p=>p.id===c),d.layout[1]);
+ assert.equal(repositioned.layout.length,3);
+ assert.throws(()=>setScopedPositions(d,first.id,[{id:c,x:0,y:0}]),/fora da macroatividade/);
+ assert.deepEqual(detailedFlow(d,second.id).transitions,[]);
+ assert.equal(detailOwner(d,c),second.id);
+ assert.equal(detailOwner(d,'external'),undefined);
+ assert.equal(detailNeedsGlobalView(d),true);
+ assert.equal(detailNeedsGlobalView(base),false);
+ assert.deepEqual(d.transitions.map(t=>t.id),['inside','outside']);
+ assert.equal(macroFlow(p,d).transitions.length,macroFlow(p,base).transitions.length);
+});

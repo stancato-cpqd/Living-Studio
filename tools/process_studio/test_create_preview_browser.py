@@ -49,11 +49,15 @@ class CreatePreviewBrowserTests(unittest.TestCase):
                         # The review is a modal over Create, with real before/after values,
                         # filtering and navigation back to the selected inspector.
                         expect(page.get_by_role("button", name="Carregar processo oficial")).to_be_enabled(timeout=20000)
+                        expect(page.get_by_label("Nível do fluxo")).to_have_value("macro")
+                        expect(page.locator(".react-flow__node")).to_have_count(23)
+                        expect(page.locator(".react-flow__edge")).to_have_count(24)
                         if screenshots := os.getenv("CREATE_SCREENSHOTS"):
                             Path(screenshots).mkdir(parents=True, exist_ok=True)
                             page.screenshot(path=str(Path(screenshots) / f"create-{width}.png"), full_page=True)
                         if width == 390:
-                            page.get_by_role("navigation", name="Área de edição").get_by_role("button", name="Propriedades").click()
+                            page.get_by_role("navigation", name="Área de edição").get_by_role("button", name="Estrutura").click()
+                        page.locator(".tree-list .tree.child").first.click()
                         inspector = page.locator(".inspector")
                         title = inspector.get_by_label("Nome", exact=True).first
                         original = title.input_value()
@@ -74,6 +78,15 @@ class CreatePreviewBrowserTests(unittest.TestCase):
                         expect(inspector.get_by_label("Nome", exact=True).first).to_have_value("Atividade revisada para homologação")
                         page.get_by_role("button", name="Desfazer").click()
                         expect(page.get_by_role("button", name="Ver alterações (0)")).to_be_visible()
+
+                        if width == 390:
+                            page.get_by_role("navigation", name="Área de edição").get_by_role("button", name="Canvas").click()
+                            page.get_by_role("button", name="Fluxo", exact=True).click()
+                            page.get_by_label("Nível do fluxo").select_option("detail")
+                            page.get_by_label("Macroatividade do fluxo").select_option("R")
+                            expect(page.locator(".react-flow__node")).to_have_count(5)
+                            page.get_by_role("button", name="Voltar ao fluxo macro").click()
+                            expect(page.locator(".react-flow__node")).to_have_count(23)
 
                         # 7B: create a complete catalog record in one transaction,
                         # associate from its own ficha and prevent dangling deletion.
@@ -107,9 +120,18 @@ class CreatePreviewBrowserTests(unittest.TestCase):
                             expect(inspector.get_by_role("heading", name="Nova transição")).to_be_visible()
                             expect(inspector.get_by_label("Origem")).to_be_visible()
                             inspector.get_by_role("button", name="Fechar", exact=True).click()
-                            page.get_by_label("Nível do fluxo").select_option("detail")
+                            page.locator(".react-flow__node[data-id='discover']").click()
+                            inspector.get_by_role("button", name="Ver subatividades", exact=True).click()
                             expect(page.get_by_label("Nível do fluxo")).to_have_value("detail")
-                            page.get_by_label("Nível do fluxo").select_option("macro")
+                            expect(page.get_by_label("Macroatividade do fluxo")).to_have_value("D")
+                            expect(page.locator(".react-flow__node")).to_have_count(4)
+                            expect(page.locator(".react-flow__edge")).to_have_count(0)
+                            page.get_by_label("Macroatividade do fluxo").select_option("S")
+                            expect(page.locator(".react-flow__node")).to_have_count(5)
+                            page.get_by_role("button", name="Voltar ao fluxo macro").click()
+                            expect(page.get_by_label("Nível do fluxo")).to_have_value("macro")
+                            expect(page.locator(".react-flow__node")).to_have_count(23)
+                            expect(page.locator(".react-flow__edge")).to_have_count(24)
                             page.get_by_role("button", name="Notas do fluxo", exact=True).click()
                             expect(inspector.get_by_role("heading", name="BPMN macro — minuta")).to_be_visible()
                             notes = inspector.get_by_role("textbox", name="Notas do BPMN")

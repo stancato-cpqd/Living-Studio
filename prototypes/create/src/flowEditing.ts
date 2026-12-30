@@ -1,7 +1,7 @@
 // The macro graph and detailed draft share a canvas/transition editor, not a storage contract.
 import {records,saveExtended} from './extended.ts';
 import {officialBpmn,type Official,type Row} from './official.ts';
-import {validateTransition,type Draft,type Json,type TransitionInput,type Position,type ControlKind} from './model.ts';
+import {validateTransition,setPositions,type Draft,type Json,type TransitionInput,type Position,type ControlKind} from './model.ts';
 export const macroGraph=(p:Official|null,d:Draft)=>records(p,d,'macroBpmn')[0];
 export const macroFlow=(p:Official|null,d:Draft)=>officialBpmn(p,d,macroGraph(p,d).fields);
 const rows=(v:Json)=>v as Row[];
@@ -58,4 +58,27 @@ export function updateMacroNode(p:Official|null,d:Draft,id:string,label:string,k
 export function renameMacroNode(p:Official|null,d:Draft,id:string,label:string):Draft{return updateMacroNode(p,d,id,label);}
 export function deleteMacroNode(p:Official|null,d:Draft,id:string):Draft{
  return editMacro(p,d,f=>({...f,nodes:rows(f.nodes).filter(n=>n.id!==id),flows:rows(f.flows).filter(e=>e.source!==id&&e.target!==id)}));
+}
+
+// Scope is a view projection only. Persist edits against the complete Draft.
+export function detailedFlow(d:Draft,macroId:string):Draft{
+ const macros=d.macros.filter(m=>m.id===macroId);
+ const controls=d.controls.filter(c=>c.macroId===macroId);
+ const ids=new Set([...macros.flatMap(m=>m.activities),...controls].map(n=>n.id));
+ return {...d,macros,controls,transitions:d.transitions.filter(t=>ids.has(t.source)&&ids.has(t.target)),layout:d.layout.filter(p=>ids.has(p.id))};
+}
+export function detailOwner(d:Draft,id:string):string|undefined{
+ return d.macros.find(m=>m.activities.some(a=>a.id===id))?.id??d.controls.find(c=>c.id===id)?.macroId??undefined;
+}
+export function detailNeedsGlobalView(d:Draft):boolean{
+ return d.controls.some(c=>!c.macroId)||d.transitions.some(t=>detailOwner(d,t.source)!==detailOwner(d,t.target));
+}
+
+export function setScopedPositions(d:Draft,macroId:string,positions:Position[]):Draft{
+ const scoped=detailedFlow(d,macroId);
+ const ids=new Set([...scoped.macros.flatMap(m=>m.activities),...scoped.controls].map(n=>n.id));
+ if(positions.some(p=>!ids.has(p.id)))throw Error('Posição fora da macroatividade selecionada.');
+ const retain=new Set([...d.layout.map(p=>p.id),...positions.map(p=>p.id)]);
+ const updated=setPositions(d,positions);
+ return {...updated,layout:updated.layout.filter(p=>retain.has(p.id))};
 }
