@@ -188,7 +188,7 @@ def assert_macro_hierarchy(page, version):
             assert options.is_hidden()
         # A.5 and the separate collaboration block were intentionally removed
         # in 26.12.22; preserve the historical layout and Projetar coverage.
-        revised_analisar = station == "A" and version == "26.12.22"
+        revised_analisar = station == "A" and version in {"26.12.22", "26.12.23"}
         if revised_analisar:
             assert panel.locator(".phase-collaboration").count() == 0
             assert panel.locator(".phase-activity").count() == 4
