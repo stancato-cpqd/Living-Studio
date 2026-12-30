@@ -156,13 +156,12 @@ html[data-sg-theme="light"] .playbook-home .map-panel:has(.flow-live-dock:not([h
 .playbook-home .map-panel:has(.flow-live-dock:not([hidden])) .map-controls {
   z-index: 5; max-block-size: none; grid-auto-flow: column;
   grid-template-rows: repeat(var(--flow-toolbar-rows, 8), 44px);
-  grid-auto-columns: 44px; overflow: visible;
+  grid-auto-columns: 44px; overflow: hidden;
 }
-.playbook-home .map-panel:has(.flow-live-dock:not([hidden])) .map-controls :is(button,.map-3d-link):first-child { border-start-start-radius: 12px; }
 .flow-live-ticket .flow-live-status-badge {
   align-self: flex-start; max-width: 100%; box-sizing: border-box;
-  padding: 2px 6px; border-radius: 6px; font-weight: 700; line-height: 1.2;
-  font-size: .82em; color: var(--badge-fg, var(--sg-text));
+  padding: 2px 3px; border-radius: 6px; font-weight: 700; line-height: 1.2;
+  font-size: .8em; color: var(--badge-fg, var(--sg-text));
   background: var(--badge-bg, var(--sg-canvas));
   overflow-wrap: anywhere;
 }

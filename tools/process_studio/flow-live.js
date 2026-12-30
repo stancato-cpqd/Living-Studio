@@ -25,7 +25,8 @@
   function fitToolbar() {
     if (!toolbar || !viewport || dock.hidden) return;
     const count = [...toolbar.children].filter(el => getComputedStyle(el).display !== 'none').length;
-    const rows = Math.max(1, Math.min(count, Math.floor((viewport.clientHeight - 26) / 44)));
+    const available = Math.max(1, Math.floor((viewport.clientHeight - 26) / 44));
+    const rows = Math.max(1, Math.ceil(count / Math.max(1, Math.ceil(count / available))));
     toolbar.style.setProperty('--flow-toolbar-rows', rows);
   }
   if (viewport && toolbar) new ResizeObserver(fitToolbar).observe(viewport);
