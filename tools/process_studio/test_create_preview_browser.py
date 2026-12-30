@@ -101,8 +101,16 @@ class CreatePreviewBrowserTests(unittest.TestCase):
                             expect(inspector.get_by_role("heading", name="Guia de homologação 7B")).not_to_be_visible()
 
                         if width == 1440:
-                            page.get_by_role("button", name="BPMN macro", exact=True).click()
-                            page.get_by_role("button", name="Editar BPMN macro", exact=True).click()
+                            page.get_by_role("button", name="Fluxo", exact=True).click()
+                            page.get_by_label("Nível do fluxo").select_option("macro")
+                            page.get_by_role("button", name="Nova transição", exact=True).last.click()
+                            expect(inspector.get_by_role("heading", name="Nova transição")).to_be_visible()
+                            expect(inspector.get_by_label("Origem")).to_be_visible()
+                            inspector.get_by_role("button", name="Fechar", exact=True).click()
+                            page.get_by_label("Nível do fluxo").select_option("detail")
+                            expect(page.get_by_label("Nível do fluxo")).to_have_value("detail")
+                            page.get_by_label("Nível do fluxo").select_option("macro")
+                            page.get_by_role("button", name="Notas do fluxo", exact=True).click()
                             expect(inspector.get_by_role("heading", name="BPMN macro — minuta")).to_be_visible()
                             notes = inspector.get_by_role("textbox", name="Notas do BPMN")
                             notes.fill("Nota de homologação 7D")

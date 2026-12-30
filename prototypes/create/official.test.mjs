@@ -231,3 +231,26 @@ test('7D BPMN macro explicit graph validates references and maintains separate d
  const duplicates=structuredClone(r);duplicates.fields.flows.push(duplicates.fields.flows[0]);
  assert.throws(()=>saveExtended(p,base,duplicates),/BPMN macro/);
 });
+
+import {macroFlow,macroGraph,saveMacroTransition,deleteMacroTransition,moveMacroNodes,addMacroNode,renameMacroNode,deleteMacroNode} from './src/flowEditing.ts';
+test('shared flow editing changes only the selected macro graph, preserving source and detailed draft',()=>{
+ const initial=macroGraph(p,base).fields;
+ const [withTask,id]=addMacroNode(p,base,'task','Tarefa auxiliar');
+ const [withGate,gate]=addMacroNode(p,withTask,'decision','Decisão');
+ const [connected,edge]=saveMacroTransition(p,withGate,{source:gate,target:id,kind:'conditional',condition:'Se autorizado'});
+ assert.equal(macroFlow(p,connected).transitions.find(t=>t.id===edge).condition,'Se autorizado');
+ const [changed]=saveMacroTransition(p,connected,{source:gate,target:id,kind:'otherwise',condition:''},edge);
+ assert.equal(macroFlow(p,changed).transitions.find(t=>t.id===edge).kind,'otherwise');
+ assert.throws(()=>saveMacroTransition(p,changed,{source:gate,target:id,kind:'direct',condition:''}),/Já existe/);
+ const moved=moveMacroNodes(p,renameMacroNode(p,changed,id,'Tarefa revisada'),[{id,x:560,y:290}]);
+ assert.equal(macroFlow(p,moved).layout.find(n=>n.id===id).x,560);
+ assert.equal(macroFlow(p,moved).macros[0].activities.find(n=>n.id===id).name,'Tarefa revisada');
+ const removed=deleteMacroNode(p,deleteMacroTransition(p,moved,edge),id);
+ assert.deepEqual(removed.transitions,base.transitions);
+ assert.deepEqual(removed.controls,base.controls);
+ assert.deepEqual(removed.macros,base.macros);
+ assert.deepEqual(removed.layout,base.layout);
+ assert.deepEqual(macroGraph(p,removed).fields.flows,initial.flows);
+ assert.deepEqual(macroGraph(p,base).fields,initial);
+ assert.deepEqual(undo(commit(history(base),removed)).current,base);
+});
