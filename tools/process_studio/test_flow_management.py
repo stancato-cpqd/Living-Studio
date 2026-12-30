@@ -147,6 +147,30 @@ class FlowManagementTests(unittest.TestCase):
         self.assertEqual(rows["flow-item"]["tipo"], "Ticket")
         self.assertNotEqual(rows["flow-check"]["tipo"], "Ticket")
 
+    def test_compact_context_prioritizes_grouped_tickets_over_references(self):
+        reader, binding, data = fixture()
+        entities = {row["id"]: row for row in data["entities"]}
+        entities["item"]["itemType"] = "ticket"
+        entities["l"]["title"] = "FL2 — Tático"
+        data["contexts"].extend([
+            {"activityId": "M", "entityId": "l", "description": "Orientação macro"},
+            {"activityId": "M.1", "entityId": "item", "description": "Contexto do ticket"},
+            {"activityId": "M.2", "entityId": "policy", "description": "Consultar"},
+        ])
+        reader.flow_management = flow = FlowManagement(reader, binding, data)
+        for key in ("M", "M.1"):
+            html = phase_flow_context(reader, reader.index, key)
+            self.assertIn('class="flow-context-compact"', html)
+            self.assertIn('class="flow-ticket-with-level"><a class="flow-ticket-badge"', html)
+            self.assertIn('class="flow-ticket-level" href="gestao-fluxo/l.html"', html)
+            self.assertIn("Contexto do ticket", html)
+            self.assertLess(html.index('class="flow-ticket-list"'), html.index('class="flow-context-guidance"'))
+        macro = phase_flow_context(reader, reader.index, "M")
+        self.assertIn("Orientação macro", macro)
+        self.assertIn('class="flow-context-links"', macro)
+        self.assertIn('href="gestao-fluxo/policy.html"', macro)
+        self.assertNotIn("flow-context-compact", flow.context_html(reader.index, "M"))
+
     def test_related_tickets_are_distinct_from_visible_cards(self):
         reader, binding, data = fixture()
         items = {row["id"]: row for row in data["entities"]}

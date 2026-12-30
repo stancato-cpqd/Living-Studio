@@ -310,24 +310,37 @@ class FlowManagement:
                     elif key not in seen:
                         child_other.setdefault(key, None)
         parts = []
-        if direct_other:
-            parts.append(self.list_html(self.entity_link(page, row["entityId"]) + " — " + escape(row["description"])
-                                        for row in direct_other))
-        if ticket_details:
-            if render_section is not None:
+        if render_section is not None:
+            # The interactive reading puts operational ticket references first.
+            # Keep the explanatory context and secondary links, without turning
+            # each reference into another full-size list item.
+            if ticket_details:
                 levels = {key: list(dict.fromkeys(level for detail in details
                                                 for level in self.ticket_level_ids(key, detail["operation"])))
                           for key, details in ticket_details.items()}
                 parts.append(self.ticket_list(page, ticket_details, details=ticket_details, levels=levels))
-            else:
+            if direct_other:
+                parts.append('<div class="flow-context-guidance">' + "".join(
+                    '<div class="flow-context-note"><p class="flow-context-note-title">'
+                    + self.entity_link(page, row["entityId"]) + '</p><p>'
+                    + escape(row["description"]) + '</p></div>' for row in direct_other) + '</div>')
+            if child_other:
+                parts.append('<div class="flow-context-related"><p>Vínculos das subatividades</p>'
+                             + self.list_html((self.entity_link(page, key) for key in child_other),
+                                              css="flow-context-links") + '</div>')
+        else:
+            if direct_other:
+                parts.append(self.list_html(self.entity_link(page, row["entityId"]) + " — " + escape(row["description"])
+                                            for row in direct_other))
+            if ticket_details:
                 parts.append('<p><strong>Tickets relacionados</strong></p>' + self.ticket_list(page, ticket_details, details=ticket_details))
-        if child_other:
-            parts.append('<p>Vínculos das subatividades</p>' + self.entity_list(page, child_other))
+            if child_other:
+                parts.append('<p>Vínculos das subatividades</p>' + self.entity_list(page, child_other))
         if not parts:
             return ""
         body = "".join(parts)
         if render_section is not None:
-            return render_section(self.data["title"], body)
+            return render_section(self.data["title"], '<div class="flow-context-compact">' + body + '</div>')
         body = f'<p><small>{escape(self.data["referenceStatus"])}</small></p>' + body
         return (f'<details class="flow-context"><summary>{escape(self.data["title"])}</summary>'
                 + body + '</details>')
