@@ -11,6 +11,24 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from tools.process_studio.historical_fixture import historical_root
 
 
+def assert_inline_artifact_geometry(button, activity):
+    geometry = button.evaluate("""button => {
+        const item = button.parentElement;
+        const b = button.getBoundingClientRect();
+        const i = item.getBoundingClientRect();
+        const siblings = [...item.parentElement.children].filter(
+            node => node !== item && !node.hidden);
+        const overlap = siblings.some(node => {
+            const r = node.getBoundingClientRect();
+            return b.left < r.right - 1 && b.right > r.left + 1
+                && b.top < r.bottom - 1 && b.bottom > r.top + 1;
+        });
+        return {contained: b.left >= i.left - 1 && b.right <= i.right + 1,
+                overlap, height: b.height};
+    }""")
+    assert geometry["contained"] and not geometry["overlap"] and geometry["height"] >= 44, (activity, geometry)
+
+
 def verify(site, current_only=False, desktop_only=False):
     registry = json.loads((Path("process-content/releases.json") if current_only else historical_root() / "process-content/releases.json").read_text())
     process = site / "processes" / registry["processId"].lower()
@@ -599,6 +617,10 @@ def verify(site, current_only=False, desktop_only=False):
                                 expect(section.locator(".phase-focused-results")).not_to_contain_text("Demais artefatos")
                                 assert section.locator('.artifact-context-link').count() == 0
                                 expect(section.locator(".phase-focused-results > h4")).to_have_text("Saídas")
+                                # The button itself must reserve its full width within the
+                                # flex item; checking only list scrollWidth misses overlaps.
+                                for button in section.locator(".artifact-flow .inline-more").all():
+                                    assert_inline_artifact_geometry(button, aid)
                                 # Real interaction in a case with all three independent groups,
                                 # plus the release-package example that motivated the change.
                                 if aid in {"P.2", "R.5"}:
@@ -616,6 +638,8 @@ def verify(site, current_only=False, desktop_only=False):
                                         assert all(item.is_visible() for item in secondary.all())
                                         assert sum(b.get_attribute("aria-expanded") == "true" for b in other_buttons) == 1
                                         assert items.evaluate("e => e.scrollWidth <= e.clientWidth + 1")
+                                        if button.get_attribute("data-inline-more") != "roles":
+                                            assert_inline_artifact_geometry(button, aid)
                                         if aid == "R.5" and button.get_attribute("data-inline-more") == "inputs":
                                             expected_inputs = ({"ART-032", "ART-043", "ART-046"} if newest.name == "26.12.23"
                                                                else {"ART-030", "ART-031", "ART-045"})
@@ -629,6 +653,20 @@ def verify(site, current_only=False, desktop_only=False):
                                         expect(button).to_have_attribute("aria-expanded", "false")
                                         assert all(not item.is_visible() for item in secondary.all())
                             section.locator(":scope > details > summary").click()
+                        if inline:
+                            # The same list styling serves the Clássico. Check all
+                            # macroactivity pages, including the original D.2 report.
+                            classic_activities = set()
+                            for classic in sorted((newest / "secoes").glob("*.html")):
+                                if "data-classic-activity=" not in classic.read_text(encoding="utf-8"):
+                                    continue
+                                page.goto(classic.resolve().as_uri())
+                                for activity in page.locator("[data-classic-activity]").all():
+                                    aid = activity.get_attribute("data-classic-activity")
+                                    classic_activities.add(aid)
+                                    for button in activity.locator(".artifact-flow .inline-more").all():
+                                        assert_inline_artifact_geometry(button, aid)
+                            assert set(selection) <= classic_activities
                         assert not errors, errors
                     page.close()
                     print(engine, theme, width, len(journey_pages), "jornadas", flush=True)
