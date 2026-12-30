@@ -30,3 +30,13 @@ Se a jornada vinculada também simular tickets, propor separadamente `flow-manag
 Valide o catálogo e a política com Process Author e o build ativo. Para roteiro formal existente, preserve `formalReference`, atividade e revisão exatas e consulte `contracts/PROCESS_DRIVEN_JOURNEYS.md`.
 
 Na autoria dentro do repositório, consulte primeiro o catálogo ativo (`tools.process_studio.catalog.ProcessCatalog`), a revisão exata e os contratos em `contracts/`, a biblioteca `assets/v2/` e o design system ativo. As referências embarcadas do kit v2.5.5 e os comandos de pacote autônomo preservam o fluxo de jornada legado; não os use como fonte normativa de processo. Não copiar regras, IDs ou associações de outra família. Para detalhes de implementação/QA consulte `tools/process_studio/README.md`, `design-system/` e `docs/CI.md`; para regras contextuais de Desenvolver Software, consulte exclusivamente `docs/PROCESS_DESENVOLVER_SOFTWARE_CONTEXT.md` e a fonte versionada.
+
+### Leitura visual do contexto
+
+Na visão interativa de atividades e macroatividades, apresente os tickets primeiro,
+agrupando o nome e os níveis FL declarados em um único componente visual; mantenha
+cada destino navegável e as descrições nos tooltips. Níveis ambíguos ou ausentes
+seguem a resolução do catálogo, sem inventar vínculos. Orientações diretas e
+vínculos não-ticket das subatividades ficam abaixo, discretos e sem marcadores
+visuais de lista. Preserve a documentação clássica, os dados formalizados e os
+destinos de navegação.
