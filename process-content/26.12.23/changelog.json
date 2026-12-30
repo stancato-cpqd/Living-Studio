@@ -1,0 +1,22 @@
+{
+  "title": "Revisão de conteúdo do processo Desenvolver Software",
+  "summary": "Revisão aprovada das sete macroatividades, com 29 subatividades e menos formalizações redundantes.",
+  "motivation": "Orientar equipes com um processo leve, proporcional ao risco, com fontes evolutivas, IA e reúso de capacidades.",
+  "highlights": [
+    "Discovery proporcional; Registros do Discovery condicionais; PRD indispensável quando prosseguir.",
+    "Analisar e Projetar refinam entregas no FL2 e itens no FL1, com critérios verificáveis no ticket.",
+    "Setup somente por lacunas, com reúso, autosserviço autorizado e contexto de IA persistente.",
+    "Construção e validação aproveitam resultados reais; ART-029 passa a Resultados de Verificações Técnicas.",
+    "Aceite do cliente sai da validação de item; controles de disponibilização passam para Disponibilizar e comunicar a versão.",
+    "Guias pertinentes ao propósito da atividade; hierarquia Jataí/Quati preparada no conteúdo, sem alteração de motor."
+  ],
+  "impacts": [
+    "7 macroatividades; 29 subatividades, retiradas V.4 e R.4; IDs remanescentes preservados.",
+    "ART-041 deixa o catálogo ativo; REV deixa de ser papel separado; ART-025 renomeado sem alterar ID.",
+    "Vigência, snapshots históricos, jornadas, motor, esquema e políticas reais do Jira preservados.",
+    "Revisão transversal de apresentação permanece pendente."
+  ],
+  "transition": [
+    "Use as fontes existentes e as condições das operações; não crie documentos redundantes."
+  ]
+}
