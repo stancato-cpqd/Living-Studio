@@ -258,7 +258,11 @@ transição a partir da estação. Tickets sem cartão no quadro aparecem soment
 mantendo acesso às fichas. O roteiro não altera o JSON formal, nem registra trabalho
 real, nem é herdado por outras revisões. O roteiro pode declarar `hiddenBoardColumns`
 para omitir colunas não percorridas na simulação; o compilador rejeita omissões
-de colunas usadas. O catálogo e o modal de referência continuam completos.
+de colunas usadas. Um evento pode declarar `mapActivity` como âncora visual
+independente da atividade executada; ambas devem ter vínculo com o tipo de
+ticket. Sem âncora explícita, a posição segue a atividade do evento. O quadro
+continua refletindo o status formal e o clique foca a âncora exibida. O catálogo
+e o modal de referência continuam completos.
 O Explore sem roteiro mantém o modal.
 O editor não precisa duplicar regras nem importar o roteiro nesta etapa.
 

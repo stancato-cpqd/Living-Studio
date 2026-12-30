@@ -37,7 +37,7 @@ def compile_demo(flow, demo):
             ident = event["id"]
             previous = tickets.get(ident)
             if previous:
-                if set(event) - {"id", "state", "activity"}:
+                if set(event) - {"id", "state", "activity", "mapActivity"}:
                     raise ValueError("Não é possível redefinir um ticket simulado")
                 ticket = dict(previous)
             else:
@@ -53,6 +53,8 @@ def compile_demo(flow, demo):
                           "workflow": wf["id"], "level": level["id"], "parents": parents}
             state = event.get("state", ticket.get("state"))
             activity = event.get("activity", ticket.get("activity"))
+            # The authored map anchor is independent of the activity executing the event.
+            map_activity = event.get("mapActivity", activity)
             wf = flow.entities[ticket["workflow"]]
             if state not in flow.states[wf["id"]]:
                 raise ValueError("Estado simulado desconhecido")
@@ -62,6 +64,10 @@ def compile_demo(flow, demo):
                 raise ValueError("Transição simulada não declarada")
             if activity not in macro_of or not any(r["entityId"] == ticket["item"] for r in flow.contexts[activity]):
                 raise ValueError("Atividade sem vínculo com o ticket simulado")
+            if not isinstance(map_activity, str) or map_activity not in macro_of or not any(
+                r["entityId"] == ticket["item"] for r in flow.contexts[map_activity]
+            ):
+                raise ValueError("Âncora visual sem vínculo com o ticket simulado")
             boards = [flow.entities[b] for b in flow.by_kind["board"] if flow.entities[b]["levelId"] == ticket["level"]]
             if not any(ticket["level"] == r["entityId"] for r in flow.contexts[macro_of[activity]]) and not any(
                 ticket["item"] in b["itemIds"] for b in boards
@@ -75,7 +81,7 @@ def compile_demo(flow, demo):
             board, column = columns[0] if columns else (None, None)
             # Auxiliary tickets without a mapping remain visible on the map, not as board cards.
             ticket.update(state=state, status=flow.states[wf["id"]][state]["title"], activity=activity,
-                          station=macro_of[activity], board=board, column=column)
+                          mapActivity=map_activity, station=macro_of[map_activity], board=board, column=column)
             tickets[ident] = ticket
         frames.append({"label": step["label"], "tickets": [dict(t) for t in tickets.values()]})
     if not frames:

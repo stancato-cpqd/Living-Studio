@@ -138,7 +138,7 @@
       ]
     },
     {
-      "label": "Épico comprometido; Iniciativa em execução.",
+      "label": "Épico encaminhado para Analisar; Iniciativa em execução no Discovery.",
       "events": [
         {
           "id": "SIM-04",
@@ -173,7 +173,7 @@
       ]
     },
     {
-      "label": "Design da entrega e preparação da História.",
+      "label": "Épico em Projetar; História preparada para a entrega.",
       "events": [
         {
           "id": "SIM-04",
@@ -240,11 +240,12 @@
       ]
     },
     {
-      "label": "Preparação da release, sem homologação ou produção neste cenário.",
+      "label": "Preparação da release; o Épico permanece no contexto tático.",
       "events": [
         {
           "id": "SIM-04",
-          "activity": "R.1"
+          "activity": "R.1",
+          "mapActivity": "P.3"
         }
       ]
     },
@@ -254,7 +255,8 @@
         {
           "id": "SIM-04",
           "state": "s9",
-          "activity": "R.5"
+          "activity": "R.5",
+          "mapActivity": "P.3"
         },
         {
           "id": "SIM-01",

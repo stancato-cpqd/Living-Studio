@@ -309,6 +309,17 @@ class FlowManagementTests(unittest.TestCase):
         self.assertEqual({t["item"] for frame in frames for t in frame["tickets"] if t["level"] == "fl1"}, {"story"})
         states = [t["state"] for frame in frames for t in frame["tickets"] if t["id"] == "SIM-04"]
         self.assertEqual(list(dict.fromkeys(states)), ["s0", "s1", "s2", "s3", "s4", "s9"])
+        # Map anchors express the handoff between FLs, not every status change.
+        for ident, expected in {
+            "SIM-01": ["D"], "SIM-02": ["D"], "SIM-03": ["D"],
+            "SIM-04": ["D", "A", "P"], "SIM-05": ["A", "P", "I", "V"],
+        }.items():
+            locations = [t["mapActivity"].split(".")[0]
+                         for frame in frames for t in frame["tickets"] if t["id"] == ident]
+            self.assertEqual(list(dict.fromkeys(locations)), expected)
+        self.assertEqual(last["SIM-04"]["activity"], "R.5")
+        self.assertEqual(last["SIM-04"]["mapActivity"], "P.3")
+        self.assertEqual(next(t for t in frames[-2]["tickets"] if t["id"] == "SIM-04")["mapActivity"], "P.3")
         hidden = demo["hiddenBoardColumns"]["products-fl2"]
         self.assertEqual(set(hidden), {"products-fl2-to-hml", "products-fl2-hml", "products-fl2-to-prod", "products-fl2-prod"})
         official = flow.entities["products-fl2"]["columnIds"]
@@ -321,7 +332,7 @@ class FlowManagementTests(unittest.TestCase):
         self.assertIn('data-map-library="playbook-flow"', html)
         self.assertIn("Abrir documentação clássica", html)
         self.assertIn("Para Homologação", html)
-        for change in ("wrong_revision", "unknown_state", "illegal_transition", "wrong_relationship", "wrong_context", "hidden_used", "hidden_unknown", "hidden_duplicate"):
+        for change in ("wrong_revision", "unknown_state", "illegal_transition", "wrong_relationship", "wrong_context", "invalid_anchor", "unrelated_anchor", "hidden_used", "hidden_unknown", "hidden_duplicate"):
             bad = copy.deepcopy(demo)
             if change == "wrong_revision":
                 bad["processVersion"] = "invalid"
@@ -331,6 +342,10 @@ class FlowManagementTests(unittest.TestCase):
                 bad["steps"][1]["events"][0]["state"] = "s5"
             elif change == "wrong_relationship":
                 bad["steps"][2]["events"][1]["parents"] = ["absent"]
+            elif change == "invalid_anchor":
+                bad["steps"][-1]["events"][0]["mapActivity"] = "absent"
+            elif change == "unrelated_anchor":
+                bad["steps"][-1]["events"][0]["mapActivity"] = "D.1"
             elif change == "hidden_used":
                 bad["hiddenBoardColumns"]["products-fl2"].append("products-fl2-dev")
             elif change == "hidden_unknown":

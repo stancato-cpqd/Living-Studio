@@ -87,7 +87,7 @@
             button.addEventListener('click', () => {
               selected = t.id;
               pause();
-              home.dispatchEvent(new CustomEvent('playbook:activate', {detail: {estacao: t.station, atividade: t.activity}}));
+              home.dispatchEvent(new CustomEvent('playbook:activate', {detail: {estacao: t.station, atividade: t.mapActivity || t.activity}}));
               render();
             });
             box.append(button);
