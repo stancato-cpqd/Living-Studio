@@ -50,7 +50,15 @@ test('real Python runtime creates and validates candidate, rejects missing A, an
  const result=run(withMethod);
  const preview=(candidate)=>{py.globals.set('candidate_zip',candidate.zip);return JSON.parse(py.runPython("from tools.process_studio.runtime_create import browser_preview; json.dumps(browser_preview(candidate_zip))"));};
  const checkPreview=(candidate)=>{const view=preview(candidate);assert.equal(view.processId,candidate.processId);assert.equal(view.version,candidate.version);const parse=path=>JSON.parse(Buffer.from(view.files['process-data/'+path],'base64').toString());const family=parse('catalog.json').processes[0];assert.equal(family.currentVersion,candidate.version);assert.equal(family.versions.length,1);const rev=family.versions[0];for(const resource of [rev,rev.relationshipMap,rev.illustratedMap,rev.classic]){assert.ok(resource);const bytes=Buffer.from(view.files['process-data/'+resource.url],'base64');assert.equal(bytes.length,resource.bytes);assert.equal(createHash('sha256').update(bytes).digest('hex'),resource.sha256);}assert.ok(Object.keys(view.files).every(path=>path.startsWith('process-data/')));return {view,rev,parse};};
- checkPreview(result);
+ const newPreview=checkPreview(result);
+ const flowBody=newPreview.parse(newPreview.rev.illustratedMap.url).body;
+ assert.match(flowBody,/data-map-library="playbook-flow"/);
+ assert.doesNotMatch(flowBody,/data-flow-demo-start/); // No demo authored for a new candidate.
+ for(const name of ['flow-live.js','flow-live.css']){
+  const expected=readFileSync(resolve('../../tools/process_studio/',name));
+  assert.deepEqual(readFileSync('public/candidate-explore/processes/static/'+name),expected);
+  assert.ok(result.files.includes('explore/processes/static/'+name));
+ }
  assert.equal(result.status,'validated-candidate');assert.equal(result.canonical.macroatividades,2);assert.equal(result.canonical.subatividades,3);assert.equal(result.canonical.vinculos_atividade_artefato,3);assert.equal(result.canonical.habilitadores,1);assert.equal(result.canonical.guias,1);assert.ok(result.canonical.sha256_raci);assert.ok(result.files.includes('process-content/26.12.1/process.json'));assert.ok(!result.files.some(x=>x.endsWith('releases.json')));
  py.globals.set('zipdata',result.zip);
  const enablers=JSON.parse(py.runPython("import base64,zipfile,io; z=zipfile.ZipFile(io.BytesIO(base64.b64decode(zipdata))); z.read('process-content/26.12.1/enablers.json').decode()"));
@@ -136,6 +144,9 @@ for name in ('tools','contracts','assets'): (root/name).symlink_to(repo/name,tar
  const oldVersion=p.processVersion,parts=oldVersion.split('.'),nextVersion=parts.slice(0,2).join('.')+'.'+(Number(parts[2])+1);
  const revised=run(sm,nextVersion,snapshot);assert.equal(revised.canonical.subatividades,base.macros.flatMap(m=>m.activities).length);assert.equal(revised.canonical.artefatos,p.catalog.artefatos.length);assert.ok(revised.explore.pages>70);assert.ok(revised.canonical.blocos_historicos>0);
  const revisedPreview=checkPreview(revised);
+ const revisedFlowBody=revisedPreview.parse(revisedPreview.rev.illustratedMap.url).body;
+ assert.match(revisedFlowBody,/data-map-library="playbook-flow"/);
+ assert.doesNotMatch(revisedFlowBody,/data-flow-demo-start/); // Exact-revision demo must not leak into a new revision.
  assert.equal(revisedPreview.parse(revisedPreview.rev.url).raci.notes['D.1'],'Nota proposta na revisão candidata');
  py.globals.set('candidate_zip',revised.zip);
  assert.throws(()=>py.runPython("from tools.process_studio.runtime_create import candidate_data; from pathlib import Path; from tempfile import TemporaryDirectory; import base64; t=TemporaryDirectory(); a=Path(t.name)/'revision.zip'; a.write_bytes(base64.b64decode(candidate_zip)); candidate_data(a,t.name)"),/somente processo novo/);

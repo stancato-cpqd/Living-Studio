@@ -5,7 +5,7 @@ from pathlib import Path
 root=Path(sys.argv[1]) if sys.argv[1]!="-" else None
 out=Path(sys.argv[2]); public=Path(sys.argv[3])
 design="tokens.css themes.css theme.js studio_navigation.css onboarding.js onboarding.css favicon.png".split()
-reader="reader.css artifact-conditions.css artifact-conditions.js changelog.css changelog.js search.js process-reading.js flow-management.css raci.css classic.css classic.js process-map.css process-map.js map-mascots.js playbook.css playbook-search.js playbook-search.css playbook-library.js playbook-library.css playbook-terms.js process-onboarding.js runtime-fragments.js journey-process-links.js journey-artifact-trace.js preview.css fonts/inter-OFL.txt fonts/jetbrains-mono-OFL.txt fonts/inter.woff2 fonts/jetbrains-mono.woff2 artifact-gallery.webp role-team.webp".split()
+reader="reader.css artifact-conditions.css artifact-conditions.js changelog.css changelog.js search.js process-reading.js flow-management.css flow-live.css flow-live.js raci.css classic.css classic.js process-map.css process-map.js map-mascots.js playbook.css playbook-search.js playbook-search.css playbook-library.js playbook-library.css playbook-terms.js process-onboarding.js runtime-fragments.js journey-process-links.js journey-artifact-trace.js preview.css fonts/inter-OFL.txt fonts/jetbrains-mono-OFL.txt fonts/inter.woff2 fonts/jetbrains-mono.woff2 artifact-gallery.webp role-team.webp".split()
 if root:
  paths=["design-system/"+n for n in design]+["tools/process_studio/"+n for n in reader]
  library=root/"assets/v2"
