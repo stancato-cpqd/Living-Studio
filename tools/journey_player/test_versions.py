@@ -7,6 +7,7 @@ from io import BytesIO
 from PIL import Image
 import re
 import json
+import os
 import sys
 from threading import Thread
 from playwright.sync_api import expect, sync_playwright
@@ -839,6 +840,96 @@ def assert_flow_live(page, file):
     expect(page.locator("[data-flow-toggle]")).to_have_attribute("aria-pressed", "false")
 
 
+def assert_process_onboarding(page, file, theme, width, engine):
+    """Exercise the current reader with real animations, forward/back and dismissal."""
+    page.goto(file.with_name("index.html").resolve().as_uri() + "?skipTour=1")
+    role = page.locator('.map-sidebar [data-map-library-open="playbook-team"]')
+    nav = page.locator('.map-sidebar [data-map-library-open="playbook-flow"]')
+    dock = page.locator('[data-flow-dock]')
+    help_button = page.locator('[data-process-tour]')
+    tour = page.locator('#guidedTour')
+    captures = os.getenv("PROCESS_BADGE_SCREENSHOTS")
+
+    def assert_spot(target, selector, name):
+        # Verify the spotlight after the layout has settled, not merely that
+        # the target is present or that the overlay has a nonzero size.
+        expect(target).to_be_visible()
+        page.wait_for_function("""selector => {
+            const target = document.querySelector(selector).getBoundingClientRect();
+            const spot = document.querySelector('.tour-spot');
+            const r = spot.getBoundingClientRect();
+            const x = (Math.max(4, target.left) + Math.min(innerWidth-4, target.right))/2;
+            const y = (Math.max(4, target.top) + Math.min(innerHeight-4, target.bottom))/2;
+            return !spot.hidden && r.width > 1 && r.height > 1 &&
+                x >= r.left && x <= r.right && y >= r.top && y <= r.bottom &&
+                Math.abs(r.left - Math.max(4, target.left-5)) <= 7 &&
+                Math.abs(r.right - Math.min(innerWidth-4, target.right+5)) <= 7 &&
+                Math.abs(r.top - Math.max(4, target.top-5)) <= 7 &&
+                Math.abs(r.bottom - Math.min(innerHeight-4, target.bottom+5)) <= 7;
+        }""", arg=selector)
+        if captures:
+            folder = Path(captures)
+            folder.mkdir(parents=True, exist_ok=True)
+            page.screenshot(path=str(folder / f"onboarding-{name}-{engine}-{theme}-{width}.png"),
+                            animations="disabled")
+
+    if dock.count():
+        # Enter the tour with a nondefault flow state to catch a reset on exit.
+        page.locator('[data-flow-toggle]').click()
+        dock.locator('[data-flow-next]').click()
+        dock.locator('[data-flow-board-toggle]').click()
+        filter_button = dock.locator('[data-flow-level-value]:not([data-flow-level-value=""])').first
+        filter_button.click()
+        saved_cursor = dock.locator('[data-flow-progress]').evaluate("e => e.value")
+        saved_filter = filter_button.get_attribute('data-flow-level-value')
+        page.locator('[data-flow-hide]').click()
+    before, history = page.url, page.evaluate("history.length")
+    help_button.click()
+    expect(tour).to_be_visible()
+    titles = []
+    while tour.is_visible():
+        title = page.locator('#tourTitle').inner_text()
+        titles.append(title)
+        if title == 'Conheça os papéis':
+            assert_spot(role, '.map-sidebar [data-map-library-open="playbook-team"]', 'papeis')
+            page.set_viewport_size({"width": width-20, "height": 840})
+            assert_spot(role, '.map-sidebar [data-map-library-open="playbook-team"]', 'papeis-resize')
+            page.set_viewport_size({"width": width, "height": 880})
+        elif title == 'Conheça a Gestão de Fluxo':
+            expect(dock.locator('[data-flow-board]')).to_be_visible()
+            expect(dock.locator('[data-flow-board] [data-ticket]').first).to_be_visible()
+            assert_spot(dock, '[data-flow-dock]', 'fluxo')
+        elif title == 'Acesse a Gestão de Fluxo':
+            expect(dock).to_be_hidden()
+            assert_spot(nav, '.map-sidebar [data-map-library-open="playbook-flow"]', 'navegacao-fluxo')
+            if dock.count():
+                page.locator('#tourPrev').click()
+                expect(dock).to_be_visible()
+                page.locator('#tourNext').click()
+                expect(dock).to_be_hidden()
+        page.locator('#tourNext').click()
+    assert 'Conheça os papéis' in titles
+    if nav.count():
+        assert 'Acesse a Gestão de Fluxo' in titles
+    if dock.count():
+        assert titles.index('Acesse a Gestão de Fluxo') == titles.index('Conheça a Gestão de Fluxo') + 1
+        expect(dock).to_be_hidden()
+        page.locator('[data-flow-toggle]').click()
+        expect(dock.locator('[data-flow-board]')).to_be_visible()
+        assert dock.locator('[data-flow-progress]').evaluate("e => e.value") == saved_cursor
+        expect(dock.locator(f'[data-flow-level-value="{saved_filter}"]')).to_have_attribute('aria-pressed','true')
+        # Cancellation from the preview must restore an already open simulation.
+        help_button.click()
+        page.keyboard.press('Escape')
+        expect(dock).to_be_visible()
+        assert dock.locator('[data-flow-progress]').evaluate("e => e.value") == saved_cursor
+        dock.locator('[data-flow-hide]').click()
+    else:
+        assert 'Conheça a Gestão de Fluxo' not in titles
+    assert page.url == before and page.evaluate("history.length") == history
+    expect(tour).to_be_hidden()
+
+
 def assert_semantic_changelog(page):
     """Verify semantic changelog expansion, filters, before/after and arbitrary comparison."""
     page.locator("[data-cl-history]").wait_for(state="visible")
@@ -965,6 +1056,7 @@ def verify(site, engine='both', selected_theme=None, current_only=False, desktop
                     page.set_viewport_size({"width": width, "height": 880})
                     assert_gallery_card_navigation(page, selected_versions[-1])
                     assert_flow_live(page, selected_versions[-1])
+                    assert_process_onboarding(page, selected_versions[-1], theme, width, browser.browser_type.name)
                     page.close()
             browser.close()
             # Safari uses WebKit: verify the reported regression specifically there.
@@ -1001,6 +1093,7 @@ def verify(site, engine='both', selected_theme=None, current_only=False, desktop
                     page.set_viewport_size({"width": width, "height": 880})
                     assert_gallery_card_navigation(page, selected_versions[-1])
                     assert_flow_live(page, selected_versions[-1])
+                    assert_process_onboarding(page, selected_versions[-1], theme, width, browser.browser_type.name)
                     page.close()
             browser.close()
 

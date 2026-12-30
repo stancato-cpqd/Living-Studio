@@ -928,3 +928,9 @@ html .playbook-home .phase-activity-roles .phase-roles a.phase-role-executor {
 .playbook-home .phase-focused-results .artifact-flow > li.compact-badge { padding-block: 6px; margin: 0; }
 .playbook-home .phase-focused-results .artifact-action { max-width: 100%; }
 .playbook-home .phase-document-link { font-size: .875rem; margin-block: 10px; }
+
+/* The tour moves between the index, station and simulation synchronously.
+   Never measure a spotlight against an intermediate grid/viewport width. */
+body.tour-active .playbook-home :is(.map-layout, .map-viewport, .flow-live-ticket) {
+  transition: none !important;
+}

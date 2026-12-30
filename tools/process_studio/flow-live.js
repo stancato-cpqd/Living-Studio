@@ -137,6 +137,23 @@
       if (index < data.frames.length - 1) { index++; render(); schedule(); } else pause();
     }, 3400);
   }
+  function resume() {
+    running = true;
+    playLabel.textContent = 'Pausar';
+    play.setAttribute('aria-label', 'Pausar');
+    play.title = 'Pausar';
+    play.setAttribute('aria-pressed', 'true');
+    schedule();
+  }
+  function setBoard(value) {
+    boardView.hidden = !value;
+    boardToggle.setAttribute('aria-pressed', String(value));
+  }
+  function setLevel(value) {
+    selectedLevel = value;
+    for (const item of level.querySelectorAll('[data-flow-level-value]'))
+      item.setAttribute('aria-pressed', String(item.dataset.flowLevelValue === value));
+  }
   function show(value) {
     visible = value;
     layer.hidden = dock.hidden = !value;
@@ -144,31 +161,52 @@
     toggle.setAttribute('aria-label', value ? 'Ocultar tickets simulados' : 'Mostrar tickets simulados');
     if (value) render(); else pause();
   }
+  // The onboarding only previews the authored simulation. Preserve the user's
+  // exact cursor/filter/selection and playback state, including on cancellation.
+  let tourSnapshot;
+  home.addEventListener('playbook:tour-preview', ({detail}) => {
+    if (detail.mode === 'start') {
+      tourSnapshot = {index, selected, selectedLevel, running, visible, board:!boardView.hidden,
+        boardScroll:boardView.scrollTop};
+      pause();
+    } else if (detail.mode === 'preview' && tourSnapshot) {
+      if (!detail.flow) { show(false); return; }
+      index = 0; selected = '';
+      setLevel(''); setBoard(true);
+      show(true);
+    } else if (detail.mode === 'restore-flow' && tourSnapshot) {
+      const saved = tourSnapshot;
+      tourSnapshot = null;
+      index = saved.index; selected = saved.selected;
+      setLevel(saved.selectedLevel); setBoard(saved.board);
+      show(saved.visible);
+      boardView.scrollTop = saved.boardScroll;
+      if (saved.running && saved.visible) resume();
+    }
+  });
   toggle.addEventListener('click', () => show(!visible));
   dock.querySelector('[data-flow-hide]').addEventListener('click', () => { show(false); toggle.focus(); });
   home.querySelector('[data-flow-demo-start]')?.addEventListener('click', e => {
     e.currentTarget.closest('dialog').close();
-    boardView.hidden = false; boardToggle.setAttribute('aria-pressed', 'true');
+    setBoard(true);
     show(true); toggle.focus();
   });
   play.addEventListener('click', () => {
     if (running) { pause(); return; }
     if (index === data.frames.length - 1) { index = 0; render(); }
-    running = true; playLabel.textContent = 'Pausar'; play.setAttribute('aria-label', 'Pausar'); play.title = 'Pausar'; play.setAttribute('aria-pressed', 'true'); schedule();
+    resume();
   });
   prev.addEventListener('click', () => { pause(); if (index > 0) { index--; render(); } });
   next.addEventListener('click', () => { pause(); if (index < data.frames.length - 1) { index++; render(); } });
   dock.querySelector('[data-flow-reset]').addEventListener('click', () => { pause(); index = 0; selected = ''; render(); });
   boardToggle.addEventListener('click', () => {
-    boardView.hidden = !boardView.hidden;
-    boardToggle.setAttribute('aria-pressed', String(!boardView.hidden));
+    setBoard(boardView.hidden);
     render();
   });
   level.addEventListener('click', event => {
     const button = event.target.closest('[data-flow-level-value]');
     if (!button) return;
-    selectedLevel = button.dataset.flowLevelValue;
-    for (const item of level.querySelectorAll('[data-flow-level-value]')) item.setAttribute('aria-pressed', String(item === button));
+    setLevel(button.dataset.flowLevelValue);
     render();
   });
   layer.addEventListener('click', event => {

@@ -4,7 +4,7 @@
   function mount({steps, key, label, autoStart = true, pause, reduced, onStart, onFinish}) {
     const available = steps.filter(step => !step[0] || document.querySelector(step[0]));
     if (!available.length) return {start(){}, finish(){}, get active(){return false}};
-    let current = 0, active = false, seen = false, previous, scroll, inert = [], animation;
+    let current = 0, active = false, seen = false, previous, scroll, inert = [], animation, frame;
     try { seen = localStorage.getItem(key) === 'seen'; } catch {}
     const layer = document.createElement('div');
     layer.id = 'guidedTour';
@@ -71,8 +71,16 @@
       target()?.scrollIntoView({block:'center', inline:'nearest', behavior:'instant'});
       position();
       card.focus({preventScroll:true});
-      // Let existing journey observers update the conversation preview first.
-      requestAnimationFrame(position);
+      // Layout may still change due to observers, fonts, responsive transitions
+      // or a newly opened preview. Track the actual target for the settling period.
+      cancelAnimationFrame(frame);
+      const until = performance.now() + 600;
+      function settle(now) {
+        if (!active) return;
+        position();
+        if (now < until) frame = requestAnimationFrame(settle);
+      }
+      frame = requestAnimationFrame(settle);
       animation?.cancel();
       if (!reduced?.() && !matchMedia('(prefers-reduced-motion: reduce)').matches && card.animate)
         animation = card.animate([{opacity:.72, transform:'translateY(5px)'},{opacity:1, transform:'none'}], {duration:180, easing:'ease-out'});
@@ -80,13 +88,14 @@
     function finish() {
       if (!active) return;
       active = false;
+      cancelAnimationFrame(frame);
       animation?.cancel();
       seen = true;
       try { localStorage.setItem(key, 'seen'); } catch {}
       layer.hidden = true;
       for (const [el, wasInert] of inert) el.inert = wasInert;
-      document.body.classList.remove('tour-active');
       onFinish?.();
+      document.body.classList.remove('tour-active');
       window.scrollTo({left:scroll[0], top:scroll[1], behavior:'instant'});
       previous?.focus({preventScroll:true});
     }
@@ -118,7 +127,11 @@
       }
       e.stopPropagation();
     });
-    window.addEventListener('resize', position);
+    window.addEventListener('resize', () => {
+      if (!active) return;
+      target()?.scrollIntoView({block:'center', inline:'nearest', behavior:'instant'});
+      position();
+    });
     window.addEventListener('scroll', position, {passive:true, capture:true});
     if (autoStart && !seen && !new URLSearchParams(location.search).has('skipTour')) start();
     return {start,finish,get active(){return active}};
