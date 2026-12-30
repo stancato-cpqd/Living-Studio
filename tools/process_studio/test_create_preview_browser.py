@@ -88,6 +88,15 @@ class CreatePreviewBrowserTests(unittest.TestCase):
                             page.get_by_role("button", name="Voltar ao fluxo macro").click()
                             expect(page.locator(".react-flow__node")).to_have_count(23)
 
+                        if width == 1440:
+                            page.locator(".tree-list .tree.child").first.click()
+                            inspector.get_by_role("button", name="Excluir atividade", exact=True).click()
+                            removal = page.get_by_role("dialog", name="Análise de exclusão")
+                            expect(removal.get_by_text("Dependências que precisam ser resolvidas", exact=False)).to_be_visible()
+                            expect(removal.get_by_role("button", name="Validar e excluir da minuta")).to_have_count(0)
+                            removal.get_by_role("button", name="Cancelar").click()
+                            expect(page.get_by_role("button", name="Ver alterações (0)")).to_be_visible()
+
                         # 7B: create a complete catalog record in one transaction,
                         # associate from its own ficha and prevent dangling deletion.
                         if width == 1440:

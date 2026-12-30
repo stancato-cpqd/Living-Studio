@@ -73,6 +73,79 @@ def reconcile(model,version,snapshot):
     sems={m["macroatividade_id"]:m for m in semantic["macroatividades"]}
     sem_acts={a["atividade_id"]:a for m in sems.values() for a in m["subatividades"]}
     sections=idx(st["secoes"]);blocks=st["blocos"]
+    # Exclusions are explicit, scoped to this candidate, and never inferred from
+    # a missing row in a compact/imported authoring model.
+    removed=draft.get("authoring",{}).get("removed",[])
+    ensure(isinstance(removed,list) and all(isinstance(r,dict) and set(r)=={"kind","id"} and isinstance(r["id"],str) for r in removed),"Inventário de exclusões inválido.")
+    ledger={(r["kind"],r["id"]) for r in removed}
+    ensure(len(ledger)==len(removed),"Exclusões duplicadas.")
+    base_sets={"macro":set(macros),"activity":set(activities),"roles":set(roles),"artifacts":set(arts),"enablers":set(idx(enablers["habilitadores"])),"guides":set(idx(guides["guides"]))}
+    current={"macro":{m["id"] for m in model["process"]["macros"]},"activity":{a["id"] for m in model["process"]["macros"] for a in m["activities"]}}
+    current.update({k:{r["id"] for r in model["catalogs"][k]} for k in ("roles","artifacts","enablers","guides")})
+    ensure(ledger=={(k,i) for k,ids in base_sets.items() for i in ids-current[k]},"Exclusão de fonte oficial ausente ou divergente do inventário explícito.")
+    ensure(current["macro"] and all(m["activities"] for m in model["process"]["macros"]),"O processo precisa de macroatividades com subatividades.")
+    deleted=lambda k:{i for kind,i in ledger if kind==k}
+    dead_macros,dead_acts=deleted("macro"),deleted("activity")
+    dead_targets=dead_macros|dead_acts
+    def drop_keys(obj,keys):
+        if isinstance(obj,dict):
+            for key in keys:obj.pop(key,None)
+    def drop_block(bid):
+        b=blocks.pop(bid,None)
+        if b is None:return
+        for line in b.get("linhas",[]):
+            for cell in line.get("celulas",[]):
+                for child in cell.get("bloco_ids",[]):drop_block(child)
+        if profiles["editorial"]:
+            profiles["editorial"]["paragraphs"]=[r for r in profiles["editorial"]["paragraphs"] if r["id"]!=bid]
+    # Owned documentation and reverse indexes are part of the explicitly
+    # confirmed removal. Other records are never silently rewritten.
+    for aid in dead_acts:
+        sa=sem_acts[aid];sid=sems[owners[aid]]["secao_id"]
+        for bid in [sa["heading_bloco_id"],*sa["conteudo_bloco_ids"]]:
+            sections[sid]["bloco_ids"]=[x for x in sections[sid]["bloco_ids"] if x!=bid]
+            drop_block(bid)
+        for art in arts.values():art["interacoes"]=[r for r in art["interacoes"] if r["atividade_id"]!=aid]
+    for mid in dead_macros:
+        # A macro may not delete documentation of an activity being moved out.
+        ensure(all(a["id"] in dead_acts for a in macros[mid]["subatividades"]),"Mova e valide as atividades antes de excluir sua macroatividade.")
+        sid=sems[mid]["secao_id"]
+        for bid in list(sections[sid]["bloco_ids"]):drop_block(bid)
+        st["secoes"]=[s for s in st["secoes"] if s["id"]!=sid]
+        for n in st["navegacao"]:n["secao_ids"]=[x for x in n["secao_ids"] if x!=sid]
+    for k in ("accountable","notes","consulted","informed"):drop_keys(profiles["raci"].get(k),dead_targets)
+    for k in ("orientacoes","ganhos","orientacoes_processo"):drop_keys(enablers.get(k),dead_targets)
+    drop_keys(cat.get("responsabilidades_contextuais_macro"),dead_macros)
+    for k in deleted("roles"):
+        roles.pop(k);drop_keys(profiles["role-profiles"]["descriptions"],{k})
+        if rolemap:drop_keys(rolemap["roles"],{k})
+    for k in deleted("artifacts"):arts.pop(k);drop_keys(types["tipos"],{k})
+    enablers["habilitadores"]=[r for r in enablers["habilitadores"] if r["id"] not in deleted("enablers")]
+    if profiles["enabler-methods"]:profiles["enabler-methods"]["metodos"]=[r for r in profiles["enabler-methods"]["metodos"] if r["habilitador"] not in deleted("enablers")]
+    obsolete_guides=[r for r in guides["guides"] if r["id"] in deleted("guides")]
+    guides["guides"]=[r for r in guides["guides"] if r["id"] not in deleted("guides")]
+    for r in obsolete_guides:
+        if r.get("content") and not any(g.get("content")==r["content"] for g in guides["guides"]):files.pop(dstprefix+r["content"],None)
+    # Presentation coordinates and illustrated map assets are derived from the
+    # surviving stations; logical graph/rules must be resolved by the author.
+    if dead_macros or deleted("roles"):
+        map_data=get("map",None)
+        if map_data:
+            map_data["stations"]=[r for r in map_data["stations"] if r["macroatividade_id"] not in dead_macros]
+            map_data["edges"]=[r for r in map_data["edges"] if not {r["from"],r["to"]}&dead_macros]
+            drop_keys(map_data.get("role_portraits"),deleted("roles"));put("map",map_data)
+    # Remove own map entrance nodes, retaining group order and other members.
+    def prune_steps(rows):
+        out=[]
+        for row in rows:
+            if row.get("macroatividade_id") in dead_macros:continue
+            if "etapas" in row:
+                row["etapas"]=prune_steps(row["etapas"])
+                if not row["etapas"]:continue
+            out.append(row)
+        return out
+    if dead_macros and cat.get("fluxo_principal_mapa"):
+        f=cat["fluxo_principal_mapa"];f["etapas"]=prune_steps(f["etapas"]);f["apoio"]=[i for i in f.get("apoio",[]) if i not in dead_macros]
     def block(sid,key,text,**kwargs):
         bid=sid+"-CREATE-"+hashlib.sha256(key.encode()).hexdigest()[:16]
         ensure(bid not in blocks,"Colisão de bloco")
@@ -324,7 +397,9 @@ def reconcile(model,version,snapshot):
         raise ValueError("Mapeamento de personagens incompleto: associe os novos papéis antes de gerar a revisão.")
     put("process",process);put("artifact-types",types)
     if enablers["habilitadores"]:put("enablers",enablers)
+    elif deleted("enablers"):files.pop(dstprefix+"enablers.json",None)
     if guides["guides"]:put("guides",guides)
+    elif deleted("guides"):files.pop(dstprefix+"guides.json",None)
     if rolemap:put("role-map",rolemap)
     for n,profile in profiles.items():
         if profile and (n!="role-profiles" or profile["descriptions"]) and (n!="enabler-methods" or profile["metodos"]):
@@ -337,6 +412,12 @@ def reconcile(model,version,snapshot):
         if section=="macroPresentation":
             for k,f in (("shortTitle","shortTitles"),("coordinates","coordinates")):
                 if k in r["fields"]:presentation.setdefault(f,{})[id]=r["fields"][k]
+    for k in ("shortTitles","coordinates"):drop_keys(presentation.get(k),dead_macros)
+    if dead_macros:
+        presentation["paths"]=[r for r in presentation.get("paths",[]) if not set(r[:2])&dead_macros]
+        # These fields mirror the operational topology and must not retain a
+        # stale depiction of the removed station.
+        presentation.pop("topology",None);presentation.pop("projecao_grafo",None)
     put("presentation",presentation)
     return files,process,oldflow
 
@@ -529,3 +610,43 @@ def reconcile_governance(source, model, editorial=None):
         if sec["bloco_ids"]:edit(sec["bloco_ids"][0],value)
         else:paragraph(sid,r["id"],value)
     return canonical
+
+
+def deletion_reference_check(model,files,source,version,*,after_flow=False):
+    """Fail closed on unresolved structured references in candidate sources."""
+    removed=model.get("draft",{}).get("authoring",{}).get("removed",[])
+    if not removed:return
+    import re
+    ids={r["id"] for r in removed}
+    found=[]
+    def match(value):
+        if value in ids:return value
+        # Path/fragment references and composite operation keys.
+        for i in ids:
+            if len(i)>1 and re.search(r"(?:^|[/#])"+re.escape(i)+r"(?:$|[/#?.])",value):return i
+        return None
+    def scan(v,path):
+        if isinstance(v,dict):
+            for k,x in v.items():
+                if match(k):found.append(path+"/"+k)
+                scan(x,path+"/"+k)
+        elif isinstance(v,list):
+            for i,x in enumerate(v):scan(x,path+"/"+str(i))
+        elif isinstance(v,str) and match(v):found.append(path+" ("+v[:90]+")")
+    native=copy.deepcopy(source)
+    # Audit snapshots are historical evidence, never operational references.
+    native.pop("historico_migracao",None);native.pop("validacao_migracao",None)
+    native["catalogo"].pop("validacoes",None)
+    scan(native,"process.json")
+    for path,content in files.items():
+        if not path.endswith(".json") or path.endswith("/process.json"):continue
+        if path.endswith("/experience.json"):
+            obj=json.loads(content);profile=obj.get("profiles",{}).get(obj.get("revisions",{}).get(version),{})
+            scan(profile,"experience.json/perfil da candidata");continue
+        if not after_flow and ("/relevance/" in path or "/flow-management/" in path):continue
+        if "/editorial/" in path:
+            # Editorial entries may contain references as text; structured IDs
+            # on retained paragraphs are still checked.
+            pass
+        scan(json.loads(content),path)
+    if found:raise ValueError("Exclusão bloqueada — referências remanescentes (remova ou substitua antes):\n"+"\n".join(dict.fromkeys(found)))

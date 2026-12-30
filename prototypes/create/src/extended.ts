@@ -84,9 +84,10 @@ function original(p:Official|null,d:Draft,section:string):ExtendedRecord[]{
  return [];
 }
 export function records(p:Official|null,d:Draft,section:string):ExtendedRecord[]{
- const base=original(p,d,section);const edits=state(d).records.filter(r=>r.section===section);const map=new Map(base.map(r=>[r.id,r]));for(const r of edits){const old=map.get(r.id);map.set(r.id,old?{...r,fields:{...old.fields,...r.fields}}:r);}const result=[...map.values()];
+ const base=original(p,d,section);const edits=state(d).records.filter(r=>r.section===section);const map=new Map(base.map(r=>[r.id,r]));for(const r of edits){const old=map.get(r.id);map.set(r.id,old?{...r,fields:{...old.fields,...r.fields}}:r);}let result=[...map.values()];
+ if(['activityDetails','relevance','macroPresentation','operationClassification'].includes(section)){const ids=new Set(targets(d).map(t=>t.id));result=result.filter(r=>ids.has(r.id));}
  const k=({roleDetails:'roles',artifactDetails:'artifacts',enablerDetails:'enablers',guideDetails:'guides'} as Record<string,CatalogType>)[section];
- if(k){const names=new Map(entries(p,d,k).map(r=>[r.id,r.name]));return result.map(r=>({...r,name:names.get(r.id)??r.name}));}
+ if(k){const names=new Map(entries(p,d,k).map(r=>[r.id,r.name]));return result.filter(r=>names.has(r.id)).map(r=>({...r,name:names.get(r.id)??r.name}));}
  return result;
 }
 export const isOfficialRecord=(p:Official|null,d:Draft,section:string,id:string)=>original(p,d,section).some(r=>r.id===id);

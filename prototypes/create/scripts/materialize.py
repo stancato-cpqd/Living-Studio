@@ -8,7 +8,7 @@ import re
 import tempfile
 import zipfile
 from pathlib import Path
-from revision import reconcile, reconcile_governance, NATIVE_GOVERNANCE
+from revision import reconcile, reconcile_governance, NATIVE_GOVERNANCE, deletion_reference_check
 from projections import detailed_graph,diagram_for,relevance_profile,flow_profile,validate_ci,macro_bpmn,flow_policy_sections
 from tools.process_studio.reader import ProcessReader
 from tools.process_studio.preview import write_preview
@@ -235,6 +235,7 @@ def finish(model,version,files,source,oldflow,warnings):
             if r["reference"] in transversal:transversal[r["reference"]]=r["classification"]
     profile={"schemaVersion":1,**versioned,"operations":operations,"transversal":transversal}
     ext("operation-flows",profile)
+    deletion_reference_check(model,files,source,version)
     require(not any(not isinstance(v,(str,bytes)) for v in files.values()),"Conteúdo inválido.")
     with tempfile.TemporaryDirectory() as tmp:
         root=Path(tmp)
@@ -257,6 +258,7 @@ def finish(model,version,files,source,oldflow,warnings):
             put("process-content/flow-management/catalogs/"+fc["catalogId"]+".json",fc)
             checks.append("FlowManagement: contrato e referências FLSA")
         
+        deletion_reference_check(model,files,source,version,after_flow=True)
         apply_operation_flows(reader,profile)
         checks.append("apply_operation_flows: cobertura das operações")
         explore=None

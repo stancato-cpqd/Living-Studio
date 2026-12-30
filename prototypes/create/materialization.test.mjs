@@ -11,6 +11,7 @@ import {validatePackage,officialDraft,fieldsFor,setField} from './src/official.t
 import {authoringModel,newRecord,saveExtended,setAssociation,records,associated,saveCompleteRecord,catalogFormFields} from './src/extended.ts';
 import {entries,links,saveLinks,defaultArtifact} from './src/catalogs.ts';
 import {reopenModel} from './src/roundtrip.ts';
+import {planDeletion} from './src/deletion.ts';
 let fixture=validationFixture();
 const artifact=entries(null,fixture,'artifacts')[0];
 fixture=saveCompleteRecord(null,fixture,{kind:artifact.kind,id:artifact.id,name:artifact.name,description:artifact.description,content:artifact.content},{...catalogFormFields(null,fixture,'artifacts',artifact),tipo:'Registro de atendimento',escopo:'Solicitação',aplicabilidade:'Sempre',representacoes:'Registro eletrônico',referencias_processo:['Atendimento']});
@@ -163,6 +164,24 @@ for name in ('tools','contracts','assets'): (root/name).symlink_to(repo/name,tar
   assert.equal(records(reopened,successor,'glossary').find(r=>r.id===term.id).fields.description,term.fields.description);
   assert.ok(associated(reopened,successor,'D.1').some(l=>l.recordId===play.id));
   assert.equal(associated(reopened,successor,'D.1').find(l=>l.recordId===risk.id).description,'Vínculo de homologação');
+  // A guide becomes official only in this temporary candidate. Its live link
+  // blocks deletion; clearing the link enables a real successor revision.
+  assert.ok(planDeletion(reopened,successor,{kind:'guides',id:guide.id}).blockers.length);
+  const unlinked=saveLinks(reopened,successor,'D.1','guides',links(reopened,successor,'D.1','guides').filter(r=>r.entityId!==guide.id));
+  const deletion=planDeletion(reopened,unlinked,{kind:'guides',id:guide.id});
+  assert.ok(deletion.next,JSON.stringify(deletion.blockers));
+  assert.deepEqual(reopenModel(authoringModel(reopened,deletion.next),reopened),deletion.next);
+  execFileSync(python,['scripts/prepare-source.py',temp,join(temp,'official','base.json'),join(temp,'official','package.json')]);
+  const snap=JSON.parse(readFileSync(join(temp,'official','base.json'),'utf8'));
+  const deletionCandidate=run(authoringModel(reopened,deletion.next),'99.12.999998',snap);
+  assert.equal(deletionCandidate.status,'validated-candidate');
+  assert.ok(!entries(reopened,deletion.next,'guides').some(r=>r.id===guide.id));
+  py.globals.set('deletezip',deletionCandidate.zip);
+  const nextGuides=JSON.parse(py.runPython("zipfile.ZipFile(io.BytesIO(base64.b64decode(deletezip))).read('process-content/99.12.999998/guides.json').decode()"));
+  assert.ok(!nextGuides.guides.some(g=>g.id===guide.id));
+  assert.ok(JSON.parse(snap.files['process-content/'+nextVersion+'/guides.json']).guides.some(g=>g.id===guide.id));
+  py.globals.set('zipdata',revised.zip);
+
  }finally{rmSync(temp,{recursive:true,force:true});}
  const imported=JSON.parse(py.runPython("from roundtrip import verify_candidate_zip; json.dumps(verify_candidate_zip(base64.b64decode(zipdata)))"));
  assert.deepEqual(reopenModel(imported.model,p),modified);

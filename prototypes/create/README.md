@@ -170,3 +170,22 @@ A fixture independente de manutenção predial passa pelo `ProcessReader.render_
   listas vazias obrigatórias, IDs nativos, BPMN macro, preservação das demais
   estruturas e reabertura. Nenhuma alteração da fonte vigente ou publicação
   de processo é feita pelo editor.
+
+### Exclusão segura (7F / #127)
+
+- A estrutura e os quatro catálogos possuem ação de exclusão na minuta.
+  A análise lista associações, RACI, regras, vínculos e transições que ainda
+  impedem a remoção; itens próprios incluídos na exclusão são identificados.
+  Não há cascata de dependências de outros registros. O autor deve resolver
+  ou substituir referências antes de prosseguir.
+- A exclusão de uma fonte oficial exige inventário explícito de IDs na
+  autoria, conferência de proveniência, materialização e validação canônica
+  prévias (sem publicar nem registrar uma versão de teste). O candidato
+  remove a ficha e os índices/blocos próprios, preservando outros registros
+  e verificando referências estruturadas restantes. Limitações da edição
+  de fontes complementares podem manter uma exclusão bloqueada.
+- A revisão de alterações mostra remoções; desfazer, exportar e importar
+  conservam a identidade do registro e o inventário de exclusões. As fontes
+  históricas e as jornadas vinculadas continuam intactas. A personalização
+  visual manual (7E) foi deixada de lado; posicionamento automático permanece
+  o padrão para novos processos.

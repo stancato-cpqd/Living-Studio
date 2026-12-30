@@ -1,4 +1,4 @@
-import {catalogTypes,parseDraft,type CatalogType,type CatalogRecord,type CatalogLink,type Draft,type Json} from './model.ts';
+import {catalogTypes,parseDraft,isRemoved,type CatalogType,type CatalogRecord,type CatalogLink,type Draft,type Json} from './model.ts';
 import {catalogRows,lookup,fieldsFor,fieldValue,type Official,type Row} from './official.ts';
 import {records,sections,detailForCatalog} from './extended.ts';
 export const labels:Record<CatalogType,string>={enablers:'Habilitadores',roles:'Papéis',artifacts:'Artefatos',guides:'Guias e técnicas'};
@@ -7,7 +7,7 @@ export type Entry=CatalogRecord&{official:boolean};
 const state=(d:Draft)=>d.catalogs??{records:[],links:[]};
 const recordField=(p:Official,d:Draft,kind:CatalogType,id:string,key:string)=>{const f=fieldsFor(p,{kind,id}).flatMap(g=>g.fields).find(f=>f.key.endsWith('::'+key));return f?fieldValue(d,f):undefined;};
 export function entries(p:Official|null,d:Draft,kind:CatalogType):Entry[]{
- return [...(p?catalogRows(p,kind).map(r=>({kind,id:r.id,name:String(recordField(p,d,kind,r.id,kind==='guides'?'title':'nome')??r.nome??r.title??r.id),description:String(recordField(p,d,kind,r.id,'descricao')??recordField(p,d,kind,r.id,'description')??r.summary??r.finalidade??''),content:'',official:true})):[]),...state(d).records.filter(r=>r.kind===kind).map(r=>({...r,official:false}))];
+ return [...(p?catalogRows(p,kind).filter(r=>!isRemoved(d,kind,r.id)).map(r=>({kind,id:r.id,name:String(recordField(p,d,kind,r.id,kind==='guides'?'title':'nome')??r.nome??r.title??r.id),description:String(recordField(p,d,kind,r.id,'descricao')??recordField(p,d,kind,r.id,'description')??r.summary??r.finalidade??''),content:'',official:true})):[]),...state(d).records.filter(r=>r.kind===kind).map(r=>({...r,official:false}))];
 }
 const target=(d:Draft,id:string)=>d.macros.find(m=>m.id===id||m.activities.some(a=>a.id===id));
 function sourceField(p:Official,d:Draft,id:string,key:string):Json|undefined{const r=lookup(p,id);if(!r)return;const f=fieldsFor(p,{kind:r.activity?'activity':'macro',id}).flatMap(g=>g.fields).find(f=>f.key.endsWith('::'+key));return f?fieldValue(d,f):undefined;}
@@ -44,6 +44,7 @@ export function validateCatalogs(d:Draft,p:Official|null){
  parseDraft(JSON.stringify(d));
  const known=Object.fromEntries(catalogTypes.map(k=>[k,new Set(entries(p,d,k).map(r=>r.id))])) as Record<CatalogType,Set<string>>;
  for(const r of state(d).records)if(p&&catalogRows(p,r.kind).some(x=>x.id===r.id))throw Error('ID de catálogo colide com a fonte oficial.');
+ if(d.authoring?.removed?.length)for(const m of d.macros)for(const t of [m,...m.activities])for(const k of catalogTypes)for(const l of links(p,d,t.id,k))if(!known[k].has(l.entityId))throw Error('Referência remanescente: '+t.name+' / '+l.entityId);
  for(const group of state(d).links)for(const l of group.items){
   if(!known[group.kind].has(l.entityId))throw Error('Referência de catálogo inexistente: '+l.entityId);
   if(group.kind==='artifacts'){

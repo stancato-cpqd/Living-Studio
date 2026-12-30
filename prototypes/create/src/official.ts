@@ -1,3 +1,4 @@
+import {isRemoved} from './model.ts';
 import type {Draft,Json,Selection,ControlKind,ExtendedRecord} from './model.ts';
 export type Row = Record<string,any>;
 export type Official = {schemaVersion:1;processId:string;processVersion:string;name:string;processFields:Row;catalog:Row;semanticMacros:Row[];blocks:Record<string,Row>;extensions:Row;flow:Row|null;sourceFiles:Record<string,string>;guideText:Record<string,string>;raciFocus:Record<string,Row>;sha256:string;legacySha256?:string;previousSha256?:string;authoringRecords?:Record<string,(ExtendedRecord&{source?:Row})[]>};
@@ -40,13 +41,13 @@ const catalogLabels:Record<CatalogKind,string>={roles:'Papéis',artifacts:'Artef
 export const catalogKinds=Object.keys(catalogLabels) as CatalogKind[];
 export {catalogLabels};
 export function catalogRows(p:Official,k:CatalogKind):Row[]{return rows(k==='roles'?p.catalog.papeis:k==='artifacts'?p.catalog.artefatos:k==='enablers'?p.extensions.enablers?.habilitadores:k==='guides'?p.extensions.guides?.guides:p.flow?.entities);}
-export const optionRows=(p:Official,k:CatalogKind,d?:Draft)=>[...named(catalogRows(p,k)).map(o=>({...o,name:String(d?.authoring?.edits[k+'::'+o.id+'::'+(k==='guides'?'title':'nome')]??o.name)})),...(d?.catalogs?.records??[]).filter(r=>r.kind===k).map(r=>({id:r.id,name:r.name}))];
+export const optionRows=(p:Official,k:CatalogKind,d?:Draft)=>[...named(catalogRows(p,k).filter(r=>k==='flow'||!isRemoved(d,k,r.id))).map(o=>({...o,name:String(d?.authoring?.edits[k+'::'+o.id+'::'+(k==='guides'?'title':'nome')]??o.name)})),...(d?.catalogs?.records??[]).filter(r=>r.kind===k).map(r=>({id:r.id,name:r.name}))];
 export function lookup(p:Official,id:string){for(const m of rows(p.catalog.macroatividades)){if(m.id===id)return {record:m,macro:m,activity:false};const a=rows(m.subatividades).find(a=>a.id===id);if(a)return {record:a,macro:m,activity:true};}return undefined;}
 function f(scope:string,id:string,key:string,label:string,value:unknown,source:string,extra:Partial<Field>={}):Field{return {key:scope+'::'+id+'::'+key,label,value:(value??'') as Json,source,...extra};}
 const options=(values:string[])=>values.map(id=>({id,name:id}));
 export function fieldsFor(p:Official,s:Selection|CatalogSelection,d?:Draft):Group[]{
  const c=p.catalog,e=p.extensions,proc='process.json / catalogo';
- const roles=optionRows(p,'roles',d),artifacts=optionRows(p,'artifacts',d),guides=optionRows(p,'guides',d),enablers=optionRows(p,'enablers'),flow=optionRows(p,'flow',d),macros=named(rows(c.macroatividades));
+ const roles=optionRows(p,'roles',d),artifacts=optionRows(p,'artifacts',d),guides=optionRows(p,'guides',d),enablers=optionRows(p,'enablers'),flow=optionRows(p,'flow',d),macros=named(rows(c.macroatividades).filter(m=>!isRemoved(d,'macro',m.id)));
  if(s.kind==='process')return [{name:'Metadados oficiais',fields:[f('process',p.processId,'modelo_execucao','Modelo de execução',p.processFields.modelo_execucao,'process.json / processo',{readonly:true}),f('process',p.processId,'regra_transicao','Regra de transição editorial',p.processFields.regra_transicao,'process.json / processo',{readonly:true})]}];
  if(s.kind==='control')return [];
  if(s.kind!=='macro'&&s.kind!=='activity'){
@@ -114,8 +115,12 @@ export function setField(d:Draft,p:Official,f:Field,value:Json):Draft{
 }
 function validateOfficialIdentity(d:Draft,p:Official){if(!d.authoring||d.authoring.processId!==p.processId||d.authoring.processVersion!==p.processVersion||d.authoring.sha256!==p.sha256&&d.authoring.sha256!==p.legacySha256&&d.authoring.sha256!==p.previousSha256)throw Error('Minuta vinculada a outro pacote/revisão.');}
 export function validateOfficialDraft(d:Draft,p:Official){
- validateOfficialIdentity(d,p);const base=officialDraft(p);for(const m of base.macros){if(!d.macros.some(x=>x.id===m.id))throw Error('Remoção de macroatividade oficial exige análise de referências.');for(const a of m.activities)if(!d.macros.some(m=>m.activities.some(x=>x.id===a.id)))throw Error('Remoção de atividade oficial exige análise de referências.');}
- const all=[...base.macros.flatMap(m=>[...fieldsFor(p,{kind:'macro',id:m.id},d),...m.activities.flatMap(a=>fieldsFor(p,{kind:'activity',id:a.id},d))]),...catalogKinds.flatMap(k=>catalogRows(p,k).flatMap(r=>fieldsFor(p,{kind:k,id:r.id},d)))].flatMap(g=>g.fields);const map=new Map(all.map(f=>[f.key,f]));
+ validateOfficialIdentity(d,p);const base=officialDraft(p);
+ const currentMacros=new Set(d.macros.map(m=>m.id)),currentActivities=new Set(d.macros.flatMap(m=>m.activities.map(a=>a.id)));
+ for(const m of base.macros){if(!currentMacros.has(m.id)!==isRemoved(d,'macro',m.id))throw Error('Remoção de macroatividade oficial exige análise de referências.');for(const a of m.activities)if(!currentActivities.has(a.id)!==isRemoved(d,'activity',a.id))throw Error('Remoção de atividade oficial exige análise de referências.');}
+ for(const r of d.authoring?.removed??[]){const known=r.kind==='macro'?base.macros.some(m=>m.id===r.id):r.kind==='activity'?base.macros.some(m=>m.activities.some(a=>a.id===r.id)):catalogRows(p,r.kind).some(x=>x.id===r.id);if(!known)throw Error('Exclusão não pertence à fonte oficial: '+r.id);}
+
+ const all=[...base.macros.flatMap(m=>[...(!isRemoved(d,'macro',m.id)?fieldsFor(p,{kind:'macro',id:m.id},d):[]),...m.activities.filter(a=>!isRemoved(d,'activity',a.id)).flatMap(a=>fieldsFor(p,{kind:'activity',id:a.id},d))]),...catalogKinds.flatMap(k=>catalogRows(p,k).filter(r=>k==='flow'||!isRemoved(d,k,r.id)).flatMap(r=>fieldsFor(p,{kind:k,id:r.id},d)))].flatMap(g=>g.fields);const map=new Map(all.map(f=>[f.key,f]));
  const rels=all.filter(f=>f.key.endsWith('::grafo_relacoes')).flatMap(f=>fieldValue(d,f) as Row[]);if(new Set(rels.map(r=>r.id)).size!==rels.length)throw Error('ID de relação repetido entre macroatividades.');
  for(const [key,value] of Object.entries(d.authoring!.edits)){const f=map.get(key);if(!f)throw Error('Propriedade não reconhecida: '+key);validateField(p,f,value,d);}
 }

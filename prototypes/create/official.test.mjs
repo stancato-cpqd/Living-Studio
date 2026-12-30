@@ -278,3 +278,31 @@ test('macro drill-down shows only its subactivities and explicit internal transi
  assert.deepEqual(d.transitions.map(t=>t.id),['inside','outside']);
  assert.equal(macroFlow(p,d).transitions.length,macroFlow(p,base).transitions.length);
 });
+
+import {planDeletion} from './src/deletion.ts';
+test('7F analyzes protected official dependencies and allows explicit unreferenced deletion only',()=>{
+ const blocked=planDeletion(p,base,{kind:'enablers',id:'jatai'});
+ assert.ok(blocked.blockers.length);assert.equal(blocked.next,undefined);
+ const p2=structuredClone(p);
+ const guide={id:'guide-isolated-7f',title:'Guia sem uso',summary:'Guia isolado',content:'guides/isolated/index.md'};
+ p2.extensions.guides.guides.push(guide);p2.guideText[guide.id]='## Guia';
+ const d=officialDraft(p2),plan=planDeletion(p2,d,{kind:'guides',id:guide.id});
+ assert.ok(plan.next,JSON.stringify(plan.blockers));assert.ok(plan.official);
+ assert.deepEqual(plan.next.authoring.removed,[{kind:'guides',id:guide.id}]);
+ assert.ok(entries(p2,d,'guides').some(r=>r.id===guide.id));
+ assert.ok(!entries(p2,plan.next,'guides').some(r=>r.id===guide.id));
+ assert.deepEqual(parseDraft(JSON.stringify(plan.next)),plan.next);
+ assert.deepEqual(undo(commit(history(d),plan.next)).current,d);
+ assert.ok(reviewChanges(d,plan.next,p2).some(r=>r.type==='remove'&&r.context===guide.id));
+ const forged={...plan.next,authoring:{...plan.next.authoring,removed:[{kind:'guides',id:'unknown-guide'}]}};
+ assert.throws(()=>validateOfficialDraft(forged,p2),/não pertence/);
+ const p3=structuredClone(p);const mid='macro-isolated-7f',aid='activity-isolated-7f';
+ p3.catalog.macroatividades.push({id:mid,nome:'Macro isolada',subatividades:[{id:aid,nome:'Atividade isolada'}]});
+ const s=officialDraft(p3),macro=planDeletion(p3,s,{kind:'macro',id:mid});
+ assert.ok(macro.next,JSON.stringify(macro.blockers));assert.equal(macro.next.macros.some(m=>m.id===mid),false);
+ assert.deepEqual(macro.next.authoring.removed,[{kind:'macro',id:mid},{kind:'activity',id:aid}]);
+ const lone=planDeletion(p3,s,{kind:'activity',id:aid});assert.ok(lone.blockers.some(x=>x.includes('pelo menos')));
+ p3.catalog.macroatividades[0].subatividades.push({id:'isolated-child-7f',nome:'Subatividade isolada'});
+ const another=officialDraft(p3),child=planDeletion(p3,another,{kind:'activity',id:'isolated-child-7f'});
+ assert.ok(child.next,JSON.stringify(child.blockers));assert.equal(child.next.macros[0].activities.length,another.macros[0].activities.length-1);
+});
