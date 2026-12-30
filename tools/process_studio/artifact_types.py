@@ -16,12 +16,14 @@ KINDS = {
 }
 
 
-def artifact_icon(artifact):
+def artifact_icon(artifact, *, decorative=False):
     kind = artifact.get("tipo_visual", "outro")
     if not isinstance(kind, str) or kind not in KINDS:
         kind = "outro"
     label, shape = KINDS[kind]
+    accessibility = 'aria-hidden="true"' if decorative else f'role="img" aria-label="{escape(label)}"'
+    title = "" if decorative else f"<title>{escape(label)}</title>"
     return (f'<svg class="artifact-kind-icon kind-{kind}" viewBox="0 0 24 24" '
-            f'role="img" aria-label="{escape(label)}" focusable="false" fill="none" '
+            f'{accessibility} focusable="false" fill="none" '
             f'stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">'
-            f'<title>{escape(label)}</title>{shape}</svg>')
+            f'{title}{shape}</svg>')

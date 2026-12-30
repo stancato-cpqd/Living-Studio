@@ -120,15 +120,26 @@ class RelevanceTests(unittest.TestCase):
                             self.assertNotIn('data-activity-more=', part)
                             self.assertEqual(focus["inputs"], reader.experience["essentialInputs"][aid])
                             cards = re.findall(r'<li class="compact-badge[^"]*">.*?</li>', part, re.S)
-                            self.assertEqual(len(cards), len(focus["inputs"] + focus["results"]))
+                            formal_ids = {row["artefato_id"] for row in reader.activities[aid]["fluxo_artefatos"]}
+                            remaining = formal_ids - set(focus["inputs"] + focus["results"])
+                            self.assertEqual(len(cards), len(formal_ids))
                             for card in cards:
                                 self.assertIn(" is-filled", card)
                                 self.assertNotIn(" is-created", card)
                                 self.assertNotIn("artifact-actions", card)
                                 self.assertIn("data-badge-context", card)
-                            if aid == "D.4":
-                                self.assertIn("Solução — Validar", reader.activity_artifact_guidance(aid))
-                                self.assertIn("Oportunidade — Atualizar", reader.activity_artifact_guidance(aid))
+                            self.assertNotIn("Operações e condições dos artefatos", part)
+                            self.assertEqual(part.count('class="artifact-context-link"'), len(remaining))
+                            for art in remaining:
+                                path = href(reader.index, reader.artifact_pages[art])
+                                payload = re.search(re.escape(f'class="artifact-context-link" href="{path}"')
+                                                    + r' data-badge-context="([^"]+)"', part)
+                                self.assertIsNotNone(payload, (aid, art))
+                                rows = json.loads(unescape(payload.group(1)))
+                                expected = [(item["label"], c["condition"], c["context"])
+                                            for item in artifact_action_details(reader.artifacts[art], aid, reader.operations)
+                                            for c in item["conditions"]]
+                                self.assertCountEqual([(r["operation"], r["condition"], r["context"]) for r in rows], expected)
                             self.assertEqual(part.count('class="artifact-result-link"'), len(focus["results"]))
                             self.assertEqual(part.count('class="artifact-input-link"'), len(focus["inputs"]))
                             for art in focus["results"]:
