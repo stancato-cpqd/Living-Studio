@@ -204,7 +204,7 @@ class CreatePreviewBrowserTests(unittest.TestCase):
                             material.get_by_label("Versão proposta").fill("99.12.999998")
                             material.get_by_role("button", name="Gerar e validar pacote", exact=True).click()
                             expect(material.get_by_role("progressbar")).to_be_visible(timeout=10000)
-                            expect(material.get_by_text("Pacote candidato validado")).to_be_visible(timeout=180000)
+                            expect(material.get_by_role("heading", name="Pacote candidato validado")).to_be_visible(timeout=180000)
                             with page.expect_download(timeout=30000) as dl:
                                 material.get_by_role("link", name="Baixar ZIP validado").click()
                             self.assertTrue(dl.value.suggested_filename.endswith(".zip"))
