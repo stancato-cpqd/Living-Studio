@@ -141,7 +141,13 @@ for name in ('tools','contracts','assets'): (root/name).symlink_to(repo/name,tar
  const rich=base.macros.flatMap(m=>[{kind:'macro',id:m.id},...m.activities.map(a=>({kind:'activity',id:a.id}))]).flatMap(sel=>fieldsFor(p,sel).flatMap(g=>g.fields)).find(f=>f.rich&&f.value.some(v=>v.texto&&v.referencia));
  assert.ok(rich);const edited=structuredClone(rich.value);edited.find(v=>v.texto).texto+=' Revisão do trecho.';modified=setField(modified,p,rich,edited);
  const sm=authoringModel(p,modified),snapshot=JSON.parse(readFileSync('public/validator/base.json','utf8'));
- const oldVersion=p.processVersion,parts=oldVersion.split('.'),nextVersion=parts.slice(0,2).join('.')+'.'+(Number(parts[2])+1);
+ const oldVersion=p.processVersion,parts=oldVersion.split('.');
+ // The published base can have one or more registered, unpublished successors.
+ const registeredVersions=new Set(JSON.parse(snapshot.files['process-content/releases.json']).versions.map(r=>r.version));
+ let sequence=Number(parts[2])+1;
+ const versionAt=n=>parts.slice(0,2).join('.')+'.'+n;
+ while(registeredVersions.has(versionAt(sequence)))sequence++;
+ const nextVersion=versionAt(sequence);
  const revised=run(sm,nextVersion,snapshot);assert.equal(revised.canonical.subatividades,base.macros.flatMap(m=>m.activities).length);assert.equal(revised.canonical.artefatos,p.catalog.artefatos.length);assert.ok(revised.explore.pages>70);assert.ok(revised.canonical.blocos_historicos>0);
  const revisedPreview=checkPreview(revised);
  const revisedFlowBody=revisedPreview.parse(revisedPreview.rev.illustratedMap.url).body;
@@ -234,6 +240,7 @@ for name in ('tools','contracts','assets'): (root/name).symlink_to(repo/name,tar
  py.globals.set('zipdata',revised.zip);
  assert.throws(()=>py.runPython("buf=io.BytesIO(); original=zipfile.ZipFile(io.BytesIO(base64.b64decode(zipdata))); bad=zipfile.ZipFile(buf,'w'); [(bad.writestr(i.filename, original.read(i.filename)+(b' ' if i.filename=='authoring-model.json' else b''))) for i in original.infolist()]; bad.close(); verify_candidate_zip(buf.getvalue())"),/Hash divergente/);
  assert.throws(()=>run(sm,oldVersion,snapshot),/Versão já registrada/);
+ if(registeredVersions.has(versionAt(Number(parts[2])+1)))assert.throws(()=>run(sm,versionAt(Number(parts[2])+1),snapshot),/Versão já registrada/);
  const corrupted=structuredClone(snapshot);corrupted.files[`process-content/${oldVersion}/process.json`]+=' ';assert.throws(()=>run(sm,nextVersion,corrupted),/Hash da fonte divergente/);
 
 });
