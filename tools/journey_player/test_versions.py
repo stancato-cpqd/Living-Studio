@@ -659,10 +659,10 @@ def assert_focused_motion(page, file, width):
       return layoutSettled && Math.abs((width >= 840 ? restored.width : restored.height) - initial) <= 1;
     }""", arg={"initial":initial,"width":width})
     assert first_phase.evaluate("link => link === document.activeElement")
-    assert_sticky_directory(page, width)
+    assert_sticky_directory(page, width, len(list(file.parent.parent.glob("*/historico.html"))))
 
 
-def assert_sticky_directory(page, width):
+def assert_sticky_directory(page, width, version_count):
     header = page.locator(".playbook-panel-header")
     title = header.locator("h1")
     picker = header.locator(".release-picker > summary")
@@ -699,7 +699,13 @@ def assert_sticky_directory(page, width):
     }""")
     page.keyboard.press("Escape")
     picker.click()
-    version_link = header.locator(".release-options a[data-release-switch]:not([aria-current])").first
+    options = header.locator(".release-options a[data-release-switch]")
+    expect(options).to_have_count(version_count)
+    expect(header.locator(".release-options a[data-release-switch][aria-current=true]")).to_have_count(1)
+    if version_count == 1:
+        version_link = header.locator(".release-options .release-history a")
+    else:
+        version_link = header.locator(".release-options a[data-release-switch]:not([aria-current])").first
     destination = version_link.evaluate("link => link.href")
     version_link.click()
     page.wait_for_url(destination)

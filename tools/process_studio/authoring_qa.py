@@ -50,8 +50,15 @@ def static_checks(output):
     journey = (site / "journeys" / f"{JOURNEY}.html").read_text()
     assert f"processes/{FAMILY}/{REVISIONS[0]}/" in journey
     reports = json.loads((site / "journeys/flsa-validation.json").read_text())
+    assert reports[JOURNEY]["status"] == "not-applicable"
     assert reports[JOURNEY]["reason"] == "revision-without-catalog"
-    assert reports["reserva-salas-flsa"]["status"] == "validated"
+    published_journeys = {p.stem for p in (site / "journeys").glob("*.html")}
+    assert set(reports) == published_journeys
+    # The active catalog may be empty; the fictional historical binding above
+    # must still be present and must not be advertised as FLSA-validated.
+    for journey_id, flow_report in reports.items():
+        if flow_report["status"] == "validated":
+            assert "studio-process-link" in (site / "journeys" / f"{journey_id}.html").read_text()
     print("Prévia independente: rotas, exportações, isolamento e vinculação exata OK", flush=True)
 
 
