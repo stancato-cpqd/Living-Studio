@@ -1,0 +1,242 @@
+{
+  "processId": "CPQD-DESENVOLVER-SOFTWARE",
+  "processVersion": "26.12.23",
+  "accountable": {
+    "D.1": "RS",
+    "D.2": "RS",
+    "D.3": "RS",
+    "D.4": "RS",
+    "A.1": "AN",
+    "A.2": "AN",
+    "A.3": "AN",
+    "A.4": "AN",
+    "P.1": "AR",
+    "P.2": "UX",
+    "P.3": "AR",
+    "P.4": "QA",
+    "S.1": "DEV",
+    "S.2": "PL",
+    "S.3": "PL",
+    "S.4": "PL",
+    "S.5": "DEV",
+    "I.1": "DEV",
+    "I.2": "DEV",
+    "I.3": "DEV",
+    "I.4": "DEV",
+    "V.1": "QA",
+    "V.2": "QA",
+    "V.3": "QA",
+    "V.5": "QA",
+    "R.1": "GF",
+    "R.2": "PL",
+    "R.3": "QA",
+    "R.5": "GF",
+    "F.1": "RS",
+    "A.X": "AN"
+  },
+  "notes": {
+    "D.4": "Definir e consolidar a solução: O PRD é indispensável ao prosseguir e pode ser breve. Crie Product Brief quando houver necessidade de negócio ou comercial e UXDD quando houver necessidade de detalhar a experiência TO-BE. Use a automação Jira autorizada para gerar o Épico após validar a Solução.",
+    "I.3": "DEV responde pelo encaminhamento e resultado da revisão do item; a revisão ou aprovação cabe ao profissional competente autorizado, com independência quando exigida. O autor não substitui o revisor exigido.",
+    "V.5": "QA responde pela conclusão técnica. Profissionais competentes ou automação autorizada registram evidências, conforme estratégia e independência necessária.",
+    "D.1": "Compreender o problema: Em demandas simples, a Iniciativa pode ser suficiente. Crie Registros do Discovery e Fluxos e Jornadas AS-IS somente quando ajudarem a investigação.",
+    "D.2": "Explorar alternativas de solução: Não é preciso comparar várias alternativas quando a solução já é conhecida. Registre hipóteses na Solução; use experimentos e protótipos apenas quando úteis.",
+    "D.3": "Avaliar hipóteses e viabilidade: A profundidade depende do risco e da incerteza. Reutilize evidências existentes; revise alternativas quando necessário. Não duplique os resultados em documentos.",
+    "A.2": "Decompor a entrega de valor: Reutilize itens existentes. Crie Épicos menores somente quando necessário, vinculados diretamente à mesma Iniciativa e Solução. AR ou DEV podem registrar tarefas técnicas quando competentes e autorizados.",
+    "P.1": "AR responde por decisões arquiteturais; DEV pode verificar aderência e tratar mudanças dentro da arquitetura definida.",
+    "P.2": "Projetar a experiência do usuário: Reutilize o UXDD TO-BE existente. Crie ou refine a experiência e protótipos quando necessário, respeitando o Design System e os requisitos de acessibilidade. Consulte AS-IS quando relevante.",
+    "P.3": "AR responde pela abordagem técnica da entrega; DEV detalha o item no FL1 dentro da arquitetura definida. Decisões significativas exigem autoridade competente.",
+    "P.4": "QA responde pela estratégia. DEV colabora no detalhamento dos cenários e da cobertura conforme o risco.",
+    "S.1": "DEV responde pela estrutura necessária ao trabalho; PL apoia capacidades compartilhadas conforme necessidade.",
+    "S.2": "Preparar ambientes e acessos: Prefira autosserviço e configurações reutilizáveis. Proteja credenciais e segredos; registre referências, não os valores secretos.",
+    "S.3": "Configurar esteira de CI/CD: Reutilize pipelines e automações autorizadas. Verifique o funcionamento; a configuração é persistente e o resultado de uma execução é evidência, não outro documento de Setup.",
+    "S.4": "Configurar ferramentas de qualidade e segurança: Configure controles conforme as políticas e a estratégia de testes; os testes específicos do item são tratados em Implementar e Validar. Não registre segredos.",
+    "S.5": "DEV responde pelo contexto do trabalho; PL responde por capacidades compartilhadas e acessos dentro de sua autoridade.",
+    "V.1": "Preparar casos e condições específicas de teste: A preparação pode começar antes de concluir a construção. Reutilize os casos existentes e cuide da privacidade dos dados; mantenha a rastreabilidade na fonte de teste ou no item.",
+    "V.2": "Desenvolver e manter testes automatizados de validação: Reutilize as suítes existentes e ajuste a automação quando a cobertura ou o comportamento mudar. A preparação pode ocorrer em paralelo à construção.",
+    "V.3": "Executar testes de validação: Preserve independência quando exigida. Registre também falhas e inconclusões; investigue instabilidade e justifique retestes, sem repetir até passar. Use evidências existentes apenas se a versão e a cobertura forem compatíveis.",
+    "R.2": "PL responde pela consolidação técnica e integridade; DEV executa as operações aplicáveis e GF coordena o escopo da release.",
+    "R.3": "Validar a release: A execução pode ser automatizada conforme a estratégia. A avaliação de QA não é autorização de disponibilização. Se a candidata mudar, revalide o que for necessário.",
+    "R.5": "GF responde pela disponibilização autorizada e comunicação. PL ou automação autorizada distribui; riscos ou exceções fora da alçada exigem autoridade competente.",
+    "A.1": "Contextualizar a entrega de valor: Consulte o UXDD e os requisitos existentes quando pertinentes. Não produza um novo documento de contexto.",
+    "A.3": "Detalhar requisitos e regras de negócio: Mantenha os critérios de aceite no próprio item, usando BDD quando útil. Evolua a fonte oficial de requisitos e regras; atualize o dicionário somente se houver impacto nos dados.",
+    "A.4": "Analisar riscos, dependências e impactos funcionais: Encaminhe impactos técnicos ao projeto. Atualize os registros existentes quando necessário; não crie documentos só para formalizar a análise.",
+    "I.1": "Implementar o item de desenvolvimento: Mantenha as fontes oficiais como código quando possível. Atualize o ticket ao corrigir um defeito. Registre mudanças significativas de arquitetura com a autoridade técnica; reabra análise ou projeto apenas se a definição mudar materialmente.",
+    "I.2": "Implementar e executar testes de construção: Use TDD quando útil. Reutilize testes e registre os resultados no ambiente de execução ou pipeline. Não duplique a validação; registre defeito separado apenas quando a política ou a necessidade justificar.",
+    "I.4": "Integrar e verificar o item de desenvolvimento: Vincule o commit, o build e os resultados reais quando existirem. Gere manifesto e SBOM quando exigidos pela tecnologia ou política. Não contorne controles de integração.",
+    "R.1": "Preparar a release: A release pode conter um ou vários itens e ser criada por automação autorizada. Mantenha notas e instruções quando úteis; não exija um ticket de release separado."
+  },
+  "consulted": {
+    "D.1": [
+      "UX",
+      "AN",
+      "ST"
+    ],
+    "D.2": [
+      "UX",
+      "AN",
+      "AR",
+      "DEV",
+      "QA",
+      "SEG"
+    ],
+    "D.3": [
+      "UX",
+      "AN",
+      "AR",
+      "DEV",
+      "QA",
+      "SEG",
+      "ST"
+    ],
+    "D.4": [
+      "AN",
+      "UX",
+      "AR",
+      "QA",
+      "ST"
+    ],
+    "A.1": [
+      "RS",
+      "UX"
+    ],
+    "A.2": [
+      "RS",
+      "AR",
+      "DEV",
+      "UX",
+      "QA",
+      "GF"
+    ],
+    "A.3": [
+      "UX",
+      "QA",
+      "DEV",
+      "AR",
+      "RS"
+    ],
+    "A.4": [
+      "AR",
+      "QA",
+      "UX",
+      "RS",
+      "SEG",
+      "GF"
+    ],
+    "P.1": [
+      "QA",
+      "SEG",
+      "PL",
+      "RS"
+    ],
+    "P.2": [
+      "AN",
+      "DEV",
+      "AR",
+      "QA",
+      "RS"
+    ],
+    "P.3": [
+      "AN",
+      "QA",
+      "UX",
+      "SEG",
+      "PL",
+      "RS"
+    ],
+    "P.4": [
+      "AN",
+      "AR",
+      "UX",
+      "SEG",
+      "PL"
+    ],
+    "S.1": [
+      "AR"
+    ],
+    "S.2": [
+      "AR",
+      "SEG"
+    ],
+    "S.3": [
+      "AR",
+      "QA",
+      "SEG"
+    ],
+    "S.4": [
+      "QA",
+      "SEG",
+      "AR"
+    ],
+    "S.5": [
+      "AR",
+      "QA",
+      "SEG"
+    ],
+    "I.1": [
+      "AR",
+      "AN",
+      "UX",
+      "GF"
+    ],
+    "I.2": [
+      "QA"
+    ],
+    "I.3": [
+      "SEG",
+      "QA",
+      "UX",
+      "AN",
+      "PL"
+    ],
+    "I.4": [
+      "PL",
+      "QA"
+    ],
+    "V.1": [
+      "AN",
+      "UX",
+      "SEG"
+    ],
+    "V.2": [
+      "PL",
+      "AN"
+    ],
+    "V.3": [
+      "AN",
+      "UX",
+      "SEG",
+      "PL"
+    ],
+    "V.5": [
+      "DEV",
+      "AN",
+      "RS",
+      "SEG",
+      "GF"
+    ],
+    "R.1": [
+      "QA",
+      "DEV",
+      "PL",
+      "RS"
+    ],
+    "R.2": [
+      "GF",
+      "QA",
+      "SEG"
+    ],
+    "R.3": [
+      "PL",
+      "SEG",
+      "AR",
+      "GF"
+    ],
+    "R.5": [
+      "DEV",
+      "QA",
+      "SEG",
+      "AR",
+      "RS"
+    ]
+  }
+}
