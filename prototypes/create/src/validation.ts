@@ -12,11 +12,13 @@ export const hasErrors=(r:ValidationReport)=>r.diagnostics.some(d=>d.severity===
 export function validateDraft(p:Official|null,d:Draft):ValidationReport{
  const diagnostics:Diagnostic[]=[],checks:string[]=[];
  const add=(code:string,group:string,severity:Diagnostic['severity'],message:string,context?:string,target?:Diagnostic['target'])=>diagnostics.push({code,group,severity,message,context,target});
- const check=(group:string,fn:()=>void)=>{try{const before=diagnostics.filter(d=>d.severity==='error').length;fn();if(diagnostics.filter(d=>d.severity==='error').length===before)checks.push(group);return true;}catch(e){add('invalid-'+group,group,'error',e instanceof Error?e.message:String(e));return false;}};
+ const check=(group:string,fn:()=>void)=>{try{const before=diagnostics.filter(d=>d.severity==='error').length;fn();if(diagnostics.filter(d=>d.severity==='error').length===before){checks.push(group);return true;}return false;}catch(e){add('invalid-'+group,group,'error',e instanceof Error?e.message:String(e));return false;}};
  if(!check('Formato, IDs e referências da minuta',()=>{parseDraft(JSON.stringify(d));}))return {diagnostics,checks,model:null};
- const catalogsOk=check('Catálogos, associações e operações',()=>validateCatalogs(d,p));
- const extendedOk=check('Governança, guias, métodos, relevância, fluxo e apresentação',()=>validateExtended(d,p));
- const officialOk=check('Proveniência, propriedades e exclusões oficiais',()=>{if(d.authoring){if(!p)throw Error('Revisão base indisponível.');validateOfficialDraft(d,p);}});
+ const message=(e:unknown)=>e instanceof Error?e.message:String(e);
+ const targetFor=(id:string):ReviewTarget=>select(d.macros.some(m=>m.id===id)?{kind:'macro',id}:{kind:'activity',id});
+ const catalogsOk=check('Catálogos, associações e operações',()=>validateCatalogs(d,p,(e,r)=>add('catalog-association','Catálogos e operações','error',message(e),r.targetId??r.id,r.targetId?targetFor(r.targetId):{kind:'catalog',selection:{kind:r.kind,id:r.id}})));
+ const extendedOk=check('Governança, guias, métodos, relevância, fluxo e apresentação',()=>validateExtended(d,p,(e,r)=>add('extended-record','Registros e referências complementares','error',message(e),r.name,records(p,d,r.section).some(x=>x.id===r.id)?{kind:'extended',section:r.section,id:r.id}:d.macros.some(m=>m.id===r.name||m.activities.some(a=>a.id===r.name))?targetFor(r.name):undefined)));
+ const officialOk=check('Proveniência, propriedades e exclusões oficiais',()=>{if(d.authoring){if(!p)throw Error('Revisão base indisponível.');validateOfficialDraft(d,p,(e,key)=>{const [kind,id]=key.split('::');const target:Diagnostic['target']=kind==='activity'||kind==='macro'?targetFor(id):kind==='roles'||kind==='artifacts'||kind==='guides'||kind==='enablers'||kind==='flow'?{kind:'catalog' as const,selection:{kind,id}}:undefined;add('official-property','Propriedades oficiais','error',message(e),key,target);});}});
  if(!d.macros.length)add('empty-process','Estrutura','error','Crie ao menos uma macroatividade.',d.name,select({kind:'process'}));
  for(const m of d.macros){
   if(!m.activities.length)add('empty-macro','Estrutura','error','Crie ao menos uma atividade nesta macroatividade.',m.name,select({kind:'macro',id:m.id}));
