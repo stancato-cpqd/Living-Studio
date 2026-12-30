@@ -1,5 +1,13 @@
 # Living Studio — orientações para agentes
 
+## Uso do BMAD
+
+- No início de cada tarefa, verifique se há skills e workflows BMAD disponíveis no ambiente e se os pré-requisitos da versão instalada estão atendidos. Se houver um workflow pertinente, use-o proativamente, sem exigir invocação manual do usuário, respeitando suas instruções de ativação e execução. Não acione automaticamente workflows que exigem invocação explícita.
+- Selecione o apoio conforme a natureza do trabalho: análise e requisitos, produto, arquitetura, UX, implementação, correção, testes ou revisão de código. Ajuste a profundidade ao escopo e ao risco: tarefas pequenas não exigem um ciclo completo nem artefatos desnecessários.
+- BMAD complementa, não substitui, as skills próprias do Living Studio, seus contratos, o backlog oficial, a política de CI e os gates de aprovação humana. Preserve os limites de autorização para alterações, publicação e merge.
+- Se BMAD não estiver disponível, não for aplicável ou tiver pré-requisitos ausentes, siga as instruções próprias do Living Studio quando permitido; não simule execução, não contorne um bloqueio de workflow já iniciado e não instale ou atualize BMAD sem autorização.
+- Nas entregas de trabalho de engenharia, informe quais skills/workflows BMAD foram efetivamente utilizados ou, quando não utilizados, o motivo.
+
 ## Backlog e mudanças
 
 - GitHub Issues é a fonte oficial do backlog operacional. Leia [docs/BACKLOG.md](docs/BACKLOG.md) como índice estratégico e consulte as issues atuais antes de propor ou implementar mudanças.
