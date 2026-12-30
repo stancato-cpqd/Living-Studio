@@ -177,7 +177,7 @@ async function initialize() {
     }
     for (const name of ['process-reading.js', 'artifact-conditions.js', 'runtime-fragments.js',
       'process-map.js', 'playbook-search.js', 'playbook-library.js', 'map-mascots.js',
-      'playbook-terms.js', 'onboarding.js', 'process-onboarding.js']) await loadScript(name);
+      'flow-live.js', 'playbook-terms.js', 'onboarding.js', 'process-onboarding.js']) await loadScript(name);
     $('#theme')?.addEventListener('click', () => window.SGTheme.open());
     document.documentElement.dataset.runtimeMapReady = 'true';
   } catch (error) {

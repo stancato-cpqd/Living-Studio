@@ -115,6 +115,11 @@ try:
                 assert flow_link.get_by_text(catalog["title"], exact=True).count() == 1
                 map_url = page.url
                 flow_link.click()
+                flow_dialog = page.locator('[data-map-library="playbook-flow"]')
+                flow_dialog.wait_for(state="visible")
+                assert page.url == map_url
+                assert flow_dialog.locator(".flow-live-level").count() == len([e for e in catalog["entities"] if e["kind"] == "level"])
+                flow_dialog.get_by_role("link", name="Abrir documentação clássica").click()
                 page.wait_for_url("**/gestao-fluxo/index.html")
                 assert page.locator("h1").inner_text() == catalog["title"]
                 assert page.locator("html").get_attribute("data-sg-theme") == "dark"

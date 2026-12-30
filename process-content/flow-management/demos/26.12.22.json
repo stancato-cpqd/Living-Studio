@@ -1,0 +1,294 @@
+{
+  "schemaVersion": 1,
+  "processId": "CPQD-DESENVOLVER-SOFTWARE",
+  "processVersion": "26.12.22",
+  "catalogId": "flsa-2026-analisar",
+  "steps": [
+    {
+      "label": "A iniciativa chega registrada ao Discovery.",
+      "events": [
+        {
+          "id": "SIM-01",
+          "item": "initiative",
+          "workflow": "wf-initiative-products",
+          "level": "fl3",
+          "activity": "D.1",
+          "state": "s0",
+          "parents": []
+        }
+      ]
+    },
+    {
+      "label": "Iniciativa selecionada para Discovery.",
+      "events": [
+        {
+          "id": "SIM-01",
+          "state": "s1"
+        }
+      ]
+    },
+    {
+      "label": "Análise da oportunidade; nasce uma Solução vinculada.",
+      "events": [
+        {
+          "id": "SIM-01",
+          "state": "s2"
+        },
+        {
+          "id": "SIM-02",
+          "item": "solution",
+          "workflow": "wf-solution",
+          "level": "fl3",
+          "activity": "D.2",
+          "state": "s0",
+          "parents": [
+            "SIM-01"
+          ]
+        }
+      ]
+    },
+    {
+      "label": "Exploração da Solução.",
+      "events": [
+        {
+          "id": "SIM-02",
+          "state": "s1"
+        },
+        {
+          "id": "SIM-03",
+          "item": "subtask",
+          "workflow": "wf-experiment",
+          "level": "fl3",
+          "activity": "D.3",
+          "state": "s0",
+          "parents": [
+            "SIM-02"
+          ]
+        }
+      ]
+    },
+    {
+      "label": "Experimento em andamento; implementação da alternativa.",
+      "events": [
+        {
+          "id": "SIM-02",
+          "state": "s2",
+          "activity": "D.3"
+        },
+        {
+          "id": "SIM-03",
+          "state": "s1"
+        }
+      ]
+    },
+    {
+      "label": "Evidências reunidas para a avaliação.",
+      "events": [
+        {
+          "id": "SIM-02",
+          "state": "s3"
+        },
+        {
+          "id": "SIM-03",
+          "state": "s2"
+        }
+      ]
+    },
+    {
+      "label": "Solução em avaliação.",
+      "events": [
+        {
+          "id": "SIM-02",
+          "state": "s4",
+          "activity": "D.4"
+        }
+      ]
+    },
+    {
+      "label": "Decisão humana de prosseguir: Solução aceita, Épico aberto.",
+      "events": [
+        {
+          "id": "SIM-02",
+          "state": "s5"
+        },
+        {
+          "id": "SIM-04",
+          "item": "epic",
+          "workflow": "wf-epic-products",
+          "level": "fl2",
+          "activity": "D.4",
+          "state": "s0",
+          "parents": [
+            "SIM-01",
+            "SIM-02"
+          ]
+        },
+        {
+          "id": "SIM-01",
+          "state": "s3"
+        }
+      ]
+    },
+    {
+      "label": "Épico comprometido; Iniciativa em execução.",
+      "events": [
+        {
+          "id": "SIM-04",
+          "state": "s1",
+          "activity": "A.1"
+        },
+        {
+          "id": "SIM-01",
+          "state": "s4"
+        }
+      ]
+    },
+    {
+      "label": "Épico em análise; História e Tarefa desdobradas.",
+      "events": [
+        {
+          "id": "SIM-04",
+          "state": "s2",
+          "activity": "A.2"
+        },
+        {
+          "id": "SIM-05",
+          "item": "story",
+          "workflow": "wf-operational",
+          "level": "fl1",
+          "activity": "A.2",
+          "state": "s0",
+          "parents": [
+            "SIM-04"
+          ]
+        },
+        {
+          "id": "SIM-06",
+          "item": "task",
+          "workflow": "wf-operational",
+          "level": "fl1",
+          "activity": "A.2",
+          "state": "s0",
+          "parents": [
+            "SIM-04"
+          ]
+        }
+      ]
+    },
+    {
+      "label": "Design da entrega e preparação dos itens.",
+      "events": [
+        {
+          "id": "SIM-04",
+          "activity": "P.3"
+        },
+        {
+          "id": "SIM-05",
+          "state": "s1",
+          "activity": "P.4"
+        },
+        {
+          "id": "SIM-06",
+          "state": "s1"
+        }
+      ]
+    },
+    {
+      "label": "Épico preparado para desenvolvimento.",
+      "events": [
+        {
+          "id": "SIM-04",
+          "state": "s3"
+        }
+      ]
+    },
+    {
+      "label": "Itens em implementação, acompanhados pelo Épico.",
+      "events": [
+        {
+          "id": "SIM-04",
+          "state": "s4"
+        },
+        {
+          "id": "SIM-05",
+          "state": "s2",
+          "activity": "I.1"
+        },
+        {
+          "id": "SIM-06",
+          "state": "s2",
+          "activity": "I.1"
+        }
+      ]
+    },
+    {
+      "label": "História pronta para teste; Tarefa ainda em construção.",
+      "events": [
+        {
+          "id": "SIM-05",
+          "state": "s3",
+          "activity": "V.1"
+        }
+      ]
+    },
+    {
+      "label": "História em teste; Tarefa pronta para teste.",
+      "events": [
+        {
+          "id": "SIM-05",
+          "state": "s4",
+          "activity": "V.3"
+        },
+        {
+          "id": "SIM-06",
+          "state": "s3",
+          "activity": "V.1"
+        }
+      ]
+    },
+    {
+      "label": "História fechada; Tarefa em teste.",
+      "events": [
+        {
+          "id": "SIM-05",
+          "state": "s5",
+          "activity": "V.5"
+        },
+        {
+          "id": "SIM-06",
+          "state": "s4",
+          "activity": "V.3"
+        }
+      ]
+    },
+    {
+      "label": "Itens concluídos; preparação da release.",
+      "events": [
+        {
+          "id": "SIM-06",
+          "state": "s5",
+          "activity": "V.5"
+        },
+        {
+          "id": "SIM-04",
+          "state": "s7",
+          "activity": "R.1"
+        }
+      ]
+    },
+    {
+      "label": "Release gerada e entrega concluída; fechamento do Épico e da Iniciativa.",
+      "events": [
+        {
+          "id": "SIM-04",
+          "state": "s9",
+          "activity": "R.5"
+        },
+        {
+          "id": "SIM-01",
+          "state": "s5"
+        }
+      ]
+    }
+  ]
+}

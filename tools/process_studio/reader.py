@@ -1410,9 +1410,12 @@ class ProcessReader:
             from tools.process_studio.runtime_fragments import station_fragment
             details = {key: station_fragment(self, key, content) for key, content in details.items()}
         mascot_controls, mascots = mascot_markup(self, map_projection)
+        from tools.process_studio.flow_live import markup as flow_live_markup
+        flow_controls, flow_layer, flow_dock, flow_dialog = flow_live_markup(self, map_projection)
         body = map_body(self.index, map_projection, nodes, {},
                         playbook_sidebar=sidebar(self, nodes), station_labels=labels, playbook_details=details,
-                        playbook_header=sidebar_header(self), mascot_controls=mascot_controls, mascots=mascots,
+                        playbook_header=sidebar_header(self), mascot_controls=mascot_controls + flow_controls, mascots=mascots + flow_layer,
+                        flow_dock=flow_dock,
                         relationship_map=relationship_map)
         if self.enablers:
             status = ('<div class="enabler-map-status" data-enabler-map-status hidden>'
@@ -1421,7 +1424,7 @@ class ProcessReader:
             body = body.replace('<div class="map-viewport"', status + '<div class="map-viewport"', 1)
         return ('<div class="playbook-home">' + search_navigation() + body
                 + search_dialog(self) + role_dialog(self) + enabler_dialog(self) + artifact_cards(self)
-                + (self.flow_management.templates() if self.flow_management else "")
+                + flow_dialog + (self.flow_management.templates() if self.flow_management else "")
                 + entity_dialog() + glossary_dialog(self) + document_dialog() + '</div>'
                 '<div class="playbook-document" id="documentacao">' + self.index_body() + '</div>')
 
@@ -1492,8 +1495,8 @@ class ProcessReader:
                 body = body.replace('<div class="playbook-directory">', '<div class="playbook-directory">'
                                     f'<p><a data-document-navigation href="{url}">Mapa dinâmico (piloto)</a></p>', 1)
             self.page(self.index, self.process["nome"], body,
-                      scripts=(("runtime-fragments.js",) if self.runtime_details else ()) + ("process-map.js", "playbook-search.js", "playbook-library.js", "map-mascots.js", "playbook-terms.js", "onboarding.js", "process-onboarding.js"),
-                      stylesheets=("process-map.css", "playbook.css", "playbook-search.css", "playbook-library.css", "onboarding.css"),
+                      scripts=(("runtime-fragments.js",) if self.runtime_details else ()) + ("process-map.js", "playbook-search.js", "playbook-library.js", "map-mascots.js", "flow-live.js", "playbook-terms.js", "onboarding.js", "process-onboarding.js"),
+                      stylesheets=("process-map.css", "playbook.css", "playbook-search.css", "playbook-library.css", "flow-live.css", "onboarding.css"),
                       header=header_for(self))
         else:
             self.page(self.index, self.process["nome"],
@@ -1566,7 +1569,7 @@ class ProcessReader:
         if self.raci_page is not None:
             assets += ("raci.css",)
         if self.map_page is not None:
-            assets += ("classic.css", "classic.js", "process-map.css", "process-map.js", "map-mascots.js", "playbook.css",
+            assets += ("classic.css", "classic.js", "process-map.css", "process-map.js", "map-mascots.js", "flow-live.js", "flow-live.css", "playbook.css",
                        "playbook-search.js", "playbook-search.css",
                        "playbook-library.js", "playbook-library.css", "playbook-terms.js", "process-onboarding.js",
                        "fonts/inter.woff2", "fonts/jetbrains-mono.woff2",

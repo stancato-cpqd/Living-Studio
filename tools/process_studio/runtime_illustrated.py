@@ -13,10 +13,10 @@ from tools.studio_navigation import theme_button
 
 # Include assets even when the first published family doesn't use them.
 STYLES = ("reader.css", "artifact-conditions.css", "process-map.css", "playbook.css",
-          "playbook-search.css", "playbook-library.css", "flow-management.css")
+          "playbook-search.css", "playbook-library.css", "flow-management.css", "flow-live.css")
 SCRIPTS = ("process-reading.js", "artifact-conditions.js", "runtime-fragments.js",
            "process-map.js", "playbook-search.js", "playbook-library.js", "map-mascots.js",
-           "playbook-terms.js", "process-onboarding.js")
+           "flow-live.js", "playbook-terms.js", "process-onboarding.js")
 STATIC_ASSETS = (*STYLES, *SCRIPTS, "role-team.webp", "artifact-gallery.webp",
                  "fonts/inter.woff2", "fonts/jetbrains-mono.woff2",
                  "fonts/inter-OFL.txt", "fonts/jetbrains-mono-OFL.txt")

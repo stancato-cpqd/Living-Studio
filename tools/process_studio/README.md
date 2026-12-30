@@ -243,3 +243,25 @@ Os personagens flutuam discretamente, destacam a estação visitada, mostram ori
 ### Ciclos normais e retornos excepcionais (#194)
 
 A partir da candidata 26.12.19, relações de execução podem declarar `ciclo` para iterações normais no mesmo escopo. A relação `retorno` indica reabertura material de definição ou retorno da candidata ao item; `acionamento` solicita capacidade compartilhada. Aplicabilidade e operações condicionais não constituem desvio. Os registros operacionais migrados preservam ID em `regra_origem`, contexto, evidência, encaminhamento e responsabilidade no fluxo de artefatos. O catálogo FLSA e as políticas Jira/replay permanecem compartilhados e imutáveis; o guia e a política formal são específicos da revisão.
+
+### Gestão do Fluxo no mapa (#228)
+
+O Explore abre o catálogo FLSA em um modal nativo com níveis, quadros, colunas,
+tickets relacionados, relações e fichas. A documentação clássica permanece um
+destino explícito (e fallback sem JavaScript). Não é uma conexão ao Jira.
+
+Opcionalmente, `flow-management/demos/<versão>.json` contém somente um roteiro
+didático, vinculado ao ID de processo, revisão e catálogo exatos. Os eventos
+referenciam tipos/workflows/estados/atividades/níveis e relações existentes;
+`flow_live.py` valida as transições e deriva o de-para de colunas, sem inferir
+transição a partir da estação. Tickets sem cartão no quadro aparecem como
+vínculos auxiliares. O roteiro não altera o JSON formal, nem registra trabalho
+real, nem é herdado por outras revisões. O Explore sem roteiro mantém o modal.
+O editor não precisa duplicar regras nem importar o roteiro nesta etapa.
+
+A camada é desativada por padrão e inicia pausada; mapa e mini Kanban consomem
+o mesmo quadro de estados. A navegação de ticket reutiliza a ficha nativa. O
+quadro foca a atividade mapeada ao clicar em um item. Movimento reduzido,
+ocultação e modais interrompem ou eliminam movimento automático; o usuário
+pode avançar manualmente. A cobertura de cenários (incluindo caminhos
+alternativos) poderá crescer independentemente da definição normativa.

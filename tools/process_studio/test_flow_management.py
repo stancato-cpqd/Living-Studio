@@ -286,6 +286,43 @@ class FlowManagementTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 FlowManagement(reader, binding, bad)
 
+    def test_live_demo_exact_revision_and_board_mapping(self):
+        from tools.process_studio.catalog import ProcessCatalog
+        from tools.process_studio.flow_live import compile_demo, overview_dialog
+        root = Path(__file__).resolve().parents[2] / "process-content"
+        reader = ProcessCatalog(root / "releases.json").current_readers[0]
+        flow = reader.flow_management
+        demo_file = root / "flow-management/demos/26.12.22.json"
+        if reader.process["versao_proposta"] != "26.12.22" or not demo_file.is_file():
+            self.skipTest("O roteiro piloto pertence exclusivamente à revisão 26.12.22")
+        demo = json.loads(demo_file.read_text())
+        frames = compile_demo(flow, demo)
+        self.assertEqual(frames, flow.demo)
+        last = {t["id"]: t for t in frames[-1]["tickets"]}
+        self.assertEqual(last["SIM-01"]["column"], "products-fl3-closed")
+        self.assertEqual(last["SIM-04"]["column"], "products-fl2-closed")
+        self.assertEqual(last["SIM-05"]["column"], "products-fl1-closed")
+        self.assertIsNone(last["SIM-02"]["board"])
+        self.assertIsNone(last["SIM-03"]["board"])
+        self.assertEqual(last["SIM-04"]["parents"], ["SIM-01", "SIM-02"])
+        html = overview_dialog(reader, frames)
+        self.assertIn('data-map-library="playbook-flow"', html)
+        self.assertIn("Abrir documentação clássica", html)
+        for change in ("wrong_revision", "unknown_state", "illegal_transition", "wrong_relationship", "wrong_context"):
+            bad = copy.deepcopy(demo)
+            if change == "wrong_revision":
+                bad["processVersion"] = "invalid"
+            elif change == "unknown_state":
+                bad["steps"][1]["events"][0]["state"] = "absent"
+            elif change == "illegal_transition":
+                bad["steps"][1]["events"][0]["state"] = "s5"
+            elif change == "wrong_relationship":
+                bad["steps"][2]["events"][1]["parents"] = ["absent"]
+            else:
+                bad["steps"][0]["events"][0]["activity"] = "A.1"
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                compile_demo(flow, bad)
+
     def test_real_catalog_jira_representation(self):
         root = historical_root() / "process-content/flow-management/catalogs"
         data = json.loads((root / "flsa-2026.json").read_text(encoding="utf8"))

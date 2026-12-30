@@ -118,6 +118,9 @@ Build único, validação proporcional por impacto, regressão paralela e noturn
 ### F13 — Papéis, artefatos e exceções do Desenvolver Software
 Revisão formal dos vínculos por atividade, regras estruturadas de exceção e apresentação de responsabilidades por operação. Acompanha [#121](https://github.com/stancato-cpqd/Living-Studio/issues/121).
 
+### F19 — Gestão do fluxo visual
+[Modal nativo e demonstração sincronizada de tickets no mapa](https://github.com/stancato-cpqd/Living-Studio/issues/228), com catálogo FLSA versionado.
+
 ### F14 — Leitura orientada à execução
 Simplificação visual das macroatividades e atividades, com foco nos responsáveis pela execução e nos resultados previstos; demais vínculos disponíveis sob demanda. Acompanha [#134](https://github.com/stancato-cpqd/Living-Studio/issues/134).
 

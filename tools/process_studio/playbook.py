@@ -634,7 +634,7 @@ def sidebar(reader, nodes):
     flow = getattr(reader, "flow_management", None)
     if flow:
         support += reference(href(reader.index, flow.index), escape(flow.data["title"]), None,
-                             kind="playbook-flow-management", document=True,
+                             library="playbook-flow", kind="playbook-flow-management",
                              art=f'<span class="playbook-support-icon" aria-hidden="true">{icon("flow")}</span>')
     if support:
         support = (
