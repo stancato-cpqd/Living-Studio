@@ -22,6 +22,7 @@
   let pan = null;
   let pinch = null;
   let zoomAnimation;
+  let lastWidth, lastHeight;
   let mascotFocus = null, mascotSnapshot = null;
 
   const executionMap = world.classList.contains('map-world--execution');
@@ -155,8 +156,11 @@
     selection.querySelectorAll('[data-phase-toggle][aria-expanded="true"]')
       .forEach(button => toggleActivities(button, false));
     current = previewStation === undefined ? stations.get(location.hash.slice(1)) || null : previewStation;
-    home?.dispatchEvent(new Event('playbook:reset-reader'));
-    home?.dispatchEvent(new Event('process:clear-navigation-highlight', {bubbles: true}));
+    // Preview navigation does not discard an open contextual reader or search.
+    if (previewStation === undefined) {
+      home?.dispatchEvent(new Event('playbook:reset-reader'));
+      home?.dispatchEvent(new Event('process:clear-navigation-highlight', {bubbles: true}));
+    }
     const selected = current?.dataset.station;
     for (const node of stations.values()) {
       if (node === current) node.setAttribute('aria-current', 'true');
@@ -282,16 +286,22 @@
     });
     const stationByKey = new Map([...stations.values()].map(station => [station.dataset.station, station]));
     // Temporary tutorial navigation does not add history entries or change the URL.
+    const tourPanels = [...home.querySelectorAll('[data-find-preview], [data-sidebar-reader]')];
     let tourSnapshot;
     home.addEventListener('playbook:tour-preview', ({detail}) => {
       if (detail.mode === 'start') {
+        zoomAnimation?.cancel();
         tourSnapshot = {current, fitted, manualZoom, width:world.offsetWidth, center:center(),
           sidebarHidden:sidebar.hidden, sidebarScroll:sidebar.scrollTop,
+          panels:tourPanels.map(node=>[node,node.hidden]),
+          disclosures:[...selection.querySelectorAll('details[open]')],
+          expanded:[...selection.querySelectorAll('[data-phase-toggle][aria-expanded="true"]')],
           scroll:[viewport.scrollLeft, viewport.scrollTop]};
         return;
       }
       if (!tourSnapshot) return;
       if (detail.mode === 'preview') {
+        for (const node of tourPanels) node.hidden = true;
         setSidebar(true);
         const station = stationByKey.get(detail.station) || null;
         if (station === current) return;
@@ -304,11 +314,19 @@
         const saved = tourSnapshot;
         tourSnapshot = null;
         if (current !== saved.current) reveal(false, saved.current);
+        for (const [node, hidden] of saved.panels) node.hidden = hidden;
         setSidebar(!saved.sidebarHidden);
         fitted = saved.fitted; manualZoom = saved.manualZoom;
         zoom(saved.width, saved.center, false);
         viewport.scrollTo({left:saved.scroll[0], top:saved.scroll[1], behavior:'instant'});
+        for (const group of saved.disclosures) group.open = true;
+        for (const button of saved.expanded) {
+          button.setAttribute('aria-expanded', 'true');
+          document.getElementById(button.getAttribute('aria-controls')).hidden = false;
+        }
         sidebar.scrollTop = saved.sidebarScroll;
+        // The resize observer must not overwrite the just-restored camera.
+        lastWidth = viewport.clientWidth; lastHeight = viewport.clientHeight;
       }
     });
     home.addEventListener('playbook:activate', async ({detail}) => {
@@ -509,7 +527,7 @@
   // Keep the station centered as the playbook track (or mobile map height)
   // animates. This also covers back/forward, onboarding and deep links.
   if (home && typeof ResizeObserver !== 'undefined') {
-    let lastWidth = viewport.clientWidth, lastHeight = viewport.clientHeight;
+    lastWidth = viewport.clientWidth; lastHeight = viewport.clientHeight;
     new ResizeObserver(() => {
       if (lastWidth === viewport.clientWidth && lastHeight === viewport.clientHeight) return;
       lastWidth = viewport.clientWidth;
