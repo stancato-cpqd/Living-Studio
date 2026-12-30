@@ -91,6 +91,17 @@ def generate(root, out):
         add("artifactCategories",row["id"],row["nome"],{k:v for k,v in row.items() if k not in ("id","nome")},{"catalog":"categorias"})
     for k in ("modelo_aplicabilidade","metadados_comuns","regras_evidencias_seguranca","resultados_verificacao","controle_transformacao_release","contrato_consumo_playbooks","organizacao_referencias","governanca_catalogo"):
         if k in cat: add("policies",k,k.replace("_"," ").capitalize(),cat[k],{"catalog":k})
+    # Complementary authoring records already accepted by the reader must survive
+    # reopening a published candidate, not only importing its original ZIP.
+    for row in cat.get("registros_autoria", []):
+        section, rid = row["section"], row["id"]
+        if section not in {"glossary", "playbooks", "guidelines", "risks", "opportunities", "indicators", "criteria", "policies"}:
+            continue
+        existing = next((r for r in records.get(section, []) if r["id"] == rid), None)
+        if existing:
+            existing.update(name=row["name"], fields={**existing["fields"], **row["fields"]})
+        else:
+            add(section, rid, row["name"], row["fields"], {"catalog": "registros_autoria"})
     extensions = {}
     for f in ["enablers","guides","artifact-types","role-map","presentation"]:
         extensions[f] = read(base+f+".json", optional=f+".json" not in release.get("required",[]))
@@ -125,6 +136,8 @@ def generate(root, out):
                "authoringRecords":records,"catalog":{k:cat[k] for k in keys if k in cat},"semanticMacros":semantic["macroatividades"],"blocks":active,
                "extensions":extensions,"experience":experience,"flow":flsa,"sourceFiles":provenance,"guideText":guide_text,"raciFocus":raci_focus}
     payload["legacySha256"] = digest(encode({k:v for k,v in payload.items() if k != "authoringRecords"}))
+    if cat.get("associacoes_autoria"):
+        payload["catalog"]["associacoes_autoria"] = cat["associacoes_autoria"]
     content = encode(payload); hash_ = digest(content)
     out.mkdir(parents=True, exist_ok=True)
     (out/"package.json").write_bytes(content)

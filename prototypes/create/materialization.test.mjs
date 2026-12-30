@@ -1,11 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {readFileSync,writeFileSync,mkdtempSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join,resolve} from 'node:path';
+import {execFileSync} from 'node:child_process';
 import {loadPyodide} from 'pyodide';
 import {createHash} from 'node:crypto';
 import {validationFixture} from './src/validationFixture.ts';
 import {validatePackage,officialDraft,fieldsFor,setField} from './src/official.ts';
-import {authoringModel,newRecord,saveExtended,setAssociation} from './src/extended.ts';
+import {authoringModel,newRecord,saveExtended,setAssociation,records,associated} from './src/extended.ts';
 import {reopenModel} from './src/roundtrip.ts';
 const model=authoringModel(null,validationFixture());
 test('real Python runtime creates and validates candidate, rejects missing A, and protects published base',async()=>{
@@ -16,12 +19,21 @@ test('real Python runtime creates and validates candidate, rejects missing A, an
  for(const name of ['materialize','revision','projections','roundtrip'])py.FS.writeFile('/core/'+name+'.py',readFileSync('scripts/'+name+'.py','utf8'));
  py.runPython("import sys,json; sys.path.insert(0,'/core'); from materialize import compile_model");
  const run=(m,v='26.12.1',snapshot=null)=>{py.globals.set('input_json',JSON.stringify(m));py.globals.set('v',v);py.globals.set('snapshot_json',JSON.stringify(snapshot));return JSON.parse(py.runPython("json.dumps(compile_model(json.loads(input_json),v,json.loads(snapshot_json)))"));};
- const result=run(model);
+ const withMethod=structuredClone(model);
+ const target=withMethod.associations.find(a=>a.catalogs.enablers.length).targetId;
+ const enabler=withMethod.catalogs.enablers[0];
+ enabler.details.methods=[{id:'metodo-teste',nome:'Método de teste',descricao:'Método de atendimento',orientacao:'Consultar a solicitação',fontes:[{titulo:'Referência',url:'https://example.com/'}],orientacoes:{[target]:'Consultar registro'}}];
+ const result=run(withMethod);
  const preview=(candidate)=>{py.globals.set('candidate_zip',candidate.zip);return JSON.parse(py.runPython("from tools.process_studio.runtime_create import browser_preview; json.dumps(browser_preview(candidate_zip))"));};
  const checkPreview=(candidate)=>{const view=preview(candidate);assert.equal(view.processId,candidate.processId);assert.equal(view.version,candidate.version);const parse=path=>JSON.parse(Buffer.from(view.files['process-data/'+path],'base64').toString());const family=parse('catalog.json').processes[0];assert.equal(family.currentVersion,candidate.version);assert.equal(family.versions.length,1);const rev=family.versions[0];for(const resource of [rev,rev.relationshipMap,rev.illustratedMap,rev.classic]){assert.ok(resource);const bytes=Buffer.from(view.files['process-data/'+resource.url],'base64');assert.equal(bytes.length,resource.bytes);assert.equal(createHash('sha256').update(bytes).digest('hex'),resource.sha256);}assert.ok(Object.keys(view.files).every(path=>path.startsWith('process-data/')));return {view,rev,parse};};
  checkPreview(result);
  assert.equal(result.status,'validated-candidate');assert.equal(result.canonical.macroatividades,2);assert.equal(result.canonical.subatividades,3);assert.equal(result.canonical.vinculos_atividade_artefato,3);assert.equal(result.canonical.habilitadores,1);assert.equal(result.canonical.guias,1);assert.ok(result.canonical.sha256_raci);assert.ok(result.files.includes('process-content/26.12.1/process.json'));assert.ok(!result.files.some(x=>x.endsWith('releases.json')));
  py.globals.set('zipdata',result.zip);
+ const enablers=JSON.parse(py.runPython("import base64,zipfile,io; z=zipfile.ZipFile(io.BytesIO(base64.b64decode(zipdata))); z.read('process-content/26.12.1/enablers.json').decode()"));
+ assert.equal(enablers.ganhos[target][enabler.id],'Evita perda de solicitações.');
+ assert.equal(enablers.orientacoes[target],undefined);
+ const methods=JSON.parse(py.runPython("z.read('process-content/enabler-methods/26.12.1.json').decode()"));
+ assert.equal(methods.metodos[0].habilitador,enabler.id);
  const extracted=JSON.parse(py.runPython("import base64,zipfile,io; z=zipfile.ZipFile(io.BytesIO(base64.b64decode(zipdata))); z.read('authoring-model.json').decode()"));assert.equal(extracted.process.transitions.length,5);assert.equal(extracted.process.controls.length,2);
  const invalid=structuredClone(model);invalid.sections.activityDetails.find(r=>r.fields.accountable).fields.accountable='';assert.throws(()=>run(invalid),/exatamente um A/);
  const broken=structuredClone(model);broken.associations.find(r=>r.catalogs.artifacts.length).catalogs.artifacts[0].detail.ocorrencias[0].papel_ids=[];assert.throws(()=>run(broken),/Papéis divergentes/);
@@ -30,6 +42,7 @@ test('real Python runtime creates and validates candidate, rejects missing A, an
  const base=officialDraft(p),f=fieldsFor(p,{kind:'activity',id:'D.1'}).flatMap(g=>g.fields).find(f=>f.key.endsWith('::raci_note'));
  let modified=setField(base,p,f,'Nota proposta na revisão candidata');
  const risk=newRecord('risks');risk.name='Risco round trip';risk.fields.columns=[{label:'Mitigação',text:'Acompanhar pelo Explore'}];
+ modified=saveExtended(p,modified,{section:'processSettings',id:base.id,name:base.name,fields:{modelo_execucao:'Modelo de execução revisado'}});
  modified=saveExtended(p,modified,risk);modified=setAssociation(p,modified,'D.1','risks',risk.id,'Vínculo de homologação');
  const rich=base.macros.flatMap(m=>[{kind:'macro',id:m.id},...m.activities.map(a=>({kind:'activity',id:a.id}))]).flatMap(sel=>fieldsFor(p,sel).flatMap(g=>g.fields)).find(f=>f.rich&&f.value.some(v=>v.texto&&v.referencia));
  assert.ok(rich);const edited=structuredClone(rich.value);edited.find(v=>v.texto).texto+=' Revisão do trecho.';modified=setField(modified,p,rich,edited);
@@ -42,7 +55,7 @@ test('real Python runtime creates and validates candidate, rejects missing A, an
  assert.throws(()=>py.runPython("from tools.process_studio.runtime_create import candidate_data; from pathlib import Path; from tempfile import TemporaryDirectory; import base64; t=TemporaryDirectory(); a=Path(t.name)/'revision.zip'; a.write_bytes(base64.b64decode(candidate_zip)); candidate_data(a,t.name)"),/somente processo novo/);
  py.globals.set('zipdata',revised.zip);
  const read=path=>{py.globals.set('path',path);return JSON.parse(py.runPython("z=zipfile.ZipFile(io.BytesIO(base64.b64decode(zipdata))); z.read(path).decode()"));};
- const src=read(`process-content/${nextVersion}/process.json`),old=JSON.parse(snapshot.files[`process-content/${oldVersion}/process.json`]);assert.deepEqual(src.catalogo.macroatividades.map(m=>[m.id,m.subatividades.map(a=>a.id)]),old.catalogo.macroatividades.map(m=>[m.id,m.subatividades.map(a=>a.id)]));assert.deepEqual(src.recursos,old.recursos);assert.deepEqual(src.historico_migracao,old.historico_migracao);assert.equal(read(`process-content/raci/${nextVersion}.json`).notes['D.1'],'Nota proposta na revisão candidata');
+ const src=read(`process-content/${nextVersion}/process.json`);assert.equal(src.processo.modelo_execucao,'Modelo de execução revisado');const old=JSON.parse(snapshot.files[`process-content/${oldVersion}/process.json`]);assert.deepEqual(src.catalogo.macroatividades.map(m=>[m.id,m.subatividades.map(a=>a.id)]),old.catalogo.macroatividades.map(m=>[m.id,m.subatividades.map(a=>a.id)]));assert.deepEqual(src.recursos,old.recursos);assert.deepEqual(src.historico_migracao,old.historico_migracao);assert.equal(read(`process-content/raci/${nextVersion}.json`).notes['D.1'],'Nota proposta na revisão candidata');
  const richId=rich.key.split('::').at(-1).slice(5);const origRuns=old.estrutura.blocos[richId].trechos,newRuns=src.estrutura.blocos[richId].trechos;
  assert.deepEqual(newRuns.map(r=>({...r,texto:''})),origRuns.map(r=>({...r,texto:''})));
  assert.ok(newRuns.some(r=>r.texto?.includes('Revisão do trecho.')));
@@ -50,6 +63,27 @@ test('real Python runtime creates and validates candidate, rejects missing A, an
  const sourceBlocks=old.estrutura.blocos;for(const [id,block] of Object.entries(sourceBlocks))if(id!==richId)assert.deepEqual(src.estrutura.blocos[id],block,id);
  assert.ok(Object.entries(revised.explore.files).some(([path,data])=>path.endsWith('modelagem.html')&&Buffer.from(data,'base64').toString().includes('Risco round trip')));
  assert.ok(Object.entries(revised.explore.files).some(([path,data])=>path.endsWith('/index.html')&&Buffer.from(data,'base64').toString().includes('Vínculo de homologação')));
+ // Simulate publishing only inside a temporary fixture, then regenerate the
+ // official projection from its JSON sources, not from the embedded draft.
+ const temp=mkdtempSync(join(tmpdir(),'create-reopen-'));
+ try{
+  writeFileSync(join(temp,'candidate.zip'),Buffer.from(revised.zip,'base64'));
+  const python=process.env.PYTHON??'python3',repo=resolve('../..');
+  execFileSync(python,['-c',`import json,os,pathlib,sys,zipfile
+root=pathlib.Path(sys.argv[1]); repo=pathlib.Path(sys.argv[2]); version=sys.argv[3]; pid=sys.argv[4]
+with zipfile.ZipFile(root/'candidate.zip') as z:
+ for path in z.namelist():
+  if path.startswith('process-content/'): z.extract(path,root)
+(root/'process-content/releases.json').write_text(json.dumps({'schemaVersion':1,'processId':pid,'versioning':'AA.M.N','currentVersion':version,'versions':[{'version':version,'publicationStatus':'published','required':['process.json']}]}))
+for name in ('tools','contracts','assets'): (root/name).symlink_to(repo/name,target_is_directory=True)
+`,temp,repo,nextVersion,p.processId]);
+  execFileSync(python,['scripts/generate_official.py','--root',temp,'--out',join(temp,'official')]);
+  const reopened=validatePackage({...JSON.parse(readFileSync(join(temp,'official/package.json'))),sha256:JSON.parse(readFileSync(join(temp,'official/manifest.json'))).sha256});
+  const successor=officialDraft(reopened);
+  assert.equal(successor.description,'Modelo de execução revisado');
+  assert.equal(records(reopened,successor,'risks').find(r=>r.id===risk.id).name,risk.name);
+  assert.equal(associated(reopened,successor,'D.1').find(l=>l.recordId===risk.id).description,'Vínculo de homologação');
+ }finally{rmSync(temp,{recursive:true,force:true});}
  const imported=JSON.parse(py.runPython("from roundtrip import verify_candidate_zip; json.dumps(verify_candidate_zip(base64.b64decode(zipdata)))"));
  assert.deepEqual(reopenModel(imported.model,p),modified);
  const manifest=read('manifest.json');

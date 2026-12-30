@@ -138,8 +138,11 @@ def reconcile(model,version,snapshot):
     for r in model["catalogs"]["roles"]:
         if r["id"] not in roles:roles[r["id"]]={"id":r["id"],"nome":r["name"],"descricao":r["description"]}
         d=field("roleDetails",r["id"])
-        if d.get("description") or not r["official"] and r["description"]:profiles["role-profiles"]["descriptions"][r["id"]]=d.get("description") or r["description"]
-        if d.get("responsibilities"):roles[r["id"]]["responsabilidades"]=d["responsibilities"]
+        if "description" in d or not r["official"] and r["description"]:
+            desc=d.get("description",r["description"])
+            if desc: profiles["role-profiles"]["descriptions"][r["id"]]=desc
+            else: profiles["role-profiles"]["descriptions"].pop(r["id"],None)
+        if "responsibilities" in d:roles[r["id"]]["responsabilidades"]=d["responsibilities"]
         if d.get("roleMapping"):
             rolemap=rolemap or {**versioned,"libraryVersion":"2.0","roles":{}}
             rolemap["roles"][r["id"]]=d["roleMapping"]
@@ -179,7 +182,7 @@ def reconcile(model,version,snapshot):
             guides["guides"].append({"id":id,"title":r["name"],"summary":r["description"],"content":path})
         if d:
             row=idx(guides["guides"])[id]
-            for k,f in (("categoryId","category"),("keywords","keywords"),("sources","sources"),("roleIds","roleIds"),("artifactIds","artifactIds")):
+            for k,f in (("categoryId","category"),("keywords","keywords"),("sources","sources"),("roleIds","roleIds"),("artifactIds","artifactIds"),("showFlow","showFlow")):
                 if k in d:row[f]=d[k]
             if "content" in d:files[dstprefix+row["content"]]=d["content"]
     # Catalog lists and operating context records retain untouched properties.
@@ -196,7 +199,7 @@ def reconcile(model,version,snapshot):
     settings=field("processSettings",pid)
     for k in ("modelo_execucao","regra_transicao"):
         if k in settings:p[k]=settings[k]
-    if model["process"]["description"]!=p.get("modelo_execucao",""):p["modelo_execucao"]=model["process"]["description"]
+    if "modelo_execucao" not in settings and model["process"]["description"]!=p.get("modelo_execucao",""):p["modelo_execucao"]=model["process"]["description"]
     def add_macro(m):
         mid=m["id"];sid="SEC-CREATE-"+hashlib.sha256(mid.encode()).hexdigest()[:16]
         sec={"id":sid,"titulo":m["name"],"titulo_original":m["name"],"grupo":"Macroatividades","bloco_ids":[]}
@@ -219,7 +222,8 @@ def reconcile(model,version,snapshot):
                 for child in cell["bloco_ids"]:move_tree(child,sid)
     for m in model["process"]["macros"]:
         mid=m["id"]
-        if mid not in macros:add_macro(m)
+        new_macro=mid not in macros
+        if new_macro:add_macro(m)
         row=macros[mid];sem=sems[mid];sid=sem["secao_id"];oldname=row["nome"];row["nome"]=m["name"]
         if oldname!=m["name"]:sections[sid]["titulo"]=m["name"]
         objective="\n".join(blocks[b].get("texto","") for b in sem["objetivo_bloco_ids"] if blocks[b].get("texto"))
@@ -229,10 +233,13 @@ def reconcile(model,version,snapshot):
         md=field("activityDetails",mid)
         for k in ("natureza","escopo_execucao"):
             if md.get(k):row[k]=md[k]
-        if (mid,"roles") in explicit or mid not in idx(cat["macroatividades"]):
+        if new_macro:
+            for i,v in enumerate(md.get("orientacoes",[])):
+                sem["objetivo_bloco_ids"].append(block(sid,mid+"detail"+str(i),v))
+        if (mid,"roles") in explicit or new_macro:
             row["papeis_contextuais"]=[r["entityId"] for r in associations[mid]["roles"]]
             cat.setdefault("responsabilidades_contextuais_macro",{})[mid]={r["entityId"]:r["description"] for r in associations[mid]["roles"] if r["description"]}
-        if (mid,"guides") in explicit:row["guias"]=[r["entityId"] for r in associations[mid]["guides"]]
+        if (mid,"guides") in explicit or new_macro:row["guias"]=[r["entityId"] for r in associations[mid]["guides"]]
         for a in m["activities"]:
             aid=a["id"]; new=aid not in activities
             if new:add_activity(a,mid)
@@ -275,13 +282,18 @@ def reconcile(model,version,snapshot):
                             if role not in {r["papel_id"] for r in art["papeis"]}|set(art.get("consumidores_ou_participantes_contextuais",[])):
                                 art["papeis"].append({"papel_id":role,"contribuicao":"Participação definida nas operações associadas."})
             if new or (aid,"enablers") in explicit:
-                for fieldname in ("ganhos","orientacoes"):
-                    enablers.setdefault(fieldname,{}).pop(aid,None)
-                for link in associations[aid]["enablers"]:
-                    eid=link["entityId"];desc=link["description"]
-                    if desc:enablers.setdefault("ganhos",{}).setdefault(aid,{})[eid]=desc
+                legacy_refs=enablers.setdefault("orientacoes",{}).get(aid,{})
+                enablers.setdefault("ganhos",{})
+                selected={l["entityId"]:l["description"] for l in associations[aid]["enablers"]}
+                declared=enablers.get("orientacoes_processo",{}).get(aid,{})
+                ensure(set(declared)<=selected.keys(),f"{aid}: remova a referência à orientação formal antes de desassociar o habilitador.")
+                legacy_kept={eid:text for eid,text in legacy_refs.items() if eid in selected and selected[eid]==text}
+                gains={eid:text for eid,text in selected.items() if text and eid not in legacy_kept}
+                for name,refs in (("orientacoes",legacy_kept),("ganhos",gains)):
+                    if refs: enablers[name][aid]=refs
+                    else: enablers[name].pop(aid,None)
         # Macro enabler association uses existing orientation mechanism.
-        if (mid,"enablers") in explicit:
+        if new_macro or (mid,"enablers") in explicit:
             ref={r["entityId"]:r["description"] for r in associations[mid]["enablers"] if r["description"]}
             if ref:enablers.setdefault("orientacoes",{})[mid]=ref
             else:enablers.get("orientacoes",{}).pop(mid,None)
@@ -309,7 +321,10 @@ def reconcile(model,version,snapshot):
     if guides["guides"]:put("guides",guides)
     if rolemap:put("role-map",rolemap)
     for n,profile in profiles.items():
-        if profile and (n!="role-profiles" or profile["descriptions"]):save(n,profile)
+        if profile and (n!="role-profiles" or profile["descriptions"]) and (n!="enabler-methods" or profile["metodos"]):
+            save(n,profile)
+        elif n in ("role-profiles","enabler-methods"):
+            files.pop(f"process-content/{n}/{version}.json",None)
     presentation=get("presentation",{})
     for (section,id),r in changed.items():
         if section=="mapSettings":presentation.update(r["fields"])

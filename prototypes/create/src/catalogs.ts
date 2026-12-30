@@ -18,7 +18,7 @@ export function enablerContext(p:Official|null,d:Draft,id:string,eid:string):str
 }
 function baseLinks(p:Official|null,d:Draft,id:string,kind:CatalogType):CatalogLink[]{
  if(!p||!lookup(p,id))return [];
- if(kind==='enablers')return catalogRows(p,kind).flatMap(r=>{const gain=String(sourceField(p,d,id,'gain:'+r.id)??'');return gain||enablerContext(p,d,id,r.id)?[{entityId:r.id,description:gain}]:[];});
+ if(kind==='enablers')return catalogRows(p,kind).flatMap(r=>{const gain=String(sourceField(p,d,id,'gain:'+r.id)??'');const guidance=String(p.extensions.enablers?.orientacoes?.[id]?.[r.id]??'');return gain||guidance||enablerContext(p,d,id,r.id)?[{entityId:r.id,description:gain||guidance}]:[];});
  if(kind==='guides')return ((sourceField(p,d,id,'guias')??[]) as string[]).map(entityId=>({entityId,description:''}));
  if(kind==='artifacts')return ((sourceField(p,d,id,'artifactLinks')??[]) as Row[]).map(r=>({entityId:r.artefato_id,description:'',detail:r as Json}));
  const context=(sourceField(p,d,id,'responsabilidades_contextuais')??{}) as Record<string,string>;
@@ -31,7 +31,9 @@ export function requiredRoles(p:Official|null,d:Draft,id:string):Map<string,stri
  return result;
 }
 export function links(p:Official|null,d:Draft,id:string,kind:CatalogType):CatalogLink[]{
- const list=state(d).links.find(l=>l.targetId===id&&l.kind===kind)?.items??baseLinks(p,d,id,kind);
+ const saved=p?.catalog.associacoes_autoria?.find((r:Row)=>r.targetId===id);
+ const notes=new Map<string,string>((saved?.catalogs?.[kind]??[]).map((r:Row)=>[r.entityId,r.description??'']));
+ const list=state(d).links.find(l=>l.targetId===id&&l.kind===kind)?.items??baseLinks(p,d,id,kind).map(l=>kind!=='enablers'&&notes.has(l.entityId)?{...l,description:notes.get(l.entityId)!}:l);
  if(kind!=='roles')return list;
  return [...list,...[...requiredRoles(p,d,id)].filter(([id])=>!list.some(l=>l.entityId===id)).map(([entityId])=>({entityId,description:''}))];
 }

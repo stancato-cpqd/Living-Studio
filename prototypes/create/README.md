@@ -88,3 +88,20 @@ A fixture independente de manutenção predial passa pelo `ProcessReader.render_
 - Orientações com trechos ricos são editadas por segmento de texto. As referências, imagens e formatação de cada segmento são preservadas; a troca do destino de links e dos arquivos de imagem continua fora deste protótipo.
 - Explore renderiza tanto processos novos quanto revisões candidatas, incluindo mapa, perfil de experiência, papéis, mascotes, RACI, relevância, FLSA e BPMN detalhado quando declarados. As associações não cobertas por seções nativas aparecem através de referências contextuais, com a modelagem complementar no leitor; registros de governança divergentes das tabelas históricas ficam explícitos nessa projeção, sem reescrever tabelas complexas.
 - O teste de ida e volta valida todos os hashes do subconjunto normativo após reimportação do ZIP, preservação dos blocos não editados, imagens incorporadas e histórico, edição de trecho rico e rejeição de arquivo adulterado. O retorno ao editor restaura a minuta nesta sessão, sem publicação.
+
+### Integridade da materialização e reabertura (7A / #127)
+
+- Novos processos materializam ganhos de subatividades separadamente da
+  orientação contextual macro e incluem métodos de habilitadores no perfil
+  versionado. Revisões preservam orientação legada não alterada e as referências
+  aos blocos formais; desassociação que deixaria referência inválida é bloqueada.
+- Uma alteração explícita de modelo de execução não é revertida pelo texto
+  geral da minuta. Novas macros materializam orientações e associações
+  contextuais; campos opcionais de guias preservam showFlow.
+- Registros e vínculos complementares do leitor já existentes são recuperados
+  na projeção de uma revisão candidata usada como nova base, sem depender do
+  ZIP original. A conversão de tabelas e blocos normativos complexos continua
+  na etapa 7C; não se declara equivalência entre o registro complementar
+  e sua tabela de origem.
+- Testes cobrem o motor real e a reabertura por projeção de um pacote candidato
+  em registro fictício temporário; não escrevem nas fontes oficiais.

@@ -34,7 +34,7 @@ export const sections:Section[]=[
  {id:'roleDetails',label:'Complemento do papel',area:'catalog',template:{description:'',responsibilities:[],avatar:'',roleMapping:[]},fixed:true},
  {id:'artifactDetails',label:'Complemento do artefato',area:'catalog',template:{categoryId:'',classification:'',finalidade:'',conteudo_minimo:[],criterios_suficiencia:[],relatedArtifactIds:[],templateIds:[],referenceIds:[],representacoes:[],observacoes:''},fixed:true},
  {id:'enablerDetails',label:'Complemento do habilitador',area:'catalog',template:{proposito:'',capacidades:[],beneficios:[],indicadores:[],orientacao:'',icone:'',tom:'',methods:[]},fixed:true},
- {id:'guideDetails',label:'Complemento do guia',area:'catalog',template:{categoryId:'',keywords:[],sources:[],roleIds:[],artifactIds:[],content:''},fixed:true},
+ {id:'guideDetails',label:'Complemento do guia',area:'catalog',template:{categoryId:'',keywords:[],sources:[],roleIds:[],artifactIds:[],content:'',showFlow:false},fixed:true},
 ];
 export const sectionById=(id:string)=>sections.find(s=>s.id===id);
 const state=(d:Draft)=>d.extended??{records:[],links:[]};
@@ -84,7 +84,8 @@ function sourceAssociations(p:Official|null,d:Draft,targetId:string){
  const m=lookup(p,targetId);
  const context=m?fieldsFor(p,{kind:m.activity?'activity':'macro',id:targetId},d).flatMap(g=>g.fields).find(f=>f.key.endsWith('::flow_contexts')):undefined;
  const source=context?fieldValue(d,context):arr(p.flow?.contexts).filter(x=>x.activityId===targetId);
- return [...arr(source).map(x=>({targetId,section:'flowEntities',recordId:x.entityId,description:x.description??''})),...records(p,d,'playbooks').filter(r=>Array.isArray(r.fields.activityIds)&&r.fields.activityIds.includes(targetId)).map(r=>({targetId,section:'playbooks',recordId:r.id,description:''}))];
+ const saved=arr(p.catalog.associacoes_autoria).find(x=>x.targetId===targetId);
+ return [...arr(source).map(x=>({targetId,section:'flowEntities',recordId:x.entityId,description:x.description??''})),...(saved?arr(saved.links).filter(l=>l.section!=='flowEntities').map(l=>({targetId,section:l.section,recordId:l.recordId,description:l.description??''})):records(p,d,'playbooks').filter(r=>Array.isArray(r.fields.activityIds)&&r.fields.activityIds.includes(targetId)).map(r=>({targetId,section:'playbooks',recordId:r.id,description:''})))];
 }
 export function associated(p:Official|null,d:Draft,targetId:string){
  const map=new Map(sourceAssociations(p,d,targetId).map(l=>[l.section+':'+l.recordId,l]));
