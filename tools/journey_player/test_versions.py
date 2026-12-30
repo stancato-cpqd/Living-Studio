@@ -803,16 +803,13 @@ def assert_flow_live(page, file):
     dock = page.locator("[data-flow-dock]")
     expect(dock).to_be_visible()
     data = layer.evaluate("(e) => JSON.parse(e.dataset.flowData)")
-    # Collapsed empty runs are expandable, preserve the original column order, and fit the dock.
-    group = dock.locator('[data-empty-group]').first
-    expect(group).to_have_attribute('aria-expanded', 'false')
-    key = group.get_attribute('data-empty-group')
-    group.click()
-    expect(group).to_have_attribute('aria-expanded', 'true')
-    assert group.evaluate("(e) => [...e.parentElement.querySelectorAll('[data-column]')].map(c => c.dataset.column)") == json.loads(key)[1:]
-    expect(group).to_be_focused()
-    group.click()
-    expect(group).to_have_attribute('aria-expanded', 'false')
+    # Segmented level filtering preserves the individual, ordered columns.
+    first_level = data['boards'][0]['level']
+    level_button = dock.locator(f'[data-flow-level-value="{first_level}"]')
+    level_button.click()
+    expect(level_button).to_have_attribute('aria-pressed', 'true')
+    expect(dock.locator('[data-board-columns]')).to_have_count(sum(b['level'] == first_level for b in data['boards']))
+    dock.locator('[data-flow-level-value=""]').click()
     # Verify every frame against its canonical board mapping and on-map status.
     for i, frame in enumerate(data["frames"]):
         expect(layer.locator("[data-ticket]")).to_have_count(len(frame["tickets"]))
@@ -820,8 +817,12 @@ def assert_flow_live(page, file):
         assert dock.locator('[data-flow-board]').evaluate('(e) => e.scrollWidth <= e.clientWidth + 1')
         for board in data['boards']:
             lane = dock.locator(f'[data-board-columns="{board["id"]}"]')
-            assert lane.evaluate("""e => [...e.children].flatMap(c => c.dataset.column ? [c.dataset.column] :
-                JSON.parse(c.querySelector('[data-empty-group]').dataset.emptyGroup).slice(1))""") == [c['id'] for c in board['columns']]
+            columns = lane.evaluate("e => [...e.children].map(c => [c.dataset.column, c.classList.contains('is-empty'), c.getBoundingClientRect().width])")
+            assert [c[0] for c in columns] == [c['id'] for c in board['columns']]
+            for ident, empty, width in columns:
+                count = sum(t['board'] == board['id'] and t['column'] == ident for t in frame['tickets'])
+                assert empty == (count == 0)
+                assert width <= (170.5 if count else 106.5)
         for ticket in frame["tickets"]:
             ident = ticket["id"]
             expect(layer.locator(f'[data-ticket="{ident}"]')).to_contain_text(ticket["status"])

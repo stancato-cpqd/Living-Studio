@@ -12,18 +12,14 @@
   const status = dock.querySelector('[data-flow-status]');
   const progress = dock.querySelector('[data-flow-progress]');
   const playLabel = play.querySelector('[data-flow-play-label]');
+  const step = dock.querySelector('[data-flow-step]');
   const prev = dock.querySelector('[data-flow-prev]');
   const next = dock.querySelector('[data-flow-next]');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const data = JSON.parse(layer.dataset.flowData);
   const links = new Map([...home.querySelectorAll('[data-flow-type]')].map(a => [a.dataset.flowType, a]));
   const nodes = new Map();
-  const expanded = new Set();
-  let index = 0, selected = '', timer = null, running = false, visible = false;
-  for (const board of data.boards) {
-    if ([...level.options].some(o => o.value === board.level)) continue;
-    level.add(new Option(board.levelTitle, board.level));
-  }
+  let index = 0, selected = '', selectedLevel = '', timer = null, running = false, visible = false;
   function node(tag, cls, value) {
     const el = document.createElement(tag);
     if (cls) el.className = cls;
@@ -40,7 +36,7 @@
   }
   function render() {
     const frame = data.frames[index];
-    const tickets = frame.tickets.filter(t => !level.value || t.level === level.value);
+    const tickets = frame.tickets.filter(t => !selectedLevel || t.level === selectedLevel);
     const keep = new Set(tickets.map(t => t.id));
     const slots = new Map();
     for (const [id, el] of nodes) if (!keep.has(id)) { el.remove(); nodes.delete(id); }
@@ -62,11 +58,10 @@
     }
     const focused = boardView.contains(document.activeElement) ? document.activeElement : null;
     const focusId = focused?.dataset.ticket;
-    const focusGroup = focused?.dataset.emptyGroup;
     const boardScroll = boardView.scrollTop;
     boardView.replaceChildren();
     if (!boardView.hidden) {
-      for (const board of data.boards.filter(b => !level.value || b.level === level.value)) {
+      for (const board of data.boards.filter(b => !selectedLevel || b.level === selectedLevel)) {
         const section = node('section', 'flow-live-kanban');
         section.dataset.level = board.level;
         const head = node('div', 'flow-live-kanban-head');
@@ -76,50 +71,12 @@
         section.append(head);
         const cols = node('div', 'flow-live-kanban-cols');
         cols.dataset.boardColumns = board.id;
-        // Collapse consecutive empty columns without moving any occupied column out of order.
-        let empty = [];
-        function flushEmpty() {
-          if (!empty.length) return;
-          const run = empty;
-          empty = [];
-          const key = JSON.stringify([board.id, ...run.map(c => c.id)]);
-          const open = expanded.has(key);
-          const group = node('div', 'flow-live-empty-run');
-          group.classList.toggle('is-expanded', open);
-          const button = node('button', 'flow-live-empty-toggle');
-          button.type = 'button';
-          button.dataset.emptyGroup = key;
-          button.setAttribute('aria-expanded', String(open));
-          const names = run.map(c => c.title).join(', ');
-          button.title = (open ? 'Recolher: ' : 'Expandir: ') + names;
-          button.setAttribute('aria-label', button.title);
-          button.append(node('span', 'flow-live-empty-mark', open ? '−' : '+'),
-                        node('span', '', run.length === 1 ? run[0].title : run.length + ' vazias'),
-                        node('small', '', '0'));
-          button.addEventListener('click', () => {
-            pause();
-            if (expanded.has(key)) expanded.delete(key); else expanded.add(key);
-            render();
-            [...boardView.querySelectorAll('[data-empty-group]')].find(el => el.dataset.emptyGroup === key)?.focus({preventScroll:true});
-          });
-          group.append(button);
-          if (open) {
-            const items = node('div', 'flow-live-empty-columns');
-            for (const column of run) {
-              const item = node('div', 'flow-live-empty-column', column.title);
-              item.dataset.column = column.id;
-              items.append(item);
-            }
-            group.append(items);
-          }
-          cols.append(group);
-        }
         for (const column of board.columns) {
           const cards = boardTickets.filter(t => t.column === column.id);
-          if (!cards.length) { empty.push(column); continue; }
-          flushEmpty();
           const box = node('div', 'flow-live-kanban-col');
+          box.classList.toggle('is-empty', cards.length === 0);
           box.dataset.column = column.id;
+          box.title = column.title;
           const heading = node('h4', '');
           heading.append(node('span', '', column.title), node('small', 'flow-live-column-count', String(cards.length)));
           box.append(heading);
@@ -137,7 +94,6 @@
           }
           cols.append(box);
         }
-        flushEmpty();
         section.append(cols);
         boardView.append(section);
       }
@@ -155,13 +111,13 @@
       }
       boardView.scrollTop = boardScroll;
       if (focused && document.activeElement === document.body) {
-        const target = focusId ? [...boardView.querySelectorAll('[data-ticket]')].find(el => el.dataset.ticket === focusId)
-          : [...boardView.querySelectorAll('[data-empty-group]')].find(el => el.dataset.emptyGroup === focusGroup);
+        const target = focusId ? [...boardView.querySelectorAll('[data-ticket]')].find(el => el.dataset.ticket === focusId) : null;
         (target || boardToggle).focus({preventScroll:true});
       }
     }
     progress.value = index + 1;
-    status.textContent = (index + 1) + ' / ' + data.frames.length + ' · ' + frame.label;
+    step.textContent = String(index + 1).padStart(2, '0') + ' / ' + data.frames.length;
+    status.textContent = frame.label;
     prev.disabled = index === 0;
     next.disabled = index === data.frames.length - 1;
     if (next.disabled) pause();
@@ -170,6 +126,7 @@
     running = false;
     clearTimeout(timer); timer = null;
     playLabel.textContent = 'Reproduzir';
+    play.setAttribute('aria-label', 'Reproduzir'); play.title = 'Reproduzir';
     play.setAttribute('aria-pressed', 'false');
   }
   function schedule() {
@@ -197,17 +154,23 @@
   play.addEventListener('click', () => {
     if (running) { pause(); return; }
     if (index === data.frames.length - 1) { index = 0; render(); }
-    running = true; playLabel.textContent = 'Pausar'; play.setAttribute('aria-pressed', 'true'); schedule();
+    running = true; playLabel.textContent = 'Pausar'; play.setAttribute('aria-label', 'Pausar'); play.title = 'Pausar'; play.setAttribute('aria-pressed', 'true'); schedule();
   });
   prev.addEventListener('click', () => { pause(); if (index > 0) { index--; render(); } });
   next.addEventListener('click', () => { pause(); if (index < data.frames.length - 1) { index++; render(); } });
-  dock.querySelector('[data-flow-reset]').addEventListener('click', () => { pause(); index = 0; selected = ''; expanded.clear(); render(); });
+  dock.querySelector('[data-flow-reset]').addEventListener('click', () => { pause(); index = 0; selected = ''; render(); });
   boardToggle.addEventListener('click', () => {
     boardView.hidden = !boardView.hidden;
     boardToggle.setAttribute('aria-pressed', String(!boardView.hidden));
     render();
   });
-  level.addEventListener('change', render);
+  level.addEventListener('click', event => {
+    const button = event.target.closest('[data-flow-level-value]');
+    if (!button) return;
+    selectedLevel = button.dataset.flowLevelValue;
+    for (const item of level.querySelectorAll('[data-flow-level-value]')) item.setAttribute('aria-pressed', String(item === button));
+    render();
+  });
   layer.addEventListener('click', event => {
     const ticket = event.target.closest('[data-ticket]');
     if (!ticket) return;
