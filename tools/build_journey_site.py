@@ -34,10 +34,10 @@ def build_phase(name):
             print(f"Build phase {name}: {time.perf_counter() - start:.2f}s", flush=True)
 
 
-def write_journey_site(source, output, process_reader=None, *, create_enabled=False):
+def write_journey_site(source, output, process_reader=None):
     process_entry = process_reader.index if process_reader is not None else None
     cards = build_journeys(source, output, process_entry=process_entry, process_reader=process_reader)
-    write_entry(output, cards, process_reader=process_reader, create_enabled=create_enabled)
+    write_entry(output, cards, process_reader=process_reader)
     (output / FAVICON).write_bytes((ROOT / "design-system" / FAVICON).read_bytes())
     (output / ".nojekyll").touch()
     return len(cards)
@@ -111,7 +111,7 @@ def build(source, output, *, process_source=None, map_profile=None, process_rele
         with TemporaryDirectory(dir=output.parent) as temp:
             staged = Path(temp) / "site"
             with build_phase("journey-build"):
-                count = write_journey_site(source, staged, readers, create_enabled=create_dist is not None)
+                count = write_journey_site(source, staged, readers)
             with build_phase("runtime-data"):
                 from tools.process_studio.runtime_data import write_runtime_data
                 write_runtime_data(staged, readers, relationship_maps=runtime_details and preview_relationship_map,

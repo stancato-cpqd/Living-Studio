@@ -48,8 +48,9 @@ def functional_smoke(browser, site):
         expect(page.locator("#journeyEntry")).to_be_visible()
         expect(page.locator("[data-entry-process]")).to_have_count(1)
         expect(page.locator("#entry-resume")).to_be_hidden()
-        # The public entry and Create must work on the actual deploy artifact.
-        page.locator("[data-entry-create]").click()
+        # Create is intentionally absent from the portal; exercise its direct URL.
+        expect(page.locator('a[href="create/"]')).to_have_count(0)
+        page.goto(base + "/create/")
         page.wait_for_url(base + "/create/")
         process_menu = page.locator(".editor-header .command-menu").first.locator("summary")
         process_menu.click()
@@ -251,7 +252,7 @@ def mobile_entry_smoke(browser, site):
         page = context.new_page()
         page.goto(base + "/")
         expect(page.locator("[data-entry-map]")).to_be_visible()
-        expect(page.locator("[data-entry-create]")).to_be_visible()
+        expect(page.locator('a[href="create/"]')).to_have_count(0)
         if has_journeys:
             expect(page.locator("#entry-catalog [data-entry-journey]").first).to_be_visible()
         else:
