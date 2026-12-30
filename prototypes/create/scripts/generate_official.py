@@ -134,6 +134,25 @@ def generate(root, out):
         flsa = read(f"process-content/flow-management/catalogs/{catalog_id}.json")
         if flsa["catalogId"] != catalog_id: raise ValueError("Catálogo FLSA incompatível")
     else: flsa = None
+    previous_records=set(records)
+    for i,row in enumerate(cat.get("interacoes_transversais",[])):
+        prior=next((r for r in cat.get("registros_autoria",[]) if r["section"]=="transversal" and r["fields"]==row),None)
+        add("transversal",prior["id"] if prior else "transversal-"+str(i),prior["name"] if prior else row["artefato_id"],row,{"catalog":"interacoes_transversais"})
+    # Section references are catalog-backed choices, not free-form IDs.
+    for sec in model["estrutura"]["secoes"]:
+        add("flowSections",sec["id"],sec["titulo"],{},{"section":sec["id"]})
+    if flsa:
+        by_section={k:[r for r in cat.get("registros_autoria",[]) if r["section"]==k] for k in ("flowRelations","flowReferences","flowPolicies")}
+        for kind,key,prefix in (("flowRelations","relations","relation-"),("flowReferences","references","reference-")):
+            for i,row in enumerate(flsa[key]):
+                prior=next((r for r in by_section[kind] if all(r["fields"].get(k)==v or k=="label" and not r["fields"].get(k) and r["name"]==v for k,v in row.items())),None)
+                add(kind,prior["id"] if prior else prefix+str(i),prior["name"] if prior else row.get("label",row["targetId"]),row,{"catalog":key})
+        for kind,key,prefix in (("section","formalSections","formal-"),("guide","guides","flow-guide-")):
+            for i,ref in enumerate(flsa[key]):
+                prior=next((r for r in by_section["flowPolicies"] if r["fields"].get("reference")==ref or kind=="section" and not r["fields"].get("reference") and "SEC-FLOW-"+digest(r["id"].encode())[:20]==ref),None)
+                name=prior["name"] if prior else next((s["titulo"] for s in model["estrutura"]["secoes"] if s["id"]==ref),ref)
+                fields={**(prior["fields"] if prior else {}),"targetKind":kind,"reference":ref}
+                add("flowPolicies",prior["id"] if prior else prefix+str(i),name,fields,{"catalog":key})
     keys = ["macroatividades","contextos_adicionais","papeis","artefatos","operacoes","interacoes_transversais","responsabilidades_contextuais_macro","transicoes_macroatividades","grupos_paralelos_macroatividades","regras_mapa_macroatividades","fluxo_principal_mapa","grafo_execucao"]
     payload = {"schemaVersion":1,"processId":identity,"processVersion":version,"name":p["processo"]["nome"],
                "processFields":{k:p["processo"][k] for k in ("modelo_execucao","regra_transicao") if k in p["processo"]},
@@ -142,6 +161,9 @@ def generate(root, out):
     payload["legacySha256"] = digest(encode({k:v for k,v in payload.items() if k != "authoringRecords"}))
     if cat.get("associacoes_autoria"):
         payload["catalog"]["associacoes_autoria"] = cat["associacoes_autoria"]
+    # Raw drafts saved in 7C are bound to the same verified source, before
+    # this expanded projection. Compute the prior hash rather than accepting arbitrary hashes.
+    payload["previousSha256"] = digest(encode({**payload,"authoringRecords":{k:v for k,v in records.items() if k in previous_records}}))
     content = encode(payload); hash_ = digest(content)
     out.mkdir(parents=True, exist_ok=True)
     (out/"package.json").write_bytes(content)

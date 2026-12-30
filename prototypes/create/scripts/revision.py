@@ -317,6 +317,8 @@ def reconcile(model,version,snapshot):
         elif section in ("glossary","guidelines","risks","opportunities","indicators","criteria","playbooks","policies"):
             # Keep original rich table and block content; formal overlay is explicit, not a silent rewrite.
             cat.setdefault("registros_autoria",[]).append(r)
+    if any(s=="transversal" for s,_ in changed):
+        cat["interacoes_transversais"]=[copy.deepcopy(r["fields"]) for r in model["sections"].get("transversal",[])]
     reconcile_governance(process,model,profiles["editorial"])
     if rolemap and set(rolemap["roles"])!=set(roles):
         raise ValueError("Mapeamento de personagens incompleto: associe os novos papéis antes de gerar a revisão.")

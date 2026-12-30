@@ -1,6 +1,6 @@
 import type {Draft,Json,Selection,ControlKind,ExtendedRecord} from './model.ts';
 export type Row = Record<string,any>;
-export type Official = {schemaVersion:1;processId:string;processVersion:string;name:string;processFields:Row;catalog:Row;semanticMacros:Row[];blocks:Record<string,Row>;extensions:Row;flow:Row|null;sourceFiles:Record<string,string>;guideText:Record<string,string>;raciFocus:Record<string,Row>;sha256:string;legacySha256?:string;authoringRecords?:Record<string,(ExtendedRecord&{source?:Row})[]>};
+export type Official = {schemaVersion:1;processId:string;processVersion:string;name:string;processFields:Row;catalog:Row;semanticMacros:Row[];blocks:Record<string,Row>;extensions:Row;flow:Row|null;sourceFiles:Record<string,string>;guideText:Record<string,string>;raciFocus:Record<string,Row>;sha256:string;legacySha256?:string;previousSha256?:string;authoringRecords?:Record<string,(ExtendedRecord&{source?:Row})[]>};
 export type Option={id:string;name:string};
 export type Field={key:string;label:string;source:string;value:Json;options?:Option[];multiple?:boolean;template?:Json;readonly?:boolean;help?:string;rich?:boolean};
 export type Group={name:string;fields:Field[]};
@@ -112,7 +112,7 @@ export function validateField(p:Official,f:Field,value:Json,d?:Draft){
 export function setField(d:Draft,p:Official,f:Field,value:Json):Draft{
  validateOfficialIdentity(d,p);validateField(p,f,value,d);const edits={...d.authoring!.edits};if(JSON.stringify(value)===JSON.stringify(f.value))delete edits[f.key];else edits[f.key]=value;const next={...d,authoring:{...d.authoring!,edits}};validateOfficialDraft(next,p);return next;
 }
-function validateOfficialIdentity(d:Draft,p:Official){if(!d.authoring||d.authoring.processId!==p.processId||d.authoring.processVersion!==p.processVersion||d.authoring.sha256!==p.sha256&&d.authoring.sha256!==p.legacySha256)throw Error('Minuta vinculada a outro pacote/revisão.');}
+function validateOfficialIdentity(d:Draft,p:Official){if(!d.authoring||d.authoring.processId!==p.processId||d.authoring.processVersion!==p.processVersion||d.authoring.sha256!==p.sha256&&d.authoring.sha256!==p.legacySha256&&d.authoring.sha256!==p.previousSha256)throw Error('Minuta vinculada a outro pacote/revisão.');}
 export function validateOfficialDraft(d:Draft,p:Official){
  validateOfficialIdentity(d,p);const base=officialDraft(p);for(const m of base.macros){if(!d.macros.some(x=>x.id===m.id))throw Error('Remoção de macroatividade oficial exige análise de referências.');for(const a of m.activities)if(!d.macros.some(m=>m.activities.some(x=>x.id===a.id)))throw Error('Remoção de atividade oficial exige análise de referências.');}
  const all=[...base.macros.flatMap(m=>[...fieldsFor(p,{kind:'macro',id:m.id},d),...m.activities.flatMap(a=>fieldsFor(p,{kind:'activity',id:a.id},d))]),...catalogKinds.flatMap(k=>catalogRows(p,k).flatMap(r=>fieldsFor(p,{kind:k,id:r.id},d)))].flatMap(g=>g.fields);const map=new Map(all.map(f=>[f.key,f]));
@@ -120,9 +120,9 @@ export function validateOfficialDraft(d:Draft,p:Official){
  for(const [key,value] of Object.entries(d.authoring!.edits)){const f=map.get(key);if(!f)throw Error('Propriedade não reconhecida: '+key);validateField(p,f,value,d);}
 }
 export function officialProtected(p:Official,s:Selection){return (s.kind==='macro'||s.kind==='activity')&&!!lookup(p,s.id);}
-export function officialBpmn(p:Official,d:Draft):Draft{
- const b=p.catalog.grafo_execucao?.bpmn;const activities:Draft['macros'][0]['activities']=[],controls:Draft['controls']=[],layout:Draft['layout']=[];
+export function officialBpmn(p:Official|null,d:Draft,graph?:Row):Draft{
+ const b=graph??p?.catalog.grafo_execucao?.bpmn;const activities:Draft['macros'][0]['activities']=[],controls:Draft['controls']=[],layout:Draft['layout']=[];
  const kinds:Record<string,ControlKind>={startEvent:'start',endEvent:'end',exclusiveGateway:'decision'};
  for(const n of rows(b?.nodes)){const name=n.label??d.macros.find(m=>m.id===n.macro)?.name??n.id;const kind=n.kind==='parallelGateway'?(n.direction==='Converging'?'parallel-join':'parallel-split'):kinds[n.kind];if(kind)controls.push({id:n.id,name,description:'',kind,macroId:null});else activities.push({id:n.id,name,description:''});layout.push({id:n.id,x:n.column*280,y:n.row*145});}
- return {format:'living-studio.create-experimental/3',id:p.processId+'-bpmn',name:'BPMN oficial',description:'',macros:[{id:'@bpmn',name:'Fluxo macro formal',description:'',activities}],controls,layout,transitions:rows(b?.flows).map((r,i)=>({id:'bpmn-'+i,source:r.source,target:r.target,kind:r.condition?'conditional':'direct',condition:r.condition??''}))};
+ return {format:'living-studio.create-experimental/3',id:d.id+'-bpmn',name:'BPMN macro da minuta',description:'',macros:[{id:'@bpmn',name:'Fluxo macro formal',description:'',activities}],controls,layout,transitions:rows(b?.flows).map((r,i)=>({id:'bpmn-'+i,source:r.source,target:r.target,kind:r.condition?'conditional':'direct',condition:r.condition??''}))};
 }

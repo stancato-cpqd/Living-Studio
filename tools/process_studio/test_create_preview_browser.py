@@ -100,6 +100,15 @@ class CreatePreviewBrowserTests(unittest.TestCase):
                             inspector.get_by_role("button", name="Excluir cadastro").click()
                             expect(inspector.get_by_role("heading", name="Guia de homologação 7B")).not_to_be_visible()
 
+                        if width == 1440:
+                            page.get_by_role("button", name="BPMN macro", exact=True).click()
+                            page.get_by_role("button", name="Editar BPMN macro", exact=True).click()
+                            expect(inspector.get_by_role("heading", name="BPMN macro — minuta")).to_be_visible()
+                            notes = inspector.get_by_role("textbox", name="Notas do BPMN")
+                            notes.fill("Nota de homologação 7D")
+                            inspector.get_by_role("button", name="Salvar cadastro").click()
+                            expect(inspector.get_by_role("textbox", name="Notas do BPMN")).to_have_value("Nota de homologação 7D")
+
                         # Install the same browser-local data produced by the materialization worker.
                         url = page.evaluate("""async ({root, preview}) => {
                           const scope = new URL('candidate-explore/', root);

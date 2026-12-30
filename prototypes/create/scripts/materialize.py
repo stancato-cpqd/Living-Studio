@@ -9,7 +9,7 @@ import tempfile
 import zipfile
 from pathlib import Path
 from revision import reconcile, reconcile_governance, NATIVE_GOVERNANCE
-from projections import detailed_graph,diagram_for,relevance_profile,flow_profile,validate_ci
+from projections import detailed_graph,diagram_for,relevance_profile,flow_profile,validate_ci,macro_bpmn,flow_policy_sections
 from tools.process_studio.reader import ProcessReader
 from tools.process_studio.preview import write_preview
 from tools.process_studio.adapter import read_process
@@ -184,7 +184,7 @@ def finish(model,version,files,source,oldflow,warnings):
     def ext(name,data):put(f"process-content/{name}/{version}.json",data)
     cat=source["catalogo"]
     # Native graph and structured associations; the sidecar is no longer the only carrier.
-    if model["process"]["transitions"] or model["process"]["controls"] or not model.get("base"):
+    if model["process"]["transitions"] or model["process"]["controls"] or not model.get("base") or cat.get("grafo_execucao",{}).get("bpmn_detalhado"):
         graph=detailed_graph(model["process"])
         cat.setdefault("grafo_execucao",{"schema_version":1,"relacoes":[]})["bpmn_detalhado"]=graph
         if not model.get("base"):
@@ -195,9 +195,18 @@ def finish(model,version,files,source,oldflow,warnings):
         files[prefix+"fluxo-detalhado.bpmn"]=xml.decode() if isinstance(xml,bytes) else xml
         files[prefix+"fluxo-detalhado.svg"]=svg.decode() if isinstance(svg,bytes) else svg
         checks.append("BPMN detalhado: nós, controles, condições e exportação nativa")
+    macro=macro_bpmn(model,cat)
+    if macro:
+        cat.setdefault("grafo_execucao",{})["bpmn"]=macro
+        diagram=diagram_for(cat,macro)
+        xml,svg=diagram.render(source["processo"]["nome"])
+        files[prefix+"fluxo-macro.bpmn"]=xml.decode() if isinstance(xml,bytes) else xml
+        files[prefix+"fluxo-macro.svg"]=svg.decode() if isinstance(svg,bytes) else svg
+        checks.append("BPMN macro: nós e transições declarados, exportação nativa")
+    flow_policy_sections(source,model)
     authored={(r["section"],r["id"]) for r in model["draft"].get("extended",{}).get("records",[])}
     linked={(l["section"],l["recordId"]) for a in model["associations"] for l in a["additional"] if l["section"]!="flowEntities"}
-    native={"glossary","playbooks","guidelines","risks","opportunities","indicators","criteria","policies","principles","templates","references","flowPolicies","flowGroups","flowRelations","flowReferences","activityDetails","macroPresentation","mapSettings"}
+    native={"glossary","playbooks","guidelines","risks","opportunities","indicators","criteria","policies","principles","templates","references","flowPolicies","flowGroups","flowRelations","flowReferences","transversal","activityDetails","macroPresentation","mapSettings"}
     persisted={(r["section"],r["id"]):r for r in cat.get("registros_autoria", [])}
     cat["registros_autoria"]=[{**r,**({"canonical":True} if key in NATIVE_GOVERNANCE and ((key,r["id"]) in authored or (key,r["id"]) in linked or persisted.get((key,r["id"]),{}).get("canonical")) else {}),"alterado":(key,r["id"]) in authored or persisted.get((key,r["id"]),{}).get("alterado",False)} for key in sorted(native) for r in model["sections"].get(key,[]) if (key,r["id"]) in authored|linked|persisted.keys() or (not model.get("base") and key in {"flowPolicies","macroPresentation","mapSettings"})]
     explicit={(r["targetId"],r["kind"]) for r in model["draft"].get("catalogs",{}).get("links",[])}

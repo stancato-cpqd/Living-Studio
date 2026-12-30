@@ -145,3 +145,28 @@ A fixture independente de manutenção predial passa pelo `ProcessReader.render_
 - Teste de materialização verifica fonte nativa, preservação dos blocos não
   editados, controle de diretriz, reabertura por projeção e contexto de
   playbook. A publicação continua exclusiva de revisão aprovada.
+
+### BPMN macro e Gestão do Fluxo (7D / #127)
+
+- O canvas macro é editável: arraste os elementos ou conecte nós explicitamente;
+  o inspetor permite editar nós, eventos, decisões, direções de paralelismo,
+  condições, referências às macros e notas. O grafo macro é independente do
+  fluxo detalhado de subatividades e das relações formais do mapa. Nenhum fluxo
+  é deduzido do ordenamento editorial. A geração valida os nós e as conexões
+  e exporta BPMN/SVG; remoção de todas as conexões detalhadas não restaura
+  arestas antigas. O BPMN é documental, não executável.
+- FLSA usa os tipos e campos do contrato canônico: perfis, níveis, quadros,
+  colunas e mapeamentos de estados, tickets/checklists, workflows e demais
+  entidades documentais. Alterações explícitas de títulos, listas vazias,
+  relações, referências e contextos são reconciliadas; a validação de quadro,
+  workflow, ticket pai e mapeamentos permanece no motor de Gestão do Fluxo.
+  Políticas novas podem virar seções formais ou apontar para guias existentes.
+  Interações transversais são materializadas na revisão.
+- A reabertura da fonte publicada candidata deriva os vínculos e os grafos
+  dos JSONs nativos e conserva IDs de novos registros de relação/referência.
+  Minutas JSON da projeção 7C com a mesma fonte verificada são reconhecidas.
+  A importação de modelos completos exige equivalência com a projeção atual.
+- O teste do motor usa processo novo e revisão da fonte oficial, verifica
+  listas vazias obrigatórias, IDs nativos, BPMN macro, preservação das demais
+  estruturas e reabertura. Nenhuma alteração da fonte vigente ou publicação
+  de processo é feita pelo editor.

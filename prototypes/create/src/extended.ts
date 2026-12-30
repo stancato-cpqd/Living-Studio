@@ -20,11 +20,12 @@ export const sections:Section[]=[
  {id:'criteria',label:'Critérios DoR e DoD',area:'governance',template:{tipo:'DoR',nivel_item:'',columns:columns('Condições de referência')},linkable:true},
  {id:'policies',label:'Políticas e regras comuns',area:'governance',template:{regra:''},linkable:true},
  {id:'contexts',label:'Contextos operacionais',area:'governance',template:{tipo:'contexto_operacional_externo',macro_ids:[],nota:'',resultado_esperado:'',nota_aplicabilidade:'',referencia:'',referencias_externas_contextuais:'',fluxo_artefatos:[]},linkable:true},
- {id:'flowEntities',label:'Entidades, níveis, tickets e workflows',area:'flow',template:{kind:'item',description:'',itemType:'',levelId:'',profileId:'',aliases:[],fields:[],states:[],transitions:[],statusMappings:[],columnIds:[],itemIds:[],relatedItemIds:[],markers:[]},linkable:true},
- {id:'flowGroups',label:'Grupos de entidades',area:'flow',template:{itemLabel:'',description:''}},
+ {id:'macroBpmn',label:'BPMN macro — minuta',area:'flow',template:{nodes:[],flows:[],notes:''},fixed:true},
+ {id:'flowEntities',label:'Entidades, níveis, tickets e workflows',area:'flow',template:{kind:'item',description:'',itemType:'',levelId:'',profileId:'',aliases:[],fields:[],states:[],transitions:[],statusMappings:[],columnIds:[],itemIds:[],relatedItemIds:[],markers:[],sourcePages:[],sourceNote:'',legacyIds:[]},linkable:true},
+ {id:'flowGroups',label:'Grupos de entidades',area:'flow',template:{itemLabel:''}},
  {id:'flowRelations',label:'Relações entre entidades',area:'flow',template:{sourceId:'',targetId:'',label:''}},
  {id:'flowReferences',label:'Representações Jira / referências',area:'flow',template:{targetKind:'artifact',targetId:'',entityId:'',parentId:'',representation:''}},
- {id:'flowPolicies',label:'Políticas e seções do fluxo',area:'flow',template:{description:'',content:''},linkable:true},
+ {id:'flowPolicies',label:'Políticas e seções do fluxo',area:'flow',template:{targetKind:'section',reference:'',content:''},linkable:true},
  {id:'transversal',label:'Interações transversais',area:'flow',template:{artefato_id:'',atividade_ids:[],operacao:'U',condicional:false,condicao:'',responsabilidade:''}},
  {id:'mapSettings',label:'Configuração do mapa',area:'presentation',template:{world:{width:400,height:800},recordKinds:{},glossaryLinks:{},reviews:[],topology:{},projecao_grafo:{},paths:[]},fixed:true},
  {id:'macroPresentation',label:'Apresentação das macroatividades',area:'presentation',template:{shortTitle:'',coordinates:[0,0,160],color:'',icon:''},fixed:true},
@@ -49,11 +50,12 @@ function original(p:Official|null,d:Draft,section:string):ExtendedRecord[]{
  if(p?.authoringRecords?.[section])return p.authoringRecords[section].map(r=>row(section,r.id,r.name,r.fields));
  const flow=p?.flow;const ext=p?.extensions;const presentation=ext?.presentation??{};
  if(section==='guideCategories')return arr(ext?.guides?.categories).map(r=>row(section,r.id,r.title,strip(r,['id','title'])));
- if(section==='flowEntities')return arr(flow?.entities).map(r=>row(section,r.id,r.title??r.id,strip(r,['id','title'])));
+ if(section==='macroBpmn'){const b=p?.catalog.grafo_execucao?.bpmn;return [row(section,d.id,'BPMN macro — minuta',b?copy(b):{nodes:d.macros.map((m,i)=>({id:'macro-'+m.id,macro:m.id,column:0,row:i})),flows:[],notes:''})];}
+ if(section==='flowEntities')return arr(flow?.entities).map(r=>{const fields=strip(r,['id','title']);for(const [k,v] of Object.entries(d.authoring?.edits??{}))if(k.startsWith('flow::'+r.id+'::')&&!k.endsWith('::title'))fields[k.split('::')[2]]=v;return row(section,r.id,String(d.authoring?.edits['flow::'+r.id+'::title']??r.title??r.id),fields);});
  if(section==='flowGroups')return arr(flow?.groups).map(r=>row(section,r.id,r.title,strip(r,['id','title'])));
  if(section==='flowRelations')return arr(flow?.relations).map((r,i)=>row(section,'relation-'+i,r.label??'Relação',copy(r)));
  if(section==='flowReferences')return arr(flow?.references).map((r,i)=>row(section,'reference-'+i,r.representation??r.targetId,copy(r)));
- if(section==='flowPolicies')return [...arr(flow?.formalSections).map((r,i)=>row(section,'formal-'+i,typeof r==='string'?r:r.title??r.name??'Seção formal',typeof r==='string'?{reference:r}:copy(r))),...arr(flow?.guides).map((r,i)=>row(section,'flow-guide-'+i,typeof r==='string'?r:r.title??r.name??'Guia de fluxo',typeof r==='string'?{reference:r}:copy(r)))];
+ if(section==='flowPolicies')return [...arr(flow?.formalSections).map((r,i)=>row(section,'formal-'+i,String(r),{targetKind:'section',reference:r})),...arr(flow?.guides).map((r,i)=>row(section,'flow-guide-'+i,String(r),{targetKind:'guide',reference:r}))];
  if(section==='transversal')return arr(p?.catalog.interacoes_transversais).map((r,i)=>row(section,'transversal-'+i,r.artefato_id,copy(r)));
  if(section==='processSettings')return [row(section,d.id,d.name,{modelo_execucao:p?.processFields.modelo_execucao??'',regra_transicao:p?.processFields.regra_transicao??'',description:d.description})];
  if(section==='mapSettings')return [row(section,d.id,'Mapa do processo',copy(strip(presentation,['shortTitles','coordinates'])))];
@@ -102,12 +104,28 @@ export function associated(p:Official|null,d:Draft,targetId:string){
  for(const l of state(d).links.filter(l=>l.targetId===targetId)){const key=l.section+':'+l.recordId;if(l.removed)map.delete(key);else map.set(key,l);}return [...map.values()];
 }
 export function refOptions(p:Official|null,d:Draft,key:string,section:string,fields?:Fields):{id:string;name:string}[]|undefined{
+ if(section==='macroBpmn'){
+  if(key==='macro')return d.macros.map(m=>({id:m.id,name:m.name}));
+  if(key==='source'||key==='target')return arr(fields?.nodes).map(n=>({id:n.id,name:n.label||d.macros.find(m=>m.id===n.macro)?.name||n.id}));
+  if(key==='kind')return ['task','startEvent','endEvent','exclusiveGateway','parallelGateway'].map(id=>({id,name:({task:'Tarefa',startEvent:'Início',endEvent:'Fim',exclusiveGateway:'Decisão',parallelGateway:'Paralelismo'} as Record<string,string>)[id]}));
+  if(key==='direction')return ['Diverging','Converging','Unspecified'].map(id=>({id,name:({Diverging:'Divisão',Converging:'Junção',Unspecified:'Não especificado'} as Record<string,string>)[id]}));
+  return undefined;
+ }
+ if(section==='flowPolicies'&&key==='reference')return fields?.targetKind==='guide'?entries(p,d,'guides').map(r=>({id:r.id,name:r.name})):p?.authoringRecords?.flowSections?.map(r=>({id:r.id,name:r.name}));
+ if(section==='flowReferences'&&key==='targetId'&&fields?.targetKind==='section')return p?.authoringRecords?.flowSections?.map(r=>({id:r.id,name:r.name}));
+ if(section==='flowReferences'&&key==='targetKind')return ['section','guide','artifact','role','enabler'].map(id=>({id,name:id}));
+ if(section==='flowPolicies'&&key==='targetKind')return ['section','guide'].map(id=>({id,name:id}));
+ if(section==='flowReferences'&&key==='targetId'&&fields?.targetKind==='enabler')return entries(p,d,'enablers').map(r=>({id:r.id,name:r.name}));
+ if(section==='flowEntities'||section==='flowReferences'){
+  const types:Record<string,string>={profileId:'profile',levelId:'level',itemIds:'item',relatedItemIds:'item',columnIds:'column',workflowId:'workflow',parentId:'item'};
+  if(types[key])return records(p,d,'flowEntities').filter(r=>r.fields.kind===types[key]&&(key!=='parentId'||r.fields.itemType==='ticket')).map(r=>({id:r.id,name:r.name}));
+ }
  const cat:Record<string,CatalogType>={roleIds:'roles',papel_ids:'roles',papel_id:'roles',accountable:'roles',consulted:'roles',informed:'roles',primaryRoleIds:'roles',secondaryRoleIds:'roles',artifactIds:'artifacts',artefato_ids:'artifacts',artefato_id:'artifacts',primaryArtifactIds:'artifacts',secondaryArtifactIds:'artifacts',relatedArtifactIds:'artifacts'};
  if(cat[key])return entries(p,d,cat[key]).map(r=>({id:r.id,name:r.name}));
  if(['activityIds','atividade_ids','macro_ids','apoio_complementar'].includes(key))return [...targets(d).filter(t=>key!=='macro_ids'||d.macros.some(m=>m.id===t.id)),...(key==='macro_ids'?[]:records(p,d,'contexts').map(r=>({id:r.id,name:r.name})))];
  const refs:Record<string,string>={templateIds:'templates',referenceIds:'references',entityId:'flowEntities',parentId:'flowEntities',sourceId:'flowEntities',targetId:fields?.targetKind==='artifact'?'@artifacts':fields?.targetKind==='role'?'@roles':fields?.targetKind==='guide'?'@guides':fields?.targetKind==='activity'||fields?.targetKind==='macro'?'@activity':fields?.targetKind==='section'?'':'flowEntities',levelId:'flowEntities',profileId:'flowEntities',workflowId:'flowEntities',itemIds:'flowEntities',relatedItemIds:'flowEntities',columnIds:'flowEntities',categoryId:section==='guideDetails'?'guideCategories':'artifactCategories'};
  const rs=refs[key];if(rs==='@activity')return targets(d);if(rs?.startsWith('@'))return entries(p,d,rs.slice(1) as CatalogType).map(r=>({id:r.id,name:r.name}));if(rs){return records(p,d,rs).map(r=>({id:r.id,name:r.name}));} if(['from','to'].includes(key)&&section==='flowEntities'){const states=arr(fields?.states).map(s=>({id:s.id,name:s.title??s.id}));return key==='from'?[...states,{id:'*',name:'Qualquer estado'}]:states;}
- const enums:Record<string,string[]>={targetKind:['artifact','role','activity','section','guide','macro'],kind:['profile','level','item','workflow','column','board','policy','serviceClass','guide'],natureza:['O','C','R'],aplicabilidade_execucao:['essencial_no_escopo','condicional'],operacao:['C','A','U','V','P'],classification:['registro','documento','diagrama','codigo','configuracao','evidencia','pacote','dados','ticket','outro']};
+ const enums:Record<string,string[]>={targetKind:['artifact','role','activity','section','guide','macro'],kind:['profile','level','item','workflow','column','board','policy','class','cadence','metric','technique'],itemType:['ticket','checklist'],representation:['direct','subtask','description'],natureza:['O','C','R'],aplicabilidade_execucao:['essencial_no_escopo','condicional'],operacao:['C','A','U','V','P'],classification:['registro','documento','diagrama','codigo','configuracao','evidencia','pacote','dados','ticket','outro']};
  if(key==='kind'&&section==='guidelines')return undefined;
  if(key==='natureza'&&section==='activityDetails')return undefined;
  if(key==='classification'&&section!=='artifactDetails')return undefined;
@@ -135,7 +153,13 @@ export function validateExtended(d:Draft,p:Official|null){
    const cols=r.fields.columns as Row[];if(cols.some(c=>typeof c.label!=='string'||!c.label.trim()||typeof c.text!=='string')||new Set(cols.map(c=>c.label)).size!==cols.length)throw Error('Colunas devem ter nomes únicos e conteúdo textual.');
    if(source&&Array.isArray(source.fields.columns)&&JSON.stringify(cols.map(c=>c.label))!==JSON.stringify((source.fields.columns as Row[]).map(c=>c.label)))throw Error('Cabeçalhos da tabela oficial são protegidos.');
   }
+  if(r.section==='macroBpmn'){
+   const nodes=arr(r.fields.nodes),edges=arr(r.fields.flows),ids=new Set(nodes.map(n=>n.id));
+   if(!nodes.length||ids.size!==nodes.length||nodes.some(n=>typeof n.id!=='string'||!/^[a-zA-Z0-9_][a-zA-Z0-9_.-]*$/.test(n.id)||!['task','startEvent','endEvent','exclusiveGateway','parallelGateway'].includes(n.kind??'task')||!Number.isFinite(n.column)||!Number.isFinite(n.row)||n.column<0||n.row<0||n.column>100||n.row>100||n.macro&&(!d.macros.some(m=>m.id===n.macro)||(n.kind??'task')!=='task')||n.kind==='parallelGateway'&&!['Diverging','Converging','Unspecified'].includes(n.direction??'Unspecified')))throw Error('BPMN macro: nós, referências ou coordenadas inválidos.');
+   const pairs=edges.map(e=>e.source+'>'+e.target);if(new Set(pairs).size!==pairs.length||edges.some(e=>!ids.has(e.source)||!ids.has(e.target)||e.source===e.target||nodes.find(n=>n.id===e.source)?.kind==='endEvent'||nodes.find(n=>n.id===e.target)?.kind==='startEvent'||e.condition!==undefined&&typeof e.condition!=='string'))throw Error('BPMN macro: conexão inválida ou duplicada.');
+  }
   if(r.section==='flowEntities'){
+   if(source&&r.fields.kind!==undefined&&r.fields.kind!==source.fields.kind)throw Error('Tipo da entidade oficial é protegido.');
    const states=Array.isArray(r.fields.states)?r.fields.states as Row[]:[];
    const transitions=Array.isArray(r.fields.transitions)?r.fields.transitions as Row[]:[];
    if(states.some(x=>!x.id||!x.title)||new Set(states.map(x=>x.id)).size!==states.length)throw Error('Estados precisam de ID e título únicos.');

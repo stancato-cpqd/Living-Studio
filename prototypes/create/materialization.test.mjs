@@ -23,6 +23,16 @@ for(const kind of ['risks','opportunities','indicators','criteria','guidelines',
  if(kind==='criteria')r.fields.nivel_item='Item';
  fixture=saveExtended(null,fixture,r);nativeDraftRecords.push(r);
 }
+const workflow={section:'flowEntities',id:'wf-7d',name:'Fluxo 7D',fields:{kind:'workflow',description:'Workflow de validação',itemIds:['chamado'],states:[{id:'open',title:'Aberto'}],transitions:[],sourcePages:[]}};
+fixture=saveExtended(null,fixture,workflow);
+for(const r of [
+ {section:'flowEntities',id:'profile-7d',name:'Perfil 7D',fields:{kind:'profile',description:'Perfil de teste'}},
+ {section:'flowEntities',id:'level-7d',name:'Nível 7D',fields:{kind:'level',description:'Nível de teste'}},
+ {section:'flowEntities',id:'column-7d',name:'Coluna 7D',fields:{kind:'column',description:'Coluna',statusMappings:[],markers:[]}},
+ {section:'flowEntities',id:'board-7d',name:'Quadro 7D',fields:{kind:'board',description:'Quadro',profileId:'profile-7d',levelId:'level-7d',itemIds:['chamado'],columnIds:['column-7d']}}
+])fixture=saveExtended(null,fixture,r);
+const policy=newRecord('flowPolicies');policy.name='Política de fluxo 7D';policy.fields.content='Definição formal de teste';fixture=saveExtended(null,fixture,policy);
+const newMacroBpmn=structuredClone(records(null,fixture,'macroBpmn')[0]);newMacroBpmn.fields.flows=[{source:newMacroBpmn.fields.nodes[0].id,target:newMacroBpmn.fields.nodes[1].id,condition:'Se aplicável'}];fixture=saveExtended(null,fixture,newMacroBpmn);
 const model=authoringModel(null,fixture);
 test('real Python runtime creates and validates candidate, rejects missing A, and protects published base',async()=>{
  const py=await loadPyodide({indexURL:new URL('./public/pyodide/',import.meta.url).pathname});
@@ -47,6 +57,15 @@ test('real Python runtime creates and validates candidate, rejects missing A, an
  assert.equal(enablers.orientacoes[target],undefined);
  const candidateProcess=JSON.parse(py.runPython("z.read('process-content/26.12.1/process.json').decode()"));
  const nativeIndices=candidateProcess.indices_semanticos;
+ assert.deepEqual(candidateProcess.catalogo.grafo_execucao.bpmn.flows,newMacroBpmn.fields.flows);
+ assert.ok(result.files.includes('process-content/26.12.1/fluxo-macro.bpmn'));
+ const flowBinding=JSON.parse(py.runPython("z.read('process-content/flow-management/26.12.1.json').decode()"));
+ py.globals.set('flsafile','process-content/flow-management/catalogs/'+flowBinding.catalogId+'.json');
+ const nativeFlow=JSON.parse(py.runPython("z.read(flsafile).decode()"));
+ assert.deepEqual(nativeFlow.entities.find(e=>e.id===workflow.id).transitions,[]);
+ assert.deepEqual(nativeFlow.entities.find(e=>e.id==='column-7d').statusMappings,[]);
+ assert.deepEqual(nativeFlow.entities.find(e=>e.id==='column-7d').markers,[]);
+ assert.ok(nativeFlow.formalSections.some(id=>candidateProcess.estrutura.secoes.some(s=>s.id===id&&s.titulo===policy.name)));
  for(const [kind,key] of Object.entries({risks:'riscos',opportunities:'oportunidades',indicators:'dimensoes_indicadores',criteria:'criterios_prontidao_conclusao',glossary:'glossario',playbooks:'playbooks_referencia'})){
   assert.ok(nativeIndices[key].some(r=>r.id===nativeDraftRecords.find(r=>r.section===kind).id),kind);
  }
@@ -62,6 +81,10 @@ test('real Python runtime creates and validates candidate, rejects missing A, an
  const raw=JSON.parse(readFileSync('public/official/package.json'));const p=validatePackage({...raw,sha256:JSON.parse(readFileSync('public/official/manifest.json')).sha256});
  const base=officialDraft(p),f=fieldsFor(p,{kind:'activity',id:'D.1'}).flatMap(g=>g.fields).find(f=>f.key.endsWith('::raci_note'));
  let modified=setField(base,p,f,'Nota proposta na revisão candidata');
+ const transversal=structuredClone(records(p,base,'transversal')[0]);transversal.fields.condicao+=' Revisão transversal 7D.';modified=saveExtended(p,modified,transversal);
+ const macroBpmn=structuredClone(records(p,base,'macroBpmn')[0]);macroBpmn.fields.flows[0].condition='Condição 7D';modified=saveExtended(p,modified,macroBpmn);
+ const flowEdit=structuredClone(records(p,base,'flowEntities').find(r=>r.fields.kind==='workflow'));flowEdit.name+=' — revisão 7D';flowEdit.fields.transitions=[];modified=saveExtended(p,modified,flowEdit);
+ const flowReference=newRecord('flowReferences');flowReference.name='Vínculo 7D';flowReference.fields={entityId:p.flow.entities[0].id,targetKind:'role',targetId:p.catalog.papeis[0].id};modified=saveExtended(p,modified,flowReference);
  const risk=newRecord('risks');risk.name='Risco round trip';risk.fields.columns=[{label:'Controle de referência',text:'Acompanhar pelo Explore'}];
  const oldRisk=structuredClone(records(p,base,'risks')[0]);const oldRiskColumn=oldRisk.fields.columns.find(c=>c.label==='Consequência potencial');oldRiskColumn.text+=' — revisão 7C';
  modified=saveExtended(p,modified,oldRisk);
@@ -92,6 +115,13 @@ test('real Python runtime creates and validates candidate, rejects missing A, an
  assert.deepEqual(newRuns.map(r=>({...r,texto:''})),origRuns.map(r=>({...r,texto:''})));
  assert.ok(newRuns.some(r=>r.texto?.includes('Revisão do trecho.')));
  assert.deepEqual(read('process-content/experience.json').profiles,JSON.parse(snapshot.files['process-content/experience.json']).profiles);
+ assert.equal(src.catalogo.interacoes_transversais[0].condicao,transversal.fields.condicao);
+ assert.deepEqual(src.catalogo.grafo_execucao.bpmn.nodes,old.catalogo.grafo_execucao.bpmn.nodes);
+ assert.equal(src.catalogo.grafo_execucao.bpmn.flows[0].condition,'Condição 7D');
+ const fb=read('process-content/flow-management/'+nextVersion+'.json');const fc=read('process-content/flow-management/catalogs/'+fb.catalogId+'.json');
+ assert.equal(fc.entities.find(e=>e.id===flowEdit.id).title,flowEdit.name);
+ assert.deepEqual(fc.entities.find(e=>e.id===flowEdit.id).transitions,[]);
+ assert.ok(fc.references.some(r=>r.entityId===flowReference.fields.entityId&&r.targetId===flowReference.fields.targetId&&r.targetKind==='role'));
  const native=src.indices_semanticos;const changedRisk=native.riscos.find(r=>r.id===oldRisk.id);
  const nativeRisk=native.riscos.find(r=>r.id===risk.id);assert.equal(nativeRisk.titulo,risk.name);
  const cellText=(r,index)=>src.estrutura.blocos[r.tabela_id].linhas.find(x=>x.numero===r.linha).celulas[index].bloco_ids.map(id=>src.estrutura.blocos[id].texto).join('\n');
@@ -121,6 +151,10 @@ for name in ('tools','contracts','assets'): (root/name).symlink_to(repo/name,tar
   const reopened=validatePackage({...JSON.parse(readFileSync(join(temp,'official/package.json'))),sha256:JSON.parse(readFileSync(join(temp,'official/manifest.json'))).sha256});
   const successor=officialDraft(reopened);
   assert.equal(successor.description,'Modelo de execução revisado');
+  assert.equal(records(reopened,successor,'macroBpmn')[0].fields.flows[0].condition,'Condição 7D');
+  assert.equal(records(reopened,successor,'flowEntities').find(r=>r.id===flowEdit.id).name,flowEdit.name);
+  assert.deepEqual(records(reopened,successor,'flowEntities').find(r=>r.id===flowEdit.id).fields.transitions,[]);
+  assert.ok(records(reopened,successor,'flowReferences').some(r=>r.id===flowReference.id));
   assert.equal(records(reopened,successor,'guideDetails').find(r=>r.id===guide.id).fields.content,'## Guia teste 7B');
   assert.equal(links(reopened,successor,'D.1','guides').find(r=>r.entityId===guide.id).description,'Usar na homologação');
   assert.equal(links(reopened,successor,'D','artifacts').find(r=>r.entityId===macroArt).detail.papeis_fluxo[0],'referencia_contextual');

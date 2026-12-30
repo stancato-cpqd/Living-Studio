@@ -19,6 +19,7 @@ test('generated manifest hash, exact source revision, ids and canonical projecti
  assert.equal(catalogRows(p,'roles').length,12);assert.equal(catalogRows(p,'artifacts').length,49);
  assert.ok(p.guideText.flsa.length>0);assert.ok(p.flow.entities.length>0);assert.ok(Object.keys(p.sourceFiles).length>=25);
  validateOfficialDraft(base,p);
+ assert.match(p.previousSha256,/^[a-f0-9]{64}$/);validateOfficialDraft({...base,authoring:{...base.authoring,sha256:p.previousSha256}},p);
 });
 test('all official activity inspectors and catalog source fields load and validate',()=>{
  const selections=[...base.macros.flatMap(m=>[{kind:'macro',id:m.id},...m.activities.map(a=>({kind:'activity',id:a.id}))]),...catalogKinds.flatMap(k=>catalogRows(p,k).map(r=>({kind:k,id:r.id})))];
@@ -217,4 +218,16 @@ test('7B deletion checks complementary categories and method dictionaries, expli
  const officialRoles=p.extensions.raci.consulted??{};
  const existing=Object.keys(officialRoles).find(id=>officialRoles[id].length);
  if(existing)assert.ok(requiredRoles(p,base,existing).has(officialRoles[existing][0]));
+});
+
+test('7D BPMN macro explicit graph validates references and maintains separate detailed canvas',()=>{
+ const r=structuredClone(records(p,base,'macroBpmn')[0]);const original=structuredClone(r.fields.nodes);
+ r.fields.flows[0].condition='Nova condição';
+ const d=saveExtended(p,base,r);
+ assert.deepEqual(records(p,d,'macroBpmn')[0].fields.nodes,original);
+ assert.deepEqual(d.transitions,base.transitions);
+ const invalid=structuredClone(r);invalid.fields.flows[0].target='missing';
+ assert.throws(()=>saveExtended(p,base,invalid),/Referência inválida|BPMN macro/);
+ const duplicates=structuredClone(r);duplicates.fields.flows.push(duplicates.fields.flows[0]);
+ assert.throws(()=>saveExtended(p,base,duplicates),/BPMN macro/);
 });
