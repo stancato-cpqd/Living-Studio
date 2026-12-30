@@ -100,3 +100,34 @@ ul.flow-ticket-list > li, .flow-context ul.flow-ticket-list > li,
 @media (pointer: coarse) {
   a.flow-ticket-badge { min-height: 44px; box-sizing: border-box; }
 }
+
+/* Keep each ticket and its documented Flight Level together, with independent links. */
+.flow-ticket-with-level {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  max-width: 100%;
+}
+a.flow-ticket-level {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--sg-border);
+  border-radius: var(--radius-pill);
+  background: var(--sg-surface);
+  color: var(--sg-primary);
+  font-size: .78em;
+  font-weight: 600;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+a.flow-ticket-level:hover, a.flow-ticket-level:focus-visible {
+  border-color: var(--sg-primary);
+  text-decoration: underline;
+}
+@media (pointer: coarse) {
+  a.flow-ticket-level { min-height: 44px; box-sizing: border-box; }
+}

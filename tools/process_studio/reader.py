@@ -442,25 +442,28 @@ class ProcessReader:
                          f'<p><strong>Evidência</strong> {escape(rule["evidencia"])}</p>{returns}</li>')
         return '<ul class="exception-rules">' + "".join(items) + '</ul>' if items else ""
 
-    def flow_html(self, page, activity, *, heading=True, artifact_ids=None, result_text=False, input_text=False):
+    def flow_html(self, page, activity, *, heading=True, artifact_ids=None, result_text=False, input_text=False, context_text=False):
         rows = []
         keys = ([row["artefato_id"] for row in ordered_activity_artifacts(activity, self.artifacts, self.operations)]
                 if artifact_ids is None else artifact_ids)
         for key in keys:
             artifact = self.artifacts[key]
-            if result_text or input_text:
+            if result_text or input_text or context_text:
                 link = href(page, self.artifact_pages[key])
                 kind = artifact.get("tipo_visual", "outro")
                 kind = kind if kind in KINDS else "outro"
                 actions = artifact_action_details(artifact, activity["id"], self.operations)
-                creation = not input_text and any(item["tone"] == "created" for item in actions)
+                creation = not (input_text or context_text) and any(item["tone"] == "created" for item in actions)
                 essential = self.experience.get("essentialOnly", False)
                 if essential:
                     # Keep the card clean; expose formal contextual operations on demand.
-                    # The orientation and formal fiche retain the complete explanation.
+                    # The formal fiche retains the complete explanation.
                     context = (artifact_input_context(artifact, activity["id"], self.operations)
-                               if input_text else artifact_result_context(
+                               if input_text or context_text else artifact_result_context(
                                    actions, include_consulted=self.experience.get("essentialResultReuse", False)))
+                    badges = ""
+                elif context_text:
+                    context = artifact_input_context(artifact, activity["id"], self.operations)
                     badges = ""
                 elif input_text:
                     context = artifact_input_context(artifact, activity["id"], self.operations)
@@ -471,9 +474,10 @@ class ProcessReader:
                                                       if self.experience.get("essentialOnly") else actions)
                     badges = ""
                 operations = f'<span class="artifact-actions">{badges}</span>' if badges else ""
+                link_class = "artifact-context-link" if context_text else "artifact-input-link" if input_text else "artifact-result-link"
                 rows.append((key,
                     f'<li class="compact-badge kind-{kind}{" is-filled" if essential else " is-created" if creation else ""}"><span class="artifact-row-content">'
-                    f'<a class="{"artifact-input-link" if input_text else "artifact-result-link"}" href="{link}"{context}>'
+                    f'<a class="{link_class}" href="{link}"{context}>'
                     f'{artifact_icon(artifact)}<span>{escape(artifact["nome"])}</span></a>'
                     f'{operations}</span></li>'))
                 continue
@@ -493,10 +497,10 @@ class ProcessReader:
             body = disclosure(self, activity["id"], "artifacts", rows, wrap)
         else:
             body = wrap([markup for _, markup in rows])
-        return title + body + ("" if result_text or input_text else artifact_condition_legend(body))
+        return title + body + ("" if result_text or input_text or context_text else artifact_condition_legend(body))
 
     def activity_artifact_guidance(self, activity_id):
-        """Normal-flow operations as text, separate from the artifact cards."""
+        """Preserve the complete normal-flow guidance in the classic document."""
         if not self.experience.get("essentialOnly"):
             return ""
         items = []

@@ -4,6 +4,7 @@ from html import escape
 import json
 from pathlib import Path
 from posixpath import relpath
+import re
 from urllib.parse import quote
 
 from jsonschema import Draft202012Validator
@@ -239,9 +240,46 @@ class FlowManagement:
     def is_ticket(self, key):
         return self.entities[key].get("itemType") == "ticket"
 
-    def ticket_list(self, page, keys, *, details=None):
-        links = [self.entity_link(page, key, details=(details or {}).get(key))
-                 for key in dict.fromkeys(keys)]
+    def ticket_level_ids(self, key, activity):
+        """Resolve levels from visible and related board items, not activity names."""
+        levels = list(dict.fromkeys(self.entities[board]["levelId"]
+                                    for board in self.by_kind["board"]
+                                    if key in self.entities[board]["itemIds"]
+                                    or key in self.entities[board].get("relatedItemIds", ())))
+        if len(levels) <= 1:
+            return levels
+        # Generic ticket types can appear on several levels. Use the explicit
+        # activity level (or its macro context) only to disambiguate a match.
+        def declared(identifier):
+            return {row["entityId"] for row in self.contexts.get(identifier, ())
+                    if self.entities[row["entityId"]]["kind"] == "level"}
+
+        scope = declared(activity)
+        if not scope:
+            parent = next((macro for macro, data in self.reader.macros.items()
+                           if any(child["id"] == activity for child in data["subatividades"])), None)
+            scope = declared(parent)
+        return [level for level in levels if level in scope] or levels
+
+    def level_badge(self, page, key):
+        entity = self.entities[key]
+        title = entity["title"]
+        prefix = re.match(r"^FL\s*\d+\b", title, flags=re.IGNORECASE)
+        label = prefix.group() if prefix else title
+        from tools.process_studio.preview import badge_context
+        context = badge_context([{"operation": title, "description": entity["description"]}])
+        return (f'<a class="flow-ticket-level" href="{url(page, self.pages[key])}"'
+                f' aria-label="{escape(title, quote=True)}"{context}>{escape(label)}</a>')
+
+    def ticket_list(self, page, keys, *, details=None, levels=None):
+        links = []
+        for key in dict.fromkeys(keys):
+            ticket = self.entity_link(page, key, details=(details or {}).get(key))
+            if levels is not None:
+                badges = "".join(self.level_badge(page, level) for level in levels.get(key, ()))
+                if badges:
+                    ticket = f'<span class="flow-ticket-with-level">{ticket}{badges}</span>'
+            links.append(ticket)
         return self.list_html(links, css="flow-ticket-list") if links else ""
 
     def entity_list(self, page, keys):
@@ -276,14 +314,21 @@ class FlowManagement:
             parts.append(self.list_html(self.entity_link(page, row["entityId"]) + " — " + escape(row["description"])
                                         for row in direct_other))
         if ticket_details:
-            parts.append('<p><strong>Tickets relacionados</strong></p>' + self.ticket_list(page, ticket_details, details=ticket_details))
+            if render_section is not None:
+                levels = {key: list(dict.fromkeys(level for detail in details
+                                                for level in self.ticket_level_ids(key, detail["operation"])))
+                          for key, details in ticket_details.items()}
+                parts.append(self.ticket_list(page, ticket_details, details=ticket_details, levels=levels))
+            else:
+                parts.append('<p><strong>Tickets relacionados</strong></p>' + self.ticket_list(page, ticket_details, details=ticket_details))
         if child_other:
             parts.append('<p>Vínculos das subatividades</p>' + self.entity_list(page, child_other))
         if not parts:
             return ""
-        body = f'<p><small>{escape(self.data["referenceStatus"])}</small></p>' + "".join(parts)
+        body = "".join(parts)
         if render_section is not None:
             return render_section(self.data["title"], body)
+        body = f'<p><small>{escape(self.data["referenceStatus"])}</small></p>' + body
         return (f'<details class="flow-context"><summary>{escape(self.data["title"])}</summary>'
                 + body + '</details>')
 

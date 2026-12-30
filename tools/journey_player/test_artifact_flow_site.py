@@ -2,6 +2,7 @@
 from pathlib import Path
 import json
 import os
+import re
 import sys
 from playwright.sync_api import sync_playwright, expect
 
@@ -367,6 +368,62 @@ def verify(site, current_only=False):
                             assert selection["A.1"] == ["ART-007", "ART-004", "ART-051"]
                             assert all(not selection[a] for a in ("A.2", "A.3", "A.4"))
                             assert page.locator('[data-search-activity="A.5"]').count() == 0
+                        # The current source is bound to the published flow catalog.
+                        binding = json.loads((Path("process-content/flow-management") / f"{newest.name}.json").read_text())
+                        catalog = json.loads((Path("process-content/flow-management/catalogs") / f'{binding["catalogId"]}.json').read_text())
+                        entities = {row["id"]: row for row in catalog["entities"]}
+                        contexts = {}
+                        for row in catalog["contexts"]:
+                            if entities[row["entityId"]].get("itemType") == "ticket":
+                                contexts.setdefault(row["activityId"], set()).add(row["entityId"])
+                        def verify_flow(disclosure, ids, name, *, screenshot=False):
+                            if not disclosure.count():
+                                assert not ids, name
+                                return
+                            disclosure.locator(":scope > summary").click()
+                            expect(disclosure).not_to_contain_text("Configuração atual do Jira")
+                            expect(disclosure).not_to_contain_text("Tickets relacionados")
+                            tickets = disclosure.locator("a.flow-ticket-badge")
+                            actual = tickets.evaluate_all("links=>links.map(a=>[a.href.split('/').pop().replace('.html',''),a.innerText.trim()])")
+                            assert dict(actual) == {key: entities[key]["title"] for key in ids}, (name, actual)
+                            assert len(actual) == len(ids)
+                            for key in ids:
+                                ticket = disclosure.locator(f'a.flow-ticket-badge[href$="/{key}.html"]')
+                                expect(ticket).to_have_attribute("data-badge-context", re.compile(".+"))
+                                level_links = ticket.locator("xpath=parent::span").locator("a.flow-ticket-level")
+                                possible = {board["levelId"] for board in entities.values()
+                                            if board["kind"] == "board"
+                                            and key in board["itemIds"] + board.get("relatedItemIds", [])}
+                                actual_levels = set(level_links.evaluate_all("links=>links.map(a=>a.href.split('/').pop().replace('.html',''))"))
+                                assert actual_levels <= possible and bool(actual_levels) == bool(possible), (name, key, actual_levels)
+                                if name == "D.3" and key == "subtask":
+                                    assert actual_levels == {"fl3"}
+                                if name == "D.4":
+                                    assert actual_levels == ({"fl2"} if key == "epic" else {"fl3"})
+                            if screenshot:
+                                capture("gestao-fluxo-" + name, disclosure)
+                            if name == "D.1":
+                                ticket = tickets.first
+                                expect(ticket).to_have_text("Iniciativa")
+                                level = disclosure.locator("a.flow-ticket-level").first
+                                expect(level).to_have_text("FL3")
+                                tooltip = open_context(ticket)
+                                expect(tooltip).to_contain_text("D.1")
+                                page.keyboard.press("Escape")
+                                # Use the existing accessible fiche navigation for both links.
+                                tooltip = open_context(level)
+                                expect(tooltip).to_contain_text("Estratégico / Discovery")
+                                if width < 500:
+                                    level.tap()
+                                else:
+                                    level.press("Enter")
+                                dialog = page.locator("[data-entity-dialog]")
+                                expect(dialog.locator("[data-entity-title]")).to_have_text(entities["fl3"]["title"])
+                                capture("ficha-flight-level", dialog)
+                                dialog.locator("[data-entity-close]").click()
+                                expect(level).to_be_focused()
+                            disclosure.locator(":scope > summary").click()
+
                         previous_macro = None
                         for aid, inputs in selection.items():
                             macro = aid.split(".")[0]
@@ -377,7 +434,14 @@ def verify(site, current_only=False):
                                 expect(target).to_be_visible()
                                 target.click()
                                 previous_macro = macro
-                                capture("macroatividade-" + macro, page.locator(f'[data-station-detail="{macro}"]'))
+                                station = page.locator(f'[data-station-detail="{macro}"]')
+                                capture("macroatividade-" + macro, station)
+                                macro_tickets = set(contexts.get(macro, ()))
+                                for child in selection:
+                                    if child.startswith(macro + "."):
+                                        macro_tickets.update(contexts.get(child, ()))
+                                verify_flow(station.locator("details.phase-section.flow-disclosure"),
+                                            macro_tickets, macro, screenshot=True)
                             section = page.locator(f'[data-search-activity="{aid}"]')
                             section.locator(":scope > details > summary").click()
                             ids = "links=>links.map(a=>a.href.split('/').pop().replace('.html',''))"
@@ -464,12 +528,20 @@ def verify(site, current_only=False):
                                 page.keyboard.press("Escape")
                                 expect(tooltip).not_to_be_visible()
                             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1"), aid
+                            assert section.locator(".activity-artifact-guidance").count() == 0
+                            verify_flow(section.locator("details.flow-disclosure"), contexts.get(aid, set()), aid,
+                                        screenshot=aid in {"D.1", "D.3", "D.4", "A.2", "P.4", "S.1", "I.1", "V.3", "R.5"})
                             if aid == "D.4":
-                                guidance = section.locator(".activity-artifact-guidance")
-                                guidance.locator("xpath=ancestor::details[1]/summary").click()
-                                expect(guidance).to_be_visible()
-                                expect(guidance).to_contain_text("Solução — Validar")
-                                expect(guidance).to_contain_text("Oportunidade — Atualizar")
+                                other = section.locator("details.phase-subsection").filter(
+                                    has=page.get_by_text("Demais artefatos", exact=True))
+                                other.locator(":scope > summary").click()
+                                opportunity = other.locator('.artifact-context-link[href$="ART-002.html"]')
+                                expect(opportunity).to_be_visible()
+                                tooltip = open_context(opportunity)
+                                expect(tooltip).to_contain_text("Atualizado")
+                                capture("tooltip-artefato-complementar")
+                                page.keyboard.press("Escape")
+                                other.locator(":scope > summary").click()
                             section.locator(":scope > details > summary").click()
                         assert not errors, errors
                     page.close()

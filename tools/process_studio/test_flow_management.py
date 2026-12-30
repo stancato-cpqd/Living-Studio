@@ -130,6 +130,13 @@ class FlowManagementTests(unittest.TestCase):
         self.assertIn("Criar se necessário", macro)
         self.assertIn("Consultar existente", macro)
         self.assertIn('data-badge-context=', flow.context_html(reader.index, "M.1"))
+        reader.flow_management = flow
+        compact = phase_flow_context(reader, reader.index, "M")
+        self.assertNotIn("Tickets relacionados", compact)
+        self.assertNotIn(data["referenceStatus"], compact)
+        self.assertIn('class="flow-ticket-level" href="gestao-fluxo/l.html"', compact)
+        self.assertIn("Criar se necessário", compact)
+        self.assertIn("Consultar existente", compact)
         self.assertNotIn("flow-ticket-badge", flow.entity_link(reader.index, "check"))
         self.assertIn("flow-ticket-badge", flow.board_html(flow.index, "b"))
         self.assertIn("flow-ticket-badge", flow.backlinks(reader.index, "artifact", "ART"))
@@ -156,6 +163,7 @@ class FlowManagementTests(unittest.TestCase):
         self.assertIn('related.html', flow.detail(flow.pages["l"], "l"))
         self.assertIn({"sourceId": "b", "targetId": "related", "kind": "related-item"}, flow.relationship_graph()["edges"])
         self.assertIn('Quadros relacionados (sem cartão independente)', flow.detail(flow.pages["related"], "related"))
+        self.assertEqual(flow.ticket_level_ids("related", "M.1"), ["l"])
         overview = flow.overview(flow.index)
         self.assertIn("Tipos de ticket", overview)
         self.assertIn("Outras formas de detalhamento", overview)
@@ -165,6 +173,44 @@ class FlowManagementTests(unittest.TestCase):
             next(row for row in bad["entities"] if row["id"] == "b")["relatedItemIds"] = [invalid]
             with self.assertRaises(ValueError):
                 FlowManagement(reader, binding, bad)
+
+    def test_ticket_levels_use_context_only_to_disambiguate_shared_type(self):
+        reader, binding, data = fixture()
+        entities = {row["id"]: row for row in data["entities"]}
+        entities["item"]["itemType"] = "ticket"
+        data["entities"].extend([
+            dict(entities["l"], id="strategic", title="FL3 — Discovery"),
+            dict(entities["item"], id="common", title="Subtarefa"),
+            dict(entities["item"], id="unplaced", title="Sem quadro"),
+            dict(entities["b"], id="b2", levelId="strategic", itemIds=[],
+                 relatedItemIds=["common"], columnIds=[]),
+        ])
+        # Board schema requires an independent item and a column.
+        data["entities"].extend([
+            dict(entities["item"], id="solution", title="Solução"),
+            dict(entities["w"], id="w2", itemIds=["solution"]),
+            dict(entities["c"], id="c2", statusMappings=[{"workflowId": "w2", "stateIds": ["a"]}]),
+        ])
+        board2 = next(row for row in data["entities"] if row["id"] == "b2")
+        board2.update(itemIds=["solution"], columnIds=["c2"])
+        entities["b"]["relatedItemIds"] = ["common"]
+        data["contexts"].extend([
+            {"activityId": "M", "entityId": "strategic", "description": "Estratégico"},
+            {"activityId": "M.1", "entityId": "common", "description": "Experimento"},
+            {"activityId": "M.1", "entityId": "item", "description": "Item operacional"},
+            {"activityId": "M.1", "entityId": "unplaced", "description": "Sem quadro"},
+        ])
+        reader.flow_management = flow = FlowManagement(reader, binding, data)
+        self.assertEqual(flow.ticket_level_ids("common", "M.1"), ["strategic"])
+        self.assertEqual(flow.ticket_level_ids("item", "M.1"), ["l"])
+        self.assertEqual(flow.ticket_level_ids("unplaced", "M.1"), [])
+        self.assertEqual(flow.ticket_level_ids("common", "unknown"), ["l", "strategic"])
+        compact = phase_flow_context(reader, reader.index, "M.1")
+        self.assertIn('href="gestao-fluxo/strategic.html"', compact)
+        self.assertIn('>FL3</a>', compact)
+        self.assertIn('aria-label="FL3 — Discovery"', compact)
+        self.assertIn('>Subtarefa</span>', compact)
+        self.assertEqual(compact.count('class="flow-ticket-level"'), 2)
 
     def test_integrity_and_revision(self):
         reader, binding, data = fixture()
