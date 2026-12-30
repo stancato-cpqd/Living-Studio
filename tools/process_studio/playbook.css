@@ -934,3 +934,8 @@ html .playbook-home .phase-activity-roles .phase-roles a.phase-role-executor {
 body.tour-active .playbook-home :is(.map-layout, .map-viewport, .flow-live-ticket) {
   transition: none !important;
 }
+
+
+/* Inline relationship controls align with the existing badge and role rows. */
+.playbook-home .phase-roles:has(> [data-inline-more]),
+.playbook-home .phase-focused-results .artifact-flow:has(> .inline-more-item) { align-items: center; }

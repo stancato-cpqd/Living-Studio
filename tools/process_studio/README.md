@@ -286,3 +286,19 @@ tooltips de contexto; orientações diretas abaixo, com título vinculado e desc
 vínculos não-ticket de subatividades em lista compacta sem marcadores. Não inferir
 níveis ausentes, remover referências ou alterar o catálogo e a documentação clássica.
 Usar tokens do tema, quebra natural e suporte a foco e toque.
+
+### Leitura essencial com expansão em linha (#134)
+
+O perfil de experiência `inlineSecondary` (opt-in e dependente de
+`essentialOnly`) usa **Entradas**, **Saídas** e **Papéis e Responsabilidades**.
+Cada lista mantém essenciais visíveis, em seguida um controle local Mais/Menos
+e os secundários na mesma sequência flexível, sem “Demais artefatos”.
+Respeite a seleção essencial auditada: vínculos secundários precisam de direção
+informacional e operação normal; atualização com saída pode ser resultado
+secundário, consulta/validação de entrada permanece entrada. Conteúdo existente
+publicado com direção de entrada (por exemplo documentação ou SBOM da release)
+é entrada complementar, não criação. Referências contextuais e participações
+exclusivamente excepcionais permanecem no modelo formal, nas fichas e no RACI,
+não na galeria de execução. O controle existe somente quando há secundários,
+com estado acessível e expansão automática por busca. Mapa e leitor clássico
+compartilham a mesma classificação; versões históricas sem o opt-in não mudam.

@@ -38,7 +38,12 @@ Use o mesmo `authoring.json` como índice de briefing, decisões, lacunas, entre
 
 Quando o responsável aprovar um perfil de leitura essencial, declare-o na
 experiência versionada e valide todas as macroatividades: criações do fluxo
-normal como saídas, entradas e papéis essenciais sem listas de expansão.
+normal como saídas, entradas e papéis essenciais. Quando o perfil declarar
+`inlineSecondary`, mostre secundários pertinentes em sequência após Mais/Menos,
+com Entradas, Saídas e Papéis e Responsabilidades como grupos independentes.
+Não crie “Demais artefatos” nem reintroduza herança/contexto como entrada.
+Preserve RACI, fichas e condições; disponibilização de conteúdo existente
+pode ser entrada secundária quando o vínculo formal também declara entrada.
 Declare `essentialInputs` para todas as atividades: selecione vínculos normais
 necessários à execução, omita mera herança/contexto (lista vazia quando
 justificado), mantenha repetição quando decisiva. Entradas e saídas têm badges
@@ -49,3 +54,4 @@ anteriores. Para Desenvolver Software consulte `docs/PROCESS_DESENVOLVER_SOFTWAR
 
 
 **CI do repositório:** o gate rotineiro usa Chromium desktop em tema claro. A regressão integral (WebKit, mobile e escuro) fica na execução manual/noturna; para aceite de alterações nesses ambientes, solicite a validação correspondente. Reporte o que foi executado, sem equiparar aprovação do pipeline a aceite visual.
+

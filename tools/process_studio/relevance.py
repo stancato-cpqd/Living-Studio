@@ -74,3 +74,24 @@ def disclosure(reader, context, kind, rows, wrap):
             f'<summary><span class="relevance-closed">{title} ({len(others)})</span>'
             '<span class="relevance-open">Recolher</span></summary>'
             f'{wrap(others)}</details>')
+
+
+
+def inline_disclosure(rows, secondary_ids, wrap, *, tag, kind, label):
+    """Keep the toggle in the same flex sequence as its essential/secondary items."""
+    secondary_ids = set(secondary_ids)
+    main, others = [], []
+    for key, markup in rows:
+        if key in secondary_ids:
+            others.append(markup.replace("<" + tag, "<" + tag + ' data-inline-secondary hidden', 1))
+        else:
+            main.append(markup)
+    if not others:
+        return wrap(main)
+    button = (f'<button type="button" class="inline-more" data-inline-more="{escape(kind)}" '
+              f'aria-expanded="false" aria-label="Mais {len(others)} {escape(label)}" '
+              f'data-more-label="{escape(label)}" data-more-count="{len(others)}">'
+              f'+ Mais ({len(others)})</button>')
+    if tag == "li":
+        button = f'<li class="inline-more-item">{button}</li>'
+    return wrap(main + [button] + others)

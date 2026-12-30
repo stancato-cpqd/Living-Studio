@@ -9,7 +9,8 @@ from urllib.parse import quote
 
 from tools.process_studio.artifact_types import artifact_icon
 from tools.process_studio.guides import context_html as guide_context, links_html as guide_links
-from tools.process_studio.relevance import disclosure
+from tools.process_studio.relevance import disclosure, inline_disclosure
+from tools.process_studio.activity_focus import inline_activity_groups
 from tools.process_studio.map_mascots import mascot_avatar
 from tools.process_studio.enablers import catalog_html, detail_html, enabler_icon, guidance_html, guidance_group, method_anchor, method_support
 from tools.process_studio.preview import badge_context, PROCESS_STATES, artifact_action_badges, artifact_condition_legend, asset_href, href, label, ordered_macro_artifacts, paragraph
@@ -82,9 +83,9 @@ def station_labels(nodes, *, titles):
     }
 
 
-def phase_role_links(reader, role_ids, activity_id=None, macro_id=None, *, classify=True, accountable=None):
+def phase_role_links(reader, role_ids, activity_id=None, macro_id=None, *, classify=True, accountable=None, secondary_ids=()):
     links = []
-    for role in role_ids:
+    for role in dict.fromkeys([*role_ids, *secondary_ids]):
         name = escape(reader.roles[role]["nome"])
         portrait = reader.role_portrait(reader.index, role)
         context = f' data-role-activity="{escape(activity_id, quote=True)}"' if activity_id else ""
@@ -99,7 +100,7 @@ def phase_role_links(reader, role_ids, activity_id=None, macro_id=None, *, class
             if details:
                 context += f' data-role-responsibility="{escape(json.dumps(details, ensure_ascii=False), quote=True)}"'
         kind = ' class="phase-role-accountable"' if role == accountable else (
-            ' class="phase-role-executor"' if accountable else "")
+            ' class="phase-role-executor"' if accountable and role not in secondary_ids else "")
         assignment = (' <span class="phase-accountable-letter" aria-hidden="true">A</span>'
                       if role == accountable else "")
         accessible = f' aria-label="{name}, responde pelo resultado"' if role == accountable else ""
@@ -108,6 +109,8 @@ def phase_role_links(reader, role_ids, activity_id=None, macro_id=None, *, class
         links.append((role, link))
     def wrap(items):
         return '<div class="phase-roles">' + "".join(items) + '</div>' if items else ""
+    if secondary_ids:
+        return inline_disclosure(links, secondary_ids, wrap, tag="a", kind="roles", label="papéis")
     return (disclosure(reader, activity_id or macro_id, "roles", links, wrap)
             if classify else wrap([link for _, link in links]))
 
@@ -256,8 +259,9 @@ def phase_focused_activity(reader, key, identifier, prefix, flow_id, description
     activity = reader.activities[identifier]
     focus = reader.focus_activity(identifier)
 
-    def role_group(title, role_ids, *, accountable=None, note=None):
-        links = phase_role_links(reader, role_ids, identifier, key, classify=False, accountable=accountable)
+    def role_group(title, role_ids, *, accountable=None, note=None, secondary_ids=()):
+        links = phase_role_links(reader, role_ids, identifier, key, classify=False, accountable=accountable,
+                                 secondary_ids=secondary_ids)
         detail = f'<p class="phase-result-note">{escape(note)}</p>' if note else ""
         return (f'<div class="phase-activity-roles"><h4>{icon("roles")}{title}</h4>{links}{detail}</div>'
                 if links else "")
@@ -276,6 +280,9 @@ def phase_focused_activity(reader, key, identifier, prefix, flow_id, description
 
     accountable = reader.accountable.get(identifier)
     executors = focus["executors"]
+    inline = reader.experience.get("inlineSecondary", False)
+    groups = (inline_activity_groups(activity, reader.artifacts, reader.roles,
+                                    reader.relevance.get(identifier, {}), focus, accountable) if inline else {})
     if accountable:
         title = "Quem executa" if accountable in executors else "Quem executa e quem responde"
         main_roles = role_group(
@@ -291,8 +298,13 @@ def phase_focused_activity(reader, key, identifier, prefix, flow_id, description
         main_roles = role_group("Papéis essenciais", essential, accountable=accountable,
                                 note=reader.raci_notes.get(identifier))
         decision_roles = ""
+        if inline:
+            main_roles = role_group("Papéis e Responsabilidades", groups["primary_roles"],
+                                    accountable=accountable, note=reader.raci_notes.get(identifier),
+                                    secondary_ids=groups["secondary_roles"])
     results = reader.flow_html(reader.index, activity, heading=False,
-                               artifact_ids=focus["results"], result_text=True)
+                               artifact_ids=focus["results"], result_text=True,
+                               secondary_ids=groups.get("results", ()))
     if not results:
         empty = ("Nenhum novo artefato previsto." if reader.experience.get("essentialOnly")
                  else "Sem artefato resultante previsto.")
@@ -301,11 +313,14 @@ def phase_focused_activity(reader, key, identifier, prefix, flow_id, description
     if flow_note == f"Fluxo informacional e condições aprovados para {identifier}.":
         flow_note = None
     inputs = reader.flow_html(reader.index, activity, heading=False,
-                              artifact_ids=focus["inputs"], input_text=True)
+                              artifact_ids=focus["inputs"], input_text=True,
+                              secondary_ids=groups.get("inputs", ()))
     more_inputs = more_artifacts("inputs", focus["other_inputs"], input_text=True)
     input_markup = (f'<section class="phase-focused-inputs"><h4 class="artifact-heading">{icon("artifact", size=18)}Entradas</h4>'
                     f'{inputs}{more_inputs}</section>' if inputs or more_inputs else "")
-    if reader.experience.get("essentialOnly"):
+    if inline:
+        references = ""
+    elif reader.experience.get("essentialOnly"):
         # Preserve access to every formal artifact without repeating its operations
         # in Orientações or changing the editorial inputs/results selection.
         visible = set(focus["inputs"] + focus["results"])
@@ -322,10 +337,11 @@ def phase_focused_activity(reader, key, identifier, prefix, flow_id, description
                                       collapsible=True)
     # Inputs follow the explicit information direction; collaboration stays in the complete record.
     anchor = escape(prefix + flow_id, quote=True)
+    result_title = "Saídas" if inline else "Artefatos resultantes"
     return (description + main_roles + decision_roles
             + f'<section id="{anchor}" class="activity-artifacts phase-focused-results">'
             + input_markup
-            + f'<h4 class="artifact-heading">{icon("artifact")}Artefatos resultantes</h4>{results}'
+            + f'<h4 class="artifact-heading">{icon("artifact")}{result_title}</h4>{results}'
             + more_artifacts("results", focus["other_results"])
             + references + '</section>'
             + phase_enabler_badges(reader, reader.index, identifier, prefix=prefix)
@@ -897,4 +913,5 @@ def entity_dialog():
   </header>
   <div class="entity-body" data-entity-body></div>
 </dialog>"""
+
 

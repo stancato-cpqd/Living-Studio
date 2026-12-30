@@ -9,6 +9,8 @@ import re
 
 from tools.process_studio.flow_management import context_html as flow_context
 from tools.process_studio.playbook import phase_enabler_badges
+from tools.process_studio.activity_focus import inline_activity_groups
+from tools.process_studio.relevance import inline_disclosure
 from tools.process_studio.preview import artifact_condition_legend, badge_context, href, paragraph
 from tools.process_studio.guides import context_html
 from tools.process_studio.responsibilities import LABELS
@@ -78,14 +80,20 @@ def activity_html(reader, route, record):
     orientation = f'<ul class="activity-description">{orientation}</ul>' if orientation else ""
     applies = "".join(reader.block_html(route, k) for k in applicability)
     applies = re.sub(r'(<p id="[^"]+">)(?:<strong>Aplicabilidade:?</strong>|Aplicabilidade:)\s*:?\s*', r'\1', applies, flags=re.I)
-    def roles(ids):
-        return '<ul class="flow-list">' + "".join(
-            f'<li><a href="{href(route, reader.role_pages[r])}"'
+    def roles(ids, secondary_ids=()):
+        rows = [(r, f'<li><a href="{href(route, reader.role_pages[r])}"'
             + badge_context(reader.activity_role_details(aid, r))
             + f'>{escape(reader.roles[r]["nome"])}'
             + (' <strong>(A)</strong>' if r == reader.accountable.get(aid) else '')
-            + '</a></li>' for r in ids) + '</ul>' if ids else ""
+            + '</a></li>') for r in dict.fromkeys([*ids, *secondary_ids])]
+        def wrap(items):
+            css = "flow-list inline-role-list" if inline else "flow-list"
+            return f'<ul class="{css}">' + "".join(items) + '</ul>' if items else ""
+        return inline_disclosure(rows, secondary_ids, wrap, tag="li", kind="roles", label="papéis")
     accountable = reader.accountable.get(aid)
+    inline = reader.experience.get("inlineSecondary", False)
+    groups = (inline_activity_groups(activity, reader.artifacts, reader.roles,
+                                    reader.relevance.get(aid, {}), focus, accountable) if inline else {})
     main_roles = list(dict.fromkeys(([accountable] if accountable else []) + focus["executors"]))
     decisions = [r for r in focus["decisions"] if r not in main_roles]
     extra_roles = [r for r in focus["other_roles"] if r not in main_roles and r not in decisions]
@@ -96,22 +104,29 @@ def activity_html(reader, route, record):
         decisions, extra_roles = [], []
         heading_roles = '<h5>Papéis essenciais</h5>'
         orientation += reader.activity_artifact_guidance(aid)
-    responsibilities = (heading_roles + roles(main_roles) if main_roles else "")
+        if inline:
+            main_roles = groups["primary_roles"]
+            heading_roles = "<h5>Papéis e Responsabilidades</h5>"
+    role_markup = roles(main_roles, groups.get("secondary_roles", ()))
+    responsibilities = heading_roles + role_markup if role_markup else ""
     responsibilities += paragraph(reader.raci_notes.get(aid)) if accountable else ""
     responsibilities += '<h5>Revisão e decisões</h5>' + roles(decisions) if decisions else ""
-    def artifacts(ids):
+    def artifacts(ids, *, direction=None, secondary_ids=()):
         markup = reader.flow_html(route, activity, heading=False, artifact_ids=ids,
-                                  input_text=reader.experience.get("essentialOnly", False) and ids == focus["inputs"],
-                                  result_text=reader.experience.get("essentialOnly", False) and ids == focus["results"])
+                                  input_text=reader.experience.get("essentialOnly", False) and (direction == "inputs" if inline else ids == focus["inputs"]),
+                                  result_text=reader.experience.get("essentialOnly", False) and (direction == "results" if inline else ids == focus["results"]),
+                                  secondary_ids=secondary_ids)
         return markup.removesuffix(artifact_condition_legend(markup)) if markup else ""
-    inputs, results = artifacts(focus["inputs"]), artifacts(focus["results"])
+    inputs = artifacts(focus["inputs"], direction="inputs", secondary_ids=groups.get("inputs", ()))
+    results = artifacts(focus["results"], direction="results", secondary_ids=groups.get("results", ()))
     more_inputs = disclosure("Mais entradas, conforme aplicabilidade", artifacts(focus["other_inputs"]), local=True)
     more_results = disclosure("Mais artefatos resultantes", artifacts(focus["other_results"]), local=True)
     references = disclosure("Referências contextuais", artifacts(focus["other_artifacts"]))
     empty_results = ('<p>Nenhum novo artefato previsto.</p>' if reader.experience.get("essentialOnly")
                      else '<p>Sem artefato resultante principal previsto.</p>' if more_results
                      else '<p>Sem artefato resultante previsto.</p>')
-    result_body = ('<section class="classic-artifact-group"><h5>Artefatos resultantes</h5>'
+    result_title = "Saídas" if inline else "Artefatos resultantes"
+    result_body = (f'<section class="classic-artifact-group"><h5>{result_title}</h5>'
                    + (results or empty_results) + more_results + '</section>')
     if inputs or more_inputs:
         result_body = ('<section class="classic-artifact-group"><h5>Entradas</h5>'
@@ -241,4 +256,5 @@ def contain_links(reader, route, markup):
     parser.feed(markup)
     parser.close()
     return "".join(parser.parts)
+
 

@@ -1,3 +1,24 @@
+// Inline secondary items are independent in each role, input and output list.
+(() => {
+  function expand(button, open) {
+    const list = button.closest('li.inline-more-item')?.parentElement || button.parentElement;
+    for (const item of list.querySelectorAll(':scope > [data-inline-secondary]')) item.hidden = !open;
+    button.setAttribute('aria-expanded', String(open));
+    button.setAttribute('aria-label', open ? 'Menos ' + button.dataset.moreLabel :
+      'Mais ' + button.dataset.moreCount + ' ' + button.dataset.moreLabel);
+    button.textContent = open ? '− Menos' : '+ Mais (' + button.dataset.moreCount + ')';
+  }
+  // Delegated because station content may be loaded dynamically.
+  document.addEventListener('click', event => {
+    const button = event.target.closest?.('[data-inline-more]');
+    if (button && !event.defaultPrevented) expand(button, button.getAttribute('aria-expanded') !== 'true');
+  });
+  window.LivingInlineSecondary = {reveal(item) {
+    const list = item.parentElement;
+    const button = list.querySelector(':scope > [data-inline-more], :scope > .inline-more-item > [data-inline-more]');
+    if (button && button.getAttribute('aria-expanded') !== 'true') expand(button, true);
+  }};
+})();
 (() => {
   const runtime = window.livingStudioClassicRuntime;
   const main = document.querySelector('[data-process-root]');
@@ -199,4 +220,5 @@
     }
   });
 })();
+
 

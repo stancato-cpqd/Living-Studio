@@ -377,6 +377,14 @@
             }
           }
         }
+        // The inline disclosure has no nested details element. Expand the exact
+        // group containing a matching secondary badge before scrolling to it.
+        for (const item of scope.querySelectorAll('[data-inline-secondary]')) {
+          if (item.querySelector('[data-playbook-match]') ||
+              terms.some(term => matches(normalize(item.textContent), term))) {
+            window.LivingInlineSecondary?.reveal(item);
+          }
+        }
         const occurrence = scope.querySelector('[data-playbook-match]') || target;
         for (let parent = occurrence.parentElement; parent && parent !== card; parent = parent.parentElement) {
           if (parent.tagName === 'DETAILS') parent.open = true;
@@ -540,5 +548,6 @@
     }).observe(viewport);
   }
 })();
+
 
 

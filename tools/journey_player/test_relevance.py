@@ -118,6 +118,20 @@ def verify(site, desktop_only=False):
                                         for (const g of p.querySelectorAll("details.phase-relevance, .phase-activity details.phase-subsection")) g.open = false;
                                         for (const a of p.querySelectorAll(".phase-activity > details")) a.open = false;
                                     }""")
+                                # Search must open an inline group without requiring the user
+                                # to click Mais first.
+                                secondary = panel.locator('[data-inline-secondary]').first
+                                if secondary.count():
+                                    phrase = secondary.text_content().strip()
+                                    term = unicodedata.normalize("NFD", phrase.lower())
+                                    term = "".join(c for c in term if not unicodedata.combining(c))
+                                    aid = secondary.evaluate("e => e.closest('[data-search-activity]').dataset.searchActivity")
+                                    page.locator(".playbook-home").evaluate(
+                                        """(home, d) => home.dispatchEvent(new CustomEvent('playbook:activate',
+                                        {detail:{estacao:d.station, atividade:d.aid, termos:[d.term]}}))""",
+                                        {"station": station, "aid": aid, "term": term})
+                                    secondary.wait_for(state="visible")
+                                    assert secondary.is_visible(), (station, aid, phrase, errors)
                                 # Reset by the actual UI control, without attempting to scroll
                                 # a very long expanded panel back to its top.
                                 page.get_by_role("button", name="Voltar ao índice").click()
@@ -137,4 +151,5 @@ if __name__ == "__main__":
         verify(Path(sys.argv[1]), "--desktop-only" in sys.argv)
     finally:
         faulthandler.cancel_dump_traceback_later()
+
 
