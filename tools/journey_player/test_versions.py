@@ -811,6 +811,18 @@ def assert_flow_live(page, file):
     expect(level_button).to_have_attribute('aria-pressed', 'true')
     expect(dock.locator('[data-board-columns]')).to_have_count(sum(b['level'] == first_level for b in data['boards']))
     dock.locator('[data-flow-level-value=""]').click()
+    # The toolbar reflows instead of clipping any of its visible controls.
+    page.wait_for_function("""() => {
+        const e = document.querySelector('[data-map-controls]');
+        const box = e.getBoundingClientRect();
+        const viewport = e.parentElement.querySelector('.map-viewport').getBoundingClientRect();
+        return box.bottom <= viewport.bottom + 1 && box.right <= viewport.right + 1 &&
+        [...e.children].filter(c => getComputedStyle(c).display !== 'none').every(c => {
+            const r = c.getBoundingClientRect();
+            return r.top >= box.top - 1 && r.bottom <= box.bottom + 1 &&
+                   r.left >= box.left - 1 && r.right <= box.right + 1;
+        });
+    }""")
     # Verify every frame against its canonical board mapping and on-map status.
     for i, frame in enumerate(data["frames"]):
         expect(layer.locator("[data-ticket]")).to_have_count(len(frame["tickets"]))
@@ -826,7 +838,13 @@ def assert_flow_live(page, file):
                 assert width <= (170.5 if count else 106.5)
         for ticket in frame["tickets"]:
             ident = ticket["id"]
-            expect(layer.locator(f'[data-ticket="{ident}"]')).to_contain_text(ticket["status"])
+            badge = layer.locator(f'[data-ticket="{ident}"] .flow-live-status-badge')
+            expect(badge).to_have_text(ticket["status"])
+            expect(badge).to_have_attribute("data-tone", re.compile(r"^(open|ready|active|review|closed|cancelled|neutral)$"))
+            if ticket["status"].lower() in ("fechado", "fechada"):
+                expect(badge).to_have_attribute("data-tone", "closed")
+            elif ticket["status"].lower() in ("aberto", "aberta"):
+                expect(badge).to_have_attribute("data-tone", "open")
             if ticket["column"]:
                 expect(dock.locator(f'[data-column="{ticket["column"]}"] [data-ticket="{ident}"]')).to_contain_text(ticket["status"])
             else:

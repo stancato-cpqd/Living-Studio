@@ -19,6 +19,27 @@
   const data = JSON.parse(layer.dataset.flowData);
   const links = new Map([...home.querySelectorAll('[data-flow-type]')].map(a => [a.dataset.flowType, a]));
   const nodes = new Map();
+  const toolbar = home.querySelector('[data-map-controls]');
+  const viewport = home.querySelector('.map-viewport');
+  // Keep every control reachable even when the dock reduces the map height.
+  function fitToolbar() {
+    if (!toolbar || !viewport || dock.hidden) return;
+    const count = [...toolbar.children].filter(el => getComputedStyle(el).display !== 'none').length;
+    const available = Math.max(1, Math.floor((viewport.clientHeight - 26) / 44));
+    const rows = Math.max(1, Math.ceil(count / Math.max(1, Math.ceil(count / available))));
+    toolbar.style.setProperty('--flow-toolbar-rows', rows);
+  }
+  if (viewport && toolbar) new ResizeObserver(fitToolbar).observe(viewport);
+  function statusTone(status) {
+    const text = status.trim().toLocaleLowerCase('pt-BR');
+    if (/^fechad[ao]$/.test(text)) return 'closed';
+    if (/^cancelad[ao]$/.test(text)) return 'cancelled';
+    if (/^abert[ao]$/.test(text)) return 'open';
+    if (/^(iniciar|para |aprovad[ao])/.test(text)) return 'ready';
+    if (/^em (teste|homologação|avaliação)/.test(text)) return 'review';
+    if (/^em /.test(text)) return 'active';
+    return 'neutral';
+  }
   let index = 0, selected = '', selectedLevel = '', timer = null, running = false, visible = false;
   function node(tag, cls, value) {
     const el = document.createElement(tag);
@@ -27,7 +48,10 @@
     return el;
   }
   function ticketContent(el, t) {
-    el.replaceChildren(node('strong', '', t.type + ' · ' + t.id), node('span', '', t.status));
+    const isMap = el.classList.contains('flow-live-ticket');
+    const statusBadge = node('span', isMap ? 'flow-live-status-badge' : '', t.status);
+    if (isMap) statusBadge.dataset.tone = statusTone(t.status);
+    el.replaceChildren(node('strong', '', t.type + ' · ' + t.id), statusBadge);
     if (t.parents.length) el.append(node('small', '', '↳ ' + t.parents.join(' · ')));
     el.title = t.status + (t.parents.length ? ' · Vinculado a ' + t.parents.join(', ') : '');
     el.dataset.ticket = t.id;
@@ -147,7 +171,7 @@
     layer.hidden = dock.hidden = !value;
     toggle.setAttribute('aria-pressed', String(value));
     toggle.setAttribute('aria-label', value ? 'Ocultar tickets simulados' : 'Mostrar tickets simulados');
-    if (value) render(); else pause();
+    if (value) { render(); fitToolbar(); } else pause();
   }
   // The onboarding only previews the authored simulation. Preserve the user's
   // exact cursor/filter/selection and playback state, including on cancellation.
