@@ -1,5 +1,13 @@
 # Living Studio — orientações para agentes
 
+## Uso do BMAD
+
+- No início de cada tarefa, verifique se há skills e workflows BMAD disponíveis no ambiente e se os pré-requisitos da versão instalada estão atendidos. Se houver um workflow pertinente, use-o proativamente, sem exigir invocação manual do usuário, respeitando suas instruções de ativação e execução. Não acione automaticamente workflows que exigem invocação explícita.
+- Selecione o apoio conforme a natureza do trabalho: análise e requisitos, produto, arquitetura, UX, implementação, correção, testes ou revisão de código. Ajuste a profundidade ao escopo e ao risco: tarefas pequenas não exigem um ciclo completo nem artefatos desnecessários.
+- BMAD complementa, não substitui, as skills próprias do Living Studio, seus contratos, o backlog oficial, a política de CI e os gates de aprovação humana. Preserve os limites de autorização para alterações, publicação e merge.
+- Se BMAD não estiver disponível, não for aplicável ou tiver pré-requisitos ausentes, siga as instruções próprias do Living Studio quando permitido; não simule execução, não contorne um bloqueio de workflow já iniciado e não instale ou atualize BMAD sem autorização.
+- Nas entregas de trabalho de engenharia, informe quais skills/workflows BMAD foram efetivamente utilizados ou, quando não utilizados, o motivo.
+
 ## Backlog e mudanças
 
 - GitHub Issues é a fonte oficial do backlog operacional. Leia [docs/BACKLOG.md](docs/BACKLOG.md) como índice estratégico e consulte as issues atuais antes de propor ou implementar mudanças.
@@ -20,6 +28,6 @@
 
 ## Política de CI e publicação
 
-Use a política única em [docs/CI.md](docs/CI.md) (CI: `python tools/ci_pipeline.py plan` e `critical`). Todo PR/push exige contratos, integridade histórica, build único e smoke de todas as jornadas e versões em Chromium, incluindo temas e desktop/mobile. Execute a regressão complementar por impacto; diante de impacto desconhecido, motor, contrato, design system, versão nova ou alteração de CI, execute a regressão completa, inclusive WebKit, também noturna. Não dispense testes por mensagem de commit. Adicione testes somente para contratos, regras de negócio, segurança, integridade, compatibilidade, acessibilidade ou comportamento essencial. Prefira ampliar um teste existente, usar fixtures pequenas e reutilizar o build. Detalhes cosméticos não justificam novas suítes sem risco funcional. Durante a transição mantenha o modo sombra até homologação. A publicação depende do gate crítico e de todos os grupos aplicáveis; não recompile o artefato testado. Informe perfil, validações efetivamente executadas e limitações; não confunda aceite visual e aprovação do gate.
+Use a política em [docs/CI.md](docs/CI.md). Todo PR/push exige contratos, integridade histórica, build único e smoke de todas as jornadas e versões em Chromium desktop, tema claro, com percurso funcional. O perfil rotineiro seleciona regressões desktop por diff confiável; impacto desconhecido aciona os grupos desktop mais amplos. O preparo de Python/Playwright/Chromium e os testes de navegador ficam no mesmo job que compila o site. Não ativar WebKit, mobile, tema escuro, fixtures históricas completas ou modo sombra em PR/push. A regressão integral continua disponível manualmente e na execução noturna, sem publicar. A publicação depende de todos os checks rotineiros selecionados, sem recompilar o artefato testado.
 
-Para CI, não use regressão histórica completa como padrão para módulos isolados: consulte a matriz de impacto em `tools/ci_pipeline.py`, mantenha o smoke funcional, execute testes e build do Create quando alterado e reserve a matriz cosmética completa para o perfil integral/noturno. Reutilize a saída validada e justifique novos builds ou capturas obrigatórias. Mudanças no workflow e no classificador exigem testes de seleção e compatibilidade com o gate agregado.
+Preserve as suítes completas, os testes de contratos, segurança, semântica, compatibilidade e acessibilidade. Adicione testes somente quando houver risco real; não dispense por mensagem de commit. Em alterações de UI que afetem mobile, tema escuro ou Safari, execute a regressão integral sob demanda antes do aceite visual. Mudanças de CI/classificador exigem testes de seleção e do gate. Informe perfil, verificações executadas, limitações e não confunda aprovação técnica com aceite humano. A lógica portável em tools/ci_pipeline.py serve também ao futuro Jenkins.

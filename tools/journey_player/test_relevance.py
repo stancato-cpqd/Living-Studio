@@ -8,7 +8,7 @@ import unicodedata
 from playwright.sync_api import sync_playwright
 
 
-def verify(site):
+def verify(site, desktop_only=False):
     versions = sorted(site.glob("processes/*/*/index.html"))
     assert versions
     with sync_playwright() as pw:
@@ -16,8 +16,8 @@ def verify(site):
         # Chrome binary needed by the compiler is not needed for this test.
         browser = pw.chromium.launch(timeout=15000)
         try:
-            for theme in ("light", "dark"):
-                for width in (390, 1440):
+            for theme in (("light",) if desktop_only else ("light", "dark")):
+                for width in ((1440,) if desktop_only else (390, 1440)):
                     page = browser.new_page(viewport={"width": width, "height": 900},
                                             color_scheme=theme, reduced_motion="reduce")
                     page.set_default_timeout(5000)
@@ -134,6 +134,7 @@ if __name__ == "__main__":
     # If the browser stalls, show the precise Python call instead of a silent hang.
     faulthandler.dump_traceback_later(60, repeat=True)
     try:
-        verify(Path(sys.argv[1]))
+        verify(Path(sys.argv[1]), "--desktop-only" in sys.argv)
     finally:
         faulthandler.cancel_dump_traceback_later()
+

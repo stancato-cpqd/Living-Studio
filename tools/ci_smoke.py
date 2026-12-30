@@ -22,7 +22,7 @@ def dismiss_journey_tour(page):
     expect(tour).to_be_hidden(timeout=5000)
 
 
-def functional_smoke(browser, site):
+def functional_smoke(browser, site, full=True):
     registry = json.loads(Path("process-content/releases.json").read_text(encoding="utf-8"))
     family = f"processes/{registry['processId'].lower()}"
     current = registry["currentVersion"]
@@ -145,19 +145,22 @@ def functional_smoke(browser, site):
             picker.locator("summary").click()
             picker.locator(f'a[href$="/{current}/index.html"]').click()
             page.wait_for_url(index)
-        page.locator("#theme").click()
-        page.locator(".sg-theme-dialog").get_by_text("Escuro", exact=True).click()
-        expect(page.locator("html")).to_have_attribute("data-sg-theme", "dark", timeout=5000)
-        page.locator(".sg-theme-dialog button").click()
+        theme = "light"
+        if full:
+            page.locator("#theme").click()
+            page.locator(".sg-theme-dialog").get_by_text("Escuro", exact=True).click()
+            theme = "dark"
+            expect(page.locator("html")).to_have_attribute("data-sg-theme", theme, timeout=5000)
+            page.locator(".sg-theme-dialog button").click()
 
         page.get_by_role("link", name="Jornadas", exact=True).click()
         expect(page.locator("#journeyEntry")).to_be_visible()
-        expect(page.locator("html")).to_have_attribute("data-sg-theme", "dark")
+        expect(page.locator("html")).to_have_attribute("data-sg-theme", theme)
         if has_journeys:
             page.locator("#entry-catalog [data-entry-journey]").first.click()
             page.wait_for_url("**/journeys/*.html*")
             expect(page.locator("#stage")).to_be_visible(timeout=5000)
-            expect(page.locator("html")).to_have_attribute("data-sg-theme", "dark", timeout=5000)
+            expect(page.locator("html")).to_have_attribute("data-sg-theme", theme, timeout=5000)
             dismiss_journey_tour(page)
             # User playback, not a forced internal seek.
             previous = page.evaluate("SGSceneQA.time")
@@ -264,7 +267,7 @@ def mobile_entry_smoke(browser, site):
         server.server_close()
 
 
-def verify(site, engine, functional=False):
+def verify(site, engine, functional=False, desktop_only=False):
     journeys = sorted((site / "journeys").glob("*.html"))
     releases = sorted((site / "processes").glob("*/*/historico.html"))
     assert releases
@@ -274,8 +277,9 @@ def verify(site, engine, functional=False):
         try:
             # Cover both layouts and colors in the gate; retain the full
             # Cartesian matrix in the complementary smoke jobs.
-            pairs = (("light", 1440), ("dark", 390)) if functional else (
-                ("light", 390), ("light", 1440), ("dark", 390), ("dark", 1440))
+            pairs = (("light", 1440),) if desktop_only else (
+                (("light", 1440), ("dark", 390)) if functional else
+                (("light", 390), ("light", 1440), ("dark", 390), ("dark", 1440)))
             for theme, width in pairs:
                 context = browser.new_context(viewport={"width": width, "height": 900},
                                               color_scheme=theme, reduced_motion="reduce")
@@ -300,8 +304,9 @@ def verify(site, engine, functional=False):
                 context.close()
                 print(engine, theme, width, len(journeys), len(releases), flush=True)
             if functional:
-                functional_smoke(browser, site)
-                mobile_entry_smoke(browser, site)
+                functional_smoke(browser, site, full=not desktop_only)
+                if not desktop_only:
+                    mobile_entry_smoke(browser, site)
         finally:
             browser.close()
 
@@ -311,5 +316,7 @@ if __name__ == "__main__":
     parser.add_argument("site", type=Path)
     parser.add_argument("engine", choices=("chromium", "webkit"))
     parser.add_argument("--functional", action="store_true")
+    parser.add_argument("--desktop-only", action="store_true")
     args = parser.parse_args()
-    verify(args.site.resolve(), args.engine, args.functional)
+    verify(args.site.resolve(), args.engine, args.functional, args.desktop_only)
+

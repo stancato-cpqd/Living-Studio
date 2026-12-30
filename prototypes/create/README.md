@@ -208,3 +208,29 @@ permite adicionar/remover transições e consultar a lista acessível. Seleciona
 uma coluna, workflow ou tipo de ticket abre seu cadastro. Os demais campos
 continuam no painel de propriedades. Não há sincronização com Jira nem dados
 operacionais simulados.
+
+### Validador integrado (#127)
+
+**Validar minuta** e **Gerar JSONs** abrem o mesmo painel de diagnóstico e
+usam o mesmo compilador Python, com versão candidata explícita. Validar
+minuta inicia o motor automaticamente quando não há erros locais; o próprio
+resultado canônico pode ser baixado ou aberto no Explore, sem recompilar ou
+publicar. Alterar a versão proposta invalida o resultado. Fechar o painel
+cancela o worker; reabrir avalia a minuta atual.
+
+A pré-validação agrega os erros de estrutura, catálogos, referências,
+proveniência, RACI e fluxo, com navegação para elementos identificados.
+As seções complementares (guias, métodos, glossário, governança, relevância,
+Gestão do Fluxo, apresentação e classificação de operações) passam pelo
+validador de registros e pela materialização canônica. O motor verifica os
+contratos da fonte, perfis, exclusões e renderização; não substitui aceite
+normativo, visual ou publicação. Avisos editoriais não bloqueiam a geração;
+processos históricos sem BPMN detalhado não recebem conexões inventadas.
+O painel agrega diagnósticos locais e mostra o erro canônico quando o
+compilador interrompe a validação; não afirma enumerar todas as falhas
+canônicas subsequentes. Indisponibilidade do runtime não equivale à aprovação.
+
+O teste Node inclui minuta vazia, macroatividade vazia, atividade isolada,
+responsável A ausente, múltiplos diagnósticos e fixture consistente. A suíte
+canônica existente continua verificando RACI, referências, preservação da
+fonte, reabertura e materialização de todas as famílias de registros.

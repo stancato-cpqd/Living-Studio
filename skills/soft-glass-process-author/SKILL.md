@@ -46,3 +46,6 @@ preenchidos, sem operações ou simbologia de criação/atualização. Detalhe
 operações e condições nas orientações e critérios pertinentes. Preserve operações, condições, participação
 contextual na matriz e fichas formais. Não altere a experiência de versões
 anteriores. Para Desenvolver Software consulte `docs/PROCESS_DESENVOLVER_SOFTWARE_CONTEXT.md`.
+
+
+**CI do repositório:** o gate rotineiro usa Chromium desktop em tema claro. A regressão integral (WebKit, mobile e escuro) fica na execução manual/noturna; para aceite de alterações nesses ambientes, solicite a validação correspondente. Reporte o que foi executado, sem equiparar aprovação do pipeline a aceite visual.

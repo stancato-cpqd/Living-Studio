@@ -1,4 +1,5 @@
 self.onmessage=async (event:MessageEvent)=>{
+ let stage='runtime';
  try {
   const {model,version,base,preflight}=event.data;
   const progress=(stage:string)=>{if(!preflight)self.postMessage({progress:stage});};
@@ -17,6 +18,7 @@ self.onmessage=async (event:MessageEvent)=>{
   const snapshot=model.base?await fetch(base+'validator/bases/'+model.base.sha256+'.json').then(r=>{if(!r.ok)throw Error('Fonte integral indisponível');return r.text()}):'null';
   py.globals.set('snapshot_json',snapshot);
   py.globals.set('input_json',JSON.stringify(model));py.globals.set('version',version);
+  stage='canonical';
   progress('Validando e gerando os JSONs…');
   const raw=py.runPython("import sys,json; sys.path.insert(0,'/core'); from materialize import compile_model; json.dumps(compile_model(json.loads(input_json),version,json.loads(snapshot_json)),ensure_ascii=False)");
   const result=JSON.parse(raw);
@@ -27,5 +29,5 @@ self.onmessage=async (event:MessageEvent)=>{
    result.dynamicExplore=JSON.parse(py.runPython("from tools.process_studio.runtime_create import browser_preview; json.dumps(browser_preview(candidate_zip),ensure_ascii=False)"));
   }catch(e){result.warnings.push('Prévia dinâmica indisponível; o ZIP validado inclui a documentação completa. '+String(e));}
   self.postMessage({result});
- }catch(e){self.postMessage({error:String(e)});}
+ }catch(e){self.postMessage({error:String(e),stage});}
 };
