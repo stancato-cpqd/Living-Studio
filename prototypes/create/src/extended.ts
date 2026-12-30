@@ -132,10 +132,10 @@ export function refOptions(p:Official|null,d:Draft,key:string,section:string,fie
  if(key==='classification'&&section!=='artifactDetails')return undefined;
  return enums[key]?.map(id=>({id,name:id}));
 }
-export function validateExtended(d:Draft,p:Official|null){
+export function validateExtended(d:Draft,p:Official|null,onIssue?:(error:unknown,record:{section:string;id:string;name:string})=>void){
  parseDraft(JSON.stringify(d));
  const st=state(d);const has=(section:string,id:string)=>records(p,d,section).some(r=>r.id===id);
- for(const r of st.records){const def=sectionById(r.section);if(!def)throw Error('Tipo de cadastro desconhecido: '+r.section);if(def.fixed&&!original(p,d,r.section).some(x=>x.id===r.id))throw Error('Registro complementar sem entidade correspondente: '+r.id);
+ for(const r of st.records){try{const def=sectionById(r.section);if(!def)throw Error('Tipo de cadastro desconhecido: '+r.section);if(def.fixed&&!original(p,d,r.section).some(x=>x.id===r.id))throw Error('Registro complementar sem entidade correspondente: '+r.id);
   // Check editable references; keep untouched official legacy values intact.
   const source=original(p,d,r.section).find(x=>x.id===r.id);
   const check=(value:Json,key:string,old?:Json)=>{if(value===null||JSON.stringify(value)===JSON.stringify(old))return;const opts=refOptions(p,d,key,r.section,r.fields);if(opts&&(typeof value==='string'||Array.isArray(value)&&value.every(x=>typeof x==='string'))){const list=Array.isArray(value)?value:[value];if(new Set(list).size!==list.length||list.some(v=>v!==''&&!opts.some(o=>o.id===v)))throw Error('Referência inválida em '+r.name+' / '+key);return;}if(Array.isArray(value))value.forEach((v,i)=>check(v,'',Array.isArray(old)?old[i]:undefined));else if(typeof value==='object')Object.entries(value).forEach(([k,v])=>check(v,k,old&&typeof old==='object'&&!Array.isArray(old)?old[k]:undefined));};
@@ -167,8 +167,8 @@ export function validateExtended(d:Draft,p:Official|null){
    if(transitions.some(x=>!states.some(s=>s.id===x.to)||x.from!=='*'&&!states.some(s=>s.id===x.from)))throw Error('Transição de workflow aponta a estado inexistente.');
   }
   if(r.section==='relevance'){for(const [a,b] of [['primaryRoleIds','secondaryRoleIds'],['primaryArtifactIds','secondaryArtifactIds']])if((r.fields[a] as string[]??[]).some(id=>(r.fields[b] as string[]??[]).includes(id)))throw Error('Uma entidade não pode ser principal e secundária simultaneamente.');}
- }
- for(const l of st.links)if(!sectionById(l.section)?.linkable||!has(l.section,l.recordId))throw Error('Associação complementar sem cadastro: '+l.recordId);
+ }catch(e){if(!onIssue)throw e;onIssue(e,r);}}
+ for(const l of st.links)if(!sectionById(l.section)?.linkable||!has(l.section,l.recordId)){const error=Error('Associação complementar sem cadastro: '+l.recordId);if(!onIssue)throw error;onIssue(error,{section:l.section,id:l.recordId,name:l.targetId});}
 }
 export function saveExtended(p:Official|null,d:Draft,r:ExtendedRecord):Draft{
  const prev=state(d).records.find(x=>x.section===r.section&&x.id===r.id);const next={...d,extended:{...state(d),records:[...state(d).records.filter(x=>x.section!==r.section||x.id!==r.id),{...r,fields:{...prev?.fields,...r.fields}}]}};validateExtended(next,p);return next;

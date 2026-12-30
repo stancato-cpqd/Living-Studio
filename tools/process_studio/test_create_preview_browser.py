@@ -217,6 +217,35 @@ class CreatePreviewBrowserTests(unittest.TestCase):
                         self.assertEqual(result,404)
                         banner.get_by_role("link",name="Voltar ao editor").click()
                         expect(page).to_have_url(root)
+                        if width == 1440:
+                            # Both commands use the same gate. A blank draft is editable
+                            # but cannot produce a supposedly validated package.
+                            page.on("dialog", lambda dialog: dialog.accept())
+                            page.locator(".editor-header .command-menu").first.locator("summary").click()
+                            page.get_by_role("button", name="Novo processo", exact=True).click()
+                            page.get_by_role("button", name="Validar minuta", exact=True).click()
+                            validation = page.get_by_role("dialog", name="Validar minuta")
+                            expect(validation.get_by_text("Crie ao menos uma macroatividade.")).to_be_visible()
+                            expect(validation.get_by_role("button", name="Validar novamente")).to_be_disabled()
+                            if screenshots := os.getenv("CREATE_SCREENSHOTS"):
+                                page.screenshot(path=str(Path(screenshots) / "create-validation-errors.png"))
+                            validation.get_by_role("button", name="Fechar").click()
+                            page.get_by_role("button", name="Gerar JSONs", exact=True).click()
+                            generation = page.get_by_role("dialog", name="Gerar JSONs oficiais")
+                            expect(generation.get_by_role("button", name="Gerar e validar pacote")).to_be_disabled()
+                            generation.get_by_role("button", name="Fechar").click()
+                            page.locator(".editor-header .command-menu").first.locator("summary").click()
+                            page.get_by_role("button", name="Processo de teste", exact=True).click()
+                            page.get_by_role("button", name="Validar minuta", exact=True).click()
+                            validation = page.get_by_role("dialog", name="Validar minuta")
+                            expect(validation.get_by_role("heading", name="Pacote candidato validado")).to_be_visible(timeout=120000)
+                            expect(validation.get_by_role("button", name="Baixar ZIP validado")).to_be_enabled()
+                            if screenshots := os.getenv("CREATE_SCREENSHOTS"):
+                                page.screenshot(path=str(Path(screenshots) / "create-validation-success.png"))
+                            validation.get_by_label("Versão proposta").fill("99.12.999999")
+                            expect(validation.get_by_role("button", name="Baixar ZIP validado")).to_have_count(0)
+                            validation.press("Escape")
+                            expect(validation).not_to_be_visible()
                         page.close()
                 finally:
                     browser.close()
@@ -230,3 +259,4 @@ if __name__ == "__main__":
     if len(sys.argv) == 2:
         PUBLISHED_SITE = Path(sys.argv.pop()).resolve()
     unittest.main()
+

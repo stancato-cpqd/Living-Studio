@@ -44,3 +44,38 @@ test('review identifies stable records, moves, removals, links, extended fields 
  assert.ok(reviewChanges(base,setPositions(base,[{id:'c-inicio',x:500,y:-32}]),null).some(c=>c.group==='Apresentação'));
  assert.ok(reviewChanges(base,removeNode(base,'a-registrar'),null).some(c=>c.group==='Fluxo de execução'&&c.type==='remove'));
 });
+
+import {validateDraft,hasErrors,canonicalMessage} from './src/validation.ts';
+import {validationFixture} from './src/validationFixture.ts';
+import {records,saveExtended} from './src/extended.ts';
+test('complete validation reports empty and disconnected drafts without preventing editing',()=>{
+ const empty=validateDraft(null,blank());assert.ok(hasErrors(empty));assert.ok(empty.diagnostics.some(x=>x.code==='empty-process'));
+ const [m,s]=addMacro(blank());assert.ok(validateDraft(null,m).diagnostics.some(x=>x.code==='empty-macro'));
+ const [a]=addActivity(m,s.id);const report=validateDraft(null,a);assert.ok(report.diagnostics.some(x=>x.code==='isolated-node'&&x.severity==='error'));assert.ok(report.model);
+});
+test('complete validation finds new isolated activity and missing A together; fixture stays valid',()=>{
+ const fixture=validationFixture();assert.equal(hasErrors(validateDraft(null,fixture)),false);
+ const [more,sel]=addActivity(fixture,fixture.macros[0].id);const aid=fixture.macros[0].activities[0].id;
+ const detail=records(null,more,'activityDetails').find(r=>r.id===aid);
+ const changed=saveExtended(null,more,{...detail,fields:{...detail.fields,accountable:''}});
+ const report=validateDraft(null,changed);assert.ok(report.diagnostics.some(x=>x.code==='isolated-node'&&x.target?.selection?.id===sel.id));
+ assert.ok(report.diagnostics.some(x=>x.code==='missing-accountable'&&x.target?.selection?.id===aid));assert.ok(hasErrors(report));assert.ok(report.model);
+});
+test('canonical failure has concise actionable message without exposing traceback in summary',()=>{
+ assert.equal(canonicalMessage('PythonError: Traceback (most recent call last):\n  File "/core/materialize.py"\nValueError: informe exatamente um A por atividade'),'informe exatamente um A por atividade');
+});
+test('validator aggregates independent invalid catalog associations and complement records',()=>{
+ const d=validationFixture();
+ const aid=d.macros[0].activities[0].id;
+ const bad={...d,catalogs:{...d.catalogs,links:d.catalogs.links.map(g=>g.targetId===aid&&g.kind==='artifacts'?{...g,items:g.items.map(l=>({...l,detail:{...l.detail,papeis_fluxo:['invalid']}}))}:g)},extended:{...d.extended,records:[...d.extended.records,
+  {section:'flowRelations',id:'bad-relation',name:'Relação inválida',fields:{sourceId:'missing-source',targetId:'missing-target',label:'broken'}},
+  {section:'references',id:'bad-reference',name:'Referência inválida',fields:{artefato_ids:['missing-artifact']}},
+  {section:'relevance',id:aid,name:'Relevância inválida',fields:{primaryRoleIds:['solicitante'],secondaryRoleIds:['solicitante']}}
+ ]}};
+ const result=validateDraft(null,bad)
+ assert.ok(hasErrors(result));assert.equal(result.model,null);
+ assert.ok(result.diagnostics.some(x=>x.code==='catalog-association'&&x.target?.selection?.id===aid));
+ const extended=result.diagnostics.filter(x=>x.code==='extended-record');
+ assert.equal(extended.length,3);assert.ok(extended.some(x=>x.target?.section==='flowRelations'));assert.ok(extended.some(x=>x.target?.section==='references'));assert.ok(extended.some(x=>x.target?.section==='relevance'));
+ assert.throws(()=>parseDraft(JSON.stringify({...bad,id:''})));
+});

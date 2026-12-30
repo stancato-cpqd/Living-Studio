@@ -40,18 +40,18 @@ export function links(p:Official|null,d:Draft,id:string,kind:CatalogType):Catalo
  return [...list,...[...requiredRoles(p,d,id)].filter(([id])=>!list.some(l=>l.entityId===id)).map(([entityId])=>({entityId,description:''}))];
 }
 const contains=(x:unknown,id:string):boolean=>x===id||!!x&&typeof x==='object'&&(Object.hasOwn(x,id)||Object.values(x).some(v=>contains(v,id)));
-export function validateCatalogs(d:Draft,p:Official|null){
+export function validateCatalogs(d:Draft,p:Official|null,onIssue?:(error:unknown,context:{kind:CatalogType;id:string;targetId?:string})=>void){
  parseDraft(JSON.stringify(d));
  const known=Object.fromEntries(catalogTypes.map(k=>[k,new Set(entries(p,d,k).map(r=>r.id))])) as Record<CatalogType,Set<string>>;
  for(const r of state(d).records)if(p&&catalogRows(p,r.kind).some(x=>x.id===r.id))throw Error('ID de catálogo colide com a fonte oficial.');
  if(d.authoring?.removed?.length)for(const m of d.macros)for(const t of [m,...m.activities])for(const k of catalogTypes)for(const l of links(p,d,t.id,k))if(!known[k].has(l.entityId))throw Error('Referência remanescente: '+t.name+' / '+l.entityId);
- for(const group of state(d).links)for(const l of group.items){
+ for(const group of state(d).links)for(const l of group.items){try{
   if(!known[group.kind].has(l.entityId))throw Error('Referência de catálogo inexistente: '+l.entityId);
   if(group.kind==='artifacts'){
    const a=l.detail as Row|undefined;if(!a||a.artefato_id!==l.entityId||!Array.isArray(a.papeis_fluxo)||!a.papeis_fluxo.length||a.papeis_fluxo.some((x:string)=>!['entrada','saida','intermediario','referencia_contextual'].includes(x))||new Set(a.papeis_fluxo).size!==a.papeis_fluxo.length||!Array.isArray(a.ocorrencias)||!a.ocorrencias.length)throw Error('Informe direção e operações do artefato.');
    for(const o of a.ocorrencias){if(!Array.isArray(o.operacoes)||!o.operacoes.length||o.operacoes.some((x:string)=>!['C','A','U','V','P'].includes(x))||new Set(o.operacoes).size!==o.operacoes.length||!Array.isArray(o.por_operacao)||o.por_operacao.length!==o.operacoes.length||o.operacoes.some((x:string)=>o.por_operacao.filter((r:Row)=>r.operacao===x).length!==1))throw Error('Operações e detalhes devem corresponder.');for(const id of [...(o.papel_ids??[]),...o.por_operacao.flatMap((r:Row)=>(r.responsabilidades??[]).map((x:Row)=>x.papel_id))])if(!known.roles.has(id))throw Error('Papel inexistente na operação: '+id);}
   }else if(l.detail!==undefined)throw Error('Detalhe não suportado nesta associação.');
- }
+ }catch(e){if(!onIssue)throw e;onIssue(e,{kind:group.kind,id:l.entityId,targetId:group.targetId});}}
 }
 export function saveRecord(p:Official|null,d:Draft,r:CatalogRecord):Draft{
  if(!r.name.trim()||!r.id.trim())throw Error('Informe nome e ID.');if(p&&catalogRows(p,r.kind).some(x=>x.id===r.id))throw Error('ID pertence ao catálogo oficial.');
