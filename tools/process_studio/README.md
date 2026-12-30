@@ -263,5 +263,10 @@ A camada é desativada por padrão e inicia pausada; mapa e mini Kanban consomem
 o mesmo quadro de estados. A navegação de ticket reutiliza a ficha nativa. O
 quadro foca a atividade mapeada ao clicar em um item. Movimento reduzido,
 ocultação e modais interrompem ou eliminam movimento automático; o usuário
-pode avançar manualmente. A cobertura de cenários (incluindo caminhos
+pode avançar manualmente. O controlador flutuante reserva espaço no mapa e
+o quadro compacto mantém cada coluna individual e na ordem original, com
+larguras limitadas e colunas vazias mais estreitas; o filtro por segmentos
+mantém os níveis selecionados.
+Em áreas estreitas, as colunas quebram linha e o quadro usa rolagem vertical,
+sem exigir rolagem horizontal. A cobertura de cenários (incluindo caminhos
 alternativos) poderá crescer independentemente da definição normativa.

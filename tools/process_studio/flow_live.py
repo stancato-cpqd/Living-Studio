@@ -140,14 +140,33 @@ def markup(reader, projection):
                 '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">'
                 '<path d="M4 4h16v5a3 3 0 0 0 0 6v5H4v-5a3 3 0 0 0 0-6z"/><path d="M9 8h6m-6 4h6m-6 4h4"/></svg></button>')
     layer = f'<div class="flow-live-layer" data-flow-layer data-flow-data="{data}" hidden></div>'
+    def icon(path, cls=""):
+        return (f'<svg class="{cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '
+                f'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{path}"/></svg>')
+
+    levels = {}
+    for board in boards:
+        levels.setdefault(board["level"], board["levelTitle"])
+    level_buttons = '<button type="button" data-flow-level-value="" aria-pressed="true" title="Todos os Flight Levels">Todos</button>'
+    for key, title in levels.items():
+        short = title.split(" — ", 1)[0]
+        level_buttons += (f'<button type="button" data-flow-level-value="{escape(key, quote=True)}" aria-pressed="false" '
+                          f'aria-label="{escape(title, quote=True)}" title="{escape(title, quote=True)}">{escape(short)}</button>')
     dock = ('<section class="flow-live-dock" id="flow-live-dock" data-flow-dock hidden aria-label="Simulação didática do fluxo">'
-            '<div class="flow-live-dock-head"><strong>Fluxo simulado</strong><small>Sem conexão com Jira</small>'
-            '<button type="button" class="theme-button" data-flow-hide aria-label="Ocultar simulação">×</button></div>'
-            '<div class="flow-live-actions"><button class="theme-button" type="button" data-flow-play>Reproduzir</button>'
-            '<button class="theme-button" type="button" data-flow-prev aria-label="Etapa anterior">‹</button>'
-            '<button class="theme-button" type="button" data-flow-next aria-label="Próxima etapa">›</button>'
-            '<button class="theme-button" type="button" data-flow-reset>Reiniciar</button>'
-            '<button class="theme-button" type="button" data-flow-board-toggle aria-pressed="false">Quadro</button>'
-            '<label>Flight Level <select data-flow-level aria-label="Flight Level"><option value="">Todos</option></select></label></div>'
-            '<p data-flow-status role="status"></p><div data-flow-board hidden class="flow-live-board"></div></section>')
+            '<div class="flow-live-controller"><div class="flow-live-toolbar"><div class="flow-live-dock-head">'
+            '<span class="flow-live-dock-icon">' + icon('M3 12h4l3-7 4 14 3-7h4') + '</span>'
+            '<div><strong>Fluxo simulado</strong><small>Sem conexão com Jira</small></div></div>'
+            '<div class="flow-live-transport" role="group" aria-label="Reprodução do cenário">'
+            '<button class="theme-button flow-live-icon-button" type="button" data-flow-reset aria-label="Reiniciar" title="Reiniciar">' + icon('M4 11a8 8 0 1 1 2 6M4 4v7h7') + '</button>'
+            '<button class="theme-button flow-live-icon-button" type="button" data-flow-prev aria-label="Etapa anterior" title="Etapa anterior">' + icon('M18 5l-10 7 10 7zM5 5v14') + '</button>'
+            '<button class="theme-button flow-live-play" type="button" data-flow-play aria-pressed="false" aria-label="Reproduzir" title="Reproduzir">'
+            + icon('M8 5l12 7-12 7z', 'flow-icon-play') + icon('M9 5v14M15 5v14', 'flow-icon-pause') + '<span data-flow-play-label>Reproduzir</span></button>'
+            '<button class="theme-button flow-live-icon-button" type="button" data-flow-next aria-label="Próxima etapa" title="Próxima etapa">' + icon('M6 5l10 7-10 7zM19 5v14') + '</button></div>'
+            '<div class="flow-live-actions"><div class="flow-live-level-segments" data-flow-level role="group" aria-label="Filtrar por Flight Level">' + level_buttons + '</div>'
+            '<button class="theme-button flow-live-board-button" type="button" data-flow-board-toggle aria-pressed="false" aria-controls="flow-live-board" aria-label="Mostrar ou ocultar quadro" title="Mostrar ou ocultar quadro">' + icon('M3 5h18v14H3zM9 5v14M15 5v14') + '</button></div>'
+            '<button type="button" class="theme-button flow-live-icon-button flow-live-close" data-flow-hide aria-label="Ocultar simulação" title="Ocultar simulação">' + icon('M6 6l12 12M18 6L6 18') + '</button></div>'
+            '<div class="flow-live-progress"><span class="flow-live-step" data-flow-step>01 / ' + str(len(demo)) + '</span>'
+            '<progress data-flow-progress aria-label="Progresso do cenário" value="1" max="' + str(len(demo)) + '"></progress>'
+            '<p data-flow-status role="status"></p></div></div>'
+            '<div id="flow-live-board" data-flow-board hidden class="flow-live-board" role="region" aria-label="Quadros sincronizados"></div></section>')
     return controls, layer, dock, dialog

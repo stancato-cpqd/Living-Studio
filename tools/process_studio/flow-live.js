@@ -10,17 +10,16 @@
   const level = dock.querySelector('[data-flow-level]');
   const play = dock.querySelector('[data-flow-play]');
   const status = dock.querySelector('[data-flow-status]');
+  const progress = dock.querySelector('[data-flow-progress]');
+  const playLabel = play.querySelector('[data-flow-play-label]');
+  const step = dock.querySelector('[data-flow-step]');
   const prev = dock.querySelector('[data-flow-prev]');
   const next = dock.querySelector('[data-flow-next]');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const data = JSON.parse(layer.dataset.flowData);
   const links = new Map([...home.querySelectorAll('[data-flow-type]')].map(a => [a.dataset.flowType, a]));
   const nodes = new Map();
-  let index = 0, selected = '', timer = null, running = false, visible = false;
-  for (const board of data.boards) {
-    if ([...level.options].some(o => o.value === board.level)) continue;
-    level.add(new Option(board.levelTitle, board.level));
-  }
+  let index = 0, selected = '', selectedLevel = '', timer = null, running = false, visible = false;
   function node(tag, cls, value) {
     const el = document.createElement(tag);
     if (cls) el.className = cls;
@@ -37,7 +36,7 @@
   }
   function render() {
     const frame = data.frames[index];
-    const tickets = frame.tickets.filter(t => !level.value || t.level === level.value);
+    const tickets = frame.tickets.filter(t => !selectedLevel || t.level === selectedLevel);
     const keep = new Set(tickets.map(t => t.id));
     const slots = new Map();
     for (const [id, el] of nodes) if (!keep.has(id)) { el.remove(); nodes.delete(id); }
@@ -57,20 +56,30 @@
       el.style.left = Math.min(94, Math.max(6, point.x + dx * 11)) + '%';
       el.style.top = Math.min(94, Math.max(4, point.y + Math.floor(slot / 2) * 7)) + '%';
     }
-    const focused = boardView.contains(document.activeElement) ? document.activeElement.dataset.ticket : null;
-    const scrolls = new Map([...boardView.querySelectorAll('[data-board-columns]')].map(el => [el.dataset.boardColumns, el.scrollLeft]));
+    const focused = boardView.contains(document.activeElement) ? document.activeElement : null;
+    const focusId = focused?.dataset.ticket;
+    const boardScroll = boardView.scrollTop;
     boardView.replaceChildren();
     if (!boardView.hidden) {
-      for (const board of data.boards.filter(b => !level.value || b.level === level.value)) {
+      for (const board of data.boards.filter(b => !selectedLevel || b.level === selectedLevel)) {
         const section = node('section', 'flow-live-kanban');
-        section.append(node('h3', '', board.levelTitle + ' · ' + board.title));
+        section.dataset.level = board.level;
+        const head = node('div', 'flow-live-kanban-head');
+        head.append(node('h3', '', board.levelTitle), node('span', '', board.title));
+        const boardTickets = tickets.filter(t => t.board === board.id);
+        head.append(node('small', 'flow-live-board-count', boardTickets.length + (boardTickets.length === 1 ? ' ticket' : ' tickets')));
+        section.append(head);
         const cols = node('div', 'flow-live-kanban-cols');
         cols.dataset.boardColumns = board.id;
         for (const column of board.columns) {
+          const cards = boardTickets.filter(t => t.column === column.id);
           const box = node('div', 'flow-live-kanban-col');
+          box.classList.toggle('is-empty', cards.length === 0);
           box.dataset.column = column.id;
-          const cards = tickets.filter(t => t.board === board.id && t.column === column.id);
-          box.append(node('h4', '', column.title + ' · ' + cards.length));
+          box.title = column.title;
+          const heading = node('h4', '');
+          heading.append(node('span', '', column.title), node('small', 'flow-live-column-count', String(cards.length)));
+          box.append(heading);
           for (const t of cards) {
             const button = node('button', 'flow-live-board-ticket');
             button.type = 'button';
@@ -87,7 +96,6 @@
         }
         section.append(cols);
         boardView.append(section);
-        cols.scrollLeft = scrolls.get(board.id) || 0;
       }
       const aux = tickets.filter(t => !t.board);
       if (aux.length) {
@@ -101,11 +109,15 @@
         }
         boardView.append(outside);
       }
+      boardView.scrollTop = boardScroll;
       if (focused && document.activeElement === document.body) {
-        [...boardView.querySelectorAll('[data-ticket]')].find(el => el.dataset.ticket === focused)?.focus({preventScroll:true});
+        const target = focusId ? [...boardView.querySelectorAll('[data-ticket]')].find(el => el.dataset.ticket === focusId) : null;
+        (target || boardToggle).focus({preventScroll:true});
       }
     }
-    status.textContent = (index + 1) + ' / ' + data.frames.length + ' · ' + frame.label;
+    progress.value = index + 1;
+    step.textContent = String(index + 1).padStart(2, '0') + ' / ' + data.frames.length;
+    status.textContent = frame.label;
     prev.disabled = index === 0;
     next.disabled = index === data.frames.length - 1;
     if (next.disabled) pause();
@@ -113,7 +125,8 @@
   function pause() {
     running = false;
     clearTimeout(timer); timer = null;
-    play.textContent = 'Reproduzir';
+    playLabel.textContent = 'Reproduzir';
+    play.setAttribute('aria-label', 'Reproduzir'); play.title = 'Reproduzir';
     play.setAttribute('aria-pressed', 'false');
   }
   function schedule() {
@@ -141,7 +154,7 @@
   play.addEventListener('click', () => {
     if (running) { pause(); return; }
     if (index === data.frames.length - 1) { index = 0; render(); }
-    running = true; play.textContent = 'Pausar'; play.setAttribute('aria-pressed', 'true'); schedule();
+    running = true; playLabel.textContent = 'Pausar'; play.setAttribute('aria-label', 'Pausar'); play.title = 'Pausar'; play.setAttribute('aria-pressed', 'true'); schedule();
   });
   prev.addEventListener('click', () => { pause(); if (index > 0) { index--; render(); } });
   next.addEventListener('click', () => { pause(); if (index < data.frames.length - 1) { index++; render(); } });
@@ -151,7 +164,13 @@
     boardToggle.setAttribute('aria-pressed', String(!boardView.hidden));
     render();
   });
-  level.addEventListener('change', render);
+  level.addEventListener('click', event => {
+    const button = event.target.closest('[data-flow-level-value]');
+    if (!button) return;
+    selectedLevel = button.dataset.flowLevelValue;
+    for (const item of level.querySelectorAll('[data-flow-level-value]')) item.setAttribute('aria-pressed', String(item === button));
+    render();
+  });
   layer.addEventListener('click', event => {
     const ticket = event.target.closest('[data-ticket]');
     if (!ticket) return;

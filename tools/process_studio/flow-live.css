@@ -44,31 +44,124 @@
 .flow-live-ticket small, .flow-live-board-ticket small { font-size: .72em; color: var(--sg-secondary); }
 .flow-live-ticket.is-selected, .flow-live-board-ticket.is-selected { outline: 2px solid var(--sg-primary); outline-offset: 1px; }
 .flow-live-ticket:focus-visible, .flow-live-board-ticket:focus-visible { outline: 3px solid var(--sg-primary); z-index: 1; }
-.flow-live-dock { margin: 8px; padding: 10px; border: 1px solid var(--sg-border); border-radius: 12px; background: var(--sg-surface); box-shadow: 0 5px 18px #0002; }
-.flow-live-dock-head { display: flex; align-items: center; gap: 8px; }
-.flow-live-dock-head small { color: var(--sg-secondary); font-size: .75rem; flex: 1; }
-.flow-live-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 5px; }
-.flow-live-actions button, .flow-live-dock-head button { min-height: 32px; padding: 4px 9px; font-size: .82rem; }
-.flow-live-actions label { font-size: .75rem; }
-.flow-live-actions select { font: inherit; background: var(--sg-surface); color: var(--sg-text); border: 1px solid var(--sg-border); border-radius: 6px; padding: 5px; max-width: 100%; }
-.flow-live-dock p { margin: 6px 0 0; font-size: .8rem; color: var(--sg-secondary); }
-.flow-live-board { max-height: 260px; overflow: auto; margin-top: 8px; display: grid; gap: 8px; }
-.flow-live-kanban h3 { font-size: .85rem; margin: 0 0 4px; }
-.flow-live-kanban-cols { display: flex; gap: 6px; overflow: auto; padding: 3px; }
-.flow-live-kanban-col { flex: 1 0 126px; background: var(--sg-canvas); border-radius: 8px; padding: 6px; min-height: 55px; }
-.flow-live-kanban-col h4 { font-size: .75rem; margin: 0 0 5px; }
-.flow-live-board-ticket { width: 100%; font-size: .75rem; margin-block: 4px; }
-.flow-live-aux-list { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.flow-live-aux-list > strong { font-size: .8rem; }
-.flow-live-aux-list .flow-live-board-ticket { width: auto; }
+/* A floating controller with a reserved map area instead of covering the stations. */
+.playbook-home .map-panel:has(.flow-live-dock:not([hidden])) {
+  background: radial-gradient(ellipse at center, #2a1057, #0e0622 80%);
+}
+html[data-sg-theme="light"] .playbook-home .map-panel:has(.flow-live-dock:not([hidden])) {
+  background: radial-gradient(ellipse at center, #faf7ff, #e4dcf3 85%);
+}
+/* A compact media-style controller and a separate glass board. */
+.flow-live-dock {
+  container: flow-dock / inline-size;
+  position: relative; z-index: 6; min-width: 0; box-sizing: border-box;
+  width: calc(100% - 24px); max-width: 1180px; margin: -10px auto 12px;
+  color: var(--sg-text);
+  --flow-glass: color-mix(in srgb, var(--sg-surface) 88%, transparent);
+  --flow-player: #7951cb;
+}
+.flow-live-dock:has(.flow-live-board[hidden]) { max-width: 830px; }
+.flow-live-controller, .flow-live-board {
+  border: 1px solid color-mix(in srgb, var(--sg-border) 76%, transparent);
+  background: var(--flow-glass); backdrop-filter: blur(22px) saturate(145%);
+  box-shadow: 0 10px 30px #10082833, inset 0 1px 0 #ffffff45;
+}
+.flow-live-controller { position: relative; border-radius: 25px; padding: 10px 14px 9px; }
+.flow-live-toolbar { display: grid; grid-template-columns: minmax(122px, 1fr) auto minmax(188px, 1fr); align-items: center; gap: 8px 12px; padding-inline-end: 34px; }
+.flow-live-dock-head { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.flow-live-dock-head strong { display: block; font-size: .88rem; letter-spacing: -.025em; line-height: 1.2; }
+.flow-live-dock-head small { display: block; color: var(--sg-secondary); font-size: .65rem; margin-top: 3px; }
+.flow-live-dock-icon { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 12px;
+  color: var(--sg-primary); background: color-mix(in srgb, var(--sg-primary) 10%, transparent); }
+.flow-live-dock svg { width: 18px; height: 18px; flex: none; }
+.flow-live-dock-icon svg { width: 20px; height: 20px; }
+.flow-live-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 6px; min-width: 0; }
+.flow-live-transport { display: flex; gap: 3px; align-items: center; justify-content: center; }
+.flow-live-dock .theme-button, .flow-live-level-segments button {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 0;
+  min-height: 36px; padding: 0 8px; font: inherit; font-size: .73rem; font-weight: 650;
+  color: var(--sg-secondary); border: 0; border-radius: 50%; background: transparent; cursor: pointer;
+}
+.flow-live-dock .theme-button:hover:not(:disabled), .flow-live-level-segments button:hover { background: color-mix(in srgb, var(--sg-primary) 10%, transparent); color: var(--sg-text); }
+.flow-live-dock .theme-button:focus-visible, .flow-live-level-segments button:focus-visible { outline: 2px solid var(--sg-primary); outline-offset: 2px; }
+.flow-live-dock .theme-button:disabled { opacity: .32; cursor: default; }
+.flow-live-dock .flow-live-icon-button { width: 36px; padding: 0; }
+.flow-live-dock .flow-live-play { position: relative; width: 43px; height: 43px; padding: 0; margin-inline: 3px;
+  color: #fff; background: linear-gradient(145deg, #8969df, #6041b6); box-shadow: 0 4px 10px #7951cb50, inset 0 1px 0 #ffffff45; }
+.flow-live-dock .flow-live-play:hover:not(:disabled) { background: linear-gradient(145deg, #9979eb, #6846c4); color: #fff; }
+.flow-live-play svg { width: 20px; height: 20px; }
+.flow-live-play .flow-icon-play { fill: currentColor; stroke-width: 1; }
+.flow-live-play [data-flow-play-label] { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
+.flow-live-play .flow-icon-pause, .flow-live-play[aria-pressed="true"] .flow-icon-play { display: none; }
+.flow-live-play[aria-pressed="true"] .flow-icon-pause { display: block; }
+.flow-live-level-segments { display: inline-flex; flex-wrap: wrap; gap: 2px; align-items: center; padding: 3px;
+  background: color-mix(in srgb, var(--sg-canvas) 80%, transparent); border-radius: 999px; }
+.flow-live-level-segments button { min-height: 28px; border-radius: 999px; padding: 0 8px; font-size: .7rem; }
+.flow-live-level-segments button[aria-pressed="true"] { background: var(--sg-surface); color: var(--sg-text); box-shadow: 0 1px 5px #10082822; }
+.flow-live-dock .flow-live-board-button { width: 37px; padding: 0; }
+.flow-live-dock .flow-live-board-button[aria-pressed="true"] { color: var(--sg-primary); background: color-mix(in srgb, var(--sg-primary) 13%, transparent); }
+.flow-live-close { position: absolute; inset: 13px 10px auto auto; }
+.flow-live-progress { display: grid; grid-template-columns: auto minmax(48px, 120px) minmax(0, 1fr); align-items: center; gap: 9px; margin: 6px 2px 0; }
+.flow-live-step { color: var(--sg-text); font: 600 .69rem var(--font-mono); white-space: nowrap; }
+.flow-live-progress progress { width: 100%; height: 4px; overflow: hidden; border: 0; border-radius: 999px; appearance: none; background: var(--sg-border); accent-color: var(--flow-player); }
+.flow-live-progress progress::-webkit-progress-bar { background: var(--sg-border); border-radius: 999px; }
+.flow-live-progress progress::-webkit-progress-value { background: var(--flow-player); border-radius: 999px; }
+.flow-live-progress progress::-moz-progress-bar { background: var(--flow-player); border-radius: 999px; }
+.flow-live-progress p { margin: 0; font-size: .74rem; color: var(--sg-secondary); overflow-wrap: anywhere; }
+/* Preserve every individual status column. Width is bounded; only occupied columns get extra room. */
+.flow-live-board { max-block-size: min(43dvh, 395px); overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
+  scrollbar-width: thin; margin-top: 7px; margin-inline: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 8px 11px; border-radius: 18px; }
+.flow-live-kanban { --board-tint: #8968bd; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+.flow-live-kanban[data-level="fl2"] { --board-tint: #5886c0; }
+.flow-live-kanban[data-level="fl1"] { --board-tint: #3c9e85; }
+.flow-live-kanban-head { min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 8px; padding-inline-start: 6px; border-inline-start: 3px solid var(--board-tint); }
+.flow-live-kanban h3 { font-size: .72rem; font-weight: 750; margin: 0; overflow-wrap: anywhere; }
+.flow-live-kanban-head > span { font-size: .67rem; line-height: 1.2; color: var(--sg-secondary); overflow-wrap: anywhere; }
+.flow-live-board-count { font-size: .65rem; color: var(--sg-secondary); font-weight: 650; margin-inline-start: auto; }
+.flow-live-kanban-cols { display: flex; flex-wrap: wrap; align-items: stretch; gap: 4px; min-width: 0; }
+.flow-live-kanban-col { flex: 1 1 132px; min-width: min(112px, 100%); max-width: min(170px, 100%); min-height: 68px;
+  background: color-mix(in srgb, var(--sg-surface) 87%, transparent); border: 1px solid color-mix(in srgb, var(--board-tint) 35%, var(--sg-border));
+  border-radius: 8px; padding: 4px; box-sizing: border-box; }
+.flow-live-kanban-col h4 { display: flex; align-items: flex-start; justify-content: space-between; gap: 3px; font-size: .69rem; line-height: 1.15; margin: 0 1px 4px; overflow-wrap: anywhere; }
+.flow-live-column-count { flex: none; display: grid; place-items: center; min-width: 15px; height: 15px; border-radius: 5px; color: var(--sg-text); background: color-mix(in srgb, var(--board-tint) 18%, var(--sg-surface)); font-size: .63rem; }
+.flow-live-kanban-col.is-empty { flex: 1 1 60px; min-width: min(56px, 100%); max-width: min(106px, 100%);
+  background: color-mix(in srgb, var(--sg-canvas) 58%, transparent); border-color: color-mix(in srgb, var(--sg-border) 70%, transparent); }
+.flow-live-kanban-col.is-empty h4 { flex-direction: column; gap: 4px; color: var(--sg-secondary); font-weight: 550; font-size: .66rem; }
+.flow-live-kanban-col.is-empty h4 > span { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal; hyphens: auto; }
+.flow-live-kanban-col.is-empty .flow-live-column-count { color: var(--sg-secondary); background: transparent; border: 1px solid var(--sg-border); }
+.flow-live-board-ticket { width: 100%; max-width: 164px; font-size: .76rem; margin: 0; padding: 4px 6px; gap: 1px; border-radius: 7px; box-shadow: 0 2px 6px #0001; box-sizing: border-box; }
+.flow-live-board-ticket + .flow-live-board-ticket { margin-top: 4px; }
+.flow-live-board-ticket strong { font-weight: 650; }
+.flow-live-aux-list { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; padding: 2px 1px; min-width: 0; }
+.flow-live-aux-list > strong { font-size: .7rem; color: var(--sg-secondary); }
+.flow-live-aux-list .flow-live-board-ticket { width: auto; max-width: min(164px, 100%); margin: 0; }
+@container flow-dock (max-width: 650px) {
+  .flow-live-toolbar { grid-template-columns: minmax(0, 1fr) auto; gap: 5px 6px; }
+  .flow-live-actions { grid-column: 1 / -1; justify-content: center; }
+  .flow-live-progress { grid-template-columns: auto minmax(35px, 80px) minmax(0, 1fr); }
+  .flow-live-kanban-col { flex-basis: 126px; }
+}
+@container flow-dock (max-width: 320px) {
+  .flow-live-toolbar { grid-template-columns: minmax(0, 1fr); }
+  .flow-live-progress { grid-template-columns: auto 1fr; }
+  .flow-live-progress p { grid-column: 1 / -1; }
+}
 @media (prefers-reduced-motion: reduce) { .flow-live-ticket { transition: none; } }
-@media (max-width: 680px) { .flow-live-level { padding: 10px; } .flow-live-columns li { flex-basis: 90px; } .flow-live-board { max-height: 220px; } }
-.playbook-home .map-panel:has(.flow-live-dock:not([hidden])) .map-controls { z-index: 8; }
-.playbook-home .map-panel:has(.flow-live-dock:not([hidden])) .map-viewport { height: 43svh; min-height: 250px; }
+@media (max-width: 680px) {
+  .flow-live-level { padding: 10px; }
+  .flow-live-columns li { flex-basis: 90px; }
+  .flow-live-dock { width: calc(100% - 16px); }
+  .flow-live-controller { border-radius: 20px; padding: 8px 10px; }
+  .flow-live-board { padding: 7px; }
+  .flow-live-board { max-block-size: 35dvh; }
+}
+.playbook-home .map-panel:has(.flow-live-dock:not([hidden])) .map-controls { z-index: 5; max-block-size: min(344px, 38svh); overflow-y: auto; scrollbar-width: none; }
+.playbook-home .map-panel:has(.flow-live-dock:not([hidden])) .map-viewport { height: 40svh; min-height: 220px; }
 @media (min-width: 840px) {
   .playbook-home .map-layout .map-panel:has(.flow-live-dock:not([hidden])) { display: flex; flex-direction: column; }
   .playbook-home .map-layout .map-panel:has(.flow-live-dock:not([hidden])) .map-viewport { flex: 1 1 0; block-size: auto; min-block-size: 0; }
   .playbook-home .flow-live-dock { flex: 0 0 auto; }
+  .playbook-home .map-layout:has([data-map-selection]:not([hidden])) .flow-live-board { max-block-size: min(32dvh, 300px); }
 }
 .flow-live-new { animation: flow-ticket-arrive .4s ease-out both; }
 @keyframes flow-ticket-arrive { from { opacity: 0; scale: .76; } to { opacity: 1; scale: 1; } }
