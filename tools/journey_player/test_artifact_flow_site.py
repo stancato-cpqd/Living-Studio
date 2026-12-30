@@ -397,8 +397,11 @@ def verify(site, current_only=False, desktop_only=False):
                                     capture("ART-039-" + tab.get_attribute("aria-controls"), fiche)
                                 fiche.locator('[data-entity-close]').click()
                             gallery.locator('[data-library-close]').click()
-                        experience = json.loads(Path("process-content/experience.json").read_text())
-                        selection = experience["profiles"][experience["revisions"][newest.name]]["essentialInputs"]
+                        source_root = Path("process-content") if current_only else historical_root() / "process-content"
+                        experience = json.loads((source_root / "experience.json").read_text())
+                        profile = experience["profiles"][experience["revisions"][newest.name]]
+                        selection = profile["essentialInputs"]
+                        inline = profile.get("inlineSecondary", False)
                         expected_outputs = {
                             "D.1": {"ART-011", "ART-050"},
                             "D.2": {"ART-003", "ART-006", "ART-012"},
@@ -411,8 +414,8 @@ def verify(site, current_only=False, desktop_only=False):
                             assert all(not selection[a] for a in ("A.2", "A.3", "A.4"))
                             assert page.locator('[data-search-activity="A.5"]').count() == 0
                         # The current source is bound to the published flow catalog.
-                        binding = json.loads((Path("process-content/flow-management") / f"{newest.name}.json").read_text())
-                        catalog = json.loads((Path("process-content/flow-management/catalogs") / f'{binding["catalogId"]}.json').read_text())
+                        binding = json.loads((source_root / "flow-management" / f"{newest.name}.json").read_text())
+                        catalog = json.loads((source_root / "flow-management/catalogs" / f'{binding["catalogId"]}.json').read_text())
                         entities = {row["id"]: row for row in catalog["entities"]}
                         contexts = {}
                         for row in catalog["contexts"]:
@@ -488,7 +491,7 @@ def verify(site, current_only=False, desktop_only=False):
                             section = page.locator(f'[data-search-activity="{aid}"]')
                             section.locator(":scope > details > summary").click()
                             ids = "links=>links.map(a=>a.href.split('/').pop().replace('.html',''))"
-                            assert section.locator(".artifact-input-link").evaluate_all(ids) == inputs, aid
+                            assert section.locator(".artifact-input-link:visible").evaluate_all(ids) == inputs, aid
                             if aid in expected_outputs:
                                 assert set(section.locator(".artifact-result-link").evaluate_all(ids)) == expected_outputs[aid]
                             if newest.name == "26.12.22" and macro == "A":
@@ -515,7 +518,7 @@ def verify(site, current_only=False, desktop_only=False):
                             assert section.locator("details[data-activity-more]").count() == 0
                             assert section.locator(".artifact-action.action-updated").count() == 0
                             if aid in expected_outputs:
-                                assert section.locator('[data-map-role="AN"]').count() == 0
+                                assert section.locator('[data-map-role="AN"]:visible').count() == 0
                                 capture("discovery-2020-" + aid, section)
                             elif newest.name in {"26.12.21", "26.12.22"} or aid in {"A.1", "S.2", "S.4", "S.5", "I.4", "V.2", "V.3", "V.5", "R.4", "R.5"}:
                                 capture("leitura-essencial-" + aid, section)
@@ -536,7 +539,7 @@ def verify(site, current_only=False, desktop_only=False):
                                 if aid in {"V.1", "V.5", "R.3"}:
                                     assert section.locator('[data-map-role="DEV"]').count() == 1
                                 if aid == "R.5":
-                                    assert section.locator('[data-map-role="IMP"]').count() == 0
+                                    assert section.locator('[data-map-role="IMP"]:visible').count() == 0
                                 if aid == "V.5":
                                     assert {"ART-029", "ART-032"} <= set(inputs)
                             if newest.name in {"26.12.21", "26.12.22"} and aid == "P.4":
@@ -574,7 +577,7 @@ def verify(site, current_only=False, desktop_only=False):
                             assert section.locator(".activity-artifact-guidance").count() == 0
                             verify_flow(section.locator("details.flow-disclosure"), contexts.get(aid, set()), aid,
                                         screenshot=aid in {"D.1", "D.3", "D.4", "A.2", "P.4", "S.1", "I.1", "V.3", "R.5"})
-                            if aid == "D.4":
+                            if aid == "D.4" and not inline:
                                 other = section.locator("details.phase-subsection").filter(
                                     has=page.get_by_text("Demais artefatos", exact=True))
                                 other.locator(":scope > summary").click()
@@ -585,6 +588,34 @@ def verify(site, current_only=False, desktop_only=False):
                                 capture("tooltip-artefato-complementar")
                                 page.keyboard.press("Escape")
                                 other.locator(":scope > summary").click()
+                            if inline:
+                                expect(section.locator(".phase-focused-results")).not_to_contain_text("Demais artefatos")
+                                assert section.locator('.artifact-context-link').count() == 0
+                                expect(section.locator(".phase-focused-results > h4")).to_have_text("Saídas")
+                                # Real interaction in a case with all three independent groups,
+                                # plus the release-package example that motivated the change.
+                                if aid in {"P.2", "R.5"}:
+                                    for button in section.locator("[data-inline-more]").all():
+                                        items = button.locator("xpath=..").locator("xpath=..") if button.locator("xpath=..").evaluate(
+                                            "e => e.matches('li.inline-more-item')") else button.locator("xpath=..")
+                                        secondary = items.locator(":scope > [data-inline-secondary]")
+                                        assert secondary.count() > 0
+                                        assert all(not item.is_visible() for item in secondary.all())
+                                        expect(button).to_have_attribute("aria-expanded", "false")
+                                        other_buttons = section.locator("[data-inline-more]").all()
+                                        button.click()
+                                        expect(button).to_have_text("− Menos")
+                                        expect(button).to_have_attribute("aria-expanded", "true")
+                                        assert all(item.is_visible() for item in secondary.all())
+                                        assert sum(b.get_attribute("aria-expanded") == "true" for b in other_buttons) == 1
+                                        assert items.evaluate("e => e.scrollWidth <= e.clientWidth + 1")
+                                        if aid == "R.5" and button.get_attribute("data-inline-more") == "inputs":
+                                            assert {"ART-030", "ART-031", "ART-045"} <= set(
+                                                secondary.locator(".artifact-input-link").evaluate_all(ids))
+                                        capture("inline-" + aid + "-" + button.get_attribute("data-inline-more"), items)
+                                        button.click()
+                                        expect(button).to_have_attribute("aria-expanded", "false")
+                                        assert all(not item.is_visible() for item in secondary.all())
                             section.locator(":scope > details > summary").click()
                         assert not errors, errors
                     page.close()
@@ -594,4 +625,5 @@ def verify(site, current_only=False, desktop_only=False):
 
 if __name__ == "__main__":
     verify(Path(sys.argv[1]).resolve(), "--current-only" in sys.argv, "--desktop-only" in sys.argv)
+
 

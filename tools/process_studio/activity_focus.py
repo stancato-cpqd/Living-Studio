@@ -108,3 +108,44 @@ def activity_focus(activity, artifacts, roles, relevance=None, *, limit=3, polic
         "other_inputs": [key for key in inputs if key not in main_inputs],
         "other_artifacts": [key for key in artifact_ids if kinds[key] == "reference"],
     }
+
+
+
+def inline_activity_groups(activity, artifacts, roles, relevance, focus, accountable=None):
+    """Display only directional, normal-flow secondary links; leave formal data intact.
+
+    Keep the audited essential inputs and normal creations exactly as approved.
+    Secondary relevance is necessary for supplementary consumption/transformation.
+    Publishing existing package contents does not create or transform them.
+    """
+    secondary_artifacts = set(relevance.get("artifacts", {}).get("secondary", ()))
+    role_groups = relevance.get("roles", {})
+    primary_roles = list(dict.fromkeys(([accountable] if accountable else []) +
+                                       list(role_groups.get("primary", ()))))
+    visible = set(focus["inputs"] + focus["results"])
+    extra_inputs, extra_results, normal_roles = [], [], set()
+    aid = activity["id"]
+    for flow in activity.get("fluxo_artefatos", ()):
+        key = flow["artefato_id"]
+        operations = [op for interaction in artifacts[key].get("interacoes", ())
+                      if interaction["atividade_id"] == aid
+                      for occurrence in interaction.get("ocorrencias", ())
+                      for op in occurrence.get("por_operacao", ())
+                      if op.get("fluxo_operacao", "normal") == "normal"]
+        codes = {op["operacao"] for op in operations}
+        normal_roles.update(r["papel_id"] for op in operations for r in op.get("responsabilidades", ()))
+        if key in visible or not codes:
+            continue
+        directions = set(flow.get("papeis_fluxo", ()))
+        if "entrada" in directions and codes == {"P"}:
+            # Existing documentation/SBOM that may accompany publication.
+            extra_inputs.append(key)
+        elif key in secondary_artifacts:
+            if "saida" in directions and "A" in codes:
+                extra_results.append(key)
+            elif "entrada" in directions and "saida" not in directions and codes & {"U", "V", "A"}:
+                extra_inputs.append(key)
+    secondary_roles = [rid for rid in role_groups.get("secondary", ())
+                       if rid in normal_roles and rid in roles and rid not in primary_roles]
+    return {"inputs": list(dict.fromkeys(extra_inputs)), "results": list(dict.fromkeys(extra_results)),
+            "primary_roles": primary_roles, "secondary_roles": secondary_roles}

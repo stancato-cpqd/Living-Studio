@@ -37,6 +37,8 @@ def validate_experience(model, profile):
             if set(policy.get(kind, ())) - set(focus[kind] + focus["other_" + kind]):
                 fail(f"{key}: {kind} devem referenciar vínculos formais da direção correspondente")
 
+    if profile.get("inlineSecondary") and not profile.get("essentialOnly"):
+        fail("inlineSecondary exige essentialOnly")
     essential_inputs = profile.get("essentialInputs")
     if essential_inputs is not None:
         if not profile.get("essentialOnly"):
@@ -64,4 +66,6 @@ def validate_experience(model, profile):
                     asset_path(LIBRARY, character["body"].rsplit("/", 1)[0] + "/" + policy[state])
     return {"activityFocus": profile.get("activityFocus", {}), "mascots": mascots, "essentialOnly": profile.get("essentialOnly", False),
             "essentialResultReuse": profile.get("essentialResultReuse", False),
+            **({"inlineSecondary": True} if profile.get("inlineSecondary") else {}),
             **({"essentialInputs": essential_inputs} if essential_inputs is not None else {})}
+

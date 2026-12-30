@@ -27,6 +27,7 @@
         }
       },
       "essentialOnly": true,
+      "inlineSecondary": true,
       "essentialInputs": {
         "D.1": [
           "ART-002"
@@ -187,3 +188,4 @@
     }
   }
 }
+

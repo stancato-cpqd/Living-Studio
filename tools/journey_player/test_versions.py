@@ -557,6 +557,7 @@ def assert_role_hierarchy(page):
         link.evaluate("""node => {
           for (let parent = node.parentElement; parent; parent = parent.parentElement)
             if (parent.tagName === 'DETAILS') parent.open = true;
+          if (node.matches('[data-inline-secondary]')) window.LivingInlineSecondary?.reveal(node);
         }""")
         link.scroll_into_view_if_needed()
         role = link.get_attribute("data-map-role")
@@ -1138,4 +1139,5 @@ if __name__=="__main__":
             verify(args.site.resolve(), args.engine, args.theme, args.current_only, args.desktop_only)
     finally:
         faulthandler.cancel_dump_traceback_later()
+
 

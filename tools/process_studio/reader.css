@@ -481,3 +481,29 @@ html[data-sg-theme] .compact-badge .artifact-action-alternative {
 }
 .enabler-badge > span { color: var(--sg-text); font-weight: 650; min-width: 0; overflow-wrap: anywhere; }
 .enabler-badge:hover > span { text-decoration: underline; }
+
+
+/* One sequence for essential items, the disclosure and secondary items.
+   The hidden attribute must win over the inline-flex badge declarations. */
+[data-inline-secondary][hidden] { display: none !important; }
+.inline-more-item { list-style: none; display: flex; align-items: center; padding: 0; margin: 0; }
+.inline-more {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; max-width: 100%; padding: 4px 8px;
+  border: 0; border-radius: var(--radius-control); background: transparent;
+  color: var(--sg-secondary); line-height: 1.3;
+  font-family: inherit; font-size: .875rem; font-weight: 600;
+  cursor: pointer; white-space: nowrap;
+}
+.inline-more:hover { color: var(--sg-primary); }
+.inline-more:focus-visible { outline: 2px solid var(--sg-primary); outline-offset: 2px; }
+.artifact-flow:has(> .inline-more-item), .inline-role-list {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  padding-inline-start: 0; min-width: 0;
+}
+.inline-role-list > li { list-style: none; margin: 0; max-width: 100%; }
+.inline-role-list > li > a {
+  display: inline-flex; align-items: center; gap: 4px; min-height: 32px;
+  padding: 4px 9px; border: 1px solid var(--sg-border);
+  border-radius: 7px; overflow-wrap: anywhere; max-width: 100%;
+}

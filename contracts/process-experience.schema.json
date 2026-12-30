@@ -109,6 +109,10 @@
           "essentialOnly": {
             "type": "boolean"
           },
+          "inlineSecondary": {
+            "type": "boolean",
+            "description": "Show pertinent secondary roles and directional artifacts inline in the essential reading profile."
+          },
           "essentialInputs": {
             "type": "object",
             "description": "Explicit audited activity inputs for essentialOnly; an empty list intentionally displays no standalone inputs.",
@@ -145,3 +149,4 @@
     }
   }
 }
+
