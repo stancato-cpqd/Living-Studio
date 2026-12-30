@@ -1,6 +1,6 @@
 # Piloto editorial de Desenvolver Software
 
-Proposta para revisão na [issue #133](https://github.com/stancato-cpqd/Living-Studio/issues/133), com amostras da [versão vigente 26.12.16](../process-content/26.12.16/process.json). As propostas abaixo são exemplos para os responsáveis pelo processo avaliarem antes da revisão integral.
+Proposta para revisão na [issue #133](https://github.com/stancato-cpqd/Living-Studio/issues/133), com amostras da [versão então vigente 26.12.16](https://github.com/stancato-cpqd/Living-Studio/blob/220fff7530dcf0e4a42cb3b2ec21274b485a7b64/process-content/26.12.16/process.json). As propostas abaixo são exemplos para os responsáveis pelo processo avaliarem antes da revisão integral.
 
 ## Amostras para revisão
 

@@ -489,6 +489,8 @@ def verify_bmad(browser, site, themes):
     thread.start()
     try:
         for version in ("26.12.15", "26.12.16", "26.12.18"):
+            if not (site / "processes/cpqd-desenvolver-software" / version / "index.html").is_file():
+                continue
             index = f"http://127.0.0.1:{server.server_port}/processes/cpqd-desenvolver-software/{version}/index.html"
             for theme in themes:
                 for width in (390, 1440):
@@ -817,7 +819,7 @@ def verify(site, engine='both', selected_theme=None, current_only=False):
     with sync_playwright() as pw:
         journeys = sorted((site/"journeys").glob("*.html"))
         versions = sorted((site/"processes").glob("*/*/historico.html"))
-        assert journeys and versions
+        assert versions
         selected_versions = versions
         if current_only:
             registry = json.loads(Path("process-content/releases.json").read_text(encoding="utf-8"))
@@ -826,7 +828,7 @@ def verify(site, engine='both', selected_theme=None, current_only=False):
             selected_versions = [current]
         if engine in ('both', 'chromium'):
             browser = pw.chromium.launch()
-            if not current_only:
+            if not current_only and len(versions) > 1:
                 verify_bmad(browser, site, themes)
             for theme in themes:
                 if not current_only and len(versions) > 1:
@@ -902,7 +904,7 @@ def verify(site, engine='both', selected_theme=None, current_only=False):
 
         if engine in ('both', 'webkit'):
             browser = pw.webkit.launch()
-            if not current_only:
+            if not current_only and len(versions) > 1:
                 verify_bmad(browser, site, themes)
             for theme in themes:
                 if not current_only and len(versions) > 1:
@@ -942,9 +944,16 @@ if __name__=="__main__":
     parser.add_argument('--engine', choices=('both', 'chromium', 'webkit'), default='both')
     parser.add_argument('--theme', choices=('light', 'dark'))
     parser.add_argument('--current-only', action='store_true')
+    parser.add_argument('--historical-bmad-only', action='store_true')
     args = parser.parse_args()
     faulthandler.dump_traceback_later(60, repeat=True)
     try:
-        verify(args.site.resolve(), args.engine, args.theme, args.current_only)
+        if args.historical_bmad_only:
+            with sync_playwright() as pw:
+                for engine in ("chromium", "webkit"):
+                    with getattr(pw, engine).launch() as browser:
+                        verify_bmad(browser, args.site.resolve(), ("light", "dark"))
+        else:
+            verify(args.site.resolve(), args.engine, args.theme, args.current_only)
     finally:
         faulthandler.cancel_dump_traceback_later()

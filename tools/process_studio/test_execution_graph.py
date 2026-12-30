@@ -1,4 +1,5 @@
 """Versioned execution semantics, independent of the illustrated map."""
+from tools.process_studio.historical_fixture import historical_root
 import copy
 import json
 import unittest
@@ -12,7 +13,7 @@ from tools.process_studio.releases import Registry
 from tools.process_studio.bpmn import BPMN
 
 ROOT = Path(__file__).resolve().parents[2]
-VERSION = ROOT / "process-content" / "26.12.13"
+VERSION = historical_root() / "process-content" / "26.12.13"
 
 
 class ExecutionGraphTests(unittest.TestCase):
@@ -120,7 +121,7 @@ class ConditionalFlowReviewTests(unittest.TestCase):
         from tools.process_studio.operation_flows import apply_operation_flows
         from tools.process_studio.relevance import validate_relevance
         from tools.process_studio.flow_management import attach_flow_management
-        root = ROOT / "process-content"
+        root = historical_root() / "process-content"
         cls.previous = json.loads((root / "26.12.18/process.json").read_text())["catalogo"]
         model, _ = read_process(root / "26.12.19/process.json")
         cls.reader = ProcessReader(model, root / "26.12.19/map.json")

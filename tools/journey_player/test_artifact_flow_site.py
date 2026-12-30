@@ -6,27 +6,33 @@ import sys
 from playwright.sync_api import sync_playwright, expect
 
 
-def verify(site):
-    registry = json.loads(Path("process-content/releases.json").read_text())
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from tools.process_studio.historical_fixture import historical_root
+
+
+def verify(site, current_only=False):
+    registry = json.loads((Path("process-content/releases.json") if current_only else historical_root() / "process-content/releases.json").read_text())
     process = site / "processes" / registry["processId"].lower()
     newest = process / registry["currentVersion"]
-    # Keep the original badge/overflow contract under its historical revision.
-    current = process / "26.12.19"
-    # Verify the exact approved wording of the selected formal version, not a
-    # historical literal: editorial revisions may change the text, not the rule.
-    formal = json.loads((Path("process-content") / current.name / "process.json").read_text(encoding="utf8"))
-    prd = next(row for row in formal["catalogo"]["artefatos"] if row["id"] == "ART-004")
-    d1 = next(row for row in prd["interacoes"] if row["atividade_id"] == "D.1")
-    prd_create = next(row for row in d1["ocorrencias"]
-                      if any(op["operacao"] == "C" for op in row["por_operacao"]))
-    prd_condition = next(op["condicao"] for op in prd_create["por_operacao"] if op["operacao"] == "C")
-    prd_context = prd_create["contexto"]
-    defect = next(row for row in formal["catalogo"]["artefatos"] if row["id"] == "ART-040")
-    defect_d1 = next((row for row in defect["interacoes"] if row["atividade_id"] == "D.1"), None)
-    historical_exceptions = process / "26.12.18"
-    historical = process / "26.12.15"
     journey_pages = sorted((site / "journeys").glob("*.html"))
-    assert journey_pages
+    if not current_only:
+        # Keep the original badge/overflow contract under its historical revision.
+        current = process / "26.12.19"
+        # Verify the exact approved wording of the selected formal version, not a
+        # historical literal: editorial revisions may change the text, not the rule.
+        formal = json.loads(((historical_root() / "process-content") / current.name / "process.json").read_text(encoding="utf8"))
+        prd = next(row for row in formal["catalogo"]["artefatos"] if row["id"] == "ART-004")
+        d1 = next(row for row in prd["interacoes"] if row["atividade_id"] == "D.1")
+        prd_create = next(row for row in d1["ocorrencias"]
+                          if any(op["operacao"] == "C" for op in row["por_operacao"]))
+        prd_condition = next(op["condicao"] for op in prd_create["por_operacao"] if op["operacao"] == "C")
+        prd_context = prd_create["contexto"]
+        defect = next(row for row in formal["catalogo"]["artefatos"] if row["id"] == "ART-040")
+        defect_d1 = next((row for row in defect["interacoes"] if row["atividade_id"] == "D.1"), None)
+        historical_exceptions = process / "26.12.18"
+        historical = process / "26.12.15"
+        journey_pages = sorted((site / "journeys").glob("*.html"))
+        assert journey_pages
     with sync_playwright() as pw:
         for engine in ("chromium", "webkit"):
             executable = os.getenv("CHROMIUM_PATH") if engine == "chromium" else None
@@ -37,11 +43,6 @@ def verify(site):
                                             color_scheme=theme, reduced_motion="reduce", has_touch=width<500)
                     errors = []
                     page.on("pageerror", lambda e: errors.append(str(e)))
-                    page.goto((current / "index.html").resolve().as_uri() + "?skipTour=1")
-                    assert page.locator("html").get_attribute("data-sg-theme") == theme
-                    page.locator('.playbook-phases [data-map-select="D"]').click()
-                    section = page.locator('[data-station-detail="D"] .phase-activity').first
-                    section.locator(":scope > details > summary").click()
                     def capture(name, locator=None):
                         directory = os.getenv("PROCESS_BADGE_SCREENSHOTS")
                         if not directory:
@@ -54,49 +55,6 @@ def verify(site):
                         else:
                             locator.screenshot(path=str(target), animations="disabled")
 
-                    # The regression is geometric, not just semantic: compare the
-                    # input header icon to the result header at each real viewport.
-                    input_header = section.locator(".phase-focused-inputs > h4")
-                    result_header = section.locator(".phase-focused-results > h4")
-                    for header in (input_header, result_header):
-                        icon = header.locator("svg")
-                        assert icon.evaluate("""e => {
-                          const r=e.getBoundingClientRect(), s=getComputedStyle(e);
-                          return r.width===18 && r.height===18 && s.fill==='none' && s.stroke!=='none';
-                        }""")
-                    assert abs(input_header.bounding_box()["x"] - result_header.bounding_box()["x"]) < 1
-                    assert section.locator(".phase-focused-results .artifact-flow").first.evaluate(
-                        "e=>getComputedStyle(e).flexWrap==='wrap'")
-                    assert section.locator(".phase-focused-results .compact-badge.is-created").count() >= 1
-                    assert section.locator(".phase-focused-inputs .compact-badge.is-created").count() == 0
-                    assert section.locator(".phase-focused-results .compact-badge").evaluate_all(
-                        """rows=>rows.every(e=>e.scrollWidth<=e.clientWidth+1 && getComputedStyle(e).marginTop==='0px')""")
-                    assert section.locator(".enabler-badge").first.is_visible()
-                    capture("atividade-D1", section)
-                    # D.4 has both complementary lists. Exercise the actual
-                    # pointer/touch controls independently at every viewport.
-                    example = page.locator('[data-search-activity="D.4"]')
-                    example.locator(":scope > details > summary").click()
-                    capture("atividade-D4", example)
-                    for kind in ("inputs", "results"):
-                        group = example.locator(f'details[data-activity-more="{kind}"]')
-                        summary = group.locator(":scope > summary")
-                        content = group.locator(":scope > .artifact-flow")
-                        other = example.locator(f'details[data-activity-more]:not([data-activity-more="{kind}"])')
-                        expect(content).not_to_be_visible()
-                        summary.tap() if width < 500 else summary.click()
-                        expect(content).to_be_visible()
-                        assert not other.evaluate("e => e.open")
-                        assert group.evaluate("e => e.scrollWidth <= e.clientWidth + 1")
-                        summary.tap() if width < 500 else summary.click()
-                        expect(content).not_to_be_visible()
-                    example.locator(":scope > details > summary").click()
-                    summary = section.locator(":scope > details > details.phase-subsection > summary").filter(has_text="Aplicabilidade")
-                    assert abs(summary.bounding_box()["x"] - result_header.bounding_box()["x"]) < 1
-                    assert abs(summary.locator("svg").bounding_box()["x"] - result_header.locator("svg").bounding_box()["x"]) < 1
-                    assert section.locator(".artifact-result-link").evaluate_all(
-                        "links=>links.every(e=>e.dataset.badgeContext && !e.closest('li').querySelector('.artifact-actions'))")
-                    normal = section.locator('.artifact-result-link[href$="ART-004.html"]')
                     def open_context(link):
                         if width < 500:
                             link.tap()
@@ -108,241 +66,292 @@ def verify(site):
                         expect(tooltip).to_be_visible()
                         return tooltip
 
-                    # Ticket badges use the same accessible context and fiche navigation.
-                    ticket_section = section.locator("details.flow-disclosure")
-                    if ticket_section.count():
-                        ticket_section.locator("summary").click()
-                        ticket = ticket_section.locator("a.flow-ticket-badge").first
-                        expect(ticket).to_be_visible()
-                        expect(ticket_section.locator(".flow-ticket-list")).to_have_css("flex-wrap", "wrap")
-                        name = ticket.locator("span").inner_text()
-                        capture("tickets-atividade-D1", ticket_section)
-                        tooltip = open_context(ticket)
-                        expect(tooltip).to_contain_text("D.1")
-                        capture("tooltip-ticket")
-                        if width < 500:
-                            ticket.tap()
-                        else:
-                            ticket.press("Enter")
-                        ticket_dialog = page.locator("[data-entity-dialog]")
-                        expect(ticket_dialog.locator("[data-entity-title]")).to_have_text(name)
-                        capture("ficha-ticket", ticket_dialog)
-                        ticket_dialog.locator("[data-entity-close]").click()
-                        expect(ticket).to_be_focused()
-                        ticket_section.locator("summary").click()
+                    if not current_only:
+                        page.goto((current / "index.html").resolve().as_uri() + "?skipTour=1")
+                        assert page.locator("html").get_attribute("data-sg-theme") == theme
+                        page.locator('.playbook-phases [data-map-select="D"]').click()
+                        section = page.locator('[data-station-detail="D"] .phase-activity').first
+                        section.locator(":scope > details > summary").click()
 
-                    tooltip = open_context(normal)
-                    expect(tooltip).to_contain_text("Criar")
-                    expect(tooltip).to_contain_text(prd_condition)
-                    capture("tooltip-resultado")
-                    page.keyboard.press("Escape")
-                    expect(tooltip).not_to_be_visible()
-                    if os.getenv("PROCESS_BADGE_SCREENSHOTS"):
-                        example = page.locator('[data-search-activity="D.3"]')
+                        # The regression is geometric, not just semantic: compare the
+                        # input header icon to the result header at each real viewport.
+                        input_header = section.locator(".phase-focused-inputs > h4")
+                        result_header = section.locator(".phase-focused-results > h4")
+                        for header in (input_header, result_header):
+                            icon = header.locator("svg")
+                            assert icon.evaluate("""e => {
+                              const r=e.getBoundingClientRect(), s=getComputedStyle(e);
+                              return r.width===18 && r.height===18 && s.fill==='none' && s.stroke!=='none';
+                            }""")
+                        assert abs(input_header.bounding_box()["x"] - result_header.bounding_box()["x"]) < 1
+                        assert section.locator(".phase-focused-results .artifact-flow").first.evaluate(
+                            "e=>getComputedStyle(e).flexWrap==='wrap'")
+                        assert section.locator(".phase-focused-results .compact-badge.is-created").count() >= 1
+                        assert section.locator(".phase-focused-inputs .compact-badge.is-created").count() == 0
+                        assert section.locator(".phase-focused-results .compact-badge").evaluate_all(
+                            """rows=>rows.every(e=>e.scrollWidth<=e.clientWidth+1 && getComputedStyle(e).marginTop==='0px')""")
+                        assert section.locator(".enabler-badge").first.is_visible()
+                        capture("atividade-D1", section)
+                        # D.4 has both complementary lists. Exercise the actual
+                        # pointer/touch controls independently at every viewport.
+                        example = page.locator('[data-search-activity="D.4"]')
                         example.locator(":scope > details > summary").click()
-                        capture("atividade-D3", example)
-                        experiment = example.locator('.artifact-result-link[href$="ART-006.html"]')
-                        expect(experiment.locator("span")).to_have_text("Experimento")
-                        tooltip = open_context(experiment)
-                        for action in ("Criar", "Atualizar", "Validar"):
-                            expect(tooltip).to_contain_text(action)
-                        capture("tooltip-experimento")
-                        page.keyboard.press("Escape")
+                        capture("atividade-D4", example)
+                        for kind in ("inputs", "results"):
+                            group = example.locator(f'details[data-activity-more="{kind}"]')
+                            summary = group.locator(":scope > summary")
+                            content = group.locator(":scope > .artifact-flow")
+                            other = example.locator(f'details[data-activity-more]:not([data-activity-more="{kind}"])')
+                            expect(content).not_to_be_visible()
+                            summary.tap() if width < 500 else summary.click()
+                            expect(content).to_be_visible()
+                            assert not other.evaluate("e => e.open")
+                            assert group.evaluate("e => e.scrollWidth <= e.clientWidth + 1")
+                            summary.tap() if width < 500 else summary.click()
+                            expect(content).not_to_be_visible()
                         example.locator(":scope > details > summary").click()
+                        summary = section.locator(":scope > details > details.phase-subsection > summary").filter(has_text="Aplicabilidade")
+                        assert abs(summary.bounding_box()["x"] - result_header.bounding_box()["x"]) < 1
+                        assert abs(summary.locator("svg").bounding_box()["x"] - result_header.locator("svg").bounding_box()["x"]) < 1
+                        assert section.locator(".artifact-result-link").evaluate_all(
+                            "links=>links.every(e=>e.dataset.badgeContext && !e.closest('li').querySelector('.artifact-actions'))")
+                        normal = section.locator('.artifact-result-link[href$="ART-004.html"]')
 
-                    def check_badge(badge, branch):
-                        assert badge.is_visible()
-                        assert badge.locator("svg").count() == int(branch)
-                        assert badge.evaluate("e=>getComputedStyle(e).borderStyle") == (
-                            "none" if not branch else "dashed")
-                        if width < 500: badge.tap()
-                        else: badge.focus(); page.keyboard.press("Enter")
-                        dialog = page.locator("dialog.artifact-condition-dialog")
-                        assert dialog.is_visible()
-                        assert ("Fluxo alternativo" in dialog.inner_text()) == branch
-                        assert dialog.evaluate("e=>{const r=e.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight}")
-                        dialog.get_by_role("button", name="Fechar").click()
-                        dialog.wait_for(state="hidden")
-                        assert badge.evaluate("e=>e===document.activeElement")
-                    assert not section.locator(".artifact-action-alternative").count()
-                    if defect_d1 is not None:
-                        # Normal applicability is not an alternative process route.
-                        # The formal D.1 update condition must be exposed on the
-                        # result tooltip, including when in the complementary list.
-                        expect(section.locator(".exception-rules").get_by_role("link", name="Defeito")).to_have_count(0)
-                        defect_result = section.locator('.artifact-result-link[href$="ART-040.html"]')
-                        if not defect_result.is_visible():
-                            defect_result.locator('xpath=ancestor::details[@data-activity-more="results"]/summary').click()
-                        tooltip = open_context(defect_result)
-                        expect(tooltip).to_contain_text("Atualizar")
-                        expect(tooltip).to_contain_text("Quando aplicável")
-                        for occurrence in defect_d1["ocorrencias"]:
-                            for operation in occurrence["por_operacao"]:
-                                if operation["operacao"] == "A":
-                                    expect(tooltip).to_contain_text(operation["condicao"])
-                        expect(tooltip).not_to_contain_text("Fluxo alternativo")
+                        # Ticket badges use the same accessible context and fiche navigation.
+                        ticket_section = section.locator("details.flow-disclosure")
+                        if ticket_section.count():
+                            ticket_section.locator("summary").click()
+                            ticket = ticket_section.locator("a.flow-ticket-badge").first
+                            expect(ticket).to_be_visible()
+                            expect(ticket_section.locator(".flow-ticket-list")).to_have_css("flex-wrap", "wrap")
+                            name = ticket.locator("span").inner_text()
+                            capture("tickets-atividade-D1", ticket_section)
+                            tooltip = open_context(ticket)
+                            expect(tooltip).to_contain_text("D.1")
+                            capture("tooltip-ticket")
+                            if width < 500:
+                                ticket.tap()
+                            else:
+                                ticket.press("Enter")
+                            ticket_dialog = page.locator("[data-entity-dialog]")
+                            expect(ticket_dialog.locator("[data-entity-title]")).to_have_text(name)
+                            capture("ficha-ticket", ticket_dialog)
+                            ticket_dialog.locator("[data-entity-close]").click()
+                            expect(ticket).to_be_focused()
+                            ticket_section.locator("summary").click()
+
+                        tooltip = open_context(normal)
+                        expect(tooltip).to_contain_text("Criar")
+                        expect(tooltip).to_contain_text(prd_condition)
+                        capture("tooltip-resultado")
                         page.keyboard.press("Escape")
                         expect(tooltip).not_to_be_visible()
-                    else:
-                        section.get_by_text("Regras de exceção", exact=True).click()
-                        expect(section.locator(".exception-rules").get_by_role("link", name="Defeito").first).to_be_visible()
-                    assert page.locator('[data-station-detail="D"] .phase-records').count() == 0
-                    assert section.locator('[data-map-role="AN"]').count() == 0
-                    assert section.locator(".artifact-result-link").count() >= 1
-                    input_link = section.locator('.phase-focused-inputs .artifact-input-link[href$="ART-001.html"]')
-                    assert input_link.is_visible()
-                    assert section.locator(".phase-focused-inputs .artifact-action").count() == 0
-                    assert input_link.get_attribute("data-badge-context")
-                    if width < 500:
-                        input_link.tap()
-                    else:
-                        input_link.scroll_into_view_if_needed()
-                        page.mouse.move(0, 0)
-                        input_link.hover()
-                    tooltip = page.get_by_role("tooltip")
-                    expect(tooltip).to_be_visible()
-                    expect(tooltip).to_contain_text("Quando aplicável")
-                    capture("tooltip-entrada")
-                    page.keyboard.press("Escape")
-                    assert not tooltip.is_visible()
-                    enabler = section.locator(".enabler-badge").first
-                    if width < 500:
-                        enabler.tap()
-                    else:
-                        enabler.scroll_into_view_if_needed()
-                        page.mouse.move(0, 0)
-                        enabler.hover()
-                    expect(tooltip).to_be_visible()
-                    expect(tooltip).to_contain_text(enabler.inner_text().strip())
-                    capture("tooltip-habilitador")
-                    page.keyboard.press("Escape")
-                    assert not tooltip.is_visible()
-                    # Role actions are readable directly in the contextual activity.
-                    role_dialog = page.locator('[data-entity-dialog]')
-                    section.locator('[data-map-role="RS"]').click()
-                    assert role_dialog.is_visible()
-                    profile = role_dialog.locator('[data-map-role-detail="RS"]')
-                    assert profile.is_visible()
-                    assert profile.locator('[data-role-activity-detail="D.1"]').evaluate("e=>e.open")
-                    result = profile.locator('[data-role-activity-detail="D.1"]')
-                    expect(profile.get_by_role("heading", name="Responsabilidades por atividade")).to_be_visible()
-                    expect(result.locator(".role-activity-contexts")).to_contain_text(prd_context)
-                    expect(result.locator(".role-activity-contexts")).to_contain_text(prd_condition)
-                    expect(result.locator(".role-activity-contexts")).to_contain_text("Executa · Criar")
-                    expect(result.locator(".role-activity-contexts")).to_contain_text("Condição")
-                    assert result.locator("[data-responsibility], [data-badge-context]").count() == 0
-                    expect(profile.get_by_text("Contribuições em artefatos", exact=True)).to_be_visible()
-                    capture("ficha-papel", result)
-                    operation = result.locator('a[href$="ART-004.html"]').first
-                    origin = section.locator('[data-map-role="RS"]')
-                    operation.press("Enter")
-                    expect(role_dialog.locator('[data-entity-title]')).to_have_text("PRD")
-                    expect(role_dialog.locator('[aria-current="page"]')).to_have_text("PRD")
-                    assert page.locator("dialog[open]").count() == 1
-                    expect(role_dialog.get_by_role("button", name="Fechar ficha")).to_be_visible()
-                    capture("fichas-percurso")
-                    role_dialog.locator('[data-entity-back]').click()
-                    expect(operation).to_be_focused()
-                    operation.press("Enter")
-                    expect(role_dialog.locator('[data-entity-title]')).to_have_text("PRD")
-                    role_dialog.locator("[data-entity-close]").click()
-                    expect(origin).to_be_focused()
-                    assert section.locator(":scope > details").evaluate("node => node.open")
+                        if os.getenv("PROCESS_BADGE_SCREENSHOTS"):
+                            example = page.locator('[data-search-activity="D.3"]')
+                            example.locator(":scope > details > summary").click()
+                            capture("atividade-D3", example)
+                            experiment = example.locator('.artifact-result-link[href$="ART-006.html"]')
+                            expect(experiment.locator("span")).to_have_text("Experimento")
+                            tooltip = open_context(experiment)
+                            for action in ("Criar", "Atualizar", "Validar"):
+                                expect(tooltip).to_contain_text(action)
+                            capture("tooltip-experimento")
+                            page.keyboard.press("Escape")
+                            example.locator(":scope > details > summary").click()
 
-                    # A formal artifact is never the Jira ticket representing it.
-                    opportunity = section.locator('a.artifact-result-link[href$="ART-002.html"]').first
-                    expect(opportunity).to_contain_text("Oportunidade")
-                    expect(opportunity.locator("svg")).to_have_class("artifact-kind-icon kind-registro")
-                    for artifact_id, ticket_id, text in (
-                        ("ART-002", "initiative", "Oportunidade"),
-                        ("ART-005", "solution", "sem ticket próprio"),
-                        ("ART-006", "subtask", "subtarefa de"),
-                        ("ART-040", "defect", "subtarefa de"),
-                    ):
-                        page.goto((current / f"artefatos/{artifact_id}.html").resolve().as_uri())
-                        mapping = page.locator(".focus-profile .flow-context").filter(has_text="Representação no Jira")
-                        expect(mapping.locator(f'a.flow-ticket-badge[href$="{ticket_id}.html"]')).to_be_visible()
-                        expect(page.locator("main")).to_contain_text(text)
-                        capture("representacao-" + artifact_id, mapping)
+                        def check_badge(badge, branch):
+                            assert badge.is_visible()
+                            assert badge.locator("svg").count() == int(branch)
+                            assert badge.evaluate("e=>getComputedStyle(e).borderStyle") == (
+                                "none" if not branch else "dashed")
+                            if width < 500: badge.tap()
+                            else: badge.focus(); page.keyboard.press("Enter")
+                            dialog = page.locator("dialog.artifact-condition-dialog")
+                            assert dialog.is_visible()
+                            assert ("Fluxo alternativo" in dialog.inner_text()) == branch
+                            assert dialog.evaluate("e=>{const r=e.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight}")
+                            dialog.get_by_role("button", name="Fechar").click()
+                            dialog.wait_for(state="hidden")
+                            assert badge.evaluate("e=>e===document.activeElement")
+                        assert not section.locator(".artifact-action-alternative").count()
+                        if defect_d1 is not None:
+                            # Normal applicability is not an alternative process route.
+                            # The formal D.1 update condition must be exposed on the
+                            # result tooltip, including when in the complementary list.
+                            expect(section.locator(".exception-rules").get_by_role("link", name="Defeito")).to_have_count(0)
+                            defect_result = section.locator('.artifact-result-link[href$="ART-040.html"]')
+                            if not defect_result.is_visible():
+                                defect_result.locator('xpath=ancestor::details[@data-activity-more="results"]/summary').click()
+                            tooltip = open_context(defect_result)
+                            expect(tooltip).to_contain_text("Atualizar")
+                            expect(tooltip).to_contain_text("Quando aplicável")
+                            for occurrence in defect_d1["ocorrencias"]:
+                                for operation in occurrence["por_operacao"]:
+                                    if operation["operacao"] == "A":
+                                        expect(tooltip).to_contain_text(operation["condicao"])
+                            expect(tooltip).not_to_contain_text("Fluxo alternativo")
+                            page.keyboard.press("Escape")
+                            expect(tooltip).not_to_be_visible()
+                        else:
+                            section.get_by_text("Regras de exceção", exact=True).click()
+                            expect(section.locator(".exception-rules").get_by_role("link", name="Defeito").first).to_be_visible()
+                        assert page.locator('[data-station-detail="D"] .phase-records').count() == 0
+                        assert section.locator('[data-map-role="AN"]').count() == 0
+                        assert section.locator(".artifact-result-link").count() >= 1
+                        input_link = section.locator('.phase-focused-inputs .artifact-input-link[href$="ART-001.html"]')
+                        assert input_link.is_visible()
+                        assert section.locator(".phase-focused-inputs .artifact-action").count() == 0
+                        assert input_link.get_attribute("data-badge-context")
+                        if width < 500:
+                            input_link.tap()
+                        else:
+                            input_link.scroll_into_view_if_needed()
+                            page.mouse.move(0, 0)
+                            input_link.hover()
+                        tooltip = page.get_by_role("tooltip")
+                        expect(tooltip).to_be_visible()
+                        expect(tooltip).to_contain_text("Quando aplicável")
+                        capture("tooltip-entrada")
+                        page.keyboard.press("Escape")
+                        assert not tooltip.is_visible()
+                        enabler = section.locator(".enabler-badge").first
+                        if width < 500:
+                            enabler.tap()
+                        else:
+                            enabler.scroll_into_view_if_needed()
+                            page.mouse.move(0, 0)
+                            enabler.hover()
+                        expect(tooltip).to_be_visible()
+                        expect(tooltip).to_contain_text(enabler.inner_text().strip())
+                        capture("tooltip-habilitador")
+                        page.keyboard.press("Escape")
+                        assert not tooltip.is_visible()
+                        # Role actions are readable directly in the contextual activity.
+                        role_dialog = page.locator('[data-entity-dialog]')
+                        section.locator('[data-map-role="RS"]').click()
+                        assert role_dialog.is_visible()
+                        profile = role_dialog.locator('[data-map-role-detail="RS"]')
+                        assert profile.is_visible()
+                        assert profile.locator('[data-role-activity-detail="D.1"]').evaluate("e=>e.open")
+                        result = profile.locator('[data-role-activity-detail="D.1"]')
+                        expect(profile.get_by_role("heading", name="Responsabilidades por atividade")).to_be_visible()
+                        expect(result.locator(".role-activity-contexts")).to_contain_text(prd_context)
+                        expect(result.locator(".role-activity-contexts")).to_contain_text(prd_condition)
+                        expect(result.locator(".role-activity-contexts")).to_contain_text("Executa · Criar")
+                        expect(result.locator(".role-activity-contexts")).to_contain_text("Condição")
+                        assert result.locator("[data-responsibility], [data-badge-context]").count() == 0
+                        expect(profile.get_by_text("Contribuições em artefatos", exact=True)).to_be_visible()
+                        capture("ficha-papel", result)
+                        operation = result.locator('a[href$="ART-004.html"]').first
+                        origin = section.locator('[data-map-role="RS"]')
+                        operation.press("Enter")
+                        expect(role_dialog.locator('[data-entity-title]')).to_have_text("PRD")
+                        expect(role_dialog.locator('[aria-current="page"]')).to_have_text("PRD")
+                        assert page.locator("dialog[open]").count() == 1
+                        expect(role_dialog.get_by_role("button", name="Fechar ficha")).to_be_visible()
+                        capture("fichas-percurso")
+                        role_dialog.locator('[data-entity-back]').click()
+                        expect(operation).to_be_focused()
+                        operation.press("Enter")
+                        expect(role_dialog.locator('[data-entity-title]')).to_have_text("PRD")
+                        role_dialog.locator("[data-entity-close]").click()
+                        expect(origin).to_be_focused()
+                        assert section.locator(":scope > details").evaluate("node => node.open")
+
+                        # A formal artifact is never the Jira ticket representing it.
+                        opportunity = section.locator('a.artifact-result-link[href$="ART-002.html"]').first
+                        expect(opportunity).to_contain_text("Oportunidade")
+                        expect(opportunity.locator("svg")).to_have_class("artifact-kind-icon kind-registro")
+                        for artifact_id, ticket_id, text in (
+                            ("ART-002", "initiative", "Oportunidade"),
+                            ("ART-005", "solution", "sem ticket próprio"),
+                            ("ART-006", "subtask", "subtarefa de"),
+                            ("ART-040", "defect", "subtarefa de"),
+                        ):
+                            page.goto((current / f"artefatos/{artifact_id}.html").resolve().as_uri())
+                            mapping = page.locator(".focus-profile .flow-context").filter(has_text="Representação no Jira")
+                            expect(mapping.locator(f'a.flow-ticket-badge[href$="{ticket_id}.html"]')).to_be_visible()
+                            expect(page.locator("main")).to_contain_text(text)
+                            capture("representacao-" + artifact_id, mapping)
+                            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
+
+                        # The artifact fiche exposes only the real responsible roles per producing
+                        # activity; consultation is available in the collapsed complete record.
+                        page.goto((current / "artefatos/ART-004.html").resolve().as_uri())
+                        main = page.locator(".focus-profile")
+                        assert main.locator("[data-result-activity]").count() == 4
+                        d4 = main.locator('[data-result-activity="D.4"]')
+                        assert d4.locator('[data-map-role="RS"]').count() == 1
+                        assert d4.locator('[data-map-role="AN"]').count() == 0
+                        assert main.locator('[data-result-activity="A.1"]').count() == 0
+                        assert main.locator('[data-input-activity="A.1"]').is_visible()
+                        capture("ficha-artefato", d4)
+                        d4.locator('[data-map-role="RS"]').click()
+                        page.wait_for_url("**/papeis/RS.html")
+                        profile = page.locator(".map-role-content")
+                        phase = profile.locator('[data-role-macro-detail="D"]')
+                        phase.locator(":scope > summary").click()
+                        activity = phase.locator('[data-role-activity-detail="D.4"]')
+                        activity.locator(":scope > summary").click()
+                        back_to_artifact = activity.locator('a[href$="ART-004.html"]').first
+                        assert back_to_artifact.is_visible()
+                        back_to_artifact.click()
+                        page.wait_for_url("**/artefatos/ART-004.html")
+                        main = page.locator(".focus-profile")
+                        more = main.locator(":scope > details")
+                        assert not more.evaluate("e=>e.open")
+                        more.locator(":scope > summary").click()
+                        complete = more.get_by_text("Vínculos e participações completos", exact=True)
+                        complete.click()
+                        assert more.locator(".action-consulted").first.is_visible()
                         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
 
-                    # The artifact fiche exposes only the real responsible roles per producing
-                    # activity; consultation is available in the collapsed complete record.
-                    page.goto((current / "artefatos/ART-004.html").resolve().as_uri())
-                    main = page.locator(".focus-profile")
-                    assert main.locator("[data-result-activity]").count() == 4
-                    d4 = main.locator('[data-result-activity="D.4"]')
-                    assert d4.locator('[data-map-role="RS"]').count() == 1
-                    assert d4.locator('[data-map-role="AN"]').count() == 0
-                    assert main.locator('[data-result-activity="A.1"]').count() == 0
-                    assert main.locator('[data-input-activity="A.1"]').is_visible()
-                    capture("ficha-artefato", d4)
-                    d4.locator('[data-map-role="RS"]').click()
-                    page.wait_for_url("**/papeis/RS.html")
-                    profile = page.locator(".map-role-content")
-                    phase = profile.locator('[data-role-macro-detail="D"]')
-                    phase.locator(":scope > summary").click()
-                    activity = phase.locator('[data-role-activity-detail="D.4"]')
-                    activity.locator(":scope > summary").click()
-                    back_to_artifact = activity.locator('a[href$="ART-004.html"]').first
-                    assert back_to_artifact.is_visible()
-                    back_to_artifact.click()
-                    page.wait_for_url("**/artefatos/ART-004.html")
-                    main = page.locator(".focus-profile")
-                    more = main.locator(":scope > details")
-                    assert not more.evaluate("e=>e.open")
-                    more.locator(":scope > summary").click()
-                    complete = more.get_by_text("Vínculos e participações completos", exact=True)
-                    complete.click()
-                    assert more.locator(".action-consulted").first.is_visible()
-                    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
-
-                    # The same profile includes collaboration and its exact wording.
-                    page.goto((current / "papeis/AN.html").resolve().as_uri())
-                    phase = page.locator('[data-role-macro-detail="D"]')
-                    phase.locator(":scope > summary").click()
-                    collaboration = phase.locator('[data-role-activity-detail="D.1"]')
-                    collaboration.locator(":scope > summary").click()
-                    expect(collaboration).to_contain_text("Colabora · Criar")
-                    expect(collaboration).to_contain_text("Ajuda a descrever o problema")
-                    # The previously published revision still shows its original
-                    # exception rules; the revision 19 migration must not erase them.
-                    page.goto((historical_exceptions / "index.html").resolve().as_uri() + "?skipTour=1")
-                    page.locator('.playbook-phases [data-map-select="D"]').click()
-                    section = page.locator('[data-station-detail="D"] .phase-activity').first
-                    section.locator(":scope > details > summary").click()
-                    section.get_by_text("Regras de exceção", exact=True).click()
-                    expect(section.locator(".exception-rules").get_by_role("link", name="Defeito").first).to_be_visible()
-                    page.goto((historical / "index.html").resolve().as_uri() + "?skipTour=1")
-                    page.locator('.playbook-phases [data-map-select="D"]').click()
-                    section = page.locator('[data-station-detail="D"] .phase-activity').first
-                    section.locator(":scope > details > summary").click()
-                    alternate = section.locator('button[data-operation-title="Item de Desenvolvimento · Consultado"]')
-                    alternate.evaluate("e=>{for(let p=e.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true}")
-                    check_badge(alternate, True)
-                    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
-                    assert not errors, errors
-                    # Every journey remains playable and its artifact surface opens, in all combinations.
-                    for path in journey_pages:
-                        errors.clear()
-                        page.goto(path.resolve().as_uri() + "?skipTour=1")
-                        assert page.locator("html").get_attribute("data-sg-theme") == theme, path
-                        assert page.locator(".studio-global-bar").is_visible(), path
-                        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1"), path
-                        page.locator("#openArtifacts").click()
-                        trace = page.locator("#artifactTraceView")
-                        if trace.count():
-                            assert trace.is_visible()
-                            assert trace.locator("[data-trace-instance] .artifact-action-alternative").count()==0
-                            # Expected operations may be normal or alternative, never inferred from conditions.
-                            assert trace.locator("button.artifact-action-disclosure").evaluate_all("""nodes=>nodes.every(e=>{
-                              const alt=JSON.parse(e.dataset.operationConditions).every(c=>c.flow==='alternativo');
-                              return e.classList.contains('artifact-action-alternative')===alt &&
-                                Boolean(e.querySelector('svg'))===alt;
-                            })""")
-                        else:
-                            assert page.locator("#drawer").is_visible(), path
-                        assert not errors, (path, errors)
+                        # The same profile includes collaboration and its exact wording.
+                        page.goto((current / "papeis/AN.html").resolve().as_uri())
+                        phase = page.locator('[data-role-macro-detail="D"]')
+                        phase.locator(":scope > summary").click()
+                        collaboration = phase.locator('[data-role-activity-detail="D.1"]')
+                        collaboration.locator(":scope > summary").click()
+                        expect(collaboration).to_contain_text("Colabora · Criar")
+                        expect(collaboration).to_contain_text("Ajuda a descrever o problema")
+                        # The previously published revision still shows its original
+                        # exception rules; the revision 19 migration must not erase them.
+                        page.goto((historical_exceptions / "index.html").resolve().as_uri() + "?skipTour=1")
+                        page.locator('.playbook-phases [data-map-select="D"]').click()
+                        section = page.locator('[data-station-detail="D"] .phase-activity').first
+                        section.locator(":scope > details > summary").click()
+                        section.get_by_text("Regras de exceção", exact=True).click()
+                        expect(section.locator(".exception-rules").get_by_role("link", name="Defeito").first).to_be_visible()
+                        page.goto((historical / "index.html").resolve().as_uri() + "?skipTour=1")
+                        page.locator('.playbook-phases [data-map-select="D"]').click()
+                        section = page.locator('[data-station-detail="D"] .phase-activity').first
+                        section.locator(":scope > details > summary").click()
+                        alternate = section.locator('button[data-operation-title="Item de Desenvolvimento · Consultado"]')
+                        alternate.evaluate("e=>{for(let p=e.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true}")
+                        check_badge(alternate, True)
+                        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
+                        assert not errors, errors
+                        # Every journey remains playable and its artifact surface opens, in all combinations.
+                        for path in journey_pages:
+                            errors.clear()
+                            page.goto(path.resolve().as_uri() + "?skipTour=1")
+                            assert page.locator("html").get_attribute("data-sg-theme") == theme, path
+                            assert page.locator(".studio-global-bar").is_visible(), path
+                            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1"), path
+                            page.locator("#openArtifacts").click()
+                            trace = page.locator("#artifactTraceView")
+                            if trace.count():
+                                assert trace.is_visible()
+                                assert trace.locator("[data-trace-instance] .artifact-action-alternative").count()==0
+                                # Expected operations may be normal or alternative, never inferred from conditions.
+                                assert trace.locator("button.artifact-action-disclosure").evaluate_all("""nodes=>nodes.every(e=>{
+                                  const alt=JSON.parse(e.dataset.operationConditions).every(c=>c.flow==='alternativo');
+                                  return e.classList.contains('artifact-action-alternative')===alt &&
+                                    Boolean(e.querySelector('svg'))===alt;
+                                })""")
+                            else:
+                                assert page.locator("#drawer").is_visible(), path
+                            assert not errors, (path, errors)
                     if newest.name in {"26.12.20", "26.12.21", "26.12.22"}:
                         page.goto((newest / "index.html").resolve().as_uri() + "?skipTour=1")
                         experience = json.loads(Path("process-content/experience.json").read_text())
@@ -469,4 +478,4 @@ def verify(site):
 
 
 if __name__ == "__main__":
-    verify(Path(sys.argv[1]).resolve())
+    verify(Path(sys.argv[1]).resolve(), "--current-only" in sys.argv)

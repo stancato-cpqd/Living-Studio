@@ -1,4 +1,5 @@
 """Execution-focused projection, checked against the actual published catalog."""
+from tools.process_studio.historical_fixture import historical_root
 from html import escape
 import json
 from pathlib import Path
@@ -6,7 +7,7 @@ import unittest
 
 from tools.process_studio.activity_focus import activity_focus, RESULT_OPERATIONS
 
-ROOT = Path(__file__).resolve().parents[2] / "process-content"
+ROOT = historical_root() / "process-content"
 VERSION = "26.12.16"
 
 

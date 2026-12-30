@@ -1,4 +1,5 @@
 """Regression tests for opt-in formal authoring, using the actual pilot and process."""
+from tools.process_studio.historical_fixture import historical_root
 import copy
 import json
 from pathlib import Path, PurePosixPath
@@ -16,7 +17,7 @@ PILOT = ROOT / "archive/journey-regression/jatai-autosservico-cap01-piloto/journ
 class FormalLinksTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.reader = ProcessReader(read_process(ROOT / "process-content/0.12/process.json")[0])
+        cls.reader = ProcessReader(read_process(historical_root() / "process-content/0.12/process.json")[0])
         cls.scenario = json.loads(PILOT.read_text())["scenario"]
         cls.data = json.loads(sidecar_path(PILOT).read_text())
 

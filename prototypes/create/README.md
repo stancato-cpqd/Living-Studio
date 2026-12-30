@@ -29,7 +29,7 @@ Catálogos, RACI, validação canônica Python, publicação e governança não 
 
 ## Integração de autoria oficial — etapas 2 e 3
 
-A homologação abre o processo Desenvolver Software a partir da revisão vigente no checkout do PR (26.12.21; 7 macroatividades, 32 atividades). Não confundir a base fixa da minuta com a vigência de uma main que avançou depois do ponto de origem da branch. A ferramenta usa a fonte oficial `process-content/releases.json`, o `process.json` da revisão e extensões, sem alterá-las.
+A homologação abre o processo Desenvolver Software a partir da revisão vigente no checkout do PR (26.12.22; 7 macroatividades, 31 atividades). Não confundir a base fixa da minuta com a vigência de uma main que avançou depois do ponto de origem da branch. A ferramenta usa a fonte oficial `process-content/releases.json`, o `process.json` da revisão e extensões, sem alterá-las.
 
 ### Contrato e reprodução
 

@@ -457,9 +457,8 @@ def build_journeys(source, output, *, process_entry=None, process_reader=None):
     (output / "journeys").mkdir()
     # Machine-readable evidence for every journey, including historical and
     # unlinked journeys that must not be presented as FLSA-validated.
-    if flow_reports:
-        (output / "journeys" / "flsa-validation.json").write_text(
-            json.dumps(flow_reports, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    (output / "journeys" / "flsa-validation.json").write_text(
+        json.dumps(flow_reports, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     for journey_id, page in pages.items():
         page = apply_journey_selector(page, cards, journey_id)
         entry = process_reader.journey_entry(journey_id) if hasattr(process_reader, "journey_entry") else process_entry

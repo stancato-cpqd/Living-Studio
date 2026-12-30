@@ -10,6 +10,7 @@ import tempfile
 import time
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 BASELINE = "5c8c8b14563a28debb5a5d414252a1e588889fe4"
 BROWSER_MODULES = ("test_artifact_conditions", "test_artifact_layout", "test_guides", "test_navigation_highlight",
                    "test_relationship_map_browser", "test_runtime_fragments_browser")
@@ -29,7 +30,7 @@ GROUPS = {
 }
 FULL_GROUPS = tuple(GROUPS)
 GROUPS.update({"process-current": "chromium", "artifact-current": "chromium webkit", "create": "chromium"})
-HISTORICAL_GROUPS = frozenset(("artifact", "journey-a", "journey-b", "compiler"))
+HISTORICAL_GROUPS = frozenset(("artifact", "release", "journey-a", "journey-b", "compiler"))
 PROCESS_RENDER = frozenset("tools/process_studio/" + name for name in (
     "classic.py", "reader.py", "activity_focus.py",
 ))
@@ -49,6 +50,7 @@ CRITICAL_TESTS = (
     "tools.process_studio.test_releases.Releases.test_numeric_order_and_invalid_registry",
     "tools.process_studio.test_releases.Releases.test_history_parses_only_current_destination_anchors",
     "tools.process_studio.test_catalog",
+    "tools.process_studio.test_active_catalog",
     "tools.process_studio.test_runtime_data",
     "tools.process_studio.test_runtime_fragments",
     "tools.process_studio.test_authoring",
@@ -203,15 +205,22 @@ def build(site, base=""):
     assert current.with_name("mapa-3d.html").stat().st_size
     journeys = sorted((site / "journeys").glob("*.html"))
     reports = json.loads((site / "journeys/flsa-validation.json").read_text())
-    assert journeys and {p.stem for p in journeys} == set(reports)
-    assert any('studio-process-link' in p.read_text() for p in journeys)
-    assert any(row["status"] == "validated" for row in reports.values())
+    assert {p.stem for p in journeys} == set(reports)
+    # An empty catalog is legitimate. If a linked journey is present, it
+    # still has to satisfy the canonical resolver and its emitted report.
+    for path in journeys:
+        if reports[path.stem]["status"] == "validated":
+            assert 'studio-process-link' in path.read_text()
 
 
 def build_historical(site):
     """Compile archived fixtures in a separate non-deployable output tree."""
-    py("tools/build_journey_site.py", "--source", "archive/journey-regression",
-       "--output", site, "--registry", "process-content/releases.json")
+    from tools.process_studio.historical_fixture import historical_root
+    fixture = historical_root()
+    source = fixture / "journeys"
+    shutil.copytree(ROOT / "archive/journey-regression", source, dirs_exist_ok=True)
+    py("tools/build_journey_site.py", "--source", source,
+       "--output", site, "--registry", fixture / "process-content/releases.json")
 
 
 def critical(site, base=""):
@@ -225,7 +234,7 @@ def critical(site, base=""):
 
 def run(group, site):
     historical = site.with_name(site.name + "-historical")
-    if group in ("artifact", "journey-a", "journey-b") and not historical.is_dir():
+    if group in ("artifact", "release", "journey-a", "journey-b") and not historical.is_dir():
         raise ValueError(f"Compile as fixtures históricas: build-historical {historical}")
     if group == "contracts":
         modules = sorted(p.stem for p in (ROOT / "tools/process_studio").glob("test_*.py")
@@ -247,8 +256,9 @@ def run(group, site):
     elif group == "process-current":
         journey("versions", site, "--engine", "chromium", "--theme", "light", "--current-only")
     elif group in ("artifact", "artifact-current"):
-        journey("artifact_flow_site", site)
+        journey("artifact_flow_site", site, "--current-only")
         if group == "artifact":
+            journey("artifact_flow_site", historical)
             journey("artifact_trace", historical)
     elif group == "create":
         command("npm", "--prefix", CREATE_PREFIX, "ci", "--no-audit", "--no-fund")
@@ -260,14 +270,16 @@ def run(group, site):
     elif group == "relevance":
         journey("relevance", site)
     elif group == "release":
-        journey("release_notice", site)
-        journey("site_update", site)
+        journey("release_notice", historical)
+        journey("site_update", historical)
+        journey("site_update", site, "--current-only")
+        journey("versions", historical, "--historical-bmad-only")
     elif group == "journey-a":
         journey("theme", site)
         for name in ("conversation", "onboarding", "journey_selector"):
             journey(name, historical)
     elif group == "journey-b":
-        journey("flsa_replay", site)
+        journey("flsa_replay", historical)
         for name in ("prerendered", "jatai", "formal_process", "scene_jira", "narrator"):
             journey(name, historical)
     elif group == "compiler":

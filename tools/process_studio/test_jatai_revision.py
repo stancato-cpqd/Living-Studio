@@ -1,4 +1,5 @@
 """Regression of the separated process orientations and concrete Jataí gains."""
+from tools.process_studio.historical_fixture import historical_root
 import copy
 from html import escape
 from html.parser import HTMLParser
@@ -12,8 +13,8 @@ from tools.process_studio.playbook import phase_detail
 from tools.process_studio.reader import ProcessReader
 
 ROOT = Path(__file__).resolve().parents[2]
-SOURCE = ROOT / "process-content/26.12.18/process.json"
-PREVIOUS = ROOT / "process-content/26.12.17/process.json"
+SOURCE = historical_root() / "process-content/26.12.18/process.json"
+PREVIOUS = historical_root() / "process-content/26.12.17/process.json"
 ORIENTATIONS = {
     "D.2", "D.3", "D.4", "A.2", "A.3", "A.4", "P.1", "P.2", "P.3", "P.4",
     "S.2", "S.5", "I.1", "I.4", "V.5",
@@ -145,7 +146,7 @@ class JataiRevisionTests(unittest.TestCase):
     def test_legacy_focused_versions_keep_original_tooltip_without_duplicate_section(self):
         for version in ("26.12.16", "26.12.17"):
             with self.subTest(version=version):
-                model, _ = read_process(ROOT / "process-content" / version / "process.json")
+                model, _ = read_process(historical_root() / "process-content" / version / "process.json")
                 r = ProcessReader(model)
                 phase = phase_detail(r, "P", 3, len(r.macros))
                 fragment = phase.split('data-search-activity="P.1"', 1)[1].split('</details></li>', 1)[0]

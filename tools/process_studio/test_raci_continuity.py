@@ -1,4 +1,5 @@
 """Prevent disappearance of the approved RACI in subsequent releases."""
+from tools.process_studio.historical_fixture import historical_root
 import json
 from pathlib import Path
 import tempfile
@@ -11,7 +12,7 @@ from tools.process_studio.raci import matrix_body
 from tools.process_studio.reader import ProcessReader
 from tools.process_studio.releases import published, validate_raci_continuity
 
-ROOT = Path(__file__).resolve().parents[2] / "process-content"
+ROOT = historical_root() / "process-content"
 
 
 class RaciContinuityTests(unittest.TestCase):
