@@ -154,7 +154,7 @@ jobs:
           name: validated-site-input
           path: ${{ runner.temp }}/journey-site
       - uses: actions/download-artifact@v4
-        if: matrix.group == 'artifact' || matrix.group == 'journey-a' || matrix.group == 'journey-b' || matrix.group == 'compiler'
+        if: matrix.group == 'artifact' || matrix.group == 'release' || matrix.group == 'journey-a' || matrix.group == 'journey-b' || matrix.group == 'compiler'
         with:
           name: historical-site-input
           path: ${{ runner.temp }}/journey-site-historical

@@ -1,4 +1,5 @@
 """Regression of the isolated classic reader on the actual current and latest revisions."""
+from tools.process_studio.historical_fixture import historical_root
 from collections import Counter
 from html.parser import HTMLParser
 import json
@@ -40,7 +41,7 @@ class ClassicTests(unittest.TestCase):
     def setUpClass(cls):
         cls.readers = {}
         for v in ("26.12.16", "26.12.18"):
-            model, _ = read_process(ROOT / "process-content" / v / "process.json")
+            model, _ = read_process(historical_root() / "process-content" / v / "process.json")
             reader = ProcessReader(model)
             cls.readers[v] = reader, reader.render()
 
@@ -132,7 +133,7 @@ class ClassicTests(unittest.TestCase):
             current.registry = newer.registry = None
 
     def test_registry_classic_links_and_fragments(self):
-        registry = Registry(ROOT / "process-content/releases.json")
+        registry = Registry(historical_root() / "process-content/releases.json")
         files, _ = registry.render()
         parsed = {p: Markup(html) for p, html in files.items()
                   if p.suffix == ".html" and isinstance(html, str)}

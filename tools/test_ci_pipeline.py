@@ -67,10 +67,10 @@ class SelectionTests(unittest.TestCase):
         self.assertIn("create", deleted["candidate_groups"])
 
     def test_targeted_groups_do_not_run_historical_trace(self):
-        with patch("tools.ci_pipeline.journey") as journey:
+        with patch("tools.ci_pipeline.journey") as journey, patch("tools.ci_pipeline.Path.is_dir", return_value=True):
             site = Path("/tmp/site")
             run("artifact-current", site)
-            journey.assert_called_once_with("artifact_flow_site", site)
+            journey.assert_called_once_with("artifact_flow_site", site, "--current-only")
             journey.reset_mock()
             run("process-current", site)
             journey.assert_called_once_with("versions", site, "--engine", "chromium", "--theme", "light", "--current-only")

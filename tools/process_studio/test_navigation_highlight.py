@@ -1,4 +1,5 @@
 """Browser regression for the transient process navigation cue."""
+from tools.process_studio.historical_fixture import historical_root
 from pathlib import Path
 import json
 import os
@@ -11,7 +12,7 @@ from tools.process_studio.reader import build_reader
 from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parent
-SOURCE = ROOT.parents[1] / "process-content/0.12/process.json"
+SOURCE = historical_root() / "process-content/0.12/process.json"
 HIGHLIGHT = "[data-navigation-highlight]"
 MARK = "process:navigation-highlight"
 
@@ -19,7 +20,7 @@ MARK = "process:navigation-highlight"
 class NavigationHighlightTests(unittest.TestCase):
     def test_classic_index_and_disclosures_all_activities(self):
         """Read every current activity via the persistent, responsive index."""
-        content = ROOT.parents[1] / "process-content"
+        content = historical_root() / "process-content"
         version = json.loads((content / "releases.json").read_text())["currentVersion"]
         formal = json.loads((content / version / "process.json").read_text(encoding="utf-8"))
         expected = sum(len(macro["subatividades"]) for macro in formal["catalogo"]["macroatividades"])

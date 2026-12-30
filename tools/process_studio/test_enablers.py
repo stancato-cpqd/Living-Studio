@@ -1,4 +1,5 @@
 """Regression of the strategic enabler model, both perspectives and journey annotations."""
+from tools.process_studio.historical_fixture import historical_root
 import copy
 import json
 from pathlib import Path, PurePosixPath
@@ -12,7 +13,7 @@ from tools.journey_player.process_links import resolve_scene_links
 from tools.journey_player.process_validation import validate_formal_links
 
 ROOT = Path(__file__).resolve().parents[2]
-SOURCE = ROOT / "process-content/0.12/process.json"
+SOURCE = historical_root() / "process-content/0.12/process.json"
 PILOT = ROOT / "archive/journey-regression/jatai-autosservico-cap01-piloto"
 
 
@@ -77,7 +78,7 @@ class EnablerTests(unittest.TestCase):
                 self.assert_bmad_revision(version)
 
     def assert_bmad_revision(self, version):
-        source = ROOT / f"process-content/{version}/process.json"
+        source = historical_root() / f"process-content/{version}/process.json"
         model, report = read_process(source)
         reader = ProcessReader(model)
         self.assertEqual(set(reader.enablers), {"ai-assisted", "jatai"})
@@ -102,7 +103,7 @@ class EnablerTests(unittest.TestCase):
         self.assertIn(method["orientacoes"]["D.4"], paths[reader.section_pages[reader.macro_index["D"]["secao_id"]]])
         self.assertTrue(any(r["id"] == "bmad" and r["href"].endswith("ai-assisted.html#method-bmad")
                             for r in reader.search_rows()))
-        profile = json.loads((ROOT / f"process-content/enabler-methods/{version}.json").read_text())
+        profile = json.loads((historical_root() / f"process-content/enabler-methods/{version}.json").read_text())
         for mutate in (
             lambda p: p.update(versao="0.12"),
             lambda p: p["metodos"][0].update(habilitador="unknown"),

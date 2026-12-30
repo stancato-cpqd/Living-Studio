@@ -2,6 +2,7 @@
 import copy
 import json
 from pathlib import Path, PurePosixPath
+from tools.process_studio.historical_fixture import historical_root
 from types import SimpleNamespace
 import unittest
 
@@ -238,7 +239,7 @@ class FlowManagementTests(unittest.TestCase):
                 FlowManagement(reader, binding, bad)
 
     def test_real_catalog_jira_representation(self):
-        root = Path(__file__).resolve().parents[2] / "process-content/flow-management/catalogs"
+        root = historical_root() / "process-content/flow-management/catalogs"
         data = json.loads((root / "flsa-2026.json").read_text(encoding="utf8"))
         entities = {row["id"]: row for row in data["entities"]}
         self.assertNotIn("experiment", entities)

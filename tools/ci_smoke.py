@@ -62,9 +62,11 @@ def functional_smoke(browser, site):
         page.go_back()
         expect(page.locator("#journeyEntry")).to_be_visible()
         search = page.locator("#entry-search")
-        search.fill("confirmando salas por mensagens")
-        expect(page.locator("#entry-results-list .entry-result").filter(has_text="Reserva de salas")).to_have_count(1)
-        expect(page.locator("#entry-results-list .entry-match[href*='cena=B-001']")).to_be_visible()
+        search.fill("Desenvolver Software")
+        expect(page.locator("#entry-results-list .entry-result").first).to_be_visible()
+        has_journeys = bool(list((site / "journeys").glob("*.html")))
+        if not has_journeys:
+            expect(page.locator("#entry-catalog [data-entry-journey]")).to_have_count(0)
         search.fill("zz-impossivel-182")
         expect(page.locator("#entry-status")).to_have_text("Nenhum processo ou jornada encontrado.")
         search.press("Escape")
@@ -132,14 +134,15 @@ def functional_smoke(browser, site):
                 finder.locator("[data-search-close]").click()
 
         picker = page.locator(".playbook-panel-header .release-picker")
-        picker.locator("summary").click()
-        alternate = picker.locator("a[data-release-switch]:not([aria-current])").first
-        historical = alternate.evaluate("a => a.href")
-        alternate.click()
-        page.wait_for_url(historical)
-        picker.locator("summary").click()
-        picker.locator(f'a[href$="/{current}/index.html"]').click()
-        page.wait_for_url(index)
+        if sum(r["publicationStatus"] == "published" for r in registry["versions"]) > 1:
+            picker.locator("summary").click()
+            alternate = picker.locator("a[data-release-switch]:not([aria-current])").first
+            historical = alternate.evaluate("a => a.href")
+            alternate.click()
+            page.wait_for_url(historical)
+            picker.locator("summary").click()
+            picker.locator(f'a[href$="/{current}/index.html"]').click()
+            page.wait_for_url(index)
         page.locator("#theme").click()
         page.locator(".sg-theme-dialog").get_by_text("Escuro", exact=True).click()
         expect(page.locator("html")).to_have_attribute("data-sg-theme", "dark", timeout=5000)
@@ -148,40 +151,44 @@ def functional_smoke(browser, site):
         page.get_by_role("link", name="Jornadas", exact=True).click()
         expect(page.locator("#journeyEntry")).to_be_visible()
         expect(page.locator("html")).to_have_attribute("data-sg-theme", "dark")
-        page.locator("#entry-catalog [data-entry-journey]").first.click()
-        page.wait_for_url("**/journeys/*.html*")
-        expect(page.locator("#stage")).to_be_visible(timeout=5000)
-        expect(page.locator("html")).to_have_attribute("data-sg-theme", "dark", timeout=5000)
-        dismiss_journey_tour(page)
-        # User playback, not a forced internal seek.
-        previous = page.evaluate("SGSceneQA.time")
-        page.locator("#play").click()
-        page.wait_for_function("previous => SGSceneQA.time > previous", arg=previous, timeout=5000)
-        page.locator("#journeySwitch").click()
-        selector = page.locator("#journeySelector")
-        expect(selector).to_be_visible(timeout=5000)
-        others = selector.locator(".journey-card:not([aria-current])")
-        if others.count():
-            other = others.first
-            other_id = other.get_attribute("data-journey-id")
-            assert other_id, "Seletor sem ID de jornada alternativa"
-            other.click()
-            page.wait_for_url(f"**/journeys/{other_id}.html*")
+        if has_journeys:
+            page.locator("#entry-catalog [data-entry-journey]").first.click()
+            page.wait_for_url("**/journeys/*.html*")
             expect(page.locator("#stage")).to_be_visible(timeout=5000)
+            expect(page.locator("html")).to_have_attribute("data-sg-theme", "dark", timeout=5000)
             dismiss_journey_tour(page)
+            # User playback, not a forced internal seek.
+            previous = page.evaluate("SGSceneQA.time")
+            page.locator("#play").click()
+            page.wait_for_function("previous => SGSceneQA.time > previous", arg=previous, timeout=5000)
+            page.locator("#journeySwitch").click()
+            selector = page.locator("#journeySelector")
+            expect(selector).to_be_visible(timeout=5000)
+            others = selector.locator(".journey-card:not([aria-current])")
+            if others.count():
+                other = others.first
+                other_id = other.get_attribute("data-journey-id")
+                assert other_id, "Seletor sem ID de jornada alternativa"
+                other.click()
+                page.wait_for_url(f"**/journeys/{other_id}.html*")
+                expect(page.locator("#stage")).to_be_visible(timeout=5000)
+                dismiss_journey_tour(page)
+            else:
+                expect(selector.locator(".journey-card")).to_have_count(1)
+                expect(selector.locator(".journey-card[aria-current]")).to_have_count(1)
+                selector.get_by_role("button", name="Fechar seletor").click()
+                expect(selector).to_be_hidden()
+            page.get_by_role("link", name="Início do Living Studio").click()
+            expect(page.locator("#entry-resume-link")).to_be_visible()
+            page.locator("#entry-resume-link").click()
+            page.wait_for_url("**/journeys/*.html*")
+            dismiss_journey_tour(page)
+            page.get_by_role("link", name="Processos", exact=True).click()
+            page.wait_for_url("**/processes/**/index.html*")
+            expect(page.locator(".playbook-panel-header .release-nav")).to_be_visible(timeout=5000)
         else:
-            expect(selector.locator(".journey-card")).to_have_count(1)
-            expect(selector.locator(".journey-card[aria-current]")).to_have_count(1)
-            selector.get_by_role("button", name="Fechar seletor").click()
-            expect(selector).to_be_hidden()
-        page.get_by_role("link", name="Início do Living Studio").click()
-        expect(page.locator("#entry-resume-link")).to_be_visible()
-        page.locator("#entry-resume-link").click()
-        page.wait_for_url("**/journeys/*.html*")
-        dismiss_journey_tour(page)
-        page.get_by_role("link", name="Processos", exact=True).click()
-        page.wait_for_url("**/processes/**/index.html*")
-        expect(page.locator(".playbook-panel-header .release-nav")).to_be_visible(timeout=5000)
+            expect(page.get_by_text("Nenhuma jornada publicada.")).to_be_visible()
+            expect(page.locator("#entry-resume")).to_be_hidden()
         assert not errors, errors
         print("Smoke funcional: atividade, papel, artefato, busca, documentação, versão, tema, replay e módulos OK",
               flush=True)
@@ -206,15 +213,21 @@ def mobile_entry_smoke(browser, site):
         page.goto(base + "/?skipTour=1")
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
         expect(page.locator("#entry-resume")).to_be_hidden()
-        page.locator("#entry-search").fill("confirmando salas por mensagens")
-        expect(page.locator("#entry-results-list .entry-result")).to_have_count(1)
-        page.locator("#entry-search").press("Enter")
-        expect(page.locator("#entry-results-list .entry-result")).to_be_focused()
-        page.locator("#entry-results-list .entry-result").press("Enter")
-        page.wait_for_url("**/journeys/*.html?skipTour=1")
-        dismiss_journey_tour(page)
-        page.get_by_role("link", name="Início do Living Studio").click()
-        expect(page.locator("#entry-resume-link")).to_be_visible()
+        has_journeys = bool(list((site / "journeys").glob("*.html")))
+        if has_journeys and (site / "journeys/reserva-salas-flsa.html").is_file():
+            page.locator("#entry-search").fill("confirmando salas por mensagens")
+            expect(page.locator("#entry-results-list .entry-result")).to_have_count(1)
+            page.locator("#entry-search").press("Enter")
+            expect(page.locator("#entry-results-list .entry-result")).to_be_focused()
+            page.locator("#entry-results-list .entry-result").press("Enter")
+            page.wait_for_url("**/journeys/*.html?skipTour=1")
+            dismiss_journey_tour(page)
+            page.get_by_role("link", name="Início do Living Studio").click()
+            expect(page.locator("#entry-resume-link")).to_be_visible()
+        else:
+            page.locator("#entry-search").fill("Desenvolver Software")
+            expect(page.locator("#entry-results-list .entry-result").first).to_be_visible()
+            page.locator("#entry-search").press("Escape")
         page.evaluate("localStorage.setItem('living-studio.last-journey', 'archived-id')")
         page.reload()
         expect(page.locator("#entry-resume")).to_be_hidden()
@@ -237,7 +250,11 @@ def mobile_entry_smoke(browser, site):
         page.goto(base + "/")
         expect(page.locator("[data-entry-map]")).to_be_visible()
         expect(page.locator("[data-entry-create]")).to_be_visible()
-        expect(page.locator("#entry-catalog [data-entry-journey]")).to_be_visible()
+        if has_journeys:
+            expect(page.locator("#entry-catalog [data-entry-journey]").first).to_be_visible()
+        else:
+            expect(page.locator("#entry-catalog [data-entry-journey]")).to_have_count(0)
+            expect(page.get_by_text("Nenhuma jornada publicada.")).to_be_visible()
         context.close()
         print("Entrada mobile: busca, teclado, retorno, retomada, ID arquivado e links sem JS OK", flush=True)
     finally:
@@ -248,7 +265,7 @@ def mobile_entry_smoke(browser, site):
 def verify(site, engine, functional=False):
     journeys = sorted((site / "journeys").glob("*.html"))
     releases = sorted((site / "processes").glob("*/*/historico.html"))
-    assert journeys and releases
+    assert releases
     with sync_playwright() as pw:
         executable = os.getenv("SMOKE_CHROMIUM_PATH") if engine == "chromium" else None
         browser = getattr(pw, engine).launch(**({"executable_path": executable} if executable else {}))

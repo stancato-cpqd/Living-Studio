@@ -1,4 +1,5 @@
 """Verify semantic revision and actual condition controls in both browser engines."""
+from tools.process_studio.historical_fixture import historical_root
 from copy import deepcopy
 from pathlib import Path
 import json
@@ -12,7 +13,7 @@ from tools.process_studio.operation_flows import apply_operation_flows
 from tools.process_studio.playbook import phase_detail, phase_role_links
 
 ROOT = Path(__file__).resolve().parents[2]
-REGISTRY = ROOT / "process-content/releases.json"
+REGISTRY = historical_root() / "process-content/releases.json"
 ASSETS = ROOT / "tools/process_studio"
 
 

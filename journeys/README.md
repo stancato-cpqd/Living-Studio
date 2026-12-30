@@ -37,3 +37,7 @@ As jornadas podem incluir um arquivo lateral de vínculos /2, conforme [contrato
 Na apresentação /2, o destino Artefatos e a aba contextual exibem histórico por instância sincronizado com o commit do replay. Preserve os IDs e referências entre eventos; a visão não requer novo schema de replay.
 
 No build com --registry, referências ausentes bloqueiam a publicação. Migração exige revisão das cenas e atualização explícita do sidecar. Consulte [histórico e publicação](../process-content/README.md).
+
+## Retirada experimental (#218)
+
+O catálogo publicado está intencionalmente vazio. A jornada Reserva de salas permanece recuperável no [commit anterior à retirada](https://github.com/stancato-cpqd/Living-Studio/tree/220fff7530dcf0e4a42cb3b2ec21274b485a7b64/journeys), com seu vínculo original. Não republicar sem validar contra uma revisão disponível.

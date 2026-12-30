@@ -1,4 +1,5 @@
 """Structural + browser regressions for the versioned guide catalog."""
+from tools.process_studio.historical_fixture import historical_root
 import copy
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -17,7 +18,7 @@ from tools.process_studio.playbook import phase_detail
 from tools.process_studio.preview import write_preview
 
 ROOT = Path(__file__).resolve().parents[2]
-REGISTRY = ROOT / "process-content/releases.json"
+REGISTRY = historical_root() / "process-content/releases.json"
 
 
 class GuidesTests(unittest.TestCase):

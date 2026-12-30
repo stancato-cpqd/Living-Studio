@@ -1,4 +1,5 @@
 """Validate the presentation-only mascot routes and publication."""
+from tools.process_studio.historical_fixture import historical_root
 import json
 from html.parser import HTMLParser
 from pathlib import Path, PurePosixPath
@@ -22,7 +23,7 @@ class Links(HTMLParser):
 class MascotTests(unittest.TestCase):
     def setUp(self):
         from tools.process_studio.adapter import read_process
-        config = read_process(Path(__file__).resolve().parents[2] / "process-content/0.12/process.json")[0]["experience"]
+        config = read_process(historical_root() / "process-content/0.12/process.json")[0]["experience"]
         root = PurePosixPath("processes/sample/1")
         self.reader = SimpleNamespace(
             index=root / "index.html", files={},

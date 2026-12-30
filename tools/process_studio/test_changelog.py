@@ -1,4 +1,5 @@
 """Comprehensive semantic changelog tests (synthetic fixtures + real published versions)."""
+from tools.process_studio.historical_fixture import historical_root
 from copy import deepcopy
 from pathlib import Path
 from pathlib import PurePosixPath
@@ -224,7 +225,7 @@ class SemanticChangelogTests(unittest.TestCase):
         self.assertEqual(impact["matchedIds"], ["X.1"])
 
     def test_real_published_versions_and_non_consecutive_comparison(self):
-        reg = Registry(ROOT / "process-content/releases.json")
+        reg = Registry(historical_root() / "process-content/releases.json")
         # Consecutive 26.12.13 -> 26.12.14 should surface guides without false catalog noise
         m14 = comparison_model(reg, "26.12.13", "26.12.14")
         self.assertGreater(m14["counts"]["added"], 0)

@@ -1,4 +1,5 @@
 """Validate complete editorial classifications and preserve formal reader output."""
+from tools.process_studio.historical_fixture import historical_root
 from copy import deepcopy
 from pathlib import Path
 import unittest
@@ -11,7 +12,7 @@ from tools.process_studio.relevance import validate_relevance
 from tools.process_studio.playbook import phase_activity_roles, phase_detail
 from tools.process_studio.preview import href, artifact_action_details, RESULT_ACTION_LABELS
 
-ROOT = Path(__file__).resolve().parents[2] / "process-content"
+ROOT = historical_root() / "process-content"
 
 
 class RelevanceTests(unittest.TestCase):

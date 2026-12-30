@@ -1,4 +1,5 @@
 """Regression coverage for operation badges and the published process catalog."""
+from tools.process_studio.historical_fixture import historical_root
 from pathlib import Path
 import copy
 import re
@@ -10,7 +11,7 @@ from tools.process_studio.preview import artifact_actions, ordered_activity_arti
 from tools.process_studio.reader import ProcessReader
 from tools.process_studio.playbook import phase_detail
 
-SOURCE = Path(__file__).resolve().parents[2] / "process-content/0.12/process.json"
+SOURCE = historical_root() / "process-content/0.12/process.json"
 
 
 class ArtifactActionsTests(unittest.TestCase):
