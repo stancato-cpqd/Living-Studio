@@ -64,3 +64,18 @@ test('complete validation finds new isolated activity and missing A together; fi
 test('canonical failure has concise actionable message without exposing traceback in summary',()=>{
  assert.equal(canonicalMessage('PythonError: Traceback (most recent call last):\n  File "/core/materialize.py"\nValueError: informe exatamente um A por atividade'),'informe exatamente um A por atividade');
 });
+test('validator aggregates independent invalid catalog associations and complement records',()=>{
+ const d=validationFixture();
+ const aid=d.macros[0].activities[0].id;
+ const bad={...d,catalogs:{...d.catalogs,links:d.catalogs.links.map(g=>g.targetId===aid&&g.kind==='artifacts'?{...g,items:g.items.map(l=>({...l,detail:{...l.detail,papeis_fluxo:['invalid']}}))}:g)},extended:{...d.extended,records:[...d.extended.records,
+  {section:'flowRelations',id:'bad-relation',name:'Relação inválida',fields:{sourceId:'missing-source',targetId:'missing-target',label:'broken'}},
+  {section:'references',id:'bad-reference',name:'Referência inválida',fields:{artefato_ids:['missing-artifact']}},
+  {section:'relevance',id:aid,name:'Relevância inválida',fields:{primaryRoleIds:['solicitante'],secondaryRoleIds:['solicitante']}}
+ ]}};
+ const result=validateDraft(null,bad)
+ assert.ok(hasErrors(result));assert.equal(result.model,null);
+ assert.ok(result.diagnostics.some(x=>x.code==='catalog-association'&&x.target?.selection?.id===aid));
+ const extended=result.diagnostics.filter(x=>x.code==='extended-record');
+ assert.equal(extended.length,3);assert.ok(extended.some(x=>x.target?.section==='flowRelations'));assert.ok(extended.some(x=>x.target?.section==='references'));assert.ok(extended.some(x=>x.target?.section==='relevance'));
+ assert.throws(()=>parseDraft(JSON.stringify({...bad,id:''})));
+});
