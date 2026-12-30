@@ -87,7 +87,7 @@
             button.addEventListener('click', () => {
               selected = t.id;
               pause();
-              home.dispatchEvent(new CustomEvent('playbook:activate', {detail: {estacao: t.station, atividade: t.activity}}));
+              home.dispatchEvent(new CustomEvent('playbook:activate', {detail: {estacao: t.station, atividade: t.mapActivity || t.activity}}));
               render();
             });
             box.append(button);
@@ -96,18 +96,6 @@
         }
         section.append(cols);
         boardView.append(section);
-      }
-      const aux = tickets.filter(t => !t.board);
-      if (aux.length) {
-        const outside = node('div', 'flow-live-aux-list');
-        outside.append(node('strong', '', 'Tickets vinculados · fora dos quadros'));
-        for (const t of aux) {
-          const a = node('a', 'flow-live-board-ticket');
-          a.href = links.get(t.item).href;
-          ticketContent(a, t);
-          outside.append(a);
-        }
-        boardView.append(outside);
       }
       boardView.scrollTop = boardScroll;
       if (focused && document.activeElement === document.body) {

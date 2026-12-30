@@ -830,7 +830,8 @@ def assert_flow_live(page, file):
             if ticket["column"]:
                 expect(dock.locator(f'[data-column="{ticket["column"]}"] [data-ticket="{ident}"]')).to_contain_text(ticket["status"])
             else:
-                expect(dock.locator(f'.flow-live-aux-list [data-ticket="{ident}"]')).to_be_attached()
+                expect(dock.locator(f'[data-flow-board] [data-ticket="{ident}"]')).to_have_count(0)
+        expect(dock.locator("[data-flow-board] [data-ticket]")).to_have_count(sum(bool(t["column"]) for t in frame["tickets"]))
         if i + 1 < len(data["frames"]):
             dock.locator("[data-flow-next]").click()
     dock.locator("[data-flow-reset]").click()
