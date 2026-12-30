@@ -181,3 +181,40 @@ test('review compares official source values, nested edits and reverted values',
  assert.equal(diff.length,1);
  assert.ok(diff[0].fields.some(f=>f.label.includes(edited[0].artefato_id)&&f.after==='Revisão de teste')||diff[0].fields.some(f=>JSON.stringify(f.after).includes('Revisão de teste')));
 });
+
+import {catalogFormFields,saveCompleteRecord} from './src/extended.ts';
+test('7B full catalog transaction retains field values, stable IDs and effective dependencies',()=>{
+ let [d,m]=addMacro(blank());let a;[d,a]=addActivity(d,m.id);
+ const role={kind:'roles',id:'role-7b',name:'Responsável',description:'Descrição',content:''};
+ d=saveCompleteRecord(null,d,role,{...catalogFormFields(null,d,'roles'),description:'Descrição',responsibilities:['Revisar'],roleMapping:['architect']});
+ const artifact={kind:'artifacts',id:'art-7b',name:'Registro',description:'Descrição',content:''};
+ d=saveCompleteRecord(null,d,artifact,{...catalogFormFields(null,d,'artifacts'),finalidade:'Registrar',representacoes:'Documento',tipo:'Registro',escopo:'Item',aplicabilidade:'Sempre'});
+ const guide={kind:'guides',id:'guide-7b',name:'Guia',description:'Resumo',content:''};
+ d=saveCompleteRecord(null,d,guide,{...catalogFormFields(null,d,'guides'),content:'## Guia',roleIds:[role.id],artifactIds:[artifact.id],showFlow:true});
+ assert.throws(()=>removeRecord(null,d,'roles',role.id),/Desassocie/);
+ assert.throws(()=>removeRecord(null,d,'artifacts',artifact.id),/Desassocie/);
+ const prior=d;
+ assert.throws(()=>saveCompleteRecord(null,d,{...guide,name:'Inválido'},{roleIds:['missing']}),/Referência inválida/);
+ assert.equal(entries(null,prior,'guides')[0].name,'Guia');
+ d=saveCompleteRecord(null,d,{...guide,name:'Guia revisto'}, {...catalogFormFields(null,d,'guides',entries(null,d,'guides')[0]),roleIds:[],artifactIds:[]});
+ assert.equal(records(null,d,'guideDetails')[0].name,'Guia revisto');
+ assert.equal(records(null,d,'guideDetails')[0].fields.content,'## Guia');
+ d=saveExtended(null,d,{section:'activityDetails',id:a.id,name:'Atividade',fields:{accountable:role.id}});
+ assert.throws(()=>removeRecord(null,d,'roles',role.id),/Desassocie/);
+ d=saveExtended(null,d,{section:'activityDetails',id:a.id,name:'Atividade',fields:{accountable:''}});
+ d=removeRecord(null,d,'roles',role.id);d=removeRecord(null,d,'artifacts',artifact.id);
+ d=removeRecord(null,d,'guides',guide.id);assert.equal(d.catalogs.records.length,0);
+ assert.deepEqual(parseDraft(JSON.stringify(d)),d);
+});
+test('7B deletion checks complementary categories and method dictionaries, explicit empty fields remain',()=>{
+ let [d,m]=addMacro(blank());let a;[d,a]=addActivity(d,m.id);
+ d=saveExtended(null,d,{section:'guideCategories',id:'cat-7b',name:'Categoria',fields:{description:''}});
+ d=saveCompleteRecord(null,d,{kind:'guides',id:'guide-7b',name:'Guia',description:'Resumo',content:'Texto antigo'},{...catalogFormFields(null,d,'guides'),categoryId:'cat-7b',content:''});
+ assert.equal(records(null,d,'guideDetails')[0].fields.content,'');
+ assert.throws(()=>removeExtended(null,d,'guideCategories','cat-7b'),/referências/);
+ d=removeRecord(null,d,'guides','guide-7b');d=removeExtended(null,d,'guideCategories','cat-7b');
+ assert.equal(records(null,d,'guideCategories').length,0);
+ const officialRoles=p.extensions.raci.consulted??{};
+ const existing=Object.keys(officialRoles).find(id=>officialRoles[id].length);
+ if(existing)assert.ok(requiredRoles(p,base,existing).has(officialRoles[existing][0]));
+});

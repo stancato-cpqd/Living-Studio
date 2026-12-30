@@ -75,6 +75,31 @@ class CreatePreviewBrowserTests(unittest.TestCase):
                         page.get_by_role("button", name="Desfazer").click()
                         expect(page.get_by_role("button", name="Ver alterações (0)")).to_be_visible()
 
+                        # 7B: create a complete catalog record in one transaction,
+                        # associate from its own ficha and prevent dangling deletion.
+                        if width == 1440:
+                            page.get_by_role("button", name="Catálogos", exact=True).click()
+                            guides = page.locator(".catalog-nav details").filter(has=page.get_by_text("Guias e técnicas", exact=False)).first
+                            guides.locator("summary").click()
+                            guides.get_by_role("button", name="Cadastrar guia").click()
+                            inspector.get_by_label("Nome", exact=True).fill("Guia de homologação 7B")
+                            inspector.get_by_label("Descrição", exact=True).fill("Resumo da minuta")
+                            inspector.get_by_label("Conteúdo", exact=True).fill("## Guia de homologação")
+                            inspector.get_by_role("button", name="Salvar cadastro").click()
+                            expect(inspector.get_by_role("heading", name="Guia de homologação 7B")).to_be_visible()
+                            expect(inspector.get_by_label("Conteúdo", exact=True)).to_have_value("## Guia de homologação")
+                            inspector.get_by_label("Associar a atividade ou macroatividade").select_option("D.1")
+                            inspector.get_by_role("button", name="Associar", exact=True).click()
+                            expect(inspector.get_by_role("heading", name="Onde está associado (1)")).to_be_visible()
+                            inspector.get_by_role("button", name="Excluir cadastro").click()
+                            expect(page.get_by_role("alert")).to_contain_text("Desassocie")
+                            inspector.locator(".association summary").click()
+                            inspector.get_by_role("button", name="Desassociar").click()
+                            expect(inspector.get_by_role("heading", name="Onde está associado (0)")).to_be_visible()
+                            page.once("dialog", lambda dialog: dialog.accept())
+                            inspector.get_by_role("button", name="Excluir cadastro").click()
+                            expect(inspector.get_by_role("heading", name="Guia de homologação 7B")).not_to_be_visible()
+
                         # Install the same browser-local data produced by the materialization worker.
                         url = page.evaluate("""async ({root, preview}) => {
                           const scope = new URL('candidate-explore/', root);

@@ -105,3 +105,23 @@ A fixture independente de manutenção predial passa pelo `ProcessReader.render_
   e sua tabela de origem.
 - Testes cobrem o motor real e a reabertura por projeção de um pacote candidato
   em registro fictício temporário; não escrevem nas fontes oficiais.
+
+### Cadastro e vínculos completos (7B / #127)
+
+- Os quatro cadastros principais podem ser preenchidos de uma vez, inclusive
+  informações complementares e relações com outros catálogos; um único
+  salvamento registra a ficha e suas propriedades na minuta (um passo de
+  desfazer). Campos de método têm fontes e contexto por atividade, com seleção
+  de atividades e artefatos; os personagens disponíveis vêm do manifesto v2.
+- A ficha permite associar, editar o contexto/operações e desassociar uma
+  atividade ou macroatividade sem voltar à árvore. O vínculo macro de artefato
+  é informacional e preservado como associação de autoria, sem inferir
+  operações de subatividades. A matriz RACI e as orientações formais continuam
+  protegidas; remoções de cadastros novos checam responsabilidades, operações,
+  relevância, métodos, guias e demais referências complementares efetivas.
+- A exclusão de registros novos exige confirmação; a exclusão de registros
+  da revisão oficial continua bloqueada até análise de referências formais,
+  inclusive conteúdo histórico. Nenhum artefato oficial é removido ou
+  modificado pela interface. A edição de governança em tabelas normativas
+  complexas, BPMN macro/FLSA integral, apresentação e histórico ficam nas
+  próximas etapas. A validação de exportação continua sendo canônica.

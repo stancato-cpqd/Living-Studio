@@ -8,9 +8,13 @@ import {loadPyodide} from 'pyodide';
 import {createHash} from 'node:crypto';
 import {validationFixture} from './src/validationFixture.ts';
 import {validatePackage,officialDraft,fieldsFor,setField} from './src/official.ts';
-import {authoringModel,newRecord,saveExtended,setAssociation,records,associated} from './src/extended.ts';
+import {authoringModel,newRecord,saveExtended,setAssociation,records,associated,saveCompleteRecord,catalogFormFields} from './src/extended.ts';
+import {entries,links,saveLinks,defaultArtifact} from './src/catalogs.ts';
 import {reopenModel} from './src/roundtrip.ts';
-const model=authoringModel(null,validationFixture());
+let fixture=validationFixture();
+const artifact=entries(null,fixture,'artifacts')[0];
+fixture=saveCompleteRecord(null,fixture,{kind:artifact.kind,id:artifact.id,name:artifact.name,description:artifact.description,content:artifact.content},{...catalogFormFields(null,fixture,'artifacts',artifact),tipo:'Registro de atendimento',escopo:'Solicitação',aplicabilidade:'Sempre',representacoes:'Registro eletrônico',referencias_processo:['Atendimento']});
+const model=authoringModel(null,fixture);
 test('real Python runtime creates and validates candidate, rejects missing A, and protects published base',async()=>{
  const py=await loadPyodide({indexURL:new URL('./public/pyodide/',import.meta.url).pathname});
  await py.loadPackage(['jsonschema',new URL('./public/pyodide/markdown_it_py-4.0.0-py3-none-any.whl',import.meta.url).pathname,new URL('./public/pyodide/mdurl-0.1.2-py3-none-any.whl',import.meta.url).pathname]);
@@ -32,6 +36,9 @@ test('real Python runtime creates and validates candidate, rejects missing A, an
  const enablers=JSON.parse(py.runPython("import base64,zipfile,io; z=zipfile.ZipFile(io.BytesIO(base64.b64decode(zipdata))); z.read('process-content/26.12.1/enablers.json').decode()"));
  assert.equal(enablers.ganhos[target][enabler.id],'Evita perda de solicitações.');
  assert.equal(enablers.orientacoes[target],undefined);
+ const candidateProcess=JSON.parse(py.runPython("z.read('process-content/26.12.1/process.json').decode()"));
+ const nativeArtifact=candidateProcess.catalogo.artefatos.find(r=>r.id===artifact.id);
+ assert.equal(nativeArtifact.tipo,'Registro de atendimento');assert.equal(nativeArtifact.escopo,'Solicitação');assert.equal(nativeArtifact.representacoes,'Registro eletrônico');
  const methods=JSON.parse(py.runPython("z.read('process-content/enabler-methods/26.12.1.json').decode()"));
  assert.equal(methods.metodos[0].habilitador,enabler.id);
  const extracted=JSON.parse(py.runPython("import base64,zipfile,io; z=zipfile.ZipFile(io.BytesIO(base64.b64decode(zipdata))); z.read('authoring-model.json').decode()"));assert.equal(extracted.process.transitions.length,5);assert.equal(extracted.process.controls.length,2);
@@ -43,6 +50,12 @@ test('real Python runtime creates and validates candidate, rejects missing A, an
  let modified=setField(base,p,f,'Nota proposta na revisão candidata');
  const risk=newRecord('risks');risk.name='Risco round trip';risk.fields.columns=[{label:'Mitigação',text:'Acompanhar pelo Explore'}];
  modified=saveExtended(p,modified,{section:'processSettings',id:base.id,name:base.name,fields:{modelo_execucao:'Modelo de execução revisado'}});
+ const guide={kind:'guides',id:'guia-teste-7b',name:'Guia teste 7B',description:'Novo guia',content:''};
+ const category=records(p,modified,'guideCategories')[0].id;
+ modified=saveCompleteRecord(p,modified,guide,{...catalogFormFields(p,modified,'guides'),categoryId:category,content:'## Guia teste 7B',keywords:['teste'],sources:['Fonte de teste 7B'],roleIds:[p.catalog.papeis[0].id],artifactIds:[p.catalog.artefatos[0].id],showFlow:false});
+ modified=saveLinks(p,modified,'D.1','guides',[...links(p,modified,'D.1','guides'),{entityId:guide.id,description:'Usar na homologação'}]);
+ const macroArt=p.catalog.artefatos[0].id;
+ modified=saveLinks(p,modified,'D','artifacts',[{entityId:macroArt,description:'Referência macro',detail:defaultArtifact(macroArt,'referencia_contextual','U')}]);
  modified=saveExtended(p,modified,risk);modified=setAssociation(p,modified,'D.1','risks',risk.id,'Vínculo de homologação');
  const rich=base.macros.flatMap(m=>[{kind:'macro',id:m.id},...m.activities.map(a=>({kind:'activity',id:a.id}))]).flatMap(sel=>fieldsFor(p,sel).flatMap(g=>g.fields)).find(f=>f.rich&&f.value.some(v=>v.texto&&v.referencia));
  assert.ok(rich);const edited=structuredClone(rich.value);edited.find(v=>v.texto).texto+=' Revisão do trecho.';modified=setField(modified,p,rich,edited);
@@ -81,6 +94,9 @@ for name in ('tools','contracts','assets'): (root/name).symlink_to(repo/name,tar
   const reopened=validatePackage({...JSON.parse(readFileSync(join(temp,'official/package.json'))),sha256:JSON.parse(readFileSync(join(temp,'official/manifest.json'))).sha256});
   const successor=officialDraft(reopened);
   assert.equal(successor.description,'Modelo de execução revisado');
+  assert.equal(records(reopened,successor,'guideDetails').find(r=>r.id===guide.id).fields.content,'## Guia teste 7B');
+  assert.equal(links(reopened,successor,'D.1','guides').find(r=>r.entityId===guide.id).description,'Usar na homologação');
+  assert.equal(links(reopened,successor,'D','artifacts').find(r=>r.entityId===macroArt).detail.papeis_fluxo[0],'referencia_contextual');
   assert.equal(records(reopened,successor,'risks').find(r=>r.id===risk.id).name,risk.name);
   assert.equal(associated(reopened,successor,'D.1').find(l=>l.recordId===risk.id).description,'Vínculo de homologação');
  }finally{rmSync(temp,{recursive:true,force:true});}

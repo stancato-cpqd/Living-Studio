@@ -69,7 +69,9 @@ def compile_model(model, version, snapshot=None):
     types = {}
     for r in cats["artifacts"]:
         d=r["details"]; aid=r["id"]
-        artifact={"id":aid,"nome":r["name"],"finalidade":d.get("finalidade") or r["description"],"descricao":r["description"],"conteudo_minimo":d.get("conteudo_minimo",[]),"criterios_suficiencia":d.get("criterios_suficiencia",[]),"template_ids":d.get("templateIds",[]),"referencia_ids_externas":d.get("referenceIds",[]),"relacionamentos":[{"artefato_id":x} for x in d.get("relatedArtifactIds",[])],"representacoes":d.get("representacoes",[]),"observacoes":d.get("observacoes",""),"papeis":[],"interacoes":[]}
+        artifact={"id":aid,"nome":r["name"],"finalidade":d.get("finalidade",r["description"]),"descricao":r["description"],"conteudo_minimo":d.get("conteudo_minimo",[]),"criterios_suficiencia":d.get("criterios_suficiencia",[]),"template_ids":d.get("templateIds",[]),"referencia_ids_externas":d.get("referenceIds",[]),"relacionamentos":[{"artefato_id":x} for x in d.get("relatedArtifactIds",[])],"representacoes":d.get("representacoes",[]),"observacoes":d.get("observacoes",""),"papeis":[],"interacoes":[]}
+        for key in ("tipo","escopo","aplicabilidade","referencias_processo"):
+            if d.get(key): artifact[key]=d[key]
         if d.get("categoryId"): artifact["categoria_id"]=d["categoryId"]
         types[aid]=d.get("classification") or "outro"
         artifacts[aid]=artifact
@@ -141,7 +143,7 @@ def compile_model(model, version, snapshot=None):
     add("artifact-types",{**legacy,"tipos":types})
     if acc or roles:
         ext("raci",validate_ci(model,source,{**versioned,"accountable":acc,"notes":notes}))
-    role_desc={r["id"]:r["details"].get("description") or r["description"] for r in cats["roles"] if r["details"].get("description") or r["description"]}
+    role_desc={r["id"]:r["details"].get("description",r["description"]) for r in cats["roles"] if r["details"].get("description",r["description"])}
     if role_desc: ext("role-profiles",{**versioned,"descriptions":role_desc})
     mappings={r["id"]:r["details"]["roleMapping"] for r in cats["roles"] if r["details"].get("roleMapping")}
     if mappings: add("role-map",{**versioned,"libraryVersion":"2.0","roles":mappings})
@@ -161,7 +163,7 @@ def compile_model(model, version, snapshot=None):
         guides=[]
         for r in cats["guides"]:
             d=r["details"]; path=f"guides/{ident(r['id'])}/index.md"
-            files[prefix+path]=d.get("content") or r["content"]
+            files[prefix+path]=d.get("content",r["content"])
             guides.append({"id":r["id"],"title":r["name"],"summary":r["description"],"category":d.get("categoryId"),"content":path,"keywords":d.get("keywords",[]),"sources":d.get("sources",[]),"roleIds":d.get("roleIds",[]),"artifactIds":d.get("artifactIds",[]),**({"showFlow":d["showFlow"]} if "showFlow" in d else {})})
         add("guides",{"schemaVersion":1,**versioned,"categories":categories,"guides":guides})
     for aid in owners:
@@ -208,7 +210,8 @@ def finish(model,version,files,source,oldflow,warnings):
     cat["registros_autoria"]=[{**r,"alterado":(key,r["id"]) in authored or persisted.get((key,r["id"]),{}).get("alterado",False)} for key in sorted(native) for r in model["sections"].get(key,[]) if (key,r["id"]) in authored|linked|persisted.keys() or (not model.get("base") and key in {"flowPolicies","macroPresentation","mapSettings"})]
     explicit={(r["targetId"],r["kind"]) for r in model["draft"].get("catalogs",{}).get("links",[])}
     previous_notes={(a["targetId"],n["kind"],n["entityId"]) for a in cat.get("associacoes_autoria",[]) for n in a.get("notes",[])}
-    cat["associacoes_autoria"]=[{"targetId":a["targetId"],"links":a["additional"],"notes":[{"kind":k,"entityId":r["entityId"],"description":r["description"]} for k in ("roles","artifacts","guides") for r in a["catalogs"][k] if r.get("description") and ((a["targetId"],k) in explicit or (a["targetId"],k,r["entityId"]) in previous_notes)],"catalogs":{k:[{"entityId":r["entityId"],"description":r["description"]} for r in a["catalogs"][k]] for k in ("roles","artifacts","enablers","guides")}} for a in model["associations"]]
+    macro_ids={m["id"] for m in cat["macroatividades"]}
+    cat["associacoes_autoria"]=[{"targetId":a["targetId"],"links":a["additional"],"notes":[{"kind":k,"entityId":r["entityId"],"description":r["description"]} for k in ("roles","artifacts","guides") for r in a["catalogs"][k] if r.get("description") and ((a["targetId"],k) in explicit or (a["targetId"],k,r["entityId"]) in previous_notes)],"catalogs":{k:[{"entityId":r["entityId"],"description":r["description"],**({"detail":r["detail"]} if k=="artifacts" and a["targetId"] in macro_ids and r.get("detail") else {})} for r in a["catalogs"][k]] for k in ("roles","artifacts","enablers","guides")}} for a in model["associations"]]
     put(prefix+"process.json",source)
     raci_path=f"process-content/raci/{version}.json"
     if raci_path in files:ext("raci",validate_ci(model,source,json.loads(files[raci_path])))

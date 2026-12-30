@@ -143,9 +143,12 @@ def reconcile(model,version,snapshot):
             if desc: profiles["role-profiles"]["descriptions"][r["id"]]=desc
             else: profiles["role-profiles"]["descriptions"].pop(r["id"],None)
         if "responsibilities" in d:roles[r["id"]]["responsabilidades"]=d["responsibilities"]
-        if d.get("roleMapping"):
-            rolemap=rolemap or {**versioned,"libraryVersion":"2.0","roles":{}}
-            rolemap["roles"][r["id"]]=d["roleMapping"]
+        if "roleMapping" in d:
+            if d["roleMapping"]:
+                rolemap=rolemap or {**versioned,"libraryVersion":"2.0","roles":{}}
+                rolemap["roles"][r["id"]]=d["roleMapping"]
+            elif rolemap:
+                rolemap["roles"].pop(r["id"],None)
     cat["papeis"]=list(roles.values())
     for r in model["catalogs"]["artifacts"]:
         aid=r["id"];d=field("artifactDetails",aid)
@@ -154,7 +157,7 @@ def reconcile(model,version,snapshot):
             types["tipos"][aid]=r["details"].get("classification") or "outro"
         if d:
             a=arts[aid]
-            for k in ("finalidade","conteudo_minimo","criterios_suficiencia","representacoes","observacoes"):
+            for k in ("finalidade","conteudo_minimo","criterios_suficiencia","representacoes","observacoes","tipo","escopo","aplicabilidade","referencias_processo"):
                 if k in d:a[k]=d[k]
             for k,f in (("categoryId","categoria_id"),("templateIds","template_ids"),("referenceIds","referencia_ids_externas")):
                 if k in d and d[k]:a[f]=d[k]
