@@ -288,7 +288,7 @@ class FlowManagementTests(unittest.TestCase):
 
     def test_live_demo_exact_revision_and_board_mapping(self):
         from tools.process_studio.catalog import ProcessCatalog
-        from tools.process_studio.flow_live import compile_demo, overview_dialog
+        from tools.process_studio.flow_live import compile_demo, demo_boards, overview_dialog
         root = Path(__file__).resolve().parents[2] / "process-content"
         reader = ProcessCatalog(root / "releases.json").current_readers[0]
         flow = reader.flow_management
@@ -305,10 +305,23 @@ class FlowManagementTests(unittest.TestCase):
         self.assertIsNone(last["SIM-02"]["board"])
         self.assertIsNone(last["SIM-03"]["board"])
         self.assertEqual(last["SIM-04"]["parents"], ["SIM-01", "SIM-02"])
+        self.assertEqual(set(last), {"SIM-01", "SIM-02", "SIM-03", "SIM-04", "SIM-05"})
+        self.assertEqual({t["item"] for frame in frames for t in frame["tickets"] if t["level"] == "fl1"}, {"story"})
+        states = [t["state"] for frame in frames for t in frame["tickets"] if t["id"] == "SIM-04"]
+        self.assertEqual(list(dict.fromkeys(states)), ["s0", "s1", "s2", "s3", "s4", "s9"])
+        hidden = demo["hiddenBoardColumns"]["products-fl2"]
+        self.assertEqual(set(hidden), {"products-fl2-to-hml", "products-fl2-hml", "products-fl2-to-prod", "products-fl2-prod"})
+        official = flow.entities["products-fl2"]["columnIds"]
+        self.assertTrue(set(hidden) < set(official))
+        boards = {b["id"]: b for b in demo_boards(flow)}
+        self.assertEqual([c["id"] for c in boards["products-fl2"]["columns"]], [c for c in official if c not in hidden])
+        # The official popup continues to describe the complete board.
+
         html = overview_dialog(reader, frames)
         self.assertIn('data-map-library="playbook-flow"', html)
         self.assertIn("Abrir documentação clássica", html)
-        for change in ("wrong_revision", "unknown_state", "illegal_transition", "wrong_relationship", "wrong_context"):
+        self.assertIn("Para Homologação", html)
+        for change in ("wrong_revision", "unknown_state", "illegal_transition", "wrong_relationship", "wrong_context", "hidden_used", "hidden_unknown", "hidden_duplicate"):
             bad = copy.deepcopy(demo)
             if change == "wrong_revision":
                 bad["processVersion"] = "invalid"
@@ -318,6 +331,12 @@ class FlowManagementTests(unittest.TestCase):
                 bad["steps"][1]["events"][0]["state"] = "s5"
             elif change == "wrong_relationship":
                 bad["steps"][2]["events"][1]["parents"] = ["absent"]
+            elif change == "hidden_used":
+                bad["hiddenBoardColumns"]["products-fl2"].append("products-fl2-dev")
+            elif change == "hidden_unknown":
+                bad["hiddenBoardColumns"]["products-fl2"].append("absent")
+            elif change == "hidden_duplicate":
+                bad["hiddenBoardColumns"]["products-fl2"].append("products-fl2-hml")
             else:
                 bad["steps"][0]["events"][0]["activity"] = "A.1"
             with self.subTest(change=change), self.assertRaises(ValueError):

@@ -256,7 +256,10 @@ referenciam tipos/workflows/estados/atividades/níveis e relações existentes;
 `flow_live.py` valida as transições e deriva o de-para de colunas, sem inferir
 transição a partir da estação. Tickets sem cartão no quadro aparecem como
 vínculos auxiliares. O roteiro não altera o JSON formal, nem registra trabalho
-real, nem é herdado por outras revisões. O Explore sem roteiro mantém o modal.
+real, nem é herdado por outras revisões. O roteiro pode declarar `hiddenBoardColumns`
+para omitir colunas não percorridas na simulação; o compilador rejeita omissões
+de colunas usadas. O catálogo e o modal de referência continuam completos.
+O Explore sem roteiro mantém o modal.
 O editor não precisa duplicar regras nem importar o roteiro nesta etapa.
 
 A camada é desativada por padrão e inicia pausada; mapa e mini Kanban consomem

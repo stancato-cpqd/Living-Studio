@@ -3,6 +3,14 @@
   "processId": "CPQD-DESENVOLVER-SOFTWARE",
   "processVersion": "26.12.22",
   "catalogId": "flsa-2026-analisar",
+  "hiddenBoardColumns": {
+    "products-fl2": [
+      "products-fl2-to-hml",
+      "products-fl2-hml",
+      "products-fl2-to-prod",
+      "products-fl2-prod"
+    ]
+  },
   "steps": [
     {
       "label": "A iniciativa chega registrada ao Discovery.",
@@ -144,7 +152,7 @@
       ]
     },
     {
-      "label": "Épico em análise; História e Tarefa desdobradas.",
+      "label": "Épico em análise; História desdobrada.",
       "events": [
         {
           "id": "SIM-04",
@@ -161,22 +169,11 @@
           "parents": [
             "SIM-04"
           ]
-        },
-        {
-          "id": "SIM-06",
-          "item": "task",
-          "workflow": "wf-operational",
-          "level": "fl1",
-          "activity": "A.2",
-          "state": "s0",
-          "parents": [
-            "SIM-04"
-          ]
         }
       ]
     },
     {
-      "label": "Design da entrega e preparação dos itens.",
+      "label": "Design da entrega e preparação da História.",
       "events": [
         {
           "id": "SIM-04",
@@ -186,10 +183,6 @@
           "id": "SIM-05",
           "state": "s1",
           "activity": "P.4"
-        },
-        {
-          "id": "SIM-06",
-          "state": "s1"
         }
       ]
     },
@@ -203,7 +196,7 @@
       ]
     },
     {
-      "label": "Itens em implementação, acompanhados pelo Épico.",
+      "label": "História em implementação, acompanhada pelo Épico.",
       "events": [
         {
           "id": "SIM-04",
@@ -213,16 +206,11 @@
           "id": "SIM-05",
           "state": "s2",
           "activity": "I.1"
-        },
-        {
-          "id": "SIM-06",
-          "state": "s2",
-          "activity": "I.1"
         }
       ]
     },
     {
-      "label": "História pronta para teste; Tarefa ainda em construção.",
+      "label": "História pronta para teste.",
       "events": [
         {
           "id": "SIM-05",
@@ -232,52 +220,36 @@
       ]
     },
     {
-      "label": "História em teste; Tarefa pronta para teste.",
+      "label": "História em teste.",
       "events": [
         {
           "id": "SIM-05",
-          "state": "s4",
-          "activity": "V.3"
-        },
-        {
-          "id": "SIM-06",
-          "state": "s3",
-          "activity": "V.1"
-        }
-      ]
-    },
-    {
-      "label": "História fechada; Tarefa em teste.",
-      "events": [
-        {
-          "id": "SIM-05",
-          "state": "s5",
-          "activity": "V.5"
-        },
-        {
-          "id": "SIM-06",
           "state": "s4",
           "activity": "V.3"
         }
       ]
     },
     {
-      "label": "Itens concluídos; preparação da release.",
+      "label": "História fechada.",
       "events": [
         {
-          "id": "SIM-06",
+          "id": "SIM-05",
           "state": "s5",
           "activity": "V.5"
-        },
+        }
+      ]
+    },
+    {
+      "label": "Preparação da release, sem homologação ou produção neste cenário.",
+      "events": [
         {
           "id": "SIM-04",
-          "state": "s7",
           "activity": "R.1"
         }
       ]
     },
     {
-      "label": "Release gerada e entrega concluída; fechamento do Épico e da Iniciativa.",
+      "label": "Release disponibilizada; Épico e Iniciativa fechados.",
       "events": [
         {
           "id": "SIM-04",

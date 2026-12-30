@@ -13,7 +13,10 @@ def load_demo(flow, binding_path):
     path = binding_path.parent / "demos" / (flow.reader.process["versao_proposta"] + ".json")
     if not path.is_file():
         return None
-    return compile_demo(flow, read_json(path))
+    demo = read_json(path)
+    frames = compile_demo(flow, demo)
+    flow.demo_hidden_columns = demo.get("hiddenBoardColumns", {})
+    return frames
 
 
 def compile_demo(flow, demo):
@@ -77,7 +80,31 @@ def compile_demo(flow, demo):
         frames.append({"label": step["label"], "tickets": [dict(t) for t in tickets.values()]})
     if not frames:
         raise ValueError("Demonstração de fluxo vazia")
+    validate_hidden_columns(flow, demo.get("hiddenBoardColumns", {}), frames)
     return frames
+
+
+def validate_hidden_columns(flow, hidden, frames):
+    """Optional presentation-only omission; never hide a column used by a frame."""
+    if not isinstance(hidden, dict):
+        raise ValueError("Colunas ocultas da demonstração inválidas")
+    visited = {(t["board"], t["column"]) for frame in frames for t in frame["tickets"]}
+    for board_id, columns in hidden.items():
+        board = flow.require(board_id, "board")
+        if (not isinstance(columns, list) or not all(isinstance(c, str) for c in columns)
+                or len(columns) != len(set(columns)) or not set(columns) < set(board["columnIds"])):
+            raise ValueError("Colunas ocultas incompatíveis com o quadro da demonstração")
+        if any((board_id, c) in visited for c in columns):
+            raise ValueError("Coluna oculta utilizada por um ticket da demonstração")
+
+
+def demo_boards(flow):
+    hidden = getattr(flow, "demo_hidden_columns", {})
+    return [{"id": b, "title": flow.entities[b]["title"], "level": flow.entities[b]["levelId"],
+             "levelTitle": flow.entities[flow.entities[b]["levelId"]]["title"],
+             "columns": [{"id": c, "title": flow.entities[c]["title"]} for c in flow.entities[b]["columnIds"]
+                         if c not in hidden.get(b, ())]}
+            for b in flow.by_kind["board"]]
 
 
 def overview_dialog(reader, demo):
@@ -130,10 +157,7 @@ def markup(reader, projection):
     } for s in projection["stations"]}
     if any(t["station"] not in points for frame in demo for t in frame["tickets"]):
         return "", "", "", overview_dialog(reader, None)
-    boards = [{"id": b, "title": flow.entities[b]["title"], "level": flow.entities[b]["levelId"],
-               "levelTitle": flow.entities[flow.entities[b]["levelId"]]["title"],
-               "columns": [{"id": c, "title": flow.entities[c]["title"]} for c in flow.entities[b]["columnIds"]]}
-              for b in flow.by_kind["board"]]
+    boards = demo_boards(flow)
     data = escape(json.dumps({"frames": demo, "points": points, "boards": boards}, ensure_ascii=False, separators=(",", ":")), quote=True)
     controls = ('<button class="theme-button flow-live-toggle" type="button" data-flow-toggle aria-pressed="false" '
                 'aria-label="Mostrar tickets simulados" title="Tickets simulados" aria-controls="flow-live-dock">'
