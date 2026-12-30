@@ -56,8 +56,30 @@ def check_history(paths, registry, base):
         if old_data is None or old_data["processId"] != identity:
             raise ValueError(f"Registro histórico indisponível: {identity}")
         versions = published(load(paths[identity], "process-releases"))
-        for v, row in published(old_data).items():
-            if versions.get(v) != row:
+        old_versions = published(old_data)
+        # #218 is a one-time retirement of experimental content, not general
+        # permission to delete published revisions. Only the exact frozen
+        # pre-retirement registry qualifies; the retained source remains protected.
+        retired = set()
+        retained = None
+        if (identity == "CPQD-DESENVOLVER-SOFTWARE"
+                and old_path == Path("process-content/releases.json")):
+            approved = subprocess.run(
+                ["git", "show", "220fff7530dcf0e4a42cb3b2ec21274b485a7b64:process-content/releases.json"],
+                capture_output=True, cwd=repo)
+            if approved.returncode == 0 and old_data == json.loads(approved.stdout):
+                candidate = old_data["currentVersion"]
+                removed = set(old_versions) - set(versions)
+                expected_removed = set(old_versions) - {candidate}
+                if removed == expected_removed and candidate in versions:
+                    retired, retained = removed, candidate
+        for v, row in old_versions.items():
+            if v in retired:
+                if (paths[identity].parent / v).exists():
+                    raise ValueError(f"Fonte experimental ainda presente: {identity}/{v}")
+                continue
+            expected = {k: value for k, value in row.items() if k != "previousVersion"} if v == retained else row
+            if versions.get(v) != expected:
                 raise ValueError(f"Registro publicado alterado: {identity}/{v}")
             subprocess.run(["git", "diff", "--exit-code", "--quiet", base, "HEAD", "--",
                             (old_path.parent / v).as_posix()], check=True)

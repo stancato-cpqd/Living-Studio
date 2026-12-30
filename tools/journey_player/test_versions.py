@@ -489,6 +489,8 @@ def verify_bmad(browser, site, themes):
     thread.start()
     try:
         for version in ("26.12.15", "26.12.16", "26.12.18"):
+            if not (site / "processes/cpqd-desenvolver-software" / version / "index.html").is_file():
+                continue
             index = f"http://127.0.0.1:{server.server_port}/processes/cpqd-desenvolver-software/{version}/index.html"
             for theme in themes:
                 for width in (390, 1440):
@@ -657,10 +659,10 @@ def assert_focused_motion(page, file, width):
       return layoutSettled && Math.abs((width >= 840 ? restored.width : restored.height) - initial) <= 1;
     }""", arg={"initial":initial,"width":width})
     assert first_phase.evaluate("link => link === document.activeElement")
-    assert_sticky_directory(page, width)
+    assert_sticky_directory(page, width, len(list(file.parent.parent.glob("*/historico.html"))))
 
 
-def assert_sticky_directory(page, width):
+def assert_sticky_directory(page, width, version_count):
     header = page.locator(".playbook-panel-header")
     title = header.locator("h1")
     picker = header.locator(".release-picker > summary")
@@ -697,7 +699,13 @@ def assert_sticky_directory(page, width):
     }""")
     page.keyboard.press("Escape")
     picker.click()
-    version_link = header.locator(".release-options a[data-release-switch]:not([aria-current])").first
+    options = header.locator(".release-options a[data-release-switch]")
+    expect(options).to_have_count(version_count)
+    expect(header.locator(".release-options a[data-release-switch][aria-current=true]")).to_have_count(1)
+    if version_count == 1:
+        version_link = header.locator(".release-options .release-history a")
+    else:
+        version_link = header.locator(".release-options a[data-release-switch]:not([aria-current])").first
     destination = version_link.evaluate("link => link.href")
     version_link.click()
     page.wait_for_url(destination)
@@ -812,12 +820,14 @@ def assert_semantic_changelog(page):
             assert custom.is_hidden()
 
 
-def verify(site, engine='both', selected_theme=None, current_only=False):
+def verify(site, engine='both', selected_theme=None, current_only=False, desktop_only=False):
+    if desktop_only and (engine != 'chromium' or selected_theme != 'light' or not current_only):
+        raise ValueError('Desktop-only requires Chromium, light theme and current revision')
     themes = (selected_theme,) if selected_theme else ('light', 'dark')
     with sync_playwright() as pw:
         journeys = sorted((site/"journeys").glob("*.html"))
         versions = sorted((site/"processes").glob("*/*/historico.html"))
-        assert journeys and versions
+        assert versions
         selected_versions = versions
         if current_only:
             registry = json.loads(Path("process-content/releases.json").read_text(encoding="utf-8"))
@@ -826,12 +836,12 @@ def verify(site, engine='both', selected_theme=None, current_only=False):
             selected_versions = [current]
         if engine in ('both', 'chromium'):
             browser = pw.chromium.launch()
-            if not current_only:
+            if not current_only and len(versions) > 1:
                 verify_bmad(browser, site, themes)
             for theme in themes:
                 if not current_only and len(versions) > 1:
                     assert_release_picker_touch(browser, versions, theme)
-                for width in (320,768,1440):
+                for width in ((1440,) if desktop_only else (320,768,1440)):
                     context = browser.new_context(viewport={"width":width,"height":880},
                                                   color_scheme=theme,reduced_motion="reduce")
                     page = context.new_page()
@@ -891,7 +901,7 @@ def verify(site, engine='both', selected_theme=None, current_only=False):
                     context.close()
                     print(theme,width,len(journeys),len(versions),flush=True)
             for theme in themes:
-                for width in (390, 1440):
+                for width in ((1440,) if desktop_only else (390, 1440)):
                     page = browser.new_page(viewport={"width":width,"height":880}, color_scheme=theme, reduced_motion="no-preference")
                     assert_focused_motion(page, selected_versions[-1], width)
                     page.set_viewport_size({"width": width, "height": 880})
@@ -902,7 +912,7 @@ def verify(site, engine='both', selected_theme=None, current_only=False):
 
         if engine in ('both', 'webkit'):
             browser = pw.webkit.launch()
-            if not current_only:
+            if not current_only and len(versions) > 1:
                 verify_bmad(browser, site, themes)
             for theme in themes:
                 if not current_only and len(versions) > 1:
@@ -926,7 +936,7 @@ def verify(site, engine='both', selected_theme=None, current_only=False):
                             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
                     page.close()
                     print("webkit", theme, width, len(versions), flush=True)
-                for width in (390, 1440):
+                for width in ((1440,) if desktop_only else (390, 1440)):
                     page = browser.new_page(viewport={"width":width,"height":880}, color_scheme=theme, reduced_motion="no-preference")
                     assert_focused_motion(page, selected_versions[-1], width)
                     page.set_viewport_size({"width": width, "height": 880})
@@ -942,9 +952,18 @@ if __name__=="__main__":
     parser.add_argument('--engine', choices=('both', 'chromium', 'webkit'), default='both')
     parser.add_argument('--theme', choices=('light', 'dark'))
     parser.add_argument('--current-only', action='store_true')
+    parser.add_argument('--desktop-only', action='store_true')
+    parser.add_argument('--historical-bmad-only', action='store_true')
     args = parser.parse_args()
     faulthandler.dump_traceback_later(60, repeat=True)
     try:
-        verify(args.site.resolve(), args.engine, args.theme, args.current_only)
+        if args.historical_bmad_only:
+            with sync_playwright() as pw:
+                for engine in ("chromium", "webkit"):
+                    with getattr(pw, engine).launch() as browser:
+                        verify_bmad(browser, args.site.resolve(), ("light", "dark"))
+        else:
+            verify(args.site.resolve(), args.engine, args.theme, args.current_only, args.desktop_only)
     finally:
         faulthandler.cancel_dump_traceback_later()
+

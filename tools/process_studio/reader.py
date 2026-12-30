@@ -134,13 +134,15 @@ def contextual_role_descriptions(catalog, macro_index, blocks, roles):
 
 
 class ProcessReader:
-    def __init__(self, model, map_profile=None, *, journeys_entry=None):
+    def __init__(self, model, map_profile=None, *, journeys_entry=None, include_role_assets=True):
         self.registry = None
+        self.runtime_details = False
         self.flow_management = None
         self.presentation = model.get("presentation", {})
         self.experience = model.get("experience", {})
         self.mascot_profiles = self.experience.get("mascots", {})
         self.process = model["processo"]
+        self.source_sha256 = model.get("sha256_origem")
         self.structure = model["estrutura"]
         self.catalog = model["catalogo"]
         self.map_rules = self.catalog.get("regras_mapa_macroatividades", ())
@@ -179,6 +181,8 @@ class ProcessReader:
         self.accountable = raci.get("accountable", {})
         self.raci_notes = raci.get("notes", {})
         self.raci_consulted = raci.get("consulted", {})
+        self.consulted = self.raci_consulted
+        self.informed = raci.get("informed", {})
         self.raci_page = root / "raci.html" if self.accountable else None
         self.section_pages = {key: root / "secoes" / (segment(key) + ".html") for key in self.sections}
         self.section_pages[self.structure["abertura"]["id"]] = self.document_index
@@ -270,6 +274,8 @@ class ProcessReader:
         # Prefer approved shared identities for the exact process revision.
         # Keep legacy profile URLs available for backward compatibility.
         self.role_characters = process_role_characters(self.process, self.roles, mapping=model.get("role-map"))
+        if not include_role_assets:
+            self.role_characters = {}
         for key, characters in self.role_characters.items():
             self.portraits[key] = []
             for character in characters:
@@ -436,25 +442,28 @@ class ProcessReader:
                          f'<p><strong>Evidência</strong> {escape(rule["evidencia"])}</p>{returns}</li>')
         return '<ul class="exception-rules">' + "".join(items) + '</ul>' if items else ""
 
-    def flow_html(self, page, activity, *, heading=True, artifact_ids=None, result_text=False, input_text=False):
+    def flow_html(self, page, activity, *, heading=True, artifact_ids=None, result_text=False, input_text=False, context_text=False):
         rows = []
         keys = ([row["artefato_id"] for row in ordered_activity_artifacts(activity, self.artifacts, self.operations)]
                 if artifact_ids is None else artifact_ids)
         for key in keys:
             artifact = self.artifacts[key]
-            if result_text or input_text:
+            if result_text or input_text or context_text:
                 link = href(page, self.artifact_pages[key])
                 kind = artifact.get("tipo_visual", "outro")
                 kind = kind if kind in KINDS else "outro"
                 actions = artifact_action_details(artifact, activity["id"], self.operations)
-                creation = not input_text and any(item["tone"] == "created" for item in actions)
+                creation = not (input_text or context_text) and any(item["tone"] == "created" for item in actions)
                 essential = self.experience.get("essentialOnly", False)
                 if essential:
                     # Keep the card clean; expose formal contextual operations on demand.
-                    # The orientation and formal fiche retain the complete explanation.
+                    # The formal fiche retains the complete explanation.
                     context = (artifact_input_context(artifact, activity["id"], self.operations)
-                               if input_text else artifact_result_context(
+                               if input_text or context_text else artifact_result_context(
                                    actions, include_consulted=self.experience.get("essentialResultReuse", False)))
+                    badges = ""
+                elif context_text:
+                    context = artifact_input_context(artifact, activity["id"], self.operations)
                     badges = ""
                 elif input_text:
                     context = artifact_input_context(artifact, activity["id"], self.operations)
@@ -465,9 +474,10 @@ class ProcessReader:
                                                       if self.experience.get("essentialOnly") else actions)
                     badges = ""
                 operations = f'<span class="artifact-actions">{badges}</span>' if badges else ""
+                link_class = "artifact-context-link" if context_text else "artifact-input-link" if input_text else "artifact-result-link"
                 rows.append((key,
                     f'<li class="compact-badge kind-{kind}{" is-filled" if essential else " is-created" if creation else ""}"><span class="artifact-row-content">'
-                    f'<a class="{"artifact-input-link" if input_text else "artifact-result-link"}" href="{link}"{context}>'
+                    f'<a class="{link_class}" href="{link}"{context}>'
                     f'{artifact_icon(artifact)}<span>{escape(artifact["nome"])}</span></a>'
                     f'{operations}</span></li>'))
                 continue
@@ -487,10 +497,10 @@ class ProcessReader:
             body = disclosure(self, activity["id"], "artifacts", rows, wrap)
         else:
             body = wrap([markup for _, markup in rows])
-        return title + body + ("" if result_text or input_text else artifact_condition_legend(body))
+        return title + body + ("" if result_text or input_text or context_text else artifact_condition_legend(body))
 
     def activity_artifact_guidance(self, activity_id):
-        """Normal-flow operations as text, separate from the artifact cards."""
+        """Preserve the complete normal-flow guidance in the classic document."""
         if not self.experience.get("essentialOnly"):
             return ""
         items = []
@@ -779,6 +789,45 @@ class ProcessReader:
             ) + "</ul>") for title, keys in groups if keys
         )
 
+    def authoring_records(self):
+        return {(r["section"],r["id"]):r for r in self.catalog.get("registros_autoria", ())}
+
+    def authoring_associations(self, route, target):
+        """Contextual references not otherwise presented by the native reader."""
+        rows = self.authoring_records()
+        parts = []
+        for association in self.catalog.get("associacoes_autoria", ()):
+            if association["targetId"] != target:
+                continue
+            for link in association.get("links", ()):
+                key = (link["section"], link["recordId"])
+                if link["section"] == "flowEntities" or key not in rows:
+                    continue
+                record=rows[key]
+                anchor="autoria-"+segment(key[0])+"-"+segment(key[1])
+                url=href(route,self.overview.with_name("modelagem.html"))+"#"+anchor
+                parts.append(f'<li><a href="{escape(url,quote=True)}">{escape(record["name"])}</a>'
+                             + (f' — {escape(link["description"])}' if link.get("description") else "")+'</li>')
+            catalogs = {"roles": (self.roles,self.role_pages), "artifacts": (self.artifacts,self.artifact_pages), "guides": (self.guides,self.guide_pages)}
+            for note in association.get("notes", ()):
+                if note["kind"] not in catalogs or not note.get("description"):
+                    continue
+                records,pages=catalogs[note["kind"]]
+                key=note["entityId"]
+                if key in records and key in pages:
+                    name=records[key].get("nome",records[key].get("title",key))
+                    parts.append(f'<li>{linked(route,pages[key],name)} — {escape(note["description"])}</li>')
+        return '<details class="authoring-context"><summary>Associações complementares</summary><ul>'+"".join(parts)+'</ul></details>' if parts else ""
+
+    def authoring_body(self):
+        labels={"glossary":"Glossário","playbooks":"Playbooks","guidelines":"Diretrizes","risks":"Riscos","opportunities":"Oportunidades","indicators":"Indicadores","criteria":"Critérios de prontidão e conclusão","policies":"Políticas","principles":"Princípios","templates":"Templates","references":"Referências","flowPolicies":"Gestão do fluxo","macroPresentation":"Apresentação das macroatividades","mapSettings":"Apresentação do mapa","activityDetails":"Propriedades formais","flowGroups":"Grupos de fluxo","flowRelations":"Relações de fluxo","flowReferences":"Referências de fluxo"}
+        groups=defaultdict(list)
+        for (kind,key), record in self.authoring_records().items():
+            anchor="autoria-"+segment(kind)+"-"+segment(key)
+            fields=data_html(record["fields"])
+            groups[kind].append(f'<details id="{escape(anchor,quote=True)}"><summary>{escape(record["name"])}</summary>{fields}</details>')
+        return "".join(section(labels.get(key,title_for(key)), "".join(values)) for key,values in groups.items())
+
     def document_body(self, route, row):
         ids = self.section_block_order(row)
         macro_index = self.macro_index.get(row.get("macroatividade_id"), {})
@@ -851,7 +900,13 @@ class ProcessReader:
             toc = '<p>' + bpmn + '</p>' if self.is_classic(route) else '<p>' + bpmn + '</p>' + toc
         flow = flow_context(self, route, row["macroatividade_id"]) if macro_index else ""
         flow += flow_backlinks(self, route, "section", row["id"])
-        return aliases + toc + f'<article class="panel document">{body}{flow}</article>'
+        extra = self.authoring_associations(route, row["macroatividade_id"]) if macro_index else ""
+        if macro_index and not self.show_responsibility_badges:
+            for activity in activities:
+                aid=activity["atividade_id"]
+                if content:=self.authoring_associations(route,aid):
+                    extra += '<div class="authoring-activity"><p>'+self.activity_link(route,aid)+'</p>'+content+'</div>'
+        return aliases + toc + f'<article class="panel document">{body}{flow}{extra}</article>' 
 
     def glossary_definition(self, term):
         text = self.blocks[term["bloco_id"]].get("texto", "")
@@ -1351,6 +1406,9 @@ class ProcessReader:
         details = {key: phase_detail(self, key, index, len(nodes))
                    + phase_navigation(key, indexed, nodes, relations)
                    for index, key in enumerate(nodes, start=1) if key in self.macro_index}
+        if self.runtime_details:
+            from tools.process_studio.runtime_fragments import station_fragment
+            details = {key: station_fragment(self, key, content) for key, content in details.items()}
         mascot_controls, mascots = mascot_markup(self, map_projection)
         body = map_body(self.index, map_projection, nodes, {},
                         playbook_sidebar=sidebar(self, nodes), station_labels=labels, playbook_details=details,
@@ -1402,6 +1460,18 @@ class ProcessReader:
                             f'{linked(self.overview, self.section_pages[self.macro_index[r["destino"]]["secao_id"]], self.macros[r["destino"]]["nome"])}'
                             f' — {escape(r["tipo"])}: {escape(r["condicao"])}</li>' for r in graph.get("relacoes", []))
         operational = section("Regras e relações do processo", ("<ul>" + rules + policies + relations + "</ul>") if rules or policies or relations else "")
+        if detailed := graph.get("bpmn_detalhado"):
+            from tools.process_studio.bpmn import Diagram
+            detailed_catalog = {**self.catalog, "grafo_execucao": {**graph, "bpmn": detailed}}
+            diagram = Diagram(detailed_catalog, self.macros)
+            xml, svg = diagram.render(self.process["nome"])
+            xml_path = self.overview.with_name("fluxo-detalhado.bpmn")
+            svg_path = self.overview.with_name("fluxo-detalhado.svg")
+            self.files[xml_path] = xml
+            self.files[svg_path] = svg
+            exports += section("Fluxo detalhado das atividades", f'<figure class="process-bpmn"><div class="process-bpmn-scroll"><img src="{href(self.overview, svg_path)}" alt="Fluxo detalhado"></div></figure><p><a href="{href(self.overview, xml_path)}" download>Baixar BPMN detalhado</a></p>')
+        if self.authoring_records():
+            exports += "<p>"+linked(self.overview,self.overview.with_name("modelagem.html"),"Consultar modelagem complementar")+"</p>"
         return exports + operational + section("Macroatividades", '<ul class="directory-grid">' + "".join(cards) + "</ul>")
 
     def focus_activity(self, aid):
@@ -1414,8 +1484,15 @@ class ProcessReader:
     def render(self, *, relationship_map=False):
         origin = ((self.process["nome"], self.index),)
         if self.map_page is not None:
-            self.page(self.index, self.process["nome"], self.playbook_body(relationship_map=relationship_map),
-                      scripts=("process-map.js", "playbook-search.js", "playbook-library.js", "map-mascots.js", "playbook-terms.js", "onboarding.js", "process-onboarding.js"),
+            body = self.playbook_body(relationship_map=relationship_map)
+            if self.runtime_details:
+                from urllib.parse import urlencode
+                url = href(self.index, PurePosixPath("explore-2d.html")) + "?" + escape(urlencode({
+                    "process": self.process["id"], "version": self.process["versao_proposta"]}), quote=True)
+                body = body.replace('<div class="playbook-directory">', '<div class="playbook-directory">'
+                                    f'<p><a data-document-navigation href="{url}">Mapa dinâmico (piloto)</a></p>', 1)
+            self.page(self.index, self.process["nome"], body,
+                      scripts=(("runtime-fragments.js",) if self.runtime_details else ()) + ("process-map.js", "playbook-search.js", "playbook-library.js", "map-mascots.js", "playbook-terms.js", "onboarding.js", "process-onboarding.js"),
                       stylesheets=("process-map.css", "playbook.css", "playbook-search.css", "playbook-library.css", "onboarding.css"),
                       header=header_for(self))
         else:
@@ -1429,6 +1506,9 @@ class ProcessReader:
                       stylesheets=("raci.css",))
         if self.registry:
             self.registry.history(self)
+        if self.authoring_records():
+            route=self.overview.with_name("modelagem.html")
+            self.page(route,"Modelagem complementar",self.authoring_body(),origin)
         self.page(self.overview, "Visão geral", self.overview_body(), origin)
         if self.map_page is not None:
             self.render_map(origin)
@@ -1491,6 +1571,8 @@ class ProcessReader:
                        "playbook-library.js", "playbook-library.css", "playbook-terms.js", "process-onboarding.js",
                        "fonts/inter.woff2", "fonts/jetbrains-mono.woff2",
                        "fonts/inter-OFL.txt", "fonts/jetbrains-mono-OFL.txt")
+            if self.runtime_details:
+                assets += ("runtime-fragments.js",)
             if self.role_characters:
                 assets += ("role-team.webp",)
             if self.artifacts:

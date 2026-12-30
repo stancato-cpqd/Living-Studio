@@ -1,4 +1,5 @@
 (() => {
+  const runtime = window.livingStudioClassicRuntime;
   const main = document.querySelector('[data-process-root]');
   const root = new URL(main.dataset.processRoot, location.href);
 
@@ -26,9 +27,9 @@
     const directory = new URL('.', root);
     let referrer;
     try { referrer = new URL(document.referrer); } catch {}
-    const fromFamily = referrer?.origin === family.origin &&
-      referrer.pathname.startsWith(family.pathname);
-    const fromEdition = fromFamily && referrer.pathname.startsWith(directory.pathname);
+    const fromFamily = referrer?.origin === family.origin && (runtime
+      ? referrer.searchParams.get('process') === runtime.identity : referrer.pathname.startsWith(family.pathname));
+    const fromEdition = fromFamily && (runtime ? referrer.searchParams.get('version') === runtime.version : referrer.pathname.startsWith(directory.pathname));
     const storageKey = 'living-studio.release-notice:' + directory.pathname;
     let suppressed = false;
     try {
@@ -159,10 +160,10 @@
     dialog.querySelector('a').href = link.href;
     dialog.showModal();
   });
-  const searchURL = new URL('busca.html', root);
-  if (location.pathname !== searchURL.pathname) {
+  const searchURL = new URL(runtime?.searchURL || 'busca.html', root);
+  if (runtime ? runtime.route !== 'busca.html' : location.pathname !== searchURL.pathname) {
     try {
-      const state = JSON.parse(sessionStorage.getItem('living-studio.process-results:' + searchURL.pathname) || 'null');
+      const state = JSON.parse(sessionStorage.getItem('living-studio.process-results:' + (runtime?.searchKey || searchURL.pathname)) || 'null');
       const at = state?.urls.indexOf(location.href) ?? -1;
       if (at >= 0) {
         const nav = document.createElement('nav');
@@ -172,7 +173,7 @@
         for (const [name, value] of [
           ['Resultado anterior', state.urls[at - 1]], ['Voltar à busca', state.search], ['Próximo resultado', state.urls[at + 1]],
         ]) {
-          if (!value?.startsWith(directory)) continue;
+          if (!value || (runtime ? !runtime.inEdition(value) : !value.startsWith(directory))) continue;
           const link = document.createElement('a');
           link.href = value;
           link.textContent = name;
@@ -192,9 +193,9 @@
     }
     if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === 'k') {
       const search = document.querySelector('a[href$="busca.html"]');
-      if (!search) return;
+      if (!search && !runtime) return;
       event.preventDefault();
-      location.assign(search.href);
+      location.assign(runtime?.searchURL || search.href);
     }
   });
 })();

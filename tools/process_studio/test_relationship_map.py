@@ -1,3 +1,4 @@
+from tools.process_studio.historical_fixture import historical_root
 import json
 from pathlib import Path
 import tempfile
@@ -19,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[2]
 class RelationshipMapTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.catalog = ProcessCatalog(ROOT / "process-content" / "releases.json")
+        cls.catalog = ProcessCatalog(historical_root() / "process-content" / "releases.json")
         cls.registry, = cls.catalog.registries.values()
 
     def test_revisions_include_every_entity_and_close_every_edge(self):
@@ -98,9 +99,9 @@ class RelationshipMapTests(unittest.TestCase):
     def test_journey_edges_are_scoped_to_the_exact_revision(self):
         from pathlib import PurePosixPath
         from tools.journey_player.process_links import resolve_scene_links, sidecar_path
-        catalog = ProcessCatalog(ROOT / "process-content/releases.json")
+        catalog = ProcessCatalog(historical_root() / "process-content/releases.json")
         family, = catalog.registries.values()
-        source = ROOT / "journeys/reserva-salas-flsa.journey.json"
+        source = historical_root() / "journeys/reserva-salas-flsa.journey.json"
         scenario = json.loads(source.read_text())["scenario"]
         data = json.loads(sidecar_path(source).read_text())
         route = PurePosixPath("journeys", scenario["id"] + ".html")

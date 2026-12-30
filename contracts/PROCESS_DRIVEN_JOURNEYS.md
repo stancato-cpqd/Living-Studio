@@ -10,7 +10,7 @@ A fonte é o JSON formal da versão selecionada em `process-content/<versão>/pr
 4. Compile com o engine ativo e execute o build integrado. Para validação formal isolada:
 
 ```bash
-python -m tools.journey_player.validate_process_links journeys/<id>/journey.json --process-source process-content/0.12/process.json
+python -m tools.journey_player.validate_process_links journeys/<id>/journey.json --process-source process-content/26.12.22/process.json
 ```
 
 Um erro bloqueia a nova jornada formal. O piloto preexistente Jataí mantém dois desvios de atualização anteriormente roteirizados, explicitamente revisáveis, sem alterar replay; o build aceita somente esses dois avisos documentados. A validação estrita do piloto sinaliza as divergências; para relatório do piloto use `--pilot-review`. Não use esse modo em novas jornadas. A validação automatizada cobre IDs, versão, escopo, papéis/identidades, operações mapeadas, autoridade de decisões, delegação e cursores; não homologa o processo, aplicabilidade, intenção de texto ou exceções de negócio.
@@ -74,7 +74,7 @@ Para inspecionar a compatibilidade das jornadas existentes antes de uma
 migração, sem alterar a revisão vinculada, use:
 
 ```bash
-python -m tools.journey_player.audit_flows --registry process-content/releases.json --version 26.12.18
+python -m tools.journey_player.audit_flows --registry process-content/releases.json --version 26.12.22
 ```
 
 Em catálogo multiprocesso, acrescente `--process <ID exato>`; a versão isolada não identifica uma família. A auditoria é explicitamente contrafactual: a revisão indicada é a de destino,

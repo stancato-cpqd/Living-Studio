@@ -1,16 +1,5 @@
 name: Homologação do gate crítico (#170)
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - '.github/workflows/ci-homologation.yml'
-      - 'tools/ci_homologate.py'
-      - 'tools/build_journey_site.py'
-      - 'tools/process_studio/releases.py'
-      - 'tools/process_studio/catalog.py'
-      - 'tools/process_studio/preview.py'
-      - 'tools/process_studio/classic.py'
-      - '.github/actions/prepare-ci/action.yml'
   workflow_dispatch:
 
 permissions:
@@ -36,6 +25,11 @@ jobs:
       - uses: ./.github/actions/prepare-ci
         with:
           browsers: ${{ matrix.case == 'data-artifact' && 'chromium webkit' || 'chromium' }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: prototypes/create/package-lock.json
       - name: Measure isolated candidate
         env:
           CASE: ${{ matrix.case }}
@@ -58,3 +52,4 @@ jobs:
       - run: |
           set -o pipefail
           python -m tools.ci_homologate summarize results | tee -a "$GITHUB_STEP_SUMMARY"
+

@@ -44,3 +44,5 @@ body { margin: 0; background: var(--sg-canvas); color: var(--sg-text); font: 16p
 .entry-skip:focus { top: 0; }
 :focus-visible { outline: 2px solid var(--sg-primary); outline-offset: 3px; }
 @media (max-width: 480px) { .entry-journey img { width: 64px; } .entry-search-wrap button { padding-inline: 12px; } .entry-process-heading { gap: var(--space-3); } }
+
+.entry-create { display: inline-flex; margin-top: var(--space-3); }

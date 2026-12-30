@@ -1,4 +1,5 @@
 """FLSA integration against real version bindings and existing replay vocabulary."""
+from tools.process_studio.historical_fixture import historical_root
 import copy
 import json
 from pathlib import Path, PurePosixPath
@@ -19,7 +20,7 @@ def event(event_id, event_type, **payload):
 class FlowValidationTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.registry = Registry(ROOT / "process-content/releases.json")
+        cls.registry = Registry(historical_root() / "process-content/releases.json")
         cls.reader = cls.registry.readers["26.12.18"]
 
     def validate(self, events, paths=None):
@@ -109,7 +110,7 @@ class FlowValidationTests(unittest.TestCase):
 
     def test_active_journey_finishes_all_three_levels_without_production(self):
         from tools.journey_player.flow_profile import replay_profile
-        path = ROOT / "journeys/reserva-salas-flsa.journey.json"
+        path = historical_root() / "journeys/reserva-salas-flsa.journey.json"
         scenario = json.loads(path.read_text())["scenario"]
         reports = {}
         resolved = resolve_scene_links(sidecar_path(path), scenario, self.registry,
@@ -214,7 +215,7 @@ class FlowValidationTests(unittest.TestCase):
                 attach_flow_management(reader, binding_path)
 
     def test_every_published_example_preserves_revision(self):
-        for path in sorted([*ROOT.glob("journeys/*.journey.json"), *ROOT.glob("journeys/*/journey.json"),
+        for path in sorted([*historical_root().glob("journeys/*.journey.json"), *historical_root().glob("journeys/*/journey.json"),
                             *ROOT.glob("archive/journey-regression/*.journey.json"), *ROOT.glob("archive/journey-regression/*/journey.json")]):
             scenario = json.loads(path.read_text())["scenario"]
             source = sidecar_path(path)

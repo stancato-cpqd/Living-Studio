@@ -13,6 +13,10 @@ from playwright.sync_api import expect, sync_playwright
 from test_release_notice import QuietHandler
 
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from tools.process_studio.historical_fixture import historical_root
+
+
 def verify_page(page, site, base, path, theme, version):
     updated, newer = "1" * 32, "2" * 32
     published = version
@@ -93,14 +97,17 @@ def verify_page(page, site, base, path, theme, version):
     assert page.url == url and not errors, (page.url, errors)
 
 
-def verify(site):
+def verify(site, current_only=False):
     version = json.loads((site / "site-version.json").read_bytes())["version"]
-    journey = next(iter(sorted((site / "journeys").glob("*.html"))))
-    registry = json.loads(Path("process-content/releases.json").read_bytes())
+    journeys = sorted((site / "journeys").glob("*.html"))
+    registry_path = Path("process-content/releases.json") if current_only else historical_root() / "process-content/releases.json"
+    registry = json.loads(registry_path.read_bytes())
     family = site / "processes" / registry["processId"].lower()
-    historical = next(row["version"] for row in registry["versions"]
-                      if row["publicationStatus"] == "published" and row["version"] != registry["currentVersion"])
-    artifact = next(iter(sorted((family / historical / "artefatos").glob("ART-*.html"))))
+    revision = registry["currentVersion"] if current_only else next(
+        row["version"] for row in registry["versions"]
+        if row["publicationStatus"] == "published" and row["version"] != registry["currentVersion"])
+    artifact = next(iter(sorted((family / revision / "artefatos").glob("ART-*.html"))))
+    pages = [artifact, *journeys[:1]]
     server = ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=str(site.parent)))
     Thread(target=server.serve_forever, daemon=True).start()
     base = f"http://127.0.0.1:{server.server_port}/{site.name}"
@@ -110,7 +117,7 @@ def verify(site):
                 with getattr(pw, engine).launch() as browser:
                     for theme in ("light", "dark"):
                         for width in (320, 1440):
-                            for path in (journey, artifact):
+                            for path in pages:
                                 page = browser.new_page(viewport={"width": width, "height": 900},
                                                         color_scheme=theme, reduced_motion="reduce")
                                 verify_page(page, site, base, path, theme, version)
@@ -122,4 +129,4 @@ def verify(site):
 
 
 if __name__ == "__main__":
-    verify(Path(sys.argv[1]).resolve())
+    verify(Path(sys.argv[1]).resolve(), "--current-only" in sys.argv)

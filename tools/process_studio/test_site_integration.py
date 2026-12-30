@@ -54,7 +54,8 @@ class SiteIntegrationTests(unittest.TestCase):
                       (output / "processes/emprestimos/2.0/secoes/reservas.html").read_text(encoding="utf-8"))
         self.assertTrue((output / "journeys").is_dir())
         self.assertFalse((output / "processes/emprestimos/index.html").exists())
-        self.assertEqual(sorted(p.name for p in output.rglob("*.json")), ["indice-busca.json", "site-version.json"])
+        self.assertEqual(sorted(p.name for p in output.rglob("*.json")), ["flsa-validation.json", "indice-busca.json", "site-version.json"])
+        self.assertEqual(json.loads((output / "journeys/flsa-validation.json").read_text()), {})
         version = json.loads((output / "site-version.json").read_bytes())["version"]
         self.assertRegex(version, r"^[a-f0-9]{32}$")
         self.assertIn(f'src="../../../site-update.js?v={version}" data-site-version="{version}"',

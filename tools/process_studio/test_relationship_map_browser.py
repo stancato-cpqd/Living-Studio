@@ -1,4 +1,5 @@
 """Exercise the published route and entry link in real browsers."""
+from tools.process_studio.historical_fixture import historical_root
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import os
@@ -24,10 +25,10 @@ class RelationshipMapBrowserTests(unittest.TestCase):
     def test_controls_and_exact_revision_links(self):
         from playwright.sync_api import sync_playwright, expect
 
-        registry = ROOT / "process-content/releases.json"
+        registry = historical_root() / "process-content/releases.json"
         family, = ProcessCatalog(registry).registries.values()
         current = family.readers[family.current]
-        journey = json.loads((ROOT / "journeys/reserva-salas-flsa.process-links.json").read_text())
+        journey = json.loads((historical_root() / "journeys/reserva-salas-flsa.process-links.json").read_text())
         linked_version = journey["processVersion"]
         self.assertIn(linked_version, family.readers)
         historical = (linked_version if linked_version != family.current else
@@ -45,7 +46,7 @@ class RelationshipMapBrowserTests(unittest.TestCase):
                 expect(page.locator("#match-count")).to_have_text("0 resultado(s)")
         with TemporaryDirectory() as temp:
             root = Path(temp)
-            source = ROOT / "journeys"
+            source = historical_root() / "journeys"
             site = root / "preview"
             build(source, site, registry=registry)
             server = ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=str(root)))

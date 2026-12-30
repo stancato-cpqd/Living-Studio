@@ -16,8 +16,12 @@ class QuietHandler(SimpleHTTPRequestHandler):
         pass
 
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from tools.process_studio.historical_fixture import historical_root
+
+
 def verify(site):
-    catalogue = json.loads(Path("process-content/releases.json").read_text())
+    catalogue = json.loads((historical_root() / "process-content/releases.json").read_text())
     current = catalogue["currentVersion"]
     other_versions = [row["version"] for row in catalogue["versions"]
                     if row["publicationStatus"] == "published" and row["version"] != current]

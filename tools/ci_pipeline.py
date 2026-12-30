@@ -1,17 +1,20 @@
 """Portable Living Studio CI entry point (GitHub Actions or Jenkins)."""
 import argparse
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
+import shutil
 import sys
 import tempfile
 import time
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 BASELINE = "5c8c8b14563a28debb5a5d414252a1e588889fe4"
 BROWSER_MODULES = ("test_artifact_conditions", "test_artifact_layout", "test_guides", "test_navigation_highlight",
-                   "test_relationship_map_browser")
+                   "test_relationship_map_browser", "test_runtime_fragments_browser")
 GROUPS = {
     "contracts": "",
     "smoke-chromium": "chromium",
@@ -28,7 +31,9 @@ GROUPS = {
 }
 FULL_GROUPS = tuple(GROUPS)
 GROUPS.update({"process-current": "chromium", "artifact-current": "chromium webkit", "create": "chromium"})
-HISTORICAL_GROUPS = frozenset(("artifact", "journey-a", "journey-b", "compiler"))
+ROUTINE_GROUPS = ("routine-versions", "routine-artifact", "routine-relevance", "routine-create")
+GROUPS.update(dict.fromkeys(ROUTINE_GROUPS, "chromium"))
+HISTORICAL_GROUPS = frozenset(("artifact", "release", "journey-a", "journey-b", "compiler"))
 PROCESS_RENDER = frozenset("tools/process_studio/" + name for name in (
     "classic.py", "reader.py", "activity_focus.py",
 ))
@@ -48,6 +53,9 @@ CRITICAL_TESTS = (
     "tools.process_studio.test_releases.Releases.test_numeric_order_and_invalid_registry",
     "tools.process_studio.test_releases.Releases.test_history_parses_only_current_destination_anchors",
     "tools.process_studio.test_catalog",
+    "tools.process_studio.test_active_catalog",
+    "tools.process_studio.test_runtime_data",
+    "tools.process_studio.test_runtime_fragments",
     "tools.process_studio.test_authoring",
     "tools.process_studio.test_execution_graph.ExecutionGraphTests.test_reject_support_sequence_and_unrelated_aggregation",
     "tools.process_studio.test_raci_continuity.RaciContinuityTests.test_registry_rejects_successor_without_explicit_raci",
@@ -128,7 +136,7 @@ def classify(paths, force_full=False):
             [group for group in GROUPS if group in groups])
 
 
-def plan(base, force_full=False, shadow=False):
+def plan(base, force_full=False, shadow=False, routine=False):
     paths = []
     if base and not force_full:
         ancestor = subprocess.run(["git", "merge-base", "--is-ancestor", base, "HEAD"], cwd=ROOT)
@@ -139,6 +147,28 @@ def plan(base, force_full=False, shadow=False):
                 paths = [path for path in result.stdout.split("\0") if path]
     profile, groups = classify(paths, force_full)
     previous_profile, previous_groups = legacy_classify(paths, force_full)
+    if routine:
+        if force_full or shadow:
+            raise ValueError("Routine and full/shadow profiles are mutually exclusive")
+        selected = set()
+        if profile == "complete":
+            selected.update(ROUTINE_GROUPS)
+        else:
+            if set(groups) & {"process-current", "process-ui", "contracts"}:
+                selected.add("routine-versions")
+            if set(groups) & {"artifact", "artifact-current"}:
+                selected.add("routine-artifact")
+            if "relevance" in groups:
+                selected.add("routine-relevance")
+            if "create" in groups:
+                selected.add("routine-create")
+        ordered = [g for g in ROUTINE_GROUPS if g in selected]
+        return {"profile": "routine-targeted" if ordered else "routine-critical",
+                "paths": paths, "base": base, "shadow": False,
+                "legacy_profile": previous_profile, "candidate_groups": ordered,
+                "regression": bool(ordered), "historical": False,
+                "matrix": {"include": [{"group": g, "browsers": "chromium"} for g in ordered]}}
+
     create_changed = any(path.startswith(CREATE_PREFIX) for path in paths)
     create_present = (ROOT / CREATE_PREFIX / "package.json").is_file()
     if create_changed or (profile == "complete" and create_present):
@@ -181,9 +211,15 @@ def journey(name, site, *args):
 
 
 def build(site, base=""):
-    py("tools/build_journey_site.py", "--output", site, "--registry", "process-content/releases.json")
+    command("npm", "--prefix", CREATE_PREFIX, "ci", "--no-audit", "--no-fund")
+    command("npm", "--prefix", CREATE_PREFIX, "run", "build")
+    py("tools/build_journey_site.py", "--output", site, "--registry", "process-content/releases.json",
+       "--create-dist", ROOT / CREATE_PREFIX / "dist")
     py("-m", "tools.process_studio.check_publication", site, base)
     registry = json.loads((ROOT / "process-content/releases.json").read_text())
+    manifest = json.loads((site / "create/official/manifest.json").read_text())
+    assert (manifest["processId"], manifest["processVersion"]) == (registry["processId"], registry["currentVersion"])
+    assert 'data-entry-create href="create/"' in (site / "index.html").read_text()
     root = site / "processes" / registry["processId"].lower()
     expected = f'content="0; url={registry["currentVersion"]}/index.html"'
     assert expected in (root / "index.html").read_text(), "Redirecionamento vigente inválido"
@@ -194,33 +230,40 @@ def build(site, base=""):
     assert current.with_name("mapa-3d.html").stat().st_size
     journeys = sorted((site / "journeys").glob("*.html"))
     reports = json.loads((site / "journeys/flsa-validation.json").read_text())
-    assert journeys and {p.stem for p in journeys} == set(reports)
-    assert any('studio-process-link' in p.read_text() for p in journeys)
-    assert any(row["status"] == "validated" for row in reports.values())
+    assert {p.stem for p in journeys} == set(reports)
+    # An empty catalog is legitimate. If a linked journey is present, it
+    # still has to satisfy the canonical resolver and its emitted report.
+    for path in journeys:
+        if reports[path.stem]["status"] == "validated":
+            assert 'studio-process-link' in path.read_text()
 
 
 def build_historical(site):
     """Compile archived fixtures in a separate non-deployable output tree."""
-    py("tools/build_journey_site.py", "--source", "archive/journey-regression",
-       "--output", site, "--registry", "process-content/releases.json")
+    from tools.process_studio.historical_fixture import historical_root
+    fixture = historical_root()
+    source = fixture / "journeys"
+    shutil.copytree(ROOT / "archive/journey-regression", source, dirs_exist_ok=True)
+    py("tools/build_journey_site.py", "--source", source,
+       "--output", site, "--registry", fixture / "process-content/releases.json")
 
 
-def critical(site, base=""):
+def critical(site, base="", full=False):
     start = time.monotonic()
     py("-m", "unittest", *CRITICAL_TESTS)
     py("tools/test_visual_composition.py")
     build(site, base)
-    py("tools/ci_smoke.py", site, "chromium", "--functional")
+    py("tools/ci_smoke.py", site, "chromium", "--functional", *([] if full else ["--desktop-only"]))
     print(f"Critical duration: {time.monotonic()-start:.1f}s", flush=True)
 
 
 def run(group, site):
     historical = site.with_name(site.name + "-historical")
-    if group in ("artifact", "journey-a", "journey-b") and not historical.is_dir():
+    if group in ("artifact", "release", "journey-a", "journey-b") and not historical.is_dir():
         raise ValueError(f"Compile as fixtures históricas: build-historical {historical}")
     if group == "contracts":
         modules = sorted(p.stem for p in (ROOT / "tools/process_studio").glob("test_*.py")
-                         if p.stem not in BROWSER_MODULES)
+                         if p.stem not in BROWSER_MODULES and p.stem != "test_create_preview_browser")
         py("-m", "unittest", "tools.test_ci_pipeline", *("tools.process_studio." + m for m in modules))
         py("tools/test_visual_composition.py")
     elif group == "process-author":
@@ -238,24 +281,49 @@ def run(group, site):
     elif group == "process-current":
         journey("versions", site, "--engine", "chromium", "--theme", "light", "--current-only")
     elif group in ("artifact", "artifact-current"):
-        journey("artifact_flow_site", site)
+        journey("artifact_flow_site", site, "--current-only")
         if group == "artifact":
+            journey("artifact_flow_site", historical)
             journey("artifact_trace", historical)
-    elif group == "create":
-        command("npm", "--prefix", CREATE_PREFIX, "ci", "--no-audit", "--no-fund")
-        command("npm", "--prefix", CREATE_PREFIX, "test")
-        command("npm", "--prefix", CREATE_PREFIX, "run", "build")
+    elif group == "routine-versions":
+        journey("versions", site, "--engine", "chromium", "--theme", "light", "--current-only", "--desktop-only")
+    elif group == "routine-artifact":
+        journey("artifact_flow_site", site, "--current-only", "--desktop-only")
+    elif group == "routine-relevance":
+        journey("relevance", site, "--desktop-only")
+    elif group in ("create", "routine-create"):
+        # Routine runs in the same workspace, after the canonical build.
+        if group == "create":
+            command("npm", "--prefix", CREATE_PREFIX, "ci", "--no-audit", "--no-fund")
+        # Reuse the exact assets in the publication, not a second generated bundle.
+        for name in ("official", "validator", "pyodide"):
+            shutil.copytree(site / "create" / name, ROOT / CREATE_PREFIX / "public" / name, dirs_exist_ok=True)
+        command("npm", "--prefix", CREATE_PREFIX, "--ignore-scripts", "test")
+        if group == "routine-create":
+            previous = os.environ.get("LIVING_STUDIO_DESKTOP_ONLY")
+            try:
+                os.environ["LIVING_STUDIO_DESKTOP_ONLY"] = "1"
+                py("-m", "tools.process_studio.test_create_preview_browser", str(site))
+            finally:
+                if previous is None:
+                    os.environ.pop("LIVING_STUDIO_DESKTOP_ONLY", None)
+                else:
+                    os.environ["LIVING_STUDIO_DESKTOP_ONLY"] = previous
+        else:
+            py("-m", "tools.process_studio.test_create_preview_browser", str(site))
     elif group == "relevance":
         journey("relevance", site)
     elif group == "release":
-        journey("release_notice", site)
-        journey("site_update", site)
+        journey("release_notice", historical)
+        journey("site_update", historical)
+        journey("site_update", site, "--current-only")
+        journey("versions", historical, "--historical-bmad-only")
     elif group == "journey-a":
         journey("theme", site)
         for name in ("conversation", "onboarding", "journey_selector"):
             journey(name, historical)
     elif group == "journey-b":
-        journey("flsa_replay", site)
+        journey("flsa_replay", historical)
         for name in ("prerendered", "jatai", "formal_process", "scene_jira", "narrator"):
             journey(name, historical)
     elif group == "compiler":
@@ -276,6 +344,13 @@ def run(group, site):
         raise ValueError(group)
 
 
+def execute_plan(selection, site):
+    """Execute selected groups on one prepared runner, failing the gate on error."""
+    for item in selection["matrix"]["include"]:
+        print("CI group:", item["group"], flush=True)
+        run(item["group"], site)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     subs = parser.add_subparsers(dest="action", required=True)
@@ -283,29 +358,37 @@ def main():
     p.add_argument("--base", default="")
     p.add_argument("--full", action="store_true")
     p.add_argument("--shadow", action="store_true")
+    p.add_argument("--routine", action="store_true")
     b = subs.add_parser("build")
     b.add_argument("site", type=Path)
     b.add_argument("--base", default="")
     c = subs.add_parser("critical")
     c.add_argument("site", type=Path)
     c.add_argument("--base", default="")
+    c.add_argument("--full", action="store_true")
     h = subs.add_parser("build-historical")
     h.add_argument("site", type=Path)
+    planned = subs.add_parser("run-plan")
+    planned.add_argument("plan", type=Path)
+    planned.add_argument("site", type=Path)
     r = subs.add_parser("run")
     r.add_argument("group", choices=GROUPS)
     r.add_argument("site", type=Path)
     args = parser.parse_args()
     if args.action == "plan":
-        print(json.dumps(plan(args.base, args.full, args.shadow), ensure_ascii=False))
+        print(json.dumps(plan(args.base, args.full, args.shadow, args.routine), ensure_ascii=False))
     elif args.action == "build":
         build(args.site.resolve(), args.base)
     elif args.action == "build-historical":
         build_historical(args.site.resolve())
     elif args.action == "critical":
-        critical(args.site.resolve(), args.base)
+        critical(args.site.resolve(), args.base, args.full)
+    elif args.action == "run-plan":
+        execute_plan(json.loads(args.plan.read_text()), args.site.resolve())
     else:
         run(args.group, args.site.resolve())
 
 
 if __name__ == "__main__":
     main()
+

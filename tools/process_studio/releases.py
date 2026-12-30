@@ -1,7 +1,5 @@
 """Resolve publication and journey references without changing editorial sources."""
-from concurrent.futures import ProcessPoolExecutor
 from datetime import date
-import multiprocessing
 from html import escape
 from html.parser import HTMLParser
 import json
@@ -458,7 +456,13 @@ class Registry:
         )
 
     def _render_bundles(self, relationship_map, workers):
-        if workers <= 1 or len(self.readers) <= 1 or "fork" not in multiprocessing.get_all_start_methods():
+        if workers <= 1 or len(self.readers) <= 1:
+            for reader in self.readers.values():
+                yield reader.render_bundle(relationship_map=relationship_map)
+            return
+        import multiprocessing
+        from concurrent.futures import ProcessPoolExecutor
+        if "fork" not in multiprocessing.get_all_start_methods():
             for reader in self.readers.values():
                 yield reader.render_bundle(relationship_map=relationship_map)
             return

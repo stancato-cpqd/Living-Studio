@@ -1,13 +1,13 @@
 # Fonte de processo do Living Studio
 
-O JSON formal de Desenvolver Software v0.12 está em [0.12/process.json](0.12/process.json). A mesma pasta contém o [perfil do mapa](0.12/map.json) e suas artes. O GitHub Actions lê esses arquivos no checkout para gerar o site, o Markdown e o BPMN.
+O JSON formal de Desenvolver Software na revisão vigente 26.12.22 está em [26.12.22/process.json](26.12.22/process.json). A mesma pasta contém o [perfil do mapa](26.12.22/map.json) e suas artes. O GitHub Actions lê esses arquivos no checkout para gerar o site, o Markdown e o BPMN.
 
 `releases.json` registra a versão vigente para publicação. O build confere o ID e a versão do JSON e aplica o estado oficial em memória.
 
 Crie uma pasta por revisão e preserve IDs equivalentes. A URL fixa abre a vigente.
 
 ```sh
-python -m tools.process_studio.adapter process-content/0.12/process.json
+python -m tools.process_studio.adapter process-content/26.12.22/process.json
 python tools/build_journey_site.py --registry process-content/releases.json --output /tmp/living-studio
 ```
 
@@ -33,7 +33,7 @@ Na revisão 26.12.18, a matriz cobre as 32 subatividades: 15 têm orientação e
 
 ## Publicação multiversão
 
-releases.json segue contracts/process-releases.schema.json. A 0.12 é legada. Use AA.M.N, mês sem zero inicial e revisão mensal desde zero. A primeira transição pode manter o sequencial de dezembro. Cadastre previousVersion apontando para a predecessora publicada. Apenas published autoriza gerar páginas. Draft e review ficam fora do site. Mantenha minutas restritas fora do repositório público.
+releases.json segue contracts/process-releases.schema.json. As revisões experimentais foram retiradas conforme [#218](../docs/PROCESS_REVISION_RETIREMENT.md); novas revisões oficiais devem manter seu histórico. Use AA.M.N, mês sem zero inicial e revisão mensal desde zero. A primeira transição pode manter o sequencial de dezembro. Cadastre previousVersion apontando para a predecessora publicada. Apenas published autoriza gerar páginas. Draft e review ficam fora do site. Mantenha minutas restritas fora do repositório público.
 
 1. Revise identidade e versão de process.json, map.json, role-map.json, artifact-types.json e enablers.json. Declare em required as extensões obrigatórias. Confira imagens, hashes e IDs.
 2. Em presentation.json configure títulos curtos, geometria, associações do glossário e tipos de registros. A assinatura topology identifica o fluxo compatível com o desenho. Se mudar, revise o desenho antes de atualizar a assinatura. O motor usa disposição automática em caso de divergência. Limpe reviews ao criar sucessoras.

@@ -146,10 +146,18 @@ try:
             page.locator(".sg-theme-dialog button").click()
             page.locator('.studio-global-nav').get_by_text("Jornadas", exact=True).click()
             page.locator("#journeyEntry").wait_for()
-            page.locator("#entry-catalog [data-entry-journey]").first.click()
-            page.wait_for_url("**/journeys/*.html")
+            journey_links = page.locator("#entry-catalog [data-entry-journey]")
+            if scenarios:
+                assert journey_links.count() > 0
+                journey_links.first.click()
+                page.wait_for_url("**/journeys/*.html")
+                assert page.locator('.studio-global-nav [aria-current="page"]').inner_text() == "Jornadas"
+            else:
+                assert journey_links.count() == 0
+                assert page.get_by_text("Nenhuma jornada publicada.", exact=True).is_visible()
+                assert not page.locator("#entry-resume").is_visible()
+                assert page.locator(".studio-global-bar").get_attribute("data-studio") == "Início"
             assert page.locator('html').get_attribute('data-sg-theme') == "dark"
-            assert page.locator('.studio-global-nav [aria-current="page"]').inner_text() == "Jornadas"
             assert page.locator('.studio-global-bar').evaluate("(e) => e.scrollWidth <= e.clientWidth")
         browser.close()
 finally:

@@ -60,7 +60,7 @@ def measure(case, output, job_started, prepared):
         for line in process.stdout:
             print(line, end="", flush=True)
             # Unit tests also emit build timings; only collect the explicit site build.
-            if line.strip() == build_command:
+            if line.strip().startswith(build_command + " --create-dist "):
                 measuring_build = True
                 continue
             if line.startswith("CI duration:"):
@@ -74,7 +74,7 @@ def measure(case, output, job_started, prepared):
                 phases[name] = float(seconds)
         if process.wait():
             raise subprocess.CalledProcessError(process.returncode, process.args)
-    expected_phases = {"load-process-catalog", "journey-build", "process-render",
+    expected_phases = {"load-process-catalog", "journey-build", "runtime-data", "process-render",
                        "write-process-files", "relationship-map", "finalize-site"}
     if phases.keys() != expected_phases:
         raise RuntimeError(f"Missing or unexpected build phases: {phases}")

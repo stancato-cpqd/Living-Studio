@@ -1,4 +1,5 @@
 (() => {
+  const runtime = window.livingStudioClassicRuntime;
   const root = document.querySelector('[data-cl-history]');
   if (!root) return;
 
@@ -149,6 +150,7 @@
   };
 
   function loadSnapshot(version) {
+    if (runtime) return runtime.snapshot(version);
     if (snapshotCache.has(version)) return Promise.resolve(snapshotCache.get(version));
     if (pendingLoads.has(version)) return pendingLoads.get(version).promise;
     let resolve, reject;
@@ -448,11 +450,11 @@
           + (item.moved ? '<span class="cl-tag">Movido</span>' : '');
         const ctx = item.context ? `<span class="cl-item-context">${esc(item.context)}</span>` : '';
         const links = [];
-        if (item.status === 'added' && item.links.after) links.push(`<a data-release-switch href="${esc(item.links.after)}">Abrir elemento</a>`);
-        else if (item.status === 'removed' && item.links.before) links.push(`<a data-release-switch href="${esc(item.links.before)}">Abrir na v${esc(oldV)}</a>`);
+        if (item.status === 'added' && item.links.after) links.push(`<a data-release-switch href="${esc(runtime ? runtime.link(item.links.after) : item.links.after)}">Abrir elemento</a>`);
+        else if (item.status === 'removed' && item.links.before) links.push(`<a data-release-switch href="${esc(runtime ? runtime.link(item.links.before) : item.links.before)}">Abrir na v${esc(oldV)}</a>`);
         else if (item.status === 'changed') {
-          if (item.links.after) links.push(`<a data-release-switch href="${esc(item.links.after)}">Abrir na v${esc(newV)}</a>`);
-          if (item.links.before) links.push(`<a data-release-switch href="${esc(item.links.before)}">Abrir na v${esc(oldV)}</a>`);
+          if (item.links.after) links.push(`<a data-release-switch href="${esc(runtime ? runtime.link(item.links.after) : item.links.after)}">Abrir na v${esc(newV)}</a>`);
+          if (item.links.before) links.push(`<a data-release-switch href="${esc(runtime ? runtime.link(item.links.before) : item.links.before)}">Abrir na v${esc(oldV)}</a>`);
         }
         const detailLabel = item.status === 'changed' ? 'Comparar antes e depois' : 'Ver detalhes';
         const searchBlob = [item.name, item.oldName, item.id, item.category, item.context, item.summary].filter(Boolean).join(' ');

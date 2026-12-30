@@ -1,0 +1,209 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "processId",
+    "processVersion",
+    "sourceSha256",
+    "process",
+    "structure",
+    "catalog",
+    "semantic",
+    "enablers",
+    "guides",
+    "raci",
+    "presentation",
+    "flowManagement",
+    "resources"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "processId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?$"
+    },
+    "processVersion": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?$"
+    },
+    "sourceSha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "process": {
+      "type": "object"
+    },
+    "structure": {
+      "type": "object"
+    },
+    "catalog": {
+      "type": "object"
+    },
+    "semantic": {
+      "type": "object"
+    },
+    "enablers": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "catalog",
+        "guidance",
+        "gains",
+        "processGuidance",
+        "aiBlocks",
+        "methods"
+      ],
+      "properties": {
+        "catalog": {
+          "type": "object"
+        },
+        "guidance": {
+          "type": "object"
+        },
+        "gains": {
+          "type": "object"
+        },
+        "processGuidance": {
+          "type": "object"
+        },
+        "aiBlocks": {
+          "type": "object"
+        },
+        "methods": {
+          "type": "object"
+        }
+      }
+    },
+    "guides": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "catalog",
+        "categories",
+        "links"
+      ],
+      "properties": {
+        "catalog": {
+          "type": "object"
+        },
+        "categories": {
+          "type": "object"
+        },
+        "links": {
+          "type": "object"
+        }
+      }
+    },
+    "raci": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "accountable",
+        "notes",
+        "consulted"
+      ],
+      "properties": {
+        "accountable": {
+          "type": "object"
+        },
+        "notes": {
+          "type": "object"
+        },
+        "consulted": {
+          "type": "object"
+        }
+      }
+    },
+    "presentation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "profile",
+        "experience",
+        "relevance",
+        "roleDescriptions",
+        "contextRoles",
+        "artifactOverrides",
+        "operationFlows",
+        "map"
+      ],
+      "properties": {
+        "profile": {
+          "type": "object"
+        },
+        "experience": {
+          "type": "object"
+        },
+        "relevance": {
+          "type": "object"
+        },
+        "roleDescriptions": {
+          "type": "object"
+        },
+        "contextRoles": {
+          "type": "object"
+        },
+        "artifactOverrides": {
+          "type": "object"
+        },
+        "operationFlows": {
+          "type": "object"
+        },
+        "map": {
+          "type": [
+            "object",
+            "null"
+          ]
+        }
+      }
+    },
+    "flowManagement": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "resources": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "assets",
+        "images",
+        "portraits"
+      ],
+      "properties": {
+        "assets": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "url",
+              "sha256"
+            ],
+            "properties": {
+              "url": {
+                "type": "string",
+                "pattern": "^assets/[a-f0-9]{64}\\.(png|jpg|jpeg|webp|gif)$"
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            }
+          }
+        },
+        "images": {
+          "type": "object"
+        },
+        "portraits": {
+          "type": "object"
+        }
+      }
+    }
+  }
+}

@@ -57,6 +57,8 @@ def validate_execution_graph(catalog, macros):
             raise ValueError('Ciclo normal deve permanecer no mesmo escopo de trabalho')
 
 
+    validate_detailed_graph(catalog, macros)
+
     # A formal record's participants must cover every declared operation.
     roles={p['id'] for p in catalog['papeis']}
     for artifact in catalog['artefatos']:
@@ -71,6 +73,46 @@ def validate_execution_graph(catalog, macros):
                     raise ValueError(f"Papéis divergentes na operação de {artifact['id']}")
                 if set(occurrence['operacoes']) != {op['operacao'] for op in occurrence['por_operacao']}:
                     raise ValueError(f"Operações divergentes na ficha {artifact['id']}")
+
+
+def validate_detailed_graph(catalog, macros):
+    """Validate the optional authored activity graph without changing the macro BPMN."""
+    detailed = catalog.get("grafo_execucao", {}).get("bpmn_detalhado")
+    if detailed is None:
+        return
+    if detailed.get("schemaVersion") != 1:
+        raise ValueError("Versão de grafo detalhado desconhecida")
+    owners = {a["id"]: mid for mid, m in macros.items() for a in m["subatividades"]}
+    controls = {c["id"]: c for c in detailed.get("controls", [])}
+    nodes = {n["id"]: n for n in detailed.get("nodes", [])}
+    if (len(nodes) != len(detailed.get("nodes", [])) or len(controls) != len(detailed.get("controls", []))
+            or owners.keys() & controls.keys() or nodes.keys() != owners.keys() | controls.keys()):
+        raise ValueError("Cobertura de nós do grafo detalhado inválida")
+    kinds = {"start":"startEvent","end":"endEvent","decision":"exclusiveGateway","parallel-split":"parallelGateway","parallel-join":"parallelGateway"}
+    for key, node in nodes.items():
+        if key in owners:
+            if node.get("macro") != owners[key] or node.get("kind") != "task":
+                raise ValueError("Atividade detalhada fora da macroatividade")
+        elif node.get("kind") != kinds.get(controls[key].get("kind")) or controls[key].get("macroId") not in (None, *macros):
+            raise ValueError("Controle detalhado inválido")
+        if any(type(node.get(v)) is not int or node[v] < 0 for v in ("column","row")):
+            raise ValueError("Posição BPMN inválida")
+    edges=set(); ids=set(); otherwise=set()
+    for edge in detailed.get("flows", []):
+        src,dst=edge.get("source"),edge.get("target"); key=edge.get("id"); kind=edge.get("kind")
+        if not key or key in ids or src not in nodes or dst not in nodes or src==dst or (src,dst) in edges:
+            raise ValueError("Conexão detalhada inválida")
+        if controls.get(src,{}).get("kind")=="end" or controls.get(dst,{}).get("kind")=="start":
+            raise ValueError("Conexão incompatível com evento")
+        if kind not in ("direct","conditional","otherwise") or kind=="conditional" and not edge.get("condition"):
+            raise ValueError("Condição detalhada inválida")
+        if kind=="otherwise":
+            if src in otherwise: raise ValueError("Mais de uma saída alternativa")
+            otherwise.add(src)
+        ids.add(key); edges.add((src,dst))
+    positions=detailed.get("layout",[])
+    if len({p.get("id") for p in positions})!=len(positions) or any(p.get("id") not in nodes for p in positions):
+        raise ValueError("Layout detalhado inválido")
 
 
 def projection(catalog, profile):

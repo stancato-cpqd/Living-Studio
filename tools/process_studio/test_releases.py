@@ -1,4 +1,5 @@
 """Exercise a synthetic successor exclusively in a temporary directory."""
+from tools.process_studio.historical_fixture import historical_root
 from pathlib import Path
 import json
 import shutil
@@ -15,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def fixture(root):
-    shutil.copytree(ROOT / "process-content",root)
+    shutil.copytree(historical_root() / "process-content",root)
     path = root / "releases.json"
     data = json.loads(path.read_text())
     initial = next(x for x in data["versions"] if x["version"]=="0.12")

@@ -2,11 +2,9 @@ import { indexGraph, layout, visibility } from './graph-view.js';
 import { createCanvasView } from './canvas-view.js';
 import { nodeColor, edgeColor, edgeStyle, symbolElement, themes } from './visual-style.js';
 
-(() => {
-  'use strict';
+export function startRelationshipMap(graph, {documentation = true, revisionNavigation = true} = {}) {
 
   const $ = selector => document.querySelector(selector);
-  const graph = JSON.parse($('#graph-data').textContent);
   const index = indexGraph(graph);
   const { nodes, edges, adjacent } = index;
 
@@ -183,7 +181,7 @@ import { nodeColor, edgeColor, edgeStyle, symbolElement, themes } from './visual
     identity.append(el('p', graph.nodeTypes[node.kind]));
     detail.append(identity);
     const actions = el('div', null, { className: 'actions' });
-    actions.append(el('a', 'Abrir documentação', { href: node.url }));
+    if (documentation) actions.append(el('a', 'Abrir documentação', { href: node.url }));
     if (node.kind === 'macro') {
       actions.append(button(expanded.has(node.id) ? 'Recolher grupo' : 'Expandir grupo', () => {
         if (expanded.has(node.id)) expanded.delete(node.id);
@@ -382,7 +380,7 @@ import { nodeColor, edgeColor, edgeStyle, symbolElement, themes } from './visual
     $('.inspector').open = true;
     detail.querySelector('h2')?.focus();
   });
-  $('#revision').addEventListener('change', event => location.assign(event.target.value));
+  if (revisionNavigation) $('#revision').addEventListener('change', event => location.assign(event.target.value));
   function applyTheme(name) {
     const preset = themes[name];
     if (!preset) return;
@@ -470,4 +468,7 @@ import { nodeColor, edgeColor, edgeStyle, symbolElement, themes } from './visual
   }).observe($('.viewport'));
   if (matchMedia('(max-width: 1000px)').matches) $('.filters').open = false;
   refresh();
-})();
+}
+
+const embedded = document.querySelector('#graph-data');
+if (embedded) startRelationshipMap(JSON.parse(embedded.textContent));
