@@ -291,7 +291,6 @@ def phase_focused_activity(reader, key, identifier, prefix, flow_id, description
         main_roles = role_group("Papéis essenciais", essential, accountable=accountable,
                                 note=reader.raci_notes.get(identifier))
         decision_roles = ""
-        orientation += reader.activity_artifact_guidance(identifier)
     results = reader.flow_html(reader.index, activity, heading=False,
                                artifact_ids=focus["results"], result_text=True)
     if not results:
@@ -306,10 +305,21 @@ def phase_focused_activity(reader, key, identifier, prefix, flow_id, description
     more_inputs = more_artifacts("inputs", focus["other_inputs"], input_text=True)
     input_markup = (f'<section class="phase-focused-inputs"><h4 class="artifact-heading">{icon("artifact", size=18)}Entradas</h4>'
                     f'{inputs}{more_inputs}</section>' if inputs or more_inputs else "")
-    references = phase_subsection("Referências contextuais", "artifact",
-                                  reader.flow_html(reader.index, activity, heading=False,
-                                                   artifact_ids=focus["other_artifacts"], input_text=True),
-                                  collapsible=True)
+    if reader.experience.get("essentialOnly"):
+        # Preserve access to every formal artifact without repeating its operations
+        # in Orientações or changing the editorial inputs/results selection.
+        visible = set(focus["inputs"] + focus["results"])
+        remaining = list(dict.fromkeys(row["artefato_id"] for row in activity.get("fluxo_artefatos", ())
+                                       if row["artefato_id"] not in visible))
+        references = phase_subsection("Demais artefatos", "artifact",
+                                      reader.flow_html(reader.index, activity, heading=False,
+                                                       artifact_ids=remaining, context_text=True),
+                                      collapsible=True)
+    else:
+        references = phase_subsection("Referências contextuais", "artifact",
+                                      reader.flow_html(reader.index, activity, heading=False,
+                                                       artifact_ids=focus["other_artifacts"], input_text=True),
+                                      collapsible=True)
     # Inputs follow the explicit information direction; collaboration stays in the complete record.
     anchor = escape(prefix + flow_id, quote=True)
     return (description + main_roles + decision_roles

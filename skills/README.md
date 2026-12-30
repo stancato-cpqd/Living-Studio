@@ -74,3 +74,8 @@ A autoria não altera o renderer para encaixar um conteúdo. Consulte o
 para regras técnicas e QA. Convenções e decisões específicas de Desenvolver
 Software estão no [contexto próprio](../docs/PROCESS_DESENVOLVER_SOFTWARE_CONTEXT.md),
 não são requisitos de novos processos.
+
+
+## CI do repositório
+
+O gate rotineiro usa Chromium desktop em tema claro; mobile, escuro, WebKit e regressão integral permanecem no perfil manual/noturno. Para autoria e aceite visual, use os dispositivos/temas pertinentes e registre as verificações reais de acordo com [CI](../docs/CI.md); não confunda publicação automática com aceite.
