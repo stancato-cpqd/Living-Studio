@@ -41,10 +41,9 @@ class CreatePreviewBrowserTests(unittest.TestCase):
                         page = browser.new_page(viewport={"width": width, "height": 900}, color_scheme="light")
                         if PUBLISHED_SITE is not None:
                             page.goto(f"http://127.0.0.1:{server.server_port}/{PUBLISHED_SITE.name}/")
-                            page.locator("[data-entry-create]").click()
-                            expect(page).to_have_url(root)
-                        else:
-                            page.goto(root)
+                            expect(page.locator('a[href="create/"]')).to_have_count(0)
+                        page.goto(root)
+                        expect(page).to_have_url(root)
                         page.add_init_script("localStorage.setItem('living-studio.onboarding.process.v1', 'seen')")
                         # The review is a modal over Create, with real before/after values,
                         # filtering and navigation back to the selected inspector.

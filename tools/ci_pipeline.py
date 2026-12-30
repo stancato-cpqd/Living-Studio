@@ -219,7 +219,8 @@ def build(site, base=""):
     registry = json.loads((ROOT / "process-content/releases.json").read_text())
     manifest = json.loads((site / "create/official/manifest.json").read_text())
     assert (manifest["processId"], manifest["processVersion"]) == (registry["processId"], registry["currentVersion"])
-    assert 'data-entry-create href="create/"' in (site / "index.html").read_text()
+    assert 'href="create/"' not in (site / "index.html").read_text()
+    assert (site / "create/index.html").stat().st_size
     root = site / "processes" / registry["processId"].lower()
     expected = f'content="0; url={registry["currentVersion"]}/index.html"'
     assert expected in (root / "index.html").read_text(), "Redirecionamento vigente inválido"

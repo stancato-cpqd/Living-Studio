@@ -42,7 +42,7 @@ python tools/ci_pipeline.py build-historical /tmp/living-studio-site-historical
 python tools/ci_pipeline.py run-plan plan.json /tmp/living-studio-site
 ```
 
-Usar diretórios de saída novos. Base vazia é aceita apenas para prévia/validação não publicável. O gate crítico inclui CRITICAL_TESTS (rejeições e invariantes), build canônico com check_publication, validação de referências reais e smoke de abertura e navegação, incluindo Create, atividade, papéis/artefatos, busca, documentação, versões e replay. O perfil integral preserva troca de tema, entrada mobile e matriz completa. O Create reutiliza o bundle publicado, sem recompilação na regressão.
+Usar diretórios de saída novos. Base vazia é aceita apenas para prévia/validação não publicável. O gate crítico inclui CRITICAL_TESTS (rejeições e invariantes), build canônico com check_publication, validação de referências reais e smoke de abertura e navegação, incluindo atividade, papéis/artefatos, busca, documentação, versões e replay. O perfil integral preserva troca de tema, entrada mobile e matriz completa. O smoke verifica a ausência do atalho do Create na entrada institucional, abre o editor diretamente em `/create/` e verifica o retorno à versão publicada. A regressão reutiliza o bundle publicado.
 
 ## Medição e evolução (#170)
 

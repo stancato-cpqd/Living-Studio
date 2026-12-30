@@ -189,7 +189,9 @@ class CatalogTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "--create-dist requer --registry"):
             build(self.source, output, create_dist=dist)
         build(self.source, output, registry=self.path, create_dist=dist)
-        self.assertIn('data-entry-create href="create/"', (output / "index.html").read_text())
+        html = (output / "index.html").read_text()
+        self.assertNotIn("data-entry-create", html)
+        self.assertNotIn('href="create/"', html)
         self.assertEqual(
             {p.relative_to(output / "create").as_posix(): p.read_bytes()
              for p in (output / "create").rglob("*") if p.is_file()}, files)
