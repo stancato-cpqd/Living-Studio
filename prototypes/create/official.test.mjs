@@ -16,7 +16,17 @@ test('generated manifest hash, exact source revision, ids and canonical projecti
  assert.deepEqual(base.macros.map(m=>[m.id,m.activities.map(a=>a.id)]),p.catalog.macroatividades.map(m=>[m.id,m.subatividades.map(a=>a.id)]));
  assert.equal(base.transitions.length,0);assert.equal(officialBpmn(p,base).transitions.length,p.catalog.grafo_execucao.bpmn.flows.length);
  assert.equal(p.extensions.raci.accountable['D.1'],'RS');assert.ok(p.raciFocus['D.1'].executors.length);
- assert.equal(catalogRows(p,'roles').length,12);assert.equal(catalogRows(p,'artifacts').length,49);
+ const expectedCounts={'26.12.22':{roles:12,artifacts:49},'26.12.23':{roles:11,artifacts:48}}[p.processVersion];
+ for(const [kind,source] of [['roles',p.catalog.papeis],['artifacts',p.catalog.artefatos]]){
+  const ids=catalogRows(p,kind).map(r=>r.id);
+  assert.deepEqual(ids,source.map(r=>r.id));
+  assert.equal(new Set(ids).size,ids.length);
+  if(expectedCounts)assert.equal(ids.length,expectedCounts[kind]);
+ }
+ if(p.processVersion==='26.12.23'){
+  assert.ok(!catalogRows(p,'roles').some(r=>r.id==='REV'));
+  assert.ok(!catalogRows(p,'artifacts').some(r=>r.id==='ART-041'));
+ }
  assert.ok(p.guideText.flsa.length>0);assert.ok(p.flow.entities.length>0);assert.ok(Object.keys(p.sourceFiles).length>=25);
  validateOfficialDraft(base,p);
  assert.match(p.previousSha256,/^[a-f0-9]{64}$/);validateOfficialDraft({...base,authoring:{...base.authoring,sha256:p.previousSha256}},p);
