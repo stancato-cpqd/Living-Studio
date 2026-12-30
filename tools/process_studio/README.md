@@ -278,7 +278,14 @@ Em áreas estreitas, as colunas quebram linha e o quadro usa rolagem vertical,
 sem exigir rolagem horizontal. A cobertura de cenários (incluindo caminhos
 alternativos) poderá crescer independentemente da definição normativa.
 
+### Gestão do Fluxo no contexto de atividades e macroatividades
 
+A visão interativa usa uma única hierarquia visual: tickets relacionados primeiro,
+com nome e níveis FL em um único badge visual, preservando links independentes e
+tooltips de contexto; orientações diretas abaixo, com título vinculado e descrição;
+vínculos não-ticket de subatividades em lista compacta sem marcadores. Não inferir
+níveis ausentes, remover referências ou alterar o catálogo e a documentação clássica.
+Usar tokens do tema, quebra natural e suporte a foco e toque.
 
 ### Leitura essencial com expansão em linha (#134)
 

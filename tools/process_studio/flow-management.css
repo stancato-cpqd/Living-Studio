@@ -101,33 +101,104 @@ ul.flow-ticket-list > li, .flow-context ul.flow-ticket-list > li,
   a.flow-ticket-badge { min-height: 44px; box-sizing: border-box; }
 }
 
-/* Keep each ticket and its documented Flight Level together, with independent links. */
+/* A ticket and its Flight Levels form a single visual badge.
+   Links stay independent so each reference remains navigable. */
 .flow-ticket-with-level {
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-1);
+  gap: 2px;
   max-width: 100%;
+  box-sizing: border-box;
+  padding-inline-end: var(--space-1);
+  border: 1px solid var(--sg-border);
+  border-radius: var(--radius-control);
+  background: var(--sg-surface);
+  vertical-align: middle;
 }
-a.flow-ticket-level {
+.flow-ticket-with-level > a.flow-ticket-badge {
+  color: var(--sg-primary);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+}
+.flow-ticket-with-level > a.flow-ticket-level {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  box-sizing: border-box;
   max-width: 100%;
-  padding: var(--space-1) var(--space-2);
-  border: 1px solid var(--sg-border);
-  border-radius: var(--radius-pill);
-  background: var(--sg-surface);
-  color: var(--sg-primary);
-  font-size: .78em;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--sg-canvas);
+  color: var(--sg-secondary);
+  font-size: .75em;
   font-weight: 600;
   text-decoration: none;
   overflow-wrap: anywhere;
 }
-a.flow-ticket-level:hover, a.flow-ticket-level:focus-visible {
-  border-color: var(--sg-primary);
+.flow-ticket-with-level > a.flow-ticket-level:hover, .flow-ticket-with-level > a.flow-ticket-level:focus-visible {
+  color: var(--sg-primary);
   text-decoration: underline;
 }
+.flow-ticket-with-level > a:focus-visible {
+  outline: 2px solid var(--sg-primary);
+  outline-offset: -2px;
+}
 @media (pointer: coarse) {
-  a.flow-ticket-level { min-height: 44px; box-sizing: border-box; }
+  a.flow-ticket-level { min-height: 44px; min-width: 44px; }
+}
+
+/* One compact hierarchy for activities and macroactivities in the playbook. */
+.flow-context-compact {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+  padding-block: var(--space-1) var(--space-2);
+}
+.flow-disclosure .flow-context-compact > ul.flow-ticket-list { margin: 0; }
+.flow-context-guidance { display: grid; gap: var(--space-2); }
+.flow-context-compact .flow-context-note,
+.flow-context-compact .flow-context-related {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.flow-context-compact .flow-context-note > p,
+.flow-context-compact .flow-context-related > p {
+  margin: 0;
+  font-size: .875rem;
+  color: var(--sg-secondary);
+  line-height: 1.5;
+}
+.flow-context-compact .flow-context-note-title,
+.flow-context-compact .flow-context-related > p {
+  font-weight: 600;
+}
+.flow-context-note-title a, .flow-context-links a {
+  color: var(--sg-text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.flow-context-compact ul.flow-context-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: .875rem;
+}
+.flow-context-compact ul.flow-context-links > li {
+  margin: 0;
+  min-width: 0;
+  max-width: 100%;
+}
+@media (pointer: coarse) {
+  .flow-context-links a, .flow-context-note-title a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
 }
