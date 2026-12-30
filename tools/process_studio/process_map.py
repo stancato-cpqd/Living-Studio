@@ -414,7 +414,7 @@ def relationship_map_link(route):
             'data-document-navigation aria-label="Abrir mapa 3D" title="Abrir mapa 3D">3D</a>')
 
 
-def map_body(route, profile, nodes, rule_sources, *, playbook_sidebar=None, station_labels=None, playbook_details=None, playbook_header="", mascot_controls="", mascots="", relationship_map=False):
+def map_body(route, profile, nodes, rule_sources, *, playbook_sidebar=None, station_labels=None, playbook_details=None, playbook_header="", mascot_controls="", mascots="", flow_dock="", relationship_map=False):
     width, height = profile["world"]["width"], profile["world"]["height"]
     stations, descriptions, links, connections, rules = [], [], [], [], []
     for station in profile["stations"]:
@@ -525,6 +525,7 @@ def map_body(route, profile, nodes, rule_sources, *, playbook_sidebar=None, stat
         </div>
       </div>
     </div>
+    {flow_dock}
   </section>
   <aside class="map-sidebar"{sidebar_id} aria-label="Informações do mapa">
     {playbook_header}

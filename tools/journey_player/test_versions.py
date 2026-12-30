@@ -781,6 +781,47 @@ def assert_gallery_card_navigation(page, file):
         dialog.locator('[data-library-close]').click()
 
 
+def assert_flow_live(page, file):
+    page.goto(file.with_name("index.html").resolve().as_uri() + "?skipTour=1")
+    link = page.locator(".playbook-flow-management")
+    if not link.count():
+        return
+    dialog = page.locator('[data-map-library="playbook-flow"]')
+    before = page.url
+    link.click()
+    expect(dialog).to_be_visible()
+    assert page.url == before
+    expect(dialog.get_by_role("link", name="Abrir documentação clássica")).to_be_attached()
+    start = dialog.locator("[data-flow-demo-start]")
+    if not start.count():
+        dialog.locator("[data-library-close]").click()
+        return
+    expect(page.locator("[data-flow-layer]")).to_be_hidden()
+    start.click()
+    expect(dialog).to_be_hidden()
+    layer = page.locator("[data-flow-layer]")
+    dock = page.locator("[data-flow-dock]")
+    expect(dock).to_be_visible()
+    data = layer.evaluate("(e) => JSON.parse(e.dataset.flowData)")
+    # Verify every frame against its canonical board mapping and on-map status.
+    for i, frame in enumerate(data["frames"]):
+        expect(layer.locator("[data-ticket]")).to_have_count(len(frame["tickets"]))
+        for ticket in frame["tickets"]:
+            ident = ticket["id"]
+            expect(layer.locator(f'[data-ticket="{ident}"]')).to_contain_text(ticket["status"])
+            if ticket["column"]:
+                expect(dock.locator(f'[data-column="{ticket["column"]}"] [data-ticket="{ident}"]')).to_contain_text(ticket["status"])
+            else:
+                expect(dock.locator(f'.flow-live-aux-list [data-ticket="{ident}"]')).to_be_attached()
+        if i + 1 < len(data["frames"]):
+            dock.locator("[data-flow-next]").click()
+    dock.locator("[data-flow-reset]").click()
+    expect(layer.locator("[data-ticket]")).to_have_count(len(data["frames"][0]["tickets"]))
+    dock.locator("[data-flow-hide]").click()
+    expect(layer).to_be_hidden()
+    expect(page.locator("[data-flow-toggle]")).to_have_attribute("aria-pressed", "false")
+
+
 def assert_semantic_changelog(page):
     """Verify semantic changelog expansion, filters, before/after and arbitrary comparison."""
     page.locator("[data-cl-history]").wait_for(state="visible")
@@ -906,6 +947,7 @@ def verify(site, engine='both', selected_theme=None, current_only=False, desktop
                     assert_focused_motion(page, selected_versions[-1], width)
                     page.set_viewport_size({"width": width, "height": 880})
                     assert_gallery_card_navigation(page, selected_versions[-1])
+                    assert_flow_live(page, selected_versions[-1])
                     page.close()
             browser.close()
             # Safari uses WebKit: verify the reported regression specifically there.
@@ -941,6 +983,7 @@ def verify(site, engine='both', selected_theme=None, current_only=False, desktop
                     assert_focused_motion(page, selected_versions[-1], width)
                     page.set_viewport_size({"width": width, "height": 880})
                     assert_gallery_card_navigation(page, selected_versions[-1])
+                    assert_flow_live(page, selected_versions[-1])
                     page.close()
             browser.close()
 
