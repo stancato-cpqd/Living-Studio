@@ -48,7 +48,10 @@ class CreatePreviewBrowserTests(unittest.TestCase):
                         page.add_init_script("localStorage.setItem('living-studio.onboarding.process.v1', 'seen')")
                         # The review is a modal over Create, with real before/after values,
                         # filtering and navigation back to the selected inspector.
+                        process_menu = page.locator(".editor-header .command-menu").first.locator("summary")
+                        process_menu.click()
                         expect(page.get_by_role("button", name="Carregar processo oficial")).to_be_enabled(timeout=20000)
+                        process_menu.click()
                         expect(page.get_by_label("Nível do fluxo")).to_have_value("macro")
                         expect(page.locator(".react-flow__node")).to_have_count(23)
                         expect(page.locator(".react-flow__edge")).to_have_count(24)
@@ -57,6 +60,27 @@ class CreatePreviewBrowserTests(unittest.TestCase):
                             page.screenshot(path=str(Path(screenshots) / f"create-{width}.png"), full_page=True)
                         if width == 390:
                             page.get_by_role("navigation", name="Área de edição").get_by_role("button", name="Estrutura").click()
+                        group = page.locator(".tree-list .tree-group").first
+                        disclosure = group.locator(".disclosure-button")
+                        expect(disclosure).to_have_attribute("aria-expanded", "false")
+                        if width == 1440:
+                            self.assertTrue(page.evaluate("document.documentElement.scrollHeight <= innerHeight + 1"))
+                            self.assertTrue(page.evaluate("""() => {
+                              const panels = [...document.querySelectorAll('.workspace > .panel')];
+                              return panels.length === 3 && panels.every(p => p.getBoundingClientRect().height > 400)
+                                && Math.max(...panels.map(p => p.getBoundingClientRect().height)) -
+                                   Math.min(...panels.map(p => p.getBoundingClientRect().height)) < 2;
+                            }"""))
+                            expect(page.locator(".editor-header").get_by_role("button", name="Ver alterações (0)")).to_be_visible()
+                            page.locator(".view-switch").get_by_role("button", name="Estrutura").click()
+                            canvas_disclosure = page.locator(".board .macro").first.locator(".disclosure-button")
+                            expect(canvas_disclosure).to_have_attribute("aria-expanded", "false")
+                            canvas_disclosure.click()
+                            expect(disclosure).to_have_attribute("aria-expanded", "true")
+                            expect(group.locator(".tree.child").first).to_be_visible()
+                            disclosure.click()
+                            expect(canvas_disclosure).to_have_attribute("aria-expanded", "false")
+                        disclosure.click()
                         page.locator(".tree-list .tree.child").first.click()
                         inspector = page.locator(".inspector")
                         title = inspector.get_by_label("Nome", exact=True).first
@@ -141,6 +165,7 @@ class CreatePreviewBrowserTests(unittest.TestCase):
                             expect(page.get_by_label("Nível do fluxo")).to_have_value("macro")
                             expect(page.locator(".react-flow__node")).to_have_count(23)
                             expect(page.locator(".react-flow__edge")).to_have_count(24)
+                            page.locator(".flow-toolbar .command-menu summary").filter(has_text="Mais").click()
                             page.get_by_role("button", name="Notas do fluxo", exact=True).click()
                             expect(inspector.get_by_role("heading", name="BPMN macro — minuta")).to_be_visible()
                             notes = inspector.get_by_role("textbox", name="Notas do BPMN")
