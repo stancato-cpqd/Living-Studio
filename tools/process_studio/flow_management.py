@@ -212,7 +212,7 @@ class FlowManagement:
             from tools.process_studio.preview import badge_context
             context = details or [{"operation": entity["title"], "description": entity["description"]}]
             return (f'<a class="flow-ticket-badge" href="{url(page, self.pages[key])}"{badge_context(context)}>'
-                    + artifact_icon({"tipo_visual": "ticket"})
+                    + artifact_icon({"tipo_visual": "ticket"}, decorative=True)
                     + f'<span>{escape(title or entity["title"])}</span></a>')
         return link(page, self.pages[key], title or entity["title"])
 

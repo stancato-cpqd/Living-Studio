@@ -405,6 +405,7 @@ def verify(site, current_only=False):
                             if name == "D.1":
                                 ticket = tickets.first
                                 expect(ticket).to_have_text("Iniciativa")
+                                expect(ticket).to_have_accessible_name("Iniciativa")
                                 level = disclosure.locator("a.flow-ticket-level").first
                                 expect(level).to_have_text("FL3")
                                 tooltip = open_context(ticket)

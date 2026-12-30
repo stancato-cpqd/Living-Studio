@@ -134,6 +134,8 @@ class FlowManagementTests(unittest.TestCase):
         compact = phase_flow_context(reader, reader.index, "M")
         self.assertNotIn("Tickets relacionados", compact)
         self.assertNotIn(data["referenceStatus"], compact)
+        self.assertNotIn("<title>Ticket</title>", compact)
+        self.assertIn('aria-hidden="true" focusable="false"', compact)
         self.assertIn('class="flow-ticket-level" href="gestao-fluxo/l.html"', compact)
         self.assertIn("Criar se necessário", compact)
         self.assertIn("Consultar existente", compact)
