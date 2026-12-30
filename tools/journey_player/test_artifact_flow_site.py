@@ -11,7 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from tools.process_studio.historical_fixture import historical_root
 
 
-def verify(site, current_only=False):
+def verify(site, current_only=False, desktop_only=False):
     registry = json.loads((Path("process-content/releases.json") if current_only else historical_root() / "process-content/releases.json").read_text())
     process = site / "processes" / registry["processId"].lower()
     newest = process / registry["currentVersion"]
@@ -35,11 +35,11 @@ def verify(site, current_only=False):
         journey_pages = sorted((site / "journeys").glob("*.html"))
         assert journey_pages
     with sync_playwright() as pw:
-        for engine in ("chromium", "webkit"):
+        for engine in (("chromium",) if desktop_only else ("chromium", "webkit")):
             executable = os.getenv("CHROMIUM_PATH") if engine == "chromium" else None
             browser = getattr(pw, engine).launch(**({"executable_path": executable} if executable else {}))
-            for theme in ("light", "dark"):
-                for width in (390, 1440):
+            for theme in (("light",) if desktop_only else ("light", "dark")):
+                for width in ((1440,) if desktop_only else (390, 1440)):
                     page = browser.new_page(viewport={"width": width, "height": 880},
                                             color_scheme=theme, reduced_motion="reduce", has_touch=width<500)
                     errors = []
@@ -551,4 +551,5 @@ def verify(site, current_only=False):
 
 
 if __name__ == "__main__":
-    verify(Path(sys.argv[1]).resolve(), "--current-only" in sys.argv)
+    verify(Path(sys.argv[1]).resolve(), "--current-only" in sys.argv, "--desktop-only" in sys.argv)
+

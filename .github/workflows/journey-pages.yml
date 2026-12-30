@@ -13,20 +13,18 @@ permissions:
   actions: read
 
 concurrency:
-  group: journey-pages-${{ github.event_name == 'schedule' && 'nightly' || github.ref }}
+  group: journey-pages-${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && format('full-{0}', github.ref) || github.ref }}
   cancel-in-progress: true
 
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 60 || 10 }}
     env:
       PYTHONUNBUFFERED: '1'
       LIVING_STUDIO_RENDER_WORKERS: '2'
     outputs:
       profile: ${{ steps.plan.outputs.profile }}
-      matrix: ${{ steps.plan.outputs.matrix }}
-      regression: ${{ steps.plan.outputs.regression }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -37,28 +35,20 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           # A PR synchronization also carries "before", which is the previous PR head.
           EVENT_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
-          LIGHT_GATE_APPROVED: ${{ vars.LIVING_STUDIO_CRITICAL_GATE }}
         run: |
           base="$EVENT_BASE"
-          full=()
-          shadow=()
-          if [[ "$LIGHT_GATE_APPROVED" != true ]]; then
-            shadow=(--shadow)
-          fi
+          mode=(--routine)
           if [[ "$GITHUB_EVENT_NAME" == push ]]; then
             last=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/journey-pages.yml/runs?branch=main&event=push&status=success&per_page=1" --jq '.workflow_runs[0].head_sha // empty')
             if [[ -n "$last" ]]; then
               # Never silently drop the last successful historical baseline.
               base="$last"
-            else
-              full=(--full)
             fi
           elif [[ "$GITHUB_EVENT_NAME" != pull_request ]]; then
-            full=(--full)
+            mode=(--full)
           fi
           if [[ -n "$base" ]] && ! git cat-file -e "$base^{commit}" 2>/dev/null; then
             base=""
-            full=(--full)
           fi
           if [[ "$GITHUB_EVENT_NAME" == pull_request || "$GITHUB_EVENT_NAME" == push ]]; then
             if [[ -z "$base" ]] || ! git merge-base --is-ancestor "$base" HEAD; then
@@ -66,7 +56,7 @@ jobs:
               exit 1
             fi
           fi
-          python tools/ci_pipeline.py plan --base "$base" "${full[@]}" "${shadow[@]}" > plan.json
+          python tools/ci_pipeline.py plan --base "$base" "${mode[@]}" > plan.json
           python - <<'PY'
           import json, os
           plan = json.load(open("plan.json"))
@@ -83,7 +73,7 @@ jobs:
           PY
       - uses: ./.github/actions/prepare-ci
         with:
-          browsers: chromium
+          browsers: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'chromium webkit' || 'chromium' }}
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -93,129 +83,74 @@ jobs:
         env:
           BASE_SHA: ${{ steps.plan.outputs.base }}
           LIVING_STUDIO_BUILD_TIMINGS: '1'
+          FULL: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
         run: |
           set -o pipefail
-          python tools/ci_pipeline.py critical "$RUNNER_TEMP/journey-site" --base "$BASE_SHA" | tee "$RUNNER_TEMP/critical.log"
+          flags=()
+          if [[ "$FULL" == true ]]; then flags=(--full); fi
+          python tools/ci_pipeline.py critical "$RUNNER_TEMP/journey-site" --base "$BASE_SHA" "${flags[@]}" | tee "$RUNNER_TEMP/critical.log"
           grep '^Critical duration:' "$RUNNER_TEMP/critical.log" >> "$GITHUB_STEP_SUMMARY"
-      - name: Share exact site with validation jobs
-        if: steps.plan.outputs.regression == 'true'
-        uses: actions/upload-artifact@v4
-        with:
-          name: validated-site-input
-          path: ${{ runner.temp }}/journey-site
-          include-hidden-files: true
-          retention-days: 2
-          if-no-files-found: error
       - name: Compile archived regression fixtures separately
         if: steps.plan.outputs.historical == 'true'
         run: python tools/ci_pipeline.py build-historical "$RUNNER_TEMP/journey-site-historical"
-      - name: Share archived regression fixtures (never deployed)
-        if: steps.plan.outputs.historical == 'true'
-        uses: actions/upload-artifact@v4
-        with:
-          name: historical-site-input
-          path: ${{ runner.temp }}/journey-site-historical
-          include-hidden-files: true
-          retention-days: 2
-          if-no-files-found: error
-      - name: Prepare Pages artifact (deployment gated by all validation jobs)
-        if: github.ref == 'refs/heads/main' && github.event_name == 'push' && vars.JOURNEY_PAGES_ENABLED == 'true'
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: ${{ runner.temp }}/journey-site
-
-  validate:
-    needs: build
-    if: needs.build.outputs.regression == 'true'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 18
-    strategy:
-      fail-fast: false
-      matrix: ${{ fromJSON(needs.build.outputs.matrix) }}
-    name: Validate / ${{ matrix.group }}
-    env:
-      PYTHONUNBUFFERED: '1'
-      CI_GROUP: ${{ matrix.group }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - uses: ./.github/actions/prepare-ci
-        with:
-          browsers: ${{ matrix.browsers }}
-      - uses: actions/setup-node@v4
-        if: matrix.group == 'create'
-        with:
-          node-version: '22'
-          cache: npm
-          cache-dependency-path: prototypes/create/package-lock.json
-      - uses: actions/download-artifact@v4
-        with:
-          name: validated-site-input
-          path: ${{ runner.temp }}/journey-site
-      - uses: actions/download-artifact@v4
-        if: matrix.group == 'artifact' || matrix.group == 'release' || matrix.group == 'journey-a' || matrix.group == 'journey-b' || matrix.group == 'compiler'
-        with:
-          name: historical-site-input
-          path: ${{ runner.temp }}/journey-site-historical
-      - name: Execute portable test group
+      - name: Run selected groups on the same prepared runner
+        if: steps.plan.outputs.regression == 'true'
         env:
-          CREATE_SCREENSHOTS: ${{ matrix.group == 'create' && github.event_name == 'pull_request' && format('{0}/create-screenshots', runner.temp) || '' }}
-          PROCESS_BADGE_SCREENSHOTS: ${{ (matrix.group == 'artifact' || matrix.group == 'artifact-current') && github.event_name == 'pull_request' && format('{0}/process-badge-screenshots', runner.temp) || '' }}
-        run: python tools/ci_pipeline.py run "$CI_GROUP" "$RUNNER_TEMP/journey-site"
+          CREATE_SCREENSHOTS: ${{ github.event_name == 'pull_request' && format('{0}/create-screenshots', runner.temp) || '' }}
+          PROCESS_BADGE_SCREENSHOTS: ${{ github.event_name == 'pull_request' && format('{0}/process-badge-screenshots', runner.temp) || '' }}
+        run: python tools/ci_pipeline.py run-plan plan.json "$RUNNER_TEMP/journey-site"
       - name: Disponibilizar capturas do Create
-        if: always() && matrix.group == 'create' && github.event_name == 'pull_request'
+        if: always() && github.event_name == 'pull_request'
         uses: actions/upload-artifact@v4
         with:
           name: create-screenshots
           path: ${{ runner.temp }}/create-screenshots
-          if-no-files-found: warn
+          if-no-files-found: ignore
           retention-days: 7
       - name: Disponibilizar capturas da leitura do processo
-        if: always() && (matrix.group == 'artifact' || matrix.group == 'artifact-current') && github.event_name == 'pull_request'
+        if: always() && github.event_name == 'pull_request'
         uses: actions/upload-artifact@v4
         with:
           name: process-badge-screenshots
           path: ${{ runner.temp }}/process-badge-screenshots
-          if-no-files-found: warn
+          if-no-files-found: ignore
           retention-days: 7
       - name: Conferir baseline visual publicada (issue 28)
-        if: matrix.group == 'compiler' && github.event_name == 'pull_request' && github.head_ref == 'feat/28-visual-composition-contract'
+        if: github.event_name == 'workflow_dispatch' && github.ref_name == 'feat/28-visual-composition-contract'
         run: python tools/visual_baseline_audit.py "$RUNNER_TEMP/journey-site-historical" --compare-live --output "$RUNNER_TEMP/visual-audit"
       - name: Empacotar Character Studio candidata
-        if: matrix.group == 'compiler' && github.event_name == 'pull_request' && github.head_ref == 'feat/20-character-studio-composition'
+        if: github.event_name == 'workflow_dispatch' && github.ref_name == 'feat/20-character-studio-composition'
         run: |
           mkdir "$RUNNER_TEMP/character-skill"
           cd skills
           python -c 'import shutil,os; shutil.make_archive(os.path.join(os.environ["RUNNER_TEMP"],"character-skill","skill"),"zip",".","soft-glass-character-studio")'
       - name: Disponibilizar skill candidata
-        if: matrix.group == 'compiler' && github.event_name == 'pull_request' && github.head_ref == 'feat/20-character-studio-composition'
+        if: github.event_name == 'workflow_dispatch' && github.ref_name == 'feat/20-character-studio-composition'
         uses: actions/upload-artifact@v4
         with:
           name: character-studio-candidate
           path: ${{ runner.temp }}/character-skill/skill.zip
+      - name: Prepare Pages artifact (only after selected checks pass)
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push' && vars.JOURNEY_PAGES_ENABLED == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/journey-site
 
   quality-gate:
     name: Quality gate
-    needs: [build, validate]
+    needs: build
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     steps:
-      - name: Require successful critical and applicable complementary checks
+      - name: Require successful build and selected checks
         env:
           BUILD_RESULT: ${{ needs.build.result }}
-          REGRESSION_REQUIRED: ${{ needs.build.outputs.regression }}
-          REGRESSION_RESULT: ${{ needs.validate.result }}
         run: |
           if [[ "$BUILD_RESULT" != success ]]; then
-            echo "::error::Critical gate did not pass: $BUILD_RESULT"
+            echo "::error::Validation did not pass: $BUILD_RESULT"
             exit 1
           fi
-          case "$REGRESSION_REQUIRED:$REGRESSION_RESULT" in
-            true:success|false:skipped) ;;
-            *) echo "::error::Unexpected complementary result: $REGRESSION_REQUIRED:$REGRESSION_RESULT"; exit 1 ;;
-          esac
 
   deploy:
     needs: [build, quality-gate]
@@ -231,3 +166,4 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+

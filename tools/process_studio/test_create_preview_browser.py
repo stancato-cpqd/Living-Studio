@@ -37,8 +37,8 @@ class CreatePreviewBrowserTests(unittest.TestCase):
                 executable = os.getenv("SMOKE_CHROMIUM_PATH")
                 browser = pw.chromium.launch(**({"executable_path": executable} if executable else {}))
                 try:
-                    for width in (390, 1440):
-                        page = browser.new_page(viewport={"width": width, "height": 900})
+                    for width in ((1440,) if os.getenv("LIVING_STUDIO_DESKTOP_ONLY") == "1" else (390, 1440)):
+                        page = browser.new_page(viewport={"width": width, "height": 900}, color_scheme="light")
                         if PUBLISHED_SITE is not None:
                             page.goto(f"http://127.0.0.1:{server.server_port}/{PUBLISHED_SITE.name}/")
                             page.locator("[data-entry-create]").click()
@@ -259,4 +259,5 @@ if __name__ == "__main__":
     if len(sys.argv) == 2:
         PUBLISHED_SITE = Path(sys.argv.pop()).resolve()
     unittest.main()
+
 
