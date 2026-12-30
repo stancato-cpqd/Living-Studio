@@ -306,3 +306,18 @@ test('7F analyzes protected official dependencies and allows explicit unreferenc
  const another=officialDraft(p3),child=planDeletion(p3,another,{kind:'activity',id:'isolated-child-7f'});
  assert.ok(child.next,JSON.stringify(child.blockers));assert.equal(child.next.macros[0].activities.length,another.macros[0].activities.length-1);
 });
+
+test('official process index selects one verified package and rejects duplicate or unsafe entries',async()=>{
+ const index=JSON.parse(readFileSync(new URL('./public/official/catalog.json',import.meta.url)));
+ const {validateOfficialCatalog}=await import('./src/official.ts');
+ const selected=index.processes[0];
+ const other={...selected,processId:'PROCESSO-TESTE',name:'Teste',sha256:'a'.repeat(64),package:'packages/'+'a'.repeat(64)+'.json'};
+ assert.equal(validateOfficialCatalog({...index,processes:[selected,other]}).length,2);
+ assert.throws(()=>validateOfficialCatalog({...index,processes:[selected,selected]}));
+ assert.throws(()=>validateOfficialCatalog({...index,processes:[{...selected,package:'../package.json'}]}));
+ const prior=globalThis.fetch;
+ try{globalThis.fetch=async url=>new Response(url.endsWith('catalog.json')?JSON.stringify(index):bytes);
+ const repo=new StaticOfficialRepository('/');const options=await repo.list();assert.equal((await repo.load(options[0])).processId,p.processId);
+ await assert.rejects(()=>repo.load(other),/Integridade/);
+ }finally{globalThis.fetch=prior;}
+});

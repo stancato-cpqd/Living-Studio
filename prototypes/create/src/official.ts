@@ -12,14 +12,25 @@ const rows=(x:unknown):Row[]=>Array.isArray(x)?x:[];
 const named=(x:Row[])=>x.map(r=>({id:String(r.id),name:String(r.nome??r.title??r.name??r.id)}));
 const str=(v:unknown)=>typeof v==='string'?v:'';
 const sha=(v:unknown)=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
-export interface OfficialRepository { load():Promise<Official> }
+export type OfficialEntry={processId:string;processVersion:string;name:string;macroCount:number;sha256:string;package:string};
+export interface OfficialRepository { list():Promise<OfficialEntry[]>;load(entry?:OfficialEntry):Promise<Official> }
+export function validateOfficialCatalog(input:unknown):OfficialEntry[]{
+ if(!obj(input)||input.schemaVersion!==1||!Array.isArray(input.processes)||!input.processes.length)throw Error('Catálogo de processos oficiais incompatível.');
+ const ids=new Set<string>();return input.processes.map((e:unknown)=>{
+  if(!obj(e)||!str(e.processId)||!str(e.processVersion)||!str(e.name)||!Number.isSafeInteger(e.macroCount)||e.macroCount<0||!sha(e.sha256)||e.package!=='packages/'+e.sha256+'.json'||ids.has(e.processId.toLowerCase()))throw Error('Entrada de processo oficial inválida.');
+  ids.add(e.processId.toLowerCase());return e as OfficialEntry;
+ });
+}
 export class StaticOfficialRepository implements OfficialRepository {
  private base:string;
  constructor(base:string=(import.meta as ImportMeta & {env?:{BASE_URL:string}}).env?.BASE_URL??'/'){this.base=base;}
- async load():Promise<Official>{
+ async list():Promise<OfficialEntry[]>{
+  const r=await fetch(this.base+'official/catalog.json');if(!r.ok)throw Error('Catálogo oficial indisponível ('+r.status+').');return validateOfficialCatalog(await r.json());
+ }
+ async load(entry?:OfficialEntry):Promise<Official>{
   const read=async(path:string)=>{const r=await fetch(this.base+'official/'+path);if(!r.ok)throw Error('Pacote oficial indisponível ('+r.status+').');return r;};
-  const m=await (await read('manifest.json')).json();
-  if(!obj(m)||m.schemaVersion!==1||m.package!=='package.json'||!sha(m.sha256))throw Error('Manifesto oficial incompatível.');
+  const m=entry??await (await read('manifest.json')).json();
+  if(entry){validateOfficialCatalog({schemaVersion:1,processes:[entry]});}else if(!obj(m)||m.schemaVersion!==1||m.package!=='package.json'||!sha(m.sha256))throw Error('Manifesto oficial incompatível.');
   const bytes=await (await read(m.package)).arrayBuffer();
   const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))).map(n=>n.toString(16).padStart(2,'0')).join('');
   if(hash!==m.sha256)throw Error('Integridade do pacote oficial inválida.');

@@ -9,7 +9,8 @@ self.onmessage=async (event:MessageEvent)=>{
   const assets=await fetch(base+'validator/assets.json').then(r=>{if(!r.ok)throw Error('Assets do leitor indisponíveis');return r.json()});
   for(const [path,data] of Object.entries(assets)){const full='/core/'+path;py.FS.mkdirTree(full.slice(0,full.lastIndexOf('/')));py.FS.writeFile(full,Uint8Array.from(atob(data as string),c=>c.charCodeAt(0)));}
   for(const name of ['materialize','revision','projections'])py.FS.writeFile('/core/'+name+'.py',await fetch(base+'validator/'+name+'.py').then(r=>{if(!r.ok)throw Error('Compilador indisponível');return r.text()}));
-  const snapshot=model.base?await fetch(base+'validator/base.json').then(r=>{if(!r.ok)throw Error('Fonte integral indisponível');return r.text()}):'null';
+  if(model.base&&!/^[a-f0-9]{64}$/.test(model.base.sha256))throw Error('Hash da revisão base inválido');
+  const snapshot=model.base?await fetch(base+'validator/bases/'+model.base.sha256+'.json').then(r=>{if(!r.ok)throw Error('Fonte integral indisponível');return r.text()}):'null';
   py.globals.set('snapshot_json',snapshot);
   py.globals.set('input_json',JSON.stringify(model));py.globals.set('version',version);
   const raw=py.runPython("import sys,json; sys.path.insert(0,'/core'); from materialize import compile_model; json.dumps(compile_model(json.loads(input_json),version,json.loads(snapshot_json)),ensure_ascii=False)");

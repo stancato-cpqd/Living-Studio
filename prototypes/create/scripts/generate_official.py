@@ -6,15 +6,17 @@ No assets, historical blocks, or personal/operational data are included.
 import argparse, hashlib, json, pathlib, sys
 def digest(data): return hashlib.sha256(data).hexdigest()
 def encode(data): return json.dumps(data, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
-def generate(root, out):
+def generate(root, out, registry_path=None):
     root, out = pathlib.Path(root).resolve(), pathlib.Path(out)
     sys.path.insert(0, str(root))
     from tools.process_studio.adapter import adapt, apply_artifact_types, unique_keys, reject_constant
     from tools.process_studio.editorial import apply_editorial
     from tools.process_studio.activity_focus import activity_focus
+    registry_path = pathlib.Path(registry_path or root / "process-content/releases.json")
+    content_root = registry_path.parent
     provenance = {}
     def read(relative, optional=False):
-        path = root / relative
+        path = registry_path if relative == "process-content/releases.json" else content_root / relative.removeprefix("process-content/")
         if optional and not path.is_file(): return None
         raw = path.read_bytes()
         provenance[relative] = digest(raw)
@@ -121,7 +123,7 @@ def generate(root, out):
         relative = pathlib.PurePosixPath(row["content"])
         if relative.is_absolute() or ".." in relative.parts or relative.suffix != ".md": raise ValueError("Guia incompatível")
         path = base+str(relative)
-        raw = (root/path).read_bytes()
+        raw = (content_root/path.removeprefix("process-content/")).read_bytes()
         provenance[path] = digest(raw)
         guide_text[row["id"]] = raw.decode("utf8")
     by_art = {r["id"]:r for r in cat["artefatos"]}
@@ -169,9 +171,34 @@ def generate(root, out):
     (out/"package.json").write_bytes(content)
     (out/"manifest.json").write_bytes(encode({"schemaVersion":1,"processId":identity,"processVersion":version,"sha256":hash_,"package":"package.json"}))
     print(f"{identity} {version}: {len(cat['macroatividades'])} macros, {sum(len(m['subatividades']) for m in cat['macroatividades'])} activities, {len(content)} bytes, sha256 {hash_}")
+    return {"processId":identity,"processVersion":version,"name":payload["name"],"macroCount":len(cat["macroatividades"]),"sha256":hash_,"package":"packages/"+hash_+".json"}
+
+def generate_catalog(root, out):
+    import shutil, tempfile
+    root, out = pathlib.Path(root).resolve(), pathlib.Path(out).resolve()
+    sys.path.insert(0,str(root))
+    from tools.process_studio.catalog import registry_paths
+    # Same singular-or-catalog contract as Explore.
+    families = registry_paths(root/"process-content/releases.json")
+    out.mkdir(parents=True,exist_ok=True)
+    packages=out/"packages"
+    packages.mkdir(exist_ok=True)
+    entries=[]
+    for registry in families.values():
+        with tempfile.TemporaryDirectory() as tmp:
+            temp=pathlib.Path(tmp)
+            row=generate(root,temp,registry)
+            shutil.copyfile(temp/"package.json",out/row["package"])
+            if not entries:
+                for name in ("package.json","manifest.json"): shutil.copyfile(temp/name,out/name)
+            entries.append(row)
+    for old in packages.glob("*.json"):
+        if old.name not in {row["sha256"]+".json" for row in entries}: old.unlink()
+    (out/"catalog.json").write_bytes(encode({"schemaVersion":1,"processes":entries}))
+
 if __name__ == "__main__":
     parser=argparse.ArgumentParser()
     parser.add_argument("--root",type=pathlib.Path,default=pathlib.Path(__file__).resolve().parents[3])
     parser.add_argument("--out",type=pathlib.Path,default=pathlib.Path(__file__).resolve().parents[1]/"public"/"official")
     args=parser.parse_args()
-    generate(args.root,args.out)
+    generate_catalog(args.root,args.out)

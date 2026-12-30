@@ -79,6 +79,36 @@ test('real Python runtime creates and validates candidate, rejects missing A, an
  const invalid=structuredClone(model);invalid.sections.activityDetails.find(r=>r.fields.accountable).fields.accountable='';assert.throws(()=>run(invalid),/exatamente um A/);
  const broken=structuredClone(model);broken.associations.find(r=>r.catalogs.artifacts.length).catalogs.artifacts[0].detail.ocorrencias[0].papel_ids=[];assert.throws(()=>run(broken),/Papéis divergentes/);
  assert.ok(result.explore.pages>15);assert.ok(result.files.some(p=>p.endsWith('fluxo-detalhado.bpmn')));assert.ok(result.files.some(p=>p.includes('/relevance/')));assert.ok(result.files.some(p=>p.includes('/flow-management/catalogs/')));
+ // Multi-family index uses the very same registry paths as Explore, and
+ // each normalized source snapshot is matched by its own verified hash.
+ const multi=mkdtempSync(join(tmpdir(),'create-multiple-'));
+ try{
+  writeFileSync(join(multi,'new.zip'),Buffer.from(result.zip,'base64'));
+  const python=process.env.PYTHON??'python3',repo=resolve('../..');
+  execFileSync(python,['-c',`import pathlib,sys,json,zipfile,shutil
+root=pathlib.Path(sys.argv[1]); repo=pathlib.Path(sys.argv[2]); pid=sys.argv[3]
+content=root/'process-content'; content.mkdir()
+with zipfile.ZipFile(root/'new.zip') as z:
+ for path in z.namelist():
+  if path.startswith('process-content/'): z.extract(path,root/'new')
+shutil.move(root/'new/process-content',content/'new')
+(content/'new/releases.json').write_text(json.dumps({'schemaVersion':1,'processId':pid,'versioning':'calver','currentVersion':'26.12.1','versions':[{'version':'26.12.1','publicationStatus':'published','publishedAt':'2026-12-30','required':[]}]}))
+shutil.copytree(repo/'process-content',content/'original')
+original=json.loads((content/'original/releases.json').read_text())['processId']
+(content/'releases.json').write_text(json.dumps({'schemaVersion':1,'processes':[{'processId':original,'registry':'original/releases.json'},{'processId':pid,'registry':'new/releases.json'}]}))
+for name in ('tools','contracts','assets'): (root/name).symlink_to(repo/name,target_is_directory=True)
+`,multi,repo,model.processId]);
+  execFileSync(python,['scripts/generate_official.py','--root',multi,'--out',join(multi,'official')]);
+  execFileSync(python,['scripts/prepare-source.py',multi,join(multi,'official','base.json'),join(multi,'official','package.json')]);
+  const index=JSON.parse(readFileSync(join(multi,'official/catalog.json')));
+  assert.equal(index.processes.length,2);assert.notEqual(index.processes[0].sha256,index.processes[1].sha256);
+  for(const entry of index.processes){
+   const bytes=readFileSync(join(multi,'official',entry.package));assert.equal(createHash('sha256').update(bytes).digest('hex'),entry.sha256);
+   const source=JSON.parse(readFileSync(join(multi,'official/bases',entry.sha256+'.json')));
+   assert.equal(JSON.parse(source.files['process-content/releases.json']).processId,entry.processId);
+   const loaded=validatePackage({...JSON.parse(bytes),sha256:entry.sha256});assert.equal(officialDraft(loaded).id,entry.processId);
+  }
+ }finally{rmSync(multi,{recursive:true,force:true});}
  const raw=JSON.parse(readFileSync('public/official/package.json'));const p=validatePackage({...raw,sha256:JSON.parse(readFileSync('public/official/manifest.json')).sha256});
  const base=officialDraft(p),f=fieldsFor(p,{kind:'activity',id:'D.1'}).flatMap(g=>g.fields).find(f=>f.key.endsWith('::raci_note'));
  let modified=setField(base,p,f,'Nota proposta na revisão candidata');
@@ -145,7 +175,7 @@ root=pathlib.Path(sys.argv[1]); repo=pathlib.Path(sys.argv[2]); version=sys.argv
 with zipfile.ZipFile(root/'candidate.zip') as z:
  for path in z.namelist():
   if path.startswith('process-content/'): z.extract(path,root)
-(root/'process-content/releases.json').write_text(json.dumps({'schemaVersion':1,'processId':pid,'versioning':'AA.M.N','currentVersion':version,'versions':[{'version':version,'publicationStatus':'published','required':['process.json']}]}))
+(root/'process-content/releases.json').write_text(json.dumps({'schemaVersion':1,'processId':pid,'versioning':'custom','currentVersion':version,'versions':[{'version':version,'publicationStatus':'published','publishedAt':'2026-12-30','required':[]}]}))
 for name in ('tools','contracts','assets'): (root/name).symlink_to(repo/name,target_is_directory=True)
 `,temp,repo,nextVersion,p.processId]);
   execFileSync(python,['scripts/generate_official.py','--root',temp,'--out',join(temp,'official')]);

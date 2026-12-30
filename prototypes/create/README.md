@@ -189,3 +189,22 @@ A fixture independente de manutenção predial passa pelo `ProcessReader.render_
   históricas e as jornadas vinculadas continuam intactas. A personalização
   visual manual (7E) foi deixada de lado; posicionamento automático permanece
   o padrão para novos processos.
+
+### Seleção de processo e canvas contextual
+
+O menu Processo → Carregar processo oficial lista as famílias vigentes do
+mesmo registro (singular ou catálogo de famílias) utilizado no Explore.
+O build gera um índice e projeções verificadas por SHA-256; a fonte integral
+normalizada de cada processo só é selecionada pelo hash correspondente à
+minuta. A publicação de novos processos continua sendo feita pelo fluxo
+autorizado do repositório; o editor não grava nas fontes publicadas.
+
+A árvore é o único visualizador da hierarquia. O canvas de processo tem
+nível macro e detalhamento por macroatividade. Em Gestão de fluxo, Flight
+Levels e boards são organizados pelo catálogo FLSA; o board exibe colunas e
+mapeamentos de estados reais, e a ordem pode ser alterada por setas. O
+workflow mostra as transições explícitas, inclusive as de qualquer estado;
+permite adicionar/remover transições e consultar a lista acessível. Selecionar
+uma coluna, workflow ou tipo de ticket abre seu cadastro. Os demais campos
+continuam no painel de propriedades. Não há sincronização com Jira nem dados
+operacionais simulados.
