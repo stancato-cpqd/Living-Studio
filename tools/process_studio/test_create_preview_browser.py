@@ -185,6 +185,30 @@ class CreatePreviewBrowserTests(unittest.TestCase):
                             inspector.get_by_role("button", name="Salvar cadastro").click()
                             expect(inspector.get_by_role("textbox", name="Notas do BPMN")).to_have_value("Nota de homologação 7D")
 
+                        # The validation command must provide explicit dialog feedback,
+                        # not only a message at the bottom of a scrolling page.
+                        page.get_by_role("button", name="Validar minuta", exact=True).click()
+                        validation = page.get_by_role("dialog", name="Validar minuta")
+                        expect(validation).to_be_visible()
+                        expect(validation.get_by_text("Verificações concluídas")).to_be_visible()
+                        validation.locator(".validation-checks > summary").click()
+                        expect(validation.get_by_text("Proveniência, propriedades e exclusões oficiais")).to_be_visible()
+                        validation.get_by_role("button", name="Gerar pacote validado").click()
+                        material = page.get_by_role("dialog", name="Gerar JSONs oficiais")
+                        expect(material).to_be_visible()
+                        expect(material.get_by_role("link", name="Baixar ZIP validado")).to_have_count(0)
+                        if width == 1440:
+                            # A real local worker loads the selected official snapshot and
+                            # generates a candidate; the download only appears after success.
+                            material.get_by_label("Versão proposta").fill("99.12.999998")
+                            material.get_by_role("button", name="Gerar e validar pacote", exact=True).click()
+                            expect(material.get_by_role("progressbar")).to_be_visible(timeout=10000)
+                            expect(material.get_by_role("heading", name="Pacote candidato validado")).to_be_visible(timeout=180000)
+                            with page.expect_download(timeout=30000) as dl:
+                                material.get_by_role("link", name="Baixar ZIP validado").click()
+                            self.assertTrue(dl.value.suggested_filename.endswith(".zip"))
+                        material.get_by_role("button", name="Fechar", exact=True).click()
+
                         # Install the same browser-local data produced by the materialization worker.
                         url = page.evaluate("""async ({root, preview}) => {
                           const scope = new URL('candidate-explore/', root);
@@ -238,11 +262,11 @@ class CreatePreviewBrowserTests(unittest.TestCase):
                             page.get_by_role("button", name="Validar minuta", exact=True).click()
                             validation = page.get_by_role("dialog", name="Validar minuta")
                             expect(validation.get_by_role("heading", name="Pacote candidato validado")).to_be_visible(timeout=120000)
-                            expect(validation.get_by_role("button", name="Baixar ZIP validado")).to_be_enabled()
+                            expect(validation.get_by_role("link", name="Baixar ZIP validado")).to_be_visible()
                             if screenshots := os.getenv("CREATE_SCREENSHOTS"):
                                 page.screenshot(path=str(Path(screenshots) / "create-validation-success.png"))
                             validation.get_by_label("Versão proposta").fill("99.12.999999")
-                            expect(validation.get_by_role("button", name="Baixar ZIP validado")).to_have_count(0)
+                            expect(validation.get_by_role("link", name="Baixar ZIP validado")).to_have_count(0)
                             validation.press("Escape")
                             expect(validation).not_to_be_visible()
                         page.close()

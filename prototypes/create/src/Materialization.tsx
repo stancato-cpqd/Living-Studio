@@ -1,14 +1,45 @@
 import {useEffect,useRef,useState} from 'react';
 import {canonicalMessage,canonicalTarget,hasErrors,type Diagnostic,type ValidationReport} from './validation';
 type Result={status:string;version:string;checks:string[];warnings:string[];files:string[];canonical:Record<string,unknown>;zip:string;dynamicExplore?:{entry:string;processId:string;version:string;files:Record<string,string>};explore?:{entry:string;pages:number;files:Record<string,string>}};
-export default function Materialization({report,mode,onClose,onNavigate}:{report:ValidationReport;mode:'validate'|'generate';onClose:()=>void;onNavigate:(target:NonNullable<Diagnostic['target']>)=>void}){
+export default function Materialization({report,mode,onClose,onNavigate,onGenerate}:{onGenerate:()=>void;report:ValidationReport;mode:'validate'|'generate';onClose:()=>void;onNavigate:(target:NonNullable<Diagnostic['target']>)=>void}){
  const model=report.model;const blocked=hasErrors(report)||!model;
  const now=new Date(),initialVersion=model?.base?.processVersion.split('.'),[version,setVersion]=useState(initialVersion?`${initialVersion[0]}.${initialVersion[1]}.${Number(initialVersion[2])+1}`:`${String(now.getFullYear()).slice(-2)}.${now.getMonth()+1}.1`),[busy,setBusy]=useState(false),[result,setResult]=useState<Result|null>(null),[error,setError]=useState('');
  const worker=useRef<Worker|null>(null);const dialog=useRef<HTMLDialogElement>(null);const [filter,setFilter]=useState<'all'|'error'|'warning'>('all');const [runtimeFailure,setRuntimeFailure]=useState(false);
- useEffect(()=>{dialog.current?.showModal();if(mode==='validate'&&!blocked)run();return ()=>worker.current?.terminate();},[]);
- function run(){if(blocked)return;worker.current?.terminate();setBusy(true);setError('');setRuntimeFailure(false);setResult(null);const w=new Worker(new URL('./materializer.worker.ts',import.meta.url),{type:'module'});worker.current=w;
- w.onmessage=({data})=>{setBusy(false);if(data.error){setError(data.error);setRuntimeFailure(data.stage!=='canonical');}else if(data.result?.status==='validated-candidate')setResult(data.result);else{setError('O motor não retornou um relatório de candidato validado.');setRuntimeFailure(true);};w.terminate();};w.onerror=()=>{setBusy(false);setError('Não foi possível iniciar o motor Python.');setRuntimeFailure(true);w.terminate();};
- w.postMessage({model,version,base:new URL(import.meta.env.BASE_URL,document.baseURI).href});}
+ const [stage,setStage]=useState('');const [elapsed,setElapsed]=useState(0);const [cancelled,setCancelled]=useState(false);
+ const deadline=useRef<ReturnType<typeof setTimeout>|null>(null);
+ function stop(){
+  worker.current?.terminate();worker.current=null;
+  if(deadline.current!==null)clearTimeout(deadline.current);
+  deadline.current=null;
+ }
+ useEffect(()=>{dialog.current?.showModal();if(mode==='validate'&&!blocked)run();return stop;},[]);
+ useEffect(()=>{
+  if(!busy)return;
+  const started=Date.now();
+  const timer=setInterval(()=>setElapsed(Math.floor((Date.now()-started)/1000)),1000);
+  return ()=>clearInterval(timer);
+ },[busy]);
+ function run(){
+  if(blocked)return;
+  stop();setBusy(true);setError('');setRuntimeFailure(false);setResult(null);setCancelled(false);setElapsed(0);setStage('Preparando a minuta…');
+  const fail=(message:string,runtime=true)=>{stop();setBusy(false);setError(message);setRuntimeFailure(runtime);};
+  try{
+   const w=new Worker(new URL('./materializer.worker.ts',import.meta.url),{type:'module'});
+   worker.current=w;
+   w.onmessage=({data})=>{
+    if(worker.current!==w)return;
+    if(data.progress){setStage(data.progress);return;}
+    if(data.error){fail(data.error,data.stage!=='canonical');return;}
+    if(data.result?.status!=='validated-candidate'){fail('O motor não retornou um relatório de candidato validado.');return;}
+    stop();setBusy(false);setResult(data.result);
+   };
+   w.onerror=()=>{if(worker.current===w)fail('Não foi possível iniciar o motor Python.');};
+   w.onmessageerror=()=>{if(worker.current===w)fail('Não foi possível receber o resultado do motor.');};
+   deadline.current=setTimeout(()=>fail('O motor não concluiu em 5 minutos.'),300000);
+   w.postMessage({model,version,base:new URL(import.meta.env.BASE_URL,document.baseURI).href});
+  }catch(e){fail((e as Error).message);}
+ }
+ function cancel(){stop();setBusy(false);setCancelled(true);}
  async function openExplore(){
   if(!result?.dynamicExplore)return;
   try{
@@ -28,7 +59,15 @@ export default function Materialization({report,mode,onClose,onNavigate}:{report
    location.href=entry.href;
   }catch(e){setError(String(e));}
  }
- function download(){if(!result)return;const bytes=Uint8Array.from(atob(result.zip),c=>c.charCodeAt(0));const url=URL.createObjectURL(new Blob([bytes],{type:'application/zip'}));const a=document.createElement('a');a.href=url;a.download='processo-'+result.version+'-minuta.zip';a.click();setTimeout(()=>URL.revokeObjectURL(url),500);}
+ const [downloadUrl,setDownloadUrl]=useState('');
+ useEffect(()=>{
+  setDownloadUrl('');
+  if(!result)return;
+  const bytes=Uint8Array.from(atob(result.zip),c=>c.charCodeAt(0));
+  const url=URL.createObjectURL(new Blob([bytes],{type:'application/zip'}));
+  setDownloadUrl(url);
+  return ()=>URL.revokeObjectURL(url);
+ },[result]);
  const localErrors=report.diagnostics.filter(d=>d.severity==='error').length;
  const localWarnings=report.diagnostics.filter(d=>d.severity==='warning').length;
  const canonicalLocation=error&&!runtimeFailure?canonicalTarget(model,canonicalMessage(error)):undefined;
@@ -41,9 +80,12 @@ export default function Materialization({report,mode,onClose,onNavigate}:{report
  {report.diagnostics.length>0&&<section aria-label="Diagnósticos da minuta"><div className="validation-filters"><h3>Diagnósticos</h3>{(['all','error','warning'] as const).map(f=><button key={f} className="small" aria-pressed={filter===f} onClick={()=>setFilter(f)}>{f==='all'?'Todos':f==='error'?'Erros':'Avisos'}</button>)}</div>
  <div className="validation-list">{issues.map((issue,i)=><article key={issue.code+'-'+i} className={'validation-issue '+issue.severity}><div><span className="validation-kind">{issue.severity==='error'?'Erro':'Aviso'} · {issue.group}</span><strong>{issue.message}</strong>{issue.context&&<p>{issue.context}</p>}</div>{issue.target&&<button className="small" onClick={()=>onNavigate(issue.target!)}>{issue.target.kind==='macroNode'?'Localizar no mapa':'Abrir elemento'}</button>}</article>)}{!issues.length&&<p>Nenhuma ocorrência neste filtro.</p>}</div></section>}
  <details className="validation-checks"><summary>Verificações da minuta ({report.checks.length})</summary><ul>{report.checks.map(c=><li key={c}>{c}</li>)}</ul></details>
+ {mode==='validate'&&!blocked&&<button onClick={onGenerate}>Gerar pacote validado</button>}
  <section className="validation-canonical"><h3>Validação canônica e pacote</h3><label>Versão proposta<input value={version} onChange={e=>{setVersion(e.target.value);setResult(null);setError('');setRuntimeFailure(false);}} disabled={busy}/></label><button className="primary" onClick={run} disabled={busy||blocked}>{busy?'Executando motor canônico…':mode==='validate'?'Validar novamente':'Gerar e validar pacote'}</button>
+ {busy&&<div className="material-progress" role="status" aria-live="polite"><strong>{stage}</strong><progress aria-label="Validação em andamento"/><small>{elapsed}s decorridos</small><button onClick={cancel}>Cancelar validação</button></div>}
+ {cancelled&&<p role="status">Validação cancelada.</p>}
  {error&&<div className="material-error" role="alert"><strong>{runtimeFailure?'Motor indisponível ou prévia não concluída':'Geração bloqueada pelo motor canônico'}</strong><p>{canonicalMessage(error)}</p>{canonicalLocation&&<button className="small" onClick={()=>onNavigate(canonicalLocation)}>Abrir elemento indicado</button>}<details><summary>Detalhes técnicos</summary><pre>{error}</pre></details></div>}
- {result&&<div><h3>Pacote candidato validado</h3><p>{String(result.canonical.macroatividades)} macroatividades · {String(result.canonical.subatividades)} atividades · {String(result.canonical.artefatos)} artefatos · {String(result.canonical.papeis)} papéis</p><ul>{result.checks.map(x=><li key={x}>✓ {x}</li>)}</ul><h3>Limites e avisos do motor</h3><ul>{result.warnings.map(x=><li key={x}>{x}</li>)}</ul><details><summary>Arquivos gerados ({result.files.length})</summary><ul>{result.files.map(x=><li key={x}><code>{x}</code></li>)}</ul></details><div className="validation-actions">{result.dynamicExplore&&<button className="primary" onClick={()=>void openExplore()}>Abrir no Explore dinâmico</button>}<button onClick={download}>Baixar ZIP validado</button></div></div>}
+ {result&&<div><h3>Pacote candidato validado</h3><p>{String(result.canonical.macroatividades)} macroatividades · {String(result.canonical.subatividades)} atividades · {String(result.canonical.artefatos)} artefatos · {String(result.canonical.papeis)} papéis</p><ul>{result.checks.map(x=><li key={x}>✓ {x}</li>)}</ul><h3>Limites e avisos do motor</h3><ul>{result.warnings.map(x=><li key={x}>{x}</li>)}</ul><details><summary>Arquivos gerados ({result.files.length})</summary><ul>{result.files.map(x=><li key={x}><code>{x}</code></li>)}</ul></details><div className="validation-actions material-download-actions">{result.dynamicExplore&&<button className="primary" onClick={()=>void openExplore()}>Abrir no Explore dinâmico</button>}{downloadUrl&&<a href={downloadUrl} download={'processo-'+result.version+'-minuta.zip'}>Baixar ZIP validado</a>}</div></div>}
  </section>
  </div></dialog>
 }
