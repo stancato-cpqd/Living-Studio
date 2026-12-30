@@ -803,9 +803,25 @@ def assert_flow_live(page, file):
     dock = page.locator("[data-flow-dock]")
     expect(dock).to_be_visible()
     data = layer.evaluate("(e) => JSON.parse(e.dataset.flowData)")
+    # Collapsed empty runs are expandable, preserve the original column order, and fit the dock.
+    group = dock.locator('[data-empty-group]').first
+    expect(group).to_have_attribute('aria-expanded', 'false')
+    key = group.get_attribute('data-empty-group')
+    group.click()
+    expect(group).to_have_attribute('aria-expanded', 'true')
+    assert group.evaluate("(e) => [...e.parentElement.querySelectorAll('[data-column]')].map(c => c.dataset.column)") == json.loads(key)[1:]
+    expect(group).to_be_focused()
+    group.click()
+    expect(group).to_have_attribute('aria-expanded', 'false')
     # Verify every frame against its canonical board mapping and on-map status.
     for i, frame in enumerate(data["frames"]):
         expect(layer.locator("[data-ticket]")).to_have_count(len(frame["tickets"]))
+        assert dock.locator('[data-flow-progress]').evaluate('(e) => e.value') == i + 1
+        assert dock.locator('[data-flow-board]').evaluate('(e) => e.scrollWidth <= e.clientWidth + 1')
+        for board in data['boards']:
+            lane = dock.locator(f'[data-board-columns="{board["id"]}"]')
+            assert lane.evaluate("""e => [...e.children].flatMap(c => c.dataset.column ? [c.dataset.column] :
+                JSON.parse(c.querySelector('[data-empty-group]').dataset.emptyGroup).slice(1))""") == [c['id'] for c in board['columns']]
         for ticket in frame["tickets"]:
             ident = ticket["id"]
             expect(layer.locator(f'[data-ticket="{ident}"]')).to_contain_text(ticket["status"])
