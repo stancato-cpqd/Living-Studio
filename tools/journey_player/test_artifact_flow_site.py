@@ -382,7 +382,7 @@ def verify(site, current_only=False, desktop_only=False):
                             else:
                                 assert page.locator("#drawer").is_visible(), path
                             assert not errors, (path, errors)
-                    if newest.name in {"26.12.20", "26.12.21", "26.12.22"}:
+                    if newest.name in {"26.12.20", "26.12.21", "26.12.22", "26.12.23"}:
                         page.goto((newest / "index.html").resolve().as_uri() + "?skipTour=1")
                         if os.getenv("PROCESS_BADGE_SCREENSHOTS"):
                             # Review the exact example raised by the user in the current revision.
@@ -408,6 +408,11 @@ def verify(site, current_only=False, desktop_only=False):
                             "D.3": {"ART-012"},
                             "D.4": {"ART-004", "ART-049", "ART-051", "ART-007"},
                         }
+                        if newest.name == "26.12.23":
+                            assert len(selection) == 29
+                            assert not {"A.5", "V.4", "R.4"} & set(selection)
+                            assert selection["R.5"] == ["ART-042", "ART-047"]
+                            expected_outputs["R.5"] = {"ART-048"}
                         if newest.name == "26.12.22":
                             assert [a for a in selection if a.startswith("A.")] == ["A.1", "A.2", "A.3", "A.4"]
                             assert selection["A.1"] == ["ART-007", "ART-004", "ART-051"]
@@ -492,15 +497,17 @@ def verify(site, current_only=False, desktop_only=False):
                             section.locator(":scope > details > summary").click()
                             ids = "links=>links.map(a=>a.href.split('/').pop().replace('.html',''))"
                             assert section.locator(".artifact-input-link:visible").evaluate_all(ids) == inputs, aid
+                            result_selector = (".artifact-result-link:visible" if newest.name == "26.12.23"
+                                               else ".artifact-result-link")
                             if aid in expected_outputs:
-                                assert set(section.locator(".artifact-result-link").evaluate_all(ids)) == expected_outputs[aid]
-                            if newest.name == "26.12.22" and macro == "A":
+                                assert set(section.locator(result_selector).evaluate_all(ids)) == expected_outputs[aid]
+                            if newest.name in {"26.12.22", "26.12.23"} and macro == "A":
                                 expected_analisar = {
                                     "A.1": set(), "A.2": {"ART-007", "ART-008"},
                                     "A.3": {"ART-009", "ART-013"},
                                     "A.4": {"ART-014", "ART-015"},
                                 }
-                                assert set(section.locator(".artifact-result-link").evaluate_all(ids)) == expected_analisar[aid], aid
+                                assert set(section.locator(result_selector).evaluate_all(ids)) == expected_analisar[aid], aid
                                 assert page.locator('[data-station-detail="A"] .phase-collaboration').count() == 0
                             cards = section.locator(".phase-focused-results .artifact-flow > li.compact-badge")
                             assert cards.evaluate_all("""nodes=>nodes.every(n=>{
@@ -517,12 +524,12 @@ def verify(site, current_only=False, desktop_only=False):
                             })"""), aid
                             assert section.locator("details[data-activity-more]").count() == 0
                             assert section.locator(".artifact-action.action-updated").count() == 0
-                            if aid in expected_outputs:
+                            if aid in expected_outputs and aid.startswith("D."):
                                 assert section.locator('[data-map-role="AN"]:visible').count() == 0
                                 capture("discovery-2020-" + aid, section)
                             elif newest.name in {"26.12.21", "26.12.22"} or aid in {"A.1", "S.2", "S.4", "S.5", "I.4", "V.2", "V.3", "V.5", "R.4", "R.5"}:
                                 capture("leitura-essencial-" + aid, section)
-                            if aid in {"A.1", "V.5", "R.5"}:
+                            if aid in {"A.1", "V.5"} or (aid == "R.5" and newest.name != "26.12.23"):
                                 expect(section.locator(".phase-focused-results")).to_contain_text("Nenhum novo artefato previsto.")
                             if newest.name in {"26.12.21", "26.12.22"}:
                                 if aid == "A.2":
@@ -569,7 +576,7 @@ def verify(site, current_only=False, desktop_only=False):
                                 tooltip = page.get_by_role("tooltip")
                                 expect(tooltip).to_be_visible()
                                 if aid == "D.4":
-                                    expect(tooltip).to_contain_text("Quando aplicável")
+                                    expect(tooltip).to_contain_text("Quando a decisão for prosseguir" if newest.name == "26.12.23" else "Quando aplicável")
                                 capture("tooltip-essencial-" + aid)
                                 page.keyboard.press("Escape")
                                 expect(tooltip).not_to_be_visible()
@@ -610,8 +617,13 @@ def verify(site, current_only=False, desktop_only=False):
                                         assert sum(b.get_attribute("aria-expanded") == "true" for b in other_buttons) == 1
                                         assert items.evaluate("e => e.scrollWidth <= e.clientWidth + 1")
                                         if aid == "R.5" and button.get_attribute("data-inline-more") == "inputs":
-                                            assert {"ART-030", "ART-031", "ART-045"} <= set(
+                                            expected_inputs = ({"ART-032", "ART-043", "ART-046"} if newest.name == "26.12.23"
+                                                               else {"ART-030", "ART-031", "ART-045"})
+                                            assert expected_inputs <= set(
                                                 secondary.locator(".artifact-input-link").evaluate_all(ids))
+                                        if aid == "R.5" and newest.name == "26.12.23" and button.get_attribute("data-inline-more") == "results":
+                                            assert {"ART-007", "ART-008"} == set(
+                                                secondary.locator(".artifact-result-link").evaluate_all(ids))
                                         capture("inline-" + aid + "-" + button.get_attribute("data-inline-more"), items)
                                         button.click()
                                         expect(button).to_have_attribute("aria-expanded", "false")
