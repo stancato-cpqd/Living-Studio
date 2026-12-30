@@ -317,6 +317,7 @@ def reconcile(model,version,snapshot):
         elif section in ("glossary","guidelines","risks","opportunities","indicators","criteria","playbooks","policies"):
             # Keep original rich table and block content; formal overlay is explicit, not a silent rewrite.
             cat.setdefault("registros_autoria",[]).append(r)
+    reconcile_governance(process,model,profiles["editorial"])
     if rolemap and set(rolemap["roles"])!=set(roles):
         raise ValueError("Mapeamento de personagens incompleto: associe os novos papéis antes de gerar a revisão.")
     put("process",process);put("artifact-types",types)
@@ -336,3 +337,193 @@ def reconcile(model,version,snapshot):
                 if k in r["fields"]:presentation.setdefault(f,{})[id]=r["fields"][k]
     put("presentation",presentation)
     return files,process,oldflow
+
+
+# Native governance records use the same table/paragraph and semantic-index
+# contracts as the imported process. Stable source IDs are never regenerated.
+GOVERNANCE_TABLES = {
+    "risks": ("riscos", "Riscos", "Risco", "titulo", ["ID","Risco","Consequência potencial","Controle de referência","Macroatividade"]),
+    "opportunities": ("oportunidades", "Oportunidades", "Oportunidade", "titulo", ["ID","Fonte","Oportunidade","Benefício esperado","Ação de potencialização"]),
+    "indicators": ("dimensoes_indicadores", "Indicadores", "Dimensão", "dimensao", ["Dimensão","Indicadores e drivers"]),
+    "criteria": ("criterios_prontidao_conclusao", "Critérios DoR e DoD", "Nível / item", "nivel_item", ["Nível / item","Condições de referência"]),
+}
+NATIVE_GOVERNANCE = set(GOVERNANCE_TABLES) | {"glossary","guidelines","playbooks"}
+
+def reconcile_governance(source, model, editorial=None):
+    from difflib import SequenceMatcher
+    st=source["estrutura"]; sem=source["indices_semanticos"]; blocks=st["blocos"]
+    sections=idx(st["secoes"])
+    authored={(r["section"],r["id"]) for r in model["draft"].get("extended",{}).get("records",[])}
+    def uid(value):return hashlib.sha256(value.encode()).hexdigest()[:20]
+    def section(key,title):
+        sid="SEC-CREATE-"+uid("governance:"+key)
+        if sid not in sections:
+            sec={"id":sid,"titulo":title,"titulo_original":title,"grupo":"Governança","bloco_ids":[]}
+            sections[sid]=sec;st["secoes"].append(sec)
+            nav=next((n for n in st["navegacao"] if n["titulo"]=="Governança"),None)
+            if nav is None:
+                nav={"id":"NAV-CREATE-GOVERNANCE","titulo":"Governança","secao_ids":[]};st["navegacao"].append(nav)
+            nav["secao_ids"].append(sid)
+        return sid
+    def paragraph(sid,key,value,top=True,style="Normal"):
+        bid=sid+"-CREATE-"+uid(key)
+        ensure(bid not in blocks,"Colisão de bloco de governança: "+key)
+        blocks[bid]={"id":bid,"secao_id":sid,"tipo":"paragrafo","estilo":style,"texto":value,"trechos":[{"texto":value}]}
+        if top:sections[sid]["bloco_ids"].append(bid)
+        return bid
+    def block_text(bid):
+        b=blocks[bid]
+        if b["tipo"]=="tabela":
+            return "\n".join(" | ".join(" ".join(block_text(k) for k in c["bloco_ids"]) for c in row["celulas"]) for row in b["linhas"])
+        return b.get("texto",b.get("descricao",""))
+    def edit(bid,value):
+        b=blocks[bid]
+        if block_text(bid)==value:return
+        ensure(b["tipo"]=="paragrafo","Edição de governança requer um parágrafo: "+bid)
+        runs=b.get("trechos",[])
+        old=b.get("texto","")
+        ensure(runs and "".join(r.get("texto","") for r in runs)==old and not any(r.get("imagem_id") for r in runs),"Trechos estruturados não podem ser substituídos: "+bid)
+        # Reassign only changed characters; unchanged runs keep formatting and links.
+        owners=[i for i,r in enumerate(runs) for _ in r.get("texto","")]
+        result=[""]*len(runs)
+        for op,a,z,c,d in SequenceMatcher(None,old,value,autojunk=False).get_opcodes():
+            if op=="equal":
+                for j in range(a,z):result[owners[j]]+=old[j]
+            else:
+                touched=set(owners[a:z])
+                if c!=d:
+                    target=owners[a] if a<len(owners) else owners[-1] if owners else 0
+                    touched.add(target);result[target]+=value[c:d]
+                ensure(not any(runs[i].get("link") or runs[i].get("imagem_id") for i in touched),"Edição alteraria link ou imagem da fonte: "+bid)
+        for run,new in zip(runs,result):run["texto"]=new
+        b["texto"]=value
+        if editorial:editorial["paragraphs"]=[r for r in editorial["paragraphs"] if r["id"]!=bid]
+    def edit_many(ids,value):
+        if "\n".join(block_text(i) for i in ids)==value:return
+        if len(ids)==1:edit(ids[0],value);return
+        parts=value.split("\n")
+        ensure(len(parts)==len(ids),"Preserve a quantidade de parágrafos da fonte ao editar este registro.")
+        for bid,txt in zip(ids,parts):edit(bid,txt)
+    def headers(table):
+        return [" ".join(block_text(i) for i in c["bloco_ids"]) for c in table["linhas"][0]["celulas"]]
+    def append_row(table,values):
+        bid=table["id"];sid=table["secao_id"];n=max((r["numero"] for r in table["linhas"]),default=0)+1
+        cells=[]
+        for i,v in enumerate(values):
+            cid=f"{bid}-L{n:03}-C{i+1:02}"
+            cells.append({"id":cid,"bloco_ids":[paragraph(sid,cid,v,False)]})
+        table["linhas"].append({"numero":n,"celulas":cells});return n
+    def new_table(sid,key,labels):
+        bid=sid+"-CREATE-"+uid("table:"+key)
+        ensure(bid not in blocks,"Colisão de tabela: "+key)
+        table={"id":bid,"secao_id":sid,"tipo":"tabela","primeira_linha_cabecalho":True,"linhas":[]}
+        blocks[bid]=table;sections[sid]["bloco_ids"].append(bid);append_row(table,labels)
+        return table
+    def apply_cells(row,values):
+        table=blocks[row["tabela_id"]]
+        labels=headers(table)
+        ensure(set(values)<=set(labels),"Coluna não pertence à tabela oficial: "+", ".join(set(values)-set(labels)))
+        cells=next(r["celulas"] for r in table["linhas"] if r["numero"]==row["linha"])
+        for label,cell in zip(labels,cells):
+            if label in values:edit_many(cell["bloco_ids"],values[label])
+    def columns(record):
+        cols=record["fields"].get("columns",[])
+        ensure(all(isinstance(c.get("label"),str) and isinstance(c.get("text"),str) for c in cols),"Colunas inválidas")
+        ensure(len({c["label"] for c in cols})==len(cols),"Colunas duplicadas")
+        return {c["label"]:c["text"] for c in cols}
+    canonical=set()
+    for kind,(key,title,namecol,namekey,labels) in GOVERNANCE_TABLES.items():
+        rows=sem.setdefault(key,[]); existing=idx(rows)
+        for r in model["sections"].get(kind,[]):
+            rid=r["id"]; f=r["fields"]; row=existing.get(rid)
+            if row is not None:canonical.add((kind,rid))
+            if (kind,rid) not in authored and model.get("base"):continue
+            vals=columns(r)
+            # The index and corresponding title cell must agree.
+            name=f.get("nivel_item") or r["name"] if kind=="criteria" else r["name"]
+            vals[namecol]=name
+            if kind=="opportunities":vals["Fonte"]=f.get("categoria") or vals.get("Fonte","")
+            if row:
+                apply_cells(row,{k:v for k,v in vals.items() if k in headers(blocks[row["tabela_id"]]) or v})
+            else:
+                if "ID" in labels:vals["ID"]=rid
+                sid=section(kind,title); paragraph(sid,rid+"heading",f.get("categoria") or r["name"],style="Heading2")
+                table=new_table(sid,rid,[*labels,*[k for k in vals if k not in labels]])
+                row={"id":rid,"secao_id":sid,"tabela_id":table["id"],"linha":append_row(table,[vals.get(k,"") for k in headers(table)])}
+                if kind=="criteria":row.pop("secao_id")
+                rows.append(row)
+            row[namekey]=name
+            for k in ("categoria","carater","tipo"):
+                if k in f:row[k]=vals["Fonte"] if kind=="opportunities" and k=="categoria" else f[k]
+            canonical.add((kind,rid))
+    groups=sem.setdefault("diretrizes",[])
+    for r in model["sections"].get("guidelines",[]):
+        rid=r["id"];f=r["fields"];match=next(((g,x) for g in groups for x in g["regras"]+g.get("controles",[]) if x["id"]==rid),None)
+        if match:canonical.add(("guidelines",rid))
+        if model.get("base") and ("guidelines",rid) not in authored:continue
+        vals=columns(r); control=f.get("kind")=="control"
+        if match:
+            g,row=match
+            ensure(not f.get("group") or f["group"]==g["titulo"],"Alteração de grupo requer uma nova diretriz; grupo da fonte preservado.")
+            if "tabela_id" in row:
+                if not control:vals["Natureza"]=f.get("natureza",row["natureza"])
+                apply_cells(row,{k:v for k,v in vals.items() if k in headers(blocks[row["tabela_id"]]) or v})
+            else:edit(row["bloco_id"],vals.get("Diretriz") or r["name"])
+            if not control:row["natureza"]=f.get("natureza",row["natureza"])
+        else:
+            g=next((g for g in groups if g["titulo"]==(f.get("group") or "Diretrizes")),None)
+            if g is None:
+                sid=section("guidelines:"+str(f.get("group") or "Diretrizes"),f.get("group") or "Diretrizes")
+                g={"id":"DIR-CREATE-"+uid(sid),"secao_id":sid,"titulo":f.get("group") or "Diretrizes","regras":[],"controles":[]};groups.append(g)
+            sid=g["secao_id"];labels=["Controle","Evidência ou verificação"] if control else ["Natureza","Diretriz"]
+            label="Controle" if control else "Diretriz"
+            vals[label]=vals.get(label) or r["name"]
+            if not control:vals["Natureza"]=f.get("natureza") or "R"
+            table=new_table(sid,rid,[*labels,*[k for k in vals if k not in labels]])
+            row={"id":rid,"tabela_id":table["id"],"linha":append_row(table,[vals.get(k,"") for k in headers(table)])}
+            if not control:row["natureza"]=vals["Natureza"]
+            g.setdefault("controles" if control else "regras",[]).append(row)
+        canonical.add(("guidelines",rid))
+    for kind,key,title in (("glossary","glossario","Glossário"),("playbooks","playbooks_referencia","Playbooks")):
+        rows=sem.setdefault(key,[]); existing=idx(rows)
+        for r in model["sections"].get(kind,[]):
+            rid=r["id"];f=r["fields"];row=existing.get(rid)
+            if row:canonical.add((kind,rid))
+            if model.get("base") and (kind,rid) not in authored:continue
+            if kind=="glossary":
+                if row:
+                    old=block_text(row["bloco_id"]);term=row["termo"]
+                    desc=old[len(term):].lstrip(" —–:-") if old.startswith(term) else old
+                    if term!=r["name"] or desc!=f.get("description",""):
+                        edit(row["bloco_id"],r["name"]+" — "+f.get("description",""))
+                    row["termo"]=r["name"]
+                    if "definicao" in row:row["definicao"]=f.get("description","")
+                else:
+                    sid=section(kind,title);bid=paragraph(sid,rid,r["name"]+" — "+f.get("description",""))
+                    rows.append({"id":rid,"termo":r["name"],"bloco_id":bid,"secao_id":sid})
+            else:
+                if row:
+                    if row["titulo"]!=r["name"]:edit(row["heading_bloco_id"],r["name"])
+                    row["titulo"]=r["name"];edit_many(row["conteudo_bloco_ids"],f.get("content",""))
+                else:
+                    sid=section(kind,title)
+                    rows.append({"id":rid,"titulo":r["name"],"secao_id":sid,"contexto_ids":[],"heading_bloco_id":paragraph(sid,rid+"heading",r["name"],style="Heading2"),"conteudo_bloco_ids":[paragraph(sid,rid+"content",f.get("content",""))]})
+            canonical.add((kind,rid))
+    # Playbook context is a native relationship; descriptions remain in the
+    # complementary link contract. Respect explicit removals from either view.
+    targets={a["targetId"] for a in model["associations"]}
+    for row in sem.get("playbooks_referencia",[]):
+        rid=row["id"]
+        old=row.get("contexto_ids",[])
+        linked=[a["targetId"] for a in model["associations"] if any(l["section"]=="playbooks" and l["recordId"]==rid for l in a["additional"])]
+        row["contexto_ids"]=[x for x in old if x not in targets or x in linked]+[x for x in linked if x not in old]
+    # Policies without a predefined native catalog contract get a formal
+    # document section, rather than inventing a schema for an existing policy.
+    for r in model["sections"].get("policies",[]):
+        if r["id"] in source["catalogo"] or (model.get("base") and ("policies",r["id"]) not in authored):continue
+        sid=section("policy:"+r["id"],r["name"])
+        sec=sections[sid];sec["titulo"]=r["name"]
+        value="\n".join(f"{k}: {v if isinstance(v,str) else json.dumps(v,ensure_ascii=False)}" for k,v in r["fields"].items())
+        if sec["bloco_ids"]:edit(sec["bloco_ids"][0],value)
+        else:paragraph(sid,r["id"],value)
+    return canonical

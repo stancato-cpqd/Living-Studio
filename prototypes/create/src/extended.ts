@@ -13,11 +13,11 @@ export const sections:Section[]=[
  {id:'artifactCategories',label:'Categorias de artefatos',area:'catalog',template:{description:''}},
  {id:'guideCategories',label:'Categorias de guias',area:'catalog',template:{description:''}},
  {id:'principles',label:'Princípios',area:'governance',template:{description:''},linkable:true},
- {id:'guidelines',label:'Diretrizes',area:'governance',template:{group:'',natureza:'R',columns:columns('Diretriz','Aplicação')},linkable:true},
- {id:'risks',label:'Riscos',area:'governance',template:{categoria:'',columns:columns('Risco','Descrição','Impacto','Mitigação','Responsável')},linkable:true},
- {id:'opportunities',label:'Oportunidades',area:'governance',template:{categoria:'',columns:columns('Oportunidade','Descrição','Benefício','Ação','Responsável')},linkable:true},
- {id:'indicators',label:'Indicadores',area:'governance',template:{columns:columns('Dimensão','Indicadores'),formula:'',unit:'',frequency:'',source:''},linkable:true},
- {id:'criteria',label:'Critérios DoR e DoD',area:'governance',template:{tipo:'DoR',nivel_item:'',columns:columns('Condição','Critério')},linkable:true},
+ {id:'guidelines',label:'Diretrizes',area:'governance',template:{group:'',natureza:'R',columns:columns('Diretriz')},linkable:true},
+ {id:'risks',label:'Riscos',area:'governance',template:{categoria:'',columns:columns('Consequência potencial','Controle de referência','Macroatividade')},linkable:true},
+ {id:'opportunities',label:'Oportunidades',area:'governance',template:{categoria:'',columns:columns('Benefício esperado','Ação de potencialização')},linkable:true},
+ {id:'indicators',label:'Indicadores',area:'governance',template:{columns:columns('Indicadores e drivers'),formula:'',unit:'',frequency:'',source:''},linkable:true},
+ {id:'criteria',label:'Critérios DoR e DoD',area:'governance',template:{tipo:'DoR',nivel_item:'',columns:columns('Condições de referência')},linkable:true},
  {id:'policies',label:'Políticas e regras comuns',area:'governance',template:{regra:''},linkable:true},
  {id:'contexts',label:'Contextos operacionais',area:'governance',template:{tipo:'contexto_operacional_externo',macro_ids:[],nota:'',resultado_esperado:'',nota_aplicabilidade:'',referencia:'',referencias_externas_contextuais:'',fluxo_artefatos:[]},linkable:true},
  {id:'flowEntities',label:'Entidades, níveis, tickets e workflows',area:'flow',template:{kind:'item',description:'',itemType:'',levelId:'',profileId:'',aliases:[],fields:[],states:[],transitions:[],statusMappings:[],columnIds:[],itemIds:[],relatedItemIds:[],markers:[]},linkable:true},
@@ -108,6 +108,7 @@ export function refOptions(p:Official|null,d:Draft,key:string,section:string,fie
  const refs:Record<string,string>={templateIds:'templates',referenceIds:'references',entityId:'flowEntities',parentId:'flowEntities',sourceId:'flowEntities',targetId:fields?.targetKind==='artifact'?'@artifacts':fields?.targetKind==='role'?'@roles':fields?.targetKind==='guide'?'@guides':fields?.targetKind==='activity'||fields?.targetKind==='macro'?'@activity':fields?.targetKind==='section'?'':'flowEntities',levelId:'flowEntities',profileId:'flowEntities',workflowId:'flowEntities',itemIds:'flowEntities',relatedItemIds:'flowEntities',columnIds:'flowEntities',categoryId:section==='guideDetails'?'guideCategories':'artifactCategories'};
  const rs=refs[key];if(rs==='@activity')return targets(d);if(rs?.startsWith('@'))return entries(p,d,rs.slice(1) as CatalogType).map(r=>({id:r.id,name:r.name}));if(rs){return records(p,d,rs).map(r=>({id:r.id,name:r.name}));} if(['from','to'].includes(key)&&section==='flowEntities'){const states=arr(fields?.states).map(s=>({id:s.id,name:s.title??s.id}));return key==='from'?[...states,{id:'*',name:'Qualquer estado'}]:states;}
  const enums:Record<string,string[]>={targetKind:['artifact','role','activity','section','guide','macro'],kind:['profile','level','item','workflow','column','board','policy','serviceClass','guide'],natureza:['O','C','R'],aplicabilidade_execucao:['essencial_no_escopo','condicional'],operacao:['C','A','U','V','P'],classification:['registro','documento','diagrama','codigo','configuracao','evidencia','pacote','dados','ticket','outro']};
+ if(key==='kind'&&section==='guidelines')return undefined;
  if(key==='natureza'&&section==='activityDetails')return undefined;
  if(key==='classification'&&section!=='artifactDetails')return undefined;
  return enums[key]?.map(id=>({id,name:id}));
@@ -129,6 +130,10 @@ export function validateExtended(d:Draft,p:Official|null){
     for(const [id,v] of Object.entries(m.artefatos??{}))if(!targetsSet.has(id)||!Array.isArray(v)||!v.every(a=>entries(p,d,'artifacts').some(r=>r.id===a)))throw Error('Artefato de método inválido.');
     if(!Array.isArray(m.fontes)||!m.fontes.length||m.fontes.some((f:Row)=>!f.titulo?.trim()||typeof f.url!=='string'||!/^https:\/\/[^\s]+$/.test(f.url)))throw Error('Informe fontes HTTPS válidas para o método.');
    }
+  }
+  if(['guidelines','risks','opportunities','indicators','criteria'].includes(r.section)&&Array.isArray(r.fields.columns)){
+   const cols=r.fields.columns as Row[];if(cols.some(c=>typeof c.label!=='string'||!c.label.trim()||typeof c.text!=='string')||new Set(cols.map(c=>c.label)).size!==cols.length)throw Error('Colunas devem ter nomes únicos e conteúdo textual.');
+   if(source&&Array.isArray(source.fields.columns)&&JSON.stringify(cols.map(c=>c.label))!==JSON.stringify((source.fields.columns as Row[]).map(c=>c.label)))throw Error('Cabeçalhos da tabela oficial são protegidos.');
   }
   if(r.section==='flowEntities'){
    const states=Array.isArray(r.fields.states)?r.fields.states as Row[]:[];

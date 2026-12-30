@@ -97,7 +97,7 @@ test('legacy edits remain projected and new roles are selectable in RACI',()=>{
 
 import {records,newRecord,saveExtended,removeExtended,validateExtended,setAssociation,associated,sections} from './src/extended.ts';
 test('official transverse model projects source records and stable identities',()=>{
- for(const [section,count] of Object.entries({guidelines:58,risks:46,opportunities:14,indicators:5,glossary:165,playbooks:8,criteria:11,templates:7,references:6,contexts:2,principles:16,artifactCategories:7,guideCategories:5,flowEntities:69}))assert.equal(records(p,base,section).length,count,section);
+ for(const [section,count] of Object.entries({guidelines:92,risks:46,opportunities:14,indicators:5,glossary:165,playbooks:8,criteria:11,templates:7,references:6,contexts:2,principles:16,artifactCategories:7,guideCategories:5,flowEntities:69}))assert.equal(records(p,base,section).length,count,section);
  assert.ok(records(p,base,'glossary').find(r=>r.id==='GLO-001').fields.description.includes('representante autorizado'));
  assert.ok(records(p,base,'guidelines').every(r=>r.fields.columns.length));
  assert.deepEqual(records(p,base,'relevance').find(r=>r.id==='D.2').fields.primaryRoleIds,p.extensions.relevance.contexts['D.2'].roles.primary);

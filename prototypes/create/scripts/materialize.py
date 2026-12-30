@@ -8,7 +8,7 @@ import re
 import tempfile
 import zipfile
 from pathlib import Path
-from revision import reconcile
+from revision import reconcile, reconcile_governance, NATIVE_GOVERNANCE
 from projections import detailed_graph,diagram_for,relevance_profile,flow_profile,validate_ci
 from tools.process_studio.reader import ProcessReader
 from tools.process_studio.preview import write_preview
@@ -127,18 +127,10 @@ def compile_model(model, version, snapshot=None):
     catalog["fluxo_principal_mapa"]={"etapas":[{"macroatividade_id":m["id"]} for m in catalog["macroatividades"] if m["natureza"]!="habilitacao"],"apoio":[m["id"] for m in catalog["macroatividades"] if m["natureza"]=="habilitacao"]}
     catalog["transicoes_macroatividades"]=pairs
     catalog["grafo_execucao"]={"schema_version":1,"relacoes":relations}
-    # Governance records are retained in formal text, with their stable IDs in the authoring sidecar.
-    for key in ("glossary","playbooks","guidelines","risks","opportunities","indicators","criteria","policies"):
-        if not rows(key): continue
-        sec=section("governance-"+key,{"glossary":"Glossário","playbooks":"Playbooks","guidelines":"Diretrizes","risks":"Riscos","opportunities":"Oportunidades","indicators":"Indicadores","criteria":"Critérios DoR e DoD","policies":"Políticas"}[key])
-        for r in rows(key):
-            block(sec,r["id"]+"name",r["name"],estilo="Heading2")
-            text="\n".join(f"{k}: {v if isinstance(v,str) else json.dumps(v,ensure_ascii=False)}" for k,v in r["fields"].items() if v)
-            bid=block(sec,r["id"]+"content",text)
-            if key=="glossary": semantic["glossario"].append({"id":r["id"],"termo":r["name"],"definicao":r["fields"].get("description",""),"bloco_id":bid,"secao_id":sec["id"]})
     structure["navegacao"]=[{"id":"NAV-01","titulo":"Processo","secao_ids":[s["id"] for s in structure["secoes"]]}]
     settings=fields("processSettings",pid)
     source={"schema_version":"1.0.0","processo":{"id":pid,"nome":process["name"],"versao_proposta":version,"estado":"minuta_process_as_code_em_validacao","modelo_execucao":settings.get("modelo_execucao") or process["description"],"regra_transicao":settings.get("regra_transicao","")},"fontes":[],"estrutura":structure,"catalogo":catalog,"indices_semanticos":semantic,"historico_migracao":{},"recursos":{"imagens":[]}}
+    reconcile_governance(source,model)
     add("process",source)
     add("artifact-types",{**legacy,"tipos":types})
     if acc or roles:
@@ -207,7 +199,7 @@ def finish(model,version,files,source,oldflow,warnings):
     linked={(l["section"],l["recordId"]) for a in model["associations"] for l in a["additional"] if l["section"]!="flowEntities"}
     native={"glossary","playbooks","guidelines","risks","opportunities","indicators","criteria","policies","principles","templates","references","flowPolicies","flowGroups","flowRelations","flowReferences","activityDetails","macroPresentation","mapSettings"}
     persisted={(r["section"],r["id"]):r for r in cat.get("registros_autoria", [])}
-    cat["registros_autoria"]=[{**r,"alterado":(key,r["id"]) in authored or persisted.get((key,r["id"]),{}).get("alterado",False)} for key in sorted(native) for r in model["sections"].get(key,[]) if (key,r["id"]) in authored|linked|persisted.keys() or (not model.get("base") and key in {"flowPolicies","macroPresentation","mapSettings"})]
+    cat["registros_autoria"]=[{**r,**({"canonical":True} if key in NATIVE_GOVERNANCE and ((key,r["id"]) in authored or (key,r["id"]) in linked or persisted.get((key,r["id"]),{}).get("canonical")) else {}),"alterado":(key,r["id"]) in authored or persisted.get((key,r["id"]),{}).get("alterado",False)} for key in sorted(native) for r in model["sections"].get(key,[]) if (key,r["id"]) in authored|linked|persisted.keys() or (not model.get("base") and key in {"flowPolicies","macroPresentation","mapSettings"})]
     explicit={(r["targetId"],r["kind"]) for r in model["draft"].get("catalogs",{}).get("links",[])}
     previous_notes={(a["targetId"],n["kind"],n["entityId"]) for a in cat.get("associacoes_autoria",[]) for n in a.get("notes",[])}
     macro_ids={m["id"] for m in cat["macroatividades"]}

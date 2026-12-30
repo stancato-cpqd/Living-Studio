@@ -125,3 +125,23 @@ A fixture independente de manutenção predial passa pelo `ProcessReader.render_
   modificado pela interface. A edição de governança em tabelas normativas
   complexas, BPMN macro/FLSA integral, apresentação e histórico ficam nas
   próximas etapas. A validação de exportação continua sendo canônica.
+
+### Tabelas e vínculos de governança (7C / #127)
+
+- Diretrizes (58 regras e 34 controles na base atual), riscos, oportunidades,
+  dimensões de indicadores e critérios DoR/DoD utilizam os cabeçalhos das
+  tabelas de origem. A edição de linhas existentes preserva IDs de tabela,
+  linha, células e blocos; novas linhas recebem índices semânticos e blocos
+  canônicos também em processos criados do zero.
+- Glossário e playbooks materializam texto e índices semânticos. O contexto
+  de playbook é atualizado pelos vínculos do editor, com descrição no
+  contrato complementar; os demais vínculos sem campo equivalente no
+  modelo original permanecem em associações versionadas de autoria.
+- A edição é conservadora: cabeçalhos, grupo de diretriz existente e exclusão
+  de registros oficiais permanecem protegidos. Mudanças que exigiriam
+  substituir links/imagens ou alterar a estrutura de múltiplos parágrafos
+  são recusadas; a mensagem identifica o limite. Políticas novas recebem
+  seção documental e registro de autoria, sem inventar contrato normativo.
+- Teste de materialização verifica fonte nativa, preservação dos blocos não
+  editados, controle de diretriz, reabertura por projeção e contexto de
+  playbook. A publicação continua exclusiva de revisão aprovada.

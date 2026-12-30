@@ -67,12 +67,13 @@ def generate(root, out):
     for section,key in [("risks","riscos"),("opportunities","oportunidades"),("indicators","dimensoes_indicadores"),("criteria","criterios_prontidao_conclusao")]:
         for row in semantic.get(key,[]):
             fields = {k:v for k,v in row.items() if k not in ("id","secao_id","tabela_id","linha","titulo","dimensao")}
-            fields["columns"] = [c for c in table_fields(row) if c["label"] not in ("ID","Risco","Oportunidade","Dimensão")]
+            fields["columns"] = [c for c in table_fields(row) if c["label"] not in ("ID","Risco","Oportunidade","Dimensão","Nível / item","Fonte")]
             add(section,row["id"],row.get("titulo",row.get("dimensao",row.get("tipo",row["id"]))),fields,{"table":row["tabela_id"],"row":row["linha"]})
     for group in semantic.get("diretrizes",[]):
-        for row in group["regras"]:
+        for row in group["regras"] + group.get("controles",[]):
+            control = row in group.get("controles",[])
             cols = table_fields(row) if "tabela_id" in row else [{"label":"Diretriz","text":block_text(row["bloco_id"])}]
-            add("guidelines",row["id"],next((c["text"][:150] for c in cols if c["label"]=="Diretriz"),row["id"]),{"group":group["titulo"],"natureza":row["natureza"],"columns":[c for c in cols if c["label"]!="Natureza"]},{**({"table":row["tabela_id"],"row":row["linha"]} if "tabela_id" in row else {"block":row["bloco_id"]}),"groupId":group["id"]})
+            add("guidelines",row["id"],next((c["text"][:150] for c in cols if c["label"]==("Controle" if control else "Diretriz")),row["id"]),{"group":group["titulo"],**({"kind":"control"} if control else {"natureza":row["natureza"]}),"columns":[c for c in cols if c["label"]!="Natureza"]},{**({"table":row["tabela_id"],"row":row["linha"]} if "tabela_id" in row else {"block":row["bloco_id"]}),"groupId":group["id"]})
     for row in semantic.get("glossario",[]):
         txt=block_text(row["bloco_id"])
         term=row["termo"]
@@ -99,7 +100,10 @@ def generate(root, out):
             continue
         existing = next((r for r in records.get(section, []) if r["id"] == rid), None)
         if existing:
-            existing.update(name=row["name"], fields={**existing["fields"], **row["fields"]})
+            if row.get("canonical"):
+                existing["fields"] = {**row["fields"], **existing["fields"]}
+            else:
+                existing.update(name=row["name"], fields={**existing["fields"], **row["fields"]})
         else:
             add(section, rid, row["name"], row["fields"], {"catalog": "registros_autoria"})
     extensions = {}

@@ -14,6 +14,15 @@ import {reopenModel} from './src/roundtrip.ts';
 let fixture=validationFixture();
 const artifact=entries(null,fixture,'artifacts')[0];
 fixture=saveCompleteRecord(null,fixture,{kind:artifact.kind,id:artifact.id,name:artifact.name,description:artifact.description,content:artifact.content},{...catalogFormFields(null,fixture,'artifacts',artifact),tipo:'Registro de atendimento',escopo:'Solicitação',aplicabilidade:'Sempre',representacoes:'Registro eletrônico',referencias_processo:['Atendimento']});
+const nativeDraftRecords=[];
+for(const kind of ['risks','opportunities','indicators','criteria','guidelines','glossary','playbooks','policies']){
+ const r=newRecord(kind);r.name='Novo '+kind;
+ if(Array.isArray(r.fields.columns))r.fields.columns=r.fields.columns.map(c=>({...c,text:'Conteúdo '+c.label}));
+ if(kind==='glossary')r.fields.description='Definição 7C';
+ if(kind==='playbooks')r.fields.content='Conteúdo 7C';
+ if(kind==='criteria')r.fields.nivel_item='Item';
+ fixture=saveExtended(null,fixture,r);nativeDraftRecords.push(r);
+}
 const model=authoringModel(null,fixture);
 test('real Python runtime creates and validates candidate, rejects missing A, and protects published base',async()=>{
  const py=await loadPyodide({indexURL:new URL('./public/pyodide/',import.meta.url).pathname});
@@ -37,6 +46,11 @@ test('real Python runtime creates and validates candidate, rejects missing A, an
  assert.equal(enablers.ganhos[target][enabler.id],'Evita perda de solicitações.');
  assert.equal(enablers.orientacoes[target],undefined);
  const candidateProcess=JSON.parse(py.runPython("z.read('process-content/26.12.1/process.json').decode()"));
+ const nativeIndices=candidateProcess.indices_semanticos;
+ for(const [kind,key] of Object.entries({risks:'riscos',opportunities:'oportunidades',indicators:'dimensoes_indicadores',criteria:'criterios_prontidao_conclusao',glossary:'glossario',playbooks:'playbooks_referencia'})){
+  assert.ok(nativeIndices[key].some(r=>r.id===nativeDraftRecords.find(r=>r.section===kind).id),kind);
+ }
+ assert.ok(nativeIndices.diretrizes.some(g=>g.regras.some(r=>r.id===nativeDraftRecords.find(r=>r.section==='guidelines').id)));
  const nativeArtifact=candidateProcess.catalogo.artefatos.find(r=>r.id===artifact.id);
  assert.equal(nativeArtifact.tipo,'Registro de atendimento');assert.equal(nativeArtifact.escopo,'Solicitação');assert.equal(nativeArtifact.representacoes,'Registro eletrônico');
  const methods=JSON.parse(py.runPython("z.read('process-content/enabler-methods/26.12.1.json').decode()"));
@@ -48,7 +62,12 @@ test('real Python runtime creates and validates candidate, rejects missing A, an
  const raw=JSON.parse(readFileSync('public/official/package.json'));const p=validatePackage({...raw,sha256:JSON.parse(readFileSync('public/official/manifest.json')).sha256});
  const base=officialDraft(p),f=fieldsFor(p,{kind:'activity',id:'D.1'}).flatMap(g=>g.fields).find(f=>f.key.endsWith('::raci_note'));
  let modified=setField(base,p,f,'Nota proposta na revisão candidata');
- const risk=newRecord('risks');risk.name='Risco round trip';risk.fields.columns=[{label:'Mitigação',text:'Acompanhar pelo Explore'}];
+ const risk=newRecord('risks');risk.name='Risco round trip';risk.fields.columns=[{label:'Controle de referência',text:'Acompanhar pelo Explore'}];
+ const oldRisk=structuredClone(records(p,base,'risks')[0]);const oldRiskColumn=oldRisk.fields.columns.find(c=>c.label==='Consequência potencial');oldRiskColumn.text+=' — revisão 7C';
+ modified=saveExtended(p,modified,oldRisk);
+ const term=structuredClone(records(p,base,'glossary')[0]);term.fields.description+=' Revisão 7C.';modified=saveExtended(p,modified,term);
+ const control=structuredClone(records(p,base,'guidelines').find(r=>r.fields.kind==='control'));control.fields.columns.at(-1).text+=' — revisão 7C';modified=saveExtended(p,modified,control);
+ const play=records(p,base,'playbooks')[0];modified=setAssociation(p,modified,'D.1','playbooks',play.id,'Contexto 7C');
  modified=saveExtended(p,modified,{section:'processSettings',id:base.id,name:base.name,fields:{modelo_execucao:'Modelo de execução revisado'}});
  const guide={kind:'guides',id:'guia-teste-7b',name:'Guia teste 7B',description:'Novo guia',content:''};
  const category=records(p,modified,'guideCategories')[0].id;
@@ -73,7 +92,15 @@ test('real Python runtime creates and validates candidate, rejects missing A, an
  assert.deepEqual(newRuns.map(r=>({...r,texto:''})),origRuns.map(r=>({...r,texto:''})));
  assert.ok(newRuns.some(r=>r.texto?.includes('Revisão do trecho.')));
  assert.deepEqual(read('process-content/experience.json').profiles,JSON.parse(snapshot.files['process-content/experience.json']).profiles);
- const sourceBlocks=old.estrutura.blocos;for(const [id,block] of Object.entries(sourceBlocks))if(id!==richId)assert.deepEqual(src.estrutura.blocos[id],block,id);
+ const native=src.indices_semanticos;const changedRisk=native.riscos.find(r=>r.id===oldRisk.id);
+ const nativeRisk=native.riscos.find(r=>r.id===risk.id);assert.equal(nativeRisk.titulo,risk.name);
+ const cellText=(r,index)=>src.estrutura.blocos[r.tabela_id].linhas.find(x=>x.numero===r.linha).celulas[index].bloco_ids.map(id=>src.estrutura.blocos[id].texto).join('\n');
+ assert.equal(cellText(changedRisk,2),oldRiskColumn.text);assert.equal(cellText(nativeRisk,3),'Acompanhar pelo Explore');
+ const nativeTerm=native.glossario.find(r=>r.id===term.id);assert.ok(src.estrutura.blocos[nativeTerm.bloco_id].texto.endsWith('Revisão 7C.'));
+ const nativeControl=native.diretrizes.flatMap(g=>g.controles??[]).find(r=>r.id===control.id);assert.equal(cellText(nativeControl,1),control.fields.columns.at(-1).text);
+ assert.ok(native.playbooks_referencia.find(r=>r.id===play.id).contexto_ids.includes('D.1'));
+ const changedBlocks=new Set([richId,nativeTerm.bloco_id,...src.estrutura.blocos[changedRisk.tabela_id].linhas.find(x=>x.numero===changedRisk.linha).celulas[2].bloco_ids,...src.estrutura.blocos[nativeControl.tabela_id].linhas.find(x=>x.numero===nativeControl.linha).celulas[1].bloco_ids]);
+ const sourceBlocks=old.estrutura.blocos;for(const [id,block] of Object.entries(sourceBlocks))if(!changedBlocks.has(id))assert.deepEqual(src.estrutura.blocos[id],block,id);
  assert.ok(Object.entries(revised.explore.files).some(([path,data])=>path.endsWith('modelagem.html')&&Buffer.from(data,'base64').toString().includes('Risco round trip')));
  assert.ok(Object.entries(revised.explore.files).some(([path,data])=>path.endsWith('/index.html')&&Buffer.from(data,'base64').toString().includes('Vínculo de homologação')));
  // Simulate publishing only inside a temporary fixture, then regenerate the
@@ -98,6 +125,9 @@ for name in ('tools','contracts','assets'): (root/name).symlink_to(repo/name,tar
   assert.equal(links(reopened,successor,'D.1','guides').find(r=>r.entityId===guide.id).description,'Usar na homologação');
   assert.equal(links(reopened,successor,'D','artifacts').find(r=>r.entityId===macroArt).detail.papeis_fluxo[0],'referencia_contextual');
   assert.equal(records(reopened,successor,'risks').find(r=>r.id===risk.id).name,risk.name);
+  assert.equal(records(reopened,successor,'risks').find(r=>r.id===oldRisk.id).fields.columns.find(c=>c.label==='Consequência potencial').text,oldRiskColumn.text);
+  assert.equal(records(reopened,successor,'glossary').find(r=>r.id===term.id).fields.description,term.fields.description);
+  assert.ok(associated(reopened,successor,'D.1').some(l=>l.recordId===play.id));
   assert.equal(associated(reopened,successor,'D.1').find(l=>l.recordId===risk.id).description,'Vínculo de homologação');
  }finally{rmSync(temp,{recursive:true,force:true});}
  const imported=JSON.parse(py.runPython("from roundtrip import verify_candidate_zip; json.dumps(verify_candidate_zip(base64.b64decode(zipdata)))"));
