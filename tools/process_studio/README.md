@@ -254,8 +254,8 @@ Opcionalmente, `flow-management/demos/<versão>.json` contém somente um roteiro
 didático, vinculado ao ID de processo, revisão e catálogo exatos. Os eventos
 referenciam tipos/workflows/estados/atividades/níveis e relações existentes;
 `flow_live.py` valida as transições e deriva o de-para de colunas, sem inferir
-transição a partir da estação. Tickets sem cartão no quadro aparecem como
-vínculos auxiliares. O roteiro não altera o JSON formal, nem registra trabalho
+transição a partir da estação. Tickets sem cartão no quadro aparecem somente no mapa,
+mantendo acesso às fichas. O roteiro não altera o JSON formal, nem registra trabalho
 real, nem é herdado por outras revisões. O roteiro pode declarar `hiddenBoardColumns`
 para omitir colunas não percorridas na simulação; o compilador rejeita omissões
 de colunas usadas. O catálogo e o modal de referência continuam completos.

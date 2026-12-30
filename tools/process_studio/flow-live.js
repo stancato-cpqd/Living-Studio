@@ -97,18 +97,6 @@
         section.append(cols);
         boardView.append(section);
       }
-      const aux = tickets.filter(t => !t.board);
-      if (aux.length) {
-        const outside = node('div', 'flow-live-aux-list');
-        outside.append(node('strong', '', 'Tickets vinculados · fora dos quadros'));
-        for (const t of aux) {
-          const a = node('a', 'flow-live-board-ticket');
-          a.href = links.get(t.item).href;
-          ticketContent(a, t);
-          outside.append(a);
-        }
-        boardView.append(outside);
-      }
       boardView.scrollTop = boardScroll;
       if (focused && document.activeElement === document.body) {
         const target = focusId ? [...boardView.querySelectorAll('[data-ticket]')].find(el => el.dataset.ticket === focusId) : null;

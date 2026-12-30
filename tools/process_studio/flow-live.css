@@ -132,9 +132,6 @@ html[data-sg-theme="light"] .playbook-home .map-panel:has(.flow-live-dock:not([h
 .flow-live-board-ticket { width: 100%; max-width: 164px; font-size: .76rem; margin: 0; padding: 4px 6px; gap: 1px; border-radius: 7px; box-shadow: 0 2px 6px #0001; box-sizing: border-box; }
 .flow-live-board-ticket + .flow-live-board-ticket { margin-top: 4px; }
 .flow-live-board-ticket strong { font-weight: 650; }
-.flow-live-aux-list { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; padding: 2px 1px; min-width: 0; }
-.flow-live-aux-list > strong { font-size: .7rem; color: var(--sg-secondary); }
-.flow-live-aux-list .flow-live-board-ticket { width: auto; max-width: min(164px, 100%); margin: 0; }
 @container flow-dock (max-width: 650px) {
   .flow-live-toolbar { grid-template-columns: minmax(0, 1fr) auto; gap: 5px 6px; }
   .flow-live-actions { grid-column: 1 / -1; justify-content: center; }
